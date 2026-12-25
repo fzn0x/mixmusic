@@ -3154,6 +3154,7 @@
   "phoneMusicDenied": "Android tidak membenarkan MixMusic membaca lagu. Benarkan dalam Tetapan › Apl › MixMusic › Kebenaran pada Android.",
   "phoneMusicEmptyTitle": "Belum ada apa-apa pada peranti ini",
   "phoneMusicFilesText": "Lagu dalam folder MixMusic dalam apl Fail dimainkan di sini: tambah beberapa di sana, di bawah Pada iPhone Saya atau Pada iPad Saya, atau di sini. MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus dan Vorbis.",
+  "phoneMusicLeftOut": "Dikecualikan daripada pustaka",
   "phoneMusicSettingsGroup": "Muzik pada peranti ini",
   "phoneNotifyEpisodesAbout": "Maklumkan setiap rancangan yang anda ikuti apabila ada episod baharu. MixMusic menyemak semasa ia dibuka atau sedang bermain, bukan selepas sistem menutupnya.",
   "phoneNotifyGroup": "Pemberitahuan",

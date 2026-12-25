@@ -3154,6 +3154,7 @@
   "phoneMusicDenied": "Android låter inte MixMusic läsa låtarna. Tillåt det i Android under Inställningar › Appar › MixMusic › Behörigheter.",
   "phoneMusicEmptyTitle": "Inget på den här enheten än",
   "phoneMusicFilesText": "Låtarna i MixMusics mapp i appen Filer spelas här: lägg till några där, under På min iPhone eller På min iPad, eller här. MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus och Vorbis.",
+  "phoneMusicLeftOut": "Utelämnad ur biblioteket",
   "phoneMusicSettingsGroup": "Musik på den här enheten",
   "phoneNotifyEpisodesAbout": "Meddelar om varje podd du följer som har ett nytt avsnitt. MixMusic kollar medan appen är öppen eller spelar, inte efter att systemet har stängt den.",
   "phoneNotifyGroup": "Aviseringar",

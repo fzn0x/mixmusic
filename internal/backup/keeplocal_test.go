@@ -1,6 +1,7 @@
 package backup
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -26,5 +27,20 @@ func TestKeepLocalYTDLPNotice(t *testing.T) {
 		if got.Home.SkippedYTDLP != "2026.12.01" {
 			t.Errorf("the release put off restored as %q", got.Home.SkippedYTDLP)
 		}
+	}
+}
+
+// TestKeepLocalLeftOutFolders keeps the folders this device leaves out of
+// its library, as a phone's Recordings, over a backup's (#1585), and takes
+// the backup's where this one leaves out none.
+func TestKeepLocalLeftOutFolders(t *testing.T) {
+	there, here := settings.Default(), settings.Default()
+	there.LeftOutFolders = []string{"/home/me/Music/Samples"}
+	if got := KeepLocal(there, here).LeftOutFolders; !slices.Equal(got, there.LeftOutFolders) {
+		t.Errorf("with none left out here, %q are", got)
+	}
+	here.LeftOutFolders = []string{"/sdcard/Recordings"}
+	if got := KeepLocal(there, here).LeftOutFolders; !slices.Equal(got, here.LeftOutFolders) {
+		t.Errorf("left out %q, not this device's", got)
 	}
 }

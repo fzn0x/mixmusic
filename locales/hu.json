@@ -3154,6 +3154,7 @@
   "phoneMusicDenied": "Az Android nem engedi, hogy a MixMusic olvassa a dalokat. Engedélyezze az Android Beállítások › Alkalmazások › MixMusic › Engedélyek pontjában.",
   "phoneMusicEmptyTitle": "Még nincs semmi ezen az eszközön",
   "phoneMusicFilesText": "A Fájlok app MixMusic mappájában lévő dalok itt szólnak: adjon hozzá néhányat ott, az „On My iPhone” vagy az „On My iPad” alatt, vagy itt. MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus és Vorbis.",
+  "phoneMusicLeftOut": "Kihagyva a könyvtárból",
   "phoneMusicSettingsGroup": "Zene ezen az eszközön",
   "phoneNotifyEpisodesAbout": "Értesít minden általad követett műsor új epizódjáról. A MixMusic akkor ellenőriz, amíg nyitva van vagy játszik, nem akkor, ha a rendszer már bezárta.",
   "phoneNotifyGroup": "Értesítések",

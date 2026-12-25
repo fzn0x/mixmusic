@@ -3154,6 +3154,7 @@
   "phoneMusicDenied": "Android에서 MixMusic이 곡을 읽도록 허용하지 않았습니다. Android의 설정 › 앱 › MixMusic › 권한에서 허용하세요.",
   "phoneMusicEmptyTitle": "이 기기에 아직 아무것도 없습니다",
   "phoneMusicFilesText": "파일 앱의 MixMusic 폴더에 있는 곡이 여기에서 재생됩니다. 그곳의 나의 iPhone 또는 나의 iPad 아래에 추가하거나, 여기에서 추가하세요. MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus, Vorbis를 지원합니다.",
+  "phoneMusicLeftOut": "보관함에서 제외됨",
   "phoneMusicSettingsGroup": "이 기기의 음악",
   "phoneNotifyEpisodesAbout": "팔로우한 프로그램에 새 에피소드가 있으면 알려줍니다. MixMusic은 앱이 열려 있거나 재생 중일 때 확인하며, 시스템이 앱을 닫은 후에는 확인하지 않습니다.",
   "phoneNotifyGroup": "알림",

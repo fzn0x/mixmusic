@@ -3153,6 +3153,7 @@
   "phoneMusicDenied": "Hindi pinapayagan ng Android na basahin ng MixMusic ang mga kanta. Payagan ito sa Mga Setting › Mga App › MixMusic › Mga Pahintulot ng Android.",
   "phoneMusicEmptyTitle": "Wala pa sa device na ito",
   "phoneMusicFilesText": "Tumutugtog dito ang mga kanta sa folder ng MixMusic sa app na “Files”: magdagdag ng ilan doon, sa ilalim ng “On My iPhone” o “On My iPad”, o dito. MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus at Vorbis.",
+  "phoneMusicLeftOut": "Hindi isinama sa library",
   "phoneMusicSettingsGroup": "Musika sa device na ito",
   "phoneNotifyEpisodesAbout": "Ipaalam ang bawat palabas na sinusundan mo na may bagong episode. Tinitingnan ng MixMusic habang bukas o tumutugtog ito, hindi pagkatapos isara ng system.",
   "phoneNotifyGroup": "Mga notification",

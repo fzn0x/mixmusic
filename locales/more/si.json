@@ -3153,6 +3153,7 @@
   "phoneMusicDenied": "Android විසින් ගීත කියවීමට MixMusic හට ඉඩ නොදේ. Android හි සැකසීම් › යෙදුම් › MixMusic › අවසර තුළ එයට ඉඩ දෙන්න.",
   "phoneMusicEmptyTitle": "මෙම උපාංගයේ තවම කිසිවක් නැත",
   "phoneMusicFilesText": "\"Files\" යෙදුමේ MixMusic ෆෝල්ඩරයේ ගීත මෙහි වාදනය වේ: \"On My iPhone\" හෝ \"On My iPad\" යටතේ එහි ගීත එක් කරන්න, නැතහොත් මෙහි. MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus සහ Vorbis.",
+  "phoneMusicLeftOut": "පුස්තකාලයෙන් බැහැර කළ",
   "phoneMusicSettingsGroup": "මෙම උපාංගයේ සංගීතය",
   "phoneNotifyEpisodesAbout": "ඔබ අනුගමනය කරන ඕනෑම සංදර්ශනයක නව කථාංගයක් ඇති විට දන්වයි. MixMusic විවෘතව හෝ වාදනය වෙමින් ඇති විට පරීක්ෂා කරයි, පද්ධතිය එය වසා දැමූ පසු නොවේ.",
   "phoneNotifyGroup": "දැනුම්දීම්",

@@ -3154,6 +3154,7 @@
   "phoneMusicDenied": "Android lader ikke MixMusic læse sangene. Tillad det i Androids Indstillinger › Apps › MixMusic › Tilladelser.",
   "phoneMusicEmptyTitle": "Intet på denne enhed endnu",
   "phoneMusicFilesText": "Sangene i MixMusics mappe i appen Filer afspilles her: tilføj nogle der, under På min iPhone eller På min iPad, eller her. MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus og Vorbis.",
+  "phoneMusicLeftOut": "Udeladt fra biblioteket",
   "phoneMusicSettingsGroup": "Musik på denne enhed",
   "phoneNotifyEpisodesAbout": "Giv besked om hver udsendelse, du følger, der har en ny episode. MixMusic tjekker, mens den er åben eller spiller, ikke først når systemet har lukket den.",
   "phoneNotifyGroup": "Notifikationer",

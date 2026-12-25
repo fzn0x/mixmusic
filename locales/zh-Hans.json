@@ -3156,6 +3156,7 @@
   "phoneMusicDenied": "Android 不允许 MixMusic 读取歌曲。请在 Android 的“设置 › 应用 › MixMusic › 权限”中允许。",
   "phoneMusicEmptyTitle": "这台设备上还没有音乐",
   "phoneMusicFilesText": "“文件”App 中 MixMusic 文件夹里的歌曲会在这里播放：可以在“我的 iPhone”或“我的 iPad”下添加到那里，也可以在这里添加。支持 MP3、FLAC、ALAC、WAV、AIFF、M4A、AAC、WebM、Opus 和 Vorbis。",
+  "phoneMusicLeftOut": "已从音乐库排除",
   "phoneMusicSettingsGroup": "此设备上的音乐",
   "phoneNotifyEpisodesAbout": "您关注的节目有新单集时通知您。MixMusic 在打开或播放时检查，而不是在系统关闭它之后。",
   "phoneNotifyGroup": "通知",

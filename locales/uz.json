@@ -3154,6 +3154,7 @@
   "phoneMusicDenied": "Android MixMusic ilovasiga qoʻshiqlarni oʻqishga ruxsat bermayapti. Bunga Androidda Sozlamalar › Ilovalar › MixMusic › Ruxsatlar boʻlimida ruxsat bering.",
   "phoneMusicEmptyTitle": "Bu qurilmada hali hech narsa yoʻq",
   "phoneMusicFilesText": "“Files” ilovasidagi MixMusic jildidagi qoʻshiqlar bu yerda ijro etiladi: u yerga, “On My iPhone” yoki “On My iPad” ichiga, yoki shu yerdan qoʻshiq qoʻshing. MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus va Vorbis.",
+  "phoneMusicLeftOut": "Kutubxonadan istisno qilingan",
   "phoneMusicSettingsGroup": "Shu qurilmadagi musiqa",
   "phoneNotifyEpisodesAbout": "Kuzatayotgan har bir ko'rsatuvda yangi epizod chiqqanda xabar beradi. MixMusic ilova ochiq yoki ijro etilayotganda tekshiradi, tizim uni yopgandan keyin emas.",
   "phoneNotifyGroup": "Bildirishnomalar",

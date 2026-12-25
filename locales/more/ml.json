@@ -3153,6 +3153,7 @@
   "phoneMusicDenied": "പാട്ടുകൾ വായിക്കാൻ Android, MixMusic-നെ അനുവദിക്കുന്നില്ല. Android-ന്റെ ക്രമീകരണം › ആപ്പുകൾ › MixMusic › അനുമതികൾ എന്നതിൽ അത് അനുവദിക്കുക.",
   "phoneMusicEmptyTitle": "ഈ ഉപകരണത്തിൽ ഇതുവരെ ഒന്നുമില്ല",
   "phoneMusicFilesText": "“Files” ആപ്പിലെ MixMusic ഫോൾഡറിലുള്ള പാട്ടുകൾ ഇവിടെ പ്ലേ ചെയ്യും: അവിടെ, “On My iPhone” അല്ലെങ്കിൽ “On My iPad” എന്നതിന് കീഴിൽ, അല്ലെങ്കിൽ ഇവിടെ കുറച്ച് ചേർക്കുക. MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus, Vorbis.",
+  "phoneMusicLeftOut": "ലൈബ്രറിയിൽ നിന്ന് ഒഴിവാക്കിയത്",
   "phoneMusicSettingsGroup": "ഈ ഉപകരണത്തിലെ സംഗീതം",
   "phoneNotifyEpisodesAbout": "നിങ്ങൾ പിന്തുടരുന്ന ഷോയിൽ പുതിയ എപ്പിസോഡ് വരുമ്പോൾ അറിയിക്കും. MixMusic തുറന്നിരിക്കുമ്പോഴോ പ്ലേ ചെയ്യുമ്പോഴോ ആണ് പരിശോധിക്കുന്നത്, സിസ്റ്റം അത് അടച്ച ശേഷമല്ല.",
   "phoneNotifyGroup": "അറിയിപ്പുകൾ",

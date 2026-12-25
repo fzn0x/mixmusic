@@ -3154,6 +3154,7 @@
   "phoneMusicDenied": "Android ไม่อนุญาตให้ MixMusic อ่านเพลง อนุญาตได้ใน Android ที่การตั้งค่า › แอป › MixMusic › สิทธิ์",
   "phoneMusicEmptyTitle": "ยังไม่มีเพลงในอุปกรณ์เครื่องนี้",
   "phoneMusicFilesText": "เพลงในโฟลเดอร์ของ MixMusic ในแอปไฟล์จะเล่นที่นี่: เพิ่มเพลงไว้ที่นั่น ใต้ “ใน iPhone ของฉัน” หรือ “ใน iPad ของฉัน” หรือเพิ่มที่นี่ MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus และ Vorbis",
+  "phoneMusicLeftOut": "ไม่รวมไว้ในคลังเพลง",
   "phoneMusicSettingsGroup": "เพลงในอุปกรณ์เครื่องนี้",
   "phoneNotifyEpisodesAbout": "แจ้งเตือนเมื่อรายการที่คุณติดตามมีตอนใหม่ MixMusic จะตรวจสอบขณะเปิดอยู่หรือกำลังเล่น ไม่ใช่หลังจากระบบปิดแอปไปแล้ว",
   "phoneNotifyGroup": "การแจ้งเตือน",

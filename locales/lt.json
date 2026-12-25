@@ -3154,6 +3154,7 @@
   "phoneMusicDenied": "Android neleidžia MixMusic skaityti dainų. Leiskite tai Android skiltyje Nustatymai › Programos › MixMusic › Leidimai.",
   "phoneMusicEmptyTitle": "Šiame įrenginyje dar nieko nėra",
   "phoneMusicFilesText": "Dainos MixMusic aplanke programoje „Files“ groja čia: pridėkite jų ten, skiltyje „On My iPhone“ arba „On My iPad“, arba čia. MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus ir Vorbis.",
+  "phoneMusicLeftOut": "Neįtrauktas į biblioteką",
   "phoneMusicSettingsGroup": "Muzika šiame įrenginyje",
   "phoneNotifyEpisodesAbout": "Praneš apie kiekvieną laidą, kurią seki, kai pasirodo nauja serija. MixMusic tikrina, kol atidarytas arba groja, o ne tada, kai sistema jį uždarė.",
   "phoneNotifyGroup": "Pranešimai",

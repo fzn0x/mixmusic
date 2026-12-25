@@ -234,9 +234,11 @@ in a failure's details, where a computer says this computer.
 Settings › Playback › Music on this device shows each folder, with how
 many tracks it holds, how many files it skipped and how many folders in
 it can't be read, as on a computer, and the same ways. There is no folder
-to add or remove there, or to leave out: the system decides where an app
-may read. Skip files shorter than and Hide from library work there as on
-a computer, as for voice notes.
+to add or remove there: the system decides where an app may read. On
+Android, the switch of a folder leaves it out of the library, as
+Recordings, with its calls and voice notes: MixMusic no longer reads it.
+Turned on again, its songs are read anew, and count as added then.
+Skip files shorter than and Hide from library work there as on a computer.
 
 ## Open files without a folder
 

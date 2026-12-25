@@ -420,6 +420,11 @@ func keepDevice(s, here settings.Settings) settings.Settings {
 	s.CacheFolder, s.CacheWithDownloads = here.CacheFolder, here.CacheWithDownloads
 	s.DownloadsFolder = here.DownloadsFolder
 	s.MusicFolders = slices.Clone(here.MusicFolders)
+	// A phone's folders are chosen by those it leaves out (#1585). With none
+	// here, as in a new MixMusic, the backup's come back.
+	if len(here.LeftOutFolders) > 0 {
+		s.LeftOutFolders = slices.Clone(here.LeftOutFolders)
+	}
 	// A network share's password is in this computer's credential store
 	// alone (#925).
 	s.NetworkShares = slices.Clone(here.NetworkShares)

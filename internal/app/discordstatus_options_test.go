@@ -2,7 +2,6 @@ package app
 
 import (
 	"context"
-	"github.com/fzn0x/mixmusic/internal/audio"
 	"sync"
 	"testing"
 	"time"
@@ -98,7 +97,7 @@ func TestDiscordActivityPictures(t *testing.T) {
 // says, and leaves out one that has no link or no label.
 func TestDiscordActivityButtons(t *testing.T) {
 	np := NowPlaying{Track: &optionTrack, Playing: true, Speed: 1.25}
-	x := DiscordExtras{Quality: "Opus in WebM · 160 kbit/s"}
+	x := DiscordExtras{Quality: "Opus 160 kbit/s"}
 	button := func(link, label, url string) settings.DiscordButton {
 		return settings.DiscordButton{Label: label, Link: link, URL: url}
 	}
@@ -130,7 +129,7 @@ func TestDiscordActivityButtons(t *testing.T) {
 				"https://example.com/search?q={title}+{artist}&speed={speed}&q={quality}&none={nothing}")
 		}, optionTrack, []discord.Button{
 			{Label: "Listen on YouTube Music", URL: "https://music.youtube.com/watch?v=w3XzgjlKFjc"},
-			{Label: "Search Let It Happen 1.25×", URL: "https://example.com/search?q=Let+It+Happen+Tame+Impala&speed=1.25%C3%97&q=Opus+in+WebM+%C2%B7+160+kbit%2Fs&none={nothing}"}}},
+			{Label: "Search Let It Happen 1.25×", URL: "https://example.com/search?q=Let+It+Happen+Tame+Impala&speed=1.25%C3%97&q=Opus+160+kbit%2Fs&none={nothing}"}}},
 		{"a file has no track link, but a custom one", func(d *settings.Desktop) {
 			d.DiscordListenButton, d.DiscordButton2 = true, true
 			d.DiscordButtons[1] = button(settings.DiscordLinkCustom, "Home", "https://example.com")
@@ -175,7 +174,7 @@ func TestDiscordSpeedAndQuality(t *testing.T) {
 		{"{artist} · {speed}", 0.5, "", "Tame Impala · 0.5×"},
 		{"{artist} · {speed}", 1.004, "", "Tame Impala"},
 		{"{artist} · {quality}", 1, "", "Tame Impala"},
-		{"{artist} · {quality}", 1, "Opus in WebM · 160 kbit/s", "Tame Impala · Opus in WebM · 160 kbit/s"},
+		{"{artist} · {quality}", 1, "Opus 160 kbit/s", "Tame Impala · Opus 160 kbit/s"},
 		{"{quality}", 1, "FLAC · 900 kbit/s", "FLAC · 900 kbit/s"},
 	}
 	for _, c := range cases {
@@ -210,7 +209,7 @@ func TestPresenceFindsTheArtistAndQuality(t *testing.T) {
 		mu.Lock()
 		defer mu.Unlock()
 		rated++
-		return "Opus in WebM · 160 kbit/s"
+		return "Opus 160 kbit/s"
 	}
 	count := func() (int, int) {
 		mu.Lock()
@@ -250,7 +249,7 @@ func TestPresenceFindsTheArtistAndQuality(t *testing.T) {
 		d.DiscordLargeImage, d.DiscordSecondLine = settings.DiscordImageArtist, "{quality}"
 	})
 	p.update(d, plays)
-	if a := next(); a == nil || a.State != "Opus in WebM · 160 kbit/s" {
+	if a := next(); a == nil || a.State != "Opus 160 kbit/s" {
 		t.Fatalf("the quality shows as %+v", a)
 	}
 	// The picture is told once found, by the next report.
@@ -267,28 +266,29 @@ func TestPresenceFindsTheArtistAndQuality(t *testing.T) {
 	if again := next(); again != nil {
 		t.Errorf("the same report shows %+v again", again)
 	}
-	if asked, rated := count(); asked != 1 || rated != 1 {
-		t.Errorf("asked for %d pictures and %d qualities, want 1 each", asked, rated)
+	// The quality, which the app keeps, is read for every report.
+	if asked, _ := count(); asked != 1 {
+		t.Errorf("asked for %d pictures, want 1", asked)
 	}
 }
 
-// TestTrackQuality tells the format and bitrate as Track info does, and
-// nothing where it knows neither.
-func TestTrackQuality(t *testing.T) {
-	cases := []struct {
-		name string
-		info TrackInfo
+// TestDiscordWords tells the quality as everywhere else, and nothing of
+// what Spotify plays itself, nor of a cast device, whose name is the
+// user's.
+func TestDiscordWords(t *testing.T) {
+	for _, c := range []struct {
+		q    AudioQuality
 		want string
 	}{
-		{"nothing known", TrackInfo{Plays: PlaysEngine}, ""},
-		{"a stream", TrackInfo{Plays: PlaysEngine, Stream: &TrackStream{Codec: "Opus", Container: "WebM", Bitrate: 160.2}}, "Opus in WebM · 160 kbit/s"},
-		{"a file", TrackInfo{Plays: PlaysEngine, File: &TrackFile{Format: audio.Format{Codec: "FLAC", Container: "FLAC", Duration: 10 * time.Second}, Size: 1_000_000}}, "FLAC · About 800 kbit/s, on average"},
-		{"a format alone", TrackInfo{Plays: PlaysEngine, Engine: &audio.Loaded{Ready: true, Format: audio.Format{Codec: "AAC", Container: "MP4"}}}, "AAC in MP4"},
-		{"Spotify's own player", TrackInfo{Plays: PlaysSpotify, Stream: &TrackStream{Codec: "Opus", Bitrate: 160}}, ""},
-	}
-	for _, c := range cases {
-		if got := TrackQuality(c.info); got != c.want {
-			t.Errorf("%s: %q, want %q", c.name, got, c.want)
+		{AudioQuality{}, ""},
+		{AudioQuality{From: FromStream, Codec: "Opus", Container: "WebM", Bitrate: 160.2}, "Opus 160 kbit/s"},
+		{AudioQuality{From: FromFile, Codec: "FLAC", SampleRate: 96000, BitDepth: 24}, "Lossless 24/96"},
+		{AudioQuality{From: FromStream, Codec: "AAC"}, "AAC"},
+		{AudioQuality{From: FromSpotify}, ""},
+		{AudioQuality{Device: "Bedroom"}, ""},
+	} {
+		if got := discordWords(c.q); got != c.want {
+			t.Errorf("%+v: %q, want %q", c.q, got, c.want)
 		}
 	}
 }

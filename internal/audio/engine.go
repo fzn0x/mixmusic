@@ -31,6 +31,8 @@ const maxChannels = 6
 // Events are what the engine tells the player, as the web player's engine
 // does. They are called from several goroutines, at times at once.
 type Events interface {
+	// Time tells where the track is, and how long it is, 0 while unknown:
+	// as it plays, as its position changes, and once it is ready to play.
 	Time(position, duration time.Duration)
 	Ended()
 	// Error tells why the stream can't play, as the error says it: the
@@ -163,6 +165,8 @@ type Engine struct {
 	reported struct {
 		ended, failed *ring
 		buffering     bool
+		// ready is the deck whose headers it was told of.
+		ready *deck
 	}
 	lastTime atomic.Int64
 }
@@ -1058,11 +1062,19 @@ func (e *Engine) report() {
 		idle            = e.out != nil && e.silentFor >= framesAt(idleTime, int64(e.rate)) && !e.fading
 		playing         = !e.paused
 		refit           = e.refits(d)
+		// readied is set once the active deck read its headers: its length
+		// is known then, though it may wait paused.
+		readied bool
 	)
 	e.outFailure = nil
-	if d != nil {
+	if d == nil {
+		e.reported.ready = nil
+	} else {
 		position = e.position()
-		total, _ = d.info()
+		var ready bool
+		if total, ready = d.info(); ready && e.reported.ready != d {
+			e.reported.ready, readied = d, true
+		}
 		passes = d.passed()
 		r := d.ring.Load()
 		// A stretch plays what it holds after the ring ran out; a deck cut
@@ -1111,7 +1123,7 @@ func (e *Engine) report() {
 		// it opens again for them.
 		e.restartOutput(true)
 	}
-	if d != nil && (playing || ended || time.Duration(e.lastTime.Load()) != position) {
+	if d != nil && (playing || ended || readied || time.Duration(e.lastTime.Load()) != position) {
 		e.lastTime.Store(int64(position))
 		e.events.Time(position, total)
 	}

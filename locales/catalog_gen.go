@@ -55470,6 +55470,176 @@ func (msgs Messages) PullRefreshRelease() string {
 	return Catalog.Format(msgs.locale, "pullRefreshRelease", nil)
 }
 
+// QualityDeviceChooses says "{device} chooses the quality"
+// in the language the app shows.
+//
+// The quality of what plays, told in full, while a cast device plays it:
+// MixMusic doesn't know what the device makes of it. {device} is its name,
+// as Living room TV.
+func QualityDeviceChooses(device string) string {
+	return Catalog.Say("qualityDeviceChooses", map[string]any{"device": device})
+}
+
+// QualityDeviceChooses says "{device} chooses the quality"
+// in the language of msgs.
+//
+// The quality of what plays, told in full, while a cast device plays it:
+// MixMusic doesn't know what the device makes of it. {device} is its name,
+// as Living room TV.
+func (msgs Messages) QualityDeviceChooses(device string) string {
+	return Catalog.Format(msgs.locale, "qualityDeviceChooses", map[string]any{"device": device})
+}
+
+// QualityHigh says "High"
+// in the language the app shows.
+//
+// A quality of audio, as a service names it, alone in a small badge beside
+// the song that plays: better than normal, not lossless.
+func QualityHigh() string {
+	return Catalog.Say("qualityHigh", nil)
+}
+
+// QualityHigh says "High"
+// in the language of msgs.
+//
+// A quality of audio, as a service names it, alone in a small badge beside
+// the song that plays: better than normal, not lossless.
+func (msgs Messages) QualityHigh() string {
+	return Catalog.Format(msgs.locale, "qualityHigh", nil)
+}
+
+// QualityLossless says "Lossless"
+// in the language the app shows.
+//
+// The quality of audio that keeps every sample, as FLAC does, alone in a
+// small badge beside the song that plays, or before its bits and kHz, as in
+// Lossless 24/96. Use the word music apps use in your language.
+func QualityLossless() string {
+	return Catalog.Say("qualityLossless", nil)
+}
+
+// QualityLossless says "Lossless"
+// in the language of msgs.
+//
+// The quality of audio that keeps every sample, as FLAC does, alone in a
+// small badge beside the song that plays, or before its bits and kHz, as in
+// Lossless 24/96. Use the word music apps use in your language.
+func (msgs Messages) QualityLossless() string {
+	return Catalog.Format(msgs.locale, "qualityLossless", nil)
+}
+
+// QualityMono says "mono"
+// in the language the app shows.
+//
+// One channel of sound, at the end of a line as Opus, 131 kbit/s, 48 kHz,
+// mono.
+func QualityMono() string {
+	return Catalog.Say("qualityMono", nil)
+}
+
+// QualityMono says "mono"
+// in the language of msgs.
+//
+// One channel of sound, at the end of a line as Opus, 131 kbit/s, 48 kHz,
+// mono.
+func (msgs Messages) QualityMono() string {
+	return Catalog.Format(msgs.locale, "qualityMono", nil)
+}
+
+// QualityOnDevice says "On {device}"
+// in the language the app shows.
+//
+// The quality of what plays, in a small badge beside the song, while a cast
+// device plays it, which chooses the quality: where it plays. {device} is
+// its name, as Living room TV.
+func QualityOnDevice(device string) string {
+	return Catalog.Say("qualityOnDevice", map[string]any{"device": device})
+}
+
+// QualityOnDevice says "On {device}"
+// in the language of msgs.
+//
+// The quality of what plays, in a small badge beside the song, while a cast
+// device plays it, which chooses the quality: where it plays. {device} is
+// its name, as Living room TV.
+func (msgs Messages) QualityOnDevice(device string) string {
+	return Catalog.Format(msgs.locale, "qualityOnDevice", map[string]any{"device": device})
+}
+
+// QualitySmaller says "a smaller copy from your server"
+// in the language the app shows.
+//
+// At the end of a line as Opus, 128 kbit/s, a smaller copy from your
+// server: the user's own music server sends the song in fewer bits than its
+// file has.
+func QualitySmaller() string {
+	return Catalog.Say("qualitySmaller", nil)
+}
+
+// QualitySmaller says "a smaller copy from your server"
+// in the language of msgs.
+//
+// At the end of a line as Opus, 128 kbit/s, a smaller copy from your
+// server: the user's own music server sends the song in fewer bits than its
+// file has.
+func (msgs Messages) QualitySmaller() string {
+	return Catalog.Format(msgs.locale, "qualitySmaller", nil)
+}
+
+// QualitySpotify says "Spotify tells MixMusic nothing of its audio"
+// in the language the app shows.
+//
+// In place of a line as Opus, 131 kbit/s, 48 kHz, stereo, for a song that
+// Spotify's own player plays.
+func QualitySpotify() string {
+	return Catalog.Say("qualitySpotify", nil)
+}
+
+// QualitySpotify says "Spotify tells MixMusic nothing of its audio"
+// in the language of msgs.
+//
+// In place of a line as Opus, 131 kbit/s, 48 kHz, stereo, for a song that
+// Spotify's own player plays.
+func (msgs Messages) QualitySpotify() string {
+	return Catalog.Format(msgs.locale, "qualitySpotify", nil)
+}
+
+// QualityStereo says "stereo"
+// in the language the app shows.
+//
+// Two channels of sound, at the end of a line as Opus, 131 kbit/s, 48 kHz,
+// stereo.
+func QualityStereo() string {
+	return Catalog.Say("qualityStereo", nil)
+}
+
+// QualityStereo says "stereo"
+// in the language of msgs.
+//
+// Two channels of sound, at the end of a line as Opus, 131 kbit/s, 48 kHz,
+// stereo.
+func (msgs Messages) QualityStereo() string {
+	return Catalog.Format(msgs.locale, "qualityStereo", nil)
+}
+
+// QualityVeryHigh says "Very high"
+// in the language the app shows.
+//
+// A quality of audio, as a service names it, alone in a small badge beside
+// the song that plays: better than High (qualityHigh), not lossless.
+func QualityVeryHigh() string {
+	return Catalog.Say("qualityVeryHigh", nil)
+}
+
+// QualityVeryHigh says "Very high"
+// in the language of msgs.
+//
+// A quality of audio, as a service names it, alone in a small badge beside
+// the song that plays: better than High (qualityHigh), not lossless.
+func (msgs Messages) QualityVeryHigh() string {
+	return Catalog.Format(msgs.locale, "qualityVeryHigh", nil)
+}
+
 // QueueButtonAdd says "Add {title} to the queue"
 // in the language the app shows.
 //

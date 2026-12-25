@@ -411,8 +411,9 @@ func (s *shell) discordPreview(d settings.Desktop) {
 }
 
 // discordExtras finds what the status shows of what plays that the player
-// doesn't report, as the app does: the artist's picture, and the quality,
-// asked once for each track, beside the window.
+// doesn't report, as the app does: the artist's picture, asked once for each
+// track, beside the window, and the quality, as the track plays, or, until
+// it does, asked once too.
 func (s *shell) discordExtras(d settings.Desktop, np app.NowPlaying) app.DiscordExtras {
 	var x app.DiscordExtras
 	if np.Track == nil {
@@ -428,7 +429,10 @@ func (s *shell) discordExtras(d settings.Desktop, np app.NowPlaying) app.Discord
 		}
 	}
 	if quality {
-		if l := fetch(s, "discord-quality:"+t.ID, func(context.Context) (string, error) {
+		s.qualityVer.Get()
+		if words, ok := s.svc.Player.DiscordQualityNow(t); ok {
+			x.Quality = words
+		} else if l := fetch(s, "discord-quality:"+t.ID, func(context.Context) (string, error) {
 			return s.svc.Player.DiscordQuality(t), nil
 		}); l.done && l.err == nil {
 			x.Quality = l.value

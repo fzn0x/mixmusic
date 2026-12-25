@@ -13,6 +13,7 @@ import (
 	"errors"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -78,6 +79,22 @@ func (s Source) audio(surround bool) string {
 		return s.SurroundURL
 	}
 	return s.URL
+}
+
+// retryMark starts what a try again of a stream adds to the URL of its
+// audio, for the engine to load it anew (loadAudio).
+const retryMark = "?retry="
+
+// PlaysAs reports whether loaded, the URL of what the engine loaded, is the
+// audio of a stream, tried again or not, and whether it is its 5.1 surround
+// audio.
+func (s Source) PlaysAs(loaded string) (surround, ok bool) {
+	loaded, _, _ = strings.Cut(loaded, retryMark)
+	if s.Mode != ModeStream || loaded == "" {
+		return false, false
+	}
+	surround = loaded == s.SurroundURL
+	return surround, surround || loaded == s.URL
 }
 
 // Item is an entry of the queue.

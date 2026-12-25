@@ -54,6 +54,9 @@ type signals struct {
 	localVer *ui.Signal[int]
 	// identifyVer counts what song recognition told (app.OnIdentify).
 	identifyVer *ui.Signal[int]
+	// qualityVer counts the changes of the quality of what plays
+	// (app.Player.WatchQuality): what shows it reads the count first.
+	qualityVer *ui.Signal[int]
 	// tick counts the waits wake asked for that ended; tickAt is when the
 	// next ends, zero while none waits.
 	tick   *ui.Signal[int]
@@ -121,6 +124,7 @@ func (s *shell) newSignals() {
 	s.cacheNow = ui.NewSignal[*stream.CacheSnapshot](nil)
 	s.localVer = ui.NewSignal(0)
 	s.identifyVer = ui.NewSignal(0)
+	s.qualityVer = ui.NewSignal(0)
 	s.loadsVer = ui.NewSignal(uint64(0))
 	s.partsVer = ui.NewSignal(0)
 	s.video.newSignals()

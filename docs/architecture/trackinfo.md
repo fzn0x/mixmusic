@@ -56,6 +56,25 @@ resolver and the engine hold.
   audio. Of a video of several audio tracks (#663), it follows the audio
   key the track plays at, or its download's, and names the track
   (`TrackInfo.AudioTrack`).
+- **The quality in words** (#1605). `QualityOf` (`audioquality.go`) makes
+  of a `TrackInfo` one `AudioQuality`: codec, bitrate, kHz, bits,
+  channels, where it comes from, and what the output plays. The dialog's
+  rows read it, and `Short` and `Long` word it the same everywhere: "Opus
+  130 kbit/s", and "Opus, 131 kbit/s, 48 kHz, stereo". The full-screen
+  lyrics show it (`stagequality.go`), a lossless one with its codec.
+- **The quality of what plays** (`nowquality.go`) is kept as it changes,
+  for a view that shows it all the time: `Player.NowQuality` reads it, and
+  `Player.WatchQuality` tells of the next. The player's events and the
+  cast's compare what plays (`playsNow`: the track, the URL the engine
+  opened, the output, the cast device) with what the value is of, and work
+  it out again only when it changed, on a goroutine of its own. The engine
+  tells the player once a track is ready, paused or not, so that one that
+  waits paused has its value too. `Source.PlaysAs` tells which audio of a
+  track the engine loaded: its stereo audio, its 5.1, or either tried
+  again, by a URL of its own. The value is that
+  of `trackInfo`, which asks a file's size instead of reading it
+  (`sizedTrackFile`), as the engine told what the file holds. While a
+  track loads it is the zero value, rather than a guess.
 - **The dialog** (`trackinfo.go`) fetches it as the page's answers are
   fetched, once each time it opens, and of the track that plays, again
   once a second for 10 seconds at most, until the engine opened it or

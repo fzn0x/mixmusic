@@ -12,7 +12,7 @@ import (
 
 // What the Discord status shows that the player's report doesn't tell
 // (#682): the artist's picture, which their page on the service has, and
-// the format and bitrate of what plays, which Track info shows.
+// the quality of what plays (nowquality.go).
 
 // FormatOf is what a track's audio is: what the engine plays of the track
 // playing, once it opened it, else what its file holds.
@@ -36,38 +36,6 @@ func FormatName(codec, container string) string {
 		container = locales.TrackInfoHLSPacked()
 	}
 	return locales.TrackInfoCodecIn(codec, container)
-}
-
-// TrackQuality is the format and the bitrate of what plays of a track, as
-// Track info shows them, as "Opus in WebM · 160 kbit/s": either alone where
-// the other isn't known, and "" where neither is, as for what Spotify plays
-// itself.
-func TrackQuality(info TrackInfo) string {
-	switch info.Plays {
-	case PlaysSpotify, PlaysConnect:
-		return ""
-	}
-	var parts []string
-	st, sv := info.Stream, info.Server
-	found := sv != nil && sv.Found
-	f, ok := FormatOf(info)
-	switch {
-	case ok:
-		parts = append(parts, FormatName(f.Codec, f.Container))
-	case st != nil:
-		parts = append(parts, FormatName(st.Codec, st.Container))
-	case found && info.File == nil && sv.Format != "":
-		parts = append(parts, strings.ToUpper(sv.Format))
-	}
-	switch file := info.File; {
-	case st != nil && st.Bitrate > 0:
-		parts = append(parts, locales.TrackInfoBitrateValue(int(st.Bitrate+0.5)))
-	case file != nil && file.Bitrate() > 0:
-		parts = append(parts, locales.TrackInfoBitrateAverage(int(file.Bitrate()+0.5)))
-	case found && sv.Original && sv.Bitrate > 0:
-		parts = append(parts, locales.TrackInfoBitrateValue(sv.Bitrate))
-	}
-	return strings.Join(parts, " · ")
 }
 
 // discordUses reports whether a text of the Discord status that d shows
@@ -104,14 +72,40 @@ func DiscordWants(d settings.Desktop) (artist, quality bool) {
 	return discordWantsArtist(d), discordUses(d, "quality")
 }
 
-// DiscordQuality is the format and bitrate of what plays of t, as the
-// {quality} of the Discord status says them: "" while they aren't known.
+// discordWords are the words of q the Discord status shows: "" for what
+// Spotify plays itself, and for a cast device, which is nobody's to know.
+func discordWords(q AudioQuality) string {
+	if q.From == FromSpotify || q.Device != "" {
+		return ""
+	}
+	return q.Short()
+}
+
+// discordQualityNow is the quality of t as the {quality} of the Discord
+// status says it: "" unless it plays, and while it loads.
+func (a *App) discordQualityNow(t media.Track) string {
+	if q, of := (&Player{a}).NowQuality(); of == t.ID {
+		return discordWords(q)
+	}
+	return ""
+}
+
+// DiscordQualityNow is the quality of t as the {quality} of the Discord
+// status says it, for Settings to show: ok is false unless t plays, and
+// while it loads.
+func (p *Player) DiscordQualityNow(t media.Track) (words string, ok bool) {
+	q, of := p.NowQuality()
+	return discordWords(q), of == t.ID && q != (AudioQuality{})
+}
+
+// DiscordQuality is what DiscordQualityNow will be, as far as MixMusic
+// knows, once t plays. It may read t's file.
 func (p *Player) DiscordQuality(t media.Track) string {
 	info, err := p.TrackInfo(context.Background(), t, nil)
 	if err != nil {
 		return ""
 	}
-	return TrackQuality(info)
+	return discordWords(QualityOf(info))
 }
 
 // DiscordArtistImage is the picture of t's first artist from their page on

@@ -9,6 +9,7 @@ package main
 
 import (
 	"context"
+	"math"
 	"runtime"
 	"strconv"
 	"strings"
@@ -248,61 +249,40 @@ func trackFacts(t media.Track, info app.TrackInfo) []infoRow {
 		}
 		return append(rows, infoRow{locales.TrackInfoLoudness(), locales.TrackInfoLoudnessSpotify(), false})
 	}
-	f, ok := formatOf(info)
-	st := info.Stream
-	sv := info.Server
-	found := sv != nil && sv.Found
-	// The stream a plugin's source of music gave (#918).
-	pl := info.Plugin
-	streamed := pl != nil && pl.Found
+	f, _ := formatOf(info)
+	st, sv := info.Stream, info.Server
+	q := app.QualityOf(info)
 	switch {
-	case ok:
-		rows = append(rows, infoRow{locales.TrackInfoFormat(), formatName(f.Codec, f.Container), false})
-	case st != nil:
-		rows = append(rows, infoRow{locales.TrackInfoFormat(), formatName(st.Codec, st.Container), false})
-	case found && info.File == nil && sv.Format != "":
-		rows = append(rows, infoRow{locales.TrackInfoFormat(), strings.ToUpper(sv.Format), false})
-	case streamed && info.File == nil && pl.Format != "":
-		rows = append(rows, infoRow{locales.TrackInfoFormat(), strings.ToUpper(pl.Format), false})
+	case q.Codec != "":
+		rows = append(rows, infoRow{locales.TrackInfoFormat(), app.FormatName(q.Codec, q.Container), false})
 	case info.File == nil && t.Source == media.SourceSpotify && info.Recording == nil:
 		rows = append(rows, infoRow{locales.TrackInfoFormat(), locales.TrackInfoFormatSpotify(), false})
 	case info.File == nil:
 		rows = append(rows, infoRow{locales.TrackInfoFormat(), locales.TrackInfoFormatStream(), false})
 	}
-	if found {
+	if sv != nil && sv.Found {
 		quality := locales.TrackInfoServerOriginal(sv.Name)
 		if !sv.Original {
 			quality = locales.TrackInfoServerTranscode(sv.Bitrate)
 		}
 		rows = append(rows, infoRow{locales.PlaybackQuality(), quality, false})
 	}
-	switch file := info.File; {
-	case st != nil && st.Bitrate > 0:
-		rows = append(rows, infoRow{locales.TrackInfoBitrate(), locales.TrackInfoBitrateValue(int(st.Bitrate + 0.5)), false})
-	case file != nil && file.Bitrate() > 0:
-		rows = append(rows, infoRow{locales.TrackInfoBitrate(), locales.TrackInfoBitrateAverage(int(file.Bitrate() + 0.5)), false})
-	case found && sv.Original && sv.Bitrate > 0:
-		rows = append(rows, infoRow{locales.TrackInfoBitrate(), locales.TrackInfoBitrateValue(sv.Bitrate), false})
-	case streamed && pl.Bitrate > 0:
-		rows = append(rows, infoRow{locales.TrackInfoBitrate(), locales.TrackInfoBitrateValue(pl.Bitrate), false})
-	}
-	switch {
-	case ok && f.SampleRate > 0:
-		rows = append(rows, infoRow{locales.TrackInfoSampleRate(), kilohertz(f.SampleRate), false})
-	case found && sv.Original && sv.SampleRate > 0:
-		rows = append(rows, infoRow{locales.TrackInfoSampleRate(), kilohertz(sv.SampleRate), false})
-	case streamed && pl.SampleRate > 0:
-		rows = append(rows, infoRow{locales.TrackInfoSampleRate(), kilohertz(pl.SampleRate), false})
-	}
-	if ok && f.BitDepth > 0 {
-		depth := locales.TrackInfoBitDepth(f.BitDepth)
-		if f.Float {
-			depth = locales.TrackInfoBitDepthFloat(f.BitDepth)
+	// The most the server was asked for is told above.
+	if kbps := int(math.Round(q.Bitrate)); kbps > 0 && !q.AtMost {
+		bitrate := locales.TrackInfoBitrateValue(kbps)
+		if q.Average {
+			bitrate = locales.TrackInfoBitrateAverage(kbps)
 		}
-		rows = append(rows, infoRow{locales.TrackInfoBitDepthLabel(), depth, false})
+		rows = append(rows, infoRow{locales.TrackInfoBitrate(), bitrate, false})
 	}
-	if ok && f.Channels > 0 {
-		rows = append(rows, infoRow{locales.TrackInfoChannelsLabel(), channelsName(f.Channels), false})
+	if q.SampleRate > 0 {
+		rows = append(rows, infoRow{locales.TrackInfoSampleRate(), kilohertz(q.SampleRate), false})
+	}
+	if q.BitDepth > 0 {
+		rows = append(rows, infoRow{locales.TrackInfoBitDepthLabel(), app.BitDepthName(q.BitDepth, q.Float), false})
+	}
+	if q.Channels > 0 {
+		rows = append(rows, infoRow{locales.TrackInfoChannelsLabel(), channelsName(q.Channels), false})
 	}
 	if length := lengthOf(t, info, f); length != "" {
 		rows = append(rows, infoRow{locales.TrackInfoLength(), length, false})
@@ -355,14 +335,8 @@ func sourceLine(t media.Track, info app.TrackInfo) string {
 	return line
 }
 
-// formatName names a codec in its kind of file, as "Opus in WebM", or
-// "FLAC" alone, which is both.
-func formatName(codec, container string) string { return app.FormatName(codec, container) }
-
 // kilohertz writes a sample rate as "44.1 kHz".
-func kilohertz(hz int) string {
-	return locales.FormatKilohertz(strconv.FormatFloat(float64(hz)/1000, 'f', -1, 64))
-}
+func kilohertz(hz int) string { return app.Kilohertz(hz) }
 
 // channelsName names a count of channels: "Mono", "Stereo", "5.1
 // surround", or "4 channels".

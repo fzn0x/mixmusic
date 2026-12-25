@@ -863,13 +863,14 @@ func (p *Player) onProgress() {
 	// A track of no length counts once it played countAfter, as it has no
 	// half: a live stream, or one its list didn't tell the length of, as
 	// the home page's shelves, until its stream tells it. The engine tells
-	// the time as a stream opens, before its length.
+	// the time as a stream opens, before its length, and of one that waits
+	// paused, as after switching queues, which counts once it plays on.
 	heard, length := p.withoutParts(pos, dur)
 	count := countAfter
 	if length > 0 {
 		count = min(countAfter, length/2)
 	}
-	if p.counted != entry.UID && heard >= count {
+	if !p.paused && p.counted != entry.UID && heard >= count {
 		p.counted = entry.UID
 		track := entry.Track
 		if track.DurationMs == 0 && !p.s.Live && p.s.Duration > 0 {

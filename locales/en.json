@@ -15915,6 +15915,52 @@
   "pullRefreshPull": "pull to refresh",
   "pullRefreshRefreshing": "refreshing",
   "pullRefreshRelease": "release to refresh",
+  "qualityDeviceChooses": "{device} chooses the quality",
+  "@qualityDeviceChooses": {
+    "description": "The quality of what plays, told in full, while a cast device plays it: MixMusic doesn't know what the device makes of it. {device} is its name, as Living room TV.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "qualityHigh": "High",
+  "@qualityHigh": {
+    "description": "A quality of audio, as a service names it, alone in a small badge beside the song that plays: better than normal, not lossless."
+  },
+  "qualityLossless": "Lossless",
+  "@qualityLossless": {
+    "description": "The quality of audio that keeps every sample, as FLAC does, alone in a small badge beside the song that plays, or before its bits and kHz, as in Lossless 24/96. Use the word music apps use in your language."
+  },
+  "qualityMono": "mono",
+  "@qualityMono": {
+    "description": "One channel of sound, at the end of a line as Opus, 131 kbit/s, 48 kHz, mono."
+  },
+  "qualityOnDevice": "On {device}",
+  "@qualityOnDevice": {
+    "description": "The quality of what plays, in a small badge beside the song, while a cast device plays it, which chooses the quality: where it plays. {device} is its name, as Living room TV.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "qualitySmaller": "a smaller copy from your server",
+  "@qualitySmaller": {
+    "description": "At the end of a line as Opus, 128 kbit/s, a smaller copy from your server: the user's own music server sends the song in fewer bits than its file has."
+  },
+  "qualitySpotify": "Spotify tells MixMusic nothing of its audio",
+  "@qualitySpotify": {
+    "description": "In place of a line as Opus, 131 kbit/s, 48 kHz, stereo, for a song that Spotify's own player plays."
+  },
+  "qualityStereo": "stereo",
+  "@qualityStereo": {
+    "description": "Two channels of sound, at the end of a line as Opus, 131 kbit/s, 48 kHz, stereo."
+  },
+  "qualityVeryHigh": "Very high",
+  "@qualityVeryHigh": {
+    "description": "A quality of audio, as a service names it, alone in a small badge beside the song that plays: better than High (qualityHigh), not lossless."
+  },
   "queueButtonAdd": "Add {title} to the queue",
   "@queueButtonAdd": {
     "description": "The label and tooltip of the button that shows in place of a song's or an episode's length while the pointer is over its row, and of one of the two buttons beside the play circle of a song's tile on Home, Explore and the now playing page. {title} is the song's or the episode's title.",

@@ -640,6 +640,7 @@ func (s *shell) start() {
 		s.p.Notices(func(n player.Notice) { s.update(func() { s.tell(n) }) }),
 		s.a.OnNavigate(func(target string) { s.update(func() { s.open(target) }) }),
 		s.followCast(),
+		s.followQuality(),
 		s.followRemote(),
 		s.followRooms(),
 		s.followOutput(),

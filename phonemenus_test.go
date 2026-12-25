@@ -476,7 +476,8 @@ func TestPhoneMenuOverKeyboard(t *testing.T) {
 	}
 	tt.SetInsets(47, 0, 336, 0)
 	settle(tt)
-	tapOn(t, s, tt, locales.TracksMoreFor("Lantern 1"))
+	// The first track's: the player bar lies over the next, over a keyboard.
+	tapOn(t, s, tt, locales.TracksMoreFor("Lantern 0"))
 	settle(tt)
 	at(34)
 	chooseDrawn(t, s, tt, locales.CollectionMore())

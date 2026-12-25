@@ -271,6 +271,8 @@ MixMusic is built on these projects:
   windows.
 - **[Material Color Utilities](https://github.com/material-foundation/material-color-utilities)**,
   whose HCT color science the Material themes' colors are a port of.
+- **[Simple Icons](https://simpleicons.org)**, whose drawings of the icons of
+  Spotify and YouTube Music mark where a song comes from.
 - **[FCast](https://docs.fcast.org)**, the open protocol MixMusic plays on
   FCast receivers with. MixMusic is an independent implementation of it,
   and isn't affiliated with FUTO; FCast is a registered trademark of FUTO.

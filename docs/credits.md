@@ -187,6 +187,8 @@ of its own.
     the Walnut themes' headings, in its semi-condensed extra bold;
   - [Inter](https://github.com/rsms/inter), by Rasmus Andersson, the
     full-screen lyrics' in the Glass style, in its bold for large text.
+- **[Simple Icons](https://simpleicons.org)**, whose drawings of the icons
+  of Spotify and YouTube Music mark where a song comes from.
 - **[Braccato](https://github.com/better-lyrics/braccato)**, by Boidushya
   Bhattacharya and Better Lyrics, whose timing the words of lyrics light by
   as they are sung.

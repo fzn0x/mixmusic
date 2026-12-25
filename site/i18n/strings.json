@@ -560,12 +560,12 @@
     "where": "#panel-search p"
   },
   {
-    "text": "A disc for Spotify",
+    "text": "Spotify",
     "kind": "text",
     "where": "#panel-search li"
   },
   {
-    "text": "A square for YouTube Music",
+    "text": "YouTube Music",
     "kind": "text",
     "where": "#panel-search li"
   },
@@ -1200,19 +1200,9 @@
     "where": "#download h3"
   },
   {
-    "text": "YouTube Music",
-    "kind": "text",
-    "where": "#download dt"
-  },
-  {
     "text": "yt-dlp, which MixMusic installs for you from Settings › Playback, and a JavaScript runtime on your PATH: Deno, Node.js, Bun or QuickJS.",
     "kind": "text",
     "where": "#download dd"
-  },
-  {
-    "text": "Spotify",
-    "kind": "text",
-    "where": "#download dt"
   },
   {
     "text": "Only your Spotify account, free or Premium: MixMusic signs in with your web session, and Spotify tracks play from their recording on YouTube Music. To play Spotify's own audio, an app of your own from the Spotify developer dashboard, made with an account that has Premium. <a href=\"https://mixmusic.functionx.dev/docs/spotify/\">The guide</a> walks through both.",

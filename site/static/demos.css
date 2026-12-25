@@ -29,7 +29,7 @@
   max-width: 460px;
   justify-self: start;
 }
-.demo .mark { width: 8px; height: 8px; }
+.demo .mark { width: 14px; height: 14px; }
 .demo .icon { flex: none; color: var(--ink-2); }
 .demo small { color: var(--ink-2); font-size: 0.8125rem; font-weight: 500; }
 

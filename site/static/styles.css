@@ -565,9 +565,10 @@ h3 { font-size: 1.3125rem; font-weight: 700; line-height: 1.25; letter-spacing: 
 
 .marks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; color: var(--ink); font-weight: 500; }
 .marks li { display: flex; align-items: center; gap: 10px; }
-.mark { flex: none; width: 12px; height: 12px; }
-.mark-spotify { background: var(--spotify); border-radius: 50%; }
-.mark-youtube { background: var(--youtube); border-radius: 2px; }
+/* The services' icons, as Simple Icons draws them, in the colour of each. */
+.mark { flex: none; width: 18px; height: 18px; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; forced-color-adjust: none; }
+.mark-spotify { background: var(--spotify); -webkit-mask-image: url("assets/mark-spotify.svg"); mask-image: url("assets/mark-spotify.svg"); }
+.mark-youtube { background: var(--youtube); -webkit-mask-image: url("assets/mark-youtube-music.svg"); mask-image: url("assets/mark-youtube-music.svg"); }
 
 .keys { margin: 0; display: grid; gap: 10px; }
 .keys div { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--outline); }
@@ -1355,7 +1356,7 @@ html.no-js .demo-wrap { display: none; }
 .merge-text { display: grid; min-width: 0; }
 .merge-text strong { font-weight: 700; font-size: 0.9375rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .merge-text > span { display: block; color: var(--ink-2); font-size: 0.8125rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.merge-text .mark { display: inline-block; width: 8px; height: 8px; margin-right: 6px; vertical-align: 1px; }
+.merge-text .mark { display: inline-block; width: 13px; height: 13px; margin-right: 6px; vertical-align: -2px; }
 .merge-note { color: var(--ink-2); font-size: 0.875rem; }
 
 .merge.is-live { height: 240vh; }
@@ -1387,7 +1388,7 @@ html.no-js .demo-wrap { display: none; }
   white-space: nowrap;
   will-change: transform, opacity;
 }
-.merge-label .mark { width: 10px; height: 10px; }
+.merge-label .mark { width: 16px; height: 16px; }
 .merge-label .icon { color: var(--ink-2); }
 .merge-row { transition: box-shadow var(--medium) var(--ease); }
 .merge.is-live .merge-row.is-merged { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--row-art, var(--ink)) 70%, transparent); }

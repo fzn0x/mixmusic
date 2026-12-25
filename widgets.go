@@ -646,42 +646,47 @@ func (s *shell) alert(title, message string, actions func()) ui.Element {
 	})
 }
 
-// sourceMark tells where a track comes from by a shape: a disc for
-// Spotify, a square for YouTube Music, a ring and its hole for the music
-// on this computer, two rings for MixMusic's own mixes.
+// sourceMarkSize is the size of the mark of where a track comes from.
+const sourceMarkSize = 15
+
+// sourceMark tells where a track comes from: the icon of Spotify or of YouTube
+// Music (serviceicons.go), a ring and its hole for the music on this computer,
+// two rings for MixMusic's own mixes.
 func (s *shell) sourceMark(source media.Source, on bool) {
+	const size = sourceMarkSize
 	k := &s.lk
-	ink := k.muted
+	ink, name := k.muted, ""
+	switch source {
+	case media.SourceSpotify:
+		ink, name = k.spotify, "spotify"
+	case media.SourceYouTube:
+		ink, name = k.youtube, "youtubeMusic"
+	}
 	switch {
 	case on && k.tonal:
 		ink = k.selectedSub
 	case on:
 		ink = k.accentText
-	case source == media.SourceSpotify:
-		ink = k.spotify
-	case source == media.SourceYouTube:
-		ink = k.youtube
 	}
-	ui.Box().Style(style.Width(10), style.Height(10), style.NoShrink(true)).Label(sourceName(source)).Draw(func(p *ui.Painter, r ui.Rect) {
-		switch source {
-		case media.SourceSpotify:
-			p.Fill(ui.Rect{X: r.X + 0.8, Y: r.Y + 0.8, W: 8.4, H: 8.4}, ink, 4.2)
-		case media.SourceYouTube:
-			p.Fill(ui.Rect{X: r.X + 1, Y: r.Y + 1, W: 8, H: 8}, ink, 0)
-		case media.SourceFile:
+	if name != "" {
+		ui.Icon(serviceIcons[name]).Style(style.FontSize(size), style.TextColor(ink), style.NoShrink(true)).Label(sourceName(source))
+		return
+	}
+	ui.Box().Style(style.Width(size), style.Height(size), style.NoShrink(true)).Label(sourceName(source)).Draw(func(p *ui.Painter, r ui.Rect) {
+		if source == media.SourceFile {
 			// A disc of a record, with its hole, for the music on the
 			// computer.
 			var d ui.Path
-			d.Circle(r.X+5, r.Y+5, 3.7)
-			p.StrokePath(&d, 1.3, ink)
-			p.Fill(ui.Rect{X: r.X + 4.2, Y: r.Y + 4.2, W: 1.6, H: 1.6}, ink, 0.8)
-		default:
-			var a, b ui.Path
-			a.Circle(r.X+3.6, r.Y+5, 2.8)
-			b.Circle(r.X+6.4, r.Y+5, 2.8)
-			p.StrokePath(&a, 1.3, ink)
-			p.StrokePath(&b, 1.3, ink)
+			d.Circle(r.X+7.5, r.Y+7.5, 5.5)
+			p.StrokePath(&d, 1.5, ink)
+			p.Fill(ui.Rect{X: r.X + 6.4, Y: r.Y + 6.4, W: 2.2, H: 2.2}, ink, 1.1)
+			return
 		}
+		var a, b ui.Path
+		a.Circle(r.X+5.4, r.Y+7.5, 4.2)
+		b.Circle(r.X+9.6, r.Y+7.5, 4.2)
+		p.StrokePath(&a, 1.5, ink)
+		p.StrokePath(&b, 1.5, ink)
 	})
 }
 

@@ -63,8 +63,8 @@ type Playback struct {
 	// outranks while both are set. It is off at first.
 	AudioAsAccountWhenAsked bool `json:"audioAsAccountWhenAsked"`
 	// AudioAsAccountOffered is set once MixMusic offered AudioAsAccount, as
-	// it saw the account has Premium, and the user answered: it offers it
-	// once.
+	// it saw the account has Premium, and the user answered, or once they
+	// chose in the settings: it offers it once.
 	AudioAsAccountOffered bool `json:"audioAsAccountOffered"`
 	// Crossfade overlaps tracks by this many whole seconds, from 0 to 30:
 	// the whole seconds of CrossfadeExact, which holds the half second

@@ -24,6 +24,12 @@ func (s *shell) audioAsAccountOffer() {
 	// asked and the accounts tell: the update's offer, which touch tells of
 	// as the user answers it, goes first.
 	due := func() bool {
+		// It waits as well while a prompt or the palette takes what the user
+		// types, whose next Space would answer it, as the accounts may tell of
+		// Premium at any time, and between two questions that wait their turn.
+		if s.naming.Get() != nil || s.paletteOpen.Get() || s.asking.Get() == nil && len(s.queued) > 0 {
+			return false
+		}
 		set, asking := s.prefs.Get(), s.asking.Get()
 		s.viewVer.Get()
 		if onPhone || set.AudioAsAccount || set.AudioAsAccountWhenAsked || set.AudioAsAccountOffered || s.offer != nil || asking != nil {

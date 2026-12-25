@@ -36,7 +36,7 @@ func allowAudio() {
 
 // version is the version of builds made without the mygo CLI, which links
 // the version of mygo.config.ts into the app.
-const version = "0.5.15"
+const version = "0.5.16"
 
 // gcPercent is how far Go's heap grows past what is in use before it
 // collects: a quarter, where Go's default lets it double. What MixMusic

@@ -725,41 +725,9 @@ func TestPhonePresenceSlowAfterItsPlace(t *testing.T) {
 	f.waitCalls(t, slices.Repeat([]string{"set"}, phoneBurst+1)...)
 }
 
-// TestPhonePresenceNoWindow leaves the module alone, without a word, while
-// it says MixMusic shows no window, as once swiped away from the recent
-// apps while music plays, and calls it again as MixMusic comes back to the
-// foreground; the Settings don't say the Discord app is missing (#1151).
-func TestPhonePresenceNoWindow(t *testing.T) {
-	f := &fakePhoneDiscord{err: discordphone.ErrNoWindow}
-	onPhoneWithDiscord(t, f)
-	now := time.Now()
-	phoneNow = func() time.Time { return now }
-	track := statusYouTube
-	p := &presence{}
-	report := func(i int) {
-		p.update(phoneDesktop(nil), NowPlaying{Track: &track, Playing: true, PositionMs: 60_000 + 1000*i})
-		waitPresence(t, p)
-	}
-	for i := range 5 {
-		report(i)
-	}
-	p.mu.Lock()
-	warned := p.warned
-	p.mu.Unlock()
-	if got := f.got(); !reflect.DeepEqual(got, []string{"set"}) || warned || PhoneDiscordMissing() {
-		t.Errorf("without a window, five reports called the module %q, warned %v, and tell the Discord app missing %v", got, warned, PhoneDiscordMissing())
-	}
-	f.mu.Lock()
-	f.err = nil
-	f.mu.Unlock()
-	p.woke()
-	f.waitCalls(t, "set", "set")
-	waitPresence(t, p)
-}
-
 // TestPhonePresenceWokeSameTrack tells Discord the track that still plays
 // again as MixMusic comes back to the foreground, though nothing changed:
-// its status may have gone with MixMusic's window (#1151).
+// its status may have gone with a Discord app that ended (#1151).
 func TestPhonePresenceWokeSameTrack(t *testing.T) {
 	f := &fakePhoneDiscord{}
 	onPhoneWithDiscord(t, f)
@@ -898,10 +866,10 @@ func TestPresenceClearsAfterARefusal(t *testing.T) {
 }
 
 // TestPhonePresenceWokeKeptPaused tells Discord a status kept while paused
-// as MixMusic comes back to the foreground, where the module said it had
-// no window, though the player sends no report while paused (#1151).
+// as MixMusic comes back to the foreground, where the module refused it,
+// though the player sends no report while paused (#1151).
 func TestPhonePresenceWokeKeptPaused(t *testing.T) {
-	f := &fakePhoneDiscord{err: discordphone.ErrNoWindow}
+	f := &fakePhoneDiscord{err: errors.New("refused")}
 	onPhoneWithDiscord(t, f)
 	track := statusYouTube
 	p := &presence{}

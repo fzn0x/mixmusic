@@ -1,6 +1,8 @@
 package com.github.fzn0x.mixmusic.internal.discordphone
 
+import android.content.Context
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
@@ -15,7 +17,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import java.lang.ref.WeakReference
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -75,6 +76,24 @@ private const val CLOSE_MS = 4_000L
  * status shows or an answer is awaited.
  */
 private object Sdk {
+    /**
+     * What the SDK binds to the Discord app's service from, and unbinds
+     * from, all it asks of the activity it wants: one that never shows,
+     * over a context of the app's, which lasts as long as its process.
+     * Android unbinds what an activity bound once it's destroyed, as when
+     * MixMusic is swiped away from the recent apps while music plays,
+     * without telling the SDK, which would send to a connection that's
+     * gone: the status stayed on the song it showed (#1698).
+     *
+     * Its context is its own, as an activity sets itself on the one it's
+     * given. It's made on the main thread, as an activity must be.
+     */
+    private class Reach(context: Context) : android.app.Activity() {
+        init {
+            attachBaseContext(context)
+        }
+    }
+
     /** The Discord app's package, whose service the SDK binds to. */
     private const val DISCORD = "com.discord"
 
@@ -89,38 +108,26 @@ private object Sdk {
     private var until = 0L
     private var callbacks: Job? = null
 
-    /**
-     * The activity the SDK was last given, which it binds to the Discord
-     * app's service from, and unbinds from: the main thread's.
-     */
-    private var engine: WeakReference<android.app.Activity>? = null
+    /** What the SDK reaches the Discord app through: the main thread's. */
+    private var reach: Reach? = null
 
     /**
      * Loads the SDK's library, by its class's initializer, which the
      * Discord app's service needs loaded, and then the shim's, which
-     * links to it.
+     * links to it, and gives the SDK its Reach, once.
      */
-    fun load() {
+    suspend fun load() {
         if (loaded) return
         Class.forName(SDK_INIT, true, Sdk::class.java.classLoader)
         System.loadLibrary("discordphone")
-        loaded = true
-    }
-
-    /** MixMusic's activity, unless it shows none or is going: on the main thread. */
-    suspend fun window(): android.app.Activity? = withContext(Dispatchers.Main) {
-        Native.activity?.takeUnless { it.isFinishing || it.isDestroyed }
-    }
-
-    /**
-     * Gives the SDK activity, on the main thread, as Discord's guide does
-     * from onCreate: again once Android made another.
-     */
-    suspend fun giveActivity(activity: android.app.Activity) = withContext(Dispatchers.Main) {
-        if (engine?.get() !== activity) {
-            Class.forName(SDK_INIT).getMethod("setEngineActivity", android.app.Activity::class.java).invoke(null, activity)
-            engine = WeakReference(activity)
+        withContext(Dispatchers.Main) {
+            if (reach == null) {
+                val made = Reach(Native.context.createConfigurationContext(Configuration()))
+                Class.forName(SDK_INIT).getMethod("setEngineActivity", android.app.Activity::class.java).invoke(null, made)
+                reach = made
+            }
         }
+        loaded = true
     }
 
     /** Whether the Discord app is installed: the SDK's manifest lets MixMusic see it. */
@@ -156,33 +163,12 @@ private object Sdk {
 /**
  * A Presence of the SDK's: its client, made by its first Set, on the
  * application of the last, which Close ends.
- *
- * A client reaches the Discord app's service through the activity it was
- * made with, which the SDK binds the service from: Android unbinds what an
- * activity bound as it's destroyed, as when MixMusic is swiped away from
- * the recent apps while music plays, without telling the SDK, which would
- * send to a connection that's gone. So a Set makes the client again once
- * that activity is gone or another shows: it ends the old one first, which
- * then sends nothing more, and gives the SDK the new activity. The SDK
- * unbinds the old one's service later, on the main thread, through
- * whichever activity it has by then, and catches the failure when that
- * isn't the one that bound it: Android already unbound what a destroyed
- * activity bound. Without a window, there's none to reach the Discord app
- * through: ErrNoWindow.
  */
 private class SdkPresence : Presence {
     // The SDK thread's.
     private var client = 0L
     private var appID = 0L
     private var closed = false
-    /** The activity the client was made with. */
-    private var madeWith: WeakReference<android.app.Activity>? = null
-
-    /** Whether the client's activity is gone, or isn't window's. */
-    private fun stale(window: android.app.Activity?): Boolean {
-        val made = madeWith?.get()
-        return client != 0L && (made == null || made.isDestroyed || (window != null && window !== made))
-    }
 
     /** Ends the client, which ends its status: on the SDK's thread. */
     private fun drop() {
@@ -190,7 +176,6 @@ private class SdkPresence : Presence {
         val c = client
         client = 0L
         appID = 0L
-        madeWith = null
         if (c != 0L) SdkNative.drop(c)
     }
 
@@ -201,18 +186,9 @@ private class SdkPresence : Presence {
         withContext(Sdk.thread) {
             Sdk.load()
             check(!closed) { "the Discord status of this device was closed" }
-            val window = Sdk.window()
-            if (stale(window)) drop()
             if (client == 0L) {
-                val activity = window ?: throw DiscordphoneException(DiscordphoneError.NO_WINDOW)
-                // After the old client's end, so that it sends nothing
-                // more; its unbinding, which the SDK posts, may run
-                // after this and fail harmlessly.
-                Sdk.giveActivity(activity)
-                check(!closed) { "the Discord status of this device was closed" }
                 client = SdkNative.create()
                 if (client == 0L) throw OutOfMemoryError("Discord's Social SDK: no client")
-                madeWith = WeakReference(activity)
             }
             if (id != this@SdkPresence.appID) {
                 SdkNative.setApplicationId(client, id)
@@ -267,12 +243,6 @@ private class SdkPresence : Presence {
         if (!Sdk.discordInstalled()) throw DiscordphoneException(DiscordphoneError.NO_DISCORD)
         withContext(Sdk.thread) {
             if (client == 0L) return@withContext
-            // A client whose activity is gone reaches nothing: its end
-            // ends its status.
-            if (stale(null)) {
-                drop()
-                return@withContext
-            }
             SdkNative.clear(client)
             Sdk.showing.remove(this@SdkPresence)
             Sdk.runCallbacks(CLEARED_MS)
@@ -295,7 +265,7 @@ private class SdkPresence : Presence {
             try {
                 if (closed) return@launch
                 closed = true
-                if (client != 0L && !stale(null)) {
+                if (client != 0L) {
                     Sdk.showing.remove(this@SdkPresence)
                     SdkNative.clear(client)
                     val end = SystemClock.uptimeMillis() + CLEARED_MS

@@ -631,14 +631,11 @@ the time and the buttons.
   ID is wrong. While music plays, MixMusic tries again a few seconds
   later, as Android may only be starting the Discord app, then less
   often, up to a minute apart. It also tries as you come back to it.
-  Swiping
-  MixMusic away from the recent apps while music plays ends the status
-  until you open MixMusic again, as Discord's SDK reaches the Discord app
-  through MixMusic's window. MixMusic
-  asks for no Discord sign-in of its own, and leaves out what the SDK
-  has for voice chat: its Bluetooth permissions and its microphone
-  service. The microphone permission stays, for Identify a song, which
-  asks for it when first used.
+  The status goes on with the music when you swipe MixMusic away from
+  the recent apps. MixMusic asks for no Discord sign-in of its own, and
+  leaves out what the SDK has for voice chat: its Bluetooth permissions
+  and its microphone service. The microphone permission stays, for
+  Identify a song, which asks for it when first used.
   The release's APKs carry the SDK; a copy built from the source
   carries it only when its builder downloads the SDK with a Discord
   developer account, as [CONTRIBUTING.md](../CONTRIBUTING.md) tells, and

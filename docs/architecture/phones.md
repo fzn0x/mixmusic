@@ -478,18 +478,16 @@ Discord app installed and signed in. A C shim (`kotlin/src/main/c`)
 calls the SDK's C API, `cdiscord.h`, over JNI, with texts as UTF-8 bytes.
 One thread makes every call of the SDK's and runs its callbacks, every
 100 ms while a status shows or an answer is awaited, and never otherwise.
-The Kotlin gives the SDK MixMusic's activity (`setEngineActivity`), checks
-that the Discord app is installed, waits up to 4 s for the SDK's answer,
-and tells a missing app, one that refuses or doesn't answer, as
-`ErrNoDiscord`. It names every status, as the SDK calls one without a name
-"Game". The SDK binds to the Discord app's service from the activity it
-was given, and Android unbinds what an activity bound as it is
-destroyed, as when MixMusic is swiped away from the recent apps while
-music plays, without the SDK knowing: so a client is made again once the
-activity it was made with is gone or another shows, the old one ended
-before the SDK gets the new activity, and without a window a Set returns
-`ErrNoWindow`, which presence takes as quiet until MixMusic comes back
-to the foreground (`presence.woke`). Close clears the status, runs the
+The Kotlin checks that the Discord app is installed, waits up to 4 s for
+the SDK's answer, and tells a missing app, one that refuses or doesn't
+answer, as `ErrNoDiscord`. It names every status, as the SDK calls one without a name
+"Game". The SDK wants the app's activity (`setEngineActivity`), which it
+only binds to the Discord app's service from, and Android unbinds what an
+activity bound as it is destroyed, as when MixMusic is swiped away from
+the recent apps while music plays, without the SDK knowing: the status
+stayed on the song it showed (#1698). So the Kotlin gives it one of its
+own (`Reach`), which never shows and is never destroyed, over a context
+of the app's. Close clears the status, runs the
 callbacks a moment, and ends the client, and returns once it has: the
 next client's first call waits for it (`phoneTurn`), so an old client's
 end can't end the new one's status.

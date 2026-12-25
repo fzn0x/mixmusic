@@ -33,14 +33,16 @@ func TestStreamsIn(t *testing.T) {
 
 // TestQualityOfOlderFiles reads the settings of a MixMusic of before the
 // quality over a metered connection, and writes them so that one reads
-// data saver there still: what it changes is the choice.
+// data saver there still.
 func TestQualityOfOlderFiles(t *testing.T) {
 	for file, want := range map[string]Quality{
 		`{}`: "",
-		`{"quality": "best", "saverOnMetered": true}`:            QualitySaver,
-		`{"quality": "best", "saverOnMetered": false}`:           "",
-		`{"saverOnMetered": true, "qualityOnMetered": "normal"}`: QualitySaver, // turned on by an older one
-		`{"saverOnMetered": false, "qualityOnMetered": "saver"}`: "",           // turned off by one
+		`{"quality": "best", "saverOnMetered": true}`:  QualitySaver,
+		`{"quality": "best", "saverOnMetered": false}`: "",
+		// Changed by hand, in one key only.
+		`{"saverOnMetered": true, "qualityOnMetered": "normal"}`: QualityNormal,
+		`{"saverOnMetered": false, "qualityOnMetered": "saver"}`: QualitySaver,
+		`{"saverOnMetered": true, "qualityOnMetered": "other"}`:  QualitySaver,
 		`{"qualityOnMetered": "normal"}`:                         QualityNormal,
 		`{"qualityOnMetered": "best"}`:                           QualityBest,
 	} {

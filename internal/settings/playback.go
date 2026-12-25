@@ -60,9 +60,8 @@ type Playback struct {
 	QualityOnMetered Quality `json:"qualityOnMetered"`
 	// SaverOnMetered is set while QualityOnMetered is QualitySaver, which
 	// it told alone before there was a choice (#914), so that an older
-	// MixMusic streams so too. When they differ, as after an older
-	// MixMusic changed it, it is the one that was set last, and OnMetered
-	// says so.
+	// MixMusic streams so too. OnMetered reads it of a file that holds no
+	// QualityOnMetered, as an older MixMusic writes one.
 	SaverOnMetered bool `json:"saverOnMetered"`
 	// AudioAsAccount asks for the audio of YouTube Music's tracks as the
 	// user's account, while they're signed in to YouTube Music, for
@@ -364,14 +363,15 @@ func (p Playback) clean(d Playback) Playback {
 }
 
 // OnMetered returns the quality of the streams over a metered connection,
-// "" for Quality's: QualityOnMetered, unless SaverOnMetered says another,
-// as in a file from before it, or one that an older MixMusic changed.
+// "" for Quality's: QualityOnMetered, or SaverOnMetered's in a file of
+// before it.
 func (p Playback) OnMetered() Quality {
-	switch q := p.QualityOnMetered; {
-	case p.SaverOnMetered:
-		return QualitySaver
-	case q == QualityBest, q == QualityNormal:
+	switch q := p.QualityOnMetered; q {
+	case QualityBest, QualityNormal, QualitySaver:
 		return q
+	}
+	if p.SaverOnMetered {
+		return QualitySaver
 	}
 	return ""
 }

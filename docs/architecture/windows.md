@@ -272,6 +272,28 @@ belongs to its main thread: what finishes elsewhere comes back through
   lights are one `groundLights` bitmap of their colours, as Aurora's
   (#325); the drifting ones move it a step every `auroraFrame`, and hold
   still under Reduce Motion.
+- **The glass** of the Glass layout (`glass.go`, #1479, #1716). Its panes,
+  the player bar and what opens over the window (`menuFace`, `pane`), are a
+  `lens`: MyGo's `glass.Effect`, which blurs what is under the pane, bends
+  it along the edge and lights the rim. The lens brings every colour under it
+  between two lights, `low` and `high`, that `lensOf` narrows for each theme
+  until the text and the muted text read at 4.5:1 over all of them. The other
+  surfaces lie on the ground, which is soft already: they are clear sheets
+  that blur nothing, as light as `glassFill` finds that text reads on over
+  the lightest ground (`glassGround`), and the accent, the errors' colour and
+  the services' marks come nearer the text as far as they must
+  (`TestGlassReadsOnAnyCover`, `TestGlassLensReads`). Without a GPU and on
+  phones a pane is its tint, nearly solid, and with Reduce transparency or
+  while `saving` it is solid.
+- **The see-through sidebar** (`seethrough.go`). The Glass layout asks the
+  system for a material behind the main window (`windowMaterial`), as the
+  window opens and as the layout changes (`setLook`): Acrylic on Windows,
+  where only a window made with one can show it, and the sidebar's on macOS.
+  While
+  `Context.Vibrancy` says that it shows, `seeThrough` is true, the ground and
+  the moving cover paint `beside` the rail alone, and the player bar starts
+  beside it (`railSide`). Where it doesn't, or a picture of the user's own
+  lies behind the whole window, the rail is a sheet over the ground.
 - **The typeface** (`typeface.go`): the text's and the titles' families
   in Settings replace the theme's, or MixMusic's own on phones, tablets
   and TVs (`themeFaces`), in `newLook` (`chosenFace`), where the

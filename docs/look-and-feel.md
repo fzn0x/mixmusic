@@ -50,6 +50,15 @@ In `settings.json`, the layout is `"layout"`: `"blend"`, `"expressive"`,
   you choose there to itself: another layout goes back to its own.
 - **With any theme.** Every built-in theme wears it. **Glass Dark** is made
   for it, and **Glasshouse** is the light one of glass.
+- **Glass that bends what is under it.** The player bar, the menus, the
+  messages and the dialogs bend the page along their edges, as a lens does,
+  and catch the light at their rim. The page's colours show through them.
+- **A sidebar you see through.** On Windows 11 22H2 and later and on macOS,
+  what is behind MixMusic's window shows through the sidebar, blurred. On
+  Windows it does from the next start after you choose the layout. On Linux
+  and on older Windows, while your computer asks for less transparency, and
+  with a [picture of your own](#a-picture-of-your-own), the sidebar is a
+  sheet of glass over the ground.
 - **Text stays easy to read.** In each theme, the glass is only as clear as
   leaves its text easy to read over a white cover and over a black one.
 - **In a narrow window.** On phones, on small tablets and in a window less

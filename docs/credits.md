@@ -198,9 +198,10 @@ of its own.
   the colour of the theme
   [Lyric Glow](https://github.com/better-lyrics/themes), by MatiuxXcd.
 - **The Glass layout and the Glass Dark theme** are after two themes: the
-  surfaces, the hairlines and the blur are Lyric Glow's, whose first layout
-  came from [Lucid](https://github.com/drago-oo/lucid-theme), by drago-oo,
-  and the player bar's shape and shadow are
+  shapes, the theme's surfaces and hairlines and the top bar's blur are Lyric
+  Glow's, whose first layout came from
+  [Lucid](https://github.com/drago-oo/lucid-theme), by drago-oo, and the
+  player bar's shadow is
   [Clarity](https://github.com/alfzcore/Clarity-Theme)'s, by Al Farrizi.
 - **[pywal](https://github.com/dylanaraps/pywal)** and
   **[matugen](https://github.com/InioX/matugen)**, whose colour files

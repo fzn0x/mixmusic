@@ -290,7 +290,7 @@
   "appearanceThemeTitle": "Gaia",
   "appearanceTypeface": "Letra-mota",
   "appearanceTypefaceDescription": "Testuaren letra-mota eta tituluena: gaiarena, MixMusic-ekin datorren bat, ordenagailu honek duen bat, edo zure .ttf edo .otf fitxategi bat. Letra-mota bati falta zaizkion karaktereak sistemaren letra-motatik datoz.",
-  "appearanceTypefaceDescriptionDevice": "Testuaren letra-mota eta tituluena: gaiarena, MixMusic-ekin datorren bat, gailu honek duen bat, edo zure .ttf edo .otf fitxategi bat. Letra-mota bati falta zaizkion karaktereak sistemaren letra-motatik datoz.",
+  "appearanceTypefaceDescriptionDevice": "Testuaren letra-mota eta tituluena: MixMusic-ekin datorren bat, gailu honek duen bat, edo zure .ttf edo .otf fitxategi bat. Letra-mota bati falta zaizkion karaktereak sistemaren letra-motatik datoz.",
   "appearanceTypefaceFile": "Letra-mota fitxategia…",
   "appearanceTypefaceFileFailed": "Ezin izan da letra-mota fitxategia gehitu: {error}",
   "appearanceTypefaceFileFilter": "Letra-motak",

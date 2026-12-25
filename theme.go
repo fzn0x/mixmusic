@@ -211,11 +211,7 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 	k.scrim = col(alpha(bg, 0.72))
 	k.raised = col(over(p.surface2, bg))
 	k.radius = cssLength(th.Radius)
-	k.body = fontFamily(th.Fonts.Body)
-	k.display = fontFamily(th.Fonts.Display)
-	if th.Fonts.Display == "" {
-		k.display = k.body
-	}
+	k.body, k.display = themeFaces(th)
 	// The typeface the user chose, apart for the text and the titles, in
 	// place of the theme's (typeface.go).
 	if f := chosenFace(s.TextFont); f != "" {
@@ -309,6 +305,22 @@ func cssLength(s string) float32 {
 		return 0
 	}
 	return float32(v * unit)
+}
+
+// themeFaces are the faces of the text and of the titles in theme th: its
+// own on a computer, MixMusic's on a phone, a tablet or a TV, whatever the
+// theme names. Each face has widths of its own, and a screen as narrow as a
+// phone's has no room to spare for them: buttons wrapped in one theme and
+// not in the next, and titles were cut at other letters (#1572).
+func themeFaces(th addons.Theme) (body, display string) {
+	if onPhone {
+		return face, face
+	}
+	body = fontFamily(th.Fonts.Body)
+	if th.Fonts.Display == "" {
+		return body, body
+	}
+	return body, fontFamily(th.Fonts.Display)
 }
 
 // fontFamily picks the first family of a CSS font stack that MixMusic or

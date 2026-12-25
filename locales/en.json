@@ -1082,9 +1082,9 @@
   "@appearanceTypefaceDescription": {
     "description": "Under Typeface in Settings › Appearance › Colour and type."
   },
-  "appearanceTypefaceDescriptionDevice": "The face of the text, and that of the titles: the theme's, one MixMusic comes with, one this device has, or a .ttf or .otf file of yours. Letters a face lacks come from the system's font.",
+  "appearanceTypefaceDescriptionDevice": "The face of the text, and that of the titles: one MixMusic comes with, one this device has, or a .ttf or .otf file of yours. Letters a face lacks come from the system's font.",
   "@appearanceTypefaceDescriptionDevice": {
-    "description": "Under Typeface in Settings › Appearance › Colour and type, on a phone or a tablet, as appearanceTypefaceDescription is on a computer."
+    "description": "Under Typeface in Settings › Appearance › Colour and type, on a phone or a tablet, as appearanceTypefaceDescription is on a computer; a theme sets no face there."
   },
   "appearanceTypefaceFile": "Font file…",
   "@appearanceTypefaceFile": {
@@ -1117,7 +1117,7 @@
   },
   "appearanceTypefaceTheme": "The theme's",
   "@appearanceTypefaceTheme": {
-    "description": "The first choice of each menu of Typeface, in Settings › Appearance: the face the theme sets."
+    "description": "The first choice of each menu of Typeface, in Settings › Appearance, on a computer: the face the theme sets."
   },
   "appearanceTypefaceTitles": "Titles",
   "@appearanceTypefaceTitles": {

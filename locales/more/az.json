@@ -290,7 +290,7 @@
   "appearanceThemeTitle": "Tema",
   "appearanceTypeface": "Şrift",
   "appearanceTypefaceDescription": "Mətnin və başlıqların şrifti: temanınkı, MixMusic ilə gələn, bu kompüterdə olan və ya öz .ttf ya da .otf faylınız. Şriftdə olmayan hərflər sistemin şriftindən gəlir.",
-  "appearanceTypefaceDescriptionDevice": "Mətnin və başlıqların şrifti: temanınkı, MixMusic ilə gələn, bu cihazda olan və ya öz .ttf ya da .otf faylınız. Şriftdə olmayan hərflər sistemin şriftindən gəlir.",
+  "appearanceTypefaceDescriptionDevice": "Mətnin və başlıqların şrifti: MixMusic ilə gələn, bu cihazda olan və ya öz .ttf ya da .otf faylınız. Şriftdə olmayan hərflər sistemin şriftindən gəlir.",
   "appearanceTypefaceFile": "Şrift faylı…",
   "appearanceTypefaceFileFailed": "Şrift faylını əlavə etmək alınmadı: {error}",
   "appearanceTypefaceFileFilter": "Şriftlər",

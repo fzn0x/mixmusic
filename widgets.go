@@ -360,12 +360,25 @@ var systemBarNames = func(s *shell) bool { return s.router.InSystemStack() }
 // the page, it shows only the pivots: a heading of its own would say the
 // title again just under the bar (#1032).
 func (s *shell) pageHeaderWith(title string, pivots []string, counts []int, selected *ui.Signal[int], end func()) {
-	s.pageHeaderOf(title, pivots, counts, selected, end, false)
+	s.pageHeaderOf(title, pivots, counts, selected, end, chipsWrap)
 }
 
-// pageHeaderOf is pageHeaderWith whose chips, with fill, share out the
-// room of each of their lines, as wide as what the page shows under them.
-func (s *shell) pageHeaderOf(title string, pivots []string, counts []int, selected *ui.Signal[int], end func(), fill bool) {
+// chipRow is how a page's chips take the room they have.
+type chipRow int
+
+const (
+	// chipsWrap goes on over lines.
+	chipsWrap chipRow = iota
+	// chipsFill does too, and the chips share out the room of each line,
+	// as wide as what the page shows under them.
+	chipsFill
+	// chipsLine keeps to one line, which a finger scrolls across where
+	// the screen is too narrow for them all (chipsWith).
+	chipsLine
+)
+
+// pageHeaderOf is pageHeaderWith whose chips take their room as row says.
+func (s *shell) pageHeaderOf(title string, pivots []string, counts []int, selected *ui.Signal[int], end func(), row chipRow) {
 	s.setHeadTitle(title)
 	k := &s.lk
 	if systemBarNames(s) {
@@ -375,7 +388,7 @@ func (s *shell) pageHeaderOf(title string, pivots []string, counts []int, select
 		title = ""
 	}
 	if k.headings != headingsLight {
-		s.plainHeader(title, pivots, counts, selected, end, fill)
+		s.plainHeader(title, pivots, counts, selected, end, row)
 		return
 	}
 	word := k.words(title)
@@ -472,7 +485,7 @@ func (s *shell) pageHeaderOf(title string, pivots []string, counts []int, select
 // ones, as the pane widens. It shrinks to fit the pane on one line, down
 // to 60% of its size, and wraps under that. Chips under it switch the
 // page's sections.
-func (s *shell) plainHeader(title string, pivots []string, counts []int, selected *ui.Signal[int], end func(), fill bool) {
+func (s *shell) plainHeader(title string, pivots []string, counts []int, selected *ui.Signal[int], end func(), row chipRow) {
 	k := &s.lk
 	letter, leading := float32(0.5), float32(1.12)
 	if k.headings == headingsBold {
@@ -502,7 +515,7 @@ func (s *shell) plainHeader(title string, pivots []string, counts []int, selecte
 				style.SingleLine(func() bool { return ratio() >= 0.6 }))
 		}
 		if len(pivots) > 0 && selected != nil {
-			s.chipsWith(pivots, counts, selected, end, fill)
+			s.chipsWith(pivots, counts, selected, end, row)
 		}
 	})
 }
@@ -511,26 +524,62 @@ func (s *shell) plainHeader(title string, pivots []string, counts []int, selecte
 // in the fill of what is chosen; counts[i] counts what one shows, unless
 // it's below 0.
 func (s *shell) chips(pivots []string, counts []int, selected *ui.Signal[int]) {
-	s.chipsWith(pivots, counts, selected, nil, false)
+	s.chipsWith(pivots, counts, selected, nil, chipsWrap)
 }
 
-// chipsWith is chips with end after them, if set. With fill they share out
-// the room each line of them leaves.
-func (s *shell) chipsWith(pivots []string, counts []int, selected *ui.Signal[int], end func(), fill bool) {
+// chipsWith is chips with end after them, if set, which take their room as
+// row says.
+func (s *shell) chipsWith(pivots []string, counts []int, selected *ui.Signal[int], end func(), row chipRow) {
+	if row != chipsLine {
+		s.chipsRow(pivots, counts, end, selected, func(i int) { selected.Set(i) }, row)
+		return
+	}
+	// Kept apart from the page, which is made again as one is chosen. The
+	// new line first shows where the one before was, then goes on to the
+	// chip chosen: asked to scroll before it shows, it started over.
+	at := s.pagePath + " chips"
+	line := s.shelfAt(at)
+	if s.chipChosen == at {
+		ui.AfterFrame(func() {
+			// Until a frame shows it, the line may be made again.
+			if s.chipChosen == at {
+				s.chipChosen = ""
+				// The first shows the line's start and the last its end,
+				// with those between them on the way, whole.
+				line.ScrollTo(line.MaxX()*float32(selected.Peek())/float32(max(len(pivots)-1, 1)), 0, ui.Smooth)
+			}
+		})
+	}
+	// The line reaches the screen's edges, past the page's own, where a
+	// chip cut in two tells there are more, and leaves room over and under
+	// the chips for the ring of the one with the focus.
+	ring, edge := s.lk.theme.FocusRingOffset+s.lk.theme.FocusRingWidth, s.lk.gutter
+	ui.ScrollView().Key("chip-line").Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.NoShrink(true), style.Height(32+2*ring),
+		style.Margin(-ring, -edge), style.Padding(ring, edge)).TrackScroll(line).Children(func() {
+		s.chipsRow(pivots, counts, end, selected, func(i int) {
+			s.chipChosen = at
+			selected.Set(i)
+		}, row)
+	})
+}
+
+// chipsRow is the row of chipsWith's chips, which run choose with the
+// place of the one the user chooses.
+func (s *shell) chipsRow(pivots []string, counts []int, end func(), selected *ui.Signal[int], choose func(i int), row chipRow) {
 	k := &s.lk
-	ui.Row().Style(style.Gap(8), style.Wrap(true), style.Align(style.Center)).Children(func() {
+	ui.Row().Style(style.Gap(8), style.Wrap(row != chipsLine), style.Align(style.Center)).Children(func() {
 		for i, p := range pivots {
 			on := func() bool { return selected.Get() == i }
 			b := s.buttonBase().Key("pivot-"+p).Style(style.Height(32), style.Padding(0, 16, 0, 16), style.Gap(6), style.Radius(k.round(32)), style.Cursor(style.CursorPointer),
 				style.Background(k.surface2), style.TextColor(k.text), s.hover(style.Background(k.surface2.Mix(k.text, 0.08))), style.Pressed(style.Background(k.surface3)),
 				s.hoverWhile(on, style.Background(k.selected)), style.When(on, style.Background(k.selected), style.TextColor(k.selectedText), style.Pressed(style.Background(k.selected))),
 				s.pressLook(0.95, 0)).Label(p)
-			if fill {
+			if row == chipsFill {
 				// From its own width, as what grows starts from none: it
 				// goes to the next line before its name is cut.
 				b.Style(style.Grow(1), style.Basis(style.Auto), style.Justify(style.Center))
 			}
-			b.AccessSelected(on).OnClick(func() { selected.Set(i) })
+			b.AccessSelected(on).OnClick(func() { choose(i) })
 			b.Children(func() {
 				ui.Text(k.sentence(p)).Style(style.FontSize(k.smallSize()), style.SingleLine(true), k.labelAttr())
 				if i < len(counts) && counts[i] >= 0 {

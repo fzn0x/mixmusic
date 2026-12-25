@@ -290,7 +290,7 @@
   "appearanceThemeTitle": "Tema",
   "appearanceTypeface": "Jenis huruf",
   "appearanceTypefaceDescription": "Jenis huruf teks, dan jenis huruf tajuk: milik tema, yang disertakan dengan MixMusic, yang ada pada komputer ini, atau fail .ttf atau .otf anda. Huruf yang tiada pada sesuatu jenis huruf diambil daripada fon sistem.",
-  "appearanceTypefaceDescriptionDevice": "Jenis huruf teks, dan jenis huruf tajuk: milik tema, yang disertakan dengan MixMusic, yang ada pada peranti ini, atau fail .ttf atau .otf anda. Huruf yang tiada pada sesuatu jenis huruf diambil daripada fon sistem.",
+  "appearanceTypefaceDescriptionDevice": "Jenis huruf teks, dan jenis huruf tajuk: yang disertakan dengan MixMusic, yang ada pada peranti ini, atau fail .ttf atau .otf anda. Huruf yang tiada pada sesuatu jenis huruf diambil daripada fon sistem.",
   "appearanceTypefaceFile": "Fail fon…",
   "appearanceTypefaceFileFailed": "Tidak dapat menambah fail fon: {error}",
   "appearanceTypefaceFileFilter": "Fon",

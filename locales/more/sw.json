@@ -290,7 +290,7 @@
   "appearanceThemeTitle": "Mandhari",
   "appearanceTypeface": "Fonti",
   "appearanceTypefaceDescription": "Fonti ya maandishi, na ile ya vichwa: ya mandhari, moja inayokuja na MixMusic, moja iliyo kwenye kompyuta hii, au faili lako la .ttf au .otf. Herufi ambazo fonti haina hutoka kwenye fonti ya mfumo.",
-  "appearanceTypefaceDescriptionDevice": "Fonti ya maandishi, na ile ya vichwa: ya mandhari, moja inayokuja na MixMusic, moja iliyo kwenye kifaa hiki, au faili lako la .ttf au .otf. Herufi ambazo fonti haina hutoka kwenye fonti ya mfumo.",
+  "appearanceTypefaceDescriptionDevice": "Fonti ya maandishi, na ile ya vichwa: moja inayokuja na MixMusic, moja iliyo kwenye kifaa hiki, au faili lako la .ttf au .otf. Herufi ambazo fonti haina hutoka kwenye fonti ya mfumo.",
   "appearanceTypefaceFile": "Faili la fonti…",
   "appearanceTypefaceFileFailed": "Imeshindwa kuongeza faili la fonti: {error}",
   "appearanceTypefaceFileFilter": "Fonti",

@@ -290,7 +290,7 @@
   "appearanceThemeTitle": "Թեմա",
   "appearanceTypeface": "Տառատեսակ",
   "appearanceTypefaceDescription": "Տեքստի տառատեսակը և վերնագրերինը՝ թեմայինը, MixMusic-ի հետ եկածը, այս համակարգչում եղածը կամ Ձեր .ttf կամ .otf ֆայլը։ Տառատեսակում բացակայող տառերը վերցվում են համակարգի տառատեսակից։",
-  "appearanceTypefaceDescriptionDevice": "Տեքստի տառատեսակը և վերնագրերինը՝ թեմայինը, MixMusic-ի հետ եկածը, այս սարքում եղածը կամ Ձեր .ttf կամ .otf ֆայլը։ Տառատեսակում բացակայող տառերը վերցվում են համակարգի տառատեսակից։",
+  "appearanceTypefaceDescriptionDevice": "Տեքստի տառատեսակը և վերնագրերինը՝ MixMusic-ի հետ եկածը, այս սարքում եղածը կամ Ձեր .ttf կամ .otf ֆայլը։ Տառատեսակում բացակայող տառերը վերցվում են համակարգի տառատեսակից։",
   "appearanceTypefaceFile": "Տառատեսակի ֆայլ…",
   "appearanceTypefaceFileFailed": "Չհաջողվեց ավելացնել տառատեսակի ֆայլը՝ {error}",
   "appearanceTypefaceFileFilter": "Տառատեսակներ",

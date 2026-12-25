@@ -290,7 +290,7 @@
   "appearanceThemeTitle": "Tema",
   "appearanceTypeface": "Pismo",
   "appearanceTypefaceDescription": "Pismo teksta i pismo naslova: iz teme, jedno koje dolazi s MixMusicom, jedno koje ovo računalo ima ili vaša datoteka .ttf ili .otf. Znakovi kojih u pismu nema dolaze iz pisma sustava.",
-  "appearanceTypefaceDescriptionDevice": "Pismo teksta i pismo naslova: iz teme, jedno koje dolazi s MixMusicom, jedno koje ovaj uređaj ima ili vaša datoteka .ttf ili .otf. Znakovi kojih u pismu nema dolaze iz pisma sustava.",
+  "appearanceTypefaceDescriptionDevice": "Pismo teksta i pismo naslova: jedno koje dolazi s MixMusicom, jedno koje ovaj uređaj ima ili vaša datoteka .ttf ili .otf. Znakovi kojih u pismu nema dolaze iz pisma sustava.",
   "appearanceTypefaceFile": "Datoteka fonta…",
   "appearanceTypefaceFileFailed": "Dodavanje datoteke fonta nije uspjelo: {error}",
   "appearanceTypefaceFileFilter": "Fontovi",

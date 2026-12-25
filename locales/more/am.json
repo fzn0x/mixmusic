@@ -290,7 +290,7 @@
   "appearanceThemeTitle": "ገጽታ",
   "appearanceTypeface": "ቅርጸ-ቁምፊ",
   "appearanceTypefaceDescription": "የጽሑፉና የርዕሶቹ ቅርጸ-ቁምፊ፦ የገጽታው፣ ከMixMusic ጋር የሚመጣ፣ በዚህ ኮምፒውተር ላይ ያለ፣ ወይም የራስዎ .ttf ወይም .otf ፋይል። ቅርጸ-ቁምፊው የሌሉት ፊደላት ከሲስተሙ ቅርጸ-ቁምፊ ይመጣሉ።",
-  "appearanceTypefaceDescriptionDevice": "የጽሑፉና የርዕሶቹ ቅርጸ-ቁምፊ፦ የገጽታው፣ ከMixMusic ጋር የሚመጣ፣ በዚህ መሣሪያ ላይ ያለ፣ ወይም የራስዎ .ttf ወይም .otf ፋይል። ቅርጸ-ቁምፊው የሌሉት ፊደላት ከሲስተሙ ቅርጸ-ቁምፊ ይመጣሉ።",
+  "appearanceTypefaceDescriptionDevice": "የጽሑፉና የርዕሶቹ ቅርጸ-ቁምፊ፦ ከMixMusic ጋር የሚመጣ፣ በዚህ መሣሪያ ላይ ያለ፣ ወይም የራስዎ .ttf ወይም .otf ፋይል። ቅርጸ-ቁምፊው የሌሉት ፊደላት ከሲስተሙ ቅርጸ-ቁምፊ ይመጣሉ።",
   "appearanceTypefaceFile": "የቅርጸ-ቁምፊ ፋይል…",
   "appearanceTypefaceFileFailed": "የቅርጸ-ቁምፊ ፋይሉን ማከል አልተቻለም፦ {error}",
   "appearanceTypefaceFileFilter": "ቅርጸ-ቁምፊዎች",

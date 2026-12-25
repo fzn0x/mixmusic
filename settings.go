@@ -88,7 +88,11 @@ func (s *shell) settingsPage(r *ui.Route) {
 	})
 	s.pageScroll(func() {
 		// On a phone they reach the end of the settings under them (#1225).
-		s.pageHeaderOf(locales.SettingsTitle(), names, nil, pick, nil, s.phone.on)
+		row := chipsWrap
+		if s.phone.on {
+			row = chipsFill
+		}
+		s.pageHeaderOf(locales.SettingsTitle(), names, nil, pick, nil, row)
 		s.findBox(r, tab)
 		s.sectionView(r, func(tab string) {
 			selected := max(slices.Index(tabs, tab), 0)

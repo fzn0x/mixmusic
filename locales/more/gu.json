@@ -290,7 +290,7 @@
   "appearanceThemeTitle": "થીમ",
   "appearanceTypeface": "ફૉન્ટ",
   "appearanceTypefaceDescription": "ટેક્સ્ટનો ફૉન્ટ, અને હેડિંગનો: થીમનો, MixMusic સાથે આવતો, આ કમ્પ્યુટરમાં હોય તે, અથવા તમારી પોતાની .ttf કે .otf ફાઇલ. ફૉન્ટમાં ન હોય તેવા અક્ષરો સિસ્ટમના ફૉન્ટમાંથી આવે છે.",
-  "appearanceTypefaceDescriptionDevice": "ટેક્સ્ટનો ફૉન્ટ, અને હેડિંગનો: થીમનો, MixMusic સાથે આવતો, આ ડિવાઇસમાં હોય તે, અથવા તમારી પોતાની .ttf કે .otf ફાઇલ. ફૉન્ટમાં ન હોય તેવા અક્ષરો સિસ્ટમના ફૉન્ટમાંથી આવે છે.",
+  "appearanceTypefaceDescriptionDevice": "ટેક્સ્ટનો ફૉન્ટ, અને હેડિંગનો: MixMusic સાથે આવતો, આ ડિવાઇસમાં હોય તે, અથવા તમારી પોતાની .ttf કે .otf ફાઇલ. ફૉન્ટમાં ન હોય તેવા અક્ષરો સિસ્ટમના ફૉન્ટમાંથી આવે છે.",
   "appearanceTypefaceFile": "ફૉન્ટ ફાઇલ…",
   "appearanceTypefaceFileFailed": "ફૉન્ટ ફાઇલ ઉમેરી શકાઈ નહીં: {error}",
   "appearanceTypefaceFileFilter": "ફૉન્ટ",

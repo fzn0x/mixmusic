@@ -290,7 +290,7 @@
   "appearanceThemeTitle": "Tema",
   "appearanceTypeface": "Fonte",
   "appearanceTypefaceDescription": "A fonte do texto e a dos títulos: a do tema, uma que vem com o MixMusic, uma que este computador tem ou um arquivo .ttf ou .otf seu. As letras que faltam em uma fonte vêm da fonte do sistema.",
-  "appearanceTypefaceDescriptionDevice": "A fonte do texto e a dos títulos: a do tema, uma que vem com o MixMusic, uma que este dispositivo tem ou um arquivo .ttf ou .otf seu. As letras que faltam em uma fonte vêm da fonte do sistema.",
+  "appearanceTypefaceDescriptionDevice": "A fonte do texto e a dos títulos: uma que vem com o MixMusic, uma que este dispositivo tem ou um arquivo .ttf ou .otf seu. As letras que faltam em uma fonte vêm da fonte do sistema.",
   "appearanceTypefaceFile": "Arquivo de fonte…",
   "appearanceTypefaceFileFailed": "Não foi possível adicionar o arquivo de fonte: {error}",
   "appearanceTypefaceFileFilter": "Fontes",

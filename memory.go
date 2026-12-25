@@ -42,10 +42,12 @@ func (m *movingCovers) trim() {
 	}
 }
 
-// phoneEffects are fx as a phone or a tablet draws them: no blur of what
+// phoneEffects are fx as a phone, a tablet or a TV draws them: no blur of what
 // shows under the dialogs and panels, which show their colour instead,
-// nor the glow of the titles (#907).
+// nor the glow of the titles (#907). Nor what gives the titles other
+// widths, as a theme there changes the colours alone (themeFaces).
 func phoneEffects(fx effects) effects {
 	fx.blur, fx.glow = 0, 0
+	fx.italic, fx.prompt = false, false
 	return fx
 }

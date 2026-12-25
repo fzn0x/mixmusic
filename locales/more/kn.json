@@ -290,7 +290,7 @@
   "appearanceThemeTitle": "ಥೀಮ್",
   "appearanceTypeface": "ಅಕ್ಷರಶೈಲಿ",
   "appearanceTypefaceDescription": "ಪಠ್ಯದ ಮತ್ತು ಶೀರ್ಷಿಕೆಗಳ ಅಕ್ಷರಶೈಲಿ: ಥೀಮ್‌ನದು, MixMusic ಜೊತೆ ಬರುವುದು, ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿರುವುದು, ಅಥವಾ ನಿಮ್ಮದೇ .ttf ಅಥವಾ .otf ಫೈಲ್. ಅಕ್ಷರಶೈಲಿಯಲ್ಲಿ ಇಲ್ಲದ ಅಕ್ಷರಗಳು ಸಿಸ್ಟಂನ ಫಾಂಟ್‌ನಿಂದ ಬರುತ್ತವೆ.",
-  "appearanceTypefaceDescriptionDevice": "ಪಠ್ಯದ ಮತ್ತು ಶೀರ್ಷಿಕೆಗಳ ಅಕ್ಷರಶೈಲಿ: ಥೀಮ್‌ನದು, MixMusic ಜೊತೆ ಬರುವುದು, ಈ ಸಾಧನದಲ್ಲಿರುವುದು, ಅಥವಾ ನಿಮ್ಮದೇ .ttf ಅಥವಾ .otf ಫೈಲ್. ಅಕ್ಷರಶೈಲಿಯಲ್ಲಿ ಇಲ್ಲದ ಅಕ್ಷರಗಳು ಸಿಸ್ಟಂನ ಫಾಂಟ್‌ನಿಂದ ಬರುತ್ತವೆ.",
+  "appearanceTypefaceDescriptionDevice": "ಪಠ್ಯದ ಮತ್ತು ಶೀರ್ಷಿಕೆಗಳ ಅಕ್ಷರಶೈಲಿ: MixMusic ಜೊತೆ ಬರುವುದು, ಈ ಸಾಧನದಲ್ಲಿರುವುದು, ಅಥವಾ ನಿಮ್ಮದೇ .ttf ಅಥವಾ .otf ಫೈಲ್. ಅಕ್ಷರಶೈಲಿಯಲ್ಲಿ ಇಲ್ಲದ ಅಕ್ಷರಗಳು ಸಿಸ್ಟಂನ ಫಾಂಟ್‌ನಿಂದ ಬರುತ್ತವೆ.",
   "appearanceTypefaceFile": "ಫಾಂಟ್ ಫೈಲ್…",
   "appearanceTypefaceFileFailed": "ಫಾಂಟ್ ಫೈಲ್ ಸೇರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: {error}",
   "appearanceTypefaceFileFilter": "ಫಾಂಟ್‌ಗಳು",

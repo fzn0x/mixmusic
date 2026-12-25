@@ -269,7 +269,8 @@ belongs to its main thread: what finishes elsewhere comes back through
   (#325); the drifting ones move it a step every `auroraFrame`, and hold
   still under Reduce Motion.
 - **The typeface** (`typeface.go`): the text's and the titles' families
-  in Settings replace the theme's in `newLook` (`chosenFace`), where the
+  in Settings replace the theme's, or MixMusic's own on phones, tablets
+  and TVs (`themeFaces`), in `newLook` (`chosenFace`), where the
   computer has them; the layouts' weights stay. A font file the user adds
   is read and copied into the data folder's `fonts` by
   `System.AddFont` (`internal/app/fonts.go`), which reads its family from

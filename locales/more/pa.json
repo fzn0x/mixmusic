@@ -290,7 +290,7 @@
   "appearanceThemeTitle": "ਥੀਮ",
   "appearanceTypeface": "ਫ਼ੌਂਟ",
   "appearanceTypefaceDescription": "ਟੈਕਸਟ ਦਾ ਫ਼ੌਂਟ, ਅਤੇ ਸਿਰਲੇਖਾਂ ਦਾ: ਥੀਮ ਵਾਲਾ, MixMusic ਨਾਲ ਆਉਣ ਵਾਲਾ, ਇਸ ਕੰਪਿਊਟਰ ਉੱਤੇ ਮੌਜੂਦ, ਜਾਂ ਤੁਹਾਡੀ ਆਪਣੀ .ttf ਜਾਂ .otf ਫ਼ਾਈਲ। ਜਿਹੜੇ ਅੱਖਰ ਕਿਸੇ ਫ਼ੌਂਟ ਵਿੱਚ ਨਹੀਂ ਹੁੰਦੇ, ਉਹ ਸਿਸਟਮ ਦੇ ਫ਼ੌਂਟ ਤੋਂ ਆਉਂਦੇ ਹਨ।",
-  "appearanceTypefaceDescriptionDevice": "ਟੈਕਸਟ ਦਾ ਫ਼ੌਂਟ, ਅਤੇ ਸਿਰਲੇਖਾਂ ਦਾ: ਥੀਮ ਵਾਲਾ, MixMusic ਨਾਲ ਆਉਣ ਵਾਲਾ, ਇਸ ਡੀਵਾਈਸ ਉੱਤੇ ਮੌਜੂਦ, ਜਾਂ ਤੁਹਾਡੀ ਆਪਣੀ .ttf ਜਾਂ .otf ਫ਼ਾਈਲ। ਜਿਹੜੇ ਅੱਖਰ ਕਿਸੇ ਫ਼ੌਂਟ ਵਿੱਚ ਨਹੀਂ ਹੁੰਦੇ, ਉਹ ਸਿਸਟਮ ਦੇ ਫ਼ੌਂਟ ਤੋਂ ਆਉਂਦੇ ਹਨ।",
+  "appearanceTypefaceDescriptionDevice": "ਟੈਕਸਟ ਦਾ ਫ਼ੌਂਟ, ਅਤੇ ਸਿਰਲੇਖਾਂ ਦਾ: MixMusic ਨਾਲ ਆਉਣ ਵਾਲਾ, ਇਸ ਡੀਵਾਈਸ ਉੱਤੇ ਮੌਜੂਦ, ਜਾਂ ਤੁਹਾਡੀ ਆਪਣੀ .ttf ਜਾਂ .otf ਫ਼ਾਈਲ। ਜਿਹੜੇ ਅੱਖਰ ਕਿਸੇ ਫ਼ੌਂਟ ਵਿੱਚ ਨਹੀਂ ਹੁੰਦੇ, ਉਹ ਸਿਸਟਮ ਦੇ ਫ਼ੌਂਟ ਤੋਂ ਆਉਂਦੇ ਹਨ।",
   "appearanceTypefaceFile": "ਫ਼ੌਂਟ ਫ਼ਾਈਲ…",
   "appearanceTypefaceFileFailed": "ਫ਼ੌਂਟ ਫ਼ਾਈਲ ਜੋੜੀ ਨਹੀਂ ਜਾ ਸਕੀ: {error}",
   "appearanceTypefaceFileFilter": "ਫ਼ੌਂਟ",

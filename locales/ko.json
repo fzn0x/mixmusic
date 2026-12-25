@@ -290,7 +290,7 @@
   "appearanceThemeTitle": "테마",
   "appearanceTypeface": "글꼴",
   "appearanceTypefaceDescription": "본문과 제목의 글꼴입니다. 테마의 글꼴, MixMusic에 포함된 글꼴, 이 컴퓨터에 있는 글꼴 또는 내 .ttf나 .otf 파일 중에서 고를 수 있습니다. 글꼴에 없는 글자는 시스템 글꼴로 표시됩니다.",
-  "appearanceTypefaceDescriptionDevice": "본문과 제목의 글꼴입니다. 테마의 글꼴, MixMusic에 포함된 글꼴, 이 기기에 있는 글꼴 또는 내 .ttf나 .otf 파일 중에서 고를 수 있습니다. 글꼴에 없는 글자는 시스템 글꼴로 표시됩니다.",
+  "appearanceTypefaceDescriptionDevice": "본문과 제목의 글꼴입니다. MixMusic에 포함된 글꼴, 이 기기에 있는 글꼴 또는 내 .ttf나 .otf 파일 중에서 고를 수 있습니다. 글꼴에 없는 글자는 시스템 글꼴로 표시됩니다.",
   "appearanceTypefaceFile": "글꼴 파일…",
   "appearanceTypefaceFileFailed": "글꼴 파일을 추가하지 못했습니다: {error}",
   "appearanceTypefaceFileFilter": "글꼴",

@@ -290,7 +290,7 @@
   "appearanceThemeTitle": "Motiv",
   "appearanceTypeface": "Písmo",
   "appearanceTypefaceDescription": "Písmo textu a písmo nadpisů: z motivu, jedno z dodávaných s MixMusic, jedno z tohoto počítače nebo váš soubor .ttf či .otf. Znaky, které písmu chybí, se vezmou ze systémového písma.",
-  "appearanceTypefaceDescriptionDevice": "Písmo textu a písmo nadpisů: z motivu, jedno z dodávaných s MixMusic, jedno z tohoto zařízení nebo váš soubor .ttf či .otf. Znaky, které písmu chybí, se vezmou ze systémového písma.",
+  "appearanceTypefaceDescriptionDevice": "Písmo textu a písmo nadpisů: jedno z dodávaných s MixMusic, jedno z tohoto zařízení nebo váš soubor .ttf či .otf. Znaky, které písmu chybí, se vezmou ze systémového písma.",
   "appearanceTypefaceFile": "Soubor písma…",
   "appearanceTypefaceFileFailed": "Soubor písma se nepodařilo přidat: {error}",
   "appearanceTypefaceFileFilter": "Písma",

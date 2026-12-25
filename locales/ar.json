@@ -290,7 +290,7 @@
   "appearanceThemeTitle": "المظهر",
   "appearanceTypeface": "الخط",
   "appearanceTypefaceDescription": "خط النص، وخط العناوين: خط المظهر، أو خط يأتي مع MixMusic، أو خط موجود على هذا الكمبيوتر، أو ملف .ttf أو .otf خاص بك. والحروف التي يفتقر إليها الخط تأتي من خط النظام.",
-  "appearanceTypefaceDescriptionDevice": "خط النص، وخط العناوين: خط المظهر، أو خط يأتي مع MixMusic، أو خط موجود على هذا الجهاز، أو ملف .ttf أو .otf خاص بك. والحروف التي يفتقر إليها الخط تأتي من خط النظام.",
+  "appearanceTypefaceDescriptionDevice": "خط النص، وخط العناوين: خط يأتي مع MixMusic، أو خط موجود على هذا الجهاز، أو ملف .ttf أو .otf خاص بك. والحروف التي يفتقر إليها الخط تأتي من خط النظام.",
   "appearanceTypefaceFile": "ملف خط…",
   "appearanceTypefaceFileFailed": "تعذّرت إضافة ملف الخط: {error}",
   "appearanceTypefaceFileFilter": "الخطوط",

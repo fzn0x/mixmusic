@@ -290,7 +290,7 @@
   "appearanceThemeTitle": "Giao diện",
   "appearanceTypeface": "Phông chữ",
   "appearanceTypefaceDescription": "Phông chữ của văn bản và của tiêu đề: của giao diện, một phông đi kèm MixMusic, một phông có trên máy tính này, hoặc tệp .ttf hay .otf của bạn. Những chữ mà phông thiếu sẽ lấy từ phông chữ của hệ thống.",
-  "appearanceTypefaceDescriptionDevice": "Phông chữ của văn bản và của tiêu đề: của giao diện, một phông đi kèm MixMusic, một phông có trên thiết bị này, hoặc tệp .ttf hay .otf của bạn. Những chữ mà phông thiếu sẽ lấy từ phông chữ của hệ thống.",
+  "appearanceTypefaceDescriptionDevice": "Phông chữ của văn bản và của tiêu đề: một phông đi kèm MixMusic, một phông có trên thiết bị này, hoặc tệp .ttf hay .otf của bạn. Những chữ mà phông thiếu sẽ lấy từ phông chữ của hệ thống.",
   "appearanceTypefaceFile": "Tệp phông chữ…",
   "appearanceTypefaceFileFailed": "Không thể thêm tệp phông chữ: {error}",
   "appearanceTypefaceFileFilter": "Phông chữ",

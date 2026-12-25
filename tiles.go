@@ -384,6 +384,18 @@ func (s *shell) shelf(key, title string, tiles func()) {
 	s.shelfWith(key, title, nil, tiles)
 }
 
+// shelfAt is where the shelf at, a page and a key of its own there, or
+// another row that scrolls sideways, is scrolled to, which stays as the
+// page is made again.
+func (s *shell) shelfAt(at string) *ui.ScrollState {
+	st := s.shelfScroll[at]
+	if st == nil {
+		st = ui.NewScrollState()
+		s.shelfScroll[at] = st
+	}
+	return st
+}
+
 // shelfWith is a shelf with links in its title's row, as to make what it
 // shows. Its arrows scroll it by most of its width.
 func (s *shell) shelfWith(key, title string, links, tiles func()) {
@@ -391,11 +403,7 @@ func (s *shell) shelfWith(key, title string, links, tiles func()) {
 	// A shelf of each page keeps its own place: two pages of a kind show
 	// at once as one slides in.
 	at := s.pagePath + " " + key
-	st := s.shelfScroll[at]
-	if st == nil {
-		st = ui.NewScrollState()
-		s.shelfScroll[at] = st
-	}
+	st := s.shelfAt(at)
 	col := ui.Column().Key(key).Style(style.Margin(0, 0, k.sections()))
 	if s.shelfMore.reveal == at {
 		// A shelf turned back into its row from under its grid shows

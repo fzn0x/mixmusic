@@ -140,7 +140,7 @@ type Appearance struct {
 	// TextFont is the family the interface's text is set in, in place of
 	// the theme's: one MixMusic carries, one the computer has, or one of
 	// a font file kept in the data folder's fonts (#602). The theme's
-	// while empty.
+	// while empty, or Selawik on a phone, a tablet or a TV (#1572).
 	TextFont string `json:"textFont"`
 	// TitleFont is the family of the titles, in place of the theme's, as
 	// TextFont is of the text.

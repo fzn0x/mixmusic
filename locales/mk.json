@@ -290,7 +290,7 @@
   "appearanceThemeTitle": "Тема",
   "appearanceTypeface": "Писмо",
   "appearanceTypefaceDescription": "Писмото на текстот и она на насловите: од темата, едно што доаѓа со MixMusic, едно што го има овој компјутер или Ваша датотека .ttf или .otf. Буквите што ги нема во писмото доаѓаат од системското писмо.",
-  "appearanceTypefaceDescriptionDevice": "Писмото на текстот и она на насловите: од темата, едно што доаѓа со MixMusic, едно што го има овој уред или Ваша датотека .ttf или .otf. Буквите што ги нема во писмото доаѓаат од системското писмо.",
+  "appearanceTypefaceDescriptionDevice": "Писмото на текстот и она на насловите: едно што доаѓа со MixMusic, едно што го има овој уред или Ваша датотека .ttf или .otf. Буквите што ги нема во писмото доаѓаат од системското писмо.",
   "appearanceTypefaceFile": "Датотека со фонт…",
   "appearanceTypefaceFileFailed": "Не успеа додавањето на датотеката со фонт: {error}",
   "appearanceTypefaceFileFilter": "Фонтови",

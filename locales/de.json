@@ -290,7 +290,7 @@
   "appearanceThemeTitle": "Design",
   "appearanceTypeface": "Schrift",
   "appearanceTypefaceDescription": "Die Schrift des Textes und die der Titel: die des Designs, eine, die MixMusic mitbringt, eine auf diesem Computer oder eine eigene .ttf- oder .otf-Datei. Zeichen, die einer Schrift fehlen, kommen aus der Schrift des Systems.",
-  "appearanceTypefaceDescriptionDevice": "Die Schrift des Textes und die der Titel: die des Designs, eine, die MixMusic mitbringt, eine auf diesem Gerät oder eine eigene .ttf- oder .otf-Datei. Zeichen, die einer Schrift fehlen, kommen aus der Schrift des Systems.",
+  "appearanceTypefaceDescriptionDevice": "Die Schrift des Textes und die der Titel: eine, die MixMusic mitbringt, eine auf diesem Gerät oder eine eigene .ttf- oder .otf-Datei. Zeichen, die einer Schrift fehlen, kommen aus der Schrift des Systems.",
   "appearanceTypefaceFile": "Schriftdatei…",
   "appearanceTypefaceFileFailed": "Die Schriftdatei konnte nicht hinzugefügt werden: {error}",
   "appearanceTypefaceFileFilter": "Schriftarten",

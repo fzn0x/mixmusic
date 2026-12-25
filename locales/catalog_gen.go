@@ -4462,20 +4462,22 @@ func (msgs Messages) AppearanceTypefaceDescription() string {
 	return Catalog.Format(msgs.locale, "appearanceTypefaceDescription", nil)
 }
 
-// AppearanceTypefaceDescriptionDevice says "The face of the text, and that of the titles: the theme's, one MixMusic comes with, one this device has, or a .ttf or…"
+// AppearanceTypefaceDescriptionDevice says "The face of the text, and that of the titles: one MixMusic comes with, one this device has, or a .ttf or .otf file of…"
 // in the language the app shows.
 //
 // Under Typeface in Settings › Appearance › Colour and type, on a phone
-// or a tablet, as appearanceTypefaceDescription is on a computer.
+// or a tablet, as appearanceTypefaceDescription is on a computer; a theme
+// sets no face there.
 func AppearanceTypefaceDescriptionDevice() string {
 	return Catalog.Say("appearanceTypefaceDescriptionDevice", nil)
 }
 
-// AppearanceTypefaceDescriptionDevice says "The face of the text, and that of the titles: the theme's, one MixMusic comes with, one this device has, or a .ttf or…"
+// AppearanceTypefaceDescriptionDevice says "The face of the text, and that of the titles: one MixMusic comes with, one this device has, or a .ttf or .otf file of…"
 // in the language of msgs.
 //
 // Under Typeface in Settings › Appearance › Colour and type, on a phone
-// or a tablet, as appearanceTypefaceDescription is on a computer.
+// or a tablet, as appearanceTypefaceDescription is on a computer; a theme
+// sets no face there.
 func (msgs Messages) AppearanceTypefaceDescriptionDevice() string {
 	return Catalog.Format(msgs.locale, "appearanceTypefaceDescriptionDevice", nil)
 }
@@ -4595,8 +4597,8 @@ func (msgs Messages) AppearanceTypefaceText() string {
 // AppearanceTypefaceTheme says "The theme's"
 // in the language the app shows.
 //
-// The first choice of each menu of Typeface, in Settings › Appearance:
-// the face the theme sets.
+// The first choice of each menu of Typeface, in Settings › Appearance, on
+// a computer: the face the theme sets.
 func AppearanceTypefaceTheme() string {
 	return Catalog.Say("appearanceTypefaceTheme", nil)
 }
@@ -4604,8 +4606,8 @@ func AppearanceTypefaceTheme() string {
 // AppearanceTypefaceTheme says "The theme's"
 // in the language of msgs.
 //
-// The first choice of each menu of Typeface, in Settings › Appearance:
-// the face the theme sets.
+// The first choice of each menu of Typeface, in Settings › Appearance, on
+// a computer: the face the theme sets.
 func (msgs Messages) AppearanceTypefaceTheme() string {
 	return Catalog.Format(msgs.locale, "appearanceTypefaceTheme", nil)
 }

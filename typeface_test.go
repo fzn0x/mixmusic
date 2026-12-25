@@ -12,6 +12,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/colorfile"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // TestTypefaceLook sets the text and the titles apart in the faces chosen,
@@ -56,6 +57,38 @@ func TestFaceChoices(t *testing.T) {
 	}
 	if !slices.Contains(got, "Gone Face") || slices.Contains(got, faceSemilight) {
 		t.Errorf("the faces are %q", got)
+	}
+}
+
+// TestPhoneTypeface leaves the themes' faces out on a phone, for every theme
+// to put things in the same places (#1572): the text and the titles take
+// MixMusic's own, or the face the user chose, and the menus offer no
+// theme's. A computer keeps the themes' faces.
+func TestPhoneTypeface(t *testing.T) {
+	registerFonts()
+	s := newTestShell(t)
+	look := func(theme, text, title string) look {
+		st := settings.Default()
+		st.FollowSystem, st.Theme, st.TextFont, st.TitleFont = false, theme, text, title
+		return newLook(st, s.inv.Themes, true, "", colorfile.Colors{})
+	}
+	if k := look("mochi", "", ""); k.body != faceRound || k.display != faceRound {
+		t.Errorf("Mochi's faces on a computer are %q and %q, want %q", k.body, k.display, faceRound)
+	}
+	if got := defaultFace(); got != locales.AppearanceTypefaceTheme() {
+		t.Errorf("a computer's menus start with %q", got)
+	}
+	asDevice(t, "android", 390, 844)
+	for _, th := range s.inv.Themes {
+		if k := look(th.ID, "", ""); k.body != face || k.display != face {
+			t.Errorf("%s: the faces on a phone are %q and %q, want %q", th.ID, k.body, k.display, face)
+		}
+	}
+	if k := look("mochi", "Roboto Flex", "Archivo SemiCondensed"); k.body != faceMaterial || k.display != faceArchivo {
+		t.Errorf("the faces chosen are %q and %q on a phone", k.body, k.display)
+	}
+	if got := faceChoices(defaultFace(), "Font file…", ""); !slices.Equal(got[:len(ownFaces)], ownFaces) || slices.Contains(got[1:], face) {
+		t.Errorf("a phone's menus offer %q", got)
 	}
 }
 

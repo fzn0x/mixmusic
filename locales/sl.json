@@ -290,7 +290,7 @@
   "appearanceThemeTitle": "Tema",
   "appearanceTypeface": "Pisava",
   "appearanceTypefaceDescription": "Pisava besedila in pisava naslovov: od teme, ena, ki jo prinaša MixMusic, ena, ki jo ima ta računalnik, ali vaša datoteka .ttf ali .otf. Črke, ki jih pisava nima, pridejo iz sistemske pisave.",
-  "appearanceTypefaceDescriptionDevice": "Pisava besedila in pisava naslovov: od teme, ena, ki jo prinaša MixMusic, ena, ki jo ima ta naprava, ali vaša datoteka .ttf ali .otf. Črke, ki jih pisava nima, pridejo iz sistemske pisave.",
+  "appearanceTypefaceDescriptionDevice": "Pisava besedila in pisava naslovov: ena, ki jo prinaša MixMusic, ena, ki jo ima ta naprava, ali vaša datoteka .ttf ali .otf. Črke, ki jih pisava nima, pridejo iz sistemske pisave.",
   "appearanceTypefaceFile": "Datoteka pisave …",
   "appearanceTypefaceFileFailed": "Datoteke pisave ni bilo mogoče dodati: {error}",
   "appearanceTypefaceFileFilter": "Pisave",

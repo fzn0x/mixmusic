@@ -54,7 +54,11 @@ func (s *shell) homePage() {
 				pivot = 0
 				ui.Current().Post(func() { pick.Set(0) })
 			}
-			s.pageHeader(locales.HomeTitle(), labels, pick)
+			row := chipsWrap
+			if onPhone {
+				row = chipsLine
+			}
+			s.pageHeaderOf(locales.HomeTitle(), labels, nil, pick, nil, row)
 			s.homeFilter = filters[pivot]
 			s.toolProblems()
 			accounts := fetch(s, "accounts", func(ctx context.Context) (app.AccountsStatus, error) { return s.svc.Accounts.Status(ctx), nil })

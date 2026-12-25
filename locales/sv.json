@@ -290,7 +290,7 @@
   "appearanceThemeTitle": "Tema",
   "appearanceTypeface": "Typsnitt",
   "appearanceTypefaceDescription": "Typsnittet för texten och för rubrikerna: temats, ett som följer med MixMusic, ett som den här datorn har eller en egen .ttf- eller .otf-fil. Bokstäver som ett typsnitt saknar hämtas från systemets typsnitt.",
-  "appearanceTypefaceDescriptionDevice": "Typsnittet för texten och för rubrikerna: temats, ett som följer med MixMusic, ett som den här enheten har eller en egen .ttf- eller .otf-fil. Bokstäver som ett typsnitt saknar hämtas från systemets typsnitt.",
+  "appearanceTypefaceDescriptionDevice": "Typsnittet för texten och för rubrikerna: ett som följer med MixMusic, ett som den här enheten har eller en egen .ttf- eller .otf-fil. Bokstäver som ett typsnitt saknar hämtas från systemets typsnitt.",
   "appearanceTypefaceFile": "Typsnittsfil…",
   "appearanceTypefaceFileFailed": "Det gick inte att lägga till typsnittsfilen: {error}",
   "appearanceTypefaceFileFilter": "Typsnitt",

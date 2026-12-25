@@ -290,7 +290,7 @@
   "appearanceThemeTitle": "佈景主題",
   "appearanceTypeface": "字型",
   "appearanceTypefaceDescription": "內文和標題的字型：可以是佈景主題的字型、MixMusic 內建的字型、這部電腦上的字型，或你自己的 .ttf 或 .otf 檔案。字型缺少的字元會使用系統字型。",
-  "appearanceTypefaceDescriptionDevice": "內文和標題的字型：可以是佈景主題的字型、MixMusic 內建的字型、這部裝置上的字型，或你自己的 .ttf 或 .otf 檔案。字型缺少的字元會使用系統字型。",
+  "appearanceTypefaceDescriptionDevice": "內文和標題的字型：可以是 MixMusic 內建的字型、這部裝置上的字型，或你自己的 .ttf 或 .otf 檔案。字型缺少的字元會使用系統字型。",
   "appearanceTypefaceFile": "字型檔…",
   "appearanceTypefaceFileFailed": "無法新增字型檔：{error}",
   "appearanceTypefaceFileFilter": "字型",

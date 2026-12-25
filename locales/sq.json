@@ -290,7 +290,7 @@
   "appearanceThemeTitle": "Tema",
   "appearanceTypeface": "Shkronjat",
   "appearanceTypefaceDescription": "Shkronjat e tekstit dhe ato të titujve: të temës, ato që vijnë me MixMusic, ato që ka ky kompjuter, ose një skedar .ttf ose .otf i juaji. Germat që u mungojnë vijnë nga fonti i sistemit.",
-  "appearanceTypefaceDescriptionDevice": "Shkronjat e tekstit dhe ato të titujve: të temës, ato që vijnë me MixMusic, ato që ka kjo pajisje, ose një skedar .ttf ose .otf i juaji. Germat që u mungojnë vijnë nga fonti i sistemit.",
+  "appearanceTypefaceDescriptionDevice": "Shkronjat e tekstit dhe ato të titujve: ato që vijnë me MixMusic, ato që ka kjo pajisje, ose një skedar .ttf ose .otf i juaji. Germat që u mungojnë vijnë nga fonti i sistemit.",
   "appearanceTypefaceFile": "Skedar fonti…",
   "appearanceTypefaceFileFailed": "Skedari i fontit nuk u shtua dot: {error}",
   "appearanceTypefaceFileFilter": "Fontet",

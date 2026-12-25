@@ -290,7 +290,7 @@
   "appearanceThemeTitle": "Тема",
   "appearanceTypeface": "Шрифт",
   "appearanceTypefaceDescription": "Шрифт тексту й шрифт заголовків: з теми, вбудований у MixMusic, установлений на цьому комп'ютері або ваш файл .ttf чи .otf. Літери, яких немає в шрифті, беруться із системного шрифту.",
-  "appearanceTypefaceDescriptionDevice": "Шрифт тексту й шрифт заголовків: з теми, вбудований у MixMusic, установлений на цьому пристрої або ваш файл .ttf чи .otf. Літери, яких немає в шрифті, беруться із системного шрифту.",
+  "appearanceTypefaceDescriptionDevice": "Шрифт тексту й шрифт заголовків: вбудований у MixMusic, установлений на цьому пристрої або ваш файл .ttf чи .otf. Літери, яких немає в шрифті, беруться із системного шрифту.",
   "appearanceTypefaceFile": "Файл шрифту…",
   "appearanceTypefaceFileFailed": "Не вдалося додати файл шрифту: {error}",
   "appearanceTypefaceFileFilter": "Шрифти",

@@ -290,7 +290,7 @@
   "appearanceThemeTitle": "テーマ",
   "appearanceTypeface": "書体",
   "appearanceTypefaceDescription": "本文と見出しの書体です。テーマの書体、MixMusicに付属の書体、このコンピューターにある書体、または自分の.ttfや.otfファイルから選べます。書体にない文字は、システムのフォントで表示されます。",
-  "appearanceTypefaceDescriptionDevice": "本文と見出しの書体です。テーマの書体、MixMusicに付属の書体、このデバイスにある書体、または自分の.ttfや.otfファイルから選べます。書体にない文字は、システムのフォントで表示されます。",
+  "appearanceTypefaceDescriptionDevice": "本文と見出しの書体です。MixMusicに付属の書体、このデバイスにある書体、または自分の.ttfや.otfファイルから選べます。書体にない文字は、システムのフォントで表示されます。",
   "appearanceTypefaceFile": "フォントファイル…",
   "appearanceTypefaceFileFailed": "フォントファイルを追加できませんでした: {error}",
   "appearanceTypefaceFileFilter": "フォント",

@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"strings"
 	"sync/atomic"
 	"testing"
 
@@ -112,6 +113,9 @@ func TestAudioAsAccountOffer(t *testing.T) {
 		tt.Frame()
 		if !tt.HasText(audioAsAccountOfferText()) || !tt.HasText("play audio as your account") {
 			t.Fatalf("%s: no offer: %q", answer, tt.Texts())
+		}
+		if !strings.Contains(locales.AudioAccount2Change(), locales.AudioQualityTitle()) || !tt.HasText(locales.AudioAccount2Change()) {
+			t.Errorf("%s: the offer doesn't tell the choice is in Audio quality: %q", answer, tt.Texts())
 		}
 		if !tt.Focused("not now") {
 			t.Errorf("%s: not now hasn't the focus", answer)

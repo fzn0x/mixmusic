@@ -125,7 +125,6 @@ Under them, how to hear Spotify in [lossless](spotify-playback.md#lossless), whi
 - **[Outputs](playing-music.md#drivers-of-audio-interfaces)** (Windows, for an interface's own driver of four outputs or more: the pair that plays, 1 and 2 at first).
 - **[Driver settings](playing-music.md#drivers-of-audio-interfaces)** (Windows, while an interface's own driver is chosen: **Open** shows the settings its maker made, as its buffer size).
 - **[Exclusive mode](playing-music.md#exclusive-mode)** (Windows, macOS and Linux, and Android with a USB DAC, off at first, greyed out on System default).
-
 - **[Crossfade](playing-music.md#crossfade-and-gapless-playback)** (off, or 0.5 to 30 seconds, in half seconds).
   - With **Automix** (off at first) in its row.
   - While Automix is on, **Longest blend** (4, 8, 16 or 32 bars, 8 at first) in its row.

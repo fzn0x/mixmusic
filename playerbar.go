@@ -525,12 +525,36 @@ func (s *shell) trackLength() time.Duration {
 // plays, and the user's press; a press that ends seeks where it let go.
 func (s *shell) seekProgress() {
 	k := &s.lk
+	b := s.seekBar()
+	at, dur := b.at, b.dur
+	ui.Row().Direction(ui.LeftToRight).Style(style.Gap(8), style.Width(style.Fill), style.MaxWidth(640)).Children(func() {
+		s.automixCountdown()
+		ui.Text(func() string { return clock(time.Duration(at.Get() * float64(time.Second))) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(44), style.TextAlign(style.End))
+		s.holdBar(b, func() ui.Element {
+			return s.seekSlider(at, func() float64 { return max(dur.Get().Seconds(), 1) }).Style(style.Grow(1), style.MinWidth(0)).KeepFocus().
+				Label(locales.PlayerSeek())
+		})
+		ui.Text(func() string { return clockLength(dur.Get()) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(44))
+	})
+}
+
+// seekBar is what a bar of the track reads, and what it keeps of the press on
+// it: at is where it shows the track, dur the track's length, none whether
+// nothing plays and loading whether it loads; held is whether a press holds the
+// bar, and gone whether the track it began on went since.
+type seekBar struct {
+	at            *ui.Signal[float64]
+	dur           *ui.Memo[time.Duration]
+	none, loading *ui.Memo[bool]
+	held, gone    *ui.Signal[bool]
+	h             *seekHold
+}
+
+func (s *shell) seekBar() seekBar {
 	at := s.seekSig()
 	dur := ui.NewMemo(s.trackLength)
 	none := ui.NewMemo(func() bool { _, ok := s.play.Get().Current(); return !ok })
 	loading := ui.NewMemo(func() bool { return s.play.Get().Loading })
-	// held is whether a press holds the bar, and gone whether the track it
-	// began on went since.
 	held, gone := ui.NewSignal(false), ui.NewSignal(false)
 	h := &seekHold{}
 	ui.Watch(s.pos.Get, func(v, _ time.Duration) {
@@ -551,21 +575,18 @@ func (s *shell) seekProgress() {
 			s.seekBy, s.seeking = nil, false
 		}
 	})
-	ui.Row().Direction(ui.LeftToRight).Style(style.Gap(8), style.Width(style.Fill), style.MaxWidth(640)).Children(func() {
-		s.automixCountdown()
-		ui.Text(func() string { return clock(time.Duration(at.Get() * float64(time.Second))) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(44), style.TextAlign(style.End))
-		slider := func() ui.Element {
-			return s.seekSlider(at, func() float64 { return max(dur.Get().Seconds(), 1) }).Style(style.Grow(1), style.MinWidth(0)).KeepFocus().
-				Label(locales.PlayerSeek())
-		}
-		if !onPhone {
-			s.holdSeek(slider(), ui.Element{}, h, held, gone, none, loading, dur)
-		} else {
-			around := ui.Row().Style(style.Grow(1), style.MinWidth(0))
-			around.Children(func() { s.holdSeek(slider(), around, h, held, gone, none, loading, dur) })
-		}
-		ui.Text(func() string { return clockLength(dur.Get()) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(44))
-	})
+	return seekBar{at, dur, none, loading, held, gone, h}
+}
+
+// holdBar makes b's slider, and has it seek (holdSeek): in a box around it on a
+// phone, which takes the finger.
+func (s *shell) holdBar(b seekBar, slider func() ui.Element) {
+	if !onPhone {
+		s.holdSeek(slider(), ui.Element{}, b.h, b.held, b.gone, b.none, b.loading, b.dur)
+		return
+	}
+	around := ui.Row().Style(style.Grow(1), style.MinWidth(0))
+	around.Children(func() { s.holdSeek(slider(), around, b.h, b.held, b.gone, b.none, b.loading, b.dur) })
 }
 
 // holdSeek disables seek bar sl while no track plays (none) or the track

@@ -22,24 +22,50 @@ import (
 
 // youtubeCountryRow chooses the country of YouTube Music's content.
 func (s *shell) youtubeCountryRow() {
-	title := locales.AccountSettingsYouTubeCountryTitle()
+	s.row(locales.AccountSettingsYouTubeCountryTitle(), locales.AccountSettingsYouTubeCountryDesc(), func() {
+		s.countrySelect("youtube-country")
+	}, "country", "region", "location", "charts", "explore")
+}
+
+// countrySelect is the Country list, under key: it saves the country
+// chosen, and has the pages ask again. It shows the country chosen
+// elsewhere meanwhile, as in another window.
+func (s *shell) countrySelect(key string) ui.Element {
 	_, system := s.svc.Accounts.YouTubeCountry()
 	codes, labels := s.countries.of(system)
-	first := labels[0]
-	if i := slices.Index(codes, s.set.YouTubeCountry); i > 0 {
-		first = labels[i]
-	}
-	chosen := ui.NewSignal(first)
-	s.row(title, locales.AccountSettingsYouTubeCountryDesc(), func() {
-		s.selectOf(chosen, labels).Key("youtube-country").Style(style.Width(260)).Label(title).OnChange(func() {
-			if i := slices.Index(labels, chosen.Peek()); i >= 0 {
-				s.set.YouTubeCountry = codes[i]
-				s.save()
-				s.followCountry()
-			}
-		})
+	labelOf := func(code string) string { return labels[max(slices.Index(codes, code), 0)] }
+	chosen := ui.NewSignal(labelOf(s.set.YouTubeCountry))
+	// The signal says that the settings changed; s.set has the country the
+	// user just chose before the signal does.
+	ui.Watch(func() string { s.prefs.Get(); return labelOf(s.set.YouTubeCountry) }, func(now, _ string) { chosen.Set(now) })
+	return s.selectOf(chosen, labels).Key(key).Style(style.Width(260)).Label(locales.AccountSettingsYouTubeCountryTitle()).OnChange(func() {
+		if i := slices.Index(labels, chosen.Peek()); i >= 0 {
+			s.set.YouTubeCountry = codes[i]
+			s.save()
+			s.followCountry()
+		}
+	})
+}
 
-	}, "country", "region", "location", "charts", "explore")
+// chartsCountry chooses the country of the charts under it (#1703): the
+// setting of Settings › Accounts › YouTube Music. New and Moods & genres
+// have none over them: YouTube Music answers those by the listener's
+// network, whatever country is asked. It stays as the charts are made
+// again, with the focus, and is made anew only as the computer's own
+// country, which System names, changes.
+func (s *shell) chartsCountry() {
+	k := &s.lk
+	ui.Row().Key("charts-country-row").Style(style.Gap(12), style.Align(style.Center), style.Margin(0, 0, 24)).Children(func() {
+		// The list says its name to screen readers itself.
+		ui.Text(locales.AccountSettingsYouTubeCountryTitle()).AccessHidden(true).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true), style.NoShrink(true))
+		ui.DynamicOn(func() string {
+			s.prefs.Get() // set at each change the app tells of
+			_, system := s.svc.Accounts.YouTubeCountry()
+			return system
+		}, func(string) {
+			s.countrySelect("charts-country").Style(style.MinWidth(0), style.Shrink(1))
+		})
+	})
 }
 
 // countryList is the Country list, as made for the language shown and the
@@ -92,12 +118,16 @@ func youtubeCountryKey(key string) bool {
 
 // followCountry has the pages of YouTube Music ask again once the country
 // of its content changed, by the setting or as the computer's region did:
-// they go on showing what they hold until the answers come.
+// they go on showing what they hold until the answers come, but for the
+// charts, which are a country's alone: the last one's go at once.
 func (s *shell) followCountry() {
 	country, _ := s.svc.Accounts.YouTubeCountry()
 	if s.country != "" && country != s.country {
 		for key := range s.loads {
-			if youtubeCountryKey(key) {
+			switch {
+			case key == "charts":
+				s.forget(key)
+			case youtubeCountryKey(key):
 				s.refetch(key)
 			}
 		}

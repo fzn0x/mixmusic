@@ -93,7 +93,7 @@ The pages that suggest music before you search.
 - **[Explore: New](home.md#explore).** Shows YouTube Music's new albums and singles and its trending songs, with no sign-in. *Explore* · since 0.2.0
 - **[Explore: Charts](home.md#explore).** Shows YouTube Music's charts. *Explore* · since 0.2.0
 - **[Explore: Moods and genres](home.md#explore).** Opens a grid of moods and genres, each with its own playlists. *Explore* · since 0.2.0
-- **[The country of YouTube Music](accounts.md#the-country-of-its-content).** Chooses the country whose charts and Home suggestions YouTube Music shows, your computer's region at first, among 109. *Settings › Accounts › YouTube Music* · since 0.5.14
+- **[The country of YouTube Music](accounts.md#the-country-of-its-content).** Chooses the country whose charts and Home suggestions YouTube Music shows, your computer's region at first, among 109, there or over the charts themselves. *Settings › Accounts › YouTube Music, Explore › Charts* · since 0.5.14
 
 ## Lyrics
 

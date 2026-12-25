@@ -53,7 +53,7 @@ Your own shelves show at once, but Picked for you, whose songs come later: when 
 Explore is YouTube Music's own pages of what's new and what's popular. It's YouTube Music's alone, and it works without signing in. Open it from the sidebar, with Alt+5 (⌥5 on macOS), or with the link `mixmusic://explore`. Three pivots sit under its title. Back and Forward come back to the one you chose, and `mixmusic://explore/charts` or `mixmusic://explore/moods` opens on one; the sidebar, Alt+5 and `mixmusic://explore` open New:
 
 - **New:** the shelves of YouTube Music's explore page: new albums and singles, and trending songs.
-- **Charts:** the shelves of YouTube Music's charts.
+- **Charts:** the shelves of YouTube Music's charts. **Country**, over them, chooses whose charts they are. It's the same setting as [Country](accounts.md#the-country-of-its-content) in Settings › Accounts › YouTube Music, so Home's suggestions follow it too. New and Moods & genres don't have it: YouTube Music answers those by the country you connect from.
 - **Moods & genres:** a grid of tiles, by YouTube Music's groups. A tile opens a page of that mood's or genre's playlists, headed with its name, in YouTube Music's own shelves.
 
 YouTube Music shelves on Explore and on mood and genre pages use the same **More** button as [Home's shelves](#what-it-shows) to expand in place or open a backing playlist.

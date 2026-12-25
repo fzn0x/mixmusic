@@ -38,7 +38,7 @@ func (s *shell) welcomePage() {
 			for _, m := range s.musicServices() {
 				ui.Column().Style(style.Gap(4)).Children(func() {
 					on := ui.NewSignal(*m.on)
-					s.pointerKeys(ui.Checkbox(on, m.name).Key("welcome-" + m.key)).OnChange(func() {
+					s.pointerKeys(ui.Checkbox(on, m.name).Key("welcome-" + m.key).Description(m.description)).OnChange(func() {
 						*m.on = on.Peek()
 						s.servicesChanged()
 					})

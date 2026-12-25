@@ -467,9 +467,9 @@ func (s *shell) lyricsSearchFilterPills(v *lyricsSearch) {
 		b.Children(func() {
 			ui.Text(label).Style(style.FontSize(k.smallSize()), style.SingleLine(true))
 		})
-		b.OnClick(func() { filter.Set(value) })
+		asTab(b, active).OnClick(func() { filter.Set(value) })
 	}
-	ui.Row().Style(style.Gap(6), style.Wrap(true)).Children(func() {
+	s.tabRow(style.Gap(6), true, nil, func() {
 		pill("all", locales.LyricsSearchFilterAll(totalFound))
 		for _, sc := range sources {
 			label := sc.name

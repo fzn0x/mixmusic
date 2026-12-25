@@ -191,7 +191,7 @@ func (s *shell) lyricsSourceRow(i int, order []settings.LyricsSource, on int) {
 			label = locales.LyricsSourceLastOn(text.name)
 		}
 		lights := ui.NewSignal(lit)
-		s.switchOf(lights, label).Key("lyrics-source-on-" + src.Key).Disabled(last).OnChange(func() {
+		s.switchOf(lights, label).Key("lyrics-source-on-" + src.Key).Description(text.sent).Disabled(last).OnChange(func() {
 			if !last {
 				next := slices.Clone(order)
 				next[i].Off = !lights.Peek()

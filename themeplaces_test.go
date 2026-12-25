@@ -76,7 +76,7 @@ func TestPhoneHomeChipsOneLine(t *testing.T) {
 		var out []ui.AccessInfo
 		for _, f := range homeFilters {
 			for _, a := range tt.AccessAll() {
-				if a.Role == ui.RoleButton && a.Name == f.label() {
+				if a.Role == tabRole() && a.Name == f.label() {
 					out = append(out, a)
 				}
 			}

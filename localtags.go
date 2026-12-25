@@ -550,7 +550,7 @@ func (s *shell) moveDialog() {
 				Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
 			s.keyboard(ui.TextInput(mv.query), fieldFind).Placeholder(k.sentence(locales.LocalTagsFindAlbum())).OnSubmit(move).
 				Key("move-album-find").AutoFocus().Label(locales.LocalTagsAlbum()).Style(fieldWidth(400))
-			ui.Column().Style(style.Gap(4)).Children(func() {
+			s.asChoices(ui.Column().Style(style.Gap(4)), locales.LocalTagsAlbum(), ui.Vertical).Children(func() {
 				forEach(found.Get, func(i int, a media.Album) { s.moveChoice(mv, i, a) })
 			})
 			ui.Show(func() bool { return len(found.Get()) == 0 && named() }, func() {
@@ -581,11 +581,12 @@ func (s *shell) moveDialog() {
 // click chooses.
 func (s *shell) moveChoice(mv *albumMover, i int, a media.Album) {
 	k := &s.lk
+	chosen := func() bool { return mv.chosen.Get() == a.ID }
 	b := s.buttonBase().Key("move-album-"+count(i)).Style(style.Radius(k.radiusSm), style.Padding(8, 12), style.Justify(style.Start), style.Cursor(style.CursorPointer),
 		style.BorderWidth(2), style.BorderColor(style.Transparent), s.hover(style.Background(k.surface2)),
-		style.When(func() bool { return mv.chosen.Get() == a.ID }, style.Background(k.surface2), style.BorderColor(k.accent))).
+		style.When(chosen, style.Background(k.surface2), style.BorderColor(k.accent))).
 		Label(a.Title + ", " + names(a.Artists))
-	b.OnClick(func() {
+	s.asChoice(b, chosen, func() {
 		if !mv.saving.Peek() {
 			mv.chosen.Set(a.ID)
 			mv.note.Set(s.moveNote(mv.track, a))

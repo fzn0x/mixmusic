@@ -152,7 +152,7 @@ func pivotBox(t *testing.T, s *shell, tt *ui.Tester, label string) ui.Rect {
 	var box ui.Rect
 	found := false
 	for _, a := range tt.AccessAll() {
-		if a.Role == ui.RoleButton && (a.Name == label || a.Name == s.lk.words(label)) && a.Bounds.H > 0 {
+		if a.Role == tabRole() && (a.Name == label || a.Name == s.lk.words(label)) && a.Bounds.H > 0 {
 			box, found = a.Bounds, true
 		}
 	}
@@ -306,7 +306,7 @@ func TestSectionPivots(t *testing.T) {
 			t.Errorf("%s%s is at %s, want %s", c.open, c.press, got, c.path)
 		}
 		for _, a := range tt.AccessAll() {
-			if a.Role == ui.RoleButton && a.Selected && a.Bounds.H > 0 && a.Name != c.pivot && a.Name != s.lk.words(c.pivot) {
+			if a.Role == ui.RoleTab && a.Selected && a.Bounds.H > 0 && a.Name != c.pivot && a.Name != s.lk.words(c.pivot) {
 				t.Errorf("at %s the pivot is %q, want %q", c.path, a.Name, c.pivot)
 			}
 		}

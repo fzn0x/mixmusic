@@ -42,6 +42,7 @@ func (s *shell) crossfadeRow() {
 				s.saveSoon("crossfade")
 			})
 			ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
+				s.rowAbout = "" // the slider's, not the switches'
 				ui.Text(locales.CrossfadeAutomix()).Style(style.FontSize(k.smallSize()))
 				s.toggle(func(st *settings.Settings) *bool { return &st.Automix }, locales.CrossfadeAutomix()).Key("automix")
 			})

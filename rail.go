@@ -422,6 +422,7 @@ func (s *shell) navEntry(key, label string, svg *ui.SVG, path string, current fu
 	if s.railFolded() {
 		row.Tooltip(label)
 	}
+	asPage(row, current)
 	row.OnClick(func() {
 		s.navigate(path)
 	})
@@ -457,6 +458,20 @@ func (s *shell) navEntry(key, label string, svg *ui.SVG, path string, current fu
 	})
 }
 
+// asPage has screen readers read row, which opens a page, as the current one
+// while that shows (#1598).
+func asPage(row ui.Element, current func() bool) {
+	ui.Effect(func() {
+		kind := ui.CurrentNone
+		if current() {
+			kind = ui.CurrentPage
+		}
+		row.Current(kind)
+	})
+	// Phones and tablets tell what is selected, not what is current.
+	row.AccessSelected(current)
+}
+
 // tonalEntry is the height of a page's entry in the rail of tonal
 // controls.
 func (k *look) tonalEntry() float32 { return min(56, k.row-8) }
@@ -483,6 +498,7 @@ func (s *shell) tonalNav(key, label string, svg *ui.SVG, path string, current fu
 	if folded {
 		row.Tooltip(label).Style(style.Padding(0), style.Justify(style.Center))
 	}
+	asPage(row, current)
 	row.OnClick(func() {
 		s.navigate(path)
 	})

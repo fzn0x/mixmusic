@@ -40,8 +40,11 @@ how MixMusic builds for them, and what its code does there.
   callback, which passes OK (`DPAD_CENTER`) and a game pad's A on as
   Enter, which MyGo names neither. A dialog, and the full-screen lyrics,
   take the arrows themselves (`remoteArrows`), as the window's shortcuts wait
-  behind them, and a slider, which takes all four, keeps the two along it
-  (`remoteLeaves`, #1739). The arrows' commands, seek and volume,
+  behind them. What takes more arrows than a group lets go of some, as a
+  remote has no Tab (#1739): a slider keeps the two along it
+  (`remoteLeaves`), a text area and the search box let go at their ends
+  (`remoteLeavesText`, `remoteLeavesSearch`), a dialog's body once it is
+  scrolled as far as it goes (`remoteScrolls`). The arrows' commands, seek and volume,
   give them up there; the focus ring is 4 DIPs wide; and the remote's keys
   show no shortcut's keys, as a keyboard's would.
 - **iPhone and iPad**: a Mac with Xcode. For a device:

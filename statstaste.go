@@ -220,6 +220,10 @@ func (s *shell) tasteMap(m *taste.Map) {
 				from = 0
 			} else if to := m.Near(from, nav.dx, nav.dy); to >= 0 {
 				from = to
+			} else if television() {
+				// A remote has no Tab to leave the map by.
+				pressTab(nav.dx+nav.dy < 0)
+				return
 			}
 			focus.Set(from + 1)
 			told(from)

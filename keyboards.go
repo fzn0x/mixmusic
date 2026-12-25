@@ -67,7 +67,7 @@ func keyboardArea(in *ui.TextAreaElement, kind fieldKind) *ui.TextAreaElement {
 		in.Capitalize(ui.CapitalizeSentences)
 	}
 	unhovered(in.Element)
-	return in
+	return remoteLeavesText(in)
 }
 
 // keyboard is keyboard for a field of a page, which comes out from under the

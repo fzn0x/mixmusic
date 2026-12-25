@@ -1,12 +1,15 @@
 package main
 
 import (
+	"fmt"
 	"slices"
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -143,6 +146,17 @@ func TestTVRemoteLeavesSliders(t *testing.T) {
 			if got := remotePresses(s, tt, tabs); got != want {
 				t.Errorf("on %q, the arrows press Tab %q, not %q", name, got, want)
 			}
+			before, _ := tt.AccessByRole(ui.RoleSlider, name)
+			key := ui.KeyLeft
+			if want == along {
+				key = ui.KeyUp
+			}
+			tt.Key(0, key)
+			drain(s)
+			tt.Frame()
+			if after, _ := tt.AccessByRole(ui.RoleSlider, name); after.Now == before.Now && name != "Seek" {
+				t.Errorf("the arrows along %q leave it at %v", name, after.Now)
+			}
 		}
 		for name := range names {
 			if !left[name] {
@@ -156,6 +170,164 @@ func TestTVRemoteLeavesSliders(t *testing.T) {
 	tt.Resize(960, 4000)
 	show(s, tt, "/settings/playback")
 	reach(map[string][4]string{locales.EqualizerBandDB("1k"): along})
+}
+
+// TestTVRemoteLeavesSearch: from the search box, Up and Down move the focus on
+// with no suggestion that way, which held it for good, and go through the
+// suggestions first.
+func TestTVRemoteLeavesSearch(t *testing.T) {
+	tabs, _ := asTV(t)
+	s := newTestShell(t)
+	s.loads["suggest:tear"] = &loaded[media.Suggestions]{done: true, value: media.Suggestions{Searches: []string{"teardrop", "tears dry"},
+		Items: []media.Item{{Track: &testTracks[0]}}}}
+	tt := testerOf(t, s, 960, 540)
+	show(s, tt, "/library")
+	if err := tt.Click("Search"); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := remotePresses(s, tt, tabs), [4]string{"on", "back", "", ""}; got != want {
+		t.Errorf("in the empty box, the arrows press Tab %q, not %q", got, want)
+	}
+	tt.Type("tear")
+	tt.Advance(suggestPause)
+	drain(s)
+	tt.Frame()
+	press := func(key ui.Key) int {
+		*tabs = nil
+		tt.Key(0, key)
+		drain(s)
+		tt.Frame()
+		return len(*tabs)
+	}
+	// What was typed is the first of the four, and highlighted.
+	if press(ui.KeyUp) != 1 || !(*tabs)[0] {
+		t.Errorf("Up from the first suggestion pressed Tab %v", *tabs)
+	}
+	for i, key := range []ui.Key{ui.KeyDown, ui.KeyUp, ui.KeyDown, ui.KeyDown, ui.KeyDown} {
+		if press(key) != 0 {
+			t.Errorf("arrow %d among the suggestions pressed Tab %v", i, *tabs)
+		}
+	}
+	if press(ui.KeyDown) != 1 || (*tabs)[0] {
+		t.Errorf("Down from the last suggestion pressed Tab %v", *tabs)
+	}
+}
+
+// TestTVRemoteLeavesTextAreas: Up at the start of a text area and Down at its
+// end move the focus on, and the arrows move its caret before.
+func TestTVRemoteLeavesTextAreas(t *testing.T) {
+	tabs, _ := asTV(t)
+	s := newTestShell(t)
+	text := ui.NewSignal("one\ntwó\nthree")
+	tt := newTester(t, s, func() {
+		keyboardArea(ui.TextArea(text), fieldName).Style(style.Width(300), style.Height(200)).Label("About").AutoFocus()
+	}, 960, 540)
+	presses := func(key ui.Key) (n int) {
+		for *tabs = nil; len(*tabs) == 0 && n < 20; n++ {
+			tt.Key(0, key)
+			tt.Frame()
+		}
+		return n
+	}
+	presses(ui.KeyDown)
+	if n := presses(ui.KeyUp); n < 3 || !slices.Equal(*tabs, []bool{true}) {
+		t.Errorf("from the end, %d Ups pressed Tab back: %v", n, *tabs)
+	}
+	if n := presses(ui.KeyDown); n < 3 || !slices.Equal(*tabs, []bool{false}) {
+		t.Errorf("from the start, %d Downs pressed Tab back: %v", n, *tabs)
+	}
+}
+
+// TestTVRemoteScrollsDialogs: the body of a dialog too long for the window
+// scrolls to its end by the remote, as text with nothing to press in it could
+// else not be read, and lets the focus go on from there.
+func TestTVRemoteScrollsDialogs(t *testing.T) {
+	tabs, _ := asTV(t)
+	s := newTestShell(t)
+	open := ui.NewSignal(false)
+	tt := newTester(t, s, func() {
+		s.dialog(open, dialogOptions{key: "long", title: "Long"}, func() {
+			for i := range 40 {
+				ui.Text(fmt.Sprintf("Line %d", i))
+			}
+		}, func() { s.dialogButton("long-close", "Close", true) })
+	}, 960, 540)
+	open.Set(true)
+	tt.Frame()
+	tt.Advance(time.Second)
+	for i := 0; !tt.Focused(locales.DialogMoreOf("Long")); i++ {
+		if i > 5 {
+			t.Fatalf("the focus never comes to the body")
+		}
+		tt.Key(0, ui.KeyTab)
+		tt.Frame()
+	}
+	for _, c := range []struct {
+		key  ui.Key
+		line string
+	}{{ui.KeyDown, "Line 39"}, {ui.KeyUp, "Line 0"}} {
+		presses := 0
+		for *tabs = nil; len(*tabs) == 0 && presses < 40; presses++ {
+			tt.Key(0, c.key)
+			tt.Frame()
+			tt.Advance(time.Second)
+		}
+		if r, ok := tt.Find(c.line); !ok || r.Y < 0 || r.Y+r.H > 540 || presses < 2 || len(*tabs) != 1 {
+			t.Errorf("after %d presses, %q is at %v, and Tab was pressed %v", presses, c.line, r, *tabs)
+		}
+	}
+}
+
+// TestTVRemoteInTheSheet: on a TV whose window is as narrow as a tablet's, as
+// one zoomed, the arrows move the focus in the now playing sheet too.
+func TestTVRemoteInTheSheet(t *testing.T) {
+	tabs, _ := asTV(t)
+	s := newTestShell(t)
+	s.p.PlayTracks(testTracks, 0)
+	s.settle(t, func(st player.State) bool { return st.Playing })
+	tt := testerOf(t, s, 900, 540)
+	show(s, tt, "/")
+	if err := tt.Click(locales.PlayerQueue()); err != nil {
+		t.Fatal(err)
+	}
+	drain(s)
+	settle(tt)
+	if _, ok := tt.Find(locales.PanelClose(locales.NowPlayingTitle())); !ok {
+		t.Fatalf("the sheet isn't open: %q", tt.Texts())
+	}
+	if got, want := remotePresses(s, tt, tabs), [4]string{"on", "back", "on", "back"}; got != want {
+		t.Errorf("in the sheet, the arrows press Tab %q, not %q", got, want)
+	}
+}
+
+// TestTVRemoteLeavesTasteMap: the arrows leave the map of tastes where it has
+// no star that way.
+func TestTVRemoteLeavesTasteMap(t *testing.T) {
+	tabs, _ := asTV(t)
+	s := tasteShell(t, tastePlays())
+	tt := testerOf(t, s, 1280, 2800)
+	showTaste(s, tt)
+	m := tasteMap(t, s, tt)
+	plot, _ := tt.Find(locales.StatsTasteLabel(4))
+	tt.ClickAt(pt(plot.X+2, plot.Y+2))
+	drain(s)
+	tt.Frame()
+	for _, c := range []struct {
+		key  ui.Key
+		back bool
+	}{{ui.KeyRight, false}, {ui.KeyLeft, true}, {ui.KeyDown, false}, {ui.KeyUp, true}} {
+		*tabs = nil
+		for range len(m.Stars) {
+			tt.Key(0, c.key)
+			tt.Frame()
+			if len(*tabs) > 0 {
+				break
+			}
+		}
+		if !slices.Equal(*tabs, []bool{c.back}) {
+			t.Errorf("%v through the map pressed Tab back: %v", c.key, *tabs)
+		}
+	}
 }
 
 // TestTVRemoteLeavesTextAlone: in a text field, the arrows move the caret,

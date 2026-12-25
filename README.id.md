@@ -149,7 +149,7 @@ Pengelola paket juga bisa memasangnya dan menjaganya tetap terbaru:
 - **Android**, dengan [F-Droid](https://f-droid.org), atau aplikasi lain yang membaca repositorinya. Di F-Droid, buka Pengaturan › Repositori, tambahkan repositori milik MixMusic sendiri dengan alamat di bawah, lalu cari MixMusic. Setelah itu F-Droid menawarkan setiap rilis. [Panduan memulai](docs/getting-started.md#install) (dalam bahasa Inggris) punya kode untuk dipindai.
 
   ```text
-  https://fzn0x.github.io/fdroid/repo?fingerprint=3D6FE8C1C678DEA97A8967DFFC47359D90D133B56DF4D212D060072A1D7083A8
+  https://mixmusic.functionx.dev/fdroid/repo?fingerprint=3D6FE8C1C678DEA97A8967DFFC47359D90D133B56DF4D212D060072A1D7083A8
   ```
 
 ## Komunitas

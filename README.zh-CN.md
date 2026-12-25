@@ -149,7 +149,7 @@ MixMusic 需要 macOS 13 或更高版本；在 Linux 上需要 GTK 4.14 和 WebK
 - **Android**，使用 [F-Droid](https://f-droid.org)，或其他能读取其仓库的应用。在 F-Droid 中打开“设置 › 仓库”，用下面的地址添加 MixMusic 自己的仓库，然后搜索 MixMusic。此后 F-Droid 会提示每个新版本。[入门指南](docs/getting-started.md#install)（英文）中有可扫描的二维码。
 
   ```text
-  https://fzn0x.github.io/fdroid/repo?fingerprint=3D6FE8C1C678DEA97A8967DFFC47359D90D133B56DF4D212D060072A1D7083A8
+  https://mixmusic.functionx.dev/fdroid/repo?fingerprint=3D6FE8C1C678DEA97A8967DFFC47359D90D133B56DF4D212D060072A1D7083A8
   ```
 
 ## 社区

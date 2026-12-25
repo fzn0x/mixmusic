@@ -155,7 +155,7 @@ MixMusic کو macOS 13 یا اس سے نیا درکار ہے، اور Linux پر
 - &rlm;**Android**، [F-Droid](https://f-droid.org) کے ساتھ، یا اس کی ریپوزٹریز پڑھنے والی کسی اور ایپ کے ساتھ۔ F-Droid میں ترتیبات › ریپوزٹریز کھولیں، نیچے دیے گئے پتے سے MixMusic کی اپنی ریپوزٹری شامل کریں، اور MixMusic تلاش کریں۔ اس کے بعد F-Droid ہر ریلیز پیش کرتا ہے۔ [ابتدائی رہنما](docs/getting-started.md#install) (انگریزی میں) میں اسکین کرنے کے لیے ایک کوڈ ہے۔
 
   ```text
-  https://fzn0x.github.io/fdroid/repo?fingerprint=3D6FE8C1C678DEA97A8967DFFC47359D90D133B56DF4D212D060072A1D7083A8
+  https://mixmusic.functionx.dev/fdroid/repo?fingerprint=3D6FE8C1C678DEA97A8967DFFC47359D90D133B56DF4D212D060072A1D7083A8
   ```
 
 ## کمیونٹی

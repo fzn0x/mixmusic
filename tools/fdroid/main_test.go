@@ -10,8 +10,8 @@ import (
 
 var root = filepath.Join("..", "..")
 
-// TestAddress keeps the address of the READMEs and the docs as the command
-// prints it: F-Droid refuses the repository with another fingerprint.
+// TestAddress keeps the address of the READMEs, the docs and the site's page
+// as the command prints it: F-Droid refuses the repository with another fingerprint.
 func TestAddress(t *testing.T) {
 	if !regexp.MustCompile(`^[0-9A-F]{64}$`).MatchString(fingerprint) {
 		t.Errorf("the fingerprint is %q, not 64 hexadecimal digits", fingerprint)
@@ -20,8 +20,9 @@ func TestAddress(t *testing.T) {
 	if err != nil || len(files) < 2 {
 		t.Fatalf("the READMEs: %v, %v", files, err)
 	}
-	pattern := regexp.MustCompile(`https://fzn0x\.github\.io/[^\s"')>]*`)
-	for _, f := range append(files, filepath.Join(root, "docs", "getting-started.md")) {
+	files = append(files, filepath.Join(root, "docs", "getting-started.md"), filepath.Join(root, "site", "templates", "fdroid.html"))
+	pattern := regexp.MustCompile(`https://[^\s"')>]*/fdroid/repo[^\s"')>]*`)
+	for _, f := range files {
 		data, err := os.ReadFile(f)
 		if err != nil {
 			t.Error(err)

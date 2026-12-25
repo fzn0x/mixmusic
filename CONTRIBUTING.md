@@ -384,11 +384,16 @@ shows this listing, from the newest release's tag, with the APKs for every
 chip of the last three releases. It looks for a new release every hour, so
 the release workflow does nothing for it;
 `gh workflow run publish.yml -R fzn0x/fdroid` has it look at once. The
-READMEs and the docs give its address, and `docs/fdroid.png` holds it as a
-code: `go run ./tools/fdroid` prints the one and draws the other, and its
-test keeps them alike. The address can never change, as F-Droid follows no
-redirects, so `fzn0x.github.io` and that repository never get a domain of
-their own.
+READMEs, the docs and [its page](https://mixmusic.functionx.dev/fdroid/) give
+its address, and `docs/fdroid.png` holds it as a code: `go run ./tools/fdroid`
+prints the one and draws the other, and its test keeps them alike.
+
+GitHub Pages holds its files, at `https://fzn0x.github.io/fdroid/repo`, and
+[site/worker.mjs](site/worker.mjs) passes them on at
+`https://mixmusic.functionx.dev/fdroid/repo`, the address to give. F-Droid
+follows no redirects, and a listener's app may know only one of the two, so
+both have to work for good: neither `fzn0x.github.io` nor that repository gets
+a domain of its own.
 
 ### Signing and Homebrew
 
@@ -676,7 +681,8 @@ they're built from changes on main:
 - [cloudflare.yml](.github/workflows/cloudflare.yml) builds them again with
   `--base-url https://mixmusic.functionx.dev` and deploys them to that
   domain as the Worker of [site/wrangler.jsonc](site/wrangler.jsonc), which
-  serves only the built files. It needs two secrets in the repository: a
+  serves the built files, and the F-Droid repository's
+  ([site/worker.mjs](site/worker.mjs)). It needs two secrets in the repository: a
   Cloudflare API token as `CLOUDFLARE_API_TOKEN`, made from the "Edit
   Cloudflare Workers" template with the functionx.dev zone in it, and the
   account's ID as `CLOUDFLARE_ACCOUNT_ID`. Pull requests that change the

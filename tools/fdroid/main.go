@@ -6,8 +6,9 @@
 // signs its index: F-Droid adds the repository only when they match, so a
 // wrong letter in it keeps everybody out.
 //
-// Its test checks that the READMEs and the docs have the address, and that
-// the code holds it: after a change here, put what this prints there.
+// Its test checks that the READMEs, the docs and the site's page have the
+// address, and that the code holds it: after a change here, put what this
+// prints there.
 //
 //	go run ./tools/fdroid
 package main
@@ -21,9 +22,10 @@ import (
 	"rsc.io/qr"
 )
 
-// repository is where the repository is. It can't move: F-Droid follows no
-// redirects.
-const repository = "https://fzn0x.github.io/fdroid/repo"
+// repository is where the repository is: site/worker.mjs answers there with
+// GitHub Pages' files. It can't move, and neither can the address it had
+// first, https://fzn0x.github.io/fdroid/repo: F-Droid follows no redirects.
+const repository = "https://mixmusic.functionx.dev/fdroid/repo"
 
 // fingerprint is the SHA-256 of the key's certificate, fingerprint.txt of
 // fzn0x/fdroid without its colons.

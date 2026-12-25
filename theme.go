@@ -302,7 +302,9 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 	t.Selection, t.Focus = col(alpha(accent, 0.35)), k.accent
 	// Toasts are inverted, an ink block with ground-coloured text.
 	t.Inverse, t.InverseText = k.text, k.bg
-	t.Scrollbar = k.surface3
+	// The text's ink, seen through, shows on whatever the text reads on, a
+	// cover too.
+	t.Scrollbar = col(alpha(text, 0.35))
 	t.Radius = k.radiusSm
 	t.FontSize = k.size(0.9375)
 	t.Font = k.body

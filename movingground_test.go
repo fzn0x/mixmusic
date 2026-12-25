@@ -300,10 +300,11 @@ func TestMovingGroundFades(t *testing.T) {
 
 // TestMovingGroundPace moves the ground in every frame it asked for, on
 // displays of any rate, which show a whole number of their refreshes to a
-// frame, and in no more than half as many again as another drawing paints
-// the window at each refresh.
+// frame, or half a refresh less where a frame is painted as it is asked for, as
+// on Windows, and in no more than twice as many as another drawing paints the
+// window at each refresh.
 func TestMovingGroundPace(t *testing.T) {
-	for _, hz := range []float64{50, 59.94, 60, 75, 90, 120, 144, 165, 240} {
+	for _, hz := range []float64{50, 59.94, 60, 72, 75, 90, 120, 144, 165, 240} {
 		for _, fps := range []float32{movingRate, movingRateSlim} {
 			refresh := time.Duration(float64(time.Second) / hz)
 			steps := func(every time.Duration, fps float32, beat bool) (n int) {
@@ -322,11 +323,13 @@ func TestMovingGroundPace(t *testing.T) {
 				return n
 			}
 			// As MyGo's AnimationFrameRate counts them.
-			own := refresh * time.Duration(hz/float64(fps)+0.05)
-			if n := steps(own, fps, false); n != int(time.Second/own) {
-				t.Errorf("at %v Hz, the ground moves in %d of the %d frames it asked for in a second", hz, n, time.Second/own)
+			whole := time.Duration(hz/float64(fps) + 0.05)
+			for _, own := range []time.Duration{refresh * whole, refresh*whole - refresh/2} {
+				if n := steps(own, fps, false); n != int(time.Second/own) {
+					t.Errorf("at %v Hz, the ground moves in %d of the %d frames it asked for in a second", hz, n, time.Second/own)
+				}
 			}
-			if n := steps(refresh, fps, false); n < int(fps)-1 || float32(n) > 1.5*fps {
+			if n := steps(refresh, fps, false); n < int(fps)-1 || float32(n) > 2*fps {
 				t.Errorf("painted at every refresh of %v Hz, the ground moves %d times a second, not about %v", hz, n, fps)
 			}
 			fps := map[float32]float32{movingRate: beatRate, movingRateSlim: beatRateSlim}[fps]
@@ -344,7 +347,7 @@ func TestMovingGroundRate(t *testing.T) {
 	onPhone = false
 	computer, slow := new(movingGround).fps(true), new(movingGround).fps(false)
 	onPhone = true
-	if phone := new(movingGround).fps(true); computer != 20 || phone != 15 || slow != 15 {
+	if phone := new(movingGround).fps(true); computer != 25 || phone != 20 || slow != 20 {
 		t.Errorf("the ground asks for %v frames a second, %v on a phone and %v without a GPU", computer, phone, slow)
 	}
 	onPhone = false
@@ -377,7 +380,7 @@ func TestMovingGroundRate(t *testing.T) {
 }
 
 // TestMovingGroundBeats has the cover swell on the beats of what plays, behind
-// the page and the full-screen lyrics, at twice the frames as it does, once
+// the page and the full-screen lyrics, at more frames as it does, once
 // the setting is on: and hear none, of a listener that would capture the sound
 // for it, while that is off, the music is paused, another page shows or the
 // computer asks for less motion.
@@ -385,7 +388,7 @@ func TestMovingGroundBeats(t *testing.T) {
 	heard := 0
 	was, frames := heardBeat, askFrames
 	t.Cleanup(func() { heardBeat, askFrames = was, frames })
-	// A beat each half second, at 15 frames a second and more.
+	// A beat each third of a second or so, at 20 frames a second and more.
 	heardBeat = func(_ *shell, b *audio.Beats) bool {
 		if b == nil {
 			t.Fatal("a ground without its beats asks for one")

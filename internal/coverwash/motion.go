@@ -9,9 +9,9 @@ const (
 	// stillAt is the time of a ground that hasn't moved, which Kawarp's own
 	// still frame shows: the cover is already warped there.
 	stillAt = 12
-	// speed is how fast the ground's time runs while it moves, Lyric
-	// Glow's.
-	speed = 0.42
+	// speed is how fast the ground's time runs while it moves. At Lyric
+	// Glow's 0.42, it looked still behind the lyrics (#1717).
+	speed = 2.0
 	// easing is how fast the speed nears the one it's going to, as a rate
 	// each second: Kawarp's 5% of the way each frame, at 60 frames a second.
 	easing = 3.08

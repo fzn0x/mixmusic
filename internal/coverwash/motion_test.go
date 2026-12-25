@@ -1,6 +1,8 @@
 package coverwash
 
 import (
+	"image"
+	"image/color"
 	"math"
 	"testing"
 	"time"
@@ -41,7 +43,7 @@ func TestClock(t *testing.T) {
 			t.Error("stopped, the clock goes on")
 		}
 	}
-	if math.Abs(at[0]-at[1]) > 0.05 {
+	if math.Abs(at[0]-at[1]) > 0.05*speed {
 		t.Errorf("10 s move the ground by %.3f s at 15 frames a second and %.3f at 120", at[0]-stillAt, at[1]-stillAt)
 	}
 }
@@ -173,5 +175,43 @@ func TestClockBeatEnds(t *testing.T) {
 	run(&c, now, 5*time.Second, 20, false)
 	if c.Zoom() != 0 || c.Moving() || c.Time() <= at {
 		t.Errorf("paused, the ground is %v larger, moving: %v, at %v s of %v", c.Zoom(), c.Moving(), c.Time(), at)
+	}
+}
+
+// TestGroundFlows has the ground flow fast enough to see, and smoothly: under
+// strong colours, a pixel changes a lot in a second and little in a frame.
+func TestGroundFlows(t *testing.T) {
+	src := image.NewRGBA(image.Rect(0, 0, 128, 128))
+	for i := range src.Pix {
+		x, y := i/4%128, i/4/128
+		on := (x/32+y/32)%2 == 0
+		src.Pix[i] = [2][4]uint8{{240, 30, 60, 255}, {20, 220, 240, 255}}[map[bool]int{true: 1}[on]][i%4]
+	}
+	cover := Bake(src)
+	at := func(sec float64) *image.RGBA {
+		dst := image.NewRGBA(image.Rect(0, 0, 80, 45))
+		View{From: cover, To: cover, Mix: 1, Time: stillAt + sec*speed, Look: Look{Edge: color.NRGBA{A: 255}}}.Frame(dst)
+		return dst
+	}
+	changes := func(a, b *image.RGBA) (mean, most float64) {
+		for i := range a.Pix {
+			d := math.Abs(float64(a.Pix[i]) - float64(b.Pix[i]))
+			mean, most = mean+d/float64(len(a.Pix)), max(most, d)
+		}
+		return mean, most
+	}
+	var second, frame, jump float64
+	for i := range 30 {
+		from := 0.77 * float64(i)
+		s, _ := changes(at(from), at(from+1))
+		f, m := changes(at(from), at(from+1.0/20)) // the slowest the windows draw it
+		second, frame, jump = second+s/30, frame+f/30, max(jump, m)
+	}
+	t.Logf("a pixel changes by %.1f levels a second, by %.2f a frame, and by %.0f at most", second, frame, jump)
+	if second < 12 {
+		t.Errorf("a pixel changes by %.1f levels in a second: the ground looks still", second)
+	}
+	if frame > 2.5 || jump > 45 {
+		t.Errorf("a pixel changes by %.2f levels from frame to frame, and by %.0f at most: the ground jumps", frame, jump)
 	}
 }

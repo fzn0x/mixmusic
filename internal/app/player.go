@@ -203,6 +203,8 @@ func (p *Player) PrepareStream(ctx context.Context, track media.Track) (Playback
 	}
 	src := PlaybackSource{Mode: PlaybackStream, URL: streamURL(key), Track: yt}
 	offline := p.a.offline()
+	// Data saver sets aside the 5.1 audio that isn't held.
+	aside := func() bool { return p.a.surroundAside(p.a.settings.Get()) }
 	// The stereo audio of its recording may be downloaded for another
 	// track.
 	stereo := p.a.downloads.Snapshot().HasVideo(key) || p.a.cache.Has(key)
@@ -215,7 +217,7 @@ func (p *Player) PrepareStream(ctx context.Context, track media.Track) (Playback
 		// YouTube has some, which takes asking it while the network
 		// answers, for up to surroundWait: else it plays what is held,
 		// and the answer, which comes on, is there for its next play.
-		if surround && !cachedSurround && !offline {
+		if surround && !cachedSurround && !offline && !aside() {
 			ask, cancel := context.WithTimeout(ctx, surroundWait)
 			if s, err := p.a.resolveStream(ask, key); err == nil && s.Surround != nil {
 				src.SurroundURL = surroundStreamURL(key)
@@ -245,7 +247,7 @@ func (p *Player) PrepareStream(ctx context.Context, track media.Track) (Playback
 		if s, err := p.a.resolver.Resolve(ctx, key); err == nil {
 			key = stream.AudioKey(videoID, s.Track)
 			src.URL = streamURL(key)
-			if s.Surround != nil {
+			if s.Surround != nil && !aside() {
 				src.SurroundURL = surroundStreamURL(key)
 			}
 			withTracks(&src, s)
@@ -282,7 +284,7 @@ func (p *Player) PrepareStream(ctx context.Context, track media.Track) (Playback
 		// is found on, is the next play's, in 5.1 when YouTube has some
 		// (#955).
 		src.URL = signedOutURL(key)
-	case s.Surround != nil:
+	case s.Surround != nil && !aside():
 		src.SurroundURL = surroundStreamURL(key)
 	}
 	if s.Measured {

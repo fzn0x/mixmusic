@@ -683,12 +683,11 @@ func New(opts Options) (*App, error) {
 func (a *App) apply(s settings.Settings) {
 	a.tools.Configure(s.YTDLPPath, s.JSRuntime)
 	a.tools.ConfigureFFmpeg(s.FFmpegPath)
-	a.resolver.SetQuality(stream.Quality(a.streamQuality(s)))
+	a.applyQuality(s)
 	// Both take yt-dlp, which phones don't run: their switches hide there,
 	// and settings brought over from a computer don't turn them on.
 	a.resolver.SetAsAccount(s.AudioAsAccount && !onPhone)
 	a.resolver.SetAsAccountWhenAsked(s.AudioAsAccountWhenAsked && !onPhone)
-	a.resolver.SetSurround(s.Surround && !onPhone)
 	a.applyCache(s)
 	// The line sung in the media controls goes with its settings at once.
 	defer func() {

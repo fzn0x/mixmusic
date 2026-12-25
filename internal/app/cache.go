@@ -199,10 +199,18 @@ func (a *App) trackCacheKeys(t media.Track, now *player.Source, snap *stream.Cac
 			plays = wantKey
 		}
 	}
-	if set.Surround && !onPhone {
-		return plays, stream.SurroundKey(plays)
+	if surround := stream.SurroundKey(plays); set.Surround && !onPhone &&
+		(!a.surroundAside(set) || snap != nil && snap.Has(surround)) {
+		return plays, surround
 	}
 	return plays, plays
+}
+
+// SurroundAside reports whether data saver sets 5.1 surround aside under
+// the settings set, over the connection there is, which TrackCacheKeys
+// reads. It takes no lock, so that a frame may read it: false with no app.
+func (s *System) SurroundAside(set settings.Settings) bool {
+	return s != nil && s.a != nil && s.a.surroundAside(set)
 }
 
 func (a *App) knownStream(key string) (stream.Stream, bool) {

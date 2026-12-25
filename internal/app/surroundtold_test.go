@@ -71,4 +71,23 @@ func TestSurroundToldReachesThePlayer(t *testing.T) {
 		st := p.State()
 		return st.Source != nil && st.Source.SurroundURL == surroundStreamURL(videoID)
 	})
+	// Told of before data saver was chosen, as a track found ahead's is, it
+	// is set aside too.
+	const nextID = "bbbbbbbbbbb"
+	p.PlayTracks([]media.Track{ytTrack(videoID), ytTrack(nextID)}, 0)
+	eventually(t, "the first track playing", func() bool {
+		st := p.State()
+		return st.Playing && st.Source != nil && st.Source.URL == streamURL(videoID)
+	})
+	a.resolver.Told(nextID)
+	quality(settings.QualitySaver)
+	a.apply(a.settings.Get())
+	p.Next()
+	eventually(t, "the next track playing", func() bool {
+		st := p.State()
+		return st.Playing && st.Source != nil && st.Source.URL == streamURL(nextID)
+	})
+	if st := p.State(); st.Source.SurroundURL != "" {
+		t.Errorf("data saver offers 5.1 audio told of before: %q", st.Source.SurroundURL)
+	}
 }

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -653,6 +654,76 @@ func TestSettingsSearchCommand(t *testing.T) {
 	runCommand(t, s, tt, "go.settingsSearch")
 	if got := s.router.Location(); got != "/settings/desktop?q=tray" || boxText(tt) != "tray" || !boxFocused(tt) {
 		t.Errorf("on the settings, the command went to %q, the box holding %q, focused %v", got, boxText(tt), boxFocused(tt))
+	}
+}
+
+// TestPaletteFocusesSettingsSearch has the box take the focus as the palette,
+// which gives it back to what had it, runs either search of the settings: from
+// any page, whether the settings showed before or not, and on the settings,
+// from a computer and a phone. The settings opened later don't take it.
+func TestPaletteFocusesSettingsSearch(t *testing.T) {
+	const back = "back"
+	for _, c := range []struct {
+		pages      []string
+		here, find string // where each search leads, typed "tray" after the first
+	}{
+		{[]string{"/explore"}, "/settings?q=tray", "/settings?q=crossfade"},
+		{[]string{"/settings", "/explore"}, "/settings?q=tray", "/settings?q=crossfade"},
+		{[]string{"/settings/playback?q=fade", "/explore", "/library"}, "/settings?q=tray", "/settings?q=crossfade"},
+		{[]string{"/explore", "/settings"}, "/settings?q=tray", "/settings?q=crossfade"},
+		{[]string{"/settings/playback"}, "/settings/playback?q=tray", "/settings?q=crossfade"},
+		{[]string{"/settings", "/explore", "/settings/playback", back, back}, "/settings?q=tray", "/settings?q=crossfade"},
+		{[]string{"/settings/playback?from=link"}, "/settings/playback?q=tray", "/settings?q=crossfade"},
+	} {
+		for _, phone := range []bool{false, true} {
+			for _, typed := range []string{"search the settings", "crossfade"} {
+				t.Run(fmt.Sprint(c.pages, phone, typed), func(t *testing.T) {
+					w, h := 1280, 900
+					if phone {
+						w, h = 412, 915
+						asDevice(t, "android", w, h)
+					}
+					s := newTestShell(t)
+					tt := testerOf(t, s, w, h)
+					for _, page := range c.pages {
+						if page == back {
+							s.router.Back()
+							drain(s)
+							tt.Frame()
+							tt.Advance(time.Second)
+							continue
+						}
+						show(s, tt, page)
+					}
+					tt.Key(ui.Cmd, ui.KeyK)
+					tt.Frame()
+					tt.Type(typed)
+					tt.Frame()
+					tt.Key(0, ui.KeyDown) // past the search for music
+					tt.Frame()
+					tt.Key(0, ui.KeyEnter)
+					drain(s)
+					tt.Frame()
+					tt.Advance(time.Second)
+					if !boxFocused(tt) {
+						t.Fatalf("at %q, the box hasn't the focus", s.router.Location())
+					}
+					want := c.find
+					if typed != "crossfade" {
+						want = c.here
+						typeKeys(s, tt, "tray")
+					}
+					if got := s.router.Location(); got != want {
+						t.Errorf("the search is at %q, not %q", got, want)
+					}
+					show(s, tt, "/explore")
+					show(s, tt, "/settings")
+					if boxFocused(tt) {
+						t.Error("the settings opened later take the focus")
+					}
+				})
+			}
+		}
 	}
 }
 

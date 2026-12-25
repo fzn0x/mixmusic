@@ -506,8 +506,7 @@ func (s *shell) paletteFound(query string) []command {
 		// Last, the search of the settings: with no command found, Down
 		// reaches it.
 		settings := command{"settings.find", locales.CmdSearchSettingsFor(query), "", locales.CmdGroupSettings(), func() {
-			s.navigate(settingsPath("", query))
-			s.find.focus = true
+			s.findSettings("", query)
 		}}
 		found = append(append([]command{search}, found...), settings)
 	}

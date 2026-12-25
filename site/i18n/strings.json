@@ -1170,6 +1170,11 @@
     "where": "#download img @alt"
   },
   {
+    "text": "Or add it to F-Droid",
+    "kind": "text",
+    "where": "#download a"
+  },
+  {
     "text": "iPhone and iPad",
     "kind": "text",
     "where": "#download h3"

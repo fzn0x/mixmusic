@@ -146,6 +146,12 @@ Mai sarrafa fakiti ma zai iya shigar da shi, ya kuma riƙa sabunta shi:
   -android-(arm64-v8a|armeabi-v7a|x86_64)\.apk$
   ```
 
+- **Android**, da [F-Droid](https://f-droid.org), ko wata manhaja da ke karanta ma'ajiyoyinsa. A cikin F-Droid, buɗe Saituna › Ma'ajiyoyi, ka ƙara ma'ajiyar MixMusic ta kansa da adireshin da ke ƙasa, sannan ka nemi MixMusic. Daga nan F-Droid zai riƙa ba da kowace fitarwa. [Jagorar farawa](docs/getting-started.md#install) (da Turanci) tana da lambar da za a duba da kyamara.
+
+  ```text
+  https://fzn0x.github.io/fdroid/repo?fingerprint=3D6FE8C1C678DEA97A8967DFFC47359D90D133B56DF4D212D060072A1D7083A8
+  ```
+
 ## Ƙungiya
 
 Kowa na iya shigar da jigogi da plugin na alʼumma daga kasuwa, alamar shago

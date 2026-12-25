@@ -192,7 +192,8 @@ jobs:
           go run ./tools/packlocales
           go test -count=1 -tags packedlocales ./locales/
       # The tests of the packages that read what changed: tools/obtainium for
-      # the badge in the READMEs, the docs and site/, and the website's own
+      # the badge in the READMEs, the docs and site/, tools/fdroid for the
+      # F-Droid repository's address there, and the website's own
       # tools for site/ and the docs, internal/colorfile for docs/themes.md,
       # tools/storelisting and tools/phoneicons for the store listing,
       # tools/changelog for its fragments, and for translations, those that

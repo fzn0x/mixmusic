@@ -379,6 +379,17 @@ A README in another language comes with a listing in it. F-Droid cuts what is
 too long and skips a file it doesn't know, without a word, so
 `go run ./tools/storelisting` checks all this, and so does CI.
 
+MixMusic's own F-Droid repository, [fzn0x/fdroid](https://github.com/fzn0x/fdroid),
+shows this listing, from the newest release's tag, with the APKs for every
+chip of the last three releases. It looks for a new release every hour, so
+the release workflow does nothing for it;
+`gh workflow run publish.yml -R fzn0x/fdroid` has it look at once. The
+READMEs and the docs give its address, and `docs/fdroid.png` holds it as a
+code: `go run ./tools/fdroid` prints the one and draws the other, and its
+test keeps them alike. The address can never change, as F-Droid follows no
+redirects, so `fzn0x.github.io` and that repository never get a domain of
+their own.
+
 ### Signing and Homebrew
 
 The workflow signs and notarizes the macOS app, signs the Windows apps and

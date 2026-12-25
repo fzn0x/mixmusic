@@ -94,33 +94,38 @@ func TestGlassSidebarSeesThrough(t *testing.T) {
 
 // TestGlassSidebarFolds unfolds and folds the see-through rail in a narrow
 // window, which no setting tells of: the rail takes its new width at once, and
-// the ground covers all beside it.
+// the ground covers all beside it, or all of the window, as the rail turns to a
+// pane where the player bar has too little room beside it.
 func TestGlassSidebarFolds(t *testing.T) {
 	showMaterial(t)
 	s := glassShell(t, "glass-dark", false)
 	s.main = true
 	tt := testerOf(t, s, 1100, 820)
-	check := func(what string, rail int) {
+	check := func(what string, rail int, through bool) {
 		t.Helper()
 		drain(s)
 		tt.Frame()
 		tt.Advance(time.Second)
 		img := tt.Image()
 		for _, x := range []int{rail + 4, 200, 240, 600} {
-			if a := img.RGBAAt(x, 300).A; x > rail && a != 255 {
+			if a := img.RGBAAt(x, 300).A; (x > rail || !through) && a != 255 {
 				t.Errorf("%s: %d beside the rail, which is %d wide, shows what is behind the window", what, x, rail)
 			}
 		}
-		if img.RGBAAt(rail-4, 300).A > 200 {
-			t.Errorf("%s: the rail isn't %d wide", what, rail)
+		if (img.RGBAAt(rail-4, 300).A < 200) != through {
+			t.Errorf("%s: the rail, %d wide, isn't see-through %v", what, rail, through)
 		}
 	}
 	unfolded := int(s.lk.rail)
-	check("folded", foldedRail)
+	check("folded", foldedRail, true)
 	tt.Click("Expand the sidebar")
-	check("unfolded", unfolded)
+	check("unfolded", unfolded, false)
 	tt.Click("Collapse the sidebar")
-	check("folded again", foldedRail)
+	check("folded again", foldedRail, true)
+	tt.Resize(1000, 820)
+	check("in a narrower window", foldedRail, false)
+	tt.Resize(1280, 820)
+	check("in a wide window", unfolded, true)
 }
 
 // TestGlassPlayerInset has the cover in the player bar as far from the bar's
@@ -227,6 +232,14 @@ func TestGlassLensReads(t *testing.T) {
 		if least < 4.45 {
 			t.Errorf("%s: an ink reads at %.2f:1 on the glass %+v", th.ID, least, k.lens)
 		}
+		if th.ID == "material" {
+			// Its ground follows the cover: its sheets are of one kind on all.
+			for _, art := range contrastArtworks {
+				if at := contrastLook(s, th.ID, settings.LayoutGlass, art); (at.surface2.R > 128) != (k.surface2.R > 128) {
+					t.Errorf("with the cover %s, the sheets are of %v, not as %v", art, at.surface2, k.surface2)
+				}
+			}
+		}
 		dark, light := luminance(k.lens.shows([3]float32{})), luminance(k.lens.shows([3]float32{1, 1, 1}))
 		if light < dark+0.02 {
 			t.Errorf("%s: the glass shows black at %.3f and white at %.3f", th.ID, dark, light)
@@ -238,9 +251,26 @@ func TestGlassLensReads(t *testing.T) {
 // effect itself, and finds what lens.shows and the sheen over it say, which the
 // inks are chosen by.
 func TestGlassLensPaints(t *testing.T) {
-	for _, theme := range []string{"glass-dark", "daylight"} {
-		s := glassShell(t, theme, true)
+	type look struct {
+		theme  string
+		layout settings.Layout
+	}
+	looks := []look{{"daylight", settings.LayoutGlass}}
+	for _, layout := range settings.Layouts {
+		// Its dialogs are panes in every layout.
+		looks = append(looks, look{"glass-dark", layout})
+	}
+	for _, theme := range looks {
+		s := glassShell(t, theme.theme, true)
+		s.setPref(func(st *settings.Settings) { st.Layout = theme.layout })
+		wear(s, theme.theme, nil)
+		if s.lk.glass != (theme.layout == settings.LayoutGlass) {
+			t.Fatalf("the shell isn't in the layout %s", theme.layout)
+		}
 		l := s.lk.lens
+		if l.high <= l.low {
+			t.Errorf("%v: the glass is %+v, which is none", theme, l)
+		}
 		for _, c := range []color.NRGBA{black, white, {R: 255, A: 255}, {G: 255, A: 255}, {B: 255, A: 255}, {R: 200, G: 120, B: 40, A: 255}} {
 			tt := newTester(t, s, func() {
 				ui.Box().Style(style.Width(400), style.Height(400), style.Background(col(c))).Children(func() {
@@ -253,7 +283,7 @@ func TestGlassLensPaints(t *testing.T) {
 				got, want := img.RGBAAt(200, y), over(alpha(white, sheen), base)
 				for _, d := range []int{int(got.R) - int(want.R), int(got.G) - int(want.G), int(got.B) - int(want.B)} {
 					if d < -9 || d > 9 {
-						t.Errorf("%s: over %v, at %d, the glass paints %v, not %v", theme, c, y, got, want)
+						t.Errorf("%v: over %v, at %d, the glass paints %v, not %v", theme, c, y, got, want)
 						break
 					}
 				}

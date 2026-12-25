@@ -56,9 +56,10 @@ In `settings.json`, the layout is `"layout"`: `"blend"`, `"expressive"`,
 - **A sidebar you see through.** On Windows 11 22H2 and later and on macOS,
   what is behind MixMusic's window shows through the sidebar, blurred. On
   Windows it does from the next start after you choose the layout. On Linux
-  and on older Windows, while your computer asks for less transparency, and
-  with a [picture of your own](#a-picture-of-your-own), the sidebar is a
-  sheet of glass over the ground.
+  and on older Windows, while your computer asks for less transparency or
+  saves its battery, in a small window, and with a
+  [picture of your own](#a-picture-of-your-own), the sidebar is a sheet of
+  glass over the ground.
 - **Text stays easy to read.** In each theme, the glass is only as clear as
   leaves its text easy to read over a white cover and over a black one.
 - **In a narrow window.** On phones, on small tablets and in a window less

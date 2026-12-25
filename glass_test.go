@@ -289,8 +289,7 @@ func stripes(p *ui.Painter, r ui.Rect) {
 
 // TestGlassPanes paints a pane over stripes: nearly solid without a GPU, and
 // solid while the computer asks for less transparency or runs on battery. The
-// lens of a GPU shows in none of the tester's windows, which draw without one
-// (TestGlassLensReads).
+// lens of a GPU is TestGlassLensPaints'.
 func TestGlassPanes(t *testing.T) {
 	s := glassShell(t, "glass-dark", true)
 	plug := plugOf(t, s)

@@ -36,12 +36,13 @@ func windowMaterial(goos string, glass bool) mygo.Vibrancy {
 var materialShows = func(c *ui.Context) bool { return c.Vibrancy().Get() }
 
 // seeThrough tells whether the rail shows what is behind the window: not while
-// the computer asks for less transparency, or saves its battery. A binding
-// follows it.
+// the computer asks for less transparency, or saves its battery, nor in a window
+// that leaves the player bar, which is beside it then, less than the room its
+// buttons need. A binding follows it.
 func (s *shell) seeThrough() bool {
 	s.prefs.Get()
 	c := ui.Current()
-	return s.main && s.lk.glass && s.underBars() && !s.set.Background.Shows() && !c.Preferences().ReduceTransparency && !s.saving() && materialShows(c)
+	return s.main && s.lk.glass && s.underBars() && !s.set.Background.Shows() && !c.Preferences().ReduceTransparency && !s.saving() && c.Size().Get().Width-s.railWidth() >= tabletWidth && materialShows(c)
 }
 
 // railSide is the room the rail takes from the window's left and right, where

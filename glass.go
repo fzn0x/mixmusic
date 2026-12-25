@@ -62,7 +62,7 @@ func (p *palette) glassSurfaces(dark bool) (l lens, worst color.NRGBA) {
 		p.border = alpha(p.text, 0.13)
 	} else {
 		p.surface, p.surface2 = alpha(white, 0.42), alpha(white, 0.62)
-		if luminance(p.bg) > 0.95 {
+		if luminance(p.bg) > 0.945 { // with all of Material's, which follow the cover
 			// White on white shows nothing: a little of the ink instead.
 			p.surface, p.surface2 = p.glassFill(dark, 0.035, p.muted), p.glassFill(dark, 0.055, p.muted)
 		}

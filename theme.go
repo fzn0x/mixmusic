@@ -240,7 +240,10 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 	k.scrim = col(alpha(bg, 0.72))
 	k.raised = col(over(p.surface2, bg))
 	k.pane = col(glassTint(over(p.surface2, bg), over(text, bg), over(p.muted, bg)))
-	k.lens = panes
+	if k.lens = panes; !design.glass {
+		// The dialogs of the Glass Dark theme are panes in every layout.
+		k.lens = lensOf(over(text, bg), over(p.muted, bg), k.dark)
+	}
 	k.radius = cssLength(th.Radius)
 	k.body, k.display = themeFaces(th)
 	// The typeface the user chose, apart for the text and the titles, in

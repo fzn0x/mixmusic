@@ -86,19 +86,26 @@ func (s *shell) messages() {
 			style.Background(style.RGBA(255, 255, 255, 0.15)), style.BorderColor(style.RGBA(255, 255, 255, 0.3)), style.TextColor(style.Palette.InverseText),
 			s.hover(style.Background(style.RGBA(255, 255, 255, 0.25))), style.Pressed(style.Background(style.RGBA(255, 255, 255, 0.3))))
 		b.Children(func() { ui.Text(t.Action).Style(style.SingleLine(true)) })
-		if s.messageFocus == t.ID {
-			s.messageFocus = ""
-			b.AutoFocus(ui.FocusOptions{FocusVisible: true})
+		s.messageButton(t.ID, b)
+	})
+}
+
+// messageButton has b, the button of the message id being made, take the focus
+// if the message's last one had it (showMessage), and keeps it for
+// toLastMessage.
+func (s *shell) messageButton(id string, b ui.Element) {
+	if s.messageFocus == id {
+		s.messageFocus = ""
+		b.AutoFocus(ui.FocusOptions{FocusVisible: true})
+	}
+	if s.messageButtons == nil {
+		s.messageButtons = map[string]ui.Element{}
+	}
+	s.messageButtons[id] = b
+	ui.OnCleanup(func() {
+		if s.messageButtons[id] == b {
+			delete(s.messageButtons, id)
 		}
-		if s.messageButtons == nil {
-			s.messageButtons = map[string]ui.Element{}
-		}
-		s.messageButtons[t.ID] = b
-		ui.OnCleanup(func() {
-			if s.messageButtons[t.ID] == b {
-				delete(s.messageButtons, t.ID)
-			}
-		})
 	})
 }
 

@@ -7,6 +7,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -96,6 +97,55 @@ func TestGoToLastOfManyMessages(t *testing.T) {
 	if want := []string{"five", "four", "three", "two", "one"}; !slices.Equal(ran, want) {
 		t.Errorf("the command and Enter ran the messages %q, not %q", ran, want)
 	}
+}
+
+// TestGoToLastMessageOnGlass gives the focus to the newest message's button in
+// the Glass layout, whose messages are panes of its own, told anew too, and in
+// the layout chosen after it (#1616).
+func TestGoToLastMessageOnGlass(t *testing.T) {
+	s := glassShell(t, "glass-dark", false)
+	tt := tester(t, s)
+	show(s, tt, "/library/mixes")
+	undone := 0
+	last := func(where string) {
+		undoMessage(s, tt, "Removed Strobe", &undone)
+		s.runCommand("view.lastMessage")
+		drain(s)
+		tt.Frame()
+		if !tt.Focused(locales.PlayerUndo()) {
+			t.Fatalf("%s, the command doesn't give the message's button the focus", where)
+		}
+	}
+	last("on glass")
+	tt.Key(0, ui.KeyEnter)
+	tt.Frame()
+	if undone != 1 {
+		t.Errorf("Enter ran the message %d times", undone)
+	}
+
+	stop := func(done string) ui.Toast {
+		return ui.Toast{ID: "export", Title: done, Action: locales.PlayerUndo(), OnAction: func() { undone++ }}
+	}
+	s.tellKeyed(stop("One song"))
+	drain(s)
+	tt.Frame()
+	s.runCommand("view.lastMessage")
+	drain(s)
+	tt.Frame()
+	s.tellKeyed(stop("Two songs"))
+	drain(s)
+	tt.Frame()
+	if !tt.HasText("Two songs") || !tt.Focused(locales.PlayerUndo()) {
+		t.Error("on glass, the message told anew lost its button's focus")
+	}
+	tt.Key(0, ui.KeyEnter)
+	tt.Frame()
+
+	s.setPref(func(st *settings.Settings) { st.Layout = settings.LayoutBlend })
+	s.restyle()
+	drain(s)
+	tt.Frame()
+	last("in the layout after it")
 }
 
 // TestGoToMessageToldAnew gives the focus to the message told last, one that

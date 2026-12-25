@@ -2545,7 +2545,7 @@
   "lyricsStyleFocus": "Foco",
   "lyricsStyleFocusAbout": "Letras em negrito e uniformes. Quanto mais longe uma linha está da cantada, mais ela esmaece e desfoca.",
   "lyricsStyleGlass": "Vidro",
-  "lyricsStyleGlassAbout": "Letras grandes e nítidas, com as linhas bem separadas. As palavras e as linhas ficam claras até serem cantadas.",
+  "lyricsStyleGlassAbout": "Letras grandes e nítidas, com as linhas bem separadas. As palavras e as linhas ficam esmaecidas até serem cantadas.",
   "lyricsStyleGlow": "Brilho",
   "lyricsStyleGlowAbout": "Letras redondas e em negrito, com um brilho suave nas palavras enquanto são cantadas. As outras linhas desfocam.",
   "lyricsStyleSimple": "Simples",

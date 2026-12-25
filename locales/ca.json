@@ -3185,6 +3185,8 @@
   "phonePageGetCode": "obtén un codi",
   "phonePageIntro": "Vincula aquest telèfon amb {name} per veure què sona allà i controlar-ho des d’aquí. {name} et demanarà que el permetis.",
   "phonePageMoveDown": "Mou avall",
+  "phonePageMoveTitleDown": "Mou {title} avall",
+  "phonePageMoveTitleUp": "Mou {title} amunt",
   "phonePageMoveUp": "Mou amunt",
   "phonePageName": "Posa nom a aquest telèfon",
   "phonePageNameNeeded": "Primer posa nom a aquest telèfon.",

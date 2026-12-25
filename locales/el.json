@@ -3185,6 +3185,8 @@
   "phonePageGetCode": "λήψη κωδικού",
   "phonePageIntro": "Κάντε ζεύξη αυτού του τηλεφώνου με το {name} για να βλέπετε τι παίζει εκεί και να το ελέγχετε από εδώ. Το {name} θα σας ζητήσει να το επιτρέψετε.",
   "phonePageMoveDown": "Μετακίνηση κάτω",
+  "phonePageMoveTitleDown": "Μετακίνηση του {title} κάτω",
+  "phonePageMoveTitleUp": "Μετακίνηση του {title} πάνω",
   "phonePageMoveUp": "Μετακίνηση πάνω",
   "phonePageName": "Ονομάστε αυτό το τηλέφωνο",
   "phonePageNameNeeded": "Δώστε πρώτα ένα όνομα σε αυτό το τηλέφωνο.",

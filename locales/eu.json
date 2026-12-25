@@ -3185,6 +3185,8 @@
   "phonePageGetCode": "lortu kode bat",
   "phonePageIntro": "Parekatu telefono hau {name} ordenagailuarekin, han zer entzuten den ikusteko eta hemendik kontrolatzeko. {name} ordenagailuak baimentzeko eskatuko dizu.",
   "phonePageMoveDown": "Eraman behera",
+  "phonePageMoveTitleDown": "Eraman {title} behera",
+  "phonePageMoveTitleUp": "Eraman {title} gora",
   "phonePageMoveUp": "Eraman gora",
   "phonePageName": "Jarri izena telefono honi",
   "phonePageNameNeeded": "Jarri izena telefono honi lehenik.",

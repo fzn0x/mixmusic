@@ -3187,6 +3187,8 @@
   "phonePageGetCode": "获取代码",
   "phonePageIntro": "将这部手机与 {name} 配对，即可查看那里正在播放的内容，并在这里控制。{name} 会请你允许。",
   "phonePageMoveDown": "下移",
+  "phonePageMoveTitleDown": "下移 {title}",
+  "phonePageMoveTitleUp": "上移 {title}",
   "phonePageMoveUp": "上移",
   "phonePageName": "为这部手机命名",
   "phonePageNameNeeded": "请先为这部手机命名。",

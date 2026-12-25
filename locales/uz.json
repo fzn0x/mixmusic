@@ -3185,6 +3185,8 @@
   "phonePageGetCode": "kod olish",
   "phonePageIntro": "U yerda nima ijro etilayotganini koʻrish va uni shu yerdan boshqarish uchun bu telefonni {name} bilan juftlang. {name} sizdan ruxsat berishni soʻraydi.",
   "phonePageMoveDown": "Pastga surish",
+  "phonePageMoveTitleDown": "Pastga surish: {title}",
+  "phonePageMoveTitleUp": "Yuqoriga surish: {title}",
   "phonePageMoveUp": "Yuqoriga surish",
   "phonePageName": "Bu telefonga nom bering",
   "phonePageNameNeeded": "Avval bu telefonga nom bering.",

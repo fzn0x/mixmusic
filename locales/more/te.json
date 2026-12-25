@@ -3184,6 +3184,8 @@
   "phonePageGetCode": "కోడ్ పొందండి",
   "phonePageIntro": "అక్కడ ఏమి ప్లే అవుతోందో చూడటానికి, ఇక్కడి నుండి నియంత్రించడానికి ఈ ఫోన్‌ను {name}తో జత చేయండి. {name} మిమ్మల్ని అనుమతించమని అడుగుతుంది.",
   "phonePageMoveDown": "కిందికి తరలించండి",
+  "phonePageMoveTitleDown": "{title}ను కిందికి తరలించండి",
+  "phonePageMoveTitleUp": "{title}ను పైకి తరలించండి",
   "phonePageMoveUp": "పైకి తరలించండి",
   "phonePageName": "ఈ ఫోన్‌కు పేరు పెట్టండి",
   "phonePageNameNeeded": "ముందుగా ఈ ఫోన్‌కు పేరు పెట్టండి.",

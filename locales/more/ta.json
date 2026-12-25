@@ -3184,6 +3184,8 @@
   "phonePageGetCode": "குறியீட்டைப் பெறு",
   "phonePageIntro": "அங்கே என்ன இயங்குகிறது என்று பார்க்கவும் இங்கிருந்து கட்டுப்படுத்தவும் இந்தத் தொலைபேசியை {name}-உடன் இணைக்கவும். {name} அனுமதிக்கும்படி உங்களைக் கேட்கும்.",
   "phonePageMoveDown": "கீழே நகர்த்து",
+  "phonePageMoveTitleDown": "{title}-ஐ கீழே நகர்த்து",
+  "phonePageMoveTitleUp": "{title}-ஐ மேலே நகர்த்து",
   "phonePageMoveUp": "மேலே நகர்த்து",
   "phonePageName": "இந்தத் தொலைபேசிக்குப் பெயரிடு",
   "phonePageNameNeeded": "முதலில் இந்தத் தொலைபேசிக்குப் பெயரிடவும்.",

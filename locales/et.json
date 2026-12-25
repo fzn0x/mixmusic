@@ -3185,6 +3185,8 @@
   "phonePageGetCode": "hangi kood",
   "phonePageIntro": "Seo see telefon arvutiga {name}, et näha, mis seal mängib, ja juhtida seda siit. {name} palub sul selle lubada.",
   "phonePageMoveDown": "Liiguta alla",
+  "phonePageMoveTitleDown": "Liiguta alla: {title}",
+  "phonePageMoveTitleUp": "Liiguta üles: {title}",
   "phonePageMoveUp": "Liiguta üles",
   "phonePageName": "Anna sellele telefonile nimi",
   "phonePageNameNeeded": "Anna sellele telefonile kõigepealt nimi.",

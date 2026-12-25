@@ -3185,6 +3185,8 @@
   "phonePageGetCode": "получить код",
   "phonePageIntro": "Свяжите этот телефон с {name}, чтобы видеть, что там играет, и управлять этим отсюда. {name} попросит вас разрешить его.",
   "phonePageMoveDown": "Переместить ниже",
+  "phonePageMoveTitleDown": "Переместить «{title}» ниже",
+  "phonePageMoveTitleUp": "Переместить «{title}» выше",
   "phonePageMoveUp": "Переместить выше",
   "phonePageName": "Название телефона",
   "phonePageNameNeeded": "Сначала дайте этому телефону название.",

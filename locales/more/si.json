@@ -3184,6 +3184,8 @@
   "phonePageGetCode": "කේතයක් ගන්න",
   "phonePageIntro": "එහි වාදනය වන දේ බැලීමට සහ මෙතැන් සිට පාලනය කිරීමට මෙම දුරකථනය {name} සමඟ යුගල කරන්න. {name} ඔබෙන් ඉඩ දෙන ලෙස ඉල්ලයි.",
   "phonePageMoveDown": "පහළට ගෙන යන්න",
+  "phonePageMoveTitleDown": "{title} පහළට ගෙන යන්න",
+  "phonePageMoveTitleUp": "{title} ඉහළට ගෙන යන්න",
   "phonePageMoveUp": "ඉහළට ගෙන යන්න",
   "phonePageName": "මෙම දුරකථනය නම් කරන්න",
   "phonePageNameNeeded": "පළමුව මෙම දුරකථනයට නමක් දෙන්න.",

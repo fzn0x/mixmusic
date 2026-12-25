@@ -3184,6 +3184,8 @@
   "phonePageGetCode": "ಕೋಡ್ ಪಡೆಯಿರಿ",
   "phonePageIntro": "ಅಲ್ಲಿ ಏನು ಪ್ಲೇ ಆಗುತ್ತಿದೆ ಎಂದು ನೋಡಲು ಮತ್ತು ಇಲ್ಲಿಂದ ನಿಯಂತ್ರಿಸಲು ಈ ಫೋನ್ ಅನ್ನು {name} ಜೊತೆ ಜೋಡಿಸಿ. {name} ನಿಮ್ಮನ್ನು ಅನುಮತಿಸಲು ಕೇಳುತ್ತದೆ.",
   "phonePageMoveDown": "ಕೆಳಕ್ಕೆ ಸರಿಸಿ",
+  "phonePageMoveTitleDown": "{title} ಅನ್ನು ಕೆಳಕ್ಕೆ ಸರಿಸಿ",
+  "phonePageMoveTitleUp": "{title} ಅನ್ನು ಮೇಲಕ್ಕೆ ಸರಿಸಿ",
   "phonePageMoveUp": "ಮೇಲಕ್ಕೆ ಸರಿಸಿ",
   "phonePageName": "ಈ ಫೋನ್‌ಗೆ ಹೆಸರಿಡಿ",
   "phonePageNameNeeded": "ಮೊದಲು ಈ ಫೋನ್‌ಗೆ ಹೆಸರಿಡಿ.",

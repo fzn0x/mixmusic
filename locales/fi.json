@@ -3185,6 +3185,8 @@
   "phonePageGetCode": "hae koodi",
   "phonePageIntro": "Muodosta tälle puhelimelle pari tietokoneen {name} kanssa, niin näet, mitä siellä soi, ja voit ohjata sitä täältä. {name} pyytää sinua sallimaan sen.",
   "phonePageMoveDown": "Siirrä alas",
+  "phonePageMoveTitleDown": "Siirrä {title} alas",
+  "phonePageMoveTitleUp": "Siirrä {title} ylös",
   "phonePageMoveUp": "Siirrä ylös",
   "phonePageName": "Anna puhelimelle nimi",
   "phonePageNameNeeded": "Anna puhelimelle ensin nimi.",

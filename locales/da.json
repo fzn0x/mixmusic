@@ -3185,6 +3185,8 @@
   "phonePageGetCode": "få en kode",
   "phonePageIntro": "Par denne telefon med {name} for at se, hvad der afspilles der, og styre det herfra. {name} beder dig om at tillade den.",
   "phonePageMoveDown": "Flyt ned",
+  "phonePageMoveTitleDown": "Flyt {title} ned",
+  "phonePageMoveTitleUp": "Flyt {title} op",
   "phonePageMoveUp": "Flyt op",
   "phonePageName": "Giv denne telefon et navn",
   "phonePageNameNeeded": "Giv først denne telefon et navn.",

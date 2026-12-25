@@ -3185,6 +3185,8 @@
   "phonePageGetCode": "دریافت کد",
   "phonePageIntro": "این گوشی را با {name} جفت کنید تا ببینید آنجا چه پخش می‌شود و از اینجا کنترلش کنید. {name} از شما می‌خواهد اجازه دهید.",
   "phonePageMoveDown": "انتقال به پایین",
+  "phonePageMoveTitleDown": "انتقال {title} به پایین",
+  "phonePageMoveTitleUp": "انتقال {title} به بالا",
   "phonePageMoveUp": "انتقال به بالا",
   "phonePageName": "نام این گوشی",
   "phonePageNameNeeded": "اول برای این گوشی نامی بگذارید.",

@@ -3185,6 +3185,8 @@
   "phonePageGetCode": "merr një kod",
   "phonePageIntro": "Çiftojeni këtë telefon me {name} për të parë çfarë luhet atje dhe për ta kontrolluar nga këtu. {name} do t'ju kërkojë ta lejoni.",
   "phonePageMoveDown": "Lëvize poshtë",
+  "phonePageMoveTitleDown": "Lëvize {title} poshtë",
+  "phonePageMoveTitleUp": "Lëvize {title} lart",
   "phonePageMoveUp": "Lëvize lart",
   "phonePageName": "Emërtojeni këtë telefon",
   "phonePageNameNeeded": "Fillimisht jepini një emër këtij telefoni.",

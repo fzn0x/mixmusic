@@ -3184,6 +3184,8 @@
   "phonePageGetCode": "ទទួលលេខកូដ",
   "phonePageIntro": "ផ្គូផ្គងទូរស័ព្ទនេះជាមួយ {name} ដើម្បីមើលអ្វីដែលកំពុងចាក់នៅទីនោះ ហើយបញ្ជាវាពីទីនេះ។ {name} នឹងស្នើឱ្យអ្នកអនុញ្ញាតវា។",
   "phonePageMoveDown": "ផ្លាស់ចុះក្រោម",
+  "phonePageMoveTitleDown": "ផ្លាស់ {title} ចុះក្រោម",
+  "phonePageMoveTitleUp": "ផ្លាស់ {title} ឡើងលើ",
   "phonePageMoveUp": "ផ្លាស់ឡើងលើ",
   "phonePageName": "ដាក់ឈ្មោះទូរស័ព្ទនេះ",
   "phonePageNameNeeded": "ដាក់ឈ្មោះទូរស័ព្ទនេះជាមុនសិន។",

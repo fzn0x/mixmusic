@@ -23,6 +23,9 @@ body {
 
 [hidden] { display: none !important; }
 
+/* For screen readers alone. */
+.unseen { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 header {
   display: flex;
   align-items: center;
@@ -75,7 +78,7 @@ button {
 }
 
 button:active { background: var(--raised); }
-button:disabled { opacity: 0.4; }
+button:disabled, button[aria-disabled=true] { opacity: 0.4; }
 button.primary { background: var(--accent); color: var(--on-accent); padding: 0 22px; font-weight: 600; }
 button.small { min-height: 36px; padding: 0 14px; border: 1px solid var(--border); font-size: 0.9rem; }
 

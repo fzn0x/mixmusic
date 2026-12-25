@@ -13993,6 +13993,24 @@
   "@phonePageMoveDown": {
     "description": "The phone's page: the button that moves a track of the queue one place later. Also on a TV, the button that moves a row of an editor, as Edit home, one place later."
   },
+  "phonePageMoveTitleDown": "Move {title} down",
+  "@phonePageMoveTitleDown": {
+    "description": "The phone's page: what screen readers call the button that moves a track of the queue one place later, and its tooltip. {title} is the track's title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "phonePageMoveTitleUp": "Move {title} up",
+  "@phonePageMoveTitleUp": {
+    "description": "The phone's page: what screen readers call the button that moves a track of the queue one place earlier, and its tooltip. {title} is the track's title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "phonePageMoveUp": "Move up",
   "@phonePageMoveUp": {
     "description": "The phone's page: the button that moves a track of the queue one place earlier. Also on a TV, the button that moves a row of an editor, as Edit home, one place earlier."
@@ -15967,7 +15985,7 @@
   },
   "queueButtonAdd": "Add {title} to the queue",
   "@queueButtonAdd": {
-    "description": "The label and tooltip of the button that shows in place of a song's or an episode's length while the pointer is over its row, and of one of the two buttons beside the play circle of a song's tile on Home, Explore and the now playing page. {title} is the song's or the episode's title.",
+    "description": "The label and tooltip of the button that shows in place of a song's or an episode's length while the pointer is over its row, and of one of the two buttons beside the play circle of a song's tile on Home, Explore and the now playing page. Also a button beside a result of the search on the phone's page. {title} is the song's or the episode's title.",
     "placeholders": {
       "title": {
         "type": "String"
@@ -15976,7 +15994,7 @@
   },
   "queueButtonPlayNext": "Play {title} next",
   "@queueButtonPlayNext": {
-    "description": "The label and tooltip of one of the two buttons beside the play circle of a song's tile on Home, Explore and the now playing page: it puts the song right after the one playing. {title} is the song's title.",
+    "description": "The label and tooltip of one of the two buttons beside the play circle of a song's tile on Home, Explore and the now playing page: it puts the song right after the one playing. Also a button beside a result of the search on the phone's page. {title} is the song's title.",
     "placeholders": {
       "title": {
         "type": "String"

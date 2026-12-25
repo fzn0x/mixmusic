@@ -3184,6 +3184,8 @@
   "phonePageGetCode": "कोड मिळवा",
   "phonePageIntro": "तेथे काय वाजत आहे ते पाहण्यासाठी आणि येथून नियंत्रित करण्यासाठी हा फोन {name} शी पेअर करा. {name} तुम्हाला परवानगी देण्यास सांगेल.",
   "phonePageMoveDown": "खाली हलवा",
+  "phonePageMoveTitleDown": "{title} खाली हलवा",
+  "phonePageMoveTitleUp": "{title} वर हलवा",
   "phonePageMoveUp": "वर हलवा",
   "phonePageName": "या फोनला नाव द्या",
   "phonePageNameNeeded": "आधी या फोनला नाव द्या.",

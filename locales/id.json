@@ -3185,6 +3185,8 @@
   "phonePageGetCode": "minta kode",
   "phonePageIntro": "Pasangkan ponsel ini dengan {name} untuk melihat apa yang diputar di sana dan mengendalikannya dari sini. {name} akan meminta Anda mengizinkannya.",
   "phonePageMoveDown": "Pindah ke bawah",
+  "phonePageMoveTitleDown": "Pindahkan {title} ke bawah",
+  "phonePageMoveTitleUp": "Pindahkan {title} ke atas",
   "phonePageMoveUp": "Pindah ke atas",
   "phonePageName": "Beri nama ponsel ini",
   "phonePageNameNeeded": "Beri nama ponsel ini dulu.",

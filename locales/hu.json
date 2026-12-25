@@ -3185,6 +3185,8 @@
   "phonePageGetCode": "kód kérése",
   "phonePageIntro": "Párosítsa ezt a telefont ezzel: {name}, hogy lássa, mi szól ott, és innen vezérelje. A(z) {name} engedélyt kér Öntől.",
   "phonePageMoveDown": "Lejjebb",
+  "phonePageMoveTitleDown": "A(z) {title} lejjebb",
+  "phonePageMoveTitleUp": "A(z) {title} feljebb",
   "phonePageMoveUp": "Feljebb",
   "phonePageName": "A telefon neve",
   "phonePageNameNeeded": "Előbb adjon nevet a telefonnak.",

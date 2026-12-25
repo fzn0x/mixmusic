@@ -3185,6 +3185,8 @@
   "phonePageGetCode": "lấy mã",
   "phonePageIntro": "Ghép nối điện thoại này với {name} để xem đang phát gì ở đó và điều khiển từ đây. {name} sẽ hỏi bạn có cho phép không.",
   "phonePageMoveDown": "Chuyển xuống",
+  "phonePageMoveTitleDown": "Chuyển {title} xuống",
+  "phonePageMoveTitleUp": "Chuyển {title} lên",
   "phonePageMoveUp": "Chuyển lên",
   "phonePageName": "Đặt tên cho điện thoại này",
   "phonePageNameNeeded": "Hãy đặt tên cho điện thoại này trước.",

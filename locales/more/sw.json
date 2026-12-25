@@ -3184,6 +3184,8 @@
   "phonePageGetCode": "pata msimbo",
   "phonePageIntro": "Oanisha simu hii na {name} ili uone kinachocheza huko na ukidhibiti kutoka hapa. {name} itakuomba uiruhusu.",
   "phonePageMoveDown": "Sogeza chini",
+  "phonePageMoveTitleDown": "Sogeza {title} chini",
+  "phonePageMoveTitleUp": "Sogeza {title} juu",
   "phonePageMoveUp": "Sogeza juu",
   "phonePageName": "Ipe simu hii jina",
   "phonePageNameNeeded": "Ipe simu hii jina kwanza.",

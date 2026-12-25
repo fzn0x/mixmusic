@@ -3185,6 +3185,8 @@
   "phonePageGetCode": "კოდის მიღება",
   "phonePageIntro": "დააწყვილეთ ეს ტელეფონი {name}-თან, რომ ნახოთ, რა უკრავს იქ, და მართოთ აქედან. {name} დაშვებას მოგთხოვთ.",
   "phonePageMoveDown": "ქვემოთ გადატანა",
+  "phonePageMoveTitleDown": "„{title}“-ის ქვემოთ გადატანა",
+  "phonePageMoveTitleUp": "„{title}“-ის ზემოთ გადატანა",
   "phonePageMoveUp": "ზემოთ გადატანა",
   "phonePageName": "ამ ტელეფონის სახელი",
   "phonePageNameNeeded": "ჯერ ამ ტელეფონს სახელი დაარქვით.",

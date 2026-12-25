@@ -3185,6 +3185,8 @@
   "phonePageGetCode": "コードを表示",
   "phonePageIntro": "このスマートフォンを{name}とペアリングすると、そこで再生中の曲を見て、ここから操作できます。{name}で許可を求められます。",
   "phonePageMoveDown": "下へ移動",
+  "phonePageMoveTitleDown": "{title}を下へ移動",
+  "phonePageMoveTitleUp": "{title}を上へ移動",
   "phonePageMoveUp": "上へ移動",
   "phonePageName": "このスマートフォンの名前",
   "phonePageNameNeeded": "先にこのスマートフォンの名前を入力してください。",

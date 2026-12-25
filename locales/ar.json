@@ -3185,6 +3185,8 @@
   "phonePageGetCode": "احصل على رمز",
   "phonePageIntro": "اقرن هذا الهاتف بـ {name} لترى ما يُشغَّل هناك وتتحكم فيه من هنا. سيطلب منك {name} السماح له.",
   "phonePageMoveDown": "نقل لأسفل",
+  "phonePageMoveTitleDown": "نقل {title} لأسفل",
+  "phonePageMoveTitleUp": "نقل {title} لأعلى",
   "phonePageMoveUp": "نقل لأعلى",
   "phonePageName": "سمِّ هذا الهاتف",
   "phonePageNameNeeded": "سمِّ هذا الهاتف أولًا.",

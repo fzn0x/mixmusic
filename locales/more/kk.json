@@ -3184,6 +3184,8 @@
   "phonePageGetCode": "код алу",
   "phonePageIntro": "Онда не ойнап тұрғанын көріп, осы жерден басқару үшін бұл телефонды {name} құрылғысымен жұптаңыз. {name} сізден рұқсат сұрайды.",
   "phonePageMoveDown": "Төмен жылжыту",
+  "phonePageMoveTitleDown": "Төмен жылжыту: {title}",
+  "phonePageMoveTitleUp": "Жоғары жылжыту: {title}",
   "phonePageMoveUp": "Жоғары жылжыту",
   "phonePageName": "Бұл телефонның атауы",
   "phonePageNameNeeded": "Алдымен бұл телефонға атау беріңіз.",

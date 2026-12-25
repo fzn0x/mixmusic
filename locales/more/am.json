@@ -3184,6 +3184,8 @@
   "phonePageGetCode": "ኮድ አግኝ",
   "phonePageIntro": "እዚያ ምን እየተጫወተ እንደሆነ ለማየትና ከዚህ ለመቆጣጠር ይህን ስልክ ከ{name} ጋር ያጣምሩ። {name} እንዲፈቅዱለት ይጠይቅዎታል።",
   "phonePageMoveDown": "ወደ ታች አንቀሳቅስ",
+  "phonePageMoveTitleDown": "{title} ን ወደ ታች አንቀሳቅስ",
+  "phonePageMoveTitleUp": "{title} ን ወደ ላይ አንቀሳቅስ",
   "phonePageMoveUp": "ወደ ላይ አንቀሳቅስ",
   "phonePageName": "ለዚህ ስልክ ስም ይስጡ",
   "phonePageNameNeeded": "መጀመሪያ ለዚህ ስልክ ስም ይስጡ።",

@@ -3185,6 +3185,8 @@
   "phonePageGetCode": "kod al",
   "phonePageIntro": "Orada neyin çaldığını görmek ve buradan kontrol etmek için bu telefonu {name} ile eşleyin. {name} sizden izin vermenizi isteyecek.",
   "phonePageMoveDown": "Aşağı taşı",
+  "phonePageMoveTitleDown": "{title} aşağı taşı",
+  "phonePageMoveTitleUp": "{title} yukarı taşı",
   "phonePageMoveUp": "Yukarı taşı",
   "phonePageName": "Bu telefonun adı",
   "phonePageNameNeeded": "Önce bu telefona bir ad verin.",

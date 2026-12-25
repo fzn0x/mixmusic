@@ -3184,6 +3184,8 @@
   "phonePageGetCode": "ਕੋਡ ਲਓ",
   "phonePageIntro": "ਉੱਥੇ ਕੀ ਚੱਲ ਰਿਹਾ ਹੈ ਦੇਖਣ ਅਤੇ ਇੱਥੋਂ ਕੰਟਰੋਲ ਕਰਨ ਲਈ ਇਸ ਫ਼ੋਨ ਦੀ {name} ਨਾਲ ਜੋੜੀ ਬਣਾਓ। {name} ਤੁਹਾਨੂੰ ਇਜਾਜ਼ਤ ਦੇਣ ਲਈ ਕਹੇਗਾ।",
   "phonePageMoveDown": "ਹੇਠਾਂ ਲਿਜਾਓ",
+  "phonePageMoveTitleDown": "{title} ਨੂੰ ਹੇਠਾਂ ਲਿਜਾਓ",
+  "phonePageMoveTitleUp": "{title} ਨੂੰ ਉੱਪਰ ਲਿਜਾਓ",
   "phonePageMoveUp": "ਉੱਪਰ ਲਿਜਾਓ",
   "phonePageName": "ਇਸ ਫ਼ੋਨ ਦਾ ਨਾਮ ਰੱਖੋ",
   "phonePageNameNeeded": "ਪਹਿਲਾਂ ਇਸ ਫ਼ੋਨ ਦਾ ਨਾਮ ਰੱਖੋ।",

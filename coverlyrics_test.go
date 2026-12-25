@@ -350,12 +350,8 @@ func TestCoverLyricsTallScript(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
 	onPhone = true
 	const tall, tallest = "MixMusic Test Tall", "MixMusic Test Tallest"
-	data, err := fontFiles.ReadFile("fonts/selawk.ttf")
-	if err != nil {
-		t.Fatal(err)
-	}
 	for name, scale := range map[string]float64{tall: 1.4, tallest: 1.9} {
-		if err := ui.RegisterFont(tallerFont(t, data, scale), name); err != nil {
+		if err := ui.RegisterFont(tallerFont(t, selawikRegular, scale), name); err != nil {
 			t.Fatal(err)
 		}
 	}

@@ -173,32 +173,28 @@ func (k *look) cardColors() sharecard.Colors {
 	return sharecard.Colors{Background: solid(k.bg), Text: solid(k.text), Muted: solid(k.muted), Accent: solid(k.accentRaw)}
 }
 
-// cardFaces are the files of the weights of each face MixMusic carries.
+// cardFaces are the weights of each face MixMusic carries.
 var cardFaces = map[string][]struct {
-	file   string
+	data   []byte
 	weight int
 }{
-	face:         {{"fonts/selawkl.ttf", 300}, {"fonts/selawk.ttf", 400}, {"fonts/selawksb.ttf", 600}, {"fonts/selawkb.ttf", 700}},
-	faceRound:    {{"fonts/quicksand-light.ttf", 300}, {"fonts/quicksand-regular.ttf", 400}, {"fonts/quicksand-bold.ttf", 700}},
-	faceMaterial: {{"fonts/robotoflex-regular.ttf", 400}, {"fonts/robotoflex-medium.ttf", 500}, {"fonts/robotoflex-bold.ttf", 700}},
-	faceArchivo:  {{"fonts/archivo-semicondensed-extrabold.ttf", 800}},
+	face:         {{selawikLight, 300}, {selawikRegular, 400}, {selawikSemibold, 600}, {selawikBold, 700}},
+	faceRound:    {{quicksandLight, 300}, {quicksandRegular, 400}, {quicksandBold, 700}},
+	faceMaterial: {{robotoFlexRegular, 400}, {robotoFlexMedium, 500}, {robotoFlexBold, 700}},
+	faceArchivo:  {{archivoExtraBold, 800}},
 }
 
 // cardFamily is the family a card is set in: the theme's face when
 // MixMusic carries it, else the interface's, and the system's fonts for
 // the letters it lacks, after a Nastaliq face in Urdu (nastaliq.go).
 func (k *look) cardFamily() sharecard.Family {
-	files, ok := cardFaces[k.body]
+	weights, ok := cardFaces[k.body]
 	if !ok {
-		files = cardFaces[face]
+		weights = cardFaces[face]
 	}
 	var fam sharecard.Family
-	for _, f := range files {
-		data, err := fontFiles.ReadFile(f.file)
-		if err != nil {
-			continue
-		}
-		font, err := sharecard.ParseFont(data)
+	for _, f := range weights {
+		font, err := sharecard.ParseFont(f.data)
 		if err != nil {
 			continue
 		}

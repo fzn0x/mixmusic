@@ -33,6 +33,10 @@ body:
         - Windows 11
         - Windows 10
         - Linux (tell which distribution below)
+        - Android phone or tablet
+        - Android TV or Google TV
+        - iPhone
+        - iPad
     validations:
       required: true
   - type: dropdown

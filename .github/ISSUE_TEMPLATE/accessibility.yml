@@ -1,0 +1,69 @@
+name: Accessibility barrier
+description: Tell us what keeps you from using MixMusic, as with a screen reader, a keyboard, large text or less motion.
+labels: [accessibility]
+body:
+  - type: textarea
+    id: tried
+    attributes:
+      label: What you tried to do
+      placeholder: Skip to the next song from the player bar.
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, or what you heard
+      description: If a screen reader said something, write its words as you heard them. No screenshot is needed.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected instead
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: MixMusic version
+      description: Settings › About shows it.
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - macOS
+        - Windows 11
+        - Windows 10
+        - Linux (tell which distribution below)
+        - Android phone or tablet
+        - Android TV or Google TV
+        - iPhone
+        - iPad
+    validations:
+      required: true
+  - type: input
+    id: tool
+    attributes:
+      label: Screen reader or other tool, and its version
+      description: Leave it empty if you use none.
+      placeholder: NVDA, VoiceOver, TalkBack, Orca or another, with its version
+  - type: dropdown
+    id: input
+    attributes:
+      label: How you control MixMusic
+      multiple: true
+      options:
+        - Keyboard
+        - Touch
+        - Mouse or touchpad
+        - A TV's remote
+        - Voice
+        - A switch or another device
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Whether it happens each time, and any setting of your system it depends on.

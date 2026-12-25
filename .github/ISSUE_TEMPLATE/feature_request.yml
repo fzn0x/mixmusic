@@ -1,6 +1,6 @@
 name: An idea
 description: Suggest something MixMusic could do.
-labels: [idea]
+labels: [enhancement]
 body:
   - type: textarea
     id: problem

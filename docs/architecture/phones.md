@@ -180,7 +180,7 @@ the phone:
 | `internal/audio/output`: `output_darwin`, `devices_darwin`, `tap_darwin`, `output_linux`, `devices_linux` | `output_phone`, through `internal/phoneaudio`, and `loopback_other` |
 | `internal/nowplaying`: `nowplaying_darwin`, `nowplaying_linux` | `nowplaying_other` |
 | `internal/keypad`: `keypad_linux` | `keypad_other` |
-| `internal/portal`: `background_linux` | `background_other` |
+| `internal/portal`: `background_linux`, `appid_linux` | `background_other` |
 | `internal/app`: `processes_darwin`, with a private call of libSystem, which App Review turns down | `processes_other` |
 | `internal/localfiles`: `watch_darwin`, with FSEvents | `watch_other` |
 | `internal/diag`: `memory_darwin` | `memory_other` |

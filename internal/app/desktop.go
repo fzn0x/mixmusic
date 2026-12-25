@@ -31,6 +31,8 @@ var mediaKeys = map[string]Command{
 // portable copies. It runs once the app is ready. Phones have none of
 // these: what belongs to computers stays out there (#885).
 func (a *App) Start() {
+	// Before any window: the first web view may open with one.
+	nameFlatpak()
 	// Quitting closes every window; the main window must close then, not
 	// hide in the tray, or the quit stops there.
 	mygo.App.OnBeforeQuit(func(*mygo.QuitEvent) { a.quitting.Store(true) })

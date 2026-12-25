@@ -9,3 +9,5 @@ func requestBackground(context.Context, Background) (Answer, error) {
 }
 
 func nameHasOwner(string) (bool, error) { return false, ErrUnsupported }
+
+func nameApp(string) error { return ErrUnsupported }

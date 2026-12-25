@@ -195,9 +195,6 @@ type shell struct {
 	lights groundLights
 	// coverGround is the now playing ground of the cover (nowground.go).
 	coverGround coverGround
-	// pagesSlid is the frame a page showed in beside the one the router is at
-	// (carryGround).
-	pagesSlid time.Time
 	// own is the picture of the user's own behind the app (ownground.go).
 	own ownGround
 	// asking is the question a dialog asks before an action, if any.

@@ -135,6 +135,9 @@ func (s *shell) groundOf(root ui.Element, mini bool) {
 		s.ownVer.Get()
 		s.followGround()
 		s.still()
+		if !mini && !onPhone {
+			s.pagesFade()
+		}
 		root.Repaint()
 	})
 }
@@ -164,42 +167,45 @@ func (s *shell) groundOn(e ui.Element) {
 	})
 }
 
-// slidesFor is how long after a page of a phone comes or goes it may still
-// slide.
-const slidesFor = time.Second
-
 // carryGround has the page of r, on a phone, paint the window's ground under
-// what it shows while the router slides it: a page that slides lies on the
-// theme's flat background, to cover the one under it, which hid the ground
-// until the page was there. At rest, the window's own ground shows through.
+// what it shows while the router moves pages, by itself or with a finger that
+// goes back: a page that slides lies on the theme's flat background, to cover
+// the one under it, which hid the ground until the page was there. At rest it
+// paints none, and the window's own shows through.
 func (s *shell) carryGround(r *ui.Route) {
 	page := r.Page()
 	size := ui.Current().Size()
-	active := ui.Untrack(r.Active)
-	var since time.Time
-	ui.Watch(r.Active, func(now, _ bool) {
-		active, since = now, time.Time{}
+	moving := false
+	ui.Watch(s.router.Transitioning, func(now, _ bool) {
+		moving = now
 		page.Repaint()
 	})
 	page.Draw(func(p *ui.Painter, box ui.Rect) {
-		now := p.Now()
-		if since.IsZero() {
-			since = now
-		}
-		if !active {
-			// It shows beside the page the router is at, so both slide, as a
-			// gesture going back moves them too.
-			s.pagesSlid = now
-		} else if now.Sub(since) > slidesFor && !s.pagesSlid.Equal(now) {
+		if !moving {
 			return
 		}
 		paint := s.groundPaint()
 		if paint == nil {
 			return
 		}
+		// Over the page's own background, as a ground that lets some through,
+		// as Greenroom's wash, would else lie on the window's too.
+		p.Fill(box, s.lk.bg, 0)
 		w, in := size.Peek(), page.LayoutBounds()
 		p.Clip(box, 0, func() { paint(p, ui.Rect{X: box.X - in.X, Y: box.Y - in.Y, W: w.Width, H: w.Height}) })
 	})
+}
+
+// pagesFade has the pages of a computer's window fade from one to the next
+// while a ground shows: ones that slide lie on the theme's flat background,
+// which hid the ground until they were there, so that the window went dark and
+// lit up again. It is the router's own choice, not each page's, as a page made
+// before the ground came would still slide.
+func (s *shell) pagesFade() {
+	s.router.Transition = ui.PageAuto
+	if ui.Untrack(func() bool { return s.groundPaint() != nil }) {
+		s.router.Transition = ui.PageFade
+	}
 }
 
 // followGround has the effect that calls it run again as the page changes,

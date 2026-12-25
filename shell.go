@@ -399,13 +399,8 @@ func (s *shell) page(r *ui.Route) {
 		// path the others' go on from, and faded the rest (#1241).
 		r.Transition(ui.PageFade)
 	}
-	switch {
-	case onPhone:
+	if onPhone {
 		s.carryGround(r)
-	case ui.Untrack(func() bool { return s.groundPaint() != nil }):
-		// Pages that slide lie on the theme's flat background, which hid the
-		// ground until they were there: the window went dark, and lit up again.
-		r.Transition(ui.PageFade)
 	}
 	s.inkedPage(r)
 }

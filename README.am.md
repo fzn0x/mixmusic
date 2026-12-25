@@ -37,7 +37,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/banner.webp" alt="MixMusic በዴስክቶፕና በAndroid ላይ፦ ቃል በቃል ከዘፈኑ ጋር የሚሄድ ግጥም፣ ሮማጂ፣ የእንግሊዝኛ ትርጉም፣ ቀጥታ ስፔክትረም፣ የUp next ሰልፍ እና ሞገዳማ የሂደት አሞሌ ያለው የዴስክቶፕ Now Playing በMaterial Dark Expressive፣ ከAndroid Home ጎን ያሳያል።" />
+  <img src="docs/banner.webp" alt="MixMusic በዴስክቶፕና በAndroid ላይ፦ ቃል በቃል ከዘፈኑ ጋር የሚሄድ ግጥም፣ ሮማጂ፣ የእንግሊዝኛ ትርጉም፣ ቀጥታ ስፔክትረም፣ የUp next ሰልፍ እና ሞገዳማ የሂደት አሞሌ ያለው የዴስክቶፕ Now Playing በGlass አቀማመጥ፣ ከAndroid Home ጎን ያሳያል።" />
 </p>
 
 <p align="center"><sub>ቃል በቃል ግጥም፣ ሮማጂ፣ ትርጉምና ሞገዳማ የሂደት አሞሌ ያለው የዴስክቶፕ Now Playing፣ ከAndroid Home ጎን (የማሳያ መገለጫ)።</sub></p>
@@ -108,22 +108,28 @@
 ## ዙሪያውን እንመልከት
 
 <p align="center">
+  <img src="docs/look-glass.webp" alt="በGlass አቀማመጥ ያሉ ሁለት የMixMusic መስኮቶች፦ የተቀላቀሉ ፕሌይሊስቶች እና የአዳዲስ ዘፈኖች ረድፎች ያሉት Home፣ ከጎኑ ባለው ፓነል የዘፈኑ አስተያየቶች ጋር፤ እና በሚንቀሳቀሱት የዘፈኑ ሽፋን ቀለሞች ላይ ቃል በቃል የሚበራው የሙሉ ማያ ግጥም፣ ከሽፋኑ ስር ካለው ማጫወቻና የድምፅ ጥራት ምልክት ጋር።" />
+</p>
+
+<p align="center"><sub>የGlass አቀማመጥ፦ የዘፈኑ አስተያየቶች ከጎኑ ያሉት Home፣ እና በሚንቀሳቀሰው ሽፋን ላይ የሙሉ ማያ ግጥም።</sub></p>
+
+<p align="center">
   <img src="docs/look-listen.webp" alt="የMixMusic ቅርብ እይታዎች፦ ቃል በቃል የሚበራ ከዘፈኑ ጋር የሚሄድ ግጥም፣ በእያንዳንዱ መስመር ስር ሮማጂና የእንግሊዝኛ ትርጉም ያለው፣ ከመቆጣጠሪያዎቹ ጋር፤ የUp next ሰልፍ፤ ሞገዳማ የሂደት አሞሌ ያለው የNow Playing መቆጣጠሪያዎች፤ እንዲሁም የማጫወቻ አሞሌው የግጥም፣ የሰልፍ፣ የአስተያየቶች፣ የፍጥነት፣ የእንቅልፍ ሰዓት ቆጣሪ፣ የድምፅ መጠንና የሚኒ ማጫወቻ አዝራሮች።" />
 </p>
 
 <p align="center"><sub>ቃል በቃል የሚበራ ግጥም ከሮማጂና ትርጉም ጋር፣ የራስዎ ሰልፎች፣ እና የማጫወቻው አዝራሮች።</sub></p>
 
 <p align="center">
-  <img src="docs/look-sound.webp" alt="የMixMusic ቅርብ እይታዎች፦ ከፕሪሴቶች፣ Auto headroom እና AutoEq የጆሮ ማዳመጫ ፕሮፋይሎች ጋር 10-ባንድ Equalizer፤ Slowed + reverb፣ Nightcore እና 8D የድምፅ ስሜቶች፤ ሁልጊዜ ከላይ የሚቆይ ሚኒ ማጫወቻ፤ እና ስድስቱ የግጥም ቅጦች።" />
+  <img src="docs/look-sound.webp" alt="የMixMusic ቅርብ እይታዎች፦ ከፕሪሴቶች፣ Auto headroom እና AutoEq የጆሮ ማዳመጫ ፕሮፋይሎች ጋር 10-ባንድ Equalizer፤ Slowed + reverb፣ Nightcore እና 8D የድምፅ ስሜቶች፤ ሁልጊዜ ከላይ የሚቆይ ሚኒ ማጫወቻ፤ እና ሰባቱ የግጥም ቅጦች።" />
 </p>
 
-<p align="center"><sub>10-ባንድ Equalizer ከAutoEq ጋር፣ የድምፅ ስሜቶች፣ ሚኒ ማጫወቻ እና ስድስት የግጥም ቅጦች።</sub></p>
+<p align="center"><sub>10-ባንድ Equalizer ከAutoEq ጋር፣ የድምፅ ስሜቶች፣ ሚኒ ማጫወቻ እና ሰባት የግጥም ቅጦች።</sub></p>
 
 <p align="center">
-  <img src="docs/look-yours.webp" alt="የMixMusic ቅርብ እይታዎች፦ 14ቱ አብሮ የተሰሩ ገጽታዎች፤ በሚጽፉበት ጊዜ የሚመጡ የፍለጋ ጥቆማዎች፤ እና እያንዳንዱን ተግባርና አቋራጩን የያዘው የትዕዛዝ ፓሌት።" />
+  <img src="docs/look-yours.webp" alt="የMixMusic ቅርብ እይታዎች፦ 15ቱ አብሮ የተሰሩ ገጽታዎች፤ በሚጽፉበት ጊዜ የሚመጡ የፍለጋ ጥቆማዎች፤ እና እያንዳንዱን ተግባርና አቋራጩን የያዘው የትዕዛዝ ፓሌት።" />
 </p>
 
-<p align="center"><sub>14 አብሮ የተሰሩ ገጽታዎች፣ በሚጽፉበት ጊዜ ፍለጋ፣ እና የትዕዛዝ ፓሌት።</sub></p>
+<p align="center"><sub>15 አብሮ የተሰሩ ገጽታዎች፣ በሚጽፉበት ጊዜ ፍለጋ፣ እና የትዕዛዝ ፓሌት።</sub></p>
 
 ## ጫን
 

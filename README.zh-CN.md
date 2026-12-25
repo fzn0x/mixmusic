@@ -37,7 +37,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/banner.webp" alt="Android 和桌面端上的 MixMusic，展示 Android 主页与桌面端正在播放页面并排，采用 Material Dark Expressive，带逐字同步歌词、罗马音、英文翻译、实时频谱、接下来播放队列和波浪进度条。" />
+  <img src="docs/banner.webp" alt="Android 和桌面端上的 MixMusic，展示 Android 主页与桌面端正在播放页面并排，采用 Glass 布局，带逐字同步歌词、罗马音、英文翻译、实时频谱、接下来播放队列和波浪进度条。" />
 </p>
 
 <p align="center"><sub>Android 主页与桌面端正在播放页面并排，带逐字歌词、罗马音、翻译和波浪进度条（演示配置）。</sub></p>
@@ -99,22 +99,28 @@
 ## 界面一览
 
 <p align="center">
+  <img src="docs/look-glass.webp" alt="Glass 布局下的两个 MixMusic 窗口：主页上有混合歌单和新歌的推荐行，旁边的面板显示歌曲的评论；以及在歌曲封面流动的色彩上逐字亮起的全屏歌词，封面下方有播放器和音质徽标。" />
+</p>
+
+<p align="center"><sub>Glass 布局：旁边显示歌曲评论的主页，以及流动封面上的全屏歌词。</sub></p>
+
+<p align="center">
   <img src="docs/look-listen.webp" alt="MixMusic 特写：逐字亮起的同步歌词，每行下方附有罗马音和英文翻译及其控件；接下来播放队列；带波浪进度条的正在播放控件；以及播放器栏中歌词、播放队列、评论、速度、睡眠定时器、音量和迷你播放器的按钮。" />
 </p>
 
 <p align="center"><sub>逐字亮起的歌词，附带罗马音和翻译，专属于你的播放队列，以及播放器的各个按钮。</sub></p>
 
 <p align="center">
-  <img src="docs/look-sound.webp" alt="MixMusic 特写：带预设、自动余量（Auto headroom）和 AutoEq 耳机配置文件的 10 段均衡器；Slowed + reverb、Nightcore 和 8D 声音风格；置顶的迷你播放器；以及六种歌词样式。" />
+  <img src="docs/look-sound.webp" alt="MixMusic 特写：带预设、自动余量（Auto headroom）和 AutoEq 耳机配置文件的 10 段均衡器；Slowed + reverb、Nightcore 和 8D 声音风格；置顶的迷你播放器；以及七种歌词样式。" />
 </p>
 
-<p align="center"><sub>带 AutoEq 的 10 段均衡器、声音风格、迷你播放器和六种歌词样式。</sub></p>
+<p align="center"><sub>带 AutoEq 的 10 段均衡器、声音风格、迷你播放器和七种歌词样式。</sub></p>
 
 <p align="center">
-  <img src="docs/look-yours.webp" alt="MixMusic 特写：14 款内置主题；边输入边显示的搜索建议；以及列出每个操作及其快捷键的命令面板。" />
+  <img src="docs/look-yours.webp" alt="MixMusic 特写：15 款内置主题；边输入边显示的搜索建议；以及列出每个操作及其快捷键的命令面板。" />
 </p>
 
-<p align="center"><sub>14 款内置主题、边输入边搜索，以及命令面板。</sub></p>
+<p align="center"><sub>15 款内置主题、边输入边搜索，以及命令面板。</sub></p>
 
 ## 安装
 

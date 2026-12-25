@@ -646,11 +646,14 @@ func (s *shell) alert(title, message string, actions func()) ui.Element {
 	})
 }
 
+// sourceMarkSize is the size of the mark of where a track comes from.
+const sourceMarkSize = 15
+
 // sourceMark tells where a track comes from: the icon of Spotify or of YouTube
 // Music (serviceicons.go), a ring and its hole for the music on this computer,
 // two rings for MixMusic's own mixes.
 func (s *shell) sourceMark(source media.Source, on bool) {
-	const size = 15
+	const size = sourceMarkSize
 	k := &s.lk
 	ink, name := k.muted, ""
 	switch source {

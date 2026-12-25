@@ -142,10 +142,9 @@ func (s *shell) nearShelfTiles(key string, n int, tile func(i int)) {
 }
 
 // tileHeight is about how tall an art tile is: the cover, its title and
-// subtitle, which leave room for the 10px source mark, and the padding of a
-// card.
+// subtitle, which leave room for the source mark, and the padding of a card.
 func (k *look) tileHeight() float32 {
-	h := k.cover + 8 + 1.25*k.bodySize() + 2 + max(1.25*k.smallSize(), 10)
+	h := k.cover + 8 + 1.25*k.bodySize() + 2 + max(1.25*k.smallSize(), sourceMarkSize)
 	if pad := k.cardPad(); pad > 0 {
 		h += 2*pad + 4
 	}

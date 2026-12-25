@@ -565,10 +565,10 @@ h3 { font-size: 1.3125rem; font-weight: 700; line-height: 1.25; letter-spacing: 
 
 .marks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; color: var(--ink); font-weight: 500; }
 .marks li { display: flex; align-items: center; gap: 10px; }
-/* The services' icons, from Simple Icons (CC0), in the colour of each. */
-.mark { flex: none; width: 18px; height: 18px; mask: center / contain no-repeat; forced-color-adjust: none; }
-.mark-spotify { background: var(--spotify); mask-image: url("assets/mark-spotify.svg"); }
-.mark-youtube { background: var(--youtube); mask-image: url("assets/mark-youtube-music.svg"); }
+/* The services' icons, as Simple Icons draws them, in the colour of each. */
+.mark { flex: none; width: 18px; height: 18px; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; forced-color-adjust: none; }
+.mark-spotify { background: var(--spotify); -webkit-mask-image: url("assets/mark-spotify.svg"); mask-image: url("assets/mark-spotify.svg"); }
+.mark-youtube { background: var(--youtube); -webkit-mask-image: url("assets/mark-youtube-music.svg"); mask-image: url("assets/mark-youtube-music.svg"); }
 
 .keys { margin: 0; display: grid; gap: 10px; }
 .keys div { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--outline); }

@@ -650,7 +650,7 @@ func (s *shell) alert(title, message string, actions func()) ui.Element {
 // Music (serviceicons.go), a ring and its hole for the music on this computer,
 // two rings for MixMusic's own mixes.
 func (s *shell) sourceMark(source media.Source, on bool) {
-	const size = 13
+	const size = 15
 	k := &s.lk
 	ink, name := k.muted, ""
 	switch source {
@@ -674,14 +674,14 @@ func (s *shell) sourceMark(source media.Source, on bool) {
 			// A disc of a record, with its hole, for the music on the
 			// computer.
 			var d ui.Path
-			d.Circle(r.X+6.5, r.Y+6.5, 4.8)
+			d.Circle(r.X+7.5, r.Y+7.5, 5.5)
 			p.StrokePath(&d, 1.5, ink)
-			p.Fill(ui.Rect{X: r.X + 5.5, Y: r.Y + 5.5, W: 2, H: 2}, ink, 1)
+			p.Fill(ui.Rect{X: r.X + 6.4, Y: r.Y + 6.4, W: 2.2, H: 2.2}, ink, 1.1)
 			return
 		}
 		var a, b ui.Path
-		a.Circle(r.X+4.7, r.Y+6.5, 3.6)
-		b.Circle(r.X+8.3, r.Y+6.5, 3.6)
+		a.Circle(r.X+5.4, r.Y+7.5, 4.2)
+		b.Circle(r.X+9.6, r.Y+7.5, 4.2)
 		p.StrokePath(&a, 1.5, ink)
 		p.StrokePath(&b, 1.5, ink)
 	})

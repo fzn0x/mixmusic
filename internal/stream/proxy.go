@@ -152,6 +152,11 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p.setFailure(videoID, nil)
+	// A song under way goes on in the stream it started with, or a copy of
+	// it on this computer (fromHere), whatever a search finds now: another
+	// quality is another file (#1593).
+	src, _ := w.(*sourceWriter)
+	held, holds := src.started()
 	// What is kept holds stereo audio only: 5.1 surround audio comes from
 	// the cache or YouTube, and with no network fails, which the player
 	// plays in stereo instead.
@@ -170,8 +175,11 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if p.Cache != nil && !signedOut && fromHere(w, func() bool { return p.Cache.Serve(w, r, key) }) {
 		return
 	}
-	resolve := func() (Stream, error) {
+	find := func() (Stream, error) {
 		switch {
+		case holds:
+			holds = false // refused, it's found again
+			return held, nil
 		case surround:
 			return p.resolveSurround(r.Context(), videoID)
 		case aac:
@@ -181,21 +189,28 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		return p.resolve(r.Context(), videoID)
 	}
+	resolve := func() (Stream, error) {
+		s, err := find()
+		if err == nil && s.Size == 0 {
+			s.Size, err = p.probeSize(r.Context(), s)
+		}
+		if err == nil && !src.goesOn(s) {
+			err = errChanged
+		}
+		return s, err
+	}
 	s, err := resolve()
 	if err != nil {
 		p.fail(w, videoID, err)
 		return
 	}
-	if s.Size == 0 {
-		if s.Size, err = p.probeSize(r.Context(), s); err != nil {
-			p.fail(w, videoID, err)
-			return
-		}
+	outside := func() {
+		w.Header().Set("Content-Range", "bytes */"+strconv.FormatInt(s.Size, 10))
+		http.Error(w, "range not satisfiable", http.StatusRequestedRangeNotSatisfiable)
 	}
 	start, end, partial, ok := parseRange(r.Header.Get("Range"), s.Size)
 	if !ok {
-		w.Header().Set("Content-Range", "bytes */"+strconv.FormatInt(s.Size, 10))
-		http.Error(w, "range not satisfiable", http.StatusRequestedRangeNotSatisfiable)
+		outside()
 		return
 	}
 
@@ -214,6 +229,11 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			p.Resolver.Forget(videoID)
 		}
 		if s, err = resolve(); err == nil {
+			// The way it's found now may give another file, of another size.
+			if start, end, partial, ok = parseRange(r.Header.Get("Range"), s.Size); !ok {
+				outside()
+				return
+			}
 			first, err = p.fetch(r.Context(), s, start, min(start+chunkSize-1, end))
 			if errors.Is(err, errExpired) {
 				// Refused again: the next request, as the player's, finds
@@ -234,6 +254,7 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer first.Close()
+	src.start(s)
 
 	h := w.Header()
 	h.Set("Content-Type", s.MimeType)

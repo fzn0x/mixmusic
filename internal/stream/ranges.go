@@ -155,6 +155,10 @@ func (r *Ranges) fetch(off, n int64) (rangeBlock, error) {
 		if !ok || from != off || w.body.Len() == 0 {
 			return rangeBlock{}, ErrLoad
 		}
+		if r.size >= 0 && size != r.size {
+			// Another file, as of another quality chosen since (#1593).
+			return rangeBlock{}, errChanged
+		}
 		r.size = size
 		return rangeBlock{off: off, data: w.body.Bytes()}, nil
 	case http.StatusRequestedRangeNotSatisfiable:

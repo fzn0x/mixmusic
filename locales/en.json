@@ -19620,6 +19620,96 @@
   "@sleepTimerTitle": {
     "description": "The moon button by the player, the title of its menu, of a submenu of the mini player's and the tray icon's menus, and of a group of Settings › Playback."
   },
+  "soloistAbout": "Spotify's own player, a program without a window. MixMusic downloads {name} from Spotify once you install it, under {terms}.",
+  "@soloistAbout": {
+    "description": "Under Spotify Soloist in Settings › Playback › Tools, while it isn't installed. name is Spotify Soloist, a link to Spotify's page about it, and terms is soloistTerms, a link to them.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "terms": {
+        "type": "String"
+      }
+    }
+  },
+  "soloistExpired": "Version {version} stopped working on {date}. Install the newest from Spotify.",
+  "@soloistExpired": {
+    "description": "Under Spotify Soloist in Settings › Playback › Tools, once the version installed is past the 90 days each works for. version is as 2.1.1.14.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "soloistFailed": "Couldn't install Spotify Soloist: {error}",
+  "@soloistFailed": {
+    "description": "Under Spotify Soloist's button in Settings › Playback › Tools.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "soloistInstall": "install Spotify Soloist",
+  "@soloistInstall": {
+    "description": "A button in Settings › Playback › Tools. Spotify Soloist is a product's name."
+  },
+  "soloistInstalled": "Version {version}, which works until {date}. MixMusic gets the next one from Spotify in time.",
+  "@soloistInstalled": {
+    "description": "Under Spotify Soloist in Settings › Playback › Tools, once it is installed. version is as 2.1.1.14.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "soloistKey": "Soloist API key",
+  "@soloistKey": {
+    "description": "The title of a setting under Spotify Soloist: the key each listener makes for it at Spotify."
+  },
+  "soloistKeyBad": "That is no Soloist API key. Copy it again from Spotify's dashboard.",
+  "@soloistKeyBad": {
+    "description": "A toast, as the listener saves something that can't be the key, such as two words."
+  },
+  "soloistKeyKept": "Your key, ending in {hint}, is kept {where}.",
+  "@soloistKeyKept": {
+    "description": "Under Soloist API key, once there is one. hint is its last four characters, and where is secretWhere.",
+    "placeholders": {
+      "hint": {
+        "type": "String"
+      },
+      "where": {
+        "type": "String"
+      }
+    }
+  },
+  "soloistKeySteps": "Make a key on the {dashboard}, which takes Spotify Premium, and paste it here. It is yours alone: don't share it.",
+  "@soloistKeySteps": {
+    "description": "Under Soloist API key, while there is none. dashboard is accountSettingsSpotifyDashboard, a link to it.",
+    "placeholders": {
+      "dashboard": {
+        "type": "String"
+      }
+    }
+  },
+  "soloistNoBuild": "Spotify has no Soloist for this device, only for computers with Windows on x86-64, macOS on Apple silicon, or Linux.",
+  "@soloistNoBuild": {
+    "description": "Under Spotify Soloist in Settings › Playback › Tools, on phones, tablets, TVs and the computers it doesn't run on."
+  },
+  "soloistNotSigned": "the download isn't signed by Spotify",
+  "@soloistNotSigned": {
+    "description": "Why Spotify Soloist couldn't be installed, after soloistFailed's colon."
+  },
+  "soloistTerms": "Spotify's terms",
+  "@soloistTerms": {
+    "description": "A link in soloistAbout: the terms Spotify has for Spotify Soloist."
+  },
   "songClipsDesc": "A song's or album's own short clip, from a plugin, loops muted in place of its cover on the now playing page. Plugins that give them: {plugins}. MixMusic hands each the song that plays, its title, artists, album, length, cover and ID, and fetches the clip from the address the plugin gives.",
   "@songClipsDesc": {
     "description": "Under songClipsShow, in Settings › Playback › Moving covers: what songs' and albums' clips are, and what MixMusic gives the plugins (an album's clip is asked of the title, artists, album and length alone). {plugins} is the names of the plugins that give them, joined with commas.",

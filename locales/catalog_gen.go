@@ -66708,6 +66708,220 @@ func (msgs Messages) SleepTimerTitle() string {
 	return Catalog.Format(msgs.locale, "sleepTimerTitle", nil)
 }
 
+// SoloistAbout says "Spotify's own player, a program without a window. MixMusic downloads {name} from Spotify once you install it, under {…"
+// in the language the app shows.
+//
+// Under Spotify Soloist in Settings › Playback › Tools, while it isn't
+// installed. name is Spotify Soloist, a link to Spotify's page about it,
+// and terms is soloistTerms, a link to them.
+func SoloistAbout(name string, terms string) string {
+	return Catalog.Say("soloistAbout", map[string]any{"name": name, "terms": terms})
+}
+
+// SoloistAbout says "Spotify's own player, a program without a window. MixMusic downloads {name} from Spotify once you install it, under {…"
+// in the language of msgs.
+//
+// Under Spotify Soloist in Settings › Playback › Tools, while it isn't
+// installed. name is Spotify Soloist, a link to Spotify's page about it,
+// and terms is soloistTerms, a link to them.
+func (msgs Messages) SoloistAbout(name string, terms string) string {
+	return Catalog.Format(msgs.locale, "soloistAbout", map[string]any{"name": name, "terms": terms})
+}
+
+// SoloistExpired says "Version {version} stopped working on {date}. Install the newest from Spotify."
+// in the language the app shows.
+//
+// Under Spotify Soloist in Settings › Playback › Tools, once the
+// version installed is past the 90 days each works for. version is as
+// 2.1.1.14.
+func SoloistExpired(version string, date string) string {
+	return Catalog.Say("soloistExpired", map[string]any{"version": version, "date": date})
+}
+
+// SoloistExpired says "Version {version} stopped working on {date}. Install the newest from Spotify."
+// in the language of msgs.
+//
+// Under Spotify Soloist in Settings › Playback › Tools, once the
+// version installed is past the 90 days each works for. version is as
+// 2.1.1.14.
+func (msgs Messages) SoloistExpired(version string, date string) string {
+	return Catalog.Format(msgs.locale, "soloistExpired", map[string]any{"version": version, "date": date})
+}
+
+// SoloistFailed says "Couldn't install Spotify Soloist: {error}"
+// in the language the app shows.
+//
+// Under Spotify Soloist's button in Settings › Playback › Tools.
+func SoloistFailed(error string) string {
+	return Catalog.Say("soloistFailed", map[string]any{"error": error})
+}
+
+// SoloistFailed says "Couldn't install Spotify Soloist: {error}"
+// in the language of msgs.
+//
+// Under Spotify Soloist's button in Settings › Playback › Tools.
+func (msgs Messages) SoloistFailed(error string) string {
+	return Catalog.Format(msgs.locale, "soloistFailed", map[string]any{"error": error})
+}
+
+// SoloistInstall says "install Spotify Soloist"
+// in the language the app shows.
+//
+// A button in Settings › Playback › Tools. Spotify Soloist is a
+// product's name.
+func SoloistInstall() string {
+	return Catalog.Say("soloistInstall", nil)
+}
+
+// SoloistInstall says "install Spotify Soloist"
+// in the language of msgs.
+//
+// A button in Settings › Playback › Tools. Spotify Soloist is a
+// product's name.
+func (msgs Messages) SoloistInstall() string {
+	return Catalog.Format(msgs.locale, "soloistInstall", nil)
+}
+
+// SoloistInstalled says "Version {version}, which works until {date}. MixMusic gets the next one from Spotify in time."
+// in the language the app shows.
+//
+// Under Spotify Soloist in Settings › Playback › Tools, once it is
+// installed. version is as 2.1.1.14.
+func SoloistInstalled(version string, date string) string {
+	return Catalog.Say("soloistInstalled", map[string]any{"version": version, "date": date})
+}
+
+// SoloistInstalled says "Version {version}, which works until {date}. MixMusic gets the next one from Spotify in time."
+// in the language of msgs.
+//
+// Under Spotify Soloist in Settings › Playback › Tools, once it is
+// installed. version is as 2.1.1.14.
+func (msgs Messages) SoloistInstalled(version string, date string) string {
+	return Catalog.Format(msgs.locale, "soloistInstalled", map[string]any{"version": version, "date": date})
+}
+
+// SoloistKey says "Soloist API key"
+// in the language the app shows.
+//
+// The title of a setting under Spotify Soloist: the key each listener makes
+// for it at Spotify.
+func SoloistKey() string {
+	return Catalog.Say("soloistKey", nil)
+}
+
+// SoloistKey says "Soloist API key"
+// in the language of msgs.
+//
+// The title of a setting under Spotify Soloist: the key each listener makes
+// for it at Spotify.
+func (msgs Messages) SoloistKey() string {
+	return Catalog.Format(msgs.locale, "soloistKey", nil)
+}
+
+// SoloistKeyBad says "That is no Soloist API key. Copy it again from Spotify's dashboard."
+// in the language the app shows.
+//
+// A toast, as the listener saves something that can't be the key, such as
+// two words.
+func SoloistKeyBad() string {
+	return Catalog.Say("soloistKeyBad", nil)
+}
+
+// SoloistKeyBad says "That is no Soloist API key. Copy it again from Spotify's dashboard."
+// in the language of msgs.
+//
+// A toast, as the listener saves something that can't be the key, such as
+// two words.
+func (msgs Messages) SoloistKeyBad() string {
+	return Catalog.Format(msgs.locale, "soloistKeyBad", nil)
+}
+
+// SoloistKeyKept says "Your key, ending in {hint}, is kept {where}."
+// in the language the app shows.
+//
+// Under Soloist API key, once there is one. hint is its last four
+// characters, and where is secretWhere.
+func SoloistKeyKept(hint string, where string) string {
+	return Catalog.Say("soloistKeyKept", map[string]any{"hint": hint, "where": where})
+}
+
+// SoloistKeyKept says "Your key, ending in {hint}, is kept {where}."
+// in the language of msgs.
+//
+// Under Soloist API key, once there is one. hint is its last four
+// characters, and where is secretWhere.
+func (msgs Messages) SoloistKeyKept(hint string, where string) string {
+	return Catalog.Format(msgs.locale, "soloistKeyKept", map[string]any{"hint": hint, "where": where})
+}
+
+// SoloistKeySteps says "Make a key on the {dashboard}, which takes Spotify Premium, and paste it here. It is yours alone: don't share it."
+// in the language the app shows.
+//
+// Under Soloist API key, while there is none. dashboard is
+// accountSettingsSpotifyDashboard, a link to it.
+func SoloistKeySteps(dashboard string) string {
+	return Catalog.Say("soloistKeySteps", map[string]any{"dashboard": dashboard})
+}
+
+// SoloistKeySteps says "Make a key on the {dashboard}, which takes Spotify Premium, and paste it here. It is yours alone: don't share it."
+// in the language of msgs.
+//
+// Under Soloist API key, while there is none. dashboard is
+// accountSettingsSpotifyDashboard, a link to it.
+func (msgs Messages) SoloistKeySteps(dashboard string) string {
+	return Catalog.Format(msgs.locale, "soloistKeySteps", map[string]any{"dashboard": dashboard})
+}
+
+// SoloistNoBuild says "Spotify has no Soloist for this device, only for computers with Windows on x86-64, macOS on Apple silicon, or Linux."
+// in the language the app shows.
+//
+// Under Spotify Soloist in Settings › Playback › Tools, on phones,
+// tablets, TVs and the computers it doesn't run on.
+func SoloistNoBuild() string {
+	return Catalog.Say("soloistNoBuild", nil)
+}
+
+// SoloistNoBuild says "Spotify has no Soloist for this device, only for computers with Windows on x86-64, macOS on Apple silicon, or Linux."
+// in the language of msgs.
+//
+// Under Spotify Soloist in Settings › Playback › Tools, on phones,
+// tablets, TVs and the computers it doesn't run on.
+func (msgs Messages) SoloistNoBuild() string {
+	return Catalog.Format(msgs.locale, "soloistNoBuild", nil)
+}
+
+// SoloistNotSigned says "the download isn't signed by Spotify"
+// in the language the app shows.
+//
+// Why Spotify Soloist couldn't be installed, after soloistFailed's colon.
+func SoloistNotSigned() string {
+	return Catalog.Say("soloistNotSigned", nil)
+}
+
+// SoloistNotSigned says "the download isn't signed by Spotify"
+// in the language of msgs.
+//
+// Why Spotify Soloist couldn't be installed, after soloistFailed's colon.
+func (msgs Messages) SoloistNotSigned() string {
+	return Catalog.Format(msgs.locale, "soloistNotSigned", nil)
+}
+
+// SoloistTerms says "Spotify's terms"
+// in the language the app shows.
+//
+// A link in soloistAbout: the terms Spotify has for Spotify Soloist.
+func SoloistTerms() string {
+	return Catalog.Say("soloistTerms", nil)
+}
+
+// SoloistTerms says "Spotify's terms"
+// in the language of msgs.
+//
+// A link in soloistAbout: the terms Spotify has for Spotify Soloist.
+func (msgs Messages) SoloistTerms() string {
+	return Catalog.Format(msgs.locale, "soloistTerms", nil)
+}
+
 // SongClipsDesc says "A song's or album's own short clip, from a plugin, loops muted in place of its cover on the now playing page. Plugins…"
 // in the language the app shows.
 //

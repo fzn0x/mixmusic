@@ -771,32 +771,39 @@ func (m *Manager) fetch(ctx context.Context, url string, progress Progress) ([]b
 
 // fetchVia fetches url as fetch does, through client.
 func (m *Manager) fetchVia(ctx context.Context, client *http.Client, url string, progress Progress) ([]byte, error) {
+	data, _, err := Download(ctx, client, url, progress)
+	return data, err
+}
+
+// Download downloads url into memory through client, reporting progress,
+// and tries again as fetch tells. header is the answer's.
+func Download(ctx context.Context, client *http.Client, url string, progress Progress) (data []byte, header http.Header, err error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	start, wait := retryNow(), firstRetryWait
 	for tries := 1; ; tries++ {
-		data, err := m.fetchOnce(client, req, progress)
+		data, header, err := fetchOnce(client, req, progress)
 		if err == nil {
 			if tries > 1 {
 				log.Printf("mixmusic: downloaded %s after %d tries", url, tries)
 			}
-			return data, nil
+			return data, header, nil
 		}
 		left := retryFor - retryNow().Sub(start)
 		if !retryable(err) || ctx.Err() != nil || left <= 0 {
 			if tries > 1 {
 				log.Printf("mixmusic: gave up downloading %s after %d tries: %v", url, tries, err)
 			}
-			return nil, err
+			return nil, nil, err
 		}
 		if progress != nil {
 			progress(0, 0)
 		}
 		if retryWait(ctx, min(wait, left)) != nil {
 			log.Printf("mixmusic: gave up downloading %s after %d tries: %v", url, tries, err)
-			return nil, err
+			return nil, nil, err
 		}
 		wait *= 2
 	}
@@ -820,14 +827,14 @@ func retryable(err error) bool {
 
 // fetchOnce downloads what req asks into memory, reporting progress from
 // zero.
-func (m *Manager) fetchOnce(client *http.Client, req *http.Request, progress Progress) ([]byte, error) {
+func fetchOnce(client *http.Client, req *http.Request, progress Progress) ([]byte, http.Header, error) {
 	res, err := client.Do(req)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	defer res.Body.Close()
 	if res.StatusCode != http.StatusOK {
-		return nil, statusError(res.StatusCode)
+		return nil, nil, statusError(res.StatusCode)
 	}
 	var buf bytes.Buffer
 	r := io.Reader(io.LimitReader(res.Body, 256<<20))
@@ -835,9 +842,9 @@ func (m *Manager) fetchOnce(client *http.Client, req *http.Request, progress Pro
 		r = &progressReader{r: r, total: res.ContentLength, fn: progress}
 	}
 	if _, err := io.Copy(&buf, r); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	return buf.Bytes(), nil
+	return buf.Bytes(), res.Header, nil
 }
 
 type progressReader struct {

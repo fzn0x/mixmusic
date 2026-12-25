@@ -350,6 +350,8 @@ See [yt-dlp and the JavaScript runtime](how-it-works.md#yt-dlp-and-the-javascrip
 - **Own yt-dlp**, the path to one of yours.
 - **ffmpeg**, which makes [videos of lyrics](lyrics.md#a-video-of-the-lines): MixMusic offers to download it the first time one is made, and here.
 - **Own ffmpeg**, the path to one of yours.
+- **Spotify Soloist**, [Spotify's own player without a window](how-it-works.md#spotify-soloist), on the computers Spotify has one for: **install Spotify Soloist**, its version and the day it stops working, and **remove**. On phones and tablets, Tools holds this row alone, which says that Spotify has none for them.
+- **Soloist API key**, once Soloist is installed: the key it needs, which you make at Spotify, and **remove**.
 
 #### Network
 

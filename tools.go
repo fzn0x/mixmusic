@@ -149,9 +149,10 @@ func init() { addSettings("playback", 90, (*shell).toolSettings) }
 
 // toolSettings show the tools MixMusic runs, and install yt-dlp. Phones
 // have none of them: YouTube's player API alone finds the streams there
-// (#887).
+// (#887), and Spotify Soloist's row says why it isn't there (#1628).
 func (s *shell) toolSettings() {
 	if onPhone {
+		s.group(locales.ToolSettingsGroup(), s.soloistSettings)
 		return
 	}
 	k := &s.lk
@@ -235,6 +236,7 @@ func (s *shell) toolSettings() {
 			})
 			in.Placeholder(locales.ToolSettingsOwnFFmpegPath()).Style(style.Width(260)).Label(locales.ToolSettingsOwnFFmpeg())
 		}, "path to ffmpeg")
+		s.soloistSettings()
 		_ = k
 	})
 }

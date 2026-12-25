@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/egoist/mygo/style"
@@ -244,5 +245,127 @@ func TestPageDragTakesTheEventsTime(t *testing.T) {
 	}
 	if got < 90 || got > 110 {
 		t.Errorf("a finger at 100 DIPs a second goes at %v", got)
+	}
+}
+
+// androidThrow has a finger go way DIPs at speed, in DIPs a second, and
+// lift, as Android tells it: every 8 ms, handed over once a frame. The last
+// move of a frame runs ahead to where the finger is expected, and the lift
+// tells where it was last seen. MyGo's beta 15 tells every move of a frame at
+// the place of the last (together); from beta 16 each is at its own.
+func androidThrow(d *pageDrag, speed, way float32, frame float64, together bool) {
+	const scan, ahead = 8.0, 4.0
+	ev := ui.PointerEvent{Kind: ui.PointerPress, Time: 5000}
+	tell := func(kind ui.PointerEventKind, ms, place float64) {
+		ev.Kind, ev.Time, ev.Window.Y = kind, 5000+ms, 100+speed*float32(place)/1000
+		d.pointer(ev)
+	}
+	tell(ui.PointerPress, 0, 0)
+	ms := 0.0
+	for abs32(speed)*float32(ms)/1000 < way {
+		next := ms + frame
+		for t := ms + scan; t <= next; t += scan {
+			if together {
+				tell(ui.PointerMove, t, next+ahead)
+			} else {
+				tell(ui.PointerMove, t, t)
+			}
+		}
+		tell(ui.PointerMove, next+ahead, next+ahead)
+		ms = next
+	}
+	// MyGo moves what a finger holds to where it lifts first.
+	tell(ui.PointerMove, ms+scan, ms)
+	tell(ui.PointerRelease, ms+scan, ms)
+}
+
+// TestAndroidThrowsCount tells the speed of a finger thrown on Android, down
+// a sheet and across its pages, by the frames of a fast phone, of a slow one
+// and of one that stutters: a throw down closed no sheet, as it seemed to go
+// back up (#1700).
+func TestAndroidThrowsCount(t *testing.T) {
+	for _, together := range []bool{true, false} {
+		for _, frame := range []float64{8, 16, 32, 120} {
+			for _, speed := range []float32{600, 1250, 3000, -600, -3000} {
+				var pos, got float32
+				tt := ui.NewTester(func() {
+					d := &pageDrag{c: ui.Current(), down: true, at: ui.NewSignal[float32](0), dragging: ui.NewSignal(false)}
+					d.bounds = func() (float32, float32) { return -800, 800 }
+					d.release = func(p, velocity float32) { pos, got = p, velocity }
+					ui.Box().OnClick(func() { androidThrow(d, speed, 100, frame, together) }).Label("drag").Style(style.Width(50), style.Height(50))
+				}, 100, 100)
+				if err := tt.Click("drag"); err != nil {
+					t.Fatal(err)
+				}
+				tt.Close()
+				what := fmt.Sprintf("a finger at %v a second, by frames of %v ms, moves together %v", speed, frame, together)
+				if ratio := got / speed; ratio < 0.75 || ratio > 1.05 {
+					t.Errorf("%s: goes at %v", what, got)
+				}
+				if closes := sheetCloses(pos, got, 700); closes != (speed > 0) {
+					t.Errorf("%s: closes the sheet: %v", what, closes)
+				}
+				page := 2
+				if speed > 0 {
+					page = 0
+				}
+				if after := pageAfter(1, pos, got, 390); after != page {
+					t.Errorf("%s: turns from page 1 to %d, not %d", what, after, page)
+				}
+			}
+		}
+	}
+}
+
+// TestPageDragStops tells of a finger that stood still before it lifted, or
+// turned back, by that and not by how it went before.
+func TestPageDragStops(t *testing.T) {
+	var got float32
+	throw := func(after func(d *pageDrag, ev ui.PointerEvent)) float32 {
+		tt := ui.NewTester(func() {
+			d := &pageDrag{c: ui.Current(), down: true, at: ui.NewSignal[float32](0), dragging: ui.NewSignal(false)}
+			d.bounds = func() (float32, float32) { return 0, 800 }
+			d.release = func(_, velocity float32) { got = velocity }
+			ui.Box().OnClick(func() {
+				ev := ui.PointerEvent{Kind: ui.PointerPress, Time: 5000}
+				d.pointer(ev)
+				for range 10 {
+					ev.Kind, ev.Time, ev.Window.Y = ui.PointerMove, ev.Time+8, ev.Window.Y+16 // 2,000 a second
+					d.pointer(ev)
+				}
+				after(d, ev)
+			}).Label("drag").Style(style.Width(50), style.Height(50))
+		}, 100, 100)
+		defer tt.Close()
+		if err := tt.Click("drag"); err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+	if v := throw(func(d *pageDrag, ev ui.PointerEvent) {
+		ev.Kind, ev.Time = ui.PointerRelease, ev.Time+400
+		d.pointer(ev)
+	}); v > pageFlingSpeed {
+		t.Errorf("lifted after 400 ms still, it goes at %v", v)
+	}
+	if v := throw(func(d *pageDrag, ev ui.PointerEvent) {
+		for range 50 {
+			ev.Time += 8
+			d.pointer(ev)
+		}
+		ev.Kind = ui.PointerRelease
+		d.pointer(ev)
+	}); v > pageFlingSpeed {
+		t.Errorf("lifted after 400 ms told still, it goes at %v", v)
+	}
+	if v := throw(func(d *pageDrag, ev ui.PointerEvent) {
+		for range 8 {
+			ev.Time, ev.Window.Y = ev.Time+8, ev.Window.Y-16
+			d.pointer(ev)
+		}
+		ev.Kind = ui.PointerRelease
+		d.pointer(ev)
+	}); v > -pageFlingSpeed {
+		t.Errorf("thrown back up, it goes at %v", v)
 	}
 }

@@ -190,32 +190,36 @@ func (d *pageDrag) stop() {
 	d.at.Set(0)
 }
 
-// sample keeps where the finger was at t, and the three before. Of two at
-// one time the last counts: a finger that turns from the pages to the
-// sheet comes down on it where it first came down, and moves to where it is
-// at once.
+// sample keeps where the finger was at t, and before, as far back as
+// velocity asks. Of two at one time the last counts: a finger that turns
+// from the pages to the sheet comes down on it where it first came down,
+// and moves to where it is at once. Of two at one place the last counts too:
+// MyGo's beta 15 tells what Android hands over at once each at its own time,
+// but all at the last one's place, as if the finger stood still between
+// frames (#1700).
 func (d *pageDrag) sample(t time.Time, x float32) {
-	if n := len(d.samples); n > 0 && d.samples[n-1].t.Equal(t) {
-		d.samples[n-1].x = x
+	if n := len(d.samples); n > 0 && (d.samples[n-1].t.Equal(t) || d.samples[n-1].x == x) {
+		d.samples[n-1] = pageSample{t, x}
 		return
 	}
-	if len(d.samples) == 4 {
-		copy(d.samples, d.samples[1:])
-		d.samples = d.samples[:3]
+	for len(d.samples) > 1 && t.Sub(d.samples[1].t) >= pageRests {
+		d.samples = append(d.samples[:0], d.samples[1:]...)
 	}
 	d.samples = append(d.samples, pageSample{t, x})
 }
 
-// velocity is how fast the finger went over its last places, of the last
-// tenth of a second, in DIPs a second.
+// velocity is how fast the finger went since where it was pageRests before
+// its last place, or somewhat earlier, in DIPs a second. Over its last two
+// places alone, a finger thrown down goes back up: Android's last move of a
+// frame runs ahead, to where it expects the finger, and the lift tells where
+// it last saw it.
 func (d *pageDrag) velocity() float32 {
-	last := d.samples[len(d.samples)-1]
-	first := last
+	last, first := d.samples[len(d.samples)-1], d.samples[0]
 	for _, s := range d.samples {
-		if last.t.Sub(s.t) <= 100*time.Millisecond {
-			first = s
+		if last.t.Sub(s.t) < pageRests {
 			break
 		}
+		first = s
 	}
 	dt := float32(last.t.Sub(first.t).Seconds())
 	if dt <= 0 {

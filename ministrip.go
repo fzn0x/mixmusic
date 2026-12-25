@@ -37,7 +37,12 @@ func (s *shell) miniStrip(w float32) {
 	ui.Row().Style(style.Grow(1), style.MinWidth(0), style.Align(style.Center), style.Gap(4), style.Padding(0, 6, miniSeekRoom-4), style.PaddingStart(12)).Children(func() {
 		// What plays, on a line: the title gives way before the artists do.
 		ui.Row().Style(style.Grow(1), style.MinWidth(0), style.Gap(8), style.Align(style.Center)).Children(func() {
-			ui.Text(func() string { title, _, _ := s.miniWords(s.play.Get()); return title }).Style(style.FontSize(k.size(1.1)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.LetterSpacing(k.tracking(-0.02, k.size(1.1))), style.SingleLine(true), style.Shrink(4), style.MinWidth(0))
+			title := k.headSize(1.1)
+			ui.Text(func() string { title, _, _ := s.miniWords(s.play.Get()); return title }).Style(style.FontSize(title), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.LetterSpacing(k.tracking(-0.02, title)), style.SingleLine(true), style.Shrink(4), style.MinWidth(0))
+			if k.large() {
+				// The title needs the artists' room.
+				return
+			}
 			ui.Text(func() string { _, line, _ := s.miniWords(s.play.Get()); return line }).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true), style.Shrink(1), style.MinWidth(0))
 		})
 		s.miniTransport(miniRow{hidden: hidden, gap: 2}, ok, skips)

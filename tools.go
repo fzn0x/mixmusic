@@ -188,7 +188,7 @@ func (s *shell) toolSettings() {
 				current = labels[i]
 			}
 			chosen := ui.NewSignal(current)
-			s.selectOf(chosen, labels).Key("js-runtime").Style(style.Width(160)).Label(locales.ToolSettingsJSRuntime()).OnChange(func() {
+			s.selectOf(chosen, labels).Key("js-runtime").Style(s.lk.wideField(160)).Label(locales.ToolSettingsJSRuntime()).OnChange(func() {
 				if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 					s.set.JSRuntime = ids[i]
 					s.save()
@@ -203,7 +203,7 @@ func (s *shell) toolSettings() {
 				s.save()
 				s.refetch("tools")
 			})
-			in.Placeholder(locales.ToolSettingsOwnPath()).Style(style.Width(260)).Label(locales.ToolSettingsOwn())
+			in.Placeholder(locales.ToolSettingsOwnPath()).Style(s.lk.wideField(260)).Label(locales.ToolSettingsOwn())
 		}, "path to yt-dlp")
 		// ffmpeg makes the videos of lyrics (#1378).
 		f := st.value.FFmpeg
@@ -233,7 +233,7 @@ func (s *shell) toolSettings() {
 				s.save()
 				s.refetch("tools")
 			})
-			in.Placeholder(locales.ToolSettingsOwnFFmpegPath()).Style(style.Width(260)).Label(locales.ToolSettingsOwnFFmpeg())
+			in.Placeholder(locales.ToolSettingsOwnFFmpegPath()).Style(s.lk.wideField(260)).Label(locales.ToolSettingsOwnFFmpeg())
 		}, "path to ffmpeg")
 		_ = k
 	})

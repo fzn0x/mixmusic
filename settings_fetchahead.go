@@ -3,7 +3,6 @@ package main
 import (
 	"slices"
 
-	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -29,7 +28,7 @@ func (s *shell) fetchAheadRow() {
 		}
 		n := min(max(s.set.FetchAhead, 1), settings.MaxFetchAhead)
 		chosen := ui.NewSignal(labels[n-1])
-		s.selectOf(chosen, labels).Style(style.Width(160)).Key("fetch-ahead").Label(locales.CacheFetchAheadTitle()).OnChange(func() {
+		s.selectOf(chosen, labels).Style(s.lk.wideField(160)).Key("fetch-ahead").Label(locales.CacheFetchAheadTitle()).OnChange(func() {
 			if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 				s.set.FetchAhead = i + 1
 				s.save()

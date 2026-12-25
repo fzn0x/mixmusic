@@ -12,6 +12,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/addons"
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -136,7 +137,7 @@ func bodyTop(t *testing.T, tt *ui.Tester) float32 {
 // atTextSize sets the text size of the shell's settings.
 func atTextSize(t *testing.T, s *shell, scale float64) {
 	t.Helper()
-	st := s.svc.Preferences.Get()
+	st := s.set // with what the test chose before
 	st.FontScale = scale
 	if _, err := s.svc.Preferences.Set(st); err != nil {
 		t.Fatal(err)
@@ -269,7 +270,7 @@ func dialogCases(s *shell) []dialogCase {
 // and at its largest.
 func TestDialogsInShortWindows(t *testing.T) {
 	for _, size := range [][2]int{{924, 561}, {911, 425}, {640, 360}} {
-		for _, scale := range []float64{1, 1.3} {
+		for _, scale := range []float64{1, 1.3, settings.MaxFontScale} {
 			for i := range dialogCases(newTestShell(t)) {
 				w, h := size[0], size[1]
 				s := newTestShell(t)

@@ -8,8 +8,6 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
-
-	"github.com/egoist/mygo/style"
 )
 
 func init() { addSettings("desktop", 16, (*shell).roomSettings) }
@@ -49,7 +47,7 @@ func (s *shell) roomSettings() {
 				s.set.RoomName = name
 				s.save()
 			})
-			in.Placeholder(rs.Name()).Style(style.Width(220)).Label(locales.RoomSettingsYourName())
+			in.Placeholder(rs.Name()).Style(s.lk.wideField(220)).Label(locales.RoomSettingsYourName())
 		}, "name guest room")
 		// What the guests of the user's room can do (roomrules.go).
 		s.roomRuleRows()

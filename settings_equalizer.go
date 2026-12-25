@@ -151,18 +151,19 @@ func (s *shell) equalizerSettings() {
 // cut, and moving it turns Auto headroom off. As narrow as a phone, the
 // preamp and the ten bands, 428 DIPs side by side, share the row's width,
 // as far as they'd take beside each other, rather than run past the
-// screen's edge (#1117).
+// screen's edge (#1117). Where large text leaves their numbers too little
+// room, they go on over more lines.
 func (s *shell) eqSliders() {
 	k := &s.lk
 	eq := &s.set.Equalizer
 	size := ui.Current().Size()
-	narrow := func() bool { return size.Get().Width < phoneWidth }
+	narrow := func() bool { return size.Get().Width < phoneWidth && !s.crowded() }
 	share := !eq.Simple
 	// The bands go from the low notes up, left to right, in every
 	// language.
 	bands := ui.Row().Direction(ui.LeftToRight).Style(style.Gap(12), style.Padding(16, 0))
 	if share {
-		bands.Style(style.When(narrow, style.Gap(0)))
+		bands.Style(style.When(narrow, style.Gap(0)), style.When(s.crowded, style.Wrap(true), style.GapX(0), style.GapY(20)))
 	}
 	bands.Children(func() {
 		band := func(key, label string, now, lo, hi float64, moved func(v float64)) {
@@ -170,7 +171,7 @@ func (s *shell) eqSliders() {
 			col := ui.Column().Style(style.Gap(6), style.Align(style.Center))
 			if share {
 				// A slider and the gap beside it, at most.
-				col.Style(style.When(narrow, style.Basis(0), style.Grow(1), style.MinWidth(0), style.MaxWidth(40)))
+				col.Style(style.When(narrow, style.Basis(0), style.Grow(1), style.MinWidth(0), style.MaxWidth(40)), style.When(s.crowded, style.Width(k.wide(28))))
 			}
 			col.Children(func() {
 				ui.Text(func() string { return eqGainLabel(v.Get()) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))

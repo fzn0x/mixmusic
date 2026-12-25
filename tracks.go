@@ -266,17 +266,23 @@ func (s *shell) trackRowBody(line ui.Element, key string, i int, t media.Track, 
 	// the plays: with them, the title's column, which starts from nothing,
 	// got none, and only the "e" of an explicit song showed. The plays go
 	// after the artists instead.
-	album, plays := o.album && !s.phone.on, o.plays && !s.phone.on
+	// So it does as large text leaves it a phone's: view makes the rows again as
+	// that changes.
+	narrow := s.phone.on || ui.Untrack(s.crowded)
+	album, plays := o.album && !narrow, o.plays && !narrow
 	playsAfter := ""
-	if o.plays && s.phone.on {
+	if o.plays && narrow {
 		playsAfter = playsLabel(t)
 	}
+	// Large text on a phone leaves the title no room beside the heart and the
+	// length, which the row's menu and Track info have too.
+	tight := s.phone.on && k.large()
 	where := ""
 	if o.where != nil {
 		where = o.where(t)
 		// A phone's row has no room for another column: it follows the
 		// artists, as the plays do.
-		if s.phone.on {
+		if narrow {
 			playsAfter = where
 		}
 	}
@@ -331,7 +337,7 @@ func (s *shell) trackRowBody(line ui.Element, key string, i int, t media.Track, 
 		words := func() {
 			ui.Column().Style(style.Grow(2), style.Basis(0), style.MinWidth(0), style.Gap(2)).AccessHidden(!linksInRows()).Children(func() {
 				ui.Row().Style(style.Gap(6), style.MinWidth(0)).AccessHidden(true).Children(func() {
-					ui.Text(t.Title).Style(style.FontSize(k.bodySize()), style.TextColor(ink), style.SingleLine(true), style.MinWidth(0))
+					ui.Text(t.Title).Style(style.FontSize(k.bodySize()), style.TextColor(ink), k.rowName(), style.MinWidth(0))
 					s.explicitMarkLive(t, sub)
 				})
 				switch {
@@ -367,7 +373,7 @@ func (s *shell) trackRowBody(line ui.Element, key string, i int, t media.Track, 
 				}
 			}, words)
 		}
-		if where != "" && !s.phone.on {
+		if where != "" && !narrow {
 			// Where the track is kept, in a column of its own, as the
 			// album's.
 			ui.Text(where).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.SingleLine(true), style.Grow(1), style.Basis(0), style.MinWidth(0)).AccessHidden(true)
@@ -394,7 +400,7 @@ func (s *shell) trackRowBody(line ui.Element, key string, i int, t media.Track, 
 		if plays {
 			// Its column stays where none is said, to keep the others in
 			// line.
-			ui.Text(playsLabel(t)).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.FontFeatures("tnum"), style.Width(88), style.TextAlign(style.End), style.NoShrink(true)).AccessHidden(true)
+			ui.Text(playsLabel(t)).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.FontFeatures("tnum"), style.Width(k.wide(88)), style.TextAlign(style.End), style.NoShrink(true)).AccessHidden(true)
 		}
 		ui.Dynamic(func() { s.sourceMark(t.Source, current()).AccessHidden(true) })
 		ui.Dynamic(func() {
@@ -412,7 +418,7 @@ func (s *shell) trackRowBody(line ui.Element, key string, i int, t media.Track, 
 			}, func() {
 				ui.Box().Style(style.Width(32), style.Height(32), style.NoShrink(true))
 			})
-		default:
+		case !tight:
 			ui.Show(func() bool { s.viewVer.Get(); return hov.Get() || s.a.IsLiked(t.ID) }, func() {
 				s.likeButtonNamed(key+"-like-"+count(i), locales.TracksLike(t.Title), t, 16)
 			})
@@ -420,9 +426,12 @@ func (s *shell) trackRowBody(line ui.Element, key string, i int, t media.Track, 
 		// Under the pointer, the queue's button takes the length's place
 		// (queuebutton.go).
 		ui.Show(func() bool { return s.queueButtonShows(key, hov.Get()) }, func() {
-			s.rowQueueButton(key+"-queue-"+count(i), t, 48, k.row)
+			s.rowQueueButton(key+"-queue-"+count(i), t, k.wide(48), k.row)
 		}, func() {
-			ui.Text(rowLength(t)).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.FontFeatures("tnum"), style.Width(48), style.TextAlign(style.End)).AccessHidden(true)
+			if tight {
+				return
+			}
+			ui.Text(rowLength(t)).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.FontFeatures("tnum"), style.Width(k.wide(48)), style.TextAlign(style.End)).AccessHidden(true)
 		})
 		// The menu, without a right click: shown on the row the pointer is
 		// on, or while its focus shows a ring, as Tab's does, and kept in
@@ -455,16 +464,18 @@ func (s *shell) artistLinksLive(key string, artists []media.Ref, ink func() styl
 	k := &s.lk
 	// A text drops the space it ends with: the gap spaces the names.
 	ui.Row().Style(style.MinWidth(0), style.Gap(k.smallSize()/4), style.Overflow(style.Clip)).Children(func() {
+		// Names cut at the edge end so: large text cuts more of them.
+		whole := style.Of(style.NoShrink(!k.large()), style.MinWidth(0))
 		for j, a := range artists {
 			name := a.Name
 			if j < len(artists)-1 {
 				name += ","
 			}
 			if a.ID == "" {
-				ui.Text(name).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true), style.NoShrink(true)).AccessHidden(inRow)
+				ui.Text(name).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true), whole).AccessHidden(inRow)
 				continue
 			}
-			link := s.buttonBase().Key(key+"-"+count(j)).Style(style.NoShrink(true), style.Cursor(style.CursorPointer)).Label(a.Name)
+			link := s.buttonBase().Key(key+"-"+count(j)).Style(whole, style.Cursor(style.CursorPointer)).Label(a.Name)
 			if inRow && !linksInRows() {
 				link.TabStop(false)
 			}
@@ -472,7 +483,7 @@ func (s *shell) artistLinksLive(key string, artists []media.Ref, ink func() styl
 				s.navigate(artistPath(a.ID))
 			})
 			link.Children(func() {
-				ui.Text(name).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true), s.hover(style.Underline(true)))
+				ui.Text(name).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true), style.MinWidth(0), s.hover(style.Underline(true)))
 			})
 		}
 	})

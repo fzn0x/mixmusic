@@ -12,7 +12,6 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/localfiles"
@@ -116,7 +115,7 @@ func (s *shell) skipShorterRow() {
 	s.row(locales.ComputerSkipShorter(), about, func() {
 		chosen := labels[max(slices.Index(choices, s.set.SkipShorter), 0)]
 		pick := ui.NewSignal(chosen)
-		s.selectOf(pick, labels).Key("computer-skip-shorter").Style(style.Width(120)).Label(locales.ComputerSkipShorter()).OnChange(func() {
+		s.selectOf(pick, labels).Key("computer-skip-shorter").Style(s.lk.wideField(120)).Label(locales.ComputerSkipShorter()).OnChange(func() {
 			if i := slices.Index(labels, pick.Peek()); i >= 0 {
 				s.set.SkipShorter = choices[i]
 				s.save()

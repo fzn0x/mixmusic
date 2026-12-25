@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "ٹول ٹپ",
   "appearanceOpenThemesFolder": "تھیمز کا فولڈر کھولیں",
   "appearanceTextSize": "متن کا سائز",
+  "appearanceTextSizeOfSystem": "سسٹم کے متن کے سائز کا {own}، جو {system} ہے",
   "appearanceThemeBuiltIn": "بلٹ اِن",
   "appearanceThemeBy": "از {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {لائٹ} dark {ڈارک} other {{scheme}}})",

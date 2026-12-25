@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "ipucu",
   "appearanceOpenThemesFolder": "tema klasörünü aç",
   "appearanceTextSize": "Metin boyutu",
+  "appearanceTextSizeOfSystem": "Sistemin metin boyutunun {own} kadarı; sistemin boyutu {system}",
   "appearanceThemeBuiltIn": "yerleşik",
   "appearanceThemeBy": "{author} tarafından",
   "appearanceThemeChoice": "{name} ({scheme, select, light {açık} dark {koyu} other {{scheme}}})",

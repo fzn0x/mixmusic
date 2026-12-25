@@ -133,7 +133,7 @@ func (s *shell) speedButton() {
 		return label()
 	})
 	tip.Children(func() {
-		b := s.buttonBase().Key("speed").Style(style.Height(32), style.MinWidth(32), style.Padding(0, 6, 0, 6), style.Radius(k.round(32)), style.Cursor(style.CursorPointer),
+		b := s.buttonBase().Key("speed").Style(k.oneLine(32), style.MinWidth(32), style.Padding(0, 6, 0, 6), style.Cursor(style.CursorPointer),
 			style.TextColor(k.muted), s.hover(style.Background(k.hover), style.TextColor(k.text)), style.Pressed(style.Background(k.press)),
 			style.When(open, style.Background(k.hover), style.TextColor(k.text)), style.When(off, style.TextColor(k.accent)),
 			style.When(dimmed, style.TextColor(k.muted), style.Opacity(0.45)), s.pressLook(0.9, 0)).Label(label).
@@ -172,7 +172,7 @@ func (s *shell) speedMenu(anchor ui.Element, open *ui.Signal[bool], speed *ui.Si
 	title := func() string { _, podcasts := s.speedOf(); return speedTitle(podcasts) }
 	ui.PopoverBase(anchor, open, func(panel ui.Element) {
 		wordRole(panel, ui.RolePopup)
-		panel.Style(style.MarginY(8), style.Width(220), style.Padding(6), style.Gap(2),
+		panel.Style(style.MarginY(8), style.Width(s.lk.wide(220)), style.Padding(6), style.Gap(2),
 			style.Shadow(style.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: -8, Color: style.RGBA(0, 0, 0, 0.55)}),
 			style.TextColor(k.text), style.Font(k.body))
 		s.menuFace(panel)
@@ -203,7 +203,7 @@ func (s *shell) speedChoices(open *ui.Signal[bool], speed *ui.Signal[float64], t
 	for _, step := range speedSteps {
 		on := func() bool { return speed.Get() == step }
 		label := speedLabel(step)
-		b := s.buttonBase().Key("speed-step-"+label).Style(style.Height(32), style.Padding(0, 10, 0, 10), style.Gap(10), style.Radius(k.radiusSm), style.Justify(style.Start), style.Align(style.Center), style.Cursor(style.CursorPointer),
+		b := s.buttonBase().Key("speed-step-"+label).Style(style.Height(k.tall(32, k.smallSize())), style.Padding(0, 10, 0, 10), style.Gap(10), style.Radius(k.radiusSm), style.Justify(style.Start), style.Align(style.Center), style.Cursor(style.CursorPointer),
 			style.Pressed(style.Background(k.press)), s.hover(style.Background(k.hover))).Label(label).Role(ui.RoleMenuItemRadio).Checked(on).
 			Disabled(locked)
 		b.OnClick(func() {
@@ -241,7 +241,7 @@ func (s *shell) speedChoices(open *ui.Signal[bool], speed *ui.Signal[float64], t
 			*set = settings.CleanSpeed(speed.Peek())
 			s.saveSoon("speed")
 		})
-		ui.Text(func() string { return speedLabel(speed.Get()) }).Style(style.FontSize(k.smallSize()), style.FontFeatures("tnum"), style.TextColor(k.muted), style.Width(40), style.TextAlign(style.End), style.SingleLine(true))
+		ui.Text(func() string { return speedLabel(speed.Get()) }).Style(style.FontSize(k.smallSize()), style.FontFeatures("tnum"), style.TextColor(k.muted), style.Width(k.wide(40)), style.TextAlign(style.End), style.SingleLine(true))
 	})
 }
 

@@ -298,7 +298,7 @@ func (s *shell) albumLibraryItems(a media.Album) func(m *ui.Menu) {
 // assistive technology whether it's on. It runs onClick when clicked.
 func (s *shell) tagChip(key, label, dot string, on, toggle bool, glyph string, onClick func()) {
 	k := &s.lk
-	b := s.buttonBase().Key(key).Style(style.Height(32), style.Padding(0, 14, 0, 14), style.Gap(8), style.Radius(k.round(32)), style.Cursor(style.CursorPointer), style.Align(style.Center),
+	b := s.buttonBase().Key(key).Style(k.oneLine(32), style.Padding(0, 14, 0, 14), style.Gap(8), style.Cursor(style.CursorPointer), style.Align(style.Center),
 		s.pressLook(0.95, 0)).Label(label)
 	if toggle {
 		b.Role(ui.RoleToggleButton).Checked(on)
@@ -574,7 +574,7 @@ func (s *shell) newTagField(key string, name *ui.Signal[string], tags []library.
 			s.touch()
 		}
 		s.keyboard(ui.TextInput(name).Placeholder(k.sentence(label)).MaxLength(library.MaxTagName).OnSubmit(add), fieldName).
-			Key(key+"-name").Label(label).Style(style.Width(260), style.Shrink(1), style.MinWidth(160))
+			Key(key+"-name").Label(label).Style(s.lk.wideField(260), style.Shrink(1), style.MinWidth(160))
 		s.dialogButton(key+"-add", locales.LibraryTagsAdd(), false).Disabled(func() bool { return library.TagName(name.Get()) == "" }).OnClick(add)
 	})
 }
@@ -837,7 +837,7 @@ func (s *shell) editTagView(open *ui.Signal[bool], t library.Tag) {
 		ui.Column().Style(style.Gap(6)).Children(func() {
 			ui.Text(locales.LibraryTagsName()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			s.keyboard(ui.TextInput(v.rename()).MaxLength(library.MaxTagName).OnSubmit(func() { s.renameTag(t) }), fieldName).
-				Key("tag-name").Label(locales.LibraryTagsName()).Style(style.Width(320), style.Shrink(1), style.MinWidth(160))
+				Key("tag-name").Label(locales.LibraryTagsName()).Style(s.lk.wideField(320), style.Shrink(1), style.MinWidth(160))
 			ui.Text(locales.LibraryTagsOnCount(len(t.Items))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		})
 		ui.Column().Style(style.Gap(8)).Children(func() {

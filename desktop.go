@@ -113,7 +113,7 @@ func (s *shell) discordAppRow() {
 			s.set.DiscordAppID = id
 			s.save()
 		})
-		in.Placeholder(placeholder).Style(style.Width(260)).Label(locales.DesktopSettingsDiscordAppID())
+		in.Placeholder(placeholder).Style(s.lk.wideField(260)).Label(locales.DesktopSettingsDiscordAppID())
 	}, about(locales.DesktopSettingsDiscordPortal()))
 }
 

@@ -55,7 +55,7 @@ func (s *shell) topBar() {
 		// The picture of the YouTube Music account in use, which switches
 		// between the accounts (#684).
 		s.youtubeAccountButton()
-		palette := s.buttonBase().Key("palette").Style(style.Height(32), style.Padding(0, 8, 0, 8), style.Radius(k.round(32)), style.Cursor(style.CursorPointer), s.hover(style.Background(k.hover))).Label(locales.TopbarPalette())
+		palette := s.buttonBase().Key("palette").Style(k.oneLine(32), style.Padding(0, 8, 0, 8), style.Cursor(style.CursorPointer), s.hover(style.Background(k.hover))).Label(locales.TopbarPalette())
 		hov := ui.NewSignal(false)
 		s.rowHover(palette, hov)
 		ink := func() style.Color {
@@ -122,7 +122,7 @@ func (s *shell) searchField() {
 	// Keyed, it is the same box in the phone's layout (keyBody).
 	k := &s.lk
 	text := s.searchText()
-	box := ui.Row().Key("search-box").Style(style.Height(36), style.MaxWidth(520), style.Grow(1), style.Shrink(1), style.MinWidth(160), style.Gap(8), style.Padding(0, 12, 0, 12), style.Radius(k.round(36)), style.Cursor(style.CursorText))
+	box := ui.Row().Key("search-box").Style(style.Height(k.tall(36, k.bodySize())), style.MaxWidth(520), style.Grow(1), style.Shrink(1), style.MinWidth(160), style.Gap(8), style.Padding(0, 12, 0, 12), style.Radius(k.round(k.tall(36, k.bodySize()))), style.Cursor(style.CursorText))
 	if k.pill {
 		box.Style(style.Padding(0, 16, 0, 16))
 	}
@@ -232,7 +232,7 @@ func (s *shell) searchField() {
 						shown = append(shown, options...)
 					}
 					for _, q := range options {
-						item := cb.Item(q).Style(style.Height(36), style.Padding(0, 12), style.Gap(12), style.Align(style.Center), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer),
+						item := cb.Item(q).Style(style.Height(k.tall(36, k.bodySize())), style.Padding(0, 12), style.Gap(12), style.Align(style.Center), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer),
 							style.Background(s.suggestFill(cb, q)))
 						item.OnClick(func() { s.chooseSearch(q) })
 						ink, mark := s.suggestInk(cb, q)
@@ -482,7 +482,7 @@ func (s *shell) suggestedItem(cb *ui.ComboboxParts, it media.Item) {
 func (s *shell) suggestedRow(cb *ui.ComboboxParts, value string, it media.Item, title, line string, art []media.Image) {
 	k := &s.lk
 	key := suggestedKey(it)
-	item := cb.Item(value).Style(style.Height(48), style.Padding(0, 8), style.Gap(12), style.Align(style.Center), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer),
+	item := cb.Item(value).Style(style.Height(k.tall(48, k.bodySize(), k.smallSize())), style.Padding(0, 8), style.Gap(12), style.Align(style.Center), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer),
 		style.Background(s.suggestFill(cb, value))).Label(locales.TopbarSuggestedLabel(title, line))
 	item.OnClick(func() { s.chooseSearch(value) })
 	ink, mark := s.suggestInk(cb, value)

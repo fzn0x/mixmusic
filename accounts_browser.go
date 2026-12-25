@@ -59,7 +59,7 @@ func (s *shell) youtubeBrowserSignIn(busy bool) {
 		}
 		s.row(locales.YoutubeBrowserTitle(), locales.YoutubeBrowserAbout(), func() {
 			chosen := ui.NewSignal(yb.chosen)
-			s.selectOf(chosen, yb.names).Key("youtube-sign-in-browser").Style(style.Width(200)).Label(locales.YoutubeBrowserChoose()).OnChange(func() {
+			s.selectOf(chosen, yb.names).Key("youtube-sign-in-browser").Style(s.lk.wideField(200)).Label(locales.YoutubeBrowserChoose()).OnChange(func() {
 				yb.chosen = chosen.Peek()
 				// The sign-in button names it.
 				s.touch()
@@ -158,7 +158,7 @@ func (s *shell) spotifyBrowserSignIn(busy bool) {
 		}
 		s.row(locales.AccountSettingsSpotifyBrowserTitle(), locales.AccountSettingsSpotifyBrowserAbout(), func() {
 			chosen := ui.NewSignal(sb.chosen)
-			s.selectOf(chosen, sb.names).Key("spotify-sign-in-browser").Style(style.Width(200)).Label(locales.YoutubeBrowserChoose()).OnChange(func() {
+			s.selectOf(chosen, sb.names).Key("spotify-sign-in-browser").Style(s.lk.wideField(200)).Label(locales.YoutubeBrowserChoose()).OnChange(func() {
 				sb.chosen = chosen.Peek()
 				// The sign-in button names it.
 				s.touch()

@@ -52,7 +52,7 @@ func (s *shell) automixCountdown() {
 		return
 	}
 	k := &s.lk
-	ui.Text(strconv.Itoa(n)).Style(style.FontSize(k.captionSize()), style.TextColor(k.accent), style.FontFeatures("tnum"), style.Width(22), style.TextAlign(style.End)).Tooltip(locales.PlayerMixCountdown(n))
+	ui.Text(strconv.Itoa(n)).Style(style.FontSize(k.captionSize()), style.TextColor(k.accent), style.FontFeatures("tnum"), style.Width(k.wide(22)), style.TextAlign(style.End)).Tooltip(locales.PlayerMixCountdown(n))
 }
 
 // automixRows are the rows of Track info of t, while it plays, of its

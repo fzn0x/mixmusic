@@ -204,7 +204,7 @@ func (s *shell) proxyAddressRow() {
 		typeOf := func(scheme string) string { return proxyTypes[max(slices.Index(settings.ProxySchemes, scheme), 0)] }
 		chosen := ui.NewSignal(typeOf(proxySchemeOf(d.text.Peek(), kind.text.Peek())))
 		ui.Watch(func() string { return typeOf(proxySchemeOf(d.text.Get(), kind.text.Get())) }, func(now, _ string) { chosen.Set(now) })
-		s.selectOf(chosen, proxyTypes).Key(proxyTypeKey).Style(style.Width(120)).Label(locales.NetworkType()).OnChange(func() {
+		s.selectOf(chosen, proxyTypes).Key(proxyTypeKey).Style(s.lk.wideField(120)).Label(locales.NetworkType()).OnChange(func() {
 			kind.text.Set(settings.ProxySchemes[max(slices.Index(proxyTypes, chosen.Peek()), 0)])
 			s.retypeProxy(d, kind.text.Peek())
 		})
@@ -289,7 +289,7 @@ func (s *shell) proxyPasswordRow() {
 			s.touch()
 		}
 		in.OnSubmit(done)
-		in.Key(proxyPasswordKey).Style(style.Width(200)).Label(locales.NetworkPassword()).OnFocus(func(on bool) {
+		in.Key(proxyPasswordKey).Style(s.lk.wideField(200)).Label(locales.NetworkPassword()).OnFocus(func(on bool) {
 			d.focused = on
 			if !on {
 				done()
@@ -399,7 +399,7 @@ func (s *shell) dohRows() {
 	names := dohNames()
 	chosen := ui.NewSignal(names[max(slices.Index(settings.DoHChoices, s.set.DoH), 0)])
 	s.row(locales.NetworkDoH(), deviceWords(locales.NetworkDoHDesc, locales.NetworkDoHDescDevice), func() {
-		s.selectOf(chosen, names).Key("doh").Style(style.Width(160)).Label(locales.NetworkDoH()).OnChange(func() {
+		s.selectOf(chosen, names).Key("doh").Style(s.lk.wideField(160)).Label(locales.NetworkDoH()).OnChange(func() {
 			s.set.DoH = settings.DoHChoices[max(slices.Index(names, chosen.Peek()), 0)]
 			s.save()
 			s.touch()

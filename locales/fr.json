@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "infobulle",
   "appearanceOpenThemesFolder": "ouvrir le dossier des thèmes",
   "appearanceTextSize": "Taille du texte",
+  "appearanceTextSizeOfSystem": "{own} de la taille du texte du système, qui est de {system}",
   "appearanceThemeBuiltIn": "intégré",
   "appearanceThemeBy": "par {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {clair} dark {sombre} other {{scheme}}})",

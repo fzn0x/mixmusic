@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "အကြံပြုစာ",
   "appearanceOpenThemesFolder": "အပြင်အဆင်ဖိုင်တွဲကို ဖွင့်ရန်",
   "appearanceTextSize": "စာလုံးအရွယ်အစား",
+  "appearanceTextSizeOfSystem": "စနစ်၏ စာသားအရွယ်အစား {system} ၏ {own}",
   "appearanceThemeBuiltIn": "ပါပြီးသား",
   "appearanceThemeBy": "{author} ပြုလုပ်သည်",
   "appearanceThemeChoice": "{name} ({scheme, select, light {အလင်း} dark {အမှောင်} other {{scheme}}})",

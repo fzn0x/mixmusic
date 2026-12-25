@@ -210,7 +210,7 @@ func (s *shell) lyricsSourceButton(t media.Track, ly *lyrics.Lyrics, where strin
 	}
 	k := &s.lk
 	name := lyricsPickedName(s.svc.Catalog.LyricsChoices(t), ly)
-	ui.Row().Style(style.Gap(8), style.Align(style.Center), style.NoShrink(true)).Children(func() {
+	ui.Row().Style(style.Gap(8), style.Align(style.Center), style.NoShrink(true), style.When(s.crowded, style.Wrap(true), style.MaxWidth(style.Percent(100)))).Children(func() {
 		ui.Text(k.sentence(locales.LyricsSource())).Style(style.FontSize(k.smallSize()))
 		look := style.Of(s.hover(style.Background(k.hover)), style.Pressed(style.Background(k.press)))
 		if k.tonal {
@@ -218,9 +218,9 @@ func (s *shell) lyricsSourceButton(t media.Track, ly *lyrics.Lyrics, where strin
 		} else {
 			look = style.Of(style.BorderWidth(2), style.BorderColor(k.outline), look)
 		}
-		b := s.buttonBase().Key("lyrics-pick-"+where).Style(style.Height(34), style.PaddingStart(14), style.PaddingEnd(10), style.Gap(4), style.Radius(k.round(34)), style.Cursor(style.CursorPointer), look).Label(locales.LyricsSourceLabel(name))
+		b := s.buttonBase().Key("lyrics-pick-"+where).Style(k.oneLine(34), style.PaddingStart(14), style.PaddingEnd(10), style.Gap(4), style.Cursor(style.CursorPointer), look, style.When(s.crowded, style.Shrink(1), style.MinWidth(0))).Label(locales.LyricsSourceLabel(name))
 		b.Children(func() {
-			ui.Text(name).Style(style.FontSize(k.smallSize()), style.NoWrap(true))
+			ui.Text(name).Style(style.FontSize(k.smallSize()), style.SingleLine(true), style.MinWidth(0))
 			ui.Icon(lineIcon("chevronDown")).Style(style.FontSize(14), style.TextColor(k.muted))
 		})
 		s.menuOn(b, func(m *ui.Menu) { s.lyricsSourceMenu(m, t, ly) })
@@ -390,8 +390,8 @@ func (s *shell) lyricsSearchDialog() {
 		ui.Text(locales.LyricsSearchAbout()).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
 		ui.Column().Style(style.Gap(12)).Children(func() {
 			field := func(key, label string, value *ui.Signal[string], focus bool) {
-				ui.Row().Style(style.Gap(16), style.Align(style.Center)).Children(func() {
-					ui.Text(label).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Width(96), style.NoShrink(true))
+				ui.Row().Style(style.Gap(16), style.Align(style.Center), s.stacked(4)).Children(func() {
+					ui.Text(label).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Width(k.wide(96)), style.NoShrink(true))
 					in := s.keyboard(ui.TextInput(value).OnSubmit(s.searchLyrics), fieldFind).Key("lyrics-search-"+key).Label(label).Style(style.Grow(1), style.MinWidth(0))
 					if focus {
 						in.AutoFocus()
@@ -461,7 +461,7 @@ func (s *shell) lyricsSearchFilterPills(v *lyricsSearch) {
 			value = ""
 		}
 		active := func() bool { return filter.Get() == value }
-		b := s.buttonBase().Key("lyrics-filter-"+key).Style(style.Height(28), style.Padding(0, 12, 0, 12), style.Radius(k.round(28)), style.Cursor(style.CursorPointer),
+		b := s.buttonBase().Key("lyrics-filter-"+key).Style(k.oneLine(28), style.Padding(0, 12, 0, 12), style.Cursor(style.CursorPointer),
 			style.Background(k.surface2), style.TextColor(k.text), s.hover(style.Background(k.hover)),
 			style.When(active, style.Background(k.accent), style.TextColor(k.accentText)), s.hoverWhile(active, style.Background(k.accent))).Label(label)
 		b.Children(func() {

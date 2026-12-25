@@ -364,7 +364,7 @@ The other rows of Settings › Appearance › Colour and type:
 | Setting | What it does |
 |---|---|
 | **Zoom** | Makes everything larger or smaller at once, text, icons, buttons, rows and artwork, drawn sharp at each size: 80%, 90%, 100%, 110%, 125%, 150%, 175% or 200%. |
-| **Text size** | Makes the text alone larger or smaller, from 85% to 130%. |
+| **Text size** | Makes the text alone larger or smaller, from 85% to 200%, on top of the [text size of your system](#the-text-size-of-your-system). |
 | **Density** | Comfortable, or compact, which fits more rows on the screen: rows, the sidebar and the player bar take less room. |
 | **Icons only in the sidebar** | Shows the sidebar's pages as icons. A narrow window does this too, until you unfold the sidebar there. A phone has no sidebar, nor this row: its tabs along the foot take the sidebar's place. |
 | **Show tag filters** | Shows the row of your [tags](library.md#tags) above Library › Mixes, which shows the mixes of the tags you choose. On at first. Library › Tags keeps its row. |
@@ -390,6 +390,23 @@ as it does every other.
 
 <kbd>Ctrl</kbd> <kbd>B</kbd> (<kbd>⌘</kbd> <kbd>B</kbd> on macOS) folds and
 unfolds the sidebar.
+
+### The text size of your system
+
+MixMusic's text starts at the text size you set for your system, and follows
+it as you change it: Windows' Settings › Accessibility › Text size, GNOME's
+text size, and the text size of Android and of iOS. macOS has no such
+setting. **Text size** goes on top: at 110% of a system set to 150%, the text
+shows at 165%. The row tells both sizes. The two together make the text up to
+twice its usual size, and the slider ends there.
+
+Large text takes more room. Rows and buttons grow, and titles go on over a
+second line. Where the pages have little room for it, as on a phone or in a
+narrow window, what stood side by side goes one under another, and a song's
+row leaves out the album, or on a phone the length and the heart, which the
+song's menu and **Track info** have. Headings, which are large already, grow
+less than the rest. The floating lyrics keep
+[a size of their own](desktop.md#floating-lyrics).
 
 ## Arrange the window
 

@@ -399,7 +399,7 @@ func (s *shell) pluginNode(key string, v *plugins.View, n plugins.Node) {
 				v.Submit(n.Handler, text)
 			}
 		})
-		in.Key(inputKey).Style(style.Width(320)).Label(n.Text)
+		in.Key(inputKey).Style(s.lk.wideField(320)).Label(n.Text)
 	}
 }
 
@@ -411,7 +411,7 @@ func (s *shell) pluginTile(key string, v *plugins.View, n plugins.Node) {
 	if len(n.Tone) == 1 && n.Tone[0] >= '1' && n.Tone[0] <= '4' {
 		tone = int(n.Tone[0] - '1')
 	}
-	t := s.buttonBase().Key(key).Style(style.Width(172), style.Height(120), style.Padding(16), style.Direction(style.Vertical), style.Align(style.Start), style.Justify(style.SpaceBetween), style.Background(k.tile(tone)), style.Radius(k.radius), style.Cursor(style.CursorPointer), style.Overflow(style.Clip),
+	t := s.buttonBase().Key(key).Style(k.wideField(172), style.Height(32+k.wide(88)), style.Padding(16), style.Direction(style.Vertical), style.Align(style.Start), style.Justify(style.SpaceBetween), style.Background(k.tile(tone)), style.Radius(k.radius), style.Cursor(style.CursorPointer), style.Overflow(style.Clip),
 		style.Pressed(style.Scale(0.97))).Label(n.Text)
 	t.OnClick(func() {
 		if n.Handler != 0 {

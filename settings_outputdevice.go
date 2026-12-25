@@ -71,7 +71,7 @@ func (s *shell) outputDeviceControl(description string, drivers []output.ASIODri
 		chosen := ui.NewSignal(first)
 		// In a window as narrow as a phone's, the menu gives up width to
 		// the button beside it, which would run past the row's end (#1117).
-		s.selectOf(chosen, titles).Key("output-device").Style(style.Width(260), style.MinWidth(120), style.Shrink(1)).Label(locales.OutputDevice()).OnChange(func() {
+		s.selectOf(chosen, titles).Key("output-device").Style(s.lk.wideField(260), style.MinWidth(120), style.Shrink(1)).Label(locales.OutputDevice()).OnChange(func() {
 			if i := slices.Index(titles, chosen.Peek()); i >= 0 {
 				s.chooseOutput(choices[i].Device)
 			}

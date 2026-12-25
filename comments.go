@@ -356,7 +356,7 @@ func (s *shell) commentsHead(page youtube.VideoPage) {
 	}
 	ui.Row().Style(style.NoShrink(true), style.Gap(12), style.Align(style.Center), style.Wrap(true), style.Padding(0, 24, 8)).Children(func() {
 		if v.count >= 0 {
-			ui.Text(locales.CommentsCount(int(v.count), numeral(int(v.count)))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Grow(1), style.MinWidth(0))
+			ui.Text(locales.CommentsCount(int(v.count), numeral(int(v.count)))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Grow(1), style.MinWidth(0), style.When(k.large(), style.Basis(style.Auto)))
 		}
 		if len(v.sorts) >= 2 {
 			sort := ui.NewSignal(v.sort)

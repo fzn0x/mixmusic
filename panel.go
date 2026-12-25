@@ -79,17 +79,22 @@ func (s *shell) panelHead(title string, actions func()) {
 	title = k.words(title)
 	size := k.pivotSize()
 	if k.headings != headingsLight {
-		size = 22 * k.scale
+		size = 22 * k.heads()
 	}
+	// The actions go under a large title, which keeps a line.
+	under := actions != nil && k.large()
 	ui.Row().Style(mygostyle.Padding(16, 16, 12), mygostyle.PaddingStart(24), mygostyle.Gap(8), mygostyle.NoShrink(true)).Children(func() {
 		heading(ui.Text(title).Style(mygostyle.FontSize(size), mygostyle.FontWeight(mygostyle.Weight(k.titleWeight())), mygostyle.Font(k.display), mygostyle.LetterSpacing(k.tracking(-0.02, size)), mygostyle.SingleLine(true), mygostyle.Grow(1), mygostyle.MinWidth(0)), 2)
-		if actions != nil {
+		if actions != nil && !under {
 			actions()
 		}
 		s.iconButton("close-panel", "close", locales.PanelClose(title), false, 16).OnClick(func() {
 			s.showPanel("")
 		})
 	})
+	if under {
+		ui.Row().Style(mygostyle.Padding(0, 16, 12), mygostyle.PaddingStart(24), mygostyle.Gap(8), mygostyle.Wrap(true), mygostyle.NoShrink(true)).Children(actions)
+	}
 }
 
 // queuePanel lists the track playing, and what plays next, with the bar
@@ -257,7 +262,7 @@ func (s *shell) queueEntries() {
 			}
 			ui.Column().Style(mygostyle.Padding(0, 0, 12)).Children(func() { s.queueRow(r.Element(), q[i], l.kind) })
 		}
-	}).EstimatedRowHeight(queueRowHeight).Style(mygostyle.Grow(1), mygostyle.MinHeight(0), mygostyle.Padding(func() mygostyle.Edges { return mygostyle.Pad(0, 12, foot(), 12) })).Label(locales.PanelUpNext())
+	}).EstimatedRowHeight(k.queueRow()).Style(mygostyle.Grow(1), mygostyle.MinHeight(0), mygostyle.Padding(func() mygostyle.Edges { return mygostyle.Pad(0, 12, foot(), 12) })).Label(locales.PanelUpNext())
 	n.own, n.reveal = &list.Element, list.Reveal
 	n.hold(list.Element, func(i int) { list.Keep(func() []int { return []int{i} }) })
 	// The headings are lines of the list, and no entries of it.
@@ -311,8 +316,11 @@ func (s *shell) queueDraggable(row ui.Element, uid string) {
 	})
 }
 
-// queueRowHeight is the height of an entry of the queue.
+// queueRowHeight is the height of an entry of the queue, at the usual size of
+// the text, and queueRow at the user's.
 const queueRowHeight = 56
+
+func (k *look) queueRow() float32 { return k.tall(queueRowHeight, k.rowText()...) }
 
 // queueRow is an entry of the queue, of kind qlPlayed, qlCurrent or
 // qlUpcoming; the current one floods with the accent, and one the queue
@@ -343,7 +351,7 @@ func (s *shell) queueRow(line ui.Element, it player.Item, kind int) {
 	under := s.queueUnder(it, current)
 	s.nameRow(line, t, func() bool { return current }, is(rowSays(t.Title, under, rowLength(t))), "")
 	hov := ui.NewSignal(false)
-	row := ui.Row().Key(rowKey).Style(mygostyle.Height(queueRowHeight), mygostyle.Padding(0, 8), mygostyle.Gap(10), mygostyle.Radius(k.radiusSm), mygostyle.Cursor(mygostyle.CursorDefault))
+	row := ui.Row().Key(rowKey).Style(mygostyle.Height(k.queueRow()), mygostyle.Padding(0, 8), mygostyle.Gap(10), mygostyle.Radius(k.radiusSm), mygostyle.Cursor(mygostyle.CursorDefault))
 	s.rowHover(row, hov)
 	ink, sub := k.text, k.muted
 	skipped := it.Skip != "" && !current
@@ -807,7 +815,7 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 	})
 	size, sub := k.bodySize(), k.smallSize()
 	if o.large {
-		size, sub = k.size(2), k.bodySize()
+		size, sub = k.headSize(2), k.bodySize()
 	}
 	// The lyrics' own size, over Text size and Zoom, and the room between
 	// their lines (lyricslook.go).

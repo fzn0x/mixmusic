@@ -358,7 +358,7 @@ func (s *shell) groundRows() {
 	labels := groundChoices()
 	chosen := ui.NewSignal(labels[max(slices.Index(settings.Grounds, *s.set.LayoutGround()), 0)])
 	s.row(locales.AppearanceGround(), locales.AppearanceGroundDescription(), func() {
-		s.selectOf(chosen, labels).Key("now-playing-ground").Style(style.Width(240)).Label(locales.AppearanceGround()).OnChange(func() {
+		s.selectOf(chosen, labels).Key("now-playing-ground").Style(s.lk.wideField(240)).Label(locales.AppearanceGround()).OnChange(func() {
 			if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 				*s.set.LayoutGround() = settings.Grounds[i]
 				s.save()

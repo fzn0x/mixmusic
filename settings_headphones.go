@@ -22,8 +22,11 @@ import (
 // autoEqPage is AutoEq's page on GitHub, which the dialog credits.
 const autoEqPage = "https://github.com/jaakkopasanen/AutoEq"
 
-// headphonesRowHeight is the height of a row of the dialog's list.
+// headphonesRowHeight is the height of a row of the dialog's list, at the
+// usual size of the text, and headphonesRowTall at the user's.
 const headphonesRowHeight = 40
+
+func (s *shell) headphonesRowTall() float32 { return s.lk.tall(headphonesRowHeight, s.lk.bodySize()) }
 
 // headphonesPicker is the dialog of AutoEq's profiles.
 type headphonesPicker struct {
@@ -258,7 +261,7 @@ func (s *shell) headphonesDialog() {
 				return it.entry.Path
 			}, func(it headphonesItem, _ ui.ListRow) {
 				s.headphonesItemRow(it)
-			}).RowHeight(headphonesRowHeight).Key("headphones-list").Label(locales.EqualizerHeadphones())
+			}).RowHeight(s.headphonesRowTall()).Key("headphones-list").Label(locales.EqualizerHeadphones())
 		})
 		s.linkedText(func() {
 			inlineMessage(locales.EqualizerHeadphonesCredit(mark(0, locales.EqualizerHeadphonesAutoEq())), func(text string) {
@@ -282,7 +285,7 @@ func (s *shell) headphonesItemRow(it headphonesItem) {
 	hp := s.hpState()
 	h := s.set.Equalizer.Headphones
 	if !it.none && it.entry == nil {
-		ui.Row().Key("headphones-model-"+it.model).Style(style.Height(headphonesRowHeight), style.Padding(0, 12, 0, 12), style.Align(style.Center)).Children(func() {
+		ui.Row().Key("headphones-model-"+it.model).Style(style.Height(s.headphonesRowTall()), style.Padding(0, 12, 0, 12), style.Align(style.Center)).Children(func() {
 			ui.Text(it.model).Style(style.FontSize(k.bodySize()), style.FontWeight(style.Weight(k.leadWeight())), style.SingleLine(true), style.Grow(1), style.MinWidth(0))
 		})
 		return
@@ -306,7 +309,7 @@ func (s *shell) headphonesItemRow(it headphonesItem) {
 			name = headphonesByOf(*e)
 		}
 	}
-	row := s.buttonBase().Key(key).Style(style.Height(headphonesRowHeight), style.Padding(0, 12, 0, 12), style.Gap(12), style.Cursor(style.CursorPointer), style.Align(style.Center), style.Radius(k.radiusSm)).Label(name)
+	row := s.buttonBase().Key(key).Style(style.Height(s.headphonesRowTall()), style.Padding(0, 12, 0, 12), style.Gap(12), style.Cursor(style.CursorPointer), style.Align(style.Center), style.Radius(k.radiusSm)).Label(name)
 	hasBy := it.entry != nil && it.single
 	if hasBy {
 		row.Description(by)

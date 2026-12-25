@@ -86,7 +86,7 @@ func (s *shell) roomFoundPage(id string) {
 				ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
 					in := s.keyboard(ui.TextInput(code), fieldLetters).Placeholder("ABC 123")
 					in.OnSubmit(knock)
-					in.Key("room-code").Style(style.Width(160)).Label(locales.RoomPageRoomCode())
+					in.Key("room-code").Style(s.lk.wideField(160)).Label(locales.RoomPageRoomCode())
 					s.focusMoved(in.Element)
 					s.button("room-knock", locales.RoomPageJoin(), true).Disabled(func() bool {
 						_, ok := room.ParseCode(code.Get())
@@ -119,7 +119,7 @@ func (s *shell) roomsLanding() {
 		}
 		in := s.keyboard(ui.TextInput(link), fieldURL).Placeholder("mixmusic://join/…")
 		in.OnSubmit(open)
-		in.Key("room-link").Style(style.Width(320)).Label(locales.RoomPageInviteLink())
+		in.Key("room-link").Style(s.lk.wideField(320)).Label(locales.RoomPageInviteLink())
 		s.button("room-open-link", locales.RoomPageOpenLink(), false).Disabled(func() bool {
 			_, err := room.ParseLink(link.Get())
 			return err != nil
@@ -179,7 +179,7 @@ func (s *shell) hostedRoom(h app.HostedRoom) {
 		ui.Text(locales.RoomPageNoGuests()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	}
 	for _, g := range h.Guests {
-		ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
+		ui.Row().Style(style.Gap(8), style.Align(style.Center), style.When(s.crowded, style.Wrap(true))).Children(func() {
 			name := g.Name
 			if !g.Here {
 				name = locales.RoomPageAway(g.Name)
@@ -187,7 +187,7 @@ func (s *shell) hostedRoom(h app.HostedRoom) {
 			if g.Muted {
 				name = locales.RoomPageMuted(name)
 			}
-			ui.Text(name).Style(style.FontSize(k.bodySize()), style.Grow(1), style.MinWidth(0))
+			ui.Text(name).Style(style.FontSize(k.bodySize()), style.Grow(1), style.MinWidth(0), style.When(s.crowded, style.Basis(style.Percent(100))))
 			s.button("room-remove-"+g.Key, locales.RoomPageRemove(), false).Label(locales.RoomPageRemoveGuest(g.Name)).OnClick(func() {
 				rs.Remove(g.Key)
 			})

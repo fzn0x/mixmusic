@@ -50,8 +50,8 @@ func (s *shell) dislikeRows(t media.Track) {
 		return
 	}
 	k := &s.lk
-	ui.Row().Style(style.Gap(16), style.Align(style.Start)).Children(func() {
-		ui.Text(locales.TrackInfoDislikes()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Width(112), style.NoShrink(true))
+	ui.Row().Style(style.Gap(16), style.Align(style.Start), s.stacked(2)).Children(func() {
+		ui.Text(locales.TrackInfoDislikes()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Width(k.wide(112)), style.NoShrink(true))
 		ui.RichText(func() {
 			inlineMessage(locales.TrackInfoDislikesValue(compactCount(l.value.count), mark(0, dislikes.Name)),
 				func(text string) { s.linkOf(text, dislikes.Site) })

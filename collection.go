@@ -67,6 +67,10 @@ func (s *shell) collectionHead(h headProps) {
 		size = float32(math.Round(float64(k.cover * 128 / 172)))
 	}
 	head := ui.Row().Style(style.Gap(24), style.Align(style.End)).Style(style.Margin(0, 0, 32))
+	if s.crowded() {
+		// Its words go under the cover, over the pane's width.
+		head.Style(style.Direction(style.Vertical), style.Align(style.Stretch))
+	}
 	if h.title != "" {
 		s.headed(head, barHead{title: h.title, art: h.art, round: h.round, play: h.play, shuffle: h.shuffle,
 			download: h.download, menu: h.menu})
@@ -844,7 +848,7 @@ func (s *shell) relatedArtists(related []media.Ref) {
 			if r.ID == "" {
 				continue
 			}
-			chip := s.buttonBase().Key("related-"+count(i)).Style(style.Height(34), style.Padding(0, 14, 0, 14), style.Radius(s.lk.round(34)), style.Cursor(style.CursorPointer)).Label(r.Name)
+			chip := s.buttonBase().Key("related-"+count(i)).Style(s.lk.oneLine(34), style.Padding(0, 14, 0, 14), style.Cursor(style.CursorPointer)).Label(r.Name)
 			if s.lk.tonal {
 				chip.Style(style.Background(s.lk.surface2), s.hover(style.Background(s.lk.surface3)))
 			} else {

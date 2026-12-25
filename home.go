@@ -109,7 +109,7 @@ func (s *shell) homePage() {
 						if s.phone.on {
 							takes = tileWide
 						}
-						wrap := ui.Box().Key("tile-spotify-wrap").Style(style.Columns(style.Repeat(1, style.Fr(1))), style.ColumnSpan(int16(takes.cols)), style.RowSpan(int16(takes.rows)))
+						wrap := ui.Box().Key("tile-spotify-wrap").Style(style.Columns(style.Repeat(1, style.Fr(1))), style.ColumnSpan(int16(min(takes.cols, columns))), style.RowSpan(int16(takes.rows)))
 						if !s.phone.on {
 							wrap.Style(style.MinHeight(150))
 						}

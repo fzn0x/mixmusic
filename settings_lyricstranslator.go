@@ -8,7 +8,6 @@ package main
 import (
 	"slices"
 
-	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/locales"
@@ -32,7 +31,7 @@ func (s *shell) lyricsTranslatorRow() {
 			}
 		}
 		chosen := ui.NewSignal(first)
-		s.selectOf(chosen, options).Key("translator").Style(style.Width(220)).Label(locales.LyricsTranslatorRow()).OnChange(func() {
+		s.selectOf(chosen, options).Key("translator").Style(s.lk.wideField(220)).Label(locales.LyricsTranslatorRow()).OnChange(func() {
 			s.set.LyricsTranslator = ""
 			if i := slices.Index(options, chosen.Peek()); i > 0 {
 				s.set.LyricsTranslator = translators[i-1].Key

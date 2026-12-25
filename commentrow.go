@@ -161,7 +161,7 @@ func (s *shell) repliesButton(key string, th *commentThread) {
 		}
 		return locales.CommentsReplies(th.c.Replies, numeral(th.c.Replies))
 	}
-	b := s.buttonBase().Key(key+"-replies").Style(style.Height(28), style.Padding(0, 10, 0, 10), style.Radius(k.round(28)), style.Cursor(style.CursorPointer),
+	b := s.buttonBase().Key(key+"-replies").Style(k.oneLine(28), style.Padding(0, 10, 0, 10), style.Cursor(style.CursorPointer),
 		style.Pressed(style.Background(k.press)), s.hover(style.Background(k.hover))).Label(label)
 	b.Children(func() {
 		ui.Text(func() string { return k.sentence(label()) }).Style(style.FontSize(k.smallSize()), style.TextColor(k.accent), style.SingleLine(true))

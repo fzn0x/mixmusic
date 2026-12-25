@@ -23,12 +23,15 @@ var (
 )
 
 // tileGrid lays tiles on four columns of rows of at least 150px, capped at
-// 1040px, two columns under a 640px pane, half the theme's gap apart. The
-// tiles are made again as the pane crosses 640px.
+// 1040px, two columns under a 640px pane, one of large text on a phone, half
+// the theme's gap apart. The tiles are made again as the pane crosses 640px.
 func (s *shell) tileGrid(tiles func(columns int)) {
 	k := &s.lk
 	ui.DynamicOn(func() int {
-		if s.paneWidth() < 640 {
+		switch {
+		case s.phone.on && s.lk.large():
+			return 1
+		case s.paneWidth() < 640:
 			return 2
 		}
 		return 4
@@ -72,15 +75,15 @@ func (s *shell) flatTile(key string, tone int, span tileSpan, columns int, title
 	// The words size with the pane.
 	sizeOf := func() float32 {
 		pane := s.paneWidth()
-		size := min(max(24, 0.034*pane), 38) * k.scale
+		size := min(max(24, 0.034*pane), 38) * k.heads()
 		if large {
-			size = min(max(32, 0.056*pane), 60) * k.scale
+			size = min(max(32, 0.056*pane), 60) * k.heads()
 		}
 		if k.headings != headingsLight {
 			// Smaller, and as written: Material's headline sizes.
-			size = min(max(20, 0.022*pane), 28) * k.scale
+			size = min(max(20, 0.022*pane), 28) * k.heads()
 			if large {
-				size = min(max(28, 0.036*pane), 44) * k.scale
+				size = min(max(28, 0.036*pane), 44) * k.heads()
 			}
 		}
 		return size
@@ -105,7 +108,7 @@ func (s *shell) flatTile(key string, tone int, span tileSpan, columns int, title
 		ui.Text(k.words(title)).Style(style.FontSize(sizeOf), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.LineHeight(leading),
 			style.LetterSpacing(func() float32 { return k.tracking(-0.02, sizeOf()) }), style.TextColor(k.tileText))
 		if caption != "" {
-			ui.Text(caption).Style(style.FontSize(k.smallSize()), style.TextColor(k.tileText), style.MaxWidth(style.Percent(66)), style.MaxLines(4))
+			ui.Text(caption).Style(style.FontSize(k.smallSize()), style.TextColor(k.tileText), style.MaxWidth(style.Percent(66)), k.wholeLines(4))
 		}
 	})
 }
@@ -167,7 +170,7 @@ func (s *shell) cardTile(t ui.Element, tone int, large bool, title, caption stri
 		ui.Column().Style(style.Gap(4)).Children(func() {
 			heading()
 			if caption != "" {
-				ui.Text(caption).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxLines(2))
+				ui.Text(caption).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), k.wholeLines(2))
 			}
 		})
 	})
@@ -199,7 +202,7 @@ func (s *shell) cardRow(t ui.Element, tone int, large bool, title, caption strin
 			ui.Text(title).Style(style.FontSize(size), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.LineHeight(1.15),
 				style.LetterSpacing(k.tracking(-0.02, size)), style.TextColor(k.text))
 			if caption != "" {
-				ui.Text(caption).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxLines(2))
+				ui.Text(caption).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), k.wholeLines(2))
 			}
 		})
 		if len(art) > 0 {
@@ -306,13 +309,13 @@ func (s *shell) artTileOf(key string, art []media.Image, title, subtitle string,
 			}
 		})
 		ui.Column().Style(style.Width(size), style.Gap(2)).Children(func() {
-			k.labelWeight(ui.Text(title).Style(style.FontSize(k.bodySize()), style.SingleLine(true)))
+			k.labelWeight(ui.Text(title).Style(style.FontSize(k.bodySize()), k.shortLine()))
 			ui.Row().Style(style.Gap(6), style.MinWidth(0)).Children(func() {
 				if x.pinned {
 					s.pinMark()
 				}
 				s.sourceMark(source, false)
-				ui.Text(subtitle).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true), style.MinWidth(0))
+				ui.Text(subtitle).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), k.shortLine(), style.MinWidth(0))
 			})
 		})
 	}
@@ -442,8 +445,8 @@ func (s *shell) tileButtons(t tileOver) {
 // tileBadge is a count at the top end of a tile's cover, in the accent.
 func (s *shell) tileBadge(n int) {
 	k := &s.lk
-	label := locales.PodcastsNewCount(n)
-	ui.Box().Style(style.Position(style.Absolute), style.Top(8), style.InsetEnd(8), style.Height(24), style.MinWidth(24), style.Padding(0, 7, 0, 7), style.Radius(12), style.Background(k.accent), style.Align(style.Center), style.Justify(style.Center)).
+	label, tall := locales.PodcastsNewCount(n), k.tall(24, k.captionSize())
+	ui.Box().Style(style.Position(style.Absolute), style.Top(8), style.InsetEnd(8), style.Height(tall), style.MinWidth(tall), style.Padding(0, 7, 0, 7), style.Radius(tall/2), style.Background(k.accent), style.Align(style.Center), style.Justify(style.Center)).
 		Label(label).Tooltip(label).Children(func() {
 		ui.Text(numeral(n)).Style(style.FontSize(k.captionSize()), style.FontWeight(700), style.FontFeatures("tnum"), style.TextColor(k.accentText), style.SingleLine(true)).AccessHidden(true)
 	})

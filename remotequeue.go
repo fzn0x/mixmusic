@@ -67,7 +67,7 @@ func (s *shell) remoteQueueRow(id, name string, t remote.Track) {
 	play := func() { s.remoteDo(id, remote.Command{Op: remote.OpPlayEntry, Entry: t.Entry}) }
 	remove := func() { s.remoteDo(id, remote.Command{Op: remote.OpRemove, Entry: t.Entry}) }
 	hov, dragging, over := ui.NewSignal(false), ui.NewSignal(false), ui.NewSignal(false)
-	row := ui.Row().Key("rq-"+t.Entry).Style(style.Height(queueRowHeight), style.Padding(0, 8), style.Gap(10), style.Radius(k.radiusSm), style.Cursor(style.CursorDefault),
+	row := ui.Row().Key("rq-"+t.Entry).Style(style.Height(k.queueRow()), style.Padding(0, 8), style.Gap(10), style.Radius(k.radiusSm), style.Cursor(style.CursorDefault),
 		s.hover(style.Background(k.hover)),
 		s.lifted(dragging.Get),
 		style.When(over.Get, style.Shadow(style.BoxShadow{Y: 2, Color: k.accent, Inset: true})))
@@ -120,7 +120,7 @@ func (s *shell) remoteQueueRow(id, name string, t remote.Track) {
 		// (#1257).
 		s.dragFace("rq-face-"+t.Entry, t.Title, nil, play, func() {
 			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
-				ui.Text(t.Title).Style(style.FontSize(k.bodySize()), style.SingleLine(true))
+				ui.Text(t.Title).Style(style.FontSize(k.bodySize()), k.rowName())
 				if len(t.Artists) > 0 {
 					ui.Text(strings.Join(t.Artists, ", ")).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true), style.MinWidth(0))
 				}

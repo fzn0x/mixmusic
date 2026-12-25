@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "ਟੂਲਟਿੱਪ",
   "appearanceOpenThemesFolder": "ਥੀਮ ਫ਼ੋਲਡਰ ਖੋਲ੍ਹੋ",
   "appearanceTextSize": "ਟੈਕਸਟ ਦਾ ਆਕਾਰ",
+  "appearanceTextSizeOfSystem": "ਸਿਸਟਮ ਦੇ ਲਿਖਤ ਆਕਾਰ ਦਾ {own}, ਜੋ {system} ਹੈ",
   "appearanceThemeBuiltIn": "ਬਿਲਟ-ਇਨ",
   "appearanceThemeBy": "{author} ਵੱਲੋਂ",
   "appearanceThemeChoice": "{name} ({scheme, select, light {ਹਲਕਾ} dark {ਗੂੜ੍ਹਾ} other {{scheme}}})",

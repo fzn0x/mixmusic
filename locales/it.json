@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "fumetto",
   "appearanceOpenThemesFolder": "apri la cartella dei temi",
   "appearanceTextSize": "Dimensione del testo",
+  "appearanceTextSizeOfSystem": "{own} della dimensione del testo del sistema, che è {system}",
   "appearanceThemeBuiltIn": "integrato",
   "appearanceThemeBy": "di {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {chiaro} dark {scuro} other {{scheme}}})",

@@ -80,7 +80,7 @@ func (s *shell) cacheSizeRows() {
 	}
 
 	s.row(locales.CacheSettingsSize(), what, func() {
-		s.selectOf(chosen, labels).Style(style.Width(160)).Key("cache-size").Label(locales.CacheSettingsSizeLabel()).OnChange(func() {
+		s.selectOf(chosen, labels).Style(s.lk.wideField(160)).Key("cache-size").Label(locales.CacheSettingsSizeLabel()).OnChange(func() {
 			if chosen.Peek() == customLabel {
 				s.cache.customSize = true
 				delete(s.drafts, "cache-custom-size")
@@ -113,7 +113,7 @@ func (s *shell) cacheSizeRows() {
 			delete(s.drafts, "cache-custom-size")
 			s.save()
 		})
-		in.Placeholder(locales.CacheSettingsCustomPlaceholder()).Style(style.Width(180)).Label(locales.CacheSettingsCustomTitle())
+		in.Placeholder(locales.CacheSettingsCustomPlaceholder()).Style(s.lk.wideField(180)).Label(locales.CacheSettingsCustomTitle())
 	}, "storage disk custom size mb gb tb")
 }
 

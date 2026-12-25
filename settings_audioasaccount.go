@@ -3,7 +3,6 @@ package main
 import (
 	"slices"
 
-	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -64,7 +63,7 @@ func (s *shell) audioAsAccountRow() {
 	choices := audioAsAccountChoices()
 	chosen := ui.NewSignal(choices[audioAsAccountChoice(s.set)])
 	s.row(audioAsAccountTitle(), description, func() {
-		s.selectOf(chosen, choices).Style(style.Width(260)).Key("audio-as-account").Label(audioAsAccountTitle()).OnChange(func() {
+		s.selectOf(chosen, choices).Style(s.lk.wideField(260)).Key("audio-as-account").Label(audioAsAccountTitle()).OnChange(func() {
 			i := slices.Index(choices, chosen.Peek())
 			s.set.AudioAsAccount, s.set.AudioAsAccountWhenAsked = i == 2, i == 1
 			// Who chose here needs no offer, as Off would bring (audioAsAccountOffer).

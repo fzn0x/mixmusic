@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "คำแนะนำเครื่องมือ",
   "appearanceOpenThemesFolder": "เปิดโฟลเดอร์ธีม",
   "appearanceTextSize": "ขนาดตัวอักษร",
+  "appearanceTextSizeOfSystem": "{own} ของขนาดตัวอักษรของระบบ ซึ่งคือ {system}",
   "appearanceThemeBuiltIn": "ในตัว",
   "appearanceThemeBy": "โดย {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {สว่าง} dark {มืด} other {{scheme}}})",

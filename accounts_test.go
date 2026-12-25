@@ -134,6 +134,32 @@ func waitText(t *testing.T, s *shell, tt *ui.Tester, text string) {
 	}
 }
 
+// waits tells whether an answer to the load is still to come.
+func (l *loaded[T]) waits() bool { return l.asking }
+
+// answered waits for all the window asked for to be answered, and shows it.
+func answered(t *testing.T, s *shell, tt *ui.Tester) {
+	t.Helper()
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		drain(s)
+		tt.Frame()
+		var open []string
+		for key, l := range s.loads {
+			if l, ok := l.(interface{ waits() bool }); ok && l.waits() {
+				open = append(open, key)
+			}
+		}
+		if len(open) == 0 {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("no answer to %q", open)
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+}
+
 // TestYouTubeCookieSignIn offers, signed out, to import a browser's
 // YouTube Music session or to paste a cookie header, and says above them
 // why a try failed. No browser is read: the yt-dlp the app has is not

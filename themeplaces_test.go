@@ -111,6 +111,7 @@ func TestPhoneHomeChipsOneLine(t *testing.T) {
 	s.restyle()
 	tt = testerOf(t, s, w, 700)
 	show(s, tt, "/")
+	answered(t, s, tt) // an answer makes the page again, under the finger too
 	got := filters(tt)
 	if n := lines(tt); n != 1 {
 		t.Errorf("a phone's filters take %d lines", n)
@@ -140,7 +141,7 @@ func TestPhoneHomeChipsOneLine(t *testing.T) {
 			t.Fatalf("filter %d is out of view", i)
 		}
 		tt.ClickAt(ui.Point{X: b.X + b.W/2, Y: b.Y + b.H/2})
-		drain(s)
+		answered(t, s, tt)
 		// The line goes on from where it was, rather than start over.
 		way := []float32{was[0].UnclippedBounds.X}
 		for range 60 {

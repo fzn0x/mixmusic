@@ -192,6 +192,7 @@ jobs:
           go test -count=1 -tags packedlocales ./locales/
       # The tests of the packages that read what changed: the website's
       # tools for site/ and the docs, internal/colorfile for docs/themes.md,
+      # tools/storelisting and tools/phoneicons for the store listing,
       # tools/changelog for its fragments, and for translations, those that
       # read the catalogs.
       - name: Test what changed

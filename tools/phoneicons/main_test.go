@@ -107,6 +107,35 @@ func TestIcons(t *testing.T) {
 	}
 }
 
+// TestStoreIcon keeps the store listing's icon as the tool draws it from
+// brand/icon.png (#1465).
+func TestStoreIcon(t *testing.T) {
+	src, err := readPNG(filepath.Join("..", "..", "brand", "icon.png"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := readPNG(filepath.Join("..", "..", "fastlane", "metadata", "android", "en-US", "images", "icon.png"))
+	if err != nil {
+		t.Fatalf("%v; run go run ./tools/phoneicons", err)
+	}
+	want := storeIcon(src)
+	if got.Bounds() != want.Bounds() {
+		t.Fatalf("the store's icon is %v, not %v", got.Bounds(), want.Bounds())
+	}
+	// Scaling rounds otherwise on other processors: a step of a colour is
+	// no other icon.
+	near := func(a, b uint32) bool { return max(a, b)-min(a, b) <= 2*0x101 }
+	for y := 0; y < storeSize; y++ {
+		for x := 0; x < storeSize; x++ {
+			r, g, b, a := got.At(x, y).RGBA()
+			wr, wg, wb, wa := want.At(x, y).RGBA()
+			if !near(r, wr) || !near(g, wg) || !near(b, wb) || !near(a, wa) {
+				t.Fatalf("the store's icon at (%d, %d) is %x %x %x %x, not %x %x %x %x: run go run ./tools/phoneicons", x, y, r, g, b, a, wr, wg, wb, wa)
+			}
+		}
+	}
+}
+
 // TestBanner draws the TV's banner (#1013): 320 by 180, black, the rings at
 // the left and the name in white at the right, the two centred together.
 func TestBanner(t *testing.T) {

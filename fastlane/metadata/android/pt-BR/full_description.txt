@@ -1,0 +1,22 @@
+O MixMusic toca YouTube Music e Spotify em um só app, com uma busca, uma fila e uma biblioteca para os dois. O YouTube Music toca assim que você abre o app, sem conta.
+
+<b>Ouvir</b>
+• Mixes: suas próprias playlists, com músicas dos dois serviços
+• Podcasts, rádio pela internet, as músicas do seu celular e o seu próprio servidor de música: Navidrome, outros servidores Subsonic ou Jellyfin
+• Downloads, para ouvir offline
+• Crossfade, volume uniforme, equalizador de 10 bandas e timer de sono
+• A música continua com a tela bloqueada, com controles na tela de bloqueio e na notificação
+• Transmissão para dispositivos Chromecast, DLNA e FCast
+
+<b>Letras e visual</b>
+• Letras sincronizadas, com tradução
+• Temas claros e escuros, e outros feitos pela comunidade
+• Mais de 60 idiomas
+
+<b>Spotify</b>
+Entre com a sua própria conta do Spotify, gratuita ou Premium: as músicas tocam a partir das gravações delas no YouTube Music. Com o Premium e o seu próprio app de desenvolvedor do Spotify, elas também podem tocar nos seus dispositivos Spotify, pelo Spotify Connect.
+
+<b>Privacidade</b>
+O MixMusic não tem conta, servidor, análise de uso nem telemetria próprios. O código-fonte é aberto, sob a licença MIT ou a GPL 3.0. O APK também traz o Social SDK do Discord, que é de código fechado: ele mostra no seu perfil do Discord o que está tocando, e você pode desativar isso nas configurações. O YouTube Music e o Spotify têm seus próprios termos e políticas de privacidade.
+
+O MixMusic não é afiliado ao Spotify nem ao Google, nem é endossado ou patrocinado por eles.

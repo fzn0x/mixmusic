@@ -357,7 +357,7 @@ func TestSettingsGroupsTold(t *testing.T) {
 			show(s, tt, at.path)
 			for _, name := range at.has {
 				name = s.lk.words(name)
-				if _, ok := tt.AccessByRole(ui.RoleText, name); !ok {
+				if _, ok := tt.AccessByRole(ui.RoleHeading, name); !ok {
 					t.Errorf("phone %v, %s doesn't show the title %q", phone, at.path, name)
 				}
 				if _, ok := tt.AccessByRole(ui.RoleGroup, name); ok == phone {

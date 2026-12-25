@@ -148,7 +148,7 @@ func (s *shell) marketCard(kind addons.Kind, e addons.Entry, baseURL string) {
 			}
 		})
 		ui.Column().Style(style.Padding(16), style.Gap(6)).Children(func() {
-			ui.Text(k.words(e.Name)).Style(style.FontSize(k.size(1.5)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.SingleLine(true))
+			heading(ui.Text(k.words(e.Name)).Style(style.FontSize(k.size(1.5)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.SingleLine(true)), 3)
 			ui.Text(locales.MarketplaceByAuthor(e.Version, e.Author)).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted))
 			if e.Description != "" {
 				ui.Text(e.Description).Style(style.FontSize(k.smallSize()), style.MaxLines(3))

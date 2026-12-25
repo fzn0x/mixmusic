@@ -126,6 +126,7 @@ func (s *shell) searchField() {
 	if k.pill {
 		box.Style(style.Padding(0, 16, 0, 16))
 	}
+	landmark(box, ui.RoleSearch, locales.TopbarSearch())
 	box.OnClick(func() {
 		s.searchBox.Focus()
 	})

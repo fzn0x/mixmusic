@@ -320,7 +320,10 @@ func (s *shell) pluginNode(key string, v *plugins.View, n plugins.Node) {
 		case "danger":
 			look = append(look, style.TextColor(k.danger))
 		}
-		ui.Text(n.Text).Style(look...)
+		t := ui.Text(n.Text).Style(look...)
+		if n.Size == "title" {
+			heading(t, 2)
+		}
 	case "heading":
 		ui.Column().Style(style.AlignSelf(style.Stretch)).Children(func() { s.sectionTitle(n.Text) })
 	case "button":

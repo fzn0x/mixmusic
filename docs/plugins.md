@@ -173,7 +173,7 @@ do. `icon` is the SVG of a 24×24 icon drawn in `currentColor`.
 
 | element | what it shows |
 |---|---|
-| `text(text, { tone, size })` | a paragraph; `tone` is `"muted"`, `"accent"` or `"danger"`, `size` `"small"`, `"subtitle"` or `"title"` |
+| `text(text, { tone, size })` | a paragraph; `tone` is `"muted"`, `"accent"` or `"danger"`, `size` `"small"`, `"subtitle"` or `"title"`, which screen readers read as a heading |
 | `heading(text)` | a section's title |
 | `button(label, onClick, { primary })` | a button, outlined, or filled with the accent |
 | `link(label, onClick or path)` | a link that does something, or shows a page |

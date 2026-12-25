@@ -459,7 +459,7 @@ func (s *shell) fullControls(t media.Track, width float32, fade func() float32) 
 	ctl := ui.Column().Key("full-controls").Style(style.Width(width), style.Gap(12), style.Align(style.Center), style.Opacity(fade))
 	s.fullHold(ctl)
 	ctl.Children(func() {
-		ui.Text(t.Title).Style(style.FontSize(k.size(1.75)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.TextAlign(style.Center), style.MaxLines(2))
+		heading(ui.Text(t.Title).Style(style.FontSize(k.size(1.75)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.TextAlign(style.Center), style.MaxLines(2)), 1)
 		ui.Row().Style(style.Gap(8), style.Wrap(true), style.Justify(style.Center), style.Align(style.Center)).Children(func() {
 			s.sourceMark(t.Source, false)
 			s.artistLinks("full-artists", t.Artists, k.text)
@@ -534,7 +534,7 @@ func (s *shell) fullColumn(t media.Track, w, width, h float32, fade func() float
 		head := ui.Row().Key("full-column-head").Style(style.NoShrink(true), style.Padding(pad/2, 0, 8, 0), style.PaddingStart(24), style.PaddingEnd(pad/2+44), style.Gap(4), style.Align(style.Center), style.Opacity(fade))
 		s.fullHold(head)
 		head.Children(func() {
-			ui.Text(k.words(title)).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.SingleLine(true), style.Grow(1), style.MinWidth(0))
+			heading(ui.Text(k.words(title)).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.SingleLine(true), style.Grow(1), style.MinWidth(0)), 2)
 			if f.column != fullLyrics || t.IsEpisode() {
 				return
 			}

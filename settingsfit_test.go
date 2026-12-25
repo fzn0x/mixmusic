@@ -101,7 +101,7 @@ func insideRows(t *testing.T, s *shell, tt *ui.Tester, at string, top, start, en
 	all := tt.AccessAll()
 	var heads []ui.Rect
 	for _, a := range all {
-		if r := a.Bounds; a.Role == ui.RoleText && r.Y >= top && r.X < start-8 && r.W > 0 {
+		if r := a.Bounds; (a.Role == ui.RoleText || a.Role == ui.RoleHeading) && r.Y >= top && r.X < start-8 && r.W > 0 {
 			heads = append(heads, r)
 		}
 	}

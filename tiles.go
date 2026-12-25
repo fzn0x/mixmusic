@@ -414,19 +414,32 @@ func (s *shell) shelfWith(key, title string, links, tiles func()) {
 		s.shelfMore.reveal = ""
 		s.scrollTo(col, ui.ScrollIntoViewOptions{})
 	}
-	s.nearBuilds("shelf "+key, col, k.shelfHeight(), func() {
-		s.sectionHead(title, func() {
-			if links != nil {
-				links()
-			}
-			step := func() float32 { return 0.8 * (s.paneWidth() - 2*k.gutter) }
-			s.iconButton(key+"-back", "back", locales.TilesScrollBack(title), false, 18).OnClick(func() {
-				st.ScrollTo(max(st.X()-step(), 0), 0, ui.Smooth)
-			})
-			s.iconButton(key+"-on", "forward", locales.TilesScrollOn(title), false, 18).OnClick(func() {
-				st.ScrollTo(min(st.X()+step(), st.MaxX()), 0, ui.Smooth)
-			})
+	pg := s.cur
+	buttons := func() {
+		if links != nil {
+			links()
+		}
+		step := func() float32 { return 0.8 * (s.paneWidth() - 2*k.gutter) }
+		s.iconButton(key+"-back", "back", locales.TilesScrollBack(title), false, 18).OnClick(func() {
+			st.ScrollTo(max(st.X()-step(), 0), 0, ui.Smooth)
 		})
+		s.iconButton(key+"-on", "forward", locales.TilesScrollOn(title), false, 18).OnClick(func() {
+			st.ScrollTo(min(st.X()+step(), st.MaxX()), 0, ui.Smooth)
+		})
+	}
+	head := func(near func() bool) {
+		t := s.sectionHead(title, func() {
+			// Built once the shelf is near, after the page was: in it still,
+			// for More to know the focus passed to it (focusTo).
+			ui.Show(near, func() { s.inPage(pg, buttons) })
+		})
+		if onPhone {
+			// A phone's reader goes to a heading without scrolling to it: one
+			// with nothing under it yet would lead nowhere.
+			t.AccessHidden(func() bool { return !near() })
+		}
+	}
+	s.nearBuilds("shelf "+key, col, k.shelfHeight(), head, func() {
 		ui.ScrollView().Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.Gap(k.gap), style.Padding(0, 0, 12)).TrackScroll(st).Children(tiles)
 	})
 }

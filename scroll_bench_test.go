@@ -191,7 +191,9 @@ func TestFarShelvesBuildNothing(t *testing.T) {
 	tt := testerOf(t, s, 1280, 820)
 	s.loads["home:youtube"] = &loaded[[]media.Shelf]{done: true, value: shelves(12, 6)}
 	show(s, tt, "/")
-	if !tt.HasText("Shelf 0") || tt.HasText("Shelf 11") {
+	// Its arrows tell a shelf built: a far one still has its heading.
+	built := func(i int) bool { _, ok := tt.Find(fmt.Sprintf("Scroll Shelf %d on", i)); return ok }
+	if !built(0) || built(11) {
 		t.Fatalf("at the top, the window shows %q", tt.Texts())
 	}
 	for range 40 {
@@ -199,7 +201,7 @@ func TestFarShelvesBuildNothing(t *testing.T) {
 		tt.Advance(16 * time.Millisecond)
 	}
 	tt.Advance(time.Second)
-	if !tt.HasText("Shelf 11") || tt.HasText("Shelf 0") {
+	if !built(11) || built(0) {
 		t.Errorf("at the end, the window shows %q", tt.Texts())
 	}
 	settled(t, tt)

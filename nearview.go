@@ -47,14 +47,17 @@ func (n *nearRooms) rowOf(guess float32) *ui.Signal[float32] {
 // nearBuilds has build make what slot, an element of the page being built,
 // holds while slot lies within a window's height of the view. Until then,
 // and once it went further, slot keeps the height it had, guess at first.
-// key names it in its page.
-func (s *shell) nearBuilds(key string, slot ui.Element, guess float32, build func()) {
-	s.nearBuildsAs(key, slot, guess, nil, build)
+// key names it in its page. head makes what is over it, which stays however
+// far slot is, and is told whether it is near: a screen reader that goes to a
+// heading scrolls it into view, and it must still be there as the rest is
+// built (#1600).
+func (s *shell) nearBuilds(key string, slot ui.Element, guess float32, head func(near func() bool), build func()) {
+	s.nearBuildsAs(key, slot, guess, nil, head, build)
 }
 
 // nearBuildsAs is nearBuilds of one of several slots as tall as each
-// other, all's height, nil for none.
-func (s *shell) nearBuildsAs(key string, slot ui.Element, guess float32, all *ui.Signal[float32], build func()) {
+// other, all's height, nil for none; head is nil for one without.
+func (s *shell) nearBuildsAs(key string, slot ui.Element, guess float32, all *ui.Signal[float32], head func(near func() bool), build func()) {
 	c, pg := ui.Current(), s.cur
 	h := max(ui.Untrack(c.Size().Get).Height, 600)
 	n := &s.nearRooms
@@ -111,7 +114,12 @@ func (s *shell) nearBuildsAs(key string, slot ui.Element, guess float32, all *ui
 		}
 		return guess
 	}))
-	slot.Children(func() { ui.Show(near, func() { s.inPage(pg, build) }) })
+	slot.Children(func() {
+		if head != nil {
+			head(near.Get)
+		}
+		ui.Show(near, func() { s.inPage(pg, build) })
+	})
 }
 
 // nearShelfTiles builds, of the n art tiles of the shelf keyed key, those

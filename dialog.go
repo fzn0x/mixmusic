@@ -155,6 +155,7 @@ func (s *shell) dialog(open *ui.Signal[bool], o dialogOptions, body, actions fun
 				sz = k.size(1.5)
 			}
 			t := ui.Text(k.sentence(o.title)).Key(o.key+"-title").Style(style.FontSize(sz), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display))
+			heading(t, 2)
 			measure(t, titleH)
 		}
 		bottom := float32(32)

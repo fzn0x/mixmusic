@@ -5082,7 +5082,8 @@ func (msgs Messages) ArrangeMoved(title string, place int, total int) string {
 // in the language the app shows.
 //
 // The title of the list of the player bar's buttons in Settings ›
-// Appearance › Player bar and sidebar.
+// Appearance › Player bar and sidebar. Also what screen readers call the
+// player bar, as a part of the window to jump to.
 func ArrangePlayerBar() string {
 	return Catalog.Say("arrangePlayerBar", nil)
 }
@@ -5091,7 +5092,8 @@ func ArrangePlayerBar() string {
 // in the language of msgs.
 //
 // The title of the list of the player bar's buttons in Settings ›
-// Appearance › Player bar and sidebar.
+// Appearance › Player bar and sidebar. Also what screen readers call the
+// player bar, as a part of the window to jump to.
 func (msgs Messages) ArrangePlayerBar() string {
 	return Catalog.Format(msgs.locale, "arrangePlayerBar", nil)
 }
@@ -5246,7 +5248,8 @@ func (msgs Messages) ArrangeShown(title string) string {
 // in the language the app shows.
 //
 // The title of the list of the sidebar's pages in Settings › Appearance
-// › Player bar and sidebar.
+// › Player bar and sidebar. Also what screen readers call the sidebar, as
+// a part of the window to jump to.
 func ArrangeSidebar() string {
 	return Catalog.Say("arrangeSidebar", nil)
 }
@@ -5255,7 +5258,8 @@ func ArrangeSidebar() string {
 // in the language of msgs.
 //
 // The title of the list of the sidebar's pages in Settings › Appearance
-// › Player bar and sidebar.
+// › Player bar and sidebar. Also what screen readers call the sidebar, as
+// a part of the window to jump to.
 func (msgs Messages) ArrangeSidebar() string {
 	return Catalog.Format(msgs.locale, "arrangeSidebar", nil)
 }

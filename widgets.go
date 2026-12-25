@@ -461,8 +461,8 @@ func (s *shell) pageHeaderOf(title string, pivots []string, counts []int, select
 		natural := 0.47 * size() * float32(utf8.RuneCountInString(prompt+word))
 		return natural > 0 && pane/natural < 0.45
 	}
-	// heading sets the title, or, for its glow, its blur's ink.
-	heading := func(glow bool) ui.Element {
+	// letters set the title, or, for its glow, its blur's ink.
+	letters := func(glow bool) ui.Element {
 		// The space after the prompt takes no room at the end of its text:
 		// the gap stands for it.
 		row := ui.Row().Style(style.Align(style.Start), style.Gap(func() float32 { return 0.5 * size() * fitOf() }))
@@ -477,7 +477,7 @@ func (s *shell) pageHeaderOf(title string, pivots []string, counts []int, select
 			if prompt != "" {
 				text(strings.TrimSpace(prompt), k.accent).Style(style.SingleLine(true), style.NoShrink(true))
 			}
-			text(word, k.text).Style(style.MinWidth(0), style.LineHeight(func() float32 {
+			heading(text(word, k.text), 1).Style(style.MinWidth(0), style.LineHeight(func() float32 {
 				if wrap() {
 					return 0.95
 				}
@@ -493,11 +493,11 @@ func (s *shell) pageHeaderOf(title string, pivots []string, counts []int, select
 			// The phosphor's glow: text-shadow 0 0 glow, whose blur is
 			// twice its Gaussian's sigma.
 			ui.Box().Children(func() {
-				heading(true).Style(style.Position(style.Absolute), style.Top(0), style.Right(0), style.Left(0), style.Blur(k.fx.glow/2)).PassThrough(true)
-				heading(false)
+				letters(true).AccessHidden(true).Style(style.Position(style.Absolute), style.Top(0), style.Right(0), style.Left(0), style.Blur(k.fx.glow/2)).PassThrough(true)
+				letters(false)
 			})
 		default:
-			heading(false)
+			letters(false)
 		}
 		if len(pivots) > 0 && selected != nil {
 			s.tabRow(style.Gap(0.66*k.pivotSize()), true, end, func() {
@@ -549,9 +549,9 @@ func (s *shell) plainHeader(title string, pivots []string, counts []int, selecte
 	fitOf := func() float32 { return max(ratio(), 0.6) }
 	ui.Column().Style(style.Padding(16, 0, 28), style.Gap(20)).Children(func() {
 		if title != "" {
-			ui.Text(title).Style(style.FontSize(func() float32 { return size() * fitOf() }), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display),
+			heading(ui.Text(title).Style(style.FontSize(func() float32 { return size() * fitOf() }), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display),
 				style.LetterSpacing(func() float32 { return k.tracking(-0.02, size()*fitOf()) }), style.LineHeight(leading), style.TextColor(k.text), style.MinWidth(0),
-				style.SingleLine(func() bool { return ratio() >= 0.6 }))
+				style.SingleLine(func() bool { return ratio() >= 0.6 })), 1)
 		}
 		if len(pivots) > 0 && selected != nil {
 			s.chipsWith(pivots, counts, selected, end, row)
@@ -635,7 +635,7 @@ func (s *shell) sectionTitle(title string) { s.sectionHead(title, nil) }
 // sectionHead is a section's title, with links to what relates to it at
 // its end: on a rule in the light headings, as written and heavier,
 // without one, in the others.
-func (s *shell) sectionHead(title string, links func()) {
+func (s *shell) sectionHead(title string, links func()) (t ui.Element) {
 	k := &s.lk
 	if k.headings != headingsLight {
 		size := 22 * k.scale
@@ -643,19 +643,20 @@ func (s *shell) sectionHead(title string, links func()) {
 			size = 24 * k.scale
 		}
 		ui.Row().Style(style.Margin(0, 0, 12), style.Gap(16)).Children(func() {
-			ui.Text(title).Style(style.FontSize(size), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.LetterSpacing(k.tracking(-0.02, size)), style.TextColor(k.text), style.SingleLine(true), style.Grow(1), style.MinWidth(0))
+			t = heading(ui.Text(title).Style(style.FontSize(size), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.LetterSpacing(k.tracking(-0.02, size)), style.TextColor(k.text), style.SingleLine(true), style.Grow(1), style.MinWidth(0)), 2)
 			if links != nil {
 				ui.Row().Style(style.Gap(16), style.NoShrink(true)).Children(links)
 			}
 		})
-		return
+		return t
 	}
 	ui.Row().Style(style.Margin(0, 0, 16), style.Padding(0, 0, 8), style.Gap(16), style.Align(style.End), style.BorderColor(k.rule), style.BorderWidth(0, 0, 1, 0)).Children(func() {
-		ui.Text(k.words(title)).Style(style.FontSize(k.titleSize()), style.FontWeight(300), style.Font(k.display), style.LetterSpacing(-0.02*k.titleSize()), style.TextColor(k.text), style.SingleLine(true), style.Grow(1), style.MinWidth(0))
+		t = heading(ui.Text(k.words(title)).Style(style.FontSize(k.titleSize()), style.FontWeight(300), style.Font(k.display), style.LetterSpacing(-0.02*k.titleSize()), style.TextColor(k.text), style.SingleLine(true), style.Grow(1), style.MinWidth(0)), 2)
 		if links != nil {
 			ui.Row().Style(style.Gap(16), style.NoShrink(true), style.Padding(0, 0, 4)).Children(links)
 		}
 	})
+	return t
 }
 
 // link is a small text in the accent that runs run when clicked.

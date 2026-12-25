@@ -330,7 +330,12 @@ func (s *shell) rowOf(title, description string, control func()) {
 				ui.Text(s.asideWhy).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			}
 		})
-	}, control)
+	}, func() {
+		// The row's switch reads what is under its title (switchOf).
+		s.rowAbout = strings.TrimSpace(description + " " + s.asideWhy)
+		control()
+		s.rowAbout = ""
+	})
 }
 
 // settingRow lays a row of the settings out: its text, which text builds

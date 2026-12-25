@@ -776,7 +776,10 @@ Plugins' commands follow, with the keys their plugin gives them, if any.
   episode's [skips](podcasts.md#skip-back-and-forward) while one plays, and
   <kbd>↑</kbd> and <kbd>↓</kbd> turn the volume up and down. The search
   box keeps the arrows for its cursor, and sliders, lists and the stats
-  page's chart keep them while they have the keyboard's focus.
+  page's chart keep them while they have the keyboard's focus. So do the
+  filters over a page and the choices of a setting, as its themes, once
+  <kbd>Tab</kbd> reached them: the arrows move among them, and
+  <kbd>Space</kbd> or <kbd>Enter</kbd> chooses.
 - The arrows don't scroll a page: the mouse wheel, <kbd>Page Up</kbd> and
   <kbd>Page Down</kbd>, and <kbd>Home</kbd> and <kbd>End</kbd> do.
 - In a mix, <kbd>Alt</kbd> <kbd>↑</kbd> and <kbd>Alt</kbd> <kbd>↓</kbd> move the

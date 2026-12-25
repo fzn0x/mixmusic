@@ -197,17 +197,19 @@ func (s *shell) discordButtonRows(i int, field func(*settings.Settings) *bool) {
 	n := i + 1
 	b := &s.set.DiscordButtons[i]
 	title := locales.DiscordButtonTitle(n)
+	listed, plain := make([]string, len(app.DiscordPlaceholders)), make([]string, len(app.DiscordPlaceholders))
+	for j, name := range app.DiscordPlaceholders {
+		plain[j] = "{" + name + "}"
+		listed[j] = mark(0, plain[j])
+	}
 	describe := func() {
-		listed := make([]string, len(app.DiscordPlaceholders))
-		for j, name := range app.DiscordPlaceholders {
-			listed[j] = mark(0, "{"+name+"}")
-		}
 		inlineMessage(locales.DiscordButtonDescription(strings.Join(listed, ", ")), func(text string) {
 			ui.Text(text).Style(style.TextColor(k.text))
 		})
 	}
 	s.rowWith(title, describe, func() {
-		s.toggle(field, locales.DiscordButtonSwitchLabel(n)).Key("discord-button-" + count(n))
+		s.toggle(field, locales.DiscordButtonSwitchLabel(n)).Key("discord-button-" + count(n)).
+			Description(locales.DiscordButtonDescription(strings.Join(plain, ", ")))
 	}, "discord status rich presence button link label")
 	if !*field(&s.set) {
 		return

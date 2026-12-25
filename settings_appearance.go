@@ -95,7 +95,7 @@ func (s *shell) themeSettings() {
 		}
 		if len(cards) > 0 {
 			s.show(func() {
-				ui.Row().Style(style.Wrap(true), style.Gap(10), style.Padding(14, 0)).Children(func() {
+				s.asChoices(ui.Row().Style(style.Wrap(true), style.Gap(10), style.Padding(14, 0)), locales.AppearanceThemeTitle(), ui.Horizontal|ui.Vertical).Children(func() {
 					active := s.set.ActiveTheme(k.systemDark)
 					for _, t := range cards {
 						s.themeCard(t, active == t.ID)
@@ -254,9 +254,8 @@ func (s *shell) themeCard(t addons.Theme, current bool) {
 	if current {
 		card.Style(style.BorderWidth(3), style.BorderColor(k.accent))
 	}
-	card.OnClick(func() {
-		s.chooseTheme(id)
-	})
+	card.Description(themeBy(t))
+	s.asChoice(card, func() bool { return current }, func() { s.chooseTheme(id) })
 	card.Children(func() {
 		ui.Text(name).Style(style.FontSize(k.size(1.5)), style.FontWeight(style.Weight(tk.titleWeight())), style.Font(tk.display), style.TextColor(tk.text), style.SingleLine(true))
 		ui.Row().Style(style.Gap(4)).Children(func() {

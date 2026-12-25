@@ -495,6 +495,12 @@ type shell struct {
 	// asideWhy is why the part of the settings that builds is set aside,
 	// as exclusive mode sets the effects aside (settings_exclusive.go).
 	asideWhy string
+	// rowAbout is what is written under the title of the setting whose
+	// control builds, which its switch reads (switchOf).
+	rowAbout string
+	// pointed tells, once a control has been given a key, whether the focus
+	// it has shows no ring, as after a click (pointerKeys).
+	pointed bool
 
 	// plugins runs the app's plugins, for the main window; nil in others.
 	plugins *plugins.Host

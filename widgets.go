@@ -289,7 +289,8 @@ func (s *shell) tonalRound(main bool) style.Attr {
 func (s *shell) pointerKeys(e ui.Element) ui.Element {
 	s.keepsClear(e)
 	return e.OnKey(func(ev ui.KeyEvent) bool {
-		if ev.Mods != 0 || e.FocusVisible() {
+		s.pointed = !e.FocusVisible()
+		if ev.Mods != 0 || !s.pointed {
 			return false
 		}
 		for _, k := range s.plainKeys {
@@ -309,7 +310,11 @@ func (s *shell) buttonBase() ui.Element { return s.pointerKeys(ui.ButtonBase()) 
 func (s *shell) switchOf(on *ui.Signal[bool], label string) ui.Element {
 	// MyGo's draws the label it is given beside it, which the app's rows
 	// show already: this one only names it.
-	return s.pointerKeys(ui.Switch(on, "")).Label(label)
+	sw := s.pointerKeys(ui.Switch(on, "")).Label(label)
+	if s.rowAbout != "" {
+		sw.Description(s.rowAbout)
+	}
+	return sw
 }
 func (s *shell) selectOf(chosen *ui.Signal[string], options []string) ui.Element {
 	return remoteLeaves(unhovered(s.pointerKeys(ui.Select(chosen, options))), false)
@@ -495,22 +500,19 @@ func (s *shell) pageHeaderOf(title string, pivots []string, counts []int, select
 			heading(false)
 		}
 		if len(pivots) > 0 && selected != nil {
-			ui.Row().Style(style.Gap(0.66*k.pivotSize()), style.Wrap(true)).Children(func() {
+			s.tabRow(style.Gap(0.66*k.pivotSize()), true, end, func() {
 				for i, p := range pivots {
 					p := k.words(p)
 					on := func() bool { return selected.Get() == i }
 					b := s.buttonBase().Key("pivot-"+p).Label(p).Style(style.Cursor(style.CursorPointer), style.TextColor(k.text.Alpha(0.38)),
 						s.hover(style.TextColor(k.text.Alpha(0.7))), style.When(on, style.TextColor(k.text)), s.hoverWhile(on, style.TextColor(k.text)))
-					b.AccessSelected(on).OnClick(func() { selected.Set(i) })
+					asTab(b, on).OnClick(func() { selected.Set(i) })
 					b.Children(func() {
 						ui.Text(p).Style(style.FontSize(k.pivotSize()), style.FontWeight(300), style.Font(k.display), style.LetterSpacing(-0.02*k.pivotSize()), style.SingleLine(true))
 						if i < len(counts) && counts[i] >= 0 {
 							ui.Text(count(counts[i])).Style(style.FontSize(k.captionSize()), style.FontFeatures("tnum"), style.AlignSelf(style.Start), style.Margin(6, 0, 0), style.MarginStart(3))
 						}
 					})
-				}
-				if end != nil {
-					end()
 				}
 			})
 		}
@@ -604,7 +606,7 @@ func (s *shell) chipsWith(pivots []string, counts []int, selected *ui.Signal[int
 // place of the one the user chooses.
 func (s *shell) chipsRow(pivots []string, counts []int, end func(), selected *ui.Signal[int], choose func(i int), row chipRow) {
 	k := &s.lk
-	ui.Row().Style(style.Gap(8), style.Wrap(row != chipsLine), style.Align(style.Center)).Children(func() {
+	s.tabRow(style.Of(style.Gap(8), style.Align(style.Center)), row != chipsLine, end, func() {
 		for i, p := range pivots {
 			on := func() bool { return selected.Get() == i }
 			b := s.buttonBase().Key("pivot-"+p).Style(style.Height(32), style.Padding(0, 16, 0, 16), style.Gap(6), style.Radius(k.round(32)), style.Cursor(style.CursorPointer),
@@ -616,16 +618,13 @@ func (s *shell) chipsRow(pivots []string, counts []int, end func(), selected *ui
 				// goes to the next line before its name is cut.
 				b.Style(style.Grow(1), style.Basis(style.Auto), style.Justify(style.Center))
 			}
-			b.AccessSelected(on).OnClick(func() { choose(i) })
+			asTab(b, on).OnClick(func() { choose(i) })
 			b.Children(func() {
 				ui.Text(k.sentence(p)).Style(style.FontSize(k.smallSize()), style.SingleLine(true), k.labelAttr())
 				if i < len(counts) && counts[i] >= 0 {
 					ui.Text(count(counts[i])).Style(style.FontSize(k.captionSize()), style.Opacity(0.8), style.FontFeatures("tnum"))
 				}
 			})
-		}
-		if end != nil {
-			end()
 		}
 	})
 }
@@ -900,15 +899,15 @@ func (s *shell) choices(key, label string, selected *ui.Signal[int], options []c
 // choicesOf builds choices.
 func (s *shell) choicesOf(key, label string, selected *ui.Signal[int], options []choice, changed func()) {
 	k := &s.lk
-	ui.Column().Key(key).Style(style.Gap(4), style.Padding(14, 0)).Label(label).Children(func() {
+	s.asChoices(ui.Column().Key(key).Style(style.Gap(4), style.Padding(14, 0)), label, ui.Vertical).Children(func() {
 		for i, o := range options {
 			on := func() bool { return selected.Get() == i }
 			b := s.buttonBase().Style(style.Gap(14), style.Padding(10, 12), style.Radius(k.radiusSm), style.Justify(style.Start), style.Align(style.Start), style.Cursor(style.CursorPointer),
-				style.Disabled(style.Opacity(0.25))).Label(o.title).Disabled(o.disabled)
+				style.Disabled(style.Opacity(0.25))).Label(o.title).Description(o.description).Disabled(o.disabled)
 			if !o.disabled {
 				b.Style(s.hover(style.Background(k.hover)))
 			}
-			b.OnClick(func() {
+			s.asChoice(b, on, func() {
 				if o.disabled || selected.Peek() == i {
 					return
 				}

@@ -1065,11 +1065,10 @@ func (p *Player) playsAudio(url string, src Source) {
 func (p *Player) play() {
 	if p.s.Waiting {
 		// It plays once the network answers, which is asked again now.
-		p.s.WillPlay = true
+		p.willPlay(true)
 		if n, ok := p.network(); ok {
 			n.KickOnline()
 		}
-		p.emit(StateChange)
 		return
 	}
 	if p.s.Loading {
@@ -1107,8 +1106,7 @@ func (p *Player) play() {
 
 func (p *Player) pause() {
 	if p.s.Waiting {
-		p.s.WillPlay = false
-		p.emit(StateChange)
+		p.willPlay(false)
 		return
 	}
 	if p.s.Loading {
@@ -1145,6 +1143,7 @@ func (p *Player) seek(t time.Duration) {
 		p.emit(Progress)
 		return
 	}
+	waited := p.s.Waiting
 	p.endWait()
 	p.s.Position = t
 	p.atEnd = false
@@ -1160,6 +1159,9 @@ func (p *Player) seek(t time.Duration) {
 			// A track loading goes on to play, from t.
 			p.playAt(p.s.Index, t, p.s.Loading)
 		}
+	}
+	if waited {
+		p.report() // the radio waits no longer
 	}
 	p.emit(Progress)
 }
@@ -1285,6 +1287,7 @@ func (p *Player) now() Now {
 	n := Now{
 		Playing:  p.s.Playing,
 		Loading:  p.s.Loading,
+		Waiting:  p.s.Waiting && p.s.WillPlay,
 		Position: p.s.Position,
 		Duration: p.s.Duration,
 		Skipped:  p.skippedLength(),

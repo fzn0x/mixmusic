@@ -904,9 +904,18 @@ passes on what the controls ask, and what the audio session tells:
   show in Quick Settings, in `PlaybackService`, a service of media
   playback in the foreground while music plays (`kotlin/src/main/
   AndroidManifest.xml` declares it), with a partial wake lock, so that the
-  system lets it play with the screen off. It holds the audio focus while
-  music plays: another app's sound ducks it, or pauses it, for a while or
-  for good, and `ACTION_AUDIO_BECOMING_NOISY` pauses it. Once the engine
+  system lets it play with the screen off. It stays there for ten minutes
+  while a track waits for the network (`NowPlaying.Waiting`), for an hour
+  while a call holds the music, and for half a minute once nothing plays
+  (`Stay.kt`): Android cuts an app in the background off the network, and
+  lets it start no service in the foreground, so a track would wait until
+  MixMusic is opened, and a service left between two tracks wouldn't come
+  back (#1590). The controls show a track that waits as playing, at no
+  speed, so that they can pause it, and as paused once the ten minutes are
+  over: Play, or MixMusic opened, stays for it again. It
+  holds the audio focus while music plays: another app's sound ducks it,
+  or pauses it, for a while or for good, and
+  `ACTION_AUDIO_BECOMING_NOISY` pauses it. Once the engine
   has no track, as Spotify's app plays the next, the session is inactive
   and empty: Android keeps what an inactive one showed last. A media
   session's notification needs no `POST_NOTIFICATIONS`, which Android 13

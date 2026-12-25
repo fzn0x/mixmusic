@@ -287,8 +287,8 @@ internal object UsbDacs {
 
     // quitNow has the driver let a DAC go that no music plays to, and
     // returns once it did, or within half a second, as Go answers: on the
-    // main thread, as the task is swiped away, before the process ends,
-    // music paused, as the session no longer runs in the foreground.
+    // main thread, as the task is swiped away with the music paused, before
+    // the process ends.
     fun quitNow() {
         for (w in idle) runCatching { w(false, true) }
     }

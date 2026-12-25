@@ -160,6 +160,13 @@ type NowPlaying struct {
 	// Rate is the speed the track plays at: 1 is its own.
 	Rate    float64
 	Playing bool
+	// Waiting is set while the track waits for the network, to play on once
+	// it answers: Playing isn't set then. Android's controls show it as
+	// playing, stopped where it is, so that they can pause it, and keep the
+	// service in the foreground for a while, as Android cuts an app in the
+	// background off the network, which the track would then wait for until
+	// MixMusic is opened (#1590).
+	Waiting bool
 }
 
 // Session is the phone's media session, for MixMusic's own audio engine,

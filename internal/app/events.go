@@ -22,7 +22,11 @@ type NowPlaying struct {
 	Track   *media.Track `json:"track"`
 	Playing bool         `json:"playing"`
 	// Loading is set while the track is asked to play and doesn't yet.
-	Loading    bool    `json:"loading"`
+	Loading bool `json:"loading"`
+	// Waiting is set while the track waits for the network, to play on once
+	// it answers, neither Playing nor Loading: the windows read that of the
+	// player.
+	Waiting    bool    `json:"-"`
 	PositionMs int     `json:"positionMs"`
 	DurationMs int     `json:"durationMs"`
 	Volume     float64 `json:"volume"`

@@ -149,7 +149,7 @@ func TestOldPagesKeepTheGround(t *testing.T) {
 		drain(s)
 		tt.Advance(2 * time.Second)
 		ownPicture(t, s, tt)
-		keepsLight(t, s, tt, page, "back", func() { s.router.Back() })
+		keepsLight(t, s, tt, image.Rect(300, 60, 900, 700), "back", func() { s.router.Back() })
 	})
 }
 

@@ -174,3 +174,27 @@ func TestScrollbarsShow(t *testing.T) {
 		}
 	}
 }
+
+// TestFaintTitlesContrast checks that the page titles not chosen read as
+// large text needs, and their counts as small text does, in every built-in
+// theme, and that they stay fainter than the title chosen: in the dark
+// themes, which read at 38%, as they were.
+func TestFaintTitlesContrast(t *testing.T) {
+	s := newTestShell(t)
+	for _, th := range s.inv.Themes {
+		k := contrastLook(s, th.ID, settings.LayoutTiles, "")
+		bg := nrgba(k.bg)
+		on := func(c style.Color) style.Color { return col(over(nrgba(c), bg)) }
+		title, tally := k.faint(3), k.faint(4.5)
+		checkContrast(t, th.ID, []contrastRole{
+			{"a title not chosen", on(title), k.bg, 3},
+			{"its count", on(tally), k.bg, 4.5},
+		})
+		if own, chosen := contrast(nrgba(on(title)), bg), contrast(nrgba(k.text), bg); chosen < 2*own {
+			t.Errorf("%s: a title not chosen reads at %.2f:1, too near the chosen one's %.2f:1", th.ID, own, chosen)
+		}
+		if k.dark && title != k.text.Alpha(0.38) {
+			t.Errorf("%s: a title not chosen is %+v, not 38%% of the text", th.ID, title)
+		}
+	}
+}

@@ -316,6 +316,18 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 	return k
 }
 
+// faint is the text's ink at 38%, or at as much more as it takes to read at
+// ratio on the ground, as in the light themes: for the page titles not
+// chosen, which are large and need 3:1, and their counts, which need 4.5:1.
+func (k *look) faint(ratio float64) style.Color {
+	bg, text := nrgba(k.bg), nrgba(k.text)
+	a := 0.38
+	for a < 1 && contrast(over(alpha(text, a), bg), bg) < ratio {
+		a += 0.02
+	}
+	return col(alpha(text, a))
+}
+
 // size is rem rem of text, scaled by the text size.
 func (k *look) size(rem float32) float32 { return rem * 16 * k.scale }
 

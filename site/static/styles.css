@@ -848,6 +848,8 @@ kbd {
 .system h3 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
 .system p { color: var(--ink-2); font-size: 0.9375rem; }
 .system .system-files { color: var(--ink); font-weight: 600; font-size: 0.875rem; margin-bottom: 8px; }
+.system-badge { align-self: flex-start; margin-bottom: 8px; }
+.system-badge img { display: block; }
 .system .btn { margin-top: auto; align-self: flex-start; }
 .system-yours {
   display: none;

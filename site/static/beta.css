@@ -24,5 +24,7 @@
 .beta-system .btn { height: auto; min-height: 40px; padding-block: 10px; line-height: 1.3; white-space: normal; }
 .beta-files > li { margin: 0 0 14px; }
 .beta-files .btn { display: inline-flex; max-width: 100%; }
+.beta-badge { display: inline-block; }
+.beta-badge img { display: block; }
 .beta-sum { display: block; margin-top: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8125rem; color: var(--on-surface-variant); user-select: all; }
 .beta [hidden] { display: none !important; }

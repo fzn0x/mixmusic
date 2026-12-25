@@ -136,7 +136,11 @@ Mai sarrafa fakiti ma zai iya shigar da shi, ya kuma riƙa sabunta shi:
   nix profile install github:fzn0x/mixmusic
   ```
 
-- **Android**, da [Obtainium](https://github.com/ImranR98/Obtainium), wanda ke shigar da APK na fitarwa da sabuntawarsu. Zaɓi **Add app**, saka `https://github.com/fzn0x/mixmusic` a matsayin App source URL, sannan ka saita **Filter links by regex** zuwa layin da ke ƙasa. Sai Obtainium ya zaɓi APK na chip ɗin wayarka, ya bar na TV.
+- **Android**, da [Obtainium](https://github.com/ImranR98/Obtainium), wanda ke shigar da APK na fitarwa da sabuntawarsu. A wayarka, taɓa wannan alamar:
+
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.mixmusic%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Ffzn0x%2Fmixmusic%22%2C%22author%22%3A%22fzn0x%22%2C%22name%22%3A%22MixMusic%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22-android-%28arm64-v8a%7Carmeabi-v7a%7Cx86_64%29%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%7D%22%7D"><img src="docs/obtainium.png" width="161" height="48" alt="Get it on Obtainium" /></a>
+
+  Ko kuma ka zaɓi **Add app**, ka saka `https://github.com/fzn0x/mixmusic` a matsayin App source URL, sannan ka saita **Filter links by regex** zuwa layin da ke ƙasa. Sai Obtainium ya zaɓi APK na chip ɗin wayarka, ya bar na TV.
 
   ```text
   -android-(arm64-v8a|armeabi-v7a|x86_64)\.apk$

@@ -145,7 +145,11 @@ MixMusic-এর জন্য macOS 13 বা তার পরের সংস্
   nix profile install github:fzn0x/mixmusic
   ```
 
-- **Android**, [Obtainium](https://github.com/ImranR98/Obtainium) দিয়ে, যা রিলিজের APK এবং সেগুলোর আপডেট ইনস্টল করে। **Add app** বেছে নিন, App source URL-এ `https://github.com/fzn0x/mixmusic` দিন, আর **Filter links by regex**-এ নিচের লাইনটি দিন। তখন Obtainium আপনার ফোনের চিপের APK বেছে নেয় এবং TV-র APK বাদ দেয়।
+- **Android**, [Obtainium](https://github.com/ImranR98/Obtainium) দিয়ে, যা রিলিজের APK এবং সেগুলোর আপডেট ইনস্টল করে। আপনার ফোনে এই ব্যাজে ট্যাপ করুন:
+
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.mixmusic%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Ffzn0x%2Fmixmusic%22%2C%22author%22%3A%22fzn0x%22%2C%22name%22%3A%22MixMusic%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22-android-%28arm64-v8a%7Carmeabi-v7a%7Cx86_64%29%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%7D%22%7D"><img src="docs/obtainium.png" width="161" height="48" alt="Get it on Obtainium" /></a>
+
+  অথবা **Add app** বেছে নিন, App source URL-এ `https://github.com/fzn0x/mixmusic` দিন, আর **Filter links by regex**-এ নিচের লাইনটি দিন। তখন Obtainium আপনার ফোনের চিপের APK বেছে নেয় এবং TV-র APK বাদ দেয়।
 
   ```text
   -android-(arm64-v8a|armeabi-v7a|x86_64)\.apk$

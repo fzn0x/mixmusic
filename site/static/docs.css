@@ -653,7 +653,8 @@ html:not(.js) .search,
 .prose blockquote[class*="markdown-alert-caution"]::before { content: "Caution"; }
 
 /* Images: tools/sitedocs gives each its size, which the page's own style
-   sets, so the room is kept before it loads. */
+   sets, but for one with a width of its own, so the room is kept before it
+   loads. */
 .prose img { display: block; height: auto; border-radius: var(--radius-m); background: var(--surface-container); box-shadow: 0 0 0 1px var(--outline-variant); }
 .prose p > img:only-child { margin: 0.4em 0; }
 /* A trademark's logo shows as its owner made it: no corners, ring or ground. */

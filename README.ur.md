@@ -142,7 +142,11 @@ MixMusic کو macOS 13 یا اس سے نیا درکار ہے، اور Linux پر
   nix profile install github:fzn0x/mixmusic
   ```
 
-- &rlm;**Android**، [Obtainium](https://github.com/ImranR98/Obtainium) کے ساتھ، جو ریلیزز کے APK اور ان کی اپ ڈیٹس انسٹال کرتا ہے۔ **Add app** چنیں، App source URL میں `https://github.com/fzn0x/mixmusic` لکھیں، اور **Filter links by regex** میں نیچے والی سطر لکھیں۔ پھر Obtainium آپ کے فون کی چپ والا APK چنتا ہے اور TV والے APK چھوڑ دیتا ہے۔
+- &rlm;**Android**، [Obtainium](https://github.com/ImranR98/Obtainium) کے ساتھ، جو ریلیزز کے APK اور ان کی اپ ڈیٹس انسٹال کرتا ہے۔ اپنے فون پر اس بیج پر ٹیپ کریں:
+
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.mixmusic%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Ffzn0x%2Fmixmusic%22%2C%22author%22%3A%22fzn0x%22%2C%22name%22%3A%22MixMusic%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22-android-%28arm64-v8a%7Carmeabi-v7a%7Cx86_64%29%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%7D%22%7D"><img src="docs/obtainium.png" width="161" height="48" alt="Get it on Obtainium" /></a>
+
+  یا **Add app** چنیں، App source URL میں `https://github.com/fzn0x/mixmusic` لکھیں، اور **Filter links by regex** میں نیچے والی سطر لکھیں۔ پھر Obtainium آپ کے فون کی چپ والا APK چنتا ہے اور TV والے APK چھوڑ دیتا ہے۔
 
   ```text
   -android-(arm64-v8a|armeabi-v7a|x86_64)\.apk$

@@ -206,8 +206,9 @@ jobs:
         run: |
           set -euo pipefail
           # Obtainium reads a nightly's version from its title (#1466): keep it
-          # "Nightly " and something new with each build.
-          title="Nightly $(date -u +%Y-%m-%d) ${SHA:0:7}"
+          # "Nightly " and something new with each build, so with the time, as
+          # a run by hand can build the same commit again on the same day.
+          title="Nightly $(date -u +'%Y-%m-%d %H%M') ${SHA:0:7}"
           if rel="$(gh api "repos/$GH_REPO/releases/tags/nightly" 2> err.txt)"; then
             :
           elif grep -q 'HTTP 404' err.txt; then

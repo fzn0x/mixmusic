@@ -41,7 +41,7 @@
   {%- if page.extra.images is defined %}
   <style>
     {%- for src, size in page.extra.images %}
-    .prose img[src$="{{ src }}"] { width: min(100%, {{ size[0] }}px); aspect-ratio: {{ size[0] }} / {{ size[1] }}; }
+    .prose img[src$="{{ src }}"]:not([width]) { width: min(100%, {{ size[0] }}px); aspect-ratio: {{ size[0] }} / {{ size[1] }}; }
     {%- endfor %}
   </style>
   {%- endif %}

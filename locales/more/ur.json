@@ -3308,6 +3308,7 @@
   "playerNoEngine": "MixMusic کا آڈیو انجن اس سسٹم پر دستیاب نہیں",
   "playerNoHighlight": "اس ٹریک کا کوئی نمایاں حصہ نہیں",
   "playerNoSeeking": "لائیو: آگے پیچھے نہیں کر سکتے",
+  "playerNowPlaying": "ابھی چل رہا ہے: {song}",
   "playerOffline": "نیٹ ورک نہیں ہے۔ اس کی واپسی پر MixMusic یہیں سے چلانا جاری رکھے گا",
   "playerOnSpotify": "{line} · Spotify پر",
   "playerOpenAlbum": "ٹریک چلانے کے لیے اس کا البم یا پلے لسٹ کھولیں",

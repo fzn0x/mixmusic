@@ -3308,6 +3308,7 @@
   "playerNoEngine": "MixMusic-ന്റെ ഓഡിയോ എഞ്ചിൻ ഈ സിസ്റ്റത്തിൽ ലഭ്യമല്ല",
   "playerNoHighlight": "ഈ പാട്ടിന് ഹൈലൈറ്റില്ല",
   "playerNoSeeking": "തത്സമയം: മുന്നോട്ടോ പിന്നോട്ടോ നീക്കാനാകില്ല",
+  "playerNowPlaying": "ഇപ്പോൾ പ്ലേ ചെയ്യുന്നത്: {song}",
   "playerOffline": "നെറ്റ്‌വർക്ക് ഇല്ല. അത് തിരികെ വന്നാൽ MixMusic ഇവിടെ നിന്ന് തന്നെ പ്ലേ ചെയ്യുന്നത് തുടരും",
   "playerOnSpotify": "{line} · Spotify-ൽ",
   "playerOpenAlbum": "പാട്ട് പ്ലേ ചെയ്യാൻ അതിന്റെ ആൽബമോ പ്ലേലിസ്റ്റോ തുറക്കുക",

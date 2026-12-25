@@ -3309,6 +3309,7 @@
   "playerNoEngine": "Звуковой движок MixMusic недоступен в этой системе",
   "playerNoHighlight": "У этого трека нет главного момента",
   "playerNoSeeking": "Прямой эфир: перемотка недоступна",
+  "playerNowPlaying": "Сейчас играет: {song}",
   "playerOffline": "Нет сети. MixMusic продолжит отсюда, когда она появится",
   "playerOnSpotify": "{line} · в Spotify",
   "playerOpenAlbum": "Откройте альбом или плейлист трека, чтобы воспроизвести его",

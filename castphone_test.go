@@ -35,7 +35,7 @@ func TestPhoneCastMenu(t *testing.T) {
 	tt := testerOf(t, s, 390, 844)
 	tt.SetInsets(47, 0, 34, 0)
 	show(s, tt, "/")
-	tapOn(t, s, tt, locales.PlayerOpenNowPlaying())
+	tapBarSong(t, s, tt)
 	settle(tt)
 	if _, ok := tt.Find(locales.CastToDevice()); ok {
 		t.Fatal("a cast button with no device on the network")

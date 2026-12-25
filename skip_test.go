@@ -149,7 +149,7 @@ func TestSkipButtonsPhone(t *testing.T) {
 	s := skipShell(t)
 	tt := testerOf(t, s, 360, 800)
 	show(s, tt, "/")
-	tapOn(t, s, tt, locales.PlayerOpenNowPlaying())
+	tapBarSong(t, s, tt)
 	settle(tt)
 	if !s.phone.sheet.Peek() {
 		t.Fatal("the player bar opened no sheet")

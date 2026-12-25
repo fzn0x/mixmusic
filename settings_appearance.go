@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
@@ -152,7 +153,8 @@ func init() { addSettings(colorTypeRows, 40, (*shell).textSizeRow) }
 func (s *shell) textSizeRow() {
 	s.row(locales.AppearanceTextSize(), fmt.Sprintf("%d%%", int(s.set.FontScale*100+0.5)), func() {
 		scale := ui.NewSignal(s.set.FontScale)
-		s.stepSlider(scale, 0.85, 1.3, 0.05).Key("font-scale").Style(style.Width(200)).Label(locales.AppearanceTextSize()).OnPress(s.slideHold()).OnChange(func() {
+		s.stepSlider(scale, 0.85, 1.3, 0.05).Key("font-scale").Style(style.Width(200)).Label(locales.AppearanceTextSize()).
+			Value(func() string { return percentOf(scale.Get()) }).OnPress(s.slideHold()).OnChange(func() {
 			s.set.FontScale = scale.Peek()
 			s.saveSoon("font-scale")
 		})
@@ -423,7 +425,8 @@ func (s *shell) themeOption(th addons.Theme, o addons.Option) {
 			if step <= 0 {
 				step = 1
 			}
-			s.stepSlider(v, o.Min, top, step).Key(key).Style(style.Width(200)).Label(label).OnPress(s.slideHold()).OnChange(func() {
+			s.stepSlider(v, o.Min, top, step).Key(key).Style(style.Width(200)).Label(label).
+				Value(func() string { return i18n.FormatNumber(i18n.Locale(), v.Get(), i18n.NumberOptions{}) + o.Unit }).OnPress(s.slideHold()).OnChange(func() {
 				s.setThemeOption(th.ID, o.ID, strconv.FormatFloat(v.Peek(), 'f', -1, 64))
 				s.saveSoon(key)
 			})

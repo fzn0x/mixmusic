@@ -272,7 +272,12 @@ func (s *shell) remoteProgress(id string, v app.RemoteView) {
 		}
 		seek := s.fingerKeeps(at, slide{hi: most, pad: ui.Untrack(c.Theme).Space(5) / 2, press: press}, func() ui.Element {
 			return s.remoteSeekSlider(at, most, remoteMarks(st)).Style(style.Grow(1), style.MinWidth(0)).KeepFocus().
-				Label(label).Disabled(st.Track == nil || st.Live || dur <= 0)
+				Label(label).Value(func() string {
+				if st.Live {
+					return locales.PlayerLive()
+				}
+				return seekWords(at.Get(), dur)
+			}).Disabled(st.Track == nil || st.Live || dur <= 0)
 		}, style.Grow(1))
 		// The keys' steps, on a bar no press holds.
 		seek.OnChange(func() {
@@ -346,7 +351,7 @@ func (s *shell) remoteVolume(id string, v app.RemoteView) {
 			}
 		}
 		s.fingerKeeps(vol, slide{hi: 1, pad: ui.Untrack(c.Theme).Space(5) / 2, press: press}, func() ui.Element {
-			return ui.Slider(vol, 0, 1).Key("remote-volume").Style(style.Grow(1), style.MinWidth(0)).KeepFocus().Label(locales.PlayerVolume())
+			return ui.Slider(vol, 0, 1).Key("remote-volume").Style(style.Grow(1), style.MinWidth(0)).KeepFocus().Label(locales.PlayerVolume()).Value(func() string { return percentOf(vol.Get()) })
 		}, style.Grow(1)).OnChange(func() {
 			s.remoteDo(id, remote.Command{Op: remote.OpVolume, Volume: vol.Peek()})
 			stays()

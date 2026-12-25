@@ -37,6 +37,18 @@ func clockLength(d time.Duration) string {
 	return clock((d.Truncate(time.Millisecond) + time.Second - time.Millisecond).Truncate(time.Second))
 }
 
+// seekWords writes where playback is in a track, as "1:20 of 3:45", which
+// screen readers read of its seek bar: at is in seconds, as the bar's value.
+func seekWords(at float64, length time.Duration) string {
+	return locales.MiniSeekValue(clock(time.Duration(at*float64(time.Second))), clockLength(length))
+}
+
+// percentOf writes a share from 0 to 1 in percent, as "60%", the way of the
+// interface's language: what screen readers read of a slider of one.
+func percentOf(v float64) string {
+	return i18n.FormatNumber(i18n.Locale(), v, i18n.NumberOptions{Percent: true})
+}
+
 // longDuration writes a duration as "1 hr 12 min" or "42 min".
 func longDuration(d time.Duration) string {
 	min := int((d + 30*time.Second) / time.Minute)

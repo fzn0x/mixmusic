@@ -3309,6 +3309,7 @@
   "playerNoEngine": "เอนจินเสียงของ MixMusic ใช้งานไม่ได้ในระบบนี้",
   "playerNoHighlight": "เพลงนี้ไม่มีช่วงเด่น",
   "playerNoSeeking": "สด: ข้ามช่วงไม่ได้",
+  "playerNowPlaying": "กำลังเล่น: {song}",
   "playerOffline": "ไม่มีเครือข่าย MixMusic จะเล่นต่อจากตรงนี้เมื่อเครือข่ายกลับมา",
   "playerOnSpotify": "{line} · บน Spotify",
   "playerOpenAlbum": "เปิดอัลบั้มหรือเพลย์ลิสต์ของเพลงนี้เพื่อเล่น",

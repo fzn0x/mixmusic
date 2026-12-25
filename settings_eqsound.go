@@ -30,21 +30,26 @@ func balanceAt(was int, v float64) int {
 	return n
 }
 
+// balanceWords says which side of the sound a balance of n leans to.
+func balanceWords(n int) string {
+	switch {
+	case n < 0:
+		return locales.EqualizerBalanceLeft(-n)
+	case n > 0:
+		return locales.EqualizerBalanceRight(n)
+	}
+	return locales.EqualizerBalanceCentre()
+}
+
 // balanceRow weighs the left side of the sound against the right.
 func (s *shell) balanceRow() {
 	eq := &s.set.Equalizer
-	desc := locales.EqualizerBalanceCentre()
-	switch {
-	case eq.Balance < 0:
-		desc = locales.EqualizerBalanceLeft(-eq.Balance)
-	case eq.Balance > 0:
-		desc = locales.EqualizerBalanceRight(eq.Balance)
-	}
-	s.row(locales.EqualizerBalance(), desc, func() {
+	s.row(locales.EqualizerBalance(), balanceWords(eq.Balance), func() {
 		// Its left is the left side, in every language.
 		ui.Row().Direction(ui.LeftToRight).Children(func() {
 			v := ui.NewSignal(float64(eq.Balance))
-			s.stepSlider(v, -100, 100, 1).Key("balance").Style(style.Width(200)).Label(locales.EqualizerBalance()).OnPress(s.slideHold()).OnChange(func() {
+			s.stepSlider(v, -100, 100, 1).Key("balance").Style(style.Width(200)).Label(locales.EqualizerBalance()).
+				Value(func() string { return balanceWords(int(math.Round(v.Get()))) }).OnPress(s.slideHold()).OnChange(func() {
 				eq.Balance = balanceAt(eq.Balance, v.Peek())
 				// It rests at the centre, whatever the slider was moved to.
 				v.Set(float64(eq.Balance))
@@ -75,7 +80,13 @@ func (s *shell) crossfeedRow() {
 	}
 	s.row(locales.EqualizerCrossfeed(), desc, func() {
 		v := ui.NewSignal(float64(eq.Crossfeed))
-		s.stepSlider(v, 0, 100, 5).Key("crossfeed").Style(style.Width(200)).Label(locales.EqualizerCrossfeed()).OnPress(s.slideHold()).OnChange(func() {
+		s.stepSlider(v, 0, 100, 5).Key("crossfeed").Style(style.Width(200)).Label(locales.EqualizerCrossfeed()).
+			Value(func() string {
+				if v.Get() == 0 {
+					return locales.EqualizerCrossfeedOff()
+				}
+				return percentOf(v.Get() / 100)
+			}).OnPress(s.slideHold()).OnChange(func() {
 			eq.Crossfeed = int(math.Round(v.Peek()))
 			s.saveSoon("crossfeed")
 		})
@@ -90,7 +101,8 @@ func (s *shell) widthRow() {
 	eq := &s.set.Equalizer
 	s.row(locales.EqualizerWidth(), locales.EqualizerWidthAt(eq.Width), func() {
 		v := ui.NewSignal(float64(eq.Width))
-		s.stepSlider(v, 0, 200, 5).Key("width").Style(style.Width(200)).Label(locales.EqualizerWidth()).OnPress(s.slideHold()).OnChange(func() {
+		s.stepSlider(v, 0, 200, 5).Key("width").Style(style.Width(200)).Label(locales.EqualizerWidth()).
+			Value(func() string { return percentOf(v.Get() / 100) }).OnPress(s.slideHold()).OnChange(func() {
 			eq.Width = int(math.Round(v.Peek()))
 			s.saveSoon("width")
 		})

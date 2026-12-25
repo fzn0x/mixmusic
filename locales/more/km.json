@@ -3308,6 +3308,7 @@
   "playerNoEngine": "ម៉ាស៊ីនសំឡេងរបស់ MixMusic មិនមាននៅលើប្រព័ន្ធនេះទេ",
   "playerNoHighlight": "បទនេះគ្មានផ្នែកលេចធ្លោទេ",
   "playerNoSeeking": "ផ្ទាល់៖ មិនអាចរំកិលបានទេ",
+  "playerNowPlaying": "កំពុងចាក់៖ {song}",
   "playerOffline": "គ្មានបណ្ដាញ។ MixMusic នឹងចាក់បន្តពីទីនេះពេលបណ្ដាញត្រឡប់មកវិញ",
   "playerOnSpotify": "{line} · នៅលើ Spotify",
   "playerOpenAlbum": "បើកអាល់ប៊ុម ឬបញ្ជីចាក់របស់បទនេះ ដើម្បីចាក់វា",

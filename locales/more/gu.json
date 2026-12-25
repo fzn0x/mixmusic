@@ -3308,6 +3308,7 @@
   "playerNoEngine": "MixMusic નું ઑડિયો એન્જિન આ સિસ્ટમ પર ઉપલબ્ધ નથી",
   "playerNoHighlight": "આ ગીતમાં કોઈ હાઇલાઇટ નથી",
   "playerNoSeeking": "લાઇવ: આગળ-પાછળ કરી શકાતું નથી",
+  "playerNowPlaying": "હમણાં વાગી રહ્યું છે: {song}",
   "playerOffline": "નેટવર્ક નથી. તે પાછું આવે એટલે MixMusic અહીંથી જ આગળ વગાડશે",
   "playerOnSpotify": "{line} · Spotify પર",
   "playerOpenAlbum": "ગીત વગાડવા માટે તેનું આલ્બમ કે પ્લેલિસ્ટ ખોલો",

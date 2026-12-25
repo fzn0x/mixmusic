@@ -3309,6 +3309,7 @@
   "playerNoEngine": "Аудио-моторот на MixMusic не е достапен на овој систем",
   "playerNoHighlight": "Оваа песна нема означен најдобар дел",
   "playerNoSeeking": "Во живо: нема премотување",
+  "playerNowPlaying": "Моментално свири: {song}",
   "playerOffline": "Нема мрежа. MixMusic продолжува од тука штом таа ќе се врати",
   "playerOnSpotify": "{line} · на Spotify",
   "playerOpenAlbum": "Отворете го албумот или плејлистата на песната за да ја пуштите",

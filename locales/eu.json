@@ -3309,6 +3309,7 @@
   "playerNoEngine": "MixMusic-en audio-motorra ez dago erabilgarri sistema honetan",
   "playerNoHighlight": "Pista honek ez du nabarmendutakorik",
   "playerNoSeeking": "Zuzenean: ezin da aurrera edo atzera egin",
+  "playerNowPlaying": "Orain erreproduzitzen: {song}",
   "playerOffline": "Ez dago sarerik. MixMusic-ek hemendik jarraituko du sarea itzultzen denean",
   "playerOnSpotify": "{line} · Spotify-n",
   "playerOpenAlbum": "Ireki pistaren albuma edo erreprodukzio-zerrenda hura erreproduzitzeko",

@@ -3308,6 +3308,7 @@
   "playerNoEngine": "Hindi available sa system na ito ang audio engine ng MixMusic",
   "playerNoHighlight": "Walang highlight ang track na ito",
   "playerNoSeeking": "Live: hindi puwedeng mag-seek",
+  "playerNowPlaying": "Tumutugtog ngayon: {song}",
   "playerOffline": "Walang network. Magpapatuloy ang MixMusic mula rito pagbalik nito",
   "playerOnSpotify": "{line} · sa Spotify",
   "playerOpenAlbum": "Buksan ang album o playlist ng track para i-play ito",

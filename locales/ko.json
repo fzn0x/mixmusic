@@ -3309,6 +3309,7 @@
   "playerNoEngine": "이 시스템에서는 MixMusic의 오디오 엔진을 사용할 수 없습니다",
   "playerNoHighlight": "이 곡에는 하이라이트가 없습니다",
   "playerNoSeeking": "라이브: 탐색할 수 없음",
+  "playerNowPlaying": "지금 재생 중: {song}",
   "playerOffline": "네트워크가 없습니다. 다시 연결되면 MixMusic이 여기서부터 계속 재생합니다",
   "playerOnSpotify": "{line} · Spotify에서 재생",
   "playerOpenAlbum": "재생하려면 곡의 앨범이나 재생목록을 여세요",

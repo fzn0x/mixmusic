@@ -3309,6 +3309,7 @@
   "playerNoEngine": "MixMusic-ის აუდიოძრავა ამ სისტემაზე ხელმისაწვდომი არ არის",
   "playerNoHighlight": "ამ ტრეკს კულმინაცია არ აქვს",
   "playerNoSeeking": "პირდაპირი: გადახვევა შეუძლებელია",
+  "playerNowPlaying": "ახლა უკრავს: {song}",
   "playerOffline": "ქსელი არ არის. MixMusic აქედან გააგრძელებს, როგორც კი ის დაბრუნდება",
   "playerOnSpotify": "{line} · Spotify-ზე",
   "playerOpenAlbum": "ტრეკის დასაკრავად გახსენით მისი ალბომი ან დასაკრავი სია",

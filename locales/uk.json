@@ -3309,6 +3309,7 @@
   "playerNoEngine": "Звуковий рушій MixMusic недоступний у цій системі",
   "playerNoHighlight": "Цей трек не має найкращого моменту",
   "playerNoSeeking": "Наживо: перемотування недоступне",
+  "playerNowPlaying": "Зараз грає: {song}",
   "playerOffline": "Немає мережі. MixMusic продовжить звідси, щойно вона з'явиться",
   "playerOnSpotify": "{line} · у Spotify",
   "playerOpenAlbum": "Відкрийте альбом або плейлист треку, щоб відтворити його",

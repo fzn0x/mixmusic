@@ -11,7 +11,6 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
-	"github.com/fzn0x/mixmusic/locales"
 )
 
 // slowSwipe drags a finger sideways from x, y by dx, step at a time, and
@@ -96,7 +95,7 @@ func TestPhoneSwipeQueuePage(t *testing.T) {
 		tt := testerOf(t, s, 390, 844)
 		tt.SetInsets(47, 0, 34, 0)
 		show(s, tt, "/")
-		tapOn(t, s, tt, locales.PlayerOpenNowPlaying())
+		tapBarSong(t, s, tt)
 		settle(tt)
 		page := s.phone.pageSig()
 		page.Set(sheetQueue)

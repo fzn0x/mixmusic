@@ -3311,6 +3311,7 @@
   "playerNoEngine": "MixMusic 的音频引擎在此系统上不可用",
   "playerNoHighlight": "这首歌曲没有精彩片段",
   "playerNoSeeking": "直播：不能拖动进度",
+  "playerNowPlaying": "正在播放：{song}",
   "playerOffline": "网络已断开。恢复后，MixMusic 会从这里继续播放",
   "playerOnSpotify": "{line} · 在 Spotify 上",
   "playerOpenAlbum": "打开这首歌所在的专辑或歌单来播放它",

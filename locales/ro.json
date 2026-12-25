@@ -3309,6 +3309,7 @@
   "playerNoEngine": "Motorul audio al MixMusic nu este disponibil pe acest sistem",
   "playerNoHighlight": "Această piesă nu are un moment culminant",
   "playerNoSeeking": "Live: fără derulare",
+  "playerNowPlaying": "Se redă acum: {song}",
   "playerOffline": "Nu există rețea. MixMusic continuă de aici când revine",
   "playerOnSpotify": "{line} · pe Spotify",
   "playerOpenAlbum": "Deschide albumul sau playlistul piesei ca să o redai",

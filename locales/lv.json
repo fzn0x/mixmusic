@@ -3309,6 +3309,7 @@
   "playerNoEngine": "MixMusic audio dzinējs šajā sistēmā nav pieejams",
   "playerNoHighlight": "Šai dziesmai nav izceltā fragmenta",
   "playerNoSeeking": "Tiešraide: pārtīšana nav iespējama",
+  "playerNowPlaying": "Tagad skan: {song}",
   "playerOffline": "Nav tīkla. MixMusic turpinās no šīs vietas, kad tīkls atgriezīsies",
   "playerOnSpotify": "{line} · pakalpojumā Spotify",
   "playerOpenAlbum": "Lai atskaņotu dziesmu, atver tās albumu vai atskaņošanas sarakstu",

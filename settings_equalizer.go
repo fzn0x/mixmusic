@@ -239,7 +239,8 @@ func (s *shell) bandSlider(key, label string, v *ui.Signal[float64], lo, hi floa
 	kw, kh := t.Space(5), t.Space(4)
 	// Half the knob's height pads it, to keep the knob on the track.
 	sl := s.fingerKeeps(v, slide{lo: lo, hi: hi, step: 0.5, pad: kh / 2, up: true}, func() ui.Element {
-		return ui.SliderBase(v, lo, hi, ui.SliderOptions{Step: 0.5, Orientation: ui.Vertical}).Key(key).Style(style.Height(140), style.Width(28), style.Padding(kh/2, 0, kh/2, 0)).Label(label)
+		return ui.SliderBase(v, lo, hi, ui.SliderOptions{Step: 0.5, Orientation: ui.Vertical}).Key(key).Style(style.Height(140), style.Width(28), style.Padding(kh/2, 0, kh/2, 0)).Label(label).
+			Value(func() string { return eqGainLabel(v.Get()) })
 	}, style.MaxWidth(style.Percent(100)))
 	ui.Effect(func() { v.Get(); sl.Repaint() })
 	sl.Draw(func(p *ui.Painter, r ui.Rect) {

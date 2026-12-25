@@ -3309,6 +3309,7 @@
   "playerNoEngine": "這個系統上無法使用 MixMusic 的音訊引擎",
   "playerNoHighlight": "這首曲目沒有精華片段",
   "playerNoSeeking": "直播：無法拖曳進度",
+  "playerNowPlaying": "正在播放：{song}",
   "playerOffline": "沒有網路。網路恢復後，MixMusic 會從這裡繼續播放",
   "playerOnSpotify": "{line} · 在 Spotify 上",
   "playerOpenAlbum": "開啟這首曲目的專輯或播放清單即可播放",

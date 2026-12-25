@@ -62,11 +62,12 @@ func (s *shell) backgroundSettings() {
 func (s *shell) levelRow(key, title, description string, value *int, lo, hi int, format string) {
 	s.row(title, description, func() {
 		v := ui.NewSignal(float64(*value))
-		s.stepSlider(v, float64(lo), float64(hi), 1).Key(key).Style(style.Width(200)).Label(title).OnPress(s.slideHold()).OnChange(func() {
+		shown := func() string { return fmt.Sprintf(format, int(v.Get()+0.5)) }
+		s.stepSlider(v, float64(lo), float64(hi), 1).Key(key).Style(style.Width(200)).Label(title).Value(shown).OnPress(s.slideHold()).OnChange(func() {
 			*value = int(v.Peek() + 0.5)
 			s.saveSoon(key)
 		})
-		ui.Text(func() string { return fmt.Sprintf(format, int(v.Get()+0.5)) }).Style(style.FontSize(s.lk.smallSize()), style.TextColor(s.lk.muted))
+		ui.Text(shown).Style(style.FontSize(s.lk.smallSize()), style.TextColor(s.lk.muted))
 	}, backgroundWords...)
 }
 

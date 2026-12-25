@@ -28459,8 +28459,9 @@ func (msgs Messages) FailureTitle() string {
 // FailureTrackBy says "{title}, by {artists}"
 // in the language the app shows.
 //
-// The track of a failure, in its details and in Settings › About ›
-// Recent playback errors.
+// A song by its title and artists: the track of a failure, in its details
+// and in Settings › About › Recent playback errors, and the song that
+// plays, as playerNowPlaying names it for screen readers.
 func FailureTrackBy(title string, artists string) string {
 	return Catalog.Say("failureTrackBy", map[string]any{"title": title, "artists": artists})
 }
@@ -28468,8 +28469,9 @@ func FailureTrackBy(title string, artists string) string {
 // FailureTrackBy says "{title}, by {artists}"
 // in the language of msgs.
 //
-// The track of a failure, in its details and in Settings › About ›
-// Recent playback errors.
+// A song by its title and artists: the track of a failure, in its details
+// and in Settings › About › Recent playback errors, and the song that
+// plays, as playerNowPlaying names it for screen readers.
 func (msgs Messages) FailureTrackBy(title string, artists string) string {
 	return Catalog.Format(msgs.locale, "failureTrackBy", map[string]any{"title": title, "artists": artists})
 }
@@ -44508,12 +44510,18 @@ func (msgs Messages) MiniRowPlaySomething() string {
 
 // MiniSeekValue says "{at} of {total}"
 // in the language the app shows.
+//
+// What screen readers read of a seek bar, as "1:20 of 3:45": how far the
+// song is, out of its length.
 func MiniSeekValue(at string, total string) string {
 	return Catalog.Say("miniSeekValue", map[string]any{"at": at, "total": total})
 }
 
 // MiniSeekValue says "{at} of {total}"
 // in the language of msgs.
+//
+// What screen readers read of a seek bar, as "1:20 of 3:45": how far the
+// song is, out of its length.
 func (msgs Messages) MiniSeekValue(at string, total string) string {
 	return Catalog.Format(msgs.locale, "miniSeekValue", map[string]any{"at": at, "total": total})
 }
@@ -51448,6 +51456,26 @@ func PlayerNoSeeking() string {
 // in the language of msgs.
 func (msgs Messages) PlayerNoSeeking() string {
 	return Catalog.Format(msgs.locale, "playerNoSeeking", nil)
+}
+
+// PlayerNowPlaying says "Now playing: {song}"
+// in the language the app shows.
+//
+// What screen readers read for the song in a phone's player bar, a button
+// that opens Now playing. {song} is its title, and its artists, as
+// failureTrackBy writes them.
+func PlayerNowPlaying(song string) string {
+	return Catalog.Say("playerNowPlaying", map[string]any{"song": song})
+}
+
+// PlayerNowPlaying says "Now playing: {song}"
+// in the language of msgs.
+//
+// What screen readers read for the song in a phone's player bar, a button
+// that opens Now playing. {song} is its title, and its artists, as
+// failureTrackBy writes them.
+func (msgs Messages) PlayerNowPlaying(song string) string {
+	return Catalog.Format(msgs.locale, "playerNowPlaying", map[string]any{"song": song})
 }
 
 // PlayerOffline says "No network. MixMusic plays on from here once it's back"

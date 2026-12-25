@@ -3309,6 +3309,7 @@
   "playerNoEngine": "Motori i audios së MixMusic nuk është i disponueshëm në këtë sistem",
   "playerNoHighlight": "Kjo këngë nuk ka pjesë kryesore",
   "playerNoSeeking": "Drejtpërdrejt: pa kërcim në kohë",
+  "playerNowPlaying": "Po luhet tani: {song}",
   "playerOffline": "Nuk ka rrjet. MixMusic vazhdon nga këtu kur të kthehet",
   "playerOnSpotify": "{line} · në Spotify",
   "playerOpenAlbum": "Hapni albumin ose listën e dëgjimit të këngës për ta luajtur",

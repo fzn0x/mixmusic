@@ -182,11 +182,25 @@ func (s *shell) nowPlayingInfo() {
 	})
 }
 
+// nowPlayingWords is what screen readers read of the track t, which plays,
+// in a phone's player bar: its title, its artists, and how it plays.
+func (s *shell) nowPlayingWords(t media.Track) string {
+	s.play.Get()
+	s.prefs.Get()
+	song := t.Title
+	if by := names(t.Artists); by != "" {
+		song = locales.FailureTrackBy(song, by)
+	}
+	return locales.PlayerNowPlaying(s.playsAs(t, song))
+}
+
 // artistsLine is the line under the title of t, which plays: its
-// artists, and how it plays, where it plays from elsewhere, at another
-// speed, or waits.
-func (s *shell) artistsLine(t media.Track) string {
-	line := names(t.Artists)
+// artists, and how it plays.
+func (s *shell) artistsLine(t media.Track) string { return s.playsAs(t, names(t.Artists)) }
+
+// playsAs is line, of the track t, which plays, and after it how it plays:
+// where it plays from elsewhere, at another speed, or waits.
+func (s *shell) playsAs(t media.Track, line string) string {
 	if src := s.st.Source; src != nil {
 		switch {
 		case src.Mode == player.ModeStream && src.Track.ID != t.ID:
@@ -507,7 +521,7 @@ func (s *shell) liveProgress() {
 	ui.Row().Direction(ui.LeftToRight).Style(style.Gap(8), style.Width(style.Fill), style.MaxWidth(640)).Children(func() {
 		ui.Text(k.sentence(locales.PlayerLive())).Style(style.FontSize(k.captionSize()), style.TextColor(k.accent), style.Width(44), style.TextAlign(style.End))
 		edge := ui.NewSignal(1.0)
-		ui.Slider(edge, 0, 1).Key("seek").Style(style.Grow(1), style.MinWidth(0)).Label(locales.PlayerNoSeeking()).Disabled(true)
+		ui.Slider(edge, 0, 1).Key("seek").Style(style.Grow(1), style.MinWidth(0)).Label(locales.PlayerNoSeeking()).Value(locales.PlayerLive()).Disabled(true)
 		ui.Box().Style(style.Width(44))
 	})
 }
@@ -537,7 +551,7 @@ func (s *shell) seekProgress() {
 		ui.Text(func() string { return clock(time.Duration(at.Get() * float64(time.Second))) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(44), style.TextAlign(style.End))
 		s.holdBar(b, func() ui.Element {
 			return s.seekSlider(at, func() float64 { return max(dur.Get().Seconds(), 1) }).Style(style.Grow(1), style.MinWidth(0)).KeepFocus().
-				Label(locales.PlayerSeek())
+				Label(locales.PlayerSeek()).Value(func() string { return seekWords(at.Get(), dur.Get()) })
 		})
 		ui.Text(func() string { return clockLength(dur.Get()) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(44))
 	})
@@ -962,7 +976,7 @@ func (s *shell) volumeControl() {
 			s.p.ToggleMute()
 		})
 		if slider {
-			s.slider(vol, 0, 1, style.Grow(1)).Key("volume").Style(style.Grow(1), style.MinWidth(0)).KeepFocus().Label(locales.PlayerVolume()).OnChange(func() {
+			s.slider(vol, 0, 1, style.Grow(1)).Key("volume").Style(style.Grow(1), style.MinWidth(0)).KeepFocus().Label(locales.PlayerVolume()).Value(func() string { return percentOf(vol.Get()) }).OnChange(func() {
 				s.p.SetVolume(vol.Peek())
 			})
 		}

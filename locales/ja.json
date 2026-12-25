@@ -3309,6 +3309,7 @@
   "playerNoEngine": "このシステムではMixMusicのオーディオエンジンを利用できません",
   "playerNoHighlight": "この曲にはハイライトがありません",
   "playerNoSeeking": "ライブ: シークできません",
+  "playerNowPlaying": "再生中: {song}",
   "playerOffline": "ネットワークがありません。戻ると、MixMusicはここから再生を続けます",
   "playerOnSpotify": "{line} · Spotify",
   "playerOpenAlbum": "再生するには、その曲のアルバムかプレイリストを開いてください",

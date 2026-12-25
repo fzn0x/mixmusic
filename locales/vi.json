@@ -3309,6 +3309,7 @@
   "playerNoEngine": "Công cụ âm thanh của MixMusic không dùng được trên hệ thống này",
   "playerNoHighlight": "Bài hát này không có đoạn nổi bật",
   "playerNoSeeking": "Trực tiếp: không tua được",
+  "playerNowPlaying": "Đang phát: {song}",
   "playerOffline": "Không có mạng. MixMusic sẽ tiếp tục phát từ đây khi có mạng lại",
   "playerOnSpotify": "{line} · trên Spotify",
   "playerOpenAlbum": "Mở album hoặc danh sách phát của bài hát để phát nó",

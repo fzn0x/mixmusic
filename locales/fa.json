@@ -3309,6 +3309,7 @@
   "playerNoEngine": "موتور صدای MixMusic روی این سیستم در دسترس نیست",
   "playerNoHighlight": "این آهنگ بخش برجسته ندارد",
   "playerNoSeeking": "زنده: جلو و عقب بردن ممکن نیست",
+  "playerNowPlaying": "در حال پخش: {song}",
   "playerOffline": "شبکه در دسترس نیست. MixMusic پس از بازگشت آن از همین‌جا ادامه می‌دهد",
   "playerOnSpotify": "{line} · در Spotify",
   "playerOpenAlbum": "برای پخش آهنگ، آلبوم یا فهرست پخش آن را باز کنید",

@@ -3308,6 +3308,7 @@
   "playerNoEngine": "የMixMusic የድምፅ ሞተር በዚህ ሲስተም ላይ አይገኝም",
   "playerNoHighlight": "ይህ ትራክ ዋና ክፍል የለውም",
   "playerNoSeeking": "ቀጥታ፦ ወደፊት ወይም ወደኋላ መሄድ አይቻልም",
+  "playerNowPlaying": "አሁን የሚጫወተው፦ {song}",
   "playerOffline": "አውታረ መረብ የለም። ሲመለስ MixMusic ከዚህ ማጫወቱን ይቀጥላል",
   "playerOnSpotify": "{line} · በSpotify ላይ",
   "playerOpenAlbum": "ትራኩን ለማጫወት አልበሙን ወይም ፕሌይሊስቱን ይክፈቱ",

@@ -3309,6 +3309,7 @@
   "playerNoEngine": "MixMusic-ов звучни механизам није доступан на овом систему",
   "playerNoHighlight": "Ова нумера нема истакнути део",
   "playerNoSeeking": "Уживо: нема премотавања",
+  "playerNowPlaying": "Тренутно се пушта: {song}",
   "playerOffline": "Нема мреже. MixMusic наставља одавде чим се она врати",
   "playerOnSpotify": "{line} · на Spotify",
   "playerOpenAlbum": "Отворите албум или плејлисту нумере да бисте је пустили",

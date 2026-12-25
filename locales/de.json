@@ -3309,6 +3309,7 @@
   "playerNoEngine": "Die Audio-Engine von MixMusic ist auf diesem System nicht verfügbar",
   "playerNoHighlight": "Dieser Titel hat keinen Höhepunkt",
   "playerNoSeeking": "Live: kein Vorspulen",
+  "playerNowPlaying": "Aktuelle Wiedergabe: {song}",
   "playerOffline": "Kein Netzwerk. MixMusic spielt von hier aus weiter, sobald es zurück ist",
   "playerOnSpotify": "{line} · auf Spotify",
   "playerOpenAlbum": "Öffne das Album oder die Playlist des Titels, um ihn abzuspielen",

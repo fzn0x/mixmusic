@@ -3309,6 +3309,7 @@
   "playerNoEngine": "Audio pogon MixMusica nije dostupan na ovom sustavu",
   "playerNoHighlight": "Ova skladba nema istaknuti dio",
   "playerNoSeeking": "Uživo: bez premotavanja",
+  "playerNowPlaying": "Trenutačno svira: {song}",
   "playerOffline": "Nema mreže. MixMusic nastavlja odavde čim se vrati",
   "playerOnSpotify": "{line} · na Spotifyju",
   "playerOpenAlbum": "Otvorite album ili popis za reprodukciju skladbe da biste je reproducirali",

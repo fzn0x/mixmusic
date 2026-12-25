@@ -3309,6 +3309,7 @@
   "playerNoEngine": "A MixMusic hangmotorja nem érhető el ezen a rendszeren",
   "playerNoHighlight": "Ennek a számnak nincs csúcspontja",
   "playerNoSeeking": "Élő: nem lehet tekerni",
+  "playerNowPlaying": "Most szól: {song}",
   "playerOffline": "Nincs hálózat. A MixMusic innen folytatja, amikor visszatér",
   "playerOnSpotify": "{line} · a Spotify-on",
   "playerOpenAlbum": "A szám lejátszásához nyissa meg az albumát vagy a lejátszási listáját",

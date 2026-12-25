@@ -29,7 +29,7 @@ func longQueueSheet(t *testing.T) (*shell, *ui.Tester) {
 	tt := testerOf(t, s, 390, 844)
 	tt.SetInsets(47, 0, 34, 0)
 	show(s, tt, "/")
-	tapOn(t, s, tt, locales.PlayerOpenNowPlaying())
+	tapBarSong(t, s, tt)
 	settle(tt)
 	tapOn(t, s, tt, s.lk.words(locales.PanelUpNext()))
 	settle(tt)

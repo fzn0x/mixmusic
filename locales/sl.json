@@ -3309,6 +3309,7 @@
   "playerNoEngine": "zvočni pogon MixMusic v tem sistemu ni na voljo",
   "playerNoHighlight": "Ta skladba nima poudarka",
   "playerNoSeeking": "V živo: premikanje ni mogoče",
+  "playerNowPlaying": "Zdaj se predvaja: {song}",
   "playerOffline": "Ni omrežja. MixMusic nadaljuje od tu, ko se vrne",
   "playerOnSpotify": "{line} · v Spotify",
   "playerOpenAlbum": "Odprite album ali seznam predvajanja skladbe, da jo predvajate",

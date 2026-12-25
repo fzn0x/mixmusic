@@ -600,7 +600,7 @@ func TestPhoneSheetVideo(t *testing.T) {
 	s, tt, page, src := videoShell(t, track)
 	tt.Resize(390, 844)
 	show(s, tt, "/")
-	click(t, s, tt, "Open now playing")
+	tapBarSong(t, s, tt)
 	if !s.phone.sheet.Peek() {
 		t.Fatal("the sheet didn't open")
 	}

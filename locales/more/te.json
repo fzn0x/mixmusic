@@ -3308,6 +3308,7 @@
   "playerNoEngine": "MixMusic ఆడియో ఇంజిన్ ఈ సిస్టమ్‌లో అందుబాటులో లేదు",
   "playerNoHighlight": "ఈ ట్రాక్‌కు హైలైట్ లేదు",
   "playerNoSeeking": "లైవ్: ముందుకు/వెనుకకు జరపడం సాధ్యం కాదు",
+  "playerNowPlaying": "ఇప్పుడు ప్లే అవుతోంది: {song}",
   "playerOffline": "నెట్‌వర్క్ లేదు. అది తిరిగి రాగానే MixMusic ఇక్కడి నుండే ప్లే చేస్తూ కొనసాగుతుంది",
   "playerOnSpotify": "{line} · Spotifyలో",
   "playerOpenAlbum": "ట్రాక్‌ను ప్లే చేయడానికి దాని ఆల్బమ్ లేదా ప్లేలిస్ట్‌ను తెరవండి",

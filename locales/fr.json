@@ -3309,6 +3309,7 @@
   "playerNoEngine": "le moteur audio de MixMusic n’est pas disponible sur ce système",
   "playerNoHighlight": "Ce titre n’a pas de passage mis en avant",
   "playerNoSeeking": "En direct : déplacement impossible",
+  "playerNowPlaying": "En cours de lecture : {song}",
   "playerOffline": "Pas de réseau. MixMusic reprendra d’ici à son retour",
   "playerOnSpotify": "{line} · sur Spotify",
   "playerOpenAlbum": "Ouvrez l’album ou la playlist du titre pour le lire",

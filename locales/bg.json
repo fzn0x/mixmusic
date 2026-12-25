@@ -3309,6 +3309,7 @@
   "playerNoEngine": "Аудиодвигателят на MixMusic не е наличен в тази система",
   "playerNoHighlight": "Тази песен няма най-интересно място",
   "playerNoSeeking": "На живо: без превъртане",
+  "playerNowPlaying": "Сега се слуша: {song}",
   "playerOffline": "Няма мрежа. MixMusic продължава оттук, щом тя се върне",
   "playerOnSpotify": "{line} · в Spotify",
   "playerOpenAlbum": "Отворете албума или плейлиста на песента, за да я пуснете",

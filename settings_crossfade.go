@@ -19,25 +19,12 @@ func init() { addSettings(soundRows, 20, (*shell).crossfadeRow) }
 // and Match keys (#653) while it's on.
 func (s *shell) crossfadeRow() {
 	k := &s.lk
-	desc := locales.CrossfadeOff()
-	secs := s.set.CrossfadeSecs()
-	whole := secs == math.Trunc(secs)
-	switch {
-	case s.set.Automix && secs == 0:
-		desc = locales.CrossfadeAutomixOn(settings.AutomixFade)
-	case s.set.Automix && whole:
-		desc = locales.CrossfadeAutomixOn(int(secs))
-	case s.set.Automix:
-		desc = locales.CrossfadeAutomixOnFraction(halves(secs))
-	case secs > 0 && whole:
-		desc = locales.CrossfadeOverlap(int(secs))
-	case secs > 0:
-		desc = locales.CrossfadeOverlapFraction(halves(secs))
-	}
-	s.row(locales.CrossfadeTitle(), desc, func() {
+	secs, automix := s.set.CrossfadeSecs(), s.set.Automix
+	s.row(locales.CrossfadeTitle(), crossfadeWords(secs, automix), func() {
 		ui.Column().Style(style.Gap(10), style.Align(style.End)).Children(func() {
 			v := ui.NewSignal(secs)
-			s.stepSlider(v, 0, settings.MaxCrossfade, settings.CrossfadeStep).Key("crossfade").Style(style.Width(200)).Label(locales.CrossfadeTitle()).OnPress(s.slideHold()).OnChange(func() {
+			s.stepSlider(v, 0, settings.MaxCrossfade, settings.CrossfadeStep).Key("crossfade").Style(style.Width(200)).Label(locales.CrossfadeTitle()).
+				Value(func() string { return crossfadeWords(v.Get(), automix) }).OnPress(s.slideHold()).OnChange(func() {
 				s.set.SetCrossfade(v.Peek())
 				s.saveSoon("crossfade")
 			})
@@ -55,6 +42,31 @@ func (s *shell) crossfadeRow() {
 			}
 		})
 	}, locales.CrossfadeAutomix(), locales.CrossfadeLongestBlend(), locales.CrossfadeMatchKeys())
+}
+
+// crossfadeWords says how the tracks follow each other with a crossfade of
+// secs seconds, Automix on or not.
+func crossfadeWords(secs float64, automix bool) string {
+	switch {
+	case automix && secs == 0:
+		return locales.CrossfadeAutomixOn(settings.AutomixFade)
+	case automix && secs == math.Trunc(secs):
+		return locales.CrossfadeAutomixOn(int(secs))
+	case automix:
+		return locales.CrossfadeAutomixOnFraction(halves(secs))
+	case secs > 0:
+		return overlapWords(secs)
+	}
+	return locales.CrossfadeOff()
+}
+
+// overlapWords says for how many seconds the tracks overlap, 0 or more, in
+// halves of one.
+func overlapWords(secs float64) string {
+	if secs == math.Trunc(secs) {
+		return locales.CrossfadeOverlap(int(secs))
+	}
+	return locales.CrossfadeOverlapFraction(halves(secs))
 }
 
 // halves writes secs, a number of seconds in steps of half a second, as

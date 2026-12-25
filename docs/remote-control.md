@@ -190,6 +190,11 @@ stays paired until you remove it. The phones paired are listed under the
 switch, each with **Remove**, which cuts it off at once; turning **Control
 from a phone** off cuts them all off.
 
+With a screen reader, each button of the queue is named by its track, as
+"Move Late Nights up", and your place in the queue stays as the music plays
+on. A track you move says its new place, and the seek slider says where the
+song is, as "1:20 of 3:45".
+
 **Network for phones** picks which of the computer's networks the page
 listens on, when it has several: Wi-Fi and Ethernet come first, virtual
 machines' and VPNs' networks after. **Port for phones** is 8285 at first,

@@ -3205,6 +3205,8 @@
   "phonePageGetCode": "รับรหัส",
   "phonePageIntro": "จับคู่โทรศัพท์นี้กับ {name} เพื่อดูว่ากำลังเล่นอะไรที่นั่นและควบคุมจากที่นี่ {name} จะขอให้คุณอนุญาต",
   "phonePageMoveDown": "เลื่อนลง",
+  "phonePageMoveTitleDown": "เลื่อน {title} ลง",
+  "phonePageMoveTitleUp": "เลื่อน {title} ขึ้น",
   "phonePageMoveUp": "เลื่อนขึ้น",
   "phonePageName": "ตั้งชื่อโทรศัพท์นี้",
   "phonePageNameNeeded": "ตั้งชื่อโทรศัพท์นี้ก่อน",

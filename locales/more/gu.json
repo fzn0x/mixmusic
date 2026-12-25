@@ -3204,6 +3204,8 @@
   "phonePageGetCode": "કોડ મેળવો",
   "phonePageIntro": "ત્યાં શું વાગે છે તે જોવા અને અહીંથી નિયંત્રિત કરવા આ ફોનની {name} સાથે જોડી બનાવો. {name} તમને મંજૂરી આપવા કહેશે.",
   "phonePageMoveDown": "નીચે ખસેડો",
+  "phonePageMoveTitleDown": "{title} ને નીચે ખસેડો",
+  "phonePageMoveTitleUp": "{title} ને ઉપર ખસેડો",
   "phonePageMoveUp": "ઉપર ખસેડો",
   "phonePageName": "આ ફોનનું નામ આપો",
   "phonePageNameNeeded": "પહેલાં આ ફોનનું નામ આપો.",

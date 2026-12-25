@@ -3205,6 +3205,8 @@
   "phonePageGetCode": "obține un cod",
   "phonePageIntro": "Asociază acest telefon cu {name} ca să vezi ce se redă acolo și să controlezi de aici. {name} îți va cere să-l permiți.",
   "phonePageMoveDown": "Mută în jos",
+  "phonePageMoveTitleDown": "Mută {title} în jos",
+  "phonePageMoveTitleUp": "Mută {title} în sus",
   "phonePageMoveUp": "Mută în sus",
   "phonePageName": "Numele acestui telefon",
   "phonePageNameNeeded": "Mai întâi dă un nume acestui telefon.",

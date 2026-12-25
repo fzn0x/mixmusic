@@ -3205,6 +3205,8 @@
   "phonePageGetCode": "obter un código",
   "phonePageIntro": "Emparella este teléfono con {name} para ver que soa alí e controlalo desde aquí. {name} pedirache que o permitas.",
   "phonePageMoveDown": "Baixar",
+  "phonePageMoveTitleDown": "Baixar {title}",
+  "phonePageMoveTitleUp": "Subir {title}",
   "phonePageMoveUp": "Subir",
   "phonePageName": "Ponlle nome a este teléfono",
   "phonePageNameNeeded": "Primeiro ponlle nome a este teléfono.",

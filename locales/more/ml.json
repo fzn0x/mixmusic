@@ -3204,6 +3204,8 @@
   "phonePageGetCode": "കോഡ് നേടുക",
   "phonePageIntro": "അവിടെ എന്താണ് പ്ലേ ചെയ്യുന്നതെന്ന് കാണാനും ഇവിടെ നിന്ന് നിയന്ത്രിക്കാനും ഈ ഫോൺ {name} എന്നതുമായി ജോടിയാക്കുക. {name} ഇത് അനുവദിക്കാൻ നിങ്ങളോട് ആവശ്യപ്പെടും.",
   "phonePageMoveDown": "താഴേക്ക് നീക്കുക",
+  "phonePageMoveTitleDown": "{title} താഴേക്ക് നീക്കുക",
+  "phonePageMoveTitleUp": "{title} മുകളിലേക്ക് നീക്കുക",
   "phonePageMoveUp": "മുകളിലേക്ക് നീക്കുക",
   "phonePageName": "ഈ ഫോണിന് പേര് നൽകുക",
   "phonePageNameNeeded": "ആദ്യം ഈ ഫോണിന് ഒരു പേര് നൽകുക.",

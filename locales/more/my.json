@@ -3204,6 +3204,8 @@
   "phonePageGetCode": "ကုဒ်ရယူရန်",
   "phonePageIntro": "ထိုနေရာတွင် ဘာဖွင့်နေသည်ကို ကြည့်ရန်နှင့် ဤနေရာမှ ထိန်းချုပ်ရန် ဤဖုန်းကို {name} နှင့် တွဲချိတ်ပါ။ {name} က ခွင့်ပြုရန် သင့်ကို မေးပါမည်။",
   "phonePageMoveDown": "အောက်သို့ ရွှေ့ရန်",
+  "phonePageMoveTitleDown": "{title} ကို အောက်သို့ ရွှေ့ရန်",
+  "phonePageMoveTitleUp": "{title} ကို အပေါ်သို့ ရွှေ့ရန်",
   "phonePageMoveUp": "အပေါ်သို့ ရွှေ့ရန်",
   "phonePageName": "ဤဖုန်းကို အမည်ပေးပါ",
   "phonePageNameNeeded": "ဤဖုန်းကို အရင် အမည်ပေးပါ။",

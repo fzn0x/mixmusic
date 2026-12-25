@@ -3204,6 +3204,8 @@
   "phonePageGetCode": "samo lamba",
   "phonePageIntro": "Haɗa wannan waya da {name} don ganin abin da ke kunne a can da sarrafa shi daga nan. {name} zai nemi ku yarda da ita.",
   "phonePageMoveDown": "Matsa ƙasa",
+  "phonePageMoveTitleDown": "Matsa {title} ƙasa",
+  "phonePageMoveTitleUp": "Matsa {title} sama",
   "phonePageMoveUp": "Matsa sama",
   "phonePageName": "Sanya sunan wannan waya",
   "phonePageNameNeeded": "Fara sanya sunan wannan waya.",

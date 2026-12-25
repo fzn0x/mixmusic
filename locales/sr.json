@@ -3205,6 +3205,8 @@
   "phonePageGetCode": "добиј код",
   "phonePageIntro": "Упарите овај телефон са {name} да видите шта тамо свира и управљате тиме одавде. {name} ће тражити да га дозволите.",
   "phonePageMoveDown": "Помери доле",
+  "phonePageMoveTitleDown": "Помери {title} доле",
+  "phonePageMoveTitleUp": "Помери {title} горе",
   "phonePageMoveUp": "Помери горе",
   "phonePageName": "Назовите овај телефон",
   "phonePageNameNeeded": "Прво дајте име овом телефону.",

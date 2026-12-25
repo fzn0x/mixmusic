@@ -3205,6 +3205,8 @@
   "phonePageGetCode": "dapatkan kod",
   "phonePageIntro": "Pasangkan telefon ini dengan {name} untuk melihat apa yang dimainkan di sana dan mengawalnya dari sini. {name} akan meminta anda membenarkannya.",
   "phonePageMoveDown": "Alih ke bawah",
+  "phonePageMoveTitleDown": "Alih {title} ke bawah",
+  "phonePageMoveTitleUp": "Alih {title} ke atas",
   "phonePageMoveUp": "Alih ke atas",
   "phonePageName": "Namakan telefon ini",
   "phonePageNameNeeded": "Namakan telefon ini dahulu.",

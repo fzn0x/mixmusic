@@ -3205,6 +3205,8 @@
   "phonePageGetCode": "pridobi kodo",
   "phonePageIntro": "Seznanite ta telefon z {name}, da vidite, kaj se tam predvaja, in to upravljate od tod. {name} vas bo prosil, da ga dovolite.",
   "phonePageMoveDown": "Premakni dol",
+  "phonePageMoveTitleDown": "Premakni {title} dol",
+  "phonePageMoveTitleUp": "Premakni {title} gor",
   "phonePageMoveUp": "Premakni gor",
   "phonePageName": "Poimenujte ta telefon",
   "phonePageNameNeeded": "Najprej poimenujte ta telefon.",

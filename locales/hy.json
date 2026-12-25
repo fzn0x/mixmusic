@@ -3205,6 +3205,8 @@
   "phonePageGetCode": "ստանալ կոդ",
   "phonePageIntro": "Զուգակցեք այս հեռախոսը {name} համակարգչի հետ՝ տեսնելու, թե ինչ է նվագում այնտեղ, և այն կառավարելու այստեղից։ {name} համակարգիչը կխնդրի Ձեզ թույլատրել այն։",
   "phonePageMoveDown": "Տեղափոխել վար",
+  "phonePageMoveTitleDown": "Տեղափոխել «{title}» վար",
+  "phonePageMoveTitleUp": "Տեղափոխել «{title}» վեր",
   "phonePageMoveUp": "Տեղափոխել վեր",
   "phonePageName": "Անվանեք այս հեռախոսը",
   "phonePageNameNeeded": "Նախ անուն տվեք այս հեռախոսին։",

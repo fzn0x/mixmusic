@@ -3205,6 +3205,8 @@
   "phonePageGetCode": "dohvati kod",
   "phonePageIntro": "Uparite ovaj telefon s uređajem {name} da vidite što tamo svira i upravljate time odavde. {name} će tražiti da ga dopustite.",
   "phonePageMoveDown": "Pomakni dolje",
+  "phonePageMoveTitleDown": "Pomakni {title} dolje",
+  "phonePageMoveTitleUp": "Pomakni {title} gore",
   "phonePageMoveUp": "Pomakni gore",
   "phonePageName": "Nazovite ovaj telefon",
   "phonePageNameNeeded": "Najprije dajte ime ovom telefonu.",

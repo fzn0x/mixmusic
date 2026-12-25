@@ -3205,6 +3205,8 @@
   "phonePageGetCode": "obter um código",
   "phonePageIntro": "Emparelhe este telemóvel com {name} para ver o que está a tocar lá e controlar a partir daqui. {name} vai pedir-lhe que o permita.",
   "phonePageMoveDown": "Mover para baixo",
+  "phonePageMoveTitleDown": "Mover {title} para baixo",
+  "phonePageMoveTitleUp": "Mover {title} para cima",
   "phonePageMoveUp": "Mover para cima",
   "phonePageName": "Dê um nome a este telemóvel",
   "phonePageNameNeeded": "Primeiro dê um nome a este telemóvel.",

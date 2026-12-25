@@ -3204,6 +3204,8 @@
   "phonePageGetCode": "kumuha ng code",
   "phonePageIntro": "I-pair ang teleponong ito sa {name} para makita kung ano ang tumutugtog doon at makontrol ito mula rito. Hihilingin ng {name} na payagan mo ito.",
   "phonePageMoveDown": "Ilipat pababa",
+  "phonePageMoveTitleDown": "Ilipat ang {title} pababa",
+  "phonePageMoveTitleUp": "Ilipat ang {title} pataas",
   "phonePageMoveUp": "Ilipat pataas",
   "phonePageName": "Pangalanan ang teleponong ito",
   "phonePageNameNeeded": "Pangalanan muna ang teleponong ito.",

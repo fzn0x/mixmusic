@@ -3205,6 +3205,8 @@
   "phonePageGetCode": "קבלת קוד",
   "phonePageIntro": "יש להתאים את הטלפון הזה ל-{name} כדי לראות מה מתנגן שם ולשלוט בזה מכאן. {name} יבקש לאשר אותו.",
   "phonePageMoveDown": "הזזה למטה",
+  "phonePageMoveTitleDown": "הזזת {title} למטה",
+  "phonePageMoveTitleUp": "הזזת {title} למעלה",
   "phonePageMoveUp": "הזזה למעלה",
   "phonePageName": "שם לטלפון הזה",
   "phonePageNameNeeded": "קודם יש לתת שם לטלפון הזה.",

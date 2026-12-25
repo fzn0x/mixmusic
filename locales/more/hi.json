@@ -3204,6 +3204,8 @@
   "phonePageGetCode": "कोड पाएँ",
   "phonePageIntro": "वहाँ क्या चल रहा है यह देखने और यहाँ से कंट्रोल करने के लिए इस फ़ोन को {name} के साथ पेयर करें। {name} आपसे इसकी अनुमति माँगेगा।",
   "phonePageMoveDown": "नीचे ले जाएँ",
+  "phonePageMoveTitleDown": "{title} को नीचे ले जाएँ",
+  "phonePageMoveTitleUp": "{title} को ऊपर ले जाएँ",
   "phonePageMoveUp": "ऊपर ले जाएँ",
   "phonePageName": "इस फ़ोन का नाम रखें",
   "phonePageNameNeeded": "पहले इस फ़ोन का नाम रखें।",

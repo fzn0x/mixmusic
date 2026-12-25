@@ -3204,6 +3204,8 @@
   "phonePageGetCode": "kod al",
   "phonePageIntro": "Orada nəyin oxunduğunu görmək və buradan idarə etmək üçün bu telefonu {name} ilə cütləşdirin. {name} sizdən icazə istəyəcək.",
   "phonePageMoveDown": "Aşağı köçür",
+  "phonePageMoveTitleDown": "Aşağı köçür: {title}",
+  "phonePageMoveTitleUp": "Yuxarı köçür: {title}",
   "phonePageMoveUp": "Yuxarı köçür",
   "phonePageName": "Bu telefona ad verin",
   "phonePageNameNeeded": "Əvvəlcə bu telefona ad verin.",

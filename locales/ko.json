@@ -3205,6 +3205,8 @@
   "phonePageGetCode": "코드 받기",
   "phonePageIntro": "이 휴대전화를 {name}과(와) 페어링하면 그곳에서 재생 중인 항목을 보고 여기서 제어할 수 있습니다. {name}에서 허용을 요청합니다.",
   "phonePageMoveDown": "아래로 이동",
+  "phonePageMoveTitleDown": "{title}을(를) 아래로 이동",
+  "phonePageMoveTitleUp": "{title}을(를) 위로 이동",
   "phonePageMoveUp": "위로 이동",
   "phonePageName": "이 휴대전화의 이름",
   "phonePageNameNeeded": "먼저 이 휴대전화의 이름을 입력하세요.",

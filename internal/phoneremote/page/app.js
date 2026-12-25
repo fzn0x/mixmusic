@@ -21,7 +21,13 @@ let retry = 1000;
 let coverEntry = null;
 let coverURL = '';
 
-const w = (key) => look.words[key] || '';
+// w is the computer's word for key, with a track's title and more in it where
+// the word has room for them.
+function w(key, title, more) {
+  let word = look.words[key] || '';
+  for (const [name, value] of Object.entries({ title, ...more })) word = word.replace(`{${name}}`, () => value);
+  return word;
+}
 
 // Random IDs for commands, which the computer runs once each. The page is
 // plain HTTP, where crypto.randomUUID isn't offered: getRandomValues is.
@@ -37,6 +43,18 @@ function time(ms) {
   const m = Math.floor((s % 3600) / 60);
   const ss = String(s % 60).padStart(2, '0');
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
+}
+
+// text and label write what changed alone, so that a screen reader finds what
+// it was on where it was.
+function text(el, s) {
+  if (el.textContent !== s) el.textContent = s;
+}
+
+function label(el, s) {
+  if (el.getAttribute('aria-label') === s) return;
+  el.setAttribute('aria-label', s);
+  if (el.hasAttribute('title')) el.title = s;
 }
 
 function setLink(on, label) {
@@ -226,8 +244,9 @@ function position() {
   return state.durationMs ? Math.min(p, state.durationMs) : p;
 }
 
+// send asks the computer for op, and tells whether it took it.
 function send(op, extra) {
-  api('/api/command', Object.assign({ id: rid(), op }, extra || {})).catch(() => {});
+  return api('/api/command', Object.assign({ id: rid(), op }, extra || {})).then((res) => res.ok, () => false);
 }
 
 function icon(paths) {
@@ -258,11 +277,9 @@ function line(title, sub, fn) {
   const t = document.createElement('span');
   t.textContent = title;
   b.appendChild(t);
-  if (sub) {
-    const s = document.createElement('span');
-    s.textContent = sub;
-    b.appendChild(s);
-  }
+  const s = document.createElement('span');
+  s.textContent = sub;
+  b.appendChild(s);
   b.addEventListener('click', fn);
   return b;
 }
@@ -297,50 +314,190 @@ function renderCover(entry) {
 function render() {
   const s = state || {};
   const t = s.track;
-  $('title').textContent = t ? t.title : w('nothing');
-  $('artists').textContent = t && t.artists ? t.artists.join(', ') : '';
-  $('album').textContent = t && t.album ? t.album : '';
+  text($('title'), t ? t.title : w('nothing'));
+  text($('artists'), t && t.artists ? t.artists.join(', ') : '');
+  text($('album'), t && t.album ? t.album : '');
   renderCover(t ? t.entry || '' : null);
   const playing = !!s.playing;
-  $('toggle').setAttribute('aria-label', playing ? w('pause') : w('play'));
+  label($('toggle'), playing ? w('pause') : w('play'));
   $('toggle-icon').setAttribute('d', playing ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z');
   for (const id of ['toggle', 'previous', 'next', 'seek']) $(id).disabled = !t;
   $('seek').disabled = !t || !!s.live || !s.durationMs;
   $('seek').max = String(s.durationMs || 0);
-  $('length').textContent = s.live ? '' : time(s.durationMs || 0);
+  text($('length'), s.live ? '' : time(s.durationMs || 0));
   tick();
   $('shuffle').setAttribute('aria-pressed', String(!!s.shuffle));
   const repeat = s.repeat || '';
   $('repeat').setAttribute('aria-pressed', String(repeat !== ''));
-  $('repeat').setAttribute('aria-label', w(repeat === 'one' ? 'repeatOne' : repeat === 'all' ? 'repeatAll' : 'repeatOff'));
+  label($('repeat'), w(repeat === 'one' ? 'repeatOne' : repeat === 'all' ? 'repeatAll' : 'repeatOff'));
   $('repeat-one').textContent = repeat === 'one' ? '1' : '';
   const volume = Math.round((s.volume || 0) * 100);
   if (document.activeElement !== $('volume')) $('volume').value = String(volume);
-  $('volume-at').textContent = (s.muted ? 0 : volume) + '%';
-  $('mute').setAttribute('aria-label', s.muted ? w('unmute') : w('mute'));
+  text($('volume-at'), (s.muted ? 0 : volume) + '%');
+  label($('mute'), s.muted ? w('unmute') : w('mute'));
   $('mute-waves').style.display = s.muted ? 'none' : '';
   renderQueue(s.next || []);
 }
 
+// The queue. The computer tells its state several times a second while music
+// plays, so a track's row stays the same element for as long as the track is in
+// the list: the focus, and the place of a screen reader, stay on it (#1617).
+
+const rows = new Map(); // each row's parts, by its track's entry
+
+const queued = () => (state && state.next) || [];
+
+// focusOn puts the focus on el, and leaves the page where it is: a row that
+// goes as its song starts may be far from what is looked at.
+const focusOn = (el) => el.focus({ preventScroll: true });
+
+// The moves asked for go to the computer one at a time, each once the state
+// shows the one before: a move names the track whose place it takes.
+let moves = [];
+
+function move(entry, by) {
+  text($('said'), ''); // so that the same words are read out again
+  moves.push({ entry, by });
+  if (moves.length === 1) sendMove();
+}
+
+function sendMove() {
+  for (; moves.length; moves.shift()) {
+    const m = moves[0];
+    const next = queued();
+    const at = next.findIndex((t) => t.entry === m.entry);
+    const to = next[at + m.by];
+    if (at < 0 || !to) continue;
+    m.to = to.entry;
+    m.late = setTimeout(() => dropMoves(m), 2000);
+    send('move', { entry: m.entry, to: m.to }).then((ok) => {
+      if (!ok) dropMoves(m);
+    });
+    return;
+  }
+}
+
+function endMove(m) {
+  if (moves[0] !== m) return;
+  clearTimeout(m.late);
+  moves.shift();
+  sendMove();
+}
+
+// dropMoves gives up m, the move under way, and those after it: no state came
+// that shows it, and by the list before it, they would undo it.
+function dropMoves(m) {
+  if (moves[0] !== m) return;
+  clearTimeout(m.late);
+  moves = [];
+}
+
+// seeMove reads the move under way out once next, the queue, shows it.
+function seeMove(next) {
+  const m = moves[0];
+  if (!m) return;
+  const at = next.findIndex((t) => t.entry === m.entry);
+  const to = next.findIndex((t) => t.entry === m.to);
+  if (at >= 0 && to >= 0 && (at - to) * m.by < 0) return; // not yet
+  if (at >= 0 && to >= 0) text($('said'), w('moved', next[at].title, { place: at + 1, total: next.length }));
+  endMove(m);
+}
+
+function queueRow(entry) {
+  const part = (b) => {
+    // Safari leaves a button that is pressed without the focus, which keeps
+    // its row in place as the others move.
+    b.addEventListener('click', () => focusOn(b));
+    // The focus may be on the next track's button by the time Enter, held
+    // down, comes again.
+    b.addEventListener('keydown', (e) => {
+      if (e.repeat && e.key === 'Enter') e.preventDefault();
+    });
+    return b;
+  };
+  const row = {
+    li: document.createElement('li'),
+    play: part(line('', '', () => send('playEntry', { entry }))),
+    up: part(button('', ICONS.up, () => move(entry, -1))),
+    down: part(button('', ICONS.down, () => move(entry, 1))),
+    remove: part(button('', ICONS.remove, () => send('remove', { entry }))),
+  };
+  row.li.append(row.play, row.up, row.down, row.remove);
+  return row;
+}
+
+// arrange has the list hold items in their order. The one with the focus
+// stays, and the others move around it: what moves loses the focus where the
+// browser has no moveBefore, as Safari.
+function arrange(list, items) {
+  const held = items.find((li) => li.contains(document.activeElement));
+  let spot = list.firstElementChild;
+  for (const li of items) {
+    if (li === held) {
+      while (spot !== held) {
+        const after = spot.nextElementSibling;
+        list.append(spot);
+        spot = after;
+      }
+    }
+    if (li === spot) spot = spot.nextElementSibling;
+    else list.insertBefore(li, spot);
+  }
+}
+
 function renderQueue(next) {
-  const ol = $('queue');
-  ol.replaceChildren();
-  $('clear').disabled = next.length === 0;
+  // Where the focus is, for when its track leaves: the next one still here
+  // gets it, else the one before it, else the first.
+  const was = [...rows.keys()];
+  const at = was.findIndex((entry) => rows.get(entry).li.contains(document.activeElement));
+  const part = at >= 0 && Object.keys(rows.get(was[at])).find((p) => rows.get(was[at])[p] === document.activeElement);
+  const clearing = !next.length && document.activeElement === $('clear');
+  const here = new Set(next.map((t) => t.entry));
+  const near = [...was.slice(at), ...was.slice(0, Math.max(at, 0)).reverse()].find((entry) => here.has(entry));
+
+  const old = new Map(rows);
+  rows.clear();
+  for (const [entry, row] of old) if (!here.has(entry)) row.li.remove();
   next.forEach((t, i) => {
-    const li = document.createElement('li');
-    li.appendChild(line(t.title, (t.artists || []).join(', '), () => send('playEntry', { entry: t.entry })));
-    if (i > 0) li.appendChild(button(w('moveUp'), ICONS.up, () => send('move', { entry: t.entry, to: next[i - 1].entry })));
-    if (i < next.length - 1) li.appendChild(button(w('moveDown'), ICONS.down, () => send('move', { entry: t.entry, to: next[i + 1].entry })));
-    li.appendChild(button(w('remove'), ICONS.remove, () => send('remove', { entry: t.entry })));
-    ol.appendChild(li);
+    const row = old.get(t.entry) || queueRow(t.entry);
+    rows.set(t.entry, row); // in the list's order
+    const [title, artists] = row.play.children;
+    text(title, t.title);
+    text(artists, (t.artists || []).join(', '));
+    label(row.up, w('moveUp', t.title));
+    label(row.down, w('moveDown', t.title));
+    label(row.remove, w('remove', t.title));
+    // Not disabled, which would take the focus off the one just pressed.
+    row.up.setAttribute('aria-disabled', String(i === 0));
+    row.down.setAttribute('aria-disabled', String(i === next.length - 1));
   });
+  arrange($('queue'), [...rows.values()].map((row) => row.li));
+  $('clear').disabled = next.length === 0;
+
+  if (at >= 0 && next.length) focusOn(rows.get(near || next[0].entry)[part]);
+  else if (at >= 0 || clearing) focusOn($('next-title'));
+  seeMove(next);
 }
 
 function tick() {
   if (!state || seeking) return;
   const p = position();
-  $('at').textContent = state.live ? '' : time(p);
-  $('seek').value = String(p);
+  text($('at'), state.live ? '' : time(p));
+  const seek = $('seek');
+  seek.value = String(p);
+  // Screen readers read a slider that has the focus again each time its value
+  // changes: it keeps the one it was reached with until it's moved, or until
+  // the next track.
+  const of = state.track ? state.track.entry : '';
+  if (document.activeElement !== seek || of !== seekOf) saySeek(p);
+  seekOf = of;
+}
+
+let seekOf = ''; // the entry the seek slider was last told for
+
+function saySeek(ms) {
+  const value = state.live ? '' : w('seekAt', '', { at: time(ms), total: time(state.durationMs || 0) });
+  if ($('seek').getAttribute('aria-valuetext') !== value) $('seek').setAttribute('aria-valuetext', value);
 }
 
 // Search.
@@ -374,8 +531,8 @@ async function search(query) {
       const li = document.createElement('li');
       const sub = (r.artists || []).join(', ') || r.owner || r.year || '';
       li.appendChild(line(r.title, sub, () => play(r.id, 'now')));
-      li.appendChild(button(w('playNext'), ICONS.next, () => play(r.id, 'next')));
-      li.appendChild(button(w('addToQueue'), ICONS.last, () => play(r.id, 'last')));
+      li.appendChild(button(w('playNext', r.title), ICONS.next, () => play(r.id, 'next')));
+      li.appendChild(button(w('addToQueue', r.title), ICONS.last, () => play(r.id, 'last')));
       ol.appendChild(li);
     }
     box.appendChild(ol);
@@ -414,7 +571,8 @@ function wire() {
   const seek = $('seek');
   seek.addEventListener('input', () => {
     seeking = true;
-    $('at').textContent = time(Number(seek.value));
+    text($('at'), time(Number(seek.value)));
+    if (state) saySeek(Number(seek.value));
   });
   seek.addEventListener('change', () => {
     seeking = false;
@@ -436,7 +594,10 @@ function wire() {
   };
   volume.addEventListener('input', () => setVolume(false));
   volume.addEventListener('change', () => setVolume(true));
-  $('clear').addEventListener('click', () => send('clear'));
+  $('clear').addEventListener('click', () => {
+    focusOn($('clear'));
+    send('clear');
+  });
   $('search-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const q = $('search').value.trim();

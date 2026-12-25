@@ -3205,6 +3205,8 @@
   "phonePageGetCode": "iegūt kodu",
   "phonePageIntro": "Savieno šo tālruni pārī ar {name}, lai redzētu, kas tur skan, un vadītu to no šejienes. {name} lūgs tev to atļaut.",
   "phonePageMoveDown": "Pārvietot lejup",
+  "phonePageMoveTitleDown": "Pārvietot {title} lejup",
+  "phonePageMoveTitleUp": "Pārvietot {title} augšup",
   "phonePageMoveUp": "Pārvietot augšup",
   "phonePageName": "Nosauc šo tālruni",
   "phonePageNameNeeded": "Vispirms nosauc šo tālruni.",

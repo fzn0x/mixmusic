@@ -3205,6 +3205,8 @@
   "phonePageGetCode": "získat kód",
   "phonePageIntro": "Spárujte tento telefon s počítačem {name}, abyste viděli, co tam hraje, a ovládali to odsud. {name} vás požádá o povolení.",
   "phonePageMoveDown": "Posunout dolů",
+  "phonePageMoveTitleDown": "Posunout {title} dolů",
+  "phonePageMoveTitleUp": "Posunout {title} nahoru",
   "phonePageMoveUp": "Posunout nahoru",
   "phonePageName": "Pojmenujte tento telefon",
   "phonePageNameNeeded": "Nejprve tento telefon pojmenujte.",

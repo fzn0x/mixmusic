@@ -3205,6 +3205,8 @@
   "phonePageGetCode": "code krijgen",
   "phonePageIntro": "Koppel deze telefoon met {name} om te zien wat daar speelt en het vanaf hier te bedienen. {name} vraagt je om hem toe te staan.",
   "phonePageMoveDown": "Omlaag",
+  "phonePageMoveTitleDown": "{title} omlaag",
+  "phonePageMoveTitleUp": "{title} omhoog",
   "phonePageMoveUp": "Omhoog",
   "phonePageName": "Geef deze telefoon een naam",
   "phonePageNameNeeded": "Geef deze telefoon eerst een naam.",

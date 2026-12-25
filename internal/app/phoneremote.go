@@ -437,8 +437,10 @@ func (h phoneHost) Look() phoneremote.Look {
 	return phoneremote.Look{Computer: name, Lang: lang, Dir: i18n.Direction(lang).String(), Colors: colors, Words: phoneWords(name)}
 }
 
-// phoneWords are the page's words, by the keys app.js reads.
+// phoneWords are the page's words, by the keys app.js reads. A word with
+// {title}, or another name in braces, has it filled in by the page.
 func phoneWords(name string) map[string]string {
+	const title = "{title}"
 	return map[string]string{
 		"title": locales.PhonePageTitle(name), "introQR": locales.PhonePageIntro(name),
 		"introCode": locales.RemotePageAskPair(name), "typeCode": locales.RemotePageTypeCode(name),
@@ -455,11 +457,14 @@ func phoneWords(name string) map[string]string {
 		"repeatOne": locales.PlayerRepeatOne(), "mute": locales.VolumeMute(), "unmute": locales.VolumeUnmute(),
 		"volume": locales.PlayerVolume(), "seek": locales.PlayerSeek(), "upNext": locales.RemoteQueueNext(name),
 		"clear": locales.RemoteQueueClear(), "clearLabel": locales.RemoteQueueClearLabel(name),
-		"remove": locales.RemoteQueueRemove(), "moveUp": locales.PhonePageMoveUp(),
-		"moveDown": locales.PhonePageMoveDown(), "search": locales.HomeSearchMusic(),
-		"songs": locales.SearchSongs(), "videos": locales.SearchVideos(), "albums": locales.SearchAlbums(),
+		"remove": locales.PanelRemoveTrack(title), "moveUp": locales.PhonePageMoveTitleUp(title),
+		"moveDown": locales.PhonePageMoveTitleDown(title), "search": locales.HomeSearchMusic(),
+		// ArrangeMoved takes numbers, which only the page knows.
+		"moved":  locales.Catalog.Say("arrangeMoved", map[string]any{"title": title, "place": "{place}", "total": "{total}"}),
+		"seekAt": locales.MiniSeekValue("{at}", "{total}"),
+		"songs":  locales.SearchSongs(), "videos": locales.SearchVideos(), "albums": locales.SearchAlbums(),
 		"artists": locales.SearchArtists(), "playlists": locales.SearchPlaylists(),
-		"playNext": locales.PanelPlayNext(), "addToQueue": locales.PanelAddToQueue(),
+		"playNext": locales.QueueButtonPlayNext(title), "addToQueue": locales.QueueButtonAdd(title),
 		"searching": locales.PhonePageSearching(), "noResults": locales.PhonePageNoResults(),
 		"searchFailed": locales.PhonePageSearchFailed(),
 	}

@@ -49910,6 +49910,46 @@ func (msgs Messages) PhonePageMoveDown() string {
 	return Catalog.Format(msgs.locale, "phonePageMoveDown", nil)
 }
 
+// PhonePageMoveTitleDown says "Move {title} down"
+// in the language the app shows.
+//
+// The phone's page: what screen readers call the button that moves a track
+// of the queue one place later, and its tooltip. {title} is the track's
+// title.
+func PhonePageMoveTitleDown(title string) string {
+	return Catalog.Say("phonePageMoveTitleDown", map[string]any{"title": title})
+}
+
+// PhonePageMoveTitleDown says "Move {title} down"
+// in the language of msgs.
+//
+// The phone's page: what screen readers call the button that moves a track
+// of the queue one place later, and its tooltip. {title} is the track's
+// title.
+func (msgs Messages) PhonePageMoveTitleDown(title string) string {
+	return Catalog.Format(msgs.locale, "phonePageMoveTitleDown", map[string]any{"title": title})
+}
+
+// PhonePageMoveTitleUp says "Move {title} up"
+// in the language the app shows.
+//
+// The phone's page: what screen readers call the button that moves a track
+// of the queue one place earlier, and its tooltip. {title} is the track's
+// title.
+func PhonePageMoveTitleUp(title string) string {
+	return Catalog.Say("phonePageMoveTitleUp", map[string]any{"title": title})
+}
+
+// PhonePageMoveTitleUp says "Move {title} up"
+// in the language of msgs.
+//
+// The phone's page: what screen readers call the button that moves a track
+// of the queue one place earlier, and its tooltip. {title} is the track's
+// title.
+func (msgs Messages) PhonePageMoveTitleUp(title string) string {
+	return Catalog.Format(msgs.locale, "phonePageMoveTitleUp", map[string]any{"title": title})
+}
+
 // PhonePageMoveUp says "Move up"
 // in the language the app shows.
 //
@@ -56094,7 +56134,8 @@ func (msgs Messages) QualityVeryHigh() string {
 // The label and tooltip of the button that shows in place of a song's or an
 // episode's length while the pointer is over its row, and of one of the two
 // buttons beside the play circle of a song's tile on Home, Explore and the
-// now playing page. {title} is the song's or the episode's title.
+// now playing page. Also a button beside a result of the search on the
+// phone's page. {title} is the song's or the episode's title.
 func QueueButtonAdd(title string) string {
 	return Catalog.Say("queueButtonAdd", map[string]any{"title": title})
 }
@@ -56105,7 +56146,8 @@ func QueueButtonAdd(title string) string {
 // The label and tooltip of the button that shows in place of a song's or an
 // episode's length while the pointer is over its row, and of one of the two
 // buttons beside the play circle of a song's tile on Home, Explore and the
-// now playing page. {title} is the song's or the episode's title.
+// now playing page. Also a button beside a result of the search on the
+// phone's page. {title} is the song's or the episode's title.
 func (msgs Messages) QueueButtonAdd(title string) string {
 	return Catalog.Format(msgs.locale, "queueButtonAdd", map[string]any{"title": title})
 }
@@ -56115,7 +56157,8 @@ func (msgs Messages) QueueButtonAdd(title string) string {
 //
 // The label and tooltip of one of the two buttons beside the play circle of
 // a song's tile on Home, Explore and the now playing page: it puts the song
-// right after the one playing. {title} is the song's title.
+// right after the one playing. Also a button beside a result of the search
+// on the phone's page. {title} is the song's title.
 func QueueButtonPlayNext(title string) string {
 	return Catalog.Say("queueButtonPlayNext", map[string]any{"title": title})
 }
@@ -56125,7 +56168,8 @@ func QueueButtonPlayNext(title string) string {
 //
 // The label and tooltip of one of the two buttons beside the play circle of
 // a song's tile on Home, Explore and the now playing page: it puts the song
-// right after the one playing. {title} is the song's title.
+// right after the one playing. Also a button beside a result of the search
+// on the phone's page. {title} is the song's title.
 func (msgs Messages) QueueButtonPlayNext(title string) string {
 	return Catalog.Format(msgs.locale, "queueButtonPlayNext", map[string]any{"title": title})
 }

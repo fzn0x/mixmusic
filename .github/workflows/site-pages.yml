@@ -5,7 +5,8 @@ name: Site pages
 # requests, sideways scrolling, images without an alt and accessibility
 # violations (axe). Runs in the light theme and with reduced motion go with
 # them. The checks are in site/e2e; they and their libraries are for CI
-# only, and nothing of them ships to visitors.
+# only, and nothing of them ships to visitors. The page a phone controls
+# MixMusic from, internal/phoneremote/page, is checked with them (#1617).
 #
 # The site is built once, then five jobs at once each check a fifth of the
 # checks, Playwright's shards, so that a project added to the checks can't
@@ -16,6 +17,7 @@ on:
     branches: [main]
     paths:
       - "site/**"
+      - "internal/phoneremote/page/**"
       - "docs/**"
       - "CONTRIBUTING.md"
       - "CODE_OF_CONDUCT.md"
@@ -28,6 +30,7 @@ on:
   pull_request:
     paths:
       - "site/**"
+      - "internal/phoneremote/page/**"
       - "docs/**"
       - "CONTRIBUTING.md"
       - "CODE_OF_CONDUCT.md"

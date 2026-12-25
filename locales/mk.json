@@ -3205,6 +3205,8 @@
   "phonePageGetCode": "земи код",
   "phonePageIntro": "Спарете го овој телефон со {name} за да гледате што свири таму и да управувате оттука. {name} ќе ве замоли да го дозволите.",
   "phonePageMoveDown": "Помести надолу",
+  "phonePageMoveTitleDown": "Помести {title} надолу",
+  "phonePageMoveTitleUp": "Помести {title} нагоре",
   "phonePageMoveUp": "Помести нагоре",
   "phonePageName": "Име на овој телефон",
   "phonePageNameNeeded": "Прво дајте му име на овој телефон.",

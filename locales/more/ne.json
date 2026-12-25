@@ -3204,6 +3204,8 @@
   "phonePageGetCode": "कोड लिनुहोस्",
   "phonePageIntro": "त्यहाँ के बजिरहेको छ हेर्न र यहाँबाट नियन्त्रण गर्न यो फोनलाई {name} सँग पेयर गर्नुहोस्। {name} ले तपाईंलाई अनुमति दिन भन्नेछ।",
   "phonePageMoveDown": "तल सार्नुहोस्",
+  "phonePageMoveTitleDown": "{title} तल सार्नुहोस्",
+  "phonePageMoveTitleUp": "{title} माथि सार्नुहोस्",
   "phonePageMoveUp": "माथि सार्नुहोस्",
   "phonePageName": "यो फोनको नाम राख्नुहोस्",
   "phonePageNameNeeded": "पहिले यो फोनको नाम राख्नुहोस्।",

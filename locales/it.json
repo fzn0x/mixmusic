@@ -3205,6 +3205,8 @@
   "phonePageGetCode": "ottieni un codice",
   "phonePageIntro": "Associa questo telefono a {name} per vedere cosa suona lì e controllarlo da qui. {name} ti chiederà di consentirlo.",
   "phonePageMoveDown": "Sposta giù",
+  "phonePageMoveTitleDown": "Sposta {title} giù",
+  "phonePageMoveTitleUp": "Sposta {title} su",
   "phonePageMoveUp": "Sposta su",
   "phonePageName": "Dai un nome a questo telefono",
   "phonePageNameNeeded": "Prima dai un nome a questo telefono.",

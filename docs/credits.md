@@ -195,6 +195,10 @@ of its own.
 - **[Material Color Utilities](https://github.com/material-foundation/material-color-utilities)**,
   by Google, whose HCT colour science the Material themes' colours are a
   port of.
+- **[Phosphor](https://phosphoricons.com)** and
+  **[Qlementine Icons](https://github.com/oclero/qlementine-icons)**, by
+  Olivier Cléro, whose icons are on the badges of the quality of what plays,
+  with the symbol of [Opus](https://opus-codec.org)'s logo.
 - **[Kawarp](https://github.com/better-lyrics/kawarp)**, by Better Lyrics,
   which the moving cover ground is a port of, with the blur and the colour
   of the theme

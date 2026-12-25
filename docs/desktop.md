@@ -234,6 +234,9 @@ leaves the full screen it went into for it.
   next, repeat, the video's switch with **Video quality** and **Lyrics on
   the video** beside it, the column's buttons and the volume. Every control
   has a name for screen readers, and <kbd>Tab</kbd> reaches it.
+- **The quality** of what plays, under the names, in the
+  [badges of the full-screen lyrics](lyrics.md#full-screen-lyrics): rest the
+  pointer on them for the bitrate.
 - **Its column:** **Lyrics**, or a podcast episode's details, or **Up
   next**, at the right. Its button again closes the column, and the cover
   sits in the middle. A music video with no column fills the screen, the

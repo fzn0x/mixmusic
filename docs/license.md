@@ -122,6 +122,8 @@ tells.
 | jfreymuth/vorbis, which decodes Vorbis files | a Go module, by Johann Freymuth | MIT | [internal/audio/LICENSE.vorbis](../internal/audio/LICENSE.vorbis) |
 | go-smb2, which reads network folders over SMB | a Go module, by Hiroshi Ioka, in oiweiwei's fork, go-smb2.fork | BSD 2-Clause | [internal/smb/LICENSE.go-smb2](../internal/smb/LICENSE.go-smb2) |
 | The timing of the words of lyrics as they light, `internal/wordlight` | a port of Braccato's, by Boidushya Bhattacharya and Better Lyrics | MIT | [internal/wordlight/LICENSE.braccato](../internal/wordlight/LICENSE.braccato) |
+| The badges of the quality of what plays, `internal/qualityart` | icons of [Phosphor](https://github.com/phosphor-icons/core), and FLAC's name as its logo writes it, by [Qlementine Icons](https://github.com/oclero/qlementine-icons), by Olivier Cléro | MIT | [LICENSE.phosphor](../internal/qualityart/LICENSE.phosphor), [LICENSE.qlementine-icons](../internal/qualityart/LICENSE.qlementine-icons) |
+| The symbol of Opus on them | the Opus project's, from its logo in libopus | libopus's BSD license | [opus/LICENSE.libopus](../opus/LICENSE.libopus) |
 | The IPA dictionary, downloaded the first time you turn romaji on | kagome-dict's, made from mecab-ipadic 2.7.0-20070801 | MIT for kagome-dict, and the notice of mecab-ipadic | [LICENSE.kagome-dict](../internal/romaji/LICENSE.kagome-dict), [NOTICE.ipadic](../internal/romaji/NOTICE.ipadic) |
 | Selawik, the interface's face | by Microsoft | SIL Open Font License 1.1 | [fonts/OFL.txt](../fonts/OFL.txt) |
 | Quicksand, the Mochi theme's face | by Andrew Paglinawan | SIL Open Font License 1.1 | [fonts/quicksand-OFL.txt](../fonts/quicksand-OFL.txt) |

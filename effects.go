@@ -128,7 +128,7 @@ func (s *shell) groundOf(root ui.Element, mini bool) {
 		s.look.Get()
 		s.prefs.Get()
 		s.ownVer.Get()
-		s.router.Path()
+		s.followGround()
 		s.still()
 		root.Repaint()
 	})
@@ -152,9 +152,23 @@ func (s *shell) groundOn(e ui.Element) {
 		s.play.Get()
 		s.look.Get()
 		s.ownVer.Get()
+		s.followGround()
 		s.still()
 		e.Repaint()
 	})
+}
+
+// followGround has the effect that calls it run again as the page changes,
+// as the full-screen player opens and closes, and as the cover that they are
+// laid on loads. Where nothing shows the moving cover any more, it goes:
+// back on the page, the cover of the song playing then comes at once.
+func (s *shell) followGround() {
+	switch {
+	case s.fullOpen(), s.router.Path() == "/now-playing":
+		s.followBakedCover()
+	case !s.set.GroundUnderBar:
+		s.coverGround.moving.clear()
+	}
 }
 
 // groundPaint paints the theme's ground on the window's box, or is nil

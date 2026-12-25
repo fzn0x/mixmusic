@@ -184,6 +184,9 @@ of its own.
 - **[Material Color Utilities](https://github.com/material-foundation/material-color-utilities)**,
   by Google, whose HCT colour science the Material themes' colours are a
   port of.
+- **[Kawarp](https://github.com/better-lyrics/kawarp)**, by Better Lyrics,
+  which the moving cover ground is a port of, with the speed, the blur and
+  the colour of the theme Lyric Glow, by MatiuxXcd.
 - **[pywal](https://github.com/dylanaraps/pywal)** and
   **[matugen](https://github.com/InioX/matugen)**, whose colour files
   MixMusic follows.

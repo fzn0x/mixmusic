@@ -475,9 +475,11 @@ type lyricsState struct {
 	// full is the full-screen player's column's (fullplayer.go).
 	full lyricsScroll
 	// previewAt is when the preview's made-up song started, in Settings
-	// (lyricspreview.go), and previewBall what its line tells its ball.
-	previewAt   time.Time
-	previewBall ballRig
+	// (lyricspreview.go), previewBall what its line tells its ball, and
+	// previewGround the cover moving behind it.
+	previewAt     time.Time
+	previewBall   ballRig
+	previewGround movingGround
 	// system is the system's language, and languages the choices of the
 	// language lyrics translate to, once asked for.
 	system    string

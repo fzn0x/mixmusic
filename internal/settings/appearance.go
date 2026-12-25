@@ -78,11 +78,14 @@ const (
 	// GroundDrifting is GroundLights, drifting, still while the computer
 	// asks for less motion.
 	GroundDrifting Ground = "drifting-lights"
+	// GroundMoving is the cover, blurred to a wash of its colours that
+	// flows slowly while music plays (#1475), still as GroundDrifting is.
+	GroundMoving Ground = "moving-cover"
 )
 
 // Grounds are the grounds of the now playing page, in the order the
 // settings list them.
-var Grounds = []Ground{GroundTheme, GroundColor, GroundGradient, GroundBlur, GroundBlurGradient, GroundLights, GroundDrifting}
+var Grounds = []Ground{GroundTheme, GroundColor, GroundGradient, GroundBlur, GroundBlurGradient, GroundLights, GroundDrifting, GroundMoving}
 
 // maxFontName bounds the length of the families of TextFont and
 // TitleFont, in bytes.

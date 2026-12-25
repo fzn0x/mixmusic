@@ -236,6 +236,46 @@ func (msgs Messages) AboutNoticeKagome() string {
 	return Catalog.Format(msgs.locale, "aboutNoticeKagome", nil)
 }
 
+// AboutNoticeKawarp says "Kawarp, which the moving cover ground is a port of"
+// in the language the app shows.
+//
+// A licence of Settings › About › Licenses. The moving cover ground is
+// the now playing ground called Moving cover (appearanceGroundMoving), and
+// the full-screen lyrics' ground. Port: its code was rewritten for
+// MixMusic. Kawarp is a name.
+func AboutNoticeKawarp() string {
+	return Catalog.Say("aboutNoticeKawarp", nil)
+}
+
+// AboutNoticeKawarp says "Kawarp, which the moving cover ground is a port of"
+// in the language of msgs.
+//
+// A licence of Settings › About › Licenses. The moving cover ground is
+// the now playing ground called Moving cover (appearanceGroundMoving), and
+// the full-screen lyrics' ground. Port: its code was rewritten for
+// MixMusic. Kawarp is a name.
+func (msgs Messages) AboutNoticeKawarp() string {
+	return Catalog.Format(msgs.locale, "aboutNoticeKawarp", nil)
+}
+
+// AboutNoticeLyricGlow says "Lyric Glow, whose settings the moving cover ground moves by"
+// in the language the app shows.
+//
+// A licence of Settings › About › Licenses. Lyric Glow is the name of a
+// theme, whose speed, blur and colour values the moving cover ground uses.
+func AboutNoticeLyricGlow() string {
+	return Catalog.Say("aboutNoticeLyricGlow", nil)
+}
+
+// AboutNoticeLyricGlow says "Lyric Glow, whose settings the moving cover ground moves by"
+// in the language of msgs.
+//
+// A licence of Settings › About › Licenses. Lyric Glow is the name of a
+// theme, whose speed, blur and colour values the moving cover ground uses.
+func (msgs Messages) AboutNoticeLyricGlow() string {
+	return Catalog.Format(msgs.locale, "aboutNoticeLyricGlow", nil)
+}
+
 // AboutNoticeMaterialColor says "Material Color Utilities, which make the Material themes' colours"
 // in the language the app shows.
 func AboutNoticeMaterialColor() string {
@@ -3958,6 +3998,28 @@ func AppearanceGroundLights() string {
 // what plays over the theme's ground.
 func (msgs Messages) AppearanceGroundLights() string {
 	return Catalog.Format(msgs.locale, "appearanceGroundLights", nil)
+}
+
+// AppearanceGroundMoving says "Moving cover"
+// in the language the app shows.
+//
+// A choice of Now playing ground: the cover of what plays, blurred to a
+// wash of its colours that flows slowly while music plays; it holds still
+// while the computer asks for less motion. Not a film or an animated cover:
+// the cover's colours, moving.
+func AppearanceGroundMoving() string {
+	return Catalog.Say("appearanceGroundMoving", nil)
+}
+
+// AppearanceGroundMoving says "Moving cover"
+// in the language of msgs.
+//
+// A choice of Now playing ground: the cover of what plays, blurred to a
+// wash of its colours that flows slowly while music plays; it holds still
+// while the computer asks for less motion. Not a film or an animated cover:
+// the cover's colours, moving.
+func (msgs Messages) AppearanceGroundMoving() string {
+	return Catalog.Format(msgs.locale, "appearanceGroundMoving", nil)
 }
 
 // AppearanceGroundTheme says "The theme's"

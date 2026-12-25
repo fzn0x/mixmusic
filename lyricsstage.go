@@ -7,6 +7,7 @@ import (
 	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/coverwash"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -63,6 +64,8 @@ type stageState struct {
 	// moved is the song's going on from line to line, which the lines made
 	// again for it fade from (stageLine).
 	moved stageMoved
+	// ground is the cover moving behind the lyrics (movingground.go).
+	ground movingGround
 }
 
 // stageMoved is the line sung the stage's lines of the lyrics of lyrics
@@ -226,7 +229,7 @@ func (s *shell) stageBody(key stageKey) {
 	}
 	ui.OnCleanup(func() {
 		if !s.stageOpen().Peek() {
-			s.stage.look, s.stage.moved = stageLook{}, stageMoved{}
+			s.stage.look, s.stage.moved, s.stage.ground = stageLook{}, stageMoved{}, movingGround{}
 		}
 	})
 	s.stageGround(t, style)
@@ -289,36 +292,45 @@ func (s *shell) stageUpright(t media.Track, w, h, top, bottom float32, style lyr
 }
 
 // stageGround paints the ground of the stage, under what it shows: the
-// track's cover, blurred once as it loads to a wash of its colours, and
-// stretched over it.
+// track's cover, moving slowly while music plays (movingground.go).
 func (s *shell) stageGround(t media.Track, st lyricStyle) {
-	var b *ui.Bitmap
-	accent := s.lk.accent
 	ground := ui.Box().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Right(0), mygostyle.Bottom(0), mygostyle.Left(0)).PassThrough(true)
-	ground.Draw(func(p *ui.Painter, r ui.Rect) { paintStageGround(p, r, b, accent, st.scrim) })
-	if len(t.Artwork) > 0 {
-		url := artworkURL(t.Artwork, 96)
-		// The cover paints as it loads.
-		ui.Effect(func() {
-			b = s.art.blurred(url, 96)
-			ground.Repaint()
-		})
-	}
+	s.coverBehind(ground, &s.stage.ground, st, func() (*bakedCover, bool) { return s.nowBakedCover(t, groundInks{}) })
 }
 
-// paintStageGround paints the ground of the stage on r: the cover b,
-// stretched over it, then a dark layer of the scrim's strength, and a
-// gradient that darkens its foot. Without a cover, the accent's light stands
-// in for it.
-func paintStageGround(p *ui.Painter, r ui.Rect, b *ui.Bitmap, accent mygostyle.Color, scrim float32) {
-	if b != nil {
-		p.Image(b, r, ui.Cover)
-	} else {
-		p.Fill(r, accent.Alpha(0.4), 0)
-	}
-	p.Fill(r, col(color.NRGBA{A: uint8(255 * scrim)}), 0)
-	p.FillGradient(r, ui.LinearGradient{From: mygostyle.Transparent, To: mygostyle.RGBA(0, 0, 0, 120.0/255), Angle: 180}, 0)
+// coverBehind paints the stage's ground in the style st on e, from what
+// ground keeps: the cover that cover gives, as it loads, or none
+// (nowBakedCover), which moves while music plays.
+func (s *shell) coverBehind(e ui.Element, ground *movingGround, st lyricStyle, cover func() (c *bakedCover, none bool)) {
+	var c *bakedCover
+	accent := s.lk.accent
+	e.Draw(func(p *ui.Painter, r ui.Rect) {
+		still := s.still()
+		ground.show(c, p.Now(), still)
+		if ground.cur == nil {
+			// The accent's light stands in for the cover, until it comes, or
+			// where there is none.
+			p.Fill(r, accent.Alpha(0.4), 0)
+			p.Fill(r, col(color.NRGBA{A: uint8(255 * st.scrim)}), 0)
+			p.FillGradient(r, ui.LinearGradient{From: mygostyle.Transparent, To: mygostyle.RGBA(0, 0, 0, stageFoot), Angle: 180}, 0)
+			return
+		}
+		ground.paint(p, r, coverwash.Look{Edge: black, Scrim: st.scrim, Foot: stageFoot}, s.st.Playing, still)
+	})
+	ui.Effect(func() {
+		var none bool
+		if c, none = cover(); none {
+			ground.clear()
+		}
+		s.play.Get()
+		s.still()
+		e.Repaint()
+	})
 }
+
+// stageFoot is how much darker the foot of the stage's ground is than its
+// top, under the style's scrim.
+const stageFoot = 120.0 / 255
 
 // stageCover shows the track's cover, size across, in the style's corners,
 // as it loads.

@@ -133,6 +133,8 @@ var noticeNames = map[string]func() string{
 	"Chromium's Web Audio, which shapes the sound":                                               locales.AboutNoticeWebAudio,
 	"Steinberg's ASIO® SDK, for playing through ASIO drivers on Windows":                         locales.AboutNoticeAsio,
 	"Material Color Utilities, which make the Material themes' colours":                          locales.AboutNoticeMaterialColor,
+	"Kawarp, which the moving cover ground is a port of":                                         locales.AboutNoticeKawarp,
+	"Lyric Glow, whose settings the moving cover ground moves by":                                locales.AboutNoticeLyricGlow,
 	"SponsorBlock's data, the parts of videos MixMusic skips":                                    locales.AboutNoticeSponsorBlock,
 	"Unihan, whose readings of Chinese characters write Chinese lyrics in pinyin":                locales.AboutNoticeUnihan,
 	"pinyin-data and phrase-pinyin-data, the readings of Chinese characters and words in pinyin": locales.AboutNoticePinyin,

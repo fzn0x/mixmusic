@@ -10,8 +10,9 @@ package main
 // pixel by pixel, once, as it loads. A new cover fades in over tintFade, as
 // the themes' effects do, at once while the computer asks for less motion.
 // Each ground is a fill, a gradient or one small bitmap stretched, drawn
-// once for its colours, as Aurora's lights are (#325): only the drifting
-// lights move, a step every auroraFrame.
+// once for its colours, as Aurora's lights are (#325), but for the moving
+// cover's (movingground.go). Only the drifting lights move, a step every
+// auroraFrame, and the moving cover.
 
 import (
 	"image"
@@ -24,6 +25,8 @@ import (
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/coverwash"
+	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -96,12 +99,14 @@ func readableGround(img image.Image, g groundInks) *image.RGBA {
 }
 
 // coverGround is what the now playing ground keeps from frame to frame:
-// the cover's colour as it fades, the lights drawn for their colours, and
-// the blurred cover shown, and the one before it while it fades in.
+// the cover's colour as it fades, the lights drawn for their colours, the
+// blurred cover shown, and the one before it while it fades in, and the
+// moving cover.
 type coverGround struct {
 	tint   tint
 	lights groundLights
 	blur   blurFade
+	moving movingGround
 }
 
 // blurFade is a blurred cover fading in over the one before, since at.
@@ -198,6 +203,23 @@ func (s *shell) nowGroundPaint() func(p *ui.Painter, r ui.Rect) {
 			fade(p)
 		}
 	}
+	if ground == settings.GroundMoving {
+		g := &s.coverGround.moving
+		c, none := s.nowBakedCover(cur.Track, inks)
+		if g.in(k.dark); none {
+			g.clear()
+		}
+		moves, still := s.nowGroundFlows(), s.still()
+		return func(p *ui.Painter, r ui.Rect) {
+			if g.show(c, p.Now(), still); g.cur == nil {
+				// The cover's colour, until the cover comes.
+				p.Fill(r, t.color(p.Now()), 0)
+				fade(p)
+				return
+			}
+			g.paint(p, r, coverwash.Look{Edge: inks.bg}, moves, still)
+		}
+	}
 	// The lights: the cover's colour in two, the accent, as it reads on
 	// the ground, in a third.
 	accent := col(groundReadable(nrgba(k.accentRaw), inks))
@@ -229,6 +251,37 @@ func (s *shell) nowGroundPaint() func(p *ui.Painter, r ui.Rect) {
 	}
 }
 
+// nowBakedCover is t's cover, baked for the moving ground of a theme of
+// inks, or nil while it loads, and none where it has none to load. An
+// effect that reads it follows it.
+func (s *shell) nowBakedCover(t media.Track, inks groundInks) (c *bakedCover, none bool) {
+	if len(t.Artwork) == 0 {
+		return nil, true
+	}
+	return s.art.baked(artworkURL(t.Artwork, coverwash.Size), inks)
+}
+
+// nowGroundFlows tells whether the moving cover moves behind the now
+// playing page, or the full-screen player: while music plays, and the
+// full-screen lyrics, whose ground moves then, don't cover it. Under the
+// player bar on another page, it holds still.
+func (s *shell) nowGroundFlows() bool {
+	return s.st.Playing && !s.stageOpen().Peek() && (s.full.open || ui.Untrack(s.router.Path) == "/now-playing")
+}
+
+// followBakedCover has the effect that calls it run again as the moving
+// ground's cover loads, and as the full-screen lyrics open over it and
+// close, while that is the ground the settings choose.
+func (s *shell) followBakedCover() {
+	if s.set.NowPlayingGround != settings.GroundMoving {
+		return
+	}
+	s.stageOpen().Get()
+	if cur, ok := s.st.Current(); ok {
+		s.nowBakedCover(cur.Track, inksOf(&s.lk))
+	}
+}
+
 // coverCrop is the part of b that covers r, as ui.Cover fits an image: its
 // middle, of r's shape.
 func coverCrop(b *ui.Bitmap, r ui.Rect) ui.Rect {
@@ -256,6 +309,11 @@ func (s *shell) groundUnderBar(bar ui.Element) {
 		s.play.Get()
 		s.prefs.Get()
 		s.look.Get()
+		if s.set.GroundUnderBar {
+			// The moving cover flows on the now playing page alone.
+			s.router.Path()
+			s.followBakedCover()
+		}
 		bar.Repaint()
 	})
 	bar.Draw(func(p *ui.Painter, r ui.Rect) {
@@ -280,7 +338,7 @@ func (s *shell) groundUnderBar(bar ui.Element) {
 func groundChoices() []string {
 	return []string{locales.AppearanceGroundTheme(), locales.AppearanceGroundColor(), locales.AppearanceGroundGradient(),
 		locales.AppearanceGroundBlur(), locales.AppearanceGroundBlurGradient(), locales.AppearanceGroundLights(),
-		locales.AppearanceGroundDrifting()}
+		locales.AppearanceGroundDrifting(), locales.AppearanceGroundMoving()}
 }
 
 func init() { addSettings(colorTypeRows, 25, (*shell).groundRows) }

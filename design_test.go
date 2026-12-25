@@ -92,11 +92,12 @@ func TestLayoutDesignsLayOut(t *testing.T) {
 
 // TestHomeTilesLayOut checks that the user's own tiles on Home follow the
 // layout design: flat fields of the tile colours in Tiles, and cards on
-// the surface, as the covers', in the others.
+// the surface, as the covers', in the others, all on the theme's ground.
 func TestHomeTilesLayOut(t *testing.T) {
 	for _, layout := range settings.Layouts {
 		t.Run(string(layout), func(t *testing.T) {
 			s, tt := themed(t, "mix", layout)
+			s.setPref(func(st *settings.Settings) { st.GlassGround = settings.GroundTheme })
 			show(s, tt, "/")
 			r, ok := tt.Find("0 tracks")
 			if !ok {

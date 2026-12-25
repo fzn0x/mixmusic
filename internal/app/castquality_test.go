@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -87,10 +88,15 @@ func TestCastKeepsItsFile(t *testing.T) {
 	s.keep(song+"?retry=1", next)
 	part("with the next queued", "/yt/abcdefghijk", "BBBB")
 	part("the next song", "/yt/lmnopqrstuv", "ssss")
+	// Cast again, it has another address: a device that kept parts of the
+	// first would join them to the file it starts in now.
+	first := s.url("/yt/abcdefghijk")
 	if err := out.Load(song+"?retry=1", audio.Cue{}); err != nil {
 		t.Fatal(err)
 	}
 	part("cast again", "/yt/abcdefghijk", "ssss")
+	castPart(t, "the address before", first, "BBBB")
+	second := s.url("/yt/abcdefghijk")
 
 	r.SetQuality(stream.QualityBest)
 	part("cast again, after the quality changed back", "/yt/abcdefghijk", "ssss")
@@ -98,7 +104,94 @@ func TestCastKeepsItsFile(t *testing.T) {
 	if len(s.held) != 0 {
 		t.Errorf("it holds the files of %d songs that are neither cast nor queued", len(s.held))
 	}
+	third := s.url("/yt/abcdefghijk")
 	part("queued again later", "/yt/abcdefghijk", "BBBB")
+	if at := s.url("/yt/abcdefghijk"); at != third || third == first || third == second {
+		t.Errorf("the song is at %q, then at %q, after %q and %q", third, at, first, second)
+	}
+}
+
+// castOnFake is an output that casts what s serves to a fake device, q.
+func castOnFake(t *testing.T, r *stream.Resolver) (out *castOut, s *castServer, q *fakeSession) {
+	t.Helper()
+	twoFiles(t, r)
+	loop := net.IPv4(127, 0, 0, 1)
+	s, err := serveToCast(loop, loop, stream.NewProxy(r))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(s.close)
+	q, out = &fakeSession{}, newCastOut(&heardEvents{})
+	t.Cleanup(out.close)
+	out.served, out.fetched, out.keep, out.anew = s.url, s.fetched.Load, s.keep, s.anew
+	out.contentType = func(string, bool) string { return "audio/webm" }
+	out.start(q)
+	return out, s, q
+}
+
+// TestCastAgainHandsAnotherAddress loads a song again with no unload between,
+// as a retry does: the device is handed another address than the first time,
+// which the file found now is at.
+func TestCastAgainHandsAnotherAddress(t *testing.T) {
+	r := stream.NewResolver(nil, "")
+	out, _, q := castOnFake(t, r)
+	load := func(n int, rawURL string) string {
+		t.Helper()
+		if err := out.Load(rawURL, audio.Cue{Autoplay: true}); err != nil {
+			t.Fatal(err)
+		}
+		for deadline := time.Now().Add(20 * time.Second); time.Now().Before(deadline); time.Sleep(time.Millisecond) {
+			q.mu.Lock()
+			loads := q.loads
+			q.mu.Unlock()
+			if len(loads) == n {
+				return strings.TrimSuffix(loads[n-1].URL, "?retry=1")
+			}
+		}
+		t.Fatalf("the device wasn't handed load %d", n)
+		return ""
+	}
+	const song = "http://127.0.0.1:1/yt/abcdefghijk"
+	first := load(1, song)
+	castPart(t, "the first time", first, "BBBB")
+	r.SetQuality(stream.QualitySaver)
+	again := load(2, song+"?retry=1")
+	castPart(t, "again", again, "ssss")
+	if again == first {
+		t.Errorf("both files are at %q", first)
+	}
+}
+
+// TestLoadKeepsTheNextAddress: a renderer went on to its next song by itself,
+// and answers an earlier change of its next one as the player's load of that
+// song begins. The song stays at the address the renderer plays, in its file.
+func TestLoadKeepsTheNextAddress(t *testing.T) {
+	r := stream.NewResolver(nil, "")
+	out, s, _ := castOnFake(t, r)
+	const a, b = "http://127.0.0.1:1/yt/abcdefghijk", "http://127.0.0.1:1/yt/lmnopqrstuv"
+	picking := func() {}
+	out.source = func(rawURL string) (string, string, error) {
+		picking()
+		return stream.Path(castKey(rawURL)), "audio/webm", nil
+	}
+	if err := out.Load(a, audio.Cue{Autoplay: true}); err != nil {
+		t.Fatal(err)
+	}
+	next := s.url(stream.Path(castKey(b)))
+	castPart(t, "b, fetched ahead", next, "BBBB")
+	out.mu.Lock()
+	out.next = castItem{uid: "b", of: b}
+	out.mu.Unlock()
+	r.SetQuality(stream.QualitySaver)
+	out.Unload()
+	picking = out.serveOnly // as syncNext does once the renderer answers
+	if err := out.Load(b, audio.Cue{Autoplay: true}); err != nil {
+		t.Fatal(err)
+	}
+	if at := s.url(stream.Path(castKey(b))); at != next {
+		t.Errorf("b plays at %q, and loads at %q", next, at)
+	}
+	castPart(t, "b, as it plays", next, "BBBB")
 }
 
 // nextServices prepares b, a renderer's next song, at the stream that at
@@ -204,6 +297,9 @@ func rendererKeepsTheNextFile(t *testing.T, at func(player.Source) player.Source
 
 	// Played again from the queue, it starts in the file found now.
 	p.PlayTracks(castTracks("b"), 0)
-	fake.Wait(t, "SetAVTransportURI", 2)
-	castPart(t, "b, cast again", next, "ssss")
+	again := fake.Wait(t, "SetAVTransportURI", 2).Args["CurrentURI"]
+	castPart(t, "b, cast again", again, "ssss")
+	if again == next {
+		t.Errorf("b, cast again in another file, is at the address of the first, %q", next)
+	}
 }

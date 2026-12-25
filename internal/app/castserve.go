@@ -21,6 +21,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -52,9 +53,13 @@ type castServer struct {
 	served  map[string]castServed
 	refused bool
 	// held are the files the songs cast and queued play from, by their paths
-	// of the proxy: a device asks for a song in parts, and gets them all of
-	// the one it started with (#1662).
-	held map[string]*stream.Held
+	// of the proxy, after their turns: a device asks for a song in parts, and
+	// gets them all of the one it started with (#1662). turns counts, by the
+	// songs' audio keys, the files let go before: a song's address has its
+	// turn, as a device may keep what it fetched of an address, though told
+	// not to, and would join it to another file.
+	held  map[string]*stream.Held
+	turns map[string]int
 }
 
 // castServed is what an address handed to a device serves: a path of the
@@ -92,7 +97,7 @@ func serveCast(local, device net.IP, proxy http.Handler, dlna bool) (*castServer
 		return nil, err
 	}
 	s := &castServer{ln: ln, token: hex.EncodeToString(b[:]), device: device, proxy: proxy, dlna: dlna,
-		served: map[string]castServed{}, held: map[string]*stream.Held{}}
+		served: map[string]castServed{}, held: map[string]*stream.Held{}, turns: map[string]int{}}
 	s.srv = &http.Server{Handler: s, ReadHeaderTimeout: 10 * time.Second}
 	if dlna {
 		ln = netutil.LimitListener(ln, castConns)
@@ -123,33 +128,58 @@ func (s *castServer) keep(of ...string) {
 			delete(s.served, at)
 		}
 	}
+	gone := map[string]bool{}
 	for path := range s.held {
-		if !slices.ContainsFunc(of, func(of string) bool { return castKey(of) == castKey(path) }) {
+		if key := castKey(path); !slices.ContainsFunc(of, func(of string) bool { return castKey(of) == key }) {
 			delete(s.held, path)
+			gone[key] = true
 		}
+	}
+	for key := range gone {
+		s.turns[key]++
 	}
 }
 
-// anew has the song of the stream of play from the file found next, as it's
-// cast again: the one it started with may be gone from YouTube.
+// anew has the song of the stream of play from the file found next, at an
+// address of its own, as it's cast again: the one it started with may be gone
+// from YouTube. What the device still asks for at the address before comes from
+// the file before.
 func (s *castServer) anew(of string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	key, before := castKey(of), false
 	for path := range s.held {
-		if castKey(path) == castKey(of) {
-			delete(s.held, path)
+		switch {
+		case castKey(path) != key:
+		case strings.HasPrefix(path, s.turn(key)+stream.Path("")):
+			before = true
+		default:
+			delete(s.held, path) // of an address before the last
 		}
+	}
+	if before {
+		s.turns[key]++
 	}
 }
 
-// holds is the file the song at path, a path of the proxy, plays from.
-func (s *castServer) holds(path string) *stream.Held {
+// turn is what the addresses of the song of key have before their path: nothing
+// the first time it is cast. s.mu is held.
+func (s *castServer) turn(key string) string {
+	if n := s.turns[key]; key != "" && n > 0 {
+		return "/" + strconv.Itoa(n)
+	}
+	return ""
+}
+
+// holds is the file the song at path, a path of the proxy, plays from at the
+// address of turn.
+func (s *castServer) holds(turn, path string) *stream.Held {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	h := s.held[path]
+	h := s.held[turn+path]
 	if h == nil {
 		h = stream.NewHeld()
-		s.held[path] = h
+		s.held[turn+path] = h
 	}
 	return h
 }
@@ -175,9 +205,15 @@ func streamKey(rawURL string) string {
 func (s *castServer) ours(uri string) bool { return strings.Contains(uri, "/"+s.token+"/") }
 
 // url returns the address the device fetches the audio of path at, a path
-// of the proxy, as /yt/<video id>.
+// of the proxy, as /yt/<video id>, in its turn.
 func (s *castServer) url(path string) string {
-	return "http://" + s.ln.Addr().String() + "/" + s.token + path
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	song := path
+	if c, handed := s.served[path]; handed {
+		song = c.path
+	}
+	return "http://" + s.ln.Addr().String() + "/" + s.token + s.turn(castKey(song)) + path
 }
 
 // close stops serving: the device can fetch nothing more.
@@ -195,6 +231,12 @@ func (s *castServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	path, ok := strings.CutPrefix(r.URL.Path, "/"+s.token+"/")
+	turn := ""
+	if n, rest, _ := strings.Cut(path, "/"); strings.HasPrefix(rest, "yt/") {
+		if _, err := strconv.Atoi(n); err == nil {
+			turn, path = "/"+n, rest
+		}
+	}
 	s.mu.Lock()
 	c, handed := s.served["/"+path]
 	s.mu.Unlock()
@@ -225,7 +267,7 @@ func (s *castServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	r2 := r.Clone(r.Context())
 	r2.URL.Path = "/" + path
 	r2.URL.RawPath = ""
-	s.proxy.ServeHTTP(s.holds(r2.URL.Path).Writer(w), r2)
+	s.proxy.ServeHTTP(s.holds(turn, r2.URL.Path).Writer(w), r2)
 }
 
 // turnedAway logs, once, that a request from an address other than the

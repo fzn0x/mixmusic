@@ -220,6 +220,14 @@ func (o *castOut) Load(rawURL string, cue audio.Cue) error {
 	if o.adopt(rawURL, cue) {
 		return nil
 	}
+	// Another stream of the same video, as the signed-out one, or its 5.1
+	// audio, is what the renderer plays too: both are served from one path.
+	o.mu.Lock()
+	went := castKey(o.went) != "" && castKey(o.went) == castKey(rawURL)
+	o.mu.Unlock()
+	if o.anew != nil && !went {
+		o.anew(rawURL)
+	}
 	path, contentType, err := o.pick(rawURL)
 	if err != nil {
 		go o.events.Error(err)
@@ -232,24 +240,20 @@ func (o *castOut) Load(rawURL string, cue audio.Cue) error {
 	o.gen++
 	gen := o.gen
 	o.loading, o.idle = true, false
+	// One takes over from the other at once, for the server keeps the song's
+	// file by either (serveOnly).
+	o.went = ""
 	o.loadedURL, o.loadedCue, o.at, o.uid = rawURL, cue, cue.Start, o.toldCur
 	o.pos, o.posAt, o.state = cue.Start, time.Now(), cast.Buffering
 	o.wantPlay = cue.Autoplay
 	// The device's queue starts again from the entry loaded.
 	o.dropQueue()
-	// Another stream of the same video, as the signed-out one, or its 5.1
-	// audio, is what the renderer plays too: both are served from one path.
-	went := castKey(o.went) != "" && castKey(o.went) == castKey(rawURL)
-	o.went = ""
 	first, ahead := castItem{uid: o.uid, of: rawURL}, o.toldAhead
 	o.mu.Unlock()
 	if t := cue.Track; t != nil {
 		o.describe(&m, *t, rawURL)
 	}
 	o.serveOnly()
-	if o.anew != nil && !went {
-		o.anew(rawURL)
-	}
 	o.native(true)
 	o.load(gen, m, cue.Speed, first, ahead)
 	return nil

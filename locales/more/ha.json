@@ -4756,6 +4756,8 @@
   "volumeCurveNatural": "na halitta",
   "volumeCurveTitle": "Lanƙwasar ƙara",
   "volumeMute": "Rufe sauti",
+  "volumePauseAtZero": "Dakata idan ƙara ta kai 0",
+  "volumePauseAtZeroDescription": "Rage ƙara zuwa 0 yana dakatar da kiɗa, ƙara ta kuma yana ci gaba da kunna shi daga wurin. Rufe sauti ba ya dakatar da shi.",
   "volumeUnmute": "Buɗe sauti",
   "wavyProgressDescription": "Ɓangaren da aka kunna na sandar matsawa raƙumin ruwa ne mai laushi da yake motsi yayin da kiɗa yake kunnawa kuma yake kwanciya lebur idan an dakata. Yana tsayawa cak yayin da tsarinka yake neman ƙarancin motsi.",
   "wavyProgressTitle": "Sandar ci gaba mai raƙuman ruwa",

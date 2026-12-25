@@ -74,6 +74,11 @@ func (a *App) playSettings(s settings.Settings) settings.Settings {
 	if mode := PlayerSpotifyPlays(s.SpotifyPlays(), a.spotifySession()); mode != s.SpotifyPlays() {
 		s.SpotifyPlayback = mode
 	}
+	if onPhone {
+		// A phone, whose own buttons set the volume, has no switch of it:
+		// a computer's backup may have it on (#1568).
+		s.PauseAtZero = false
+	}
 	return s
 }
 

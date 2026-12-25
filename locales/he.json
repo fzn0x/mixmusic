@@ -4757,6 +4757,8 @@
   "volumeCurveNatural": "טבעית",
   "volumeCurveTitle": "עקומת עוצמת הקול",
   "volumeMute": "השתקה",
+  "volumePauseAtZero": "השהיה בעוצמת קול 0",
+  "volumePauseAtZeroDescription": "הנמכת עוצמת הקול ל-0 משהה את המוזיקה, והגברתה ממשיכה לנגן מאותה נקודה. השתקה לא משהה אותה.",
   "volumeUnmute": "ביטול השתקה",
   "wavyProgressDescription": "החלק שהושמע בסרגל ההתקדמות הוא גל עדין שנע בזמן שהמוזיקה מושמעת ושוכב שטוח כשהיא מושהית. הוא נשאר במקומו כשהמערכת מבקשת פחות תנועה.",
   "wavyProgressTitle": "סרגל התקדמות גלי",

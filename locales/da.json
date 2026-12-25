@@ -4757,6 +4757,8 @@
   "volumeCurveNatural": "naturlig",
   "volumeCurveTitle": "Lydstyrkekurve",
   "volumeMute": "Slå lyden fra",
+  "volumePauseAtZero": "Pause ved lydstyrke 0",
+  "volumePauseAtZeroDescription": "Når du skruer lydstyrken ned til 0, sættes musikken på pause, og når du skruer op, spiller den videre derfra. Den sættes ikke på pause, når du slår lyden fra.",
   "volumeUnmute": "Slå lyden til",
   "wavyProgressDescription": "Den afspillede del af tidslinjen er en blid bølge, der bevæger sig, mens musik afspilles, og ligger fladt, når der er pause. Den holder sig stille, mens dit system beder om mindre bevægelse.",
   "wavyProgressTitle": "Bølgende statuslinje",

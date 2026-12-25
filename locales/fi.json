@@ -4757,6 +4757,8 @@
   "volumeCurveNatural": "luonnollinen",
   "volumeCurveTitle": "Äänenvoimakkuuskäyrä",
   "volumeMute": "Mykistä",
+  "volumePauseAtZero": "Keskeytä, kun äänenvoimakkuus on 0",
+  "volumePauseAtZeroDescription": "Äänenvoimakkuuden laskeminen nollaan keskeyttää musiikin, ja nostaminen jatkaa sitä samasta kohdasta. Mykistys ei keskeytä sitä.",
   "volumeUnmute": "Poista mykistys",
   "wavyProgressDescription": "Edistymispalkin toistettu osa on lempeä aalto, joka liikkuu musiikin soidessa ja on tasainen, kun se on keskeytetty. Se pysyy paikallaan, kun järjestelmäsi pyytää vähemmän liikettä.",
   "wavyProgressTitle": "Aaltoileva edistymispalkki",

@@ -4757,6 +4757,8 @@
   "volumeCurveNatural": "naturlig",
   "volumeCurveTitle": "Volumkurve",
   "volumeMute": "Demp",
+  "volumePauseAtZero": "Pause ved volum 0",
+  "volumePauseAtZeroDescription": "Når du skrur volumet ned til 0, settes musikken på pause, og når du skrur opp, spiller den videre derfra. Demping setter den ikke på pause.",
   "volumeUnmute": "Opphev demping",
   "wavyProgressDescription": "Den spilte delen av spolelinjen er en myk bølge som beveger seg mens musikk spilles og ligger flat mens den er på pause. Den står stille mens systemet ditt ber om mindre bevegelse.",
   "wavyProgressTitle": "Bølgete fremdriftslinje",

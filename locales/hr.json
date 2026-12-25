@@ -4757,6 +4757,8 @@
   "volumeCurveNatural": "prirodna",
   "volumeCurveTitle": "Krivulja glasnoće",
   "volumeMute": "Utišaj",
+  "volumePauseAtZero": "Pauziraj pri glasnoći 0",
+  "volumePauseAtZeroDescription": "Smanjivanje glasnoće na 0 pauzira glazbu, a pojačavanje je nastavlja od istog mjesta. Isključivanje zvuka je ne pauzira.",
   "volumeUnmute": "Uključi zvuk",
   "wavyProgressDescription": "Odsvirani dio trake za premotavanje je blagi val koji se kreće dok glazba svira i leži ravno dok je pauzirana. Miruje dok vaš sustav traži manje kretanja.",
   "wavyProgressTitle": "Valovita traka napretka",

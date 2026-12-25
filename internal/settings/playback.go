@@ -251,6 +251,10 @@ type Playback struct {
 	// VolumeCurve is how the positions of the volume slider sound, in
 	// MixMusic's own player and in Spotify's alike (#383): Natural at first.
 	VolumeCurve volume.Curve `json:"volumeCurve"`
+	// PauseAtZero pauses the music as its volume is turned down to 0, and
+	// plays it on from there as it is turned up again: Pause at volume 0
+	// (#1568). It is off at first.
+	PauseAtZero bool `json:"pauseAtZero"`
 	// Volume is from 0 to 1.
 	Volume float64 `json:"volume"`
 }

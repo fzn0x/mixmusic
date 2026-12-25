@@ -4757,6 +4757,8 @@
   "volumeCurveNatural": "natuurlijk",
   "volumeCurveTitle": "Volumecurve",
   "volumeMute": "Dempen",
+  "volumePauseAtZero": "Pauzeren bij volume 0",
+  "volumePauseAtZeroDescription": "Als je het volume op 0 zet, pauzeert de muziek, en als je het harder zet, speelt die vanaf daar verder. Dempen pauzeert de muziek niet.",
   "volumeUnmute": "Dempen opheffen",
   "wavyProgressDescription": "Het afgespeelde deel van de voortgangsbalk is een zachte golf die beweegt terwijl er muziek speelt en vlak ligt als het gepauzeerd is. Hij blijft stil als je systeem om minder beweging vraagt.",
   "wavyProgressTitle": "Golvende voortgangsbalk",

@@ -4757,6 +4757,8 @@
   "volumeCurveNatural": "přirozená",
   "volumeCurveTitle": "Křivka hlasitosti",
   "volumeMute": "Ztlumit",
+  "volumePauseAtZero": "Pozastavit při hlasitosti 0",
+  "volumePauseAtZeroDescription": "Snížení hlasitosti na 0 hudbu pozastaví a po zvýšení hraje dál od stejného místa. Ztlumení ji nepozastaví.",
   "volumeUnmute": "Zrušit ztlumení",
   "wavyProgressDescription": "Přehraná část posuvníku je jemná vlnka, která se pohybuje, když hraje hudba, a při pozastavení leží rovně. Zůstává v klidu, když váš systém žádá méně pohybu.",
   "wavyProgressTitle": "Vlnitý ukazatel průběhu",

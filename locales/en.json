@@ -21639,6 +21639,14 @@
   "volumeCurveNatural": "natural",
   "volumeCurveTitle": "Volume curve",
   "volumeMute": "Mute",
+  "volumePauseAtZero": "Pause at volume 0",
+  "@volumePauseAtZero": {
+    "description": "A switch in Settings › Playback › Volume, under Volume curve (volumeCurveTitle), off at first: the music pauses as the listener turns the volume down to 0. Say volume as volumeCurveGroup does, and keep the 0 a digit."
+  },
+  "volumePauseAtZeroDescription": "Turning the volume down to 0 pauses the music, and turning it up plays on from there. Muting doesn't pause it.",
+  "@volumePauseAtZeroDescription": {
+    "description": "Under Pause at volume 0 (volumePauseAtZero) in Settings › Playback › Volume. Muting is what the speaker button beside the volume does (volumeMute): the music plays on without a sound."
+  },
   "volumeUnmute": "Unmute",
   "wavyProgressDescription": "The played part of the seek bar is a gentle wave that moves while music plays and lies flat while it's paused. It holds still while your system asks for less motion.",
   "wavyProgressTitle": "Wavy progress bar",

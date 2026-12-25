@@ -4757,6 +4757,8 @@
   "volumeCurveNatural": "e natyrshme",
   "volumeCurveTitle": "Kurba e volumit",
   "volumeMute": "Hesht",
+  "volumePauseAtZero": "Ndalo përkohësisht kur volumi është 0",
+  "volumePauseAtZeroDescription": "Ulja e volumit në 0 e ndalon përkohësisht muzikën, dhe ngritja e tij e vazhdon nga aty. Heshtja nuk e ndalon.",
   "volumeUnmute": "Hiq heshtjen",
   "wavyProgressDescription": "Pjesa e luajtur e shiritit të progresit është një valë e butë që lëviz ndërsa luhet muzika dhe qëndron e shtrirë kur është në pushim. Qëndron e palëvizur kur sistemi juaj kërkon më pak lëvizje.",
   "wavyProgressTitle": "Shirit progresi valëzues",

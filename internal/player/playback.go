@@ -178,18 +178,29 @@ func (p *Player) halt() {
 }
 
 // Play plays, or the queue from its start when nothing is current.
-func (p *Player) Play() { p.do(p.play) }
+func (p *Player) Play() {
+	p.do(func() {
+		p.zeroListener()
+		p.play()
+	})
+}
 
 // Pause pauses.
 func (p *Player) Pause() {
 	p.do(func() {
 		p.otherUser()
+		p.zeroListener()
 		p.pause()
 	})
 }
 
 // Toggle plays or pauses.
-func (p *Player) Toggle() { p.do(p.toggle) }
+func (p *Player) Toggle() {
+	p.do(func() {
+		p.zeroListener()
+		p.toggle()
+	})
+}
 
 // ToggleOnce plays or pauses, but not again within a moment: for the
 // media keys.
@@ -197,6 +208,7 @@ func (p *Player) ToggleOnce() {
 	p.do(func() {
 		if now := time.Now(); now.Sub(p.lastToggle) >= toggleDebounce {
 			p.lastToggle = now
+			p.zeroListener()
 			p.toggle()
 		}
 	})
@@ -269,6 +281,7 @@ func (p *Player) SessionChanged(s settings.Settings) { p.settingsChanged(s, true
 func (p *Player) settingsChanged(s settings.Settings, session bool) {
 	p.do(func() {
 		p.otherSettings(s)
+		p.zeroSettings(s)
 		if !s.Autoplay {
 			p.dropRadioAhead()
 		}
@@ -1074,6 +1087,7 @@ func (p *Player) play() {
 	if p.s.Loading {
 		return // it plays once loaded
 	}
+	p.zeroAsked(true)
 	if _, ok := p.s.Current(); !ok {
 		if i := p.s.nextIndex(); i >= 0 {
 			p.playAt(i, 0, true)
@@ -1112,6 +1126,7 @@ func (p *Player) pause() {
 	if p.s.Loading {
 		return // a track loading plays: only another track stops it
 	}
+	p.zeroAsked(false)
 	if p.connect.active() {
 		p.connect.pause()
 		return
@@ -1253,10 +1268,15 @@ func (p *Player) setVolume(v float64) {
 		return
 	}
 	v = min(max(v, 0), 1)
+	if v < 1e-9 {
+		v = 0 // the steps down, of 0.05, end a hair above it
+	}
+	was := p.s.Volume
 	p.s.Volume = v
 	p.s.Muted = false
 	p.apply()
 	p.emit(StateChange)
+	p.zeroVolume(was)
 	if p.out.Stream != nil {
 		return // the device's own, which the settings don't keep
 	}

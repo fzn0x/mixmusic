@@ -258,6 +258,7 @@ Moving a slider makes the preset Custom.
 See [the volume](playing-music.md#even-loudness-volume-levelling-and-the-volume).
 
 - **Volume curve**: Natural, even steps of loudness, or Linear, where the level grows evenly along the slider.
+- **Pause at volume 0**, off at first: pauses the music as you turn the volume down to 0, and plays on from there as you turn it up. On computers: a phone's, a tablet's or a TV's own buttons set its volume.
 
 #### Lyrics
 

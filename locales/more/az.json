@@ -4756,6 +4756,8 @@
   "volumeCurveNatural": "təbii",
   "volumeCurveTitle": "Səs əyrisi",
   "volumeMute": "Səsi bağla",
+  "volumePauseAtZero": "Səs 0 olanda fasilə ver",
+  "volumePauseAtZeroDescription": "Səsi 0-a endirmək musiqini fasiləyə verir, artırmaq isə onu qaldığı yerdən davam etdirir. Səsi bağlamaq fasilə vermir.",
   "volumeUnmute": "Səsi aç",
   "wavyProgressDescription": "İrəli-geri çəkmə zolağının oxunmuş hissəsi musiqi oxunarkən hərəkət edən, fasilədə isə düz qalan yumşaq dalğadır. Sisteminiz daha az hərəkət istədikdə qımıldamır.",
   "wavyProgressTitle": "Dalğalı irəliləyiş zolağı",

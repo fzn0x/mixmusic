@@ -4757,6 +4757,8 @@
   "volumeCurveNatural": "doğal",
   "volumeCurveTitle": "Ses düzeyi eğrisi",
   "volumeMute": "Sesi kapat",
+  "volumePauseAtZero": "Ses düzeyi 0 olunca duraklat",
+  "volumePauseAtZeroDescription": "Sesi 0'a kadar kısmak müziği duraklatır, açmak ise kaldığı yerden sürdürür. Sesi kapatmak müziği duraklatmaz.",
   "volumeUnmute": "Sesi aç",
   "wavyProgressDescription": "İlerleme çubuğunun çalınan kısmı, müzik çalarken hareket eden ve duraklatılınca düz duran hafif bir dalgadır. Sisteminiz daha az hareket isterken durağan kalır.",
   "wavyProgressTitle": "Dalgalı ilerleme çubuğu",

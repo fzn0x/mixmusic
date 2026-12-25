@@ -4757,6 +4757,8 @@
   "volumeCurveNatural": "naturlig",
   "volumeCurveTitle": "Volymkurva",
   "volumeMute": "Ljud av",
+  "volumePauseAtZero": "Pausa vid volym 0",
+  "volumePauseAtZeroDescription": "När du sänker volymen till 0 pausas musiken, och när du höjer den spelas musiken vidare därifrån. Ljud av pausar den inte.",
   "volumeUnmute": "Ljud på",
   "wavyProgressDescription": "Den spelade delen av spolningsfältet är en mjuk våg som rör sig medan musik spelas och ligger platt när musiken är pausad. Den står still medan ditt system ber om mindre rörelse.",
   "wavyProgressTitle": "Vågigt förloppsfält",

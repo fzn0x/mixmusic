@@ -4757,6 +4757,8 @@
   "volumeCurveNatural": "semula jadi",
   "volumeCurveTitle": "Lengkung kelantangan",
   "volumeMute": "Senyap",
+  "volumePauseAtZero": "Jeda pada kelantangan 0",
+  "volumePauseAtZeroDescription": "Menurunkan kelantangan ke 0 menjeda muzik, dan menaikkannya menyambung muzik dari situ. Menyenyapkannya tidak menjeda muzik.",
   "volumeUnmute": "Nyahsenyap",
   "wavyProgressDescription": "Bahagian bar kemajuan yang telah dimainkan ialah gelombang lembut yang bergerak semasa muzik dimainkan dan mendatar semasa dijeda. Ia kekal pegun semasa sistem anda meminta kurang gerakan.",
   "wavyProgressTitle": "Bar kemajuan beralun",

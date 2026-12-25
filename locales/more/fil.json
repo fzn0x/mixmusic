@@ -4756,6 +4756,8 @@
   "volumeCurveNatural": "natural",
   "volumeCurveTitle": "Volume curve",
   "volumeMute": "I-mute",
+  "volumePauseAtZero": "I-pause kapag 0 ang volume",
+  "volumePauseAtZeroDescription": "Napo-pause ang musika kapag hininaan ang volume hanggang 0, at nagpapatuloy ito mula roon kapag nilakasan. Hindi ito napo-pause ng pag-mute.",
   "volumeUnmute": "I-unmute",
   "wavyProgressDescription": "Ang napatugtog na bahagi ng seek bar ay banayad na alon na gumagalaw habang tumutugtog ang musika at patag habang naka-pause ito. Nananatili itong hindi gumagalaw habang humihingi ang system mo ng mas kaunting galaw.",
   "wavyProgressTitle": "Wavy na progress bar",

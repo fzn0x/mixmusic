@@ -4757,6 +4757,8 @@
   "volumeCurveNatural": "自然",
   "volumeCurveTitle": "音量カーブ",
   "volumeMute": "ミュート",
+  "volumePauseAtZero": "音量0で一時停止",
+  "volumePauseAtZeroDescription": "音量を0まで下げると音楽を一時停止し、上げるとその続きから再生します。ミュートでは一時停止しません。",
   "volumeUnmute": "ミュート解除",
   "wavyProgressDescription": "シークバーの再生済みの部分が、音楽の再生中は動き、一時停止中は平らになる、ゆるやかな波になります。システムが動きを減らす設定の間は、動きません。",
   "wavyProgressTitle": "波状のプログレスバー",

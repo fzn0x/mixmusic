@@ -4757,6 +4757,8 @@
   "volumeCurveNatural": "自然",
   "volumeCurveTitle": "音量曲線",
   "volumeMute": "靜音",
+  "volumePauseAtZero": "音量為 0 時暫停",
+  "volumePauseAtZeroDescription": "將音量調到 0 會暫停音樂，調高後從暫停處繼續播放。靜音不會暫停音樂。",
   "volumeUnmute": "取消靜音",
   "wavyProgressDescription": "進度列已播放的部分是一道平緩的波浪，音樂播放時會移動，暫停時則保持平直。當系統要求減少動態效果時，它會保持靜止。",
   "wavyProgressTitle": "波浪形進度列",

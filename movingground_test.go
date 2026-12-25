@@ -344,7 +344,7 @@ func TestMovingGroundRate(t *testing.T) {
 	onPhone = false
 	computer, slow := new(movingGround).fps(true), new(movingGround).fps(false)
 	onPhone = true
-	if phone := new(movingGround).fps(true); computer != 20 || phone != 15 || slow != 15 {
+	if phone := new(movingGround).fps(true); computer != 25 || phone != 20 || slow != 20 {
 		t.Errorf("the ground asks for %v frames a second, %v on a phone and %v without a GPU", computer, phone, slow)
 	}
 	onPhone = false

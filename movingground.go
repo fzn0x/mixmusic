@@ -31,14 +31,16 @@ import (
 
 // The frames a second the ground moves at, and the slower ones on phones,
 // tablets and TVs, and without a GPU. Each has the whole window drawn again,
-// which is what the ground costs. It is as smooth at these as at the
-// display's rate: from one frame to the next, a pixel changes by a few
-// levels of 255 at most, under covers of the strongest colours. A beat that
-// swells it moves it further, so for as long as one does, a seventh of a
-// second, it has more: about beatRate, or beatRateSlim there.
+// which is what the ground costs. It looks as smooth at these as at the
+// display's rate: from one frame to the next, a pixel changes by a level or so
+// of 255, and by some 20 at most, under covers of the strongest colours. A beat
+// that swells it moves it further, so for as long as one does, a seventh of a
+// second, it has more: about beatRate, or beatRateSlim there. A display shows
+// a whole number of its refreshes to a frame: of movingRate, one of 60 or 120 a
+// second shows 30, and one of 50 or 75 shows 25.
 const (
-	movingRate     = 20
-	movingRateSlim = 15
+	movingRate     = 25
+	movingRateSlim = 20
 	beatRate       = 60
 	beatRateSlim   = 30
 )

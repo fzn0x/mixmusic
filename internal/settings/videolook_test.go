@@ -60,6 +60,41 @@ func TestGroundAndTypeface(t *testing.T) {
 	}
 }
 
+// TestGlassGround keeps the Glass layout's ground apart from the other
+// layouts': the theme's in new installs, theirs in settings from before it had
+// one, and the user's own once the file has it. A moving cover of before, in the
+// Glass layout, was chosen for it, and leaves the others.
+func TestGlassGround(t *testing.T) {
+	for _, c := range []struct {
+		file          string
+		others, glass Ground
+	}{
+		{`{}`, GroundTheme, GroundTheme},
+		{`{"nowPlayingGround":"moving-cover"}`, GroundMoving, GroundMoving},
+		{`{"layout":"blend","nowPlayingGround":"moving-cover"}`, GroundMoving, GroundMoving},
+		{`{"layout":"glass","nowPlayingGround":"moving-cover"}`, GroundTheme, GroundMoving},
+		{`{"layout":"glass","nowPlayingGround":"blur"}`, GroundBlur, GroundBlur},
+		{`{"layout":"glass","nowPlayingGround":"moving-cover","glassGround":""}`, GroundMoving, GroundTheme},
+		{`{"nowPlayingGround":"","glassGround":"moving-cover"}`, GroundTheme, GroundMoving},
+		{`{"nowPlayingGround":"blur","glassGround":""}`, GroundBlur, GroundTheme},
+		{`{"nowPlayingGround":"blur","glassGround":"sparkles"}`, GroundBlur, GroundTheme},
+	} {
+		s, err := Decode([]byte(c.file))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, l := range Layouts {
+			want := c.others
+			if l == LayoutGlass {
+				want = c.glass
+			}
+			if s.Layout = l; *s.LayoutGround() != want {
+				t.Errorf("%s: %s has the ground %q, want %q", c.file, l, *s.LayoutGround(), want)
+			}
+		}
+	}
+}
+
 // TestSongVideos keeps the picture of songs' music videos off in new
 // installs and in the settings of earlier versions (#686), and on once the
 // user turned it on.

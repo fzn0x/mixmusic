@@ -361,10 +361,10 @@ func (s *shell) topVeil(depth func() float32) {
 }
 
 // glassGround tells whether the moving cover lies behind the whole window,
-// on every page: in the Glass layout, while it is the ground chosen for
-// Now playing, and no picture of the user's own is.
+// on every page: in the Glass layout, while it is the ground chosen there
+// for Now playing, and no picture of the user's own is.
 func (s *shell) glassGround() bool {
-	return s.lk.glass && s.set.NowPlayingGround == settings.GroundMoving && !s.set.Background.Shows()
+	return s.lk.glass && s.set.GlassGround == settings.GroundMoving && !s.set.Background.Shows()
 }
 
 // keepsClear has e, a control of a page, or a text with links, come out from

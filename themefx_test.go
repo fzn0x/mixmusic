@@ -139,8 +139,8 @@ func TestToned(t *testing.T) {
 }
 
 // TestFollowArtworkForGround asks for the colour of the cover where the
-// accent follows it, or where the theme's ground takes it, and not
-// otherwise.
+// accent follows it, or where the theme's ground takes it, or the now playing
+// ground of the layout, and not otherwise.
 func TestFollowArtworkForGround(t *testing.T) {
 	s := newTestShell(t)
 	tr := testTracks[0]
@@ -160,6 +160,15 @@ func TestFollowArtworkForGround(t *testing.T) {
 		s.followArtwork()
 		if s.artURL == "" {
 			t.Errorf("%+v didn't ask for the cover's colour", fx)
+		}
+	}
+	s.lk.fx = effects{}
+	for _, l := range settings.Layouts {
+		s.artURL = ""
+		s.setPref(func(st *settings.Settings) { st.Layout, st.GlassGround = l, settings.GroundColor })
+		s.followArtwork()
+		if asked := s.artURL != ""; asked != (l == settings.LayoutGlass) {
+			t.Errorf("%s, with a ground of the cover in the Glass layout, asked for its colour: %v", l, asked)
 		}
 	}
 }

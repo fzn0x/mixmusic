@@ -73,6 +73,9 @@ var idRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,63}$`)
 // ID of an application of theirs. Those settings show what plays now,
 // unless the user had pasted an ID and turned it off. Settings from before
 // MixMusic asked which services to show (#951) never ask: they keep both.
+// Settings from before the Glass layout had a ground of its own give it the
+// one of the other layouts, which it showed; and a moving cover chosen in that
+// layout goes there, rather than stay in the others.
 func (s *Settings) UnmarshalJSON(data []byte) error {
 	type plain Settings
 	if err := json.Unmarshal(data, (*plain)(s)); err != nil {
@@ -80,9 +83,10 @@ func (s *Settings) UnmarshalJSON(data []byte) error {
 	}
 	s.readPaths()
 	var keys struct {
-		Before  *bool `json:"discordPresence"`
-		Now     *bool `json:"showOnDiscord"`
-		Offered *bool `json:"servicesOffered"`
+		Before  *bool   `json:"discordPresence"`
+		Now     *bool   `json:"showOnDiscord"`
+		Offered *bool   `json:"servicesOffered"`
+		Glass   *Ground `json:"glassGround"`
 	}
 	if json.Unmarshal(data, &keys) != nil {
 		return nil
@@ -92,6 +96,12 @@ func (s *Settings) UnmarshalJSON(data []byte) error {
 	}
 	if keys.Offered == nil {
 		s.ServicesOffered = true
+	}
+	if keys.Glass == nil {
+		s.GlassGround = s.NowPlayingGround
+		if s.Layout == LayoutGlass && s.NowPlayingGround == GroundMoving {
+			s.NowPlayingGround = GroundTheme
+		}
 	}
 	return nil
 }

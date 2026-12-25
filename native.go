@@ -837,7 +837,7 @@ func (s *shell) followArtwork() {
 			s.restyle()
 		}
 		return
-	case !s.set.DynamicAccent && !s.lk.fx.wash && !s.lk.fx.cover && s.set.NowPlayingGround == settings.GroundTheme, url == s.artURL:
+	case !s.set.DynamicAccent && !s.lk.fx.wash && !s.lk.fx.cover && *s.set.LayoutGround() == settings.GroundTheme, url == s.artURL:
 		return
 	}
 	s.artURL = url

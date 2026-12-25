@@ -46,7 +46,7 @@ func (s *shell) backgroundSettings() {
 		s.row(locales.BackgroundMiniPlayer(), "", func() {
 			s.toggle(func(st *settings.Settings) *bool { return &st.Background.MiniPlayer }, locales.BackgroundMiniPlayer()).Key("background-mini")
 		}, backgroundWords...)
-		if s.set.NowPlayingGround != settings.GroundTheme {
+		if *s.set.LayoutGround() != settings.GroundTheme {
 			s.show(func() {
 				s.settingRow(func(text ui.Element) {
 					text.Children(func() {

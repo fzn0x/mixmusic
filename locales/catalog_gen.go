@@ -210,6 +210,28 @@ func (msgs Messages) AboutNoticeBraccato() string {
 	return Catalog.Format(msgs.locale, "aboutNoticeBraccato", nil)
 }
 
+// AboutNoticeClarity says "Clarity, whose player bar the Glass layout's is after"
+// in the language the app shows.
+//
+// The name of a license in Settings › About › Licenses: that of
+// Clarity, a theme whose player bar the one of the layout Glass
+// (appearanceLayoutGlass) is modelled on. Clarity is a name: keep it as it
+// is.
+func AboutNoticeClarity() string {
+	return Catalog.Say("aboutNoticeClarity", nil)
+}
+
+// AboutNoticeClarity says "Clarity, whose player bar the Glass layout's is after"
+// in the language of msgs.
+//
+// The name of a license in Settings › About › Licenses: that of
+// Clarity, a theme whose player bar the one of the layout Glass
+// (appearanceLayoutGlass) is modelled on. Clarity is a name: keep it as it
+// is.
+func (msgs Messages) AboutNoticeClarity() string {
+	return Catalog.Format(msgs.locale, "aboutNoticeClarity", nil)
+}
+
 // AboutNoticeDiscord says "Discord's Social SDK, which shows what plays on Discord from this device"
 // in the language the app shows.
 //
@@ -4236,6 +4258,44 @@ func AppearanceLayoutExpressiveDescription() string {
 // in the language of msgs.
 func (msgs Messages) AppearanceLayoutExpressiveDescription() string {
 	return Catalog.Format(msgs.locale, "appearanceLayoutExpressiveDescription", nil)
+}
+
+// AppearanceLayoutGlass says "Glass"
+// in the language the app shows.
+//
+// A choice of Settings › Appearance › Layout, beside Blend, Expressive,
+// Crate and Tiles: glass, the material.
+func AppearanceLayoutGlass() string {
+	return Catalog.Say("appearanceLayoutGlass", nil)
+}
+
+// AppearanceLayoutGlass says "Glass"
+// in the language of msgs.
+//
+// A choice of Settings › Appearance › Layout, beside Blend, Expressive,
+// Crate and Tiles: glass, the material.
+func (msgs Messages) AppearanceLayoutGlass() string {
+	return Catalog.Format(msgs.locale, "appearanceLayoutGlass", nil)
+}
+
+// AppearanceLayoutGlassDescription says "Frosted glass over one ground behind the whole window: the pages run under the top bar and a floating player bar, whi…"
+// in the language the app shows.
+//
+// What the layout Glass looks like, under its name. Moving cover is a
+// choice of Now playing ground (appearanceGroundMoving): name both as they
+// are named there.
+func AppearanceLayoutGlassDescription() string {
+	return Catalog.Say("appearanceLayoutGlassDescription", nil)
+}
+
+// AppearanceLayoutGlassDescription says "Frosted glass over one ground behind the whole window: the pages run under the top bar and a floating player bar, whi…"
+// in the language of msgs.
+//
+// What the layout Glass looks like, under its name. Moving cover is a
+// choice of Now playing ground (appearanceGroundMoving): name both as they
+// are named there.
+func (msgs Messages) AppearanceLayoutGlassDescription() string {
+	return Catalog.Format(msgs.locale, "appearanceLayoutGlassDescription", nil)
 }
 
 // AppearanceLayoutTiles says "Tiles"

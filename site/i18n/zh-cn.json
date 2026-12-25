@@ -74,8 +74,6 @@
   "MixMusic's search page for YOASOBI: pivots for songs, videos, albums, artists, playlists and podcasts, and the songs YouTube Music finds, each marked with its service.": "MixMusic 中搜索 YOASOBI 的页面：有歌曲、视频、专辑、艺人、歌单和播客的分类标签，以及 YouTube Music 找到的歌曲，每首都标明了所属服务。",
   "One search box for both services": "一个搜索框，同时搜两个服务",
   "Suggestions come as you type, and the songs, albums, artists, playlists and podcasts of Spotify and YouTube Music land in the same lists, each with a mark of where it comes from. YouTube's videos, such as DJ sets and live recordings, have a list of their own.": "输入时就会出现搜索建议，Spotify 和 YouTube Music 的歌曲、专辑、艺人、歌单和播客会出现在同样的列表里，每条都标有来自哪个服务。YouTube 的视频，比如 DJ 现场混音和演唱会录像，有单独的列表。",
-  "A disc for Spotify": "圆盘代表 Spotify",
-  "A square for YouTube Music": "方块代表 YouTube Music",
   "YouTube Music needs no account. Spotify joins the same search once you sign in, with no developer app and no Premium; <a href=\"https://mixmusic.functionx.dev/docs/spotify/\">the guide</a> shows how.": "YouTube Music 无需账号。登录后，Spotify 就会加入同一个搜索，不需要开发者应用，也不需要 Premium；<a href=\"https://mixmusic.functionx.dev/docs/spotify/\">这份指南</a>告诉你怎么做。",
   "MixMusic's home page: Jump back in, Add Spotify, Liked songs and Your mixes as rounded cards, and Recently played under them.": "MixMusic 的首页：Jump back in（继续听）、Add Spotify（添加 Spotify）、Liked songs（喜欢的歌曲）和 Your mixes（你的混合歌单）以圆角卡片排列，下面是 Recently played（最近播放）。",
   "Tracks of both, in one queue": "两个服务的歌曲，在一个队列里",

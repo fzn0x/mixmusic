@@ -1,5 +1,6 @@
 // Feature cards that act out what they do (#358): the tiles of "What's new" and
-// the plugin card of "Make it yours", beside the theme's demo (demos.js).
+// of the features, and the plugin card of "Make it yours", beside the theme's
+// demo (demos.js).
 // For each card below, this draws a
 // picture of a small, simplified piece of the app, in place of the still
 // one the page has without script, and a list of timed steps. The pictures
@@ -73,6 +74,323 @@
   };
 
   const acts = [];
+
+  // A dial tuned from station to station, and the song each has on air.
+  const glided = (el, name, to, ms) => {
+    el.style.setProperty("--glide", `${ms}ms`);
+    el.style.setProperty(name, to);
+  };
+  acts.push({
+    card: "Internet radio",
+    art: (card) => {
+      const stations = [
+        ["Harbor Waves", "On air: Neon Tide", 0.17, "#52e4ea"],
+        ["Night Owl Jazz", "On air: Slow Static", 0.5, "#7769d3"],
+        ["Radio Meadow", "On air: Paper Planets", 0.83, "#ec8051"],
+      ];
+      const el = put(card, art("radio", `
+        <div class="ta-row"><span class="ta-cover"></span><span class="ta-text ta-flip"><strong></strong><small></small></span><span class="ta-badge"><i></i>LIVE</span></div>
+        <div class="ta-dial"><div class="ta-marks"></div><span class="ta-ph"></span></div>
+        <div class="ta-names">${stations.map(([n]) => `<small>${n}</small>`).join("")}</div>`));
+      const cover = q(el, ".ta-cover");
+      const flip = q(el, ".ta-flip");
+      const [name, song] = flip.children;
+      const needle = q(el, ".ta-ph");
+      const names = qa(el, ".ta-names small");
+      const glide = 700;
+      const at = (i, ms) => {
+        glided(needle, "--at", stations[i][2], ms);
+        names.forEach((n, j) => n.classList.toggle("is-on", j === i));
+      };
+      const say = (i) => {
+        [name.textContent, song.textContent] = stations[i];
+        cover.style.setProperty("--tint", stations[i][3]);
+      };
+      // The needle glides to the i-th station, whose name and song come in
+      // as it gets there. Those before stay until then, so that a card held
+      // meanwhile still names a station.
+      const tune = (wait, i) => [
+        [wait, () => at(i, glide)],
+        [glide - 200, () => flip.classList.add("is-leaving")],
+        [200, () => snap(flip, () => {
+          flip.classList.replace("is-leaving", "is-coming");
+          say(i);
+        })],
+        [30, () => flip.classList.remove("is-coming")],
+      ];
+      return {
+        rest: () => snap(el, () => {
+          flip.classList.remove("is-leaving", "is-coming");
+          at(0, 0);
+          say(0);
+        }),
+        steps: [...tune(1100, 1), ...tune(1700, 2)],
+        again: tune(0, 0),
+      };
+    },
+  });
+
+  // Exclusive mode turned on: what the DAC gets goes from a converted copy
+  // to the track as it is.
+  const toggle = '<span class="ta-switch"><i></i></span>';
+  acts.push({
+    card: "Exclusive mode",
+    art: (card) => {
+      const el = put(card, art("excl", `
+        <p class="ta-head">${use("i-headphones", 13)}Exclusive mode${toggle}</p>
+        <dl class="ta-path">
+          <div><dt>The track</dt><dd>24-bit · 96 kHz</dd></div>
+          <div class="ta-got"><dt>Your DAC gets</dt><dd></dd></div>
+        </dl>
+        <span class="ta-saved">${check}<span></span></span>`));
+      const got = q(el, ".ta-got dd");
+      const state = q(el, ".ta-saved");
+      const said = q(state, "span:last-child");
+      const to = (on) => () => {
+        el.classList.toggle("is-on", on);
+        got.textContent = on ? "24-bit · 96 kHz" : "16-bit · 48 kHz";
+      };
+      const tell = (on) => () => {
+        state.classList.toggle("is-done", on);
+        said.textContent = on ? "Bit-perfect" : "Mixed and converted";
+      };
+      return {
+        rest: () => snap(el, () => {
+          to(false)();
+          tell(false)();
+          got.classList.remove("is-pop");
+        }),
+        steps: [[1100, () => el.classList.add("is-on")], [380, () => {
+          to(true)();
+          pop(got);
+        }], [420, tell(true)]],
+      };
+    },
+  });
+
+  // The albums of a server at home come in, and a like reaches it.
+  acts.push({
+    card: "Your music server",
+    art: (card) => {
+      const albums = [["Tide Tables", "Kaori Ume", "#52e4ea"], ["Static Garden", "Mira Vale", "#7769d3"], ["Postcards", "Velvet Ferries", "#ec8051"]];
+      const heart = '<svg class="ta-like" viewBox="0 0 24 24"><path d="M12 20.5S3.5 15.2 3.5 9.2A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 8.5 2.6c0 6-8.5 11.3-8.5 11.3Z" /></svg>';
+      const el = put(card, art("server", `
+        <p class="ta-head">${use("i-server", 13)}<span data-state></span></p>
+        <ul class="ta-lib">${albums.map(([t, a, c]) => `<li><span class="ta-cover" style="--tint: ${c}"></span><span class="ta-text"><strong>${t}</strong><small>${a}</small></span>${heart}</li>`).join("")}</ul>`));
+      const state = q(el, "[data-state]");
+      const list = q(el, ".ta-lib");
+      const liked = q(el, ".ta-like");
+      const say = (text) => () => (state.textContent = text);
+      const like = (on) => () => liked.classList.toggle("is-on", on);
+      return {
+        rest: () => snap(el, () => {
+          list.classList.remove("is-in");
+          like(false)();
+          say("Signing in to your server")();
+        }),
+        steps: [[700, () => {
+          say("Your server · 412 albums")();
+          list.classList.add("is-in");
+        }], [1500, like(true)], [500, say("Starred on your server too")]],
+        // The albums stay as it plays again: they come in as the card does.
+        again: [[0, () => {
+          like(false)();
+          say("Your server · 412 albums")();
+        }]],
+      };
+    },
+  });
+
+  // Two songs, the second coming in on the beat as the first ends, with the
+  // beats left counted down.
+  acts.push({
+    card: "Automix",
+    art: (card) => {
+      const wave = (n, seed) => Array.from({ length: n }, (_, i) => `<s style="--lv: ${(i % 4 === 0 ? 0.95 : 0.3 + ((i * seed) % 50) / 100).toFixed(2)}"></s>`).join("");
+      const el = put(card, art("automix", `
+        <div class="ta-row"><span class="ta-text"><strong></strong><small></small></span><span class="ta-chip"></span></div>
+        <div class="ta-lanes"><div class="ta-lane">${wave(28, 37)}</div><div class="ta-lane">${wave(28, 23)}</div><span class="ta-ph"></span></div>`));
+      const [title, sub] = q(el, ".ta-text").children;
+      const chip = q(el, ".ta-chip");
+      const [one, two] = qa(el, ".ta-lane");
+      const head = q(el, ".ta-ph");
+      const beat = 460;
+      const say = (t, s, c) => {
+        title.textContent = t;
+        sub.textContent = s;
+        chip.textContent = c;
+      };
+      const left = (n) => () => {
+        say("Neon Tide", "Next: Slow Static", n === 1 ? "1 beat" : `${n} beats`);
+        pop(chip);
+      };
+      return {
+        rest: () => snap(el, () => {
+          glided(head, "--at", 0.12, 0);
+          one.style.setProperty("--on", 1);
+          two.style.setProperty("--on", 0.35);
+          chip.classList.remove("is-pop");
+          say("Neon Tide", "Next: Slow Static", "4 beats");
+        }),
+        steps: [
+          [500, () => glided(head, "--at", 0.38, 4 * beat)],
+          [beat, left(3)], [beat, left(2)], [beat, left(1)],
+          [beat, () => {
+            say("Neon Tide + Slow Static", "The bass changes hands on the beat", "Blending");
+            glided(head, "--at", 0.62, 4 * beat);
+            two.style.setProperty("--on", 1);
+          }],
+          [2 * beat, () => one.style.setProperty("--on", 0.35)],
+          [2 * beat, () => {
+            say("Slow Static", "Mira Vale", "On the beat");
+            glided(head, "--at", 0.9, 4 * beat);
+          }],
+          [4 * beat, () => {}],
+        ],
+      };
+    },
+  });
+
+  // Lyrics over another app's window: a line lit word by word, the next one
+  // taking its place, and the strip locked, for clicks to go through it.
+  acts.push({
+    card: "Floating lyrics",
+    art: (card) => {
+      const lines = [["Paper", "boats", "on", "a", "silver", "sea"], ["Drifting", "out", "to", "where", "you", "are"], ["Leave", "a", "light", "on", "in", "the", "bay"]];
+      const el = put(card, art("float", `
+        <div class="ta-app"><span><i></i><i></i><i></i></span><p></p><p></p><p></p><p></p></div>
+        <div class="ta-strip"><p class="ly-now"></p><p class="ly-next"></p><span class="ta-pill">${use("i-lock", 11)}Clicks go through</span></div>`));
+      const strip = q(el, ".ta-strip");
+      const [now, next, lock] = strip.children;
+      const show = (i) => {
+        now.innerHTML = lines[i].map((w) => `<span class="w">${w}<b>${w}</b></span>`).join(" ");
+        next.textContent = lines[i + 1].join(" ");
+      };
+      const sing = (n) => qa(now, ".w").forEach((w, i) => w.classList.toggle("is-sung", i < n));
+      return {
+        rest: () => snap(strip, () => {
+          strip.classList.remove("is-leaving", "is-coming");
+          lock.classList.remove("is-in");
+          show(0);
+        }),
+        steps: [
+          ...each(lines[0].length, 260, sing),
+          [520, () => strip.classList.add("is-leaving")],
+          [240, () => snap(strip, () => {
+            strip.classList.replace("is-leaving", "is-coming");
+            show(1);
+          })],
+          [30, () => strip.classList.remove("is-coming")],
+          [300, () => lock.classList.add("is-in")],
+          ...each(lines[1].length, 260, sing),
+        ],
+      };
+    },
+  });
+
+  // A room: two friends join with its code, everyone's song in step, and
+  // one of them writes.
+  acts.push({
+    card: "Listen with friends",
+    art: (card) => {
+      const people = [["You", 330], ["Ana", 190], ["Bo", 40]];
+      const bars = "<b><s></s><s></s><s></s></b>";
+      const el = put(card, art("room", `
+        <div class="ta-row"><span class="ta-pill is-accent">${use("i-people")}Room K7M2QX</span><small data-count></small></div>
+        <ul class="ta-folk">${people.map(([n, h]) => `<li><i style="--h: ${h}">${n[0]}</i><small>${n}</small>${bars}</li>`).join("")}</ul>
+        <p class="ta-say"><strong>Ana</strong>this one again, please</p>`));
+      const count = q(el, "[data-count]");
+      const folk = qa(el, ".ta-folk li");
+      const say = q(el, ".ta-say");
+      const here = (n) => () => {
+        folk.forEach((f, i) => f.classList.toggle("is-in", i < n));
+        count.textContent = n > 1 ? `${n} in step` : "Waiting for friends";
+      };
+      return {
+        rest: () => snap(el, () => {
+          here(1)();
+          say.classList.remove("is-in");
+        }),
+        steps: [[900, here(2)], [700, here(3)], [1100, () => say.classList.add("is-in")]],
+      };
+    },
+  });
+
+  // A TV whose remote moves the focus from cover to cover, and a phone
+  // where a song is swiped to like it.
+  acts.push({
+    card: "On your phone and TV",
+    art: (card) => {
+      const covers = ["#52e4ea", "#7769d3", "#ec8051", "#d96472"];
+      const song = (t, c, more = "") => `<span class="ta-song"><span class="ta-cover" style="--tint: ${c}"></span><small>${t}</small>${more}</span>`;
+      const el = put(card, art("devices", `
+        <div class="ta-tv"><small>Listen again</small><div class="ta-shelf"><span class="ta-focus"></span>${covers.map((c) => `<span class="ta-cover" style="--tint: ${c}"></span>`).join("")}</div><i></i></div>
+        <div class="ta-phone"><small>Library</small>${song("Neon Tide", covers[0])}<span class="ta-swipe">${use("i-heart", 13)}${song("Slow Static", covers[1])}</span>${song("Postcards", covers[2])}<i></i></div>`));
+      const shelf = q(el, ".ta-shelf");
+      const swipe = q(el, ".ta-swipe");
+      const focus = (i) => () => shelf.style.setProperty("--at", i);
+      return {
+        rest: () => snap(el, () => {
+          focus(0)();
+          swipe.classList.remove("is-open", "is-liked");
+        }),
+        steps: [
+          [700, focus(1)], [650, focus(2)],
+          [800, () => swipe.classList.add("is-open")],
+          [420, () => swipe.classList.add("is-liked")],
+          [700, () => swipe.classList.remove("is-open")],
+          [500, focus(3)],
+        ],
+        again: [[0, focus(0)], [0, () => swipe.classList.remove("is-liked")]],
+        // The song liked, which the row covers once it's let go.
+        end: () => {
+          focus(3)();
+          swipe.classList.add("is-open", "is-liked");
+        },
+      };
+    },
+  });
+
+  // A private session turned on: the next song plays, and the history
+  // stays as it was.
+  acts.push({
+    card: "Private session",
+    art: (card) => {
+      const el = put(card, art("private", `
+        <p class="ta-head">${use("i-private", 13)}Private session${toggle}</p>
+        <div class="ta-np ta-row"><span class="ta-cover"></span><span class="ta-text ta-flip"><strong></strong><small>Playing now</small></span></div>
+        <div class="ta-hist"><small></small><ul><li>Glass Garden</li><li>Paper Planets</li><li>Kitsune Run</li></ul></div>`));
+      const flip = q(el, ".ta-flip");
+      const title = q(flip, "strong");
+      const cover = q(el, ".ta-cover");
+      const hist = q(el, ".ta-hist small");
+      const on = (is) => () => {
+        el.classList.toggle("is-on", is);
+        hist.textContent = is ? "Your history stays as it was" : "Your history";
+      };
+      const play = (t, c) => {
+        title.textContent = t;
+        cover.style.setProperty("--tint", c);
+      };
+      // The next song comes in.
+      const next = (wait, t, c) => [
+        [wait, () => flip.classList.add("is-leaving")],
+        [200, () => snap(flip, () => {
+          flip.classList.replace("is-leaving", "is-coming");
+          play(t, c);
+        })],
+        [30, () => flip.classList.remove("is-coming")],
+      ];
+      return {
+        rest: () => snap(el, () => {
+          on(false)();
+          flip.classList.remove("is-leaving", "is-coming");
+          play("Glass Garden", "#92d369");
+        }),
+        steps: [[1000, on(true)], ...next(900, "Neon Tide", "#52e4ea"), ...next(1500, "Slow Static", "#7769d3"), [900, () => {}]],
+      };
+    },
+  });
 
   // A line lit word by word, then the next one rising into its place, with
   // its romaji and its translation.
@@ -307,9 +625,9 @@
   acts.push({
     card: "Speed",
     art: (card) => {
-      // The needle's angle for each speed: half speed at the left end, three
-      // times at the right.
-      const angle = { 0.5: -90, 1: -50, 1.25: -28, 1.5: -8, 2: 30, 3: 90 };
+      // The needle's angle for each speed: a fifth of the speed at the left
+      // end, three times at the right.
+      const angle = { 0.2: -90, 1: -50, 1.25: -28, 1.5: -8, 2: 30, 3: 90 };
       const ticks = Object.values(angle)
         .map((a) => {
           const r = (a * Math.PI) / 180;
@@ -319,7 +637,7 @@
         .join("");
       const el = put(card, art("speed", `
         <div class="ta-gauge"><svg viewBox="0 0 150 84"><path class="track" d="M13 78 A62 62 0 0 1 137 78" />${ticks}</svg><span class="ta-needle"></span><span class="ta-hub"></span></div>
-        <div class="ta-ends"><span>½×</span><span class="ta-val"></span><span>3×</span></div>`));
+        <div class="ta-ends"><span>0.2×</span><span class="ta-val"></span><span>3×</span></div>`));
       const needle = q(el, ".ta-needle");
       const value = q(el, ".ta-val");
       const set = (s) => {
@@ -337,94 +655,6 @@
         }),
         steps: [[700, to(1.25)], [650, to(1.5)], [650, to(2)], [650, to(3)]],
         again: [[0, to(1)]],
-      };
-    },
-  });
-
-  // Keys of your own pressed over another app, and the next song.
-  acts.push({
-    card: "Global shortcuts",
-    art: (card) => {
-      const el = put(card, art("keysact", `
-        <span class="ta-win"></span>
-        <div class="ta-keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>→</kbd></div>
-        <div class="ta-np ta-row"><span class="ta-cover"></span><span class="ta-text ta-flip"><strong></strong><small></small></span></div>`));
-      const keys = qa(el, "kbd");
-      const flip = q(el, ".ta-flip");
-      const [title, artist] = flip.children;
-      const songs = [["Neon Tide", "Kaori Ume"], ["Slow Static", "Mira Vale"]];
-      const set = ([t, a]) => {
-        title.textContent = t;
-        artist.textContent = a;
-      };
-      const up = () => keys.forEach((k) => k.classList.remove("is-down"));
-      // The keys pressed, and the song after it coming in.
-      const press = (song) => [
-        [450, () => keys[0].classList.add("is-down")],
-        [240, () => keys[1].classList.add("is-down")],
-        [240, () => keys[2].classList.add("is-down")],
-        [160, () => flip.classList.add("is-leaving")],
-        [200, () => snap(flip, () => {
-          flip.classList.remove("is-leaving");
-          flip.classList.add("is-coming");
-          set(song);
-        })],
-        [30, () => flip.classList.remove("is-coming")],
-        [260, up],
-      ];
-      return {
-        rest: () => snap(el, () => {
-          up();
-          flip.classList.remove("is-leaving", "is-coming");
-          set(songs[0]);
-        }),
-        steps: press(songs[1]),
-        again: press(songs[0]),
-      };
-    },
-  });
-
-  // The thumbs-down, and the queue passing over that song.
-  const thumb = '<svg viewBox="0 0 24 24"><path d="M16.5 3.5h4v10h-4zM16.5 3.5H7.2a2 2 0 0 0-2 1.6l-1.6 7a2 2 0 0 0 2 2.4H10V18a2.5 2.5 0 0 0 2.5 2.5l4-7Z" /></svg>';
-  acts.push({
-    card: "Dislikes",
-    art: (card) => {
-      const songs = [["Glass Garden", "Juniper Lane"], ["Slow Static", "Mira Vale"], ["Kitsune Run", "Hoshino Club"], ["Paper Planets", "Velvet Ferries"]];
-      const el = put(card, art("dislike", `
-        <div class="ta-qwrap"><span class="ta-now"></span><ul class="ta-queue">${songs.map(([t, a]) => `<li><strong>${t}</strong><small>${a}</small><span class="ta-skip">Skipped</span><span class="ta-thumb">${thumb}</span></li>`).join("")}</ul></div>`));
-      const wrap = q(el, ".ta-qwrap");
-      const rows = qa(el, ".ta-queue li");
-      const playing = (i) => () => {
-        wrap.style.setProperty("--at", i);
-        wrap.dataset.at = i;
-      };
-      return {
-        rest: () => snap(el, () => {
-          playing(0)();
-          rows.forEach((r) => r.classList.remove("is-off", "is-skipped"));
-        }),
-        steps: [[700, () => rows[1].classList.add("is-off")], [900, playing(2)], [80, () => rows[1].classList.add("is-skipped")]],
-        again: [[0, () => rows[1].classList.remove("is-off", "is-skipped")], [300, playing(0)]],
-      };
-    },
-  });
-
-  // A radio that plays all day, its picture drifting, its listeners coming.
-  const muted = '<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16 9.5l5 5M21 9.5l-5 5" /></svg>';
-  acts.push({
-    card: "Live streams and music videos",
-    art: (card) => {
-      const el = put(card, art("live", `
-        <span class="ta-scene"></span><span class="ta-scene"></span><span class="ta-shade"></span>
-        <span class="ta-badge"><i></i>LIVE</span>
-        <span class="ta-muted">${muted}</span>
-        <div class="ta-foot"><span class="ta-text"><strong>Velvet Ferries Radio · 24/7</strong><small></small></span><span class="ta-eq"><s></s><s></s><s></s><s></s><s></s></span></div>`));
-      const listeners = q(el, ".ta-foot small");
-      const count = (n) => () => (listeners.textContent = `${n.toLocaleString("en-US")} listening`);
-      return {
-        rest: count(1204),
-        steps: [[1300, count(1207)], [1100, count(1212)], [1400, count(1214)], [1200, count(1219)]],
-        again: [[0, count(1204)]],
       };
     },
   });
@@ -608,92 +838,6 @@
           save(false)();
         }),
         steps: [[300, () => rows.forEach((r) => r.classList.add("is-in"))], [900, () => edit.classList.add("is-in")], ...each(album.length, 70, type), [450, save(true)]],
-      };
-    },
-  });
-
-  // The devices to play on: headphones picked, then a DAC, with its
-  // levels. The list is Casting's.
-  acts.push({
-    card: "Output device",
-    art: (card) => {
-      const levels = "<b class=\"ta-lv\"><s></s><s></s><s></s></b>";
-      const el = put(card, art("out", `
-        <p class="ta-head">${use("i-headphones", 13)}Output device</p>
-        <div class="ta-devwrap"><span class="ta-sel"></span><ul class="ta-devs">
-          <li>${glyphs.laptop}System default${levels}</li>
-          <li>${use("i-headphones", 16)}Headphones${levels}</li>
-          <li>${glyphs.speaker}USB DAC${levels}</li>
-        </ul></div>`));
-      const wrap = q(el, ".ta-devwrap");
-      const devices = qa(el, ".ta-devs li");
-      const pick = (i) => () => {
-        wrap.style.setProperty("--at", i);
-        devices.forEach((d, j) => d.classList.toggle("is-picked", j === i));
-      };
-      return {
-        rest: () => snap(el, () => {
-          wrap.classList.remove("is-in");
-          pick(0)();
-        }),
-        steps: [[350, () => wrap.classList.add("is-in")], [1000, pick(1)], [1500, pick(2)]],
-        // The devices stay as it plays again: they come in as the card
-        // does.
-        again: [[450, pick(0)]],
-      };
-    },
-  });
-
-  // A playlist with a collaborator: they join, and songs come in from
-  // each of the two.
-  acts.push({
-    card: "Collaborative playlists",
-    art: (card) => {
-      const el = put(card, art("collab", `
-        <div class="ta-row"><span class="ta-cover ta-cover-mix"></span><span class="ta-text"><strong>Road songs</strong><small data-count></small></span><span class="ta-avs"><i style="--h: 330">A</i><i style="--h: 190">B</i></span></div>
-        <ul class="ta-adds">
-          <li><span class="ta-by" style="--h: 190">B</span><strong>Paper Planets</strong><small>added by Bo</small></li>
-          <li><span class="ta-by" style="--h: 330">A</span><strong>Neon Tide</strong><small>added by Ana</small></li>
-        </ul>`));
-      const count = q(el, "[data-count]");
-      const joined = q(el, ".ta-avs i:last-child");
-      const adds = qa(el, ".ta-adds li");
-      const songs = (n) => (count.textContent = `${n} songs · collaborative`);
-      const add = (i) => () => {
-        adds[i].classList.add("is-in");
-        songs(13 + i);
-      };
-      return {
-        rest: () => snap(el, () => {
-          joined.classList.remove("is-in");
-          adds.forEach((a) => a.classList.remove("is-in"));
-          songs(12);
-        }),
-        steps: [[450, () => joined.classList.add("is-in")], [700, add(0)], [700, add(1)]],
-      };
-    },
-  });
-
-  // An artist followed, and their new single on Home.
-  acts.push({
-    card: "Follow artists",
-    art: (card) => {
-      const el = put(card, art("follow", `
-        <div class="ta-row"><span class="ta-av"></span><span class="ta-text"><strong>Kaori Ume</strong><small>Artist</small></span><span class="ta-fbtn">Follow</span></div>
-        <div class="ta-new"><small>New from artists you follow</small><div class="ta-row"><span class="ta-cover"></span><span class="ta-text"><strong>Afterglow</strong><small>Single · Kaori Ume</small></span></div></div>`));
-      const button = q(el, ".ta-fbtn");
-      const fresh = q(el, ".ta-new");
-      const follow = (on) => () => {
-        button.classList.toggle("is-on", on);
-        button.textContent = on ? "Following" : "Follow";
-        if (on) pop(button);
-      };
-      return {
-        rest: () => snap(el, () => {
-          follow(false)();
-          fresh.classList.remove("is-in");
-        }),
-        steps: [[700, follow(true)], [800, () => fresh.classList.add("is-in")]],
       };
     },
   });

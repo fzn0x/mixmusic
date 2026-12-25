@@ -1,6 +1,7 @@
 /*
  * Feature cards that act out what they do (tiles.js, #358): the tiles of
- * "What's new" and the plugin card of "Make it yours". Each card's picture is a
+ * "What's new" and of the features, and the plugin card of "Make it yours".
+ * Each card's picture is a
  * small, simplified piece of the app, drawn in HTML: a lyric line lit word
  * by word, a download ticking its songs off, a gauge stepping up the speed.
  * It plays on its own, again and again, while the card is in the window,
@@ -28,10 +29,6 @@
   --ta-panel: #121212;
   --ta-panel-2: #1d1d1d;
   --ta-line: rgba(255, 255, 255, 0.09);
-  /* A key of the shortcuts card: the page's dark key, in the light scheme
-     too, as the card stays dark. */
-  --ta-key: #2a2a2a;
-  --ta-key-edge: rgba(0, 0, 0, 0.35);
   --ta-row: 28px;
 }
 
@@ -136,6 +133,144 @@
   transition: transform 520ms var(--ta-spring);
 }
 
+/* A line of text that leaves upwards, and the next one that rises into its
+   place. */
+.tile-act .ta-flip { overflow: hidden; }
+.tile-act .ta-flip > * { transition: transform 360ms var(--ta-ease), opacity 360ms var(--ta-ease); }
+.tile-act .ta-flip.is-leaving > * { transform: translateY(-100%); opacity: 0; transition-duration: 200ms; }
+.tile-act .ta-flip.is-coming > * { transform: translateY(100%); opacity: 0; }
+
+/* A picture's title, and a switch at its end. */
+.tile-act .ta-head { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--ta-ink-2); font-size: 0.75rem; }
+.tile-act .ta-switch { flex: none; width: 30px; height: 18px; margin-left: auto; padding: 2px; border-radius: 999px; background: #3a3a3a; transition: background-color 300ms var(--ta-ease); }
+.tile-act .ta-switch i { display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--ta-ink); transition: transform 360ms var(--ta-spring); }
+.tile-act.is-on .ta-switch { background: var(--ta-accent); }
+.tile-act.is-on .ta-switch i { background: #000; transform: translateX(12px); }
+
+/* A cover of one colour, and what plays along a strip. */
+.tile-act .ta-cover[style],
+.ta-radio .ta-cover,
+.ta-private .ta-cover { background: linear-gradient(135deg, var(--tint), color-mix(in srgb, var(--tint) 35%, #12101d)); }
+.ta-radio .ta-ph,
+.ta-automix .ta-ph {
+  position: absolute;
+  inset: 0 auto 0 -1px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--ta-ink);
+  transform: translateX(calc(var(--at, 0) * 100cqi));
+  transition: transform var(--glide, 0ms) var(--ta-ease);
+}
+
+/* Internet radio: a dial tuned from station to station. */
+.ta-radio { gap: 12px; padding: 18px; }
+.ta-radio .ta-badge { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 6px; background: #c41f3a; color: #fff; font-size: 0.6875rem; font-weight: 800; }
+.ta-radio .ta-badge i { width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+.is-playing .ta-radio .ta-badge i { animation: ta-blink 1200ms ease-in-out infinite; }
+.ta-radio .ta-dial { position: relative; height: 34px; border-radius: 8px; background: var(--ta-panel); container-type: inline-size; }
+.ta-radio .ta-marks {
+  position: absolute;
+  inset: 8px 10px;
+  background: repeating-linear-gradient(90deg, #6a6a6a 0 1px, transparent 1px 10%), repeating-linear-gradient(90deg, #333 0 1px, transparent 1px 2%);
+}
+.ta-radio .ta-ph { background: var(--ta-accent); }
+.ta-radio .ta-names { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center; }
+.ta-radio .ta-names small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color 300ms var(--ta-ease); }
+.ta-radio .ta-names .is-on { color: var(--ta-accent); }
+
+/* Exclusive mode: what a track holds, and what the DAC gets of it. */
+.ta-excl .ta-path { display: grid; gap: 6px; margin: 0; }
+.ta-excl .ta-path div { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 30px; padding: 0 10px; border-radius: 8px; background: var(--ta-panel); }
+.ta-excl dt { color: var(--ta-ink-3); font-size: 0.75rem; font-weight: 500; }
+.ta-excl dd { margin: 0; white-space: nowrap; }
+.ta-excl .ta-got dd { color: var(--ta-ink-3); transition: color 300ms var(--ta-ease); }
+.ta-excl.is-on .ta-got dd { color: var(--ta-accent); }
+.ta-excl .ta-saved { display: flex; align-items: center; gap: 6px; color: var(--ta-ink-3); font-size: 0.75rem; }
+.ta-excl .ta-saved.is-done { color: var(--ta-ink); }
+.ta-excl .ta-saved:not(.is-done) .ta-check { display: none; }
+
+/* Your music server: its albums come in, and a like reaches it. */
+.ta-server .ta-lib { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ta-server .ta-lib li { display: flex; align-items: center; gap: 10px; min-width: 0; opacity: 0; transform: translateY(6px); transition: opacity 320ms var(--ta-ease), transform 420ms var(--ta-ease); }
+.ta-server .ta-lib.is-in li { opacity: 1; transform: none; }
+.ta-server .is-in li:nth-child(2) { transition-delay: 120ms; }
+.ta-server .is-in li:nth-child(3) { transition-delay: 240ms; }
+.ta-server .ta-cover { width: 30px; height: 30px; border-radius: 8px; }
+.ta-server .ta-like { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--ta-ink-3); stroke-width: 2; stroke-linejoin: round; }
+.ta-server .ta-like.is-on { fill: var(--ta-accent); stroke: var(--ta-accent); animation: ta-pop 420ms var(--ta-ease) both; }
+
+/* Automix: the end of a song and the start of the next, over each other
+   for a few beats. */
+.ta-automix { gap: 14px; padding: 18px; }
+.ta-automix .ta-chip { flex: none; min-width: 84px; padding: 4px 10px; border-radius: 999px; background: #3a2230; color: var(--ta-accent); font-size: 0.75rem; font-weight: 700; text-align: center; }
+.ta-automix .ta-lanes { position: relative; display: grid; grid-template-columns: repeat(100, minmax(0, 1fr)); gap: 6px 0; container-type: inline-size; }
+.ta-automix .ta-lane { grid-column: 1 / 63; display: flex; align-items: flex-end; gap: 2px; height: 30px; opacity: var(--on, 1); transition: opacity 700ms var(--ta-ease); }
+.ta-automix .ta-lane + .ta-lane { grid-column: 39 / 101; align-items: flex-start; }
+.ta-automix .ta-lane s { flex: 1; height: 100%; border-radius: 2px; background: #52e4ea; transform: scaleY(var(--lv)); transform-origin: bottom; }
+.ta-automix .ta-lane + .ta-lane s { background: #a59af0; transform-origin: top; }
+.ta-automix .ta-ph { transition-timing-function: linear; }
+
+/* Floating lyrics: a see-through strip over another app's window. */
+.ta-float { position: relative; place-items: center; min-height: 168px; padding: 0; background: #0b0b0b; }
+.ta-float .ta-app { position: absolute; inset: 14px 18px -10px; display: grid; align-content: start; gap: 12px; padding: 12px 14px; border-radius: 10px 10px 0 0; background: #1b1e26; }
+.ta-float .ta-app span { display: flex; gap: 5px; }
+.ta-float .ta-app i { width: 8px; height: 8px; border-radius: 50%; background: #3f4452; }
+.ta-float .ta-app p { height: 8px; margin: 0; border-radius: 4px; background: #2b2f3b; }
+.ta-float .ta-app p:nth-of-type(2) { width: 82%; }
+.ta-float .ta-app p:nth-of-type(4) { width: 64%; }
+.ta-float .ta-strip { position: relative; display: grid; justify-items: center; gap: 4px; max-width: calc(100% - 24px); padding: 12px 20px 14px; border-radius: 14px; background: rgba(0, 0, 0, 0.72); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); text-align: center; }
+.ta-float .ta-strip p { margin: 0; transition: transform 420ms var(--ta-ease), opacity 420ms var(--ta-ease); }
+.ta-float .ta-strip .ly-now { color: #b4b4b4; font-size: 1.1875rem; font-weight: 800; line-height: 1.3; }
+.ta-float .ta-strip .ly-next { color: #b4b4b4; font-size: 0.8125rem; font-weight: 500; }
+.ta-float .is-leaving p { transform: translateY(-8px); opacity: 0; transition-duration: 220ms; }
+.ta-float .is-coming p { transform: translateY(10px); opacity: 0; }
+.ta-float .ta-strip .ta-pill { position: absolute; top: -12px; right: 10px; padding: 3px 9px; background: #3a2230; color: var(--ta-accent); font-size: 0.6875rem; white-space: nowrap; opacity: 0; transform: translateY(6px); transition: opacity 300ms var(--ta-ease), transform 420ms var(--ta-spring); }
+.ta-float .ta-strip .ta-pill.is-in { opacity: 1; transform: none; }
+
+/* Listen with friends: a room's people, their sound in step. */
+.ta-room .ta-row { justify-content: space-between; }
+.ta-room .ta-folk { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ta-room .ta-folk li { display: grid; justify-items: center; gap: 4px; padding: 8px 4px; border-radius: 10px; background: var(--ta-panel); }
+.ta-room .ta-folk li > * { opacity: 0; transform: scale(0.8); transition: opacity 320ms var(--ta-ease), transform 420ms var(--ta-spring); }
+.ta-room .ta-folk li.is-in > * { opacity: 1; transform: none; }
+.ta-room .ta-folk i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: hsl(var(--h) 60% 68%); color: #000; font-size: 0.75rem; font-style: normal; font-weight: 750; }
+.ta-room .ta-folk b { display: flex; align-items: flex-end; gap: 2px; height: 12px; }
+.ta-room .ta-folk s { display: block; width: 3px; height: 100%; border-radius: 2px; background: var(--ta-accent); transform: scaleY(0.45); transform-origin: bottom; }
+.is-playing .ta-room .ta-folk .is-in s { animation: ta-level 760ms ease-in-out infinite alternate; }
+.ta-room .ta-folk s:nth-child(2) { --lv: 0.95; animation-delay: -260ms !important; }
+.ta-room .ta-folk s:nth-child(3) { --lv: 0.6; animation-delay: -520ms !important; }
+.ta-room .ta-say { justify-self: start; margin: 0; padding: 6px 10px; border-radius: 12px 12px 12px 4px; background: var(--ta-panel-2); color: var(--ta-ink-2); font-size: 0.75rem; font-weight: 500; opacity: 0; transform: translateY(8px); transition: opacity 360ms var(--ta-ease), transform 480ms var(--ta-ease); }
+.ta-room .ta-say strong { margin-right: 6px; color: var(--ta-ink); }
+.ta-room .ta-say.is-in { opacity: 1; transform: none; }
+
+/* On your phone and TV: the TV's focus moved with its remote, and a song
+   of the phone swiped to like it. */
+.ta-devices { grid-template-columns: minmax(0, 1fr) 118px; align-items: center; gap: 18px; padding: 16px 20px; }
+.ta-devices .ta-tv { position: relative; display: grid; gap: 8px; margin-bottom: 14px; padding: 14px 14px 16px; border-radius: 10px; background: var(--ta-panel); box-shadow: 0 0 0 3px #2c2c2c; }
+.ta-devices .ta-tv > i { position: absolute; left: 30%; right: 30%; bottom: -14px; height: 4px; border-radius: 2px; background: #2c2c2c; }
+.ta-devices .ta-shelf { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ta-devices .ta-shelf .ta-cover { width: 100%; height: auto; aspect-ratio: 1; }
+.ta-devices .ta-focus { position: absolute; z-index: 1; top: -4px; left: -4px; width: calc((100% - 30px) / 4 + 8px); bottom: -4px; border-radius: 12px; box-shadow: inset 0 0 0 3px var(--ta-ink); transform: translateX(calc(var(--at, 0) * (100% + 2px))); transition: transform 420ms var(--ta-spring); }
+.ta-devices .ta-phone { position: relative; display: grid; align-content: start; gap: 7px; height: 164px; padding: 14px 8px 8px; border-radius: 18px; background: var(--ta-panel); box-shadow: 0 0 0 3px #2c2c2c; overflow: hidden; }
+.ta-devices .ta-phone > small { padding: 0 4px; color: var(--ta-ink); font-weight: 700; }
+.ta-devices .ta-phone > i { position: absolute; left: 8px; right: 8px; bottom: 8px; height: 20px; border-radius: 999px; background: #3a2230; }
+.ta-devices .ta-song { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 3px 4px; border-radius: 8px; background: var(--ta-panel); }
+.ta-devices .ta-song .ta-cover { width: 22px; height: 22px; border-radius: 6px; }
+.ta-devices .ta-song small { overflow: hidden; color: var(--ta-ink-2); font-size: 0.6875rem; text-overflow: ellipsis; white-space: nowrap; }
+.ta-devices .ta-swipe { position: relative; display: block; border-radius: 8px; background: #3a2230; }
+.ta-devices .ta-swipe > .icon { position: absolute; top: 8px; left: 8px; color: var(--ta-accent); }
+.ta-devices .ta-swipe.is-liked > .icon { animation: ta-pop 420ms var(--ta-ease) both; }
+.ta-devices .ta-swipe.is-liked > .icon use { fill: currentColor; }
+.ta-devices .ta-swipe .ta-song { position: relative; transition: transform 380ms var(--ta-ease); }
+.ta-devices .ta-swipe.is-open .ta-song { transform: translateX(30px); }
+
+/* Private session: turned on, songs play and the history stays. */
+.ta-private .ta-np { padding: 8px; border-radius: 12px; background: var(--ta-panel-2); }
+.ta-private .ta-cover { width: 32px; height: 32px; border-radius: 8px; }
+.ta-private .ta-hist { display: grid; gap: 6px; transition: opacity 360ms var(--ta-ease); }
+.ta-private.is-on .ta-hist ul { opacity: 0.7; }
+.ta-private .ta-hist ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; color: var(--ta-ink-2); font-size: 0.75rem; transition: opacity 360ms var(--ta-ease); }
+
 /* Lyrics: a line lit word by word, its romaji and its translation, then the
    next line rising into place. */
 .ta-lyrics { align-content: start; gap: 12px; padding: 18px 22px; }
@@ -149,9 +284,10 @@
 .ta-lyrics .ly-now { margin-top: 4px; color: #8c8c8c; font-size: 1.75rem; font-weight: 800; }
 .ta-lyrics .ly-roman { color: #d4d4d4; font: 600 1.0625rem/1.3 var(--font); }
 .ta-lyrics .ly-trans { color: #a3a3a3; font: 500 0.9375rem/1.3 var(--font); }
-.ta-lyrics .w { position: relative; display: inline-block; }
-.ta-lyrics .w b { position: absolute; inset: 0; color: var(--ta-accent); font-weight: inherit; opacity: 0; transition: opacity 220ms var(--ta-ease); }
-.ta-lyrics .w.is-sung b { opacity: 1; }
+/* A line's words, each lit as it's sung. */
+.tile-act .w { position: relative; display: inline-block; }
+.tile-act .w b { position: absolute; inset: 0; color: var(--ta-accent); font-weight: inherit; opacity: 0; transition: opacity 220ms var(--ta-ease); }
+.tile-act .w.is-sung b { opacity: 1; }
 .ta-lyrics .ta-lyr.is-leaving .ly { transform: translateY(-12px); opacity: 0; transition-duration: 240ms; transition-delay: 0ms; }
 .ta-lyrics .ta-lyr.is-coming .ly { transform: translateY(14px); opacity: 0; }
 
@@ -271,16 +407,10 @@
 .ta-surround .ch.is-on small { color: var(--ta-ink-2); }
 
 /* Casting: the devices come in, the TV is picked, and the cast begins. */
-.ta-cast,
-.ta-out { align-content: start; gap: 8px; padding: 14px 16px; }
-.ta-cast .ta-head,
-.ta-out .ta-head { display: flex; align-items: center; gap: 6px; color: var(--ta-ink-2); font-size: 0.75rem; }
-.ta-cast .ta-devwrap,
-.ta-out .ta-devwrap { position: relative; }
-.ta-cast .ta-devs,
-.ta-out .ta-devs { list-style: none; margin: 0; padding: 0; }
-.ta-cast .ta-devs li,
-.ta-out .ta-devs li {
+.ta-cast { align-content: start; gap: 8px; padding: 14px 16px; }
+.ta-cast .ta-devwrap { position: relative; }
+.ta-cast .ta-devs { list-style: none; margin: 0; padding: 0; }
+.ta-cast .ta-devs li {
   position: relative;
   z-index: 1;
   display: flex;
@@ -292,16 +422,11 @@
   transform: translateY(8px);
   transition: opacity 360ms var(--ta-ease), transform 460ms var(--ta-ease);
 }
-.ta-cast .is-in li,
-.ta-out .is-in li { opacity: 1; transform: none; }
-.ta-cast .is-in li:nth-of-type(2),
-.ta-out .is-in li:nth-of-type(2) { transition-delay: 120ms; }
-.ta-cast .is-in li:nth-of-type(3),
-.ta-out .is-in li:nth-of-type(3) { transition-delay: 240ms; }
-.ta-cast .ta-devs svg,
-.ta-out .ta-devs svg { width: 16px; height: 16px; fill: none; stroke: var(--ta-ink-2); stroke-width: 1.8; stroke-linejoin: round; }
-.ta-cast .ta-sel,
-.ta-out .ta-sel {
+.ta-cast .is-in li { opacity: 1; transform: none; }
+.ta-cast .is-in li:nth-of-type(2) { transition-delay: 120ms; }
+.ta-cast .is-in li:nth-of-type(3) { transition-delay: 240ms; }
+.ta-cast .ta-devs svg { width: 16px; height: 16px; fill: none; stroke: var(--ta-ink-2); stroke-width: 1.8; stroke-linejoin: round; }
+.ta-cast .ta-sel {
   position: absolute;
   left: 0;
   right: 0;
@@ -313,8 +438,7 @@
   transform: translateY(calc(var(--ta-row) * var(--at, 0)));
   transition: transform 520ms var(--ta-spring), opacity 300ms var(--ta-ease);
 }
-.ta-cast .is-in .ta-sel,
-.ta-out .is-in .ta-sel { opacity: 1; }
+.ta-cast .is-in .ta-sel { opacity: 1; }
 .ta-cast .ta-pulse { position: relative; margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--ta-accent); opacity: 0; transition: opacity 200ms; }
 .ta-cast li.is-picked .ta-pulse { opacity: 1; }
 .ta-cast .ta-pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--ta-accent); opacity: 0; }
@@ -404,87 +528,6 @@
 .ta-speed .ta-ends { display: flex; align-items: center; justify-content: space-between; width: 180px; margin-top: -4px; color: var(--ta-ink-3); font-size: 0.6875rem; }
 .ta-speed .ta-val { padding: 4px 12px; border-radius: 999px; background: var(--ta-panel-2); color: var(--ta-accent); font-size: 1rem; font-weight: 750; }
 
-/* Global shortcuts: keys pressed over another app, and the next song. */
-.ta-keysact { position: relative; gap: 12px; }
-.ta-keysact .ta-win {
-  position: absolute;
-  inset: 12px 12px auto auto;
-  width: 46%;
-  height: 58%;
-  border-radius: 10px;
-  background: #0f0f0f;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
-  z-index: -1;
-}
-.ta-keysact .ta-win::before { content: ""; position: absolute; left: 10px; top: 9px; width: 30px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.12); }
-.ta-keysact .ta-win::after { content: ""; position: absolute; left: 10px; right: 14px; top: 24px; height: 28px; border-radius: 4px; background: repeating-linear-gradient(#1c1c1c 0 5px, transparent 5px 11px); }
-.ta-keysact .ta-keys { display: flex; gap: 6px; }
-.ta-keysact kbd { margin: 0; background: var(--ta-key); box-shadow: inset 0 -2px 0 var(--ta-key-edge); color: var(--ta-ink); transition: transform 140ms var(--ta-ease), background-color 140ms, color 140ms, box-shadow 140ms; }
-.ta-keysact kbd.is-down { transform: translateY(2px); background: var(--ta-accent); color: #000; box-shadow: inset 0 0 0 transparent; }
-.ta-keysact .ta-np { padding: 8px; border-radius: 12px; background: var(--ta-panel-2); }
-.ta-keysact .ta-flip { display: grid; overflow: hidden; }
-.ta-keysact .ta-flip > * { transition: transform 360ms var(--ta-ease), opacity 360ms var(--ta-ease); }
-.ta-keysact .ta-flip.is-leaving > * { transform: translateY(-100%); opacity: 0; transition-duration: 200ms; }
-.ta-keysact .ta-flip.is-coming > * { transform: translateY(100%); opacity: 0; }
-
-/* Dislikes: the thumbs-down, and the queue passing over that song. */
-.ta-dislike { align-content: start; padding: 14px; }
-.ta-dislike .ta-qwrap { position: relative; }
-.ta-dislike .ta-queue { list-style: none; margin: 0; padding: 0; }
-.ta-dislike .ta-queue li { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; height: var(--ta-row); padding: 0 10px; transition: color 300ms; }
-.ta-dislike .ta-queue strong { font-weight: 650; }
-.ta-dislike .ta-queue small { margin-left: auto; }
-.ta-dislike .ta-now {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: var(--ta-row);
-  border-radius: 8px;
-  background: #3a2230;
-  transform: translateY(calc(var(--ta-row) * var(--at, 0)));
-  transition: transform 560ms var(--ta-spring);
-}
-.ta-dislike .ta-thumb {
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  color: var(--ta-accent);
-  opacity: 0;
-  transform: scale(0.5) rotate(-20deg);
-}
-.ta-dislike .ta-thumb svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.ta-dislike li.is-off .ta-thumb { opacity: 1; transform: none; animation: ta-pop 420ms var(--ta-ease) both; }
-.ta-dislike li.is-off strong { color: var(--ta-ink-3); text-decoration: line-through; }
-.ta-dislike .ta-skip { position: absolute; right: 36px; color: var(--ta-ink-3); font-size: 0.6875rem; opacity: 0; transform: translateX(6px); transition: opacity 300ms var(--ta-ease), transform 420ms var(--ta-ease); }
-.ta-dislike li.is-skipped .ta-skip { opacity: 1; transform: none; }
-.ta-dislike li.is-skipped small { display: none; }
-.ta-dislike li.is-skipped .ta-thumb { margin-left: auto; }
-
-/* Live streams and music videos: a picture that drifts, and the radio's
-   listeners. */
-.ta-live { position: relative; align-content: end; min-height: 156px; padding: 12px 14px; }
-.ta-live .ta-scene { position: absolute; inset: -12%; z-index: -1; background: radial-gradient(60% 70% at 30% 40%, #7769d3, transparent 70%), radial-gradient(50% 60% at 75% 60%, #d96472, transparent 70%), #12101d; transform: translateX(-4%) scale(1.06); }
-.ta-live .ta-scene + .ta-scene { background: radial-gradient(55% 65% at 70% 35%, #52e4ea, transparent 70%), radial-gradient(50% 60% at 25% 70%, #5181ec, transparent 70%), #0b1420; opacity: 0; }
-.is-playing .ta-live .ta-scene { animation: ta-drift 9s ease-in-out infinite alternate; }
-.is-playing .ta-live .ta-scene + .ta-scene { animation: ta-drift 9s ease-in-out infinite alternate-reverse, ta-cross 9s ease-in-out infinite alternate; }
-.ta-live .ta-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 30%, rgba(0, 0, 0, 0.82)); }
-.ta-live .ta-badge { position: absolute; top: 12px; left: 14px; display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 6px; background: #c41f3a; color: #fff; font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.06em; }
-.ta-live .ta-badge i { width: 6px; height: 6px; border-radius: 50%; background: #fff; }
-.is-playing .ta-live .ta-badge i { animation: ta-blink 1200ms ease-in-out infinite; }
-.ta-live .ta-muted { position: absolute; top: 12px; right: 14px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: rgba(0, 0, 0, 0.55); }
-.ta-live .ta-muted svg { width: 13px; height: 13px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.ta-live .ta-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
-.ta-live .ta-foot small { color: #d0d0d0; }
-.ta-live .ta-eq { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
-.ta-live .ta-eq s { display: block; width: 3px; height: 100%; border-radius: 2px; background: var(--ta-cyan); transform: scaleY(0.4); transform-origin: bottom; }
-.is-playing .ta-live .ta-eq s { animation: ta-level 760ms ease-in-out infinite alternate; }
-.ta-live .ta-eq s:nth-child(2) { --lv: 0.85; animation-delay: -250ms !important; }
-.ta-live .ta-eq s:nth-child(3) { --lv: 0.55; animation-delay: -500ms !important; }
-.ta-live .ta-eq s:nth-child(4) { --lv: 0.95; animation-delay: -120ms !important; }
-.ta-live .ta-eq s:nth-child(5) { --lv: 0.7; animation-delay: -380ms !important; }
-
 /* No ads: songs one after another, the playhead going on into the next. */
 .ta-noads { align-content: center; gap: 12px; padding: 16px 18px; }
 .ta-noads .ta-cover { width: 40px; height: 40px; background: linear-gradient(135deg, var(--tint, #7769d3), color-mix(in srgb, var(--tint, #7769d3) 35%, #12101d)); }
@@ -525,8 +568,7 @@
 .is-playing .tile-act .ta-caret { animation: ta-blink 1s steps(1) infinite; }
 /* A panel inside a picture, a step lighter than it. */
 .ta-rpane,
-.ta-edit,
-.ta-new { display: grid; gap: 8px; padding: 12px; border-radius: 12px; background: var(--ta-panel); box-shadow: inset 0 0 0 1px var(--ta-line); }
+.ta-edit { display: grid; gap: 8px; padding: 12px; border-radius: 12px; background: var(--ta-panel); box-shadow: inset 0 0 0 1px var(--ta-line); }
 
 /* Remote control: another computer paired with its code, then played from
    here. Side by side in a wide card, one above the other in a narrow one. */
@@ -605,67 +647,6 @@
   .ta-local .ta-lib li:nth-child(3) { display: none; }
 }
 
-/* Output device: Casting's list, with levels beside the device picked. */
-.ta-out .ta-lv { display: flex; align-items: flex-end; gap: 2px; height: 12px; margin-left: auto; opacity: 0; transition: opacity 260ms var(--ta-ease); }
-.ta-out li.is-picked .ta-lv { opacity: 1; }
-.ta-out .ta-lv s { display: block; width: 3px; height: 100%; border-radius: 2px; background: var(--ta-accent); transform: scaleY(0.45); transform-origin: bottom; }
-.is-playing .ta-out li.is-picked .ta-lv s { animation: ta-level 760ms ease-in-out infinite alternate; }
-.ta-out .ta-lv s:nth-child(2) { --lv: 0.9; animation-delay: -260ms !important; }
-.ta-out .ta-lv s:nth-child(3) { --lv: 0.6; animation-delay: -520ms !important; }
-
-/* Collaborative playlists: a collaborator joins, and songs come in from
-   each. */
-.ta-collab { align-content: center; gap: 10px; padding: 16px 18px; }
-.ta-collab .ta-avs { flex: none; display: flex; }
-.ta-collab .ta-avs i,
-.ta-collab .ta-by {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: hsl(var(--h) 55% 62%);
-  color: #000;
-  font-size: 0.6875rem;
-  font-style: normal;
-  font-weight: 750;
-  box-shadow: 0 0 0 2px #000;
-}
-.ta-collab .ta-avs i + i { margin-left: -6px; opacity: 0; transform: scale(0.6); }
-.ta-collab .ta-avs i.is-in { opacity: 1; transform: none; animation: ta-pop 420ms var(--ta-ease) both; }
-.ta-collab .ta-adds { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.ta-collab .ta-adds li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 8px;
-  align-items: center;
-  padding: 6px 8px;
-  border-radius: 10px;
-  background: var(--ta-panel);
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 360ms var(--ta-ease), transform 480ms var(--ta-ease);
-}
-.ta-collab .ta-adds li.is-in { opacity: 1; transform: none; }
-.ta-collab .ta-by { grid-row: span 2; }
-.ta-collab .ta-adds small { grid-column: 2; }
-
-/* Follow artists: Follow pressed, and the artist's new single on Home. */
-.ta-follow { align-content: center; gap: 12px; padding: 16px 18px; }
-.ta-follow .ta-av { flex: none; width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #52e4ea, #7769d3); }
-.ta-follow .ta-fbtn {
-  flex: none;
-  padding: 5px 12px;
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 1px #4a4a4a;
-  font-size: 0.75rem;
-  transition: background-color 260ms var(--ta-ease), color 260ms var(--ta-ease);
-}
-.ta-follow .ta-fbtn.is-on { background: var(--ta-accent); color: #000; box-shadow: none; }
-.ta-follow .ta-new { opacity: 0; transform: translateY(10px); transition: opacity 360ms var(--ta-ease), transform 520ms var(--ta-ease); }
-.ta-follow .ta-new.is-in { opacity: 1; transform: none; }
-.ta-follow .ta-new .ta-cover { background: linear-gradient(135deg, #e99453, #d96472); }
-
 /* Add a plugin: the marketplace, Spectrum installed, and its bars. */
 .ta-market { align-content: start; gap: 10px; padding: 14px 16px; }
 .ta-market .ta-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
@@ -734,14 +715,6 @@
 @keyframes ta-ring {
   0% { opacity: 0.8; transform: scale(1); }
   100% { opacity: 0; transform: scale(3.2); }
-}
-@keyframes ta-drift {
-  from { transform: translateX(-4%) scale(1.06); }
-  to { transform: translateX(4%) scale(1.12); }
-}
-@keyframes ta-cross {
-  0%, 35% { opacity: 0; }
-  65%, 100% { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

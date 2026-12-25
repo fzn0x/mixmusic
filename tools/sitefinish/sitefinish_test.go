@@ -373,6 +373,45 @@ func TestTables(t *testing.T) {
 	}
 }
 
+// TestFeaturesNamedAsInTheApp checks that a feature the page names has the
+// name it has in the app, in every language: a reader looks for it in the
+// app's settings and menus.
+func TestFeaturesNamedAsInTheApp(t *testing.T) {
+	features := map[string]string{
+		"Automix":             "crossfadeAutomix",
+		"Exclusive mode":      "exclusiveTitle",
+		"Floating lyrics":     "floatingLyricsTitle",
+		"Listen with friends": "roomPageTitle",
+		"Private session":     "privateSession",
+	}
+	locales := filepath.Join("..", "..", "locales")
+	for _, l := range languages[1:] {
+		table, err := readTable(filepath.Join("..", "..", "site", "i18n", l.Dir+".json"))
+		if err != nil {
+			t.Errorf("%s: %v", l.Tag, err)
+			continue
+		}
+		src, err := os.ReadFile(filepath.Join(locales, l.Tag+".json"))
+		if os.IsNotExist(err) {
+			src, err = os.ReadFile(filepath.Join(locales, "more", l.Tag+".json"))
+		}
+		if err != nil {
+			t.Errorf("%s: %v", l.Tag, err)
+			continue
+		}
+		var app map[string]any
+		if err := json.Unmarshal(src, &app); err != nil {
+			t.Errorf("%s: %v", l.Tag, err)
+			continue
+		}
+		for name, message := range features {
+			if app[message] == nil || table[name] != app[message] {
+				t.Errorf("%s: the page calls %s %q, the app %q", l.Tag, name, table[name], app[message])
+			}
+		}
+	}
+}
+
 // marks returns the tags and placeholders of a piece, in order of their
 // kind, as a translation must keep them.
 func marks(s string) []string {

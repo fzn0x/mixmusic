@@ -1,8 +1,7 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, load, test } from "./page.js";
 
 // The feature cards that act out what they do (#358): the tiles of "What's new"
-// and the plugin card of "Make it yours". Their pictures play on their own,
+// and of "Features", and the plugin card of "Make it yours". Their pictures play on their own,
 // again and again, while they are well in the window, go back to their
 // start out of it, and hold where they are while hovered or focused. Under
 // reduced motion each shows how it ends, and nothing plays.
@@ -20,25 +19,30 @@ const held = 3500;
 // it.
 const round = { timeout: 10_000 };
 const headings = [
+  // What's new
+  "Internet radio",
+  "Exclusive mode",
+  "Your music server",
+  "Automix",
+  "Floating lyrics",
+  "Listen with friends",
+  "On your phone and TV",
+  "Private session",
+  // Features
   "Remote control",
-  "AI assistants",
-  "Your year",
-  "Music on your computer",
-  "Output device",
-  "Collaborative playlists",
-  "Follow artists",
+  "Casting",
   "Lyrics in your language",
-  "Podcasts",
   "Downloads",
   "Layouts",
+  "Music on your computer",
+  "AI assistants",
   "5.1 surround",
-  "Casting",
   "A player around the notch",
+  "Your year",
+  "Podcasts",
   "Speed",
-  "Global shortcuts",
-  "Dislikes",
-  "Live streams and music videos",
   "No ads",
+  // Make it yours
   "Add a plugin",
 ];
 
@@ -103,36 +107,22 @@ test("hovering a card holds it where it is, and leaving it lets it go on", async
 test("the keyboard's focus holds a card too", async ({ page }) => {
   await load(page, "/");
   test.skip(await reduced(page), "under reduced motion nothing plays");
-  const dislikes = card(page, "Dislikes");
-  const queue = dislikes.locator(".ta-qwrap");
-  const at = () => queue.getAttribute("data-at");
-  await center(dislikes);
-  await expect(queue, "it plays: the queue passes over the song disliked").toHaveAttribute("data-at", "2", round);
+  const radio = card(page, "Internet radio");
+  const station = radio.locator(".ta-flip strong");
+  const at = () => station.textContent();
+  await center(radio);
+  await expect(station, "it plays: the needle is at the next station").toHaveText("Night Owl Jazz", round);
   // A key first, so that the focus that follows is the keyboard's.
   await page.keyboard.press("Shift");
-  await dislikes.focus();
-  await expect(dislikes).toBeFocused();
+  await radio.focus();
+  await expect(radio).toBeFocused();
   const was = await at();
   await page.waitForTimeout(held);
   expect(await at(), "focused, it held").toBe(was);
   // The focus leaves without scrolling the card away, as Tab may: out of the
   // window, it would go back to its start.
-  await dislikes.evaluate((el) => el.blur());
+  await radio.evaluate((el) => el.blur());
   await expect.poll(at, { message: "and goes on once the focus left", ...round }).not.toBe(was);
-});
-
-test("the shortcuts card's keys can be read in either scheme", async ({ page }) => {
-  // The card stays dark in the light scheme: its keys must too, not take
-  // the page's light key under the card's white letters. It is read at
-  // rest, as reduced motion shows it: playing, it fades from one picture to
-  // the next, whose colours halfway axe would read.
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await load(page, "/");
-  const shortcuts = card(page, "Global shortcuts");
-  await center(shortcuts);
-  await expect(shortcuts.locator("kbd").first()).toBeVisible(round);
-  const result = await new AxeBuilder({ page }).include(".ta-keysact").withRules(["color-contrast"]).analyze();
-  expect(result.violations.flatMap((v) => v.nodes.map((n) => `${n.target.join(" ")}: ${n.any[0]?.message}`))).toEqual([]);
 });
 
 test("on a touch screen the cards play on their own too", async ({ browser, browserName, baseURL }) => {

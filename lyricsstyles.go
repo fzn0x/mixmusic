@@ -3,6 +3,8 @@ package main
 import (
 	"slices"
 
+	mygostyle "github.com/egoist/mygo/style"
+
 	"github.com/fzn0x/mixmusic/internal/ripple"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -145,6 +147,16 @@ func (st lyricStyle) in(contrast bool) lyricStyle {
 		st.dim, st.later = st.strong.dim, st.strong.later
 	}
 	return st
+}
+
+// vocalsLater is the ink of the background vocals to come, in the line sung:
+// the stage's quieter one, or that of the words to come in a style that
+// keeps those fainter than the others do.
+func (st lyricStyle) vocalsLater() mygostyle.Color {
+	if st.strong != (lyricInks{}) {
+		return stageInk.Alpha(st.later)
+	}
+	return stageDim
 }
 
 // depthAt is how the line looks that lies dist lines after the one sung, or

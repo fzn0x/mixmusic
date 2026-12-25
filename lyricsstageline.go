@@ -244,8 +244,21 @@ func (s *shell) stageLineView(v stageLineView) ui.Element {
 		look = append(look, ui.Animate(stageMove), mygostyle.Opacity(func() float32 { return fade().opacity }))
 		soft = append(soft, ui.Animate(stageMove), mygostyle.Blur(func() float32 { return fade().blur * v.scale }))
 	}
+	// The line that becomes the one sung takes fainter inks for its words to
+	// come: its words and each row under them fade in on their own, from how
+	// strong they were. Faded as one, the words would dip as the song goes on.
+	lit := v.active && len(v.words) > 0 && v.from != nil
+	rise := func(e ui.Element, was, ink mygostyle.Color) {
+		if lit {
+			e.Style(ui.Animate(stageMove), mygostyle.Enter(mygostyle.Opacity(min(v.from.opacity*float32(was.A)/float32(ink.A), 1))))
+		}
+	}
 	if f := v.from; f != nil && *f != v.look {
-		look = append(look, ui.Animate(stageMove), mygostyle.Enter(append(shrunk(f.scale), mygostyle.Opacity(f.opacity))...))
+		enter := shrunk(f.scale)
+		if !lit {
+			enter = append(enter, mygostyle.Opacity(f.opacity))
+		}
+		look = append(look, ui.Animate(stageMove), mygostyle.Enter(enter...))
 		soft = append(soft, ui.Animate(stageMove), mygostyle.Enter(mygostyle.Blur(f.blur*v.scale)))
 	}
 	col.Style(look...)
@@ -263,15 +276,21 @@ func (s *shell) stageLineView(v stageLineView) ui.Element {
 			if above {
 				s.breakDots(*v.rest, v.shift, 0.3*size, stageInk, v.side, 0).Style(mygostyle.Padding(0, 0, 0.2*size, 0))
 			}
-			s.stageLineText(v, size)
+			rise(s.stageLineText(v, size), stageInk, stageInk.Alpha(st.later))
 			if v.vocal != nil {
-				s.vocalRow(v.vocal, size, v.active, stageInk, stageDim, st.family, v.shift, v.side)
+				ink := stageDim
+				if v.active && len(v.vocal.words) > 0 {
+					ink = st.vocalsLater()
+				}
+				rise(s.vocalRow(v.vocal, size, v.active, stageInk, ink, st.family, v.shift, v.side), stageDim, ink)
 			}
 			if v.roman != "" {
-				textAlign(ui.Text(v.roman).Style(mygostyle.Font(st.family), mygostyle.FontSize(0.55*size), mygostyle.FontWeight(400), mygostyle.TextColor(stageDim)), v.roman, v.side)
+				roman := textAlign(ui.Text(v.roman).Style(mygostyle.Font(st.family), mygostyle.FontSize(0.55*size), mygostyle.FontWeight(400), mygostyle.TextColor(stageDim)), v.roman, v.side)
+				rise(roman, stageDim, stageDim)
 			}
 			if v.meaning != "" {
-				textAlign(ui.Text(v.meaning).Style(mygostyle.Font(st.family), mygostyle.FontSize(0.5*size), mygostyle.FontWeight(400), mygostyle.TextColor(stageDim)), v.meaning, v.side)
+				meaning := textAlign(ui.Text(v.meaning).Style(mygostyle.Font(st.family), mygostyle.FontSize(0.5*size), mygostyle.FontWeight(400), mygostyle.TextColor(stageDim)), v.meaning, v.side)
+				rise(meaning, stageDim, stageDim)
 			}
 			if v.rest != nil && !above {
 				s.breakDots(*v.rest, v.shift, 0.3*size, stageInk, v.side, 0).Style(mygostyle.Padding(0.2*size, 0, 0, 0))
@@ -285,7 +304,7 @@ func (s *shell) stageLineView(v stageLineView) ui.Element {
 // word by word when its words have times (sungTextWith), has the ball hop over
 // them when the ball is on, and, where the style has a glow, casts it behind
 // what is lit: the glow follows the words as they light.
-func (s *shell) stageLineText(v stageLineView, size float32) {
+func (s *shell) stageLineText(v stageLineView, size float32) ui.Element {
 	st := v.style
 	s.seeLetters(v.text)
 	font := ui.Font{Family: st.family, Size: size, Weight: st.weight}
@@ -293,18 +312,18 @@ func (s *shell) stageLineText(v stageLineView, size float32) {
 		return textAlign(ui.Text(v.text).Style(mygostyle.Font(st.family), mygostyle.FontSize(size), mygostyle.FontWeight(mygostyle.Weight(st.weight)), mygostyle.LineHeight(st.leading), mygostyle.TextColor(ink)), v.text, v.side)
 	}
 	if !v.active {
-		plain(stageInk)
-		return
+		return plain(stageInk)
 	}
 	glow := st.glow * v.scale
 	if len(v.words) == 0 {
-		if e := plain(stageInk); glow > 0 {
+		e := plain(stageInk)
+		if glow > 0 {
 			e.Style(ui.TextShadow(0, 0, glow, stageInk.Alpha(sungGlowing)))
 		}
-		return
+		return e
 	}
 	// The line's layout of the words has no letter spacing, nor does its text.
 	e := textAlign(ui.Text(v.text).Style(mygostyle.FontSize(size), mygostyle.LineHeight(st.leading), mygostyle.TextColor(stageInk)), v.text, v.side)
-	s.sungTextWith(e, v.text, font, stageInk, stageInk.Alpha(st.later), v.words, 0, 0, sungOptions{ball: v.feed, state: v.state, shift: v.shift,
+	return s.sungTextWith(e, v.text, font, stageInk, stageInk.Alpha(st.later), v.words, 0, 0, sungOptions{ball: v.feed, state: v.state, shift: v.shift,
 		look: sungLook{align: ownSide(v.text, v.side), leading: st.leading}, glow: glow})
 }

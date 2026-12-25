@@ -348,6 +348,100 @@ func TestGlassLyricsInks(t *testing.T) {
 	}
 }
 
+// TestLyricInksAsTheSongGoesOn follows the inks of the next line, its words
+// and its background vocals, frame by frame as it becomes the one sung: they
+// go from what they were to what they are without a dip between, and those of
+// the style Glass stay as faint as they were.
+func TestLyricInksAsTheSongGoesOn(t *testing.T) {
+	song := slices.Clone(stageSong)
+	next, vocal := "Lifts me, sets me down again", "(oh, so slow)"
+	song[4].Text = next + " " + vocal
+	song[4].Words = []lyrics.Word{word("Lifts", 21000, 21400), word("me,", 21400, 21800), word("sets", 21800, 22200), word("me", 22200, 22600), word("down", 22600, 23000), word("again", 23000, 23500)}
+	song[4].Background = []lyrics.Vocal{{Text: vocal, Words: []lyrics.Word{word("(oh,", 22000, 22500), word("so", 22500, 23000), word("slow)", 23000, 23500)}}}
+	for _, st := range lyricStyles {
+		for _, more := range []bool{false, true} {
+			if more && st.strong == (lyricInks{}) {
+				continue
+			}
+			s, tt := stageOn(t, song, 15200*time.Millisecond, false)
+			s.setPref(func(set *settings.Settings) { set.LyricsStyle, set.LyricsBall = st.id, false })
+			tt.SetPreferences(ui.Preferences{HighContrast: more})
+			drain(s)
+			tt.Frame()
+			tt.Advance(2 * time.Second)
+			// share is how much of white, over the ground beside it, the
+			// brightest pixel of text is, past its first letters, where the "ft"
+			// of "Lifts" overlap.
+			share := func(text string) (best float64) {
+				t.Helper()
+				r, ok := tt.Find(text)
+				if !ok {
+					t.Fatalf("the stage doesn't show %q: %q", text, tt.Texts())
+				}
+				img := tt.Image()
+				for y := int(r.Y); y < int(r.Y+r.H); y++ {
+					ground := float64(img.RGBAAt(int(r.X)-4, y).G)
+					for x := int(r.X + r.W/4); x < int(r.X+r.W); x++ {
+						best = max(best, (float64(img.RGBAAt(x, y).G)-ground)/(255-ground))
+					}
+				}
+				return best
+			}
+			// The song goes on to the line, none of which is sung for a while.
+			s.p.Time(18600*time.Millisecond, 200*time.Second)
+			var words, vocals []float64
+			for range 24 {
+				words, vocals = append(words, share(next)), append(vocals, share(vocal))
+				drain(s)
+				tt.Advance(33 * time.Millisecond)
+			}
+			if s.stage.moved.now != 4 {
+				t.Fatalf("%q: the song didn't go on to the next line, but is at %d", st.id, s.stage.moved.now)
+			}
+			for _, is := range []struct {
+				of     string
+				shares []float64
+			}{{"words", words}, {"background vocals", vocals}} {
+				first, last := is.shares[0], is.shares[len(is.shares)-1]
+				if low := slices.Min(is.shares); low < min(first, last)-0.03 {
+					t.Errorf("%q, more contrast %v: the %s of the line that becomes the one sung dip to %.2f of white between %.2f and %.2f", st.id, more, is.of, low, first, last)
+				}
+				if want := float64(st.in(more).later); st.id == settings.LyricStyleGlass && math.Abs(last-want) > 0.03 {
+					t.Errorf("%q, more contrast %v: the %s to come are %.2f of white, not %.2f", st.id, more, is.of, last, want)
+				}
+			}
+		}
+	}
+}
+
+// TestLyricPreviewKeepsTheLineSung has the line sung in the middle of the
+// preview in every style, however big the text and wide its spacing.
+func TestLyricPreviewKeepsTheLineSung(t *testing.T) {
+	for _, st := range lyricStyles {
+		for _, big := range []bool{false, true} {
+			s := newTestShell(t)
+			s.set.LyricsStyle = st.id
+			if big {
+				s.set.LyricsSize, s.set.LyricsSpacing = 1.8, 4
+			}
+			tt := tester(t, s)
+			show(s, tt, "/settings/appearance")
+			if !reveal(tt, "Preview of the full-screen lyrics") {
+				t.Fatalf("Settings has no preview: %q", tt.Texts())
+			}
+			tt.Frame()
+			box, ok := tt.Find("Preview of the full-screen lyrics")
+			sung, also := tt.Find(previewLines[0])
+			if !ok || !also {
+				t.Fatalf("%q: the preview doesn't show its first line: %q", st.id, tt.Texts())
+			}
+			if off := sung.Y + sung.H/2 - box.Y - box.H/2; math.Abs(float64(off)) > 8 {
+				t.Errorf("%q, big %v: the line sung lies %.0f DIPs from the middle of the preview", st.id, big, off)
+			}
+		}
+	}
+}
+
 // TestGlassLyricsFarApart lays the lines of the style Glass about twice their
 // size apart, with the ball over them and without.
 func TestGlassLyricsFarApart(t *testing.T) {

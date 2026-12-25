@@ -84,6 +84,9 @@ func TestNowPlayingVideoLarger(t *testing.T) {
 	if !s.svc.Preferences.Get().MusicVideoLarger {
 		t.Error("the settings don't keep the larger view")
 	}
+	if !turnedOn(tt, "Larger view") {
+		t.Error("its button reads as off")
+	}
 	r, ok := tt.Find("Music video: " + track.Title)
 	if !ok {
 		t.Fatalf("no picture: %q", tt.Texts())

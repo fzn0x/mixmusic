@@ -1244,12 +1244,14 @@ func (s *shell) videoViewButtons(larger bool) {
 		return
 	}
 	if larger {
-		s.iconButtonLive("now-video-larger", is("widen"), is(locales.VideoLargerView()), func() bool { return s.prefs.Get().MusicVideoLarger }, 18).OnClick(func() {
+		wide := func() bool { return s.prefs.Get().MusicVideoLarger }
+		s.asToggle(s.iconButtonLive("now-video-larger", is("widen"), is(locales.VideoLargerView()), wide, 18), wide, func() {
 			s.toggleLargerVideo()
 		})
 	}
 	s.videoQualityButton()
-	s.iconButtonLive("now-video-lyrics", is("captions"), is(locales.VideoLyricsOnVideo()), func() bool { return s.prefs.Get().MusicVideoLyrics }, 18).OnClick(func() {
+	lyrics := func() bool { return s.prefs.Get().MusicVideoLyrics }
+	s.asToggle(s.iconButtonLive("now-video-lyrics", is("captions"), is(locales.VideoLyricsOnVideo()), lyrics, 18), lyrics, func() {
 		s.set.MusicVideoLyrics = !s.set.MusicVideoLyrics
 		s.save()
 	})

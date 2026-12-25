@@ -312,7 +312,7 @@ func (s *shell) findableLyrics(t media.Track) bool {
 // focused, or closes it, as it shows on.
 func (s *shell) lyricsFindButton(where string, size float32) {
 	f := s.lyricsFindOf(where)
-	s.iconButtonLive("lyrics-find-button-"+where, is("search"), is(locales.LyricsFind()), f.open.Get, size).OnClick(func() {
+	s.asToggle(s.iconButtonLive("lyrics-find-button-"+where, is("search"), is(locales.LyricsFind()), f.open.Get, size), f.open.Get, func() {
 		if f.open.Peek() {
 			f.close()
 		} else {

@@ -86,7 +86,7 @@ func TestMiniPanelQueue(t *testing.T) {
 		t.Errorf("the player moved down with the panel below it: its button is at %+v", r)
 	}
 	showsAll(t, tt, "the queue", s.lk.words("Up next"), "1 of 6", testTracks[0].Title+", playing", "Play Teardrop", "Massive Attack")
-	if a, ok := tt.AccessNamed("Queue"); !ok || !a.Expanded {
+	if a, ok := tt.AccessNamed("Queue"); !ok || !a.Checked {
 		t.Errorf("the queue's button doesn't tell it shows its panel: %+v", a)
 	}
 
@@ -201,7 +201,7 @@ func TestMiniPanelKept(t *testing.T) {
 	if f2.rect.Height != 132+miniPanelHeight || next.mini.panel != settings.MiniLyrics {
 		t.Fatalf("the next mini player opens at %+v, with the panel %q", f2.rect, next.mini.panel)
 	}
-	if a, ok := tt2.AccessNamed("Lyrics"); !ok || !a.Expanded {
+	if a, ok := tt2.AccessNamed("Lyrics"); !ok || !a.Checked {
 		t.Errorf("the lyrics' button doesn't tell its panel shows: %+v", a)
 	}
 	click(t, next, tt2, "Close the lyrics")
@@ -280,7 +280,7 @@ func TestMiniPanelSwitch(t *testing.T) {
 	if tt.HasText("1 of 6") || !tt.HasText("System default") {
 		t.Errorf("the output devices don't show in the queue's place: %q", tt.Texts())
 	}
-	if a, _ := tt.AccessNamed("Queue"); a.Expanded {
+	if a, _ := tt.AccessNamed("Queue"); a.Checked {
 		t.Error("the queue's button tells its panel shows in the output devices'")
 	}
 }

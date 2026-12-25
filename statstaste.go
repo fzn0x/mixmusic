@@ -488,7 +488,7 @@ func (s *shell) tasteGroups(m *taste.Map) {
 				t.hover.Set(0)
 			}
 		})
-		row.OnClick(func() {
+		s.asToggle(row, on, func() {
 			if t.group.Peek() == g+1 {
 				t.group.Set(0)
 			} else {

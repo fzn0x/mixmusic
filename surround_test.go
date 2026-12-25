@@ -31,12 +31,15 @@ func TestSurroundButton(t *testing.T) {
 	if s.svc.Preferences.Get().Surround {
 		t.Fatal("5.1 surround is on at first")
 	}
-	click(t, s, tt, "5.1 surround: off")
+	click(t, s, tt, "5.1 surround")
 	if !s.svc.Preferences.Get().Surround {
 		t.Fatal("the button didn't turn 5.1 surround on")
 	}
 	tt.Frame()
-	click(t, s, tt, "5.1 surround: on")
+	if !turnedOn(tt, "5.1 surround") {
+		t.Error("the button doesn't read as on")
+	}
+	click(t, s, tt, "5.1 surround")
 	if s.svc.Preferences.Get().Surround {
 		t.Fatal("the button didn't turn 5.1 surround off")
 	}

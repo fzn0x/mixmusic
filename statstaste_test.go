@@ -215,13 +215,20 @@ func TestTasteConstellations(t *testing.T) {
 	if s.taste.hover.Peek() != 2 {
 		t.Errorf("the pointer on the second row lights group %d, want 2", s.taste.hover)
 	}
+	before := toggledOn(tt)
 	click(t, s, tt, locales.StatsTasteGroup("Gamma"))
 	if s.taste.group.Peek() != 2 {
 		t.Fatalf("a click focuses group %d, want 2", s.taste.group)
 	}
+	if got := toggledOn(tt) - before; got != 1 {
+		t.Errorf("%d groups read as on, want the one clicked", got)
+	}
 	click(t, s, tt, locales.StatsTasteGroup("Gamma"))
 	if s.taste.group.Peek() != 0 {
 		t.Errorf("a second click leaves group %d focused", s.taste.group)
+	}
+	if got := toggledOn(tt) - before; got != 0 {
+		t.Errorf("%d groups read as on after a second click", got)
 	}
 	click(t, s, tt, locales.StatsTasteGroup("Alpha"))
 	plot, _ := tt.Find(locales.StatsTasteLabel(4))

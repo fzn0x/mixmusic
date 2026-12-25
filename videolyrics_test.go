@@ -46,11 +46,17 @@ func TestVideoLyrics(t *testing.T) {
 	if !within(tt, "Carry what the morning said", frame) || within(tt, "lyrics from LRCLIB", frame) {
 		t.Errorf("after a seek, the picture shows %q", tt.Texts())
 	}
+	if !turnedOn(tt, "Lyrics on the video") {
+		t.Error("the switch of the lyrics on the picture reads as off")
+	}
 	if err := tt.Click("Lyrics on the video"); err != nil {
 		t.Fatal(err)
 	}
 	drain(s)
 	tt.Frame()
+	if turnedOn(tt, "Lyrics on the video") {
+		t.Error("the switch of the lyrics off the picture reads as on")
+	}
 	if within(tt, "Carry what the morning said", frame) {
 		t.Error("the switch doesn't take the lyrics off the picture")
 	}

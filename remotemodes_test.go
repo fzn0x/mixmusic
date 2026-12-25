@@ -69,9 +69,13 @@ func TestRemoteModesPage(t *testing.T) {
 
 	click(t, lap, lt, "Shuffle")
 	desk.settle(t, func(st player.State) bool { return st.Shuffle })
+	untilBoth(t, desk, dt, lap, lt, "shuffled there", func() bool { return turnedOn(lt, "Shuffle") })
+	if turnedOn(lt, "Repeat: off") {
+		t.Error("the page reads repeat as on while it is off there")
+	}
 	click(t, lap, lt, "Repeat: off")
 	desk.settle(t, func(st player.State) bool { return st.Repeat == player.RepeatAll })
-	untilBoth(t, desk, dt, lap, lt, "repeat all there", func() bool { _, ok := lt.Find("Repeat: all"); return ok })
+	untilBoth(t, desk, dt, lap, lt, "repeat all there", func() bool { return turnedOn(lt, "Repeat: all") })
 	click(t, lap, lt, "Repeat: all")
 	desk.settle(t, func(st player.State) bool { return st.Repeat == player.RepeatOne })
 	click(t, lap, lt, "Mute")
@@ -79,8 +83,7 @@ func TestRemoteModesPage(t *testing.T) {
 	untilBoth(t, desk, dt, lap, lt, "muted there", func() bool { _, ok := lt.Find("Unmute"); return ok })
 	click(t, lap, lt, "Like")
 	untilBoth(t, desk, dt, lap, lt, "liked there", func() bool {
-		_, ok := lt.Find("Remove from liked songs")
-		return ok && desk.a.IsLiked(testTracks[0].ID)
+		return turnedOn(lt, "Like") && desk.a.IsLiked(testTracks[0].ID)
 	})
 
 	if err := lt.Click("Output device: System default"); err != nil {

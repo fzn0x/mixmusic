@@ -22,7 +22,7 @@ func (s *shell) remoteShuffle(id string, v app.RemoteView) {
 		return
 	}
 	st := v.State
-	s.iconButton("remote-shuffle", "shuffle", locales.PlayerShuffle(), st.Shuffle, 18).OnClick(func() {
+	s.asToggle(s.iconButton("remote-shuffle", "shuffle", locales.PlayerShuffle(), st.Shuffle, 18), constant(st.Shuffle), func() {
 		s.remoteDo(id, remote.Command{Op: remote.OpShuffle, Shuffle: !st.Shuffle})
 	})
 }
@@ -40,7 +40,8 @@ func (s *shell) remoteRepeat(id string, v app.RemoteView) {
 	case "one":
 		name, label, next = "repeatOne", locales.PlayerRepeatOne(), ""
 	}
-	s.iconButton("remote-repeat", name, label, v.State.Repeat != "", 18).OnClick(func() {
+	on := v.State.Repeat != ""
+	s.asToggle(s.iconButton("remote-repeat", name, label, on, 18), constant(on), func() {
 		s.remoteDo(id, remote.Command{Op: remote.OpRepeat, Repeat: next})
 	})
 }
@@ -72,11 +73,7 @@ func (s *shell) remoteLike(id string, v app.RemoteView) {
 	if !v.CanModes || st.Track == nil {
 		return
 	}
-	label := locales.PlayerLike()
-	if st.Liked {
-		label = locales.PlayerUnlike()
-	}
-	s.ratingButton("remote-like", "heart", label, st.Liked, 18).OnClick(func() {
+	s.ratingButton("remote-like", "heart", locales.PlayerLike(), locales.PlayerUnlike(), st.Liked, 18, func() {
 		s.remoteDo(id, remote.Command{Op: remote.OpLike, Liked: !st.Liked, Entry: st.Track.Entry})
 	})
 }

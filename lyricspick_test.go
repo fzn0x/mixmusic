@@ -122,7 +122,7 @@ func chooseSource(t *testing.T, s *shell, tt *ui.Tester, label string) {
 // elements may show the same words.
 func pressButton(t *testing.T, s *shell, tt *ui.Tester, name string) {
 	t.Helper()
-	a, ok := tt.AccessByRole(ui.RoleButton, name)
+	a, ok := buttonNamed(tt, name)
 	if !ok {
 		t.Fatalf("no button %q: %q", name, tt.Texts())
 	}

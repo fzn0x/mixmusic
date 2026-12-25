@@ -533,7 +533,7 @@ func TestSpeedButtonFits(t *testing.T) {
 		{settings.LayoutGlass, 1181, 340, false},
 	} {
 		layout := c.layout
-		for _, extra := range []string{"", locales.PlayerDevices(), locales.PlayerSurroundOff()} {
+		for _, extra := range []string{"", locales.PlayerDevices(), locales.TrackInfoSurround()} {
 			if layout == settings.LayoutGlass {
 				showMaterial(t)
 			}
@@ -553,7 +553,7 @@ func TestSpeedButtonFits(t *testing.T) {
 			s.refresh()
 			s.p.PlayTracks(testTracks[:1], 0)
 			s.settle(t, func(st player.State) bool { return st.Playing && st.Source != nil })
-			if extra == locales.PlayerSurroundOff() {
+			if extra == locales.TrackInfoSurround() {
 				s.editPlay(func(st *player.State) {
 					src := *st.Source
 					src.Mode, src.SurroundURL = player.ModeStream, "surround"

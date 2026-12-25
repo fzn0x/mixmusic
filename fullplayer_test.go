@@ -235,11 +235,17 @@ func TestFullPlayerColumn(t *testing.T) {
 	if !tt.HasText(testTracks[1].Title) || tt.HasText(stageSong[0].Text) {
 		t.Errorf("Up next shows %q", tt.Texts())
 	}
+	if !turnedOn(tt, locales.PanelUpNext()) || turnedOn(tt, s.lyricsTitle()) {
+		t.Error("with Up next beside the player, its button reads as off, or the lyrics' as on")
+	}
 	clickButton(t, tt, locales.PanelUpNext())
 	drain(s)
 	tt.Frame()
 	if s.full.column != fullNone || tt.HasText(testTracks[1].Title) {
 		t.Errorf("Up next again left the column %v: %q", s.full.column, tt.Texts())
+	}
+	if turnedOn(tt, locales.PanelUpNext()) {
+		t.Error("with no column, Up next reads as on")
 	}
 }
 
@@ -404,7 +410,7 @@ func TestFullScreenKeys(t *testing.T) {
 // same.
 func clickButton(t *testing.T, tt *ui.Tester, label string) {
 	t.Helper()
-	a, ok := tt.AccessByRole(ui.RoleButton, label)
+	a, ok := buttonNamed(tt, label)
 	if !ok {
 		t.Fatalf("no button %q", label)
 	}

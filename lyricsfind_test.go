@@ -460,7 +460,7 @@ func TestLyricsFindPalette(t *testing.T) {
 	if s.lyricsView.page.find.query.Peek() != "gulls" || s.lyricsView.panel.find.query.Peek() != "light" {
 		t.Errorf("the page's box holds %q, the panel's %q", s.lyricsView.page.find.query.Peek(), s.lyricsView.panel.find.query.Peek())
 	}
-	if _, ok := tt.AccessByRole(ui.RoleButton, locales.LyricsFind()); !ok {
+	if _, ok := tt.AccessByRole(ui.RoleToggleButton, locales.LyricsFind()); !ok {
 		t.Error("no search button beside Share lines")
 	}
 	// Ctrl+F stays the music search.

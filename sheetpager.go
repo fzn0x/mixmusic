@@ -111,8 +111,10 @@ type pageDrag struct {
 	// at side.
 	side, across float32
 	// landed is when the finger came down on what drags, by the window's
-	// clock, and from where: what it drags may take it only later.
+	// clock, and from where: what it drags may take it only later. pressed
+	// is when it did by the system's.
 	landed  time.Time
+	pressed time.Time
 	from    float32
 	samples []pageSample
 	heard   time.Time // when sample last ran, by the window's clock
@@ -157,7 +159,7 @@ func (d *pageDrag) pointer(ev ui.PointerEvent) {
 		}
 		d.start, d.side, d.across = x-d.at.Peek(), y, 0
 		d.lo, d.hi = d.bounds()
-		d.samples, d.from = d.samples[:0], x
+		d.samples, d.from, d.pressed = d.samples[:0], x, at
 		d.sample(at, x)
 		d.dragging.Set(true)
 		return
@@ -263,7 +265,9 @@ func (d *pageDrag) velocity() float32 {
 		}
 	}
 	way, held := last.x-d.from, d.samples[0]
-	whole := speed(way, d.c.Now().Sub(d.landed))
+	// It came down when it was heard to, or before, by the system's time: a
+	// phone that stalls tells the whole drag at once, a slow one too.
+	whole := speed(way, max(d.c.Now().Sub(d.landed), last.t.Sub(d.pressed)))
 	if v := speed(last.x-held.x, last.t.Sub(held.t)); v*way > 0 && abs32(v) > abs32(whole) {
 		return v
 	}

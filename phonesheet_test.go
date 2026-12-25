@@ -367,6 +367,57 @@ func TestPageDragToldStill(t *testing.T) {
 	}
 }
 
+// TestRestThenThrow throws the sheet, and Up next, with a finger that rested
+// where it came down: by the throw alone, not by how long it was down.
+func TestRestThenThrow(t *testing.T) {
+	throw := func(s *shell, tt *ui.Tester, from ui.Point, to ...ui.Point) {
+		tt.FingerDown(from)
+		tt.Advance(300 * time.Millisecond)
+		for _, p := range to {
+			tt.FingerMove(p)
+		}
+		tt.FingerUp(to[len(to)-1])
+		drain(s)
+		settle(tt)
+	}
+	s, tt := sheetShell(t)
+	throw(s, tt, pt(195, 220), pt(195, 260), pt(195, 300))
+	if s.phone.sheetSig().Peek() {
+		t.Error("rested, then thrown down, the sheet stays")
+	}
+	s, tt = longQueueSheet(t)
+	throw(s, tt, pt(120, 400), pt(160, 400), pt(200, 400))
+	if s.phone.pages.Peek() == sheetQueue {
+		t.Error("rested, then thrown across, Up next stays")
+	}
+}
+
+// TestSlowDragToldLate has a phone that stalled tell a slow drag all at once:
+// it is as slow as the system says, no throw.
+func TestSlowDragToldLate(t *testing.T) {
+	var d *pageDrag
+	got := float32(-1)
+	tt := ui.NewTester(func() {
+		d = &pageDrag{c: ui.Current(), down: true, at: ui.NewSignal[float32](0), dragging: ui.NewSignal(false)}
+		d.bounds = func() (float32, float32) { return 0, 800 }
+		d.release = func(_, velocity float32) { got = velocity }
+	}, 100, 100)
+	defer tt.Close()
+	d.landed = tt.Now()
+	tt.Frame()
+	ev := ui.PointerEvent{Kind: ui.PointerPress, Time: 5008}
+	d.pointer(ev)
+	ev.Kind, ev.Window.Y = ui.PointerMove, 40
+	for ; ev.Time <= 5200; ev.Time += 8 {
+		d.pointer(ev)
+	}
+	ev.Kind = ui.PointerRelease
+	d.pointer(ev)
+	if got < 0 || got > pageFlingSpeed {
+		t.Errorf("40 DIPs in 200 ms, told at once, go at %v", got)
+	}
+}
+
 // TestPageDragStops tells of a finger that stood still before it lifted, or
 // turned back, by that and not by how it went before; and of one that stood
 // still first, by how it went after.

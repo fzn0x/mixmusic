@@ -27,6 +27,7 @@ import (
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/colors"
 	"github.com/fzn0x/mixmusic/internal/coverwash"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -48,9 +49,9 @@ func inksOf(k *look) groundInks {
 
 // readOn tells whether g's inks read on c, which is opaque.
 func (g groundInks) readOn(c color.NRGBA) bool {
-	l := luminance(c)
+	l := colors.Luminance(c)
 	reads := func(ink color.NRGBA) bool {
-		li := luminance(over(ink, c))
+		li := colors.Luminance(over(ink, c))
 		return (max(l, li)+0.05)/(min(l, li)+0.05) >= groundRatio
 	}
 	return reads(g.text) && reads(g.muted)

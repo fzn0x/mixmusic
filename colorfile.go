@@ -10,6 +10,7 @@ import (
 	"strconv"
 
 	"github.com/fzn0x/mixmusic/internal/colorfile"
+	"github.com/fzn0x/mixmusic/internal/colors"
 )
 
 // palette is the colours of the theme's tokens.
@@ -146,7 +147,7 @@ func fileTokens(f colorfile.Colors, mode string) (map[string]color.NRGBA, bool) 
 	case f.Scheme != "":
 		return toks, f.Scheme == "dark"
 	}
-	return toks, luminance(bg) <= 0.179
+	return toks, colors.Luminance(bg) <= 0.179
 }
 
 // fileMode tells, of a file with a single set of colours, whether they are
@@ -306,6 +307,6 @@ func oklabDistance(a, b color.NRGBA) float64 {
 func oklabMix(a, b color.NRGBA, t float64) color.NRGBA {
 	l1, a1, b1 := rgbToOklab(a)
 	l2, a2, b2 := rgbToOklab(b)
-	r, g, bl := oklabToRGB(l1+(l2-l1)*t, a1+(a2-a1)*t, b1+(b2-b1)*t)
+	r, g, bl := colors.OklabToRGB(l1+(l2-l1)*t, a1+(a2-a1)*t, b1+(b2-b1)*t)
 	return color.NRGBA{R: unit(r), G: unit(g), B: unit(bl), A: 255}
 }

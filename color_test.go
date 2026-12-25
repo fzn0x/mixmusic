@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/fzn0x/mixmusic/internal/colorfile"
+	"github.com/fzn0x/mixmusic/internal/colors"
 )
 
 func TestParseColor(t *testing.T) {
@@ -106,7 +107,7 @@ func TestReadableAt(t *testing.T) {
 		}
 	}
 	// A light colour on a mid-tone ground that white reads on stays light.
-	if got := readableAt(color.NRGBA{0xf0, 0xe0, 0x90, 255}, color.NRGBA{0x60, 0x60, 0x60, 255}, 3); luminance(got) < 0.5 {
+	if got := readableAt(color.NRGBA{0xf0, 0xe0, 0x90, 255}, color.NRGBA{0x60, 0x60, 0x60, 255}, 3); colors.Luminance(got) < 0.5 {
 		t.Errorf("a light yellow on grey went dark: %v", got)
 	}
 }
@@ -116,7 +117,7 @@ func TestReadableAt(t *testing.T) {
 func TestReadableOnThemes(t *testing.T) {
 	before := func(accent, ground color.NRGBA) color.NRGBA {
 		toward := color.NRGBA{A: 255}
-		if luminance(ground) < 0.5 {
+		if colors.Luminance(ground) < 0.5 {
 			toward = color.NRGBA{R: 255, G: 255, B: 255, A: 255}
 		}
 		c := accent

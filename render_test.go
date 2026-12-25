@@ -442,7 +442,7 @@ func TestRenderThemes(t *testing.T) {
 		id      string
 		options map[string]string
 	}{{"mix", nil}, {"mix", map[string]string{"texture": "slashes", "white-tiles": "true"}}, {"aurora", nil}, {"sakura", nil}, {"terminal", nil}, {"daylight", nil},
-		{"greenroom", nil}, {"glasshouse", nil}, {"anime", nil}, {"mochi", nil}, {"material", nil}, {"material-dark", nil},
+		{"greenroom", nil}, {"glasshouse", nil}, {"glass-dark", nil}, {"anime", nil}, {"mochi", nil}, {"material", nil}, {"material-dark", nil},
 		{"walnut", nil}, {"walnut-light", nil}} {
 		st := s.svc.Preferences.Get()
 		st.FollowSystem, st.Theme = false, theme.id

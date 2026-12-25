@@ -20,8 +20,8 @@ import (
 	"github.com/fzn0x/mixmusic/lyrics"
 )
 
-// TestThemeEffectsOptions turns the effects of Greenroom, Glasshouse,
-// Anime and Mochi on and off with their options; the Material themes make
+// TestThemeEffectsOptions turns the effects of Greenroom, Glasshouse, Glass
+// Dark, Anime and Mochi on and off with their options; the Material themes make
 // their colours of a seed, and Walnut has none.
 func TestThemeEffectsOptions(t *testing.T) {
 	s := newTestShell(t)
@@ -34,6 +34,8 @@ func TestThemeEffectsOptions(t *testing.T) {
 		{"greenroom", map[string]string{"wash": "false"}, effects{}},
 		{"glasshouse", nil, effects{cover: true, blur: 20, white: true}},
 		{"glasshouse", map[string]string{"cover": "false", "blur": "0"}, effects{white: true}},
+		{"glass-dark", nil, effects{halo: true, panes: true}},
+		{"glass-dark", map[string]string{"accent": "false"}, effects{halo: true, panes: true}},
 		{"anime", nil, effects{speedlines: true, screentone: true}},
 		{"anime", map[string]string{"speedlines": "false"}, effects{screentone: true}},
 		{"mochi", nil, effects{sparkles: true}},
@@ -486,6 +488,7 @@ func TestDialogFace(t *testing.T) {
 		{"glasshouse", map[string]string{"blur": "0"}},
 		{"glasshouse", map[string]string{"cover": "false", "blur": "0"}},
 		{"aurora", map[string]string{"blur": "0"}},
+		{"glass-dark", nil},
 		{"mix", nil},
 	} {
 		wear(s, c.theme, c.options)
@@ -504,7 +507,7 @@ func TestDialogFace(t *testing.T) {
 				t.Errorf("%s with %v: ink on the dialog's face %v reads at %.2f:1", c.theme, c.options, f, r)
 			}
 		}
-		if s.lk.fx.blur == 0 && magenta != blue {
+		if s.lk.fx.blur == 0 && !s.lk.fx.panes && magenta != blue {
 			t.Errorf("%s with %v: the dialog shows the page through: %v over one tile, %v over another", c.theme, c.options, magenta, blue)
 		}
 	}

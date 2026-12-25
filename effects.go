@@ -46,10 +46,9 @@ type effects struct {
 	speedlines, screentone bool
 	// sparkles drift up the ground, twinkling (Mochi).
 	sparkles bool
-	// halo lights the ground with two faint glows of the accent, panes makes
-	// the dialogs glass, tinted as their surface, and coverAccent takes the
-	// accent from the cover while the user chose none (Glass Dark).
-	halo, panes, coverAccent bool
+	// halo lights the ground with two faint glows of the accent, and panes
+	// makes the dialogs glass, tinted as their surface (Glass Dark).
+	halo, panes bool
 	// material makes the colours of Material's scheme of a seed: the
 	// artwork's, as the accent follows it, or the accent (Material).
 	material bool
@@ -106,6 +105,8 @@ func themeEffects(th addons.Theme, chosen map[string]string) effects {
 		fx.sparkles = opt("sparkles") == "true"
 	case "material", "material-dark":
 		fx.material = true
+	case "glass-dark":
+		fx.halo, fx.panes = true, true
 	}
 	return fx
 }

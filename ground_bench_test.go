@@ -13,7 +13,7 @@ import (
 // Mix's, which paints none, for a measure: a ground that shades the
 // window many times over makes every frame slow to draw (#325).
 func BenchmarkGround(b *testing.B) {
-	for _, theme := range []string{"mix", "aurora", "glasshouse", "greenroom", "sakura", "terminal", "anime", "mochi"} {
+	for _, theme := range []string{"mix", "aurora", "glasshouse", "glass-dark", "greenroom", "sakura", "terminal", "anime", "mochi"} {
 		b.Run(theme, func(b *testing.B) {
 			s := newTestShell(b)
 			wear(s, theme, nil)

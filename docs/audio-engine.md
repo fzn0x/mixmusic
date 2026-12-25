@@ -1136,15 +1136,17 @@ own web view or in the Spotify app on this computer, through Windows'
 process loopback, which hears one app and its children alone. On macOS
 14.2 and later, it hears Spotify in MixMusic through a process tap of
 the part of macOS that plays MixMusic's web views. It hears only while the
-visualizer or a plugin shows what it hears, and analyzes that audio in
-memory: it never records or sends it.
+visualizer, a [moving cover that follows the
+beat](look-and-feel.md#the-now-playing-ground) or a plugin shows what it
+hears, and analyzes that audio in memory: it never records or sends it.
 
-- **On a Mac, macOS asks first.** The first time the visualizer would
+- **On a Mac, macOS asks first.** The first time one of them would
   hear Spotify in MixMusic, macOS asks whether MixMusic may record what
   other apps play: that is how macOS names hearing another app. Allow it,
   and the visualizer moves. Refuse it, and the visualizer stays flat for
-  Spotify; allow it later in System Settings › Privacy & Security ›
-  Screen & System Audio Recording, then play the track again.
+  Spotify, and the cover moves evenly; allow it later in System Settings ›
+  Privacy & Security › Screen & System Audio Recording, then play the
+  track again.
 - **Before macOS 14.2,** MixMusic can't hear Spotify, and the visualizer
   stays flat for it.
 

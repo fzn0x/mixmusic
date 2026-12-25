@@ -271,7 +271,8 @@
   through a Core Audio process tap: `internal/app`'s listener hears
   Spotify there, in MixMusic's webview, or the Spotify app on Windows,
   into a `Tap`, the analyser of the engine for audio outside it, which
-  the visualizer and the plugins' analyser read while Spotify plays. It
+  the visualizer, a moving cover that follows the beat (`Beats`) and the
+  plugins' analyser read while Spotify plays. It
   hears only while they read it; on macOS, which asks the user once, the
   tap is of WebKit's GPU process ([Spotify here](spotify-here.md#macos)).
   `output.WatchOtherSound` (`othersound.go`, #670) tells the player whether

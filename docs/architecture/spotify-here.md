@@ -124,7 +124,8 @@ on Windows ([the audio engine](audio.md)):
     the output device runs at another rate, and gives silence at a
     stream's pace when the I/O stops, as the loopback of Windows does.
 - **When.** The listener hears only while Spotify plays in MixMusic and
-  the visualizer or a plugin reads the analyser, and for 2 s after the
+  the visualizer, a moving cover that follows the beat or a plugin reads
+  the analyser, and for 2 s after the
   last read. It stops when Spotify pauses, and as MixMusic quits.
 - **The permission.** macOS asks once whether MixMusic may record what
   other apps play, with `NSAudioCaptureUsageDescription` from

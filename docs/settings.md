@@ -81,6 +81,7 @@ See [full-screen lyrics](lyrics.md#full-screen-lyrics).
 - **Accent colour**.
 - **[Now playing ground](look-and-feel.md#the-now-playing-ground)**.
   - With **Under the player bar too**.
+  - **The moving cover follows the beat**, behind the full-screen lyrics too. Off at first.
 - **[Zoom](look-and-feel.md#density-text-size-and-zoom)**.
 - **Text size**.
 - **[Typeface](look-and-feel.md#typeface)**.

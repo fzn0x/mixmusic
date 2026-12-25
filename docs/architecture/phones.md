@@ -749,10 +749,12 @@ bar or side panel:
   by itself otherwise. Android's WebView serves the app's schemes at
   `https://<scheme>.localhost`, where the streams' addresses go there
   (`schemeURLOn`): the engine reads an address by its path alone.
-- Along the foot, MyGo's `mobile.BottomBar` with Home, Search, Library and
-  More. More lists the rail's other pages, with Podcasts. A tab starts the
-  history afresh at its page, as phones' tabs do. A page any tab reaches,
-  as an album's, keeps lit the tab it was reached from.
+- Along the foot, a bar with Home, Search, Library and More (`footTabs`). It
+  looks as MyGo's `mobile.BottomBar`, but its tabs are buttons on a phone:
+  MyGo never tells Android which of its own bar's tabs is chosen
+  (egoist/mygo#4616). More lists the rail's other pages, with Podcasts. A
+  tab starts the history afresh at its page, as phones' tabs do. A page any
+  tab reaches, as an album's, keeps lit the tab it was reached from.
 - Search shows the search box over its page. Before a search, the page has
   the recent ones right under the box, then Explore's New and Charts and the
   moods and genres, which it asks YouTube Music for as Explore does, and

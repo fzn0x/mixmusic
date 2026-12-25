@@ -479,6 +479,14 @@ func (s *shell) lyricsFindBox(f *lyricsFind, in lyricsFindIn) {
 				if ev.Mods != 0 {
 					return false
 				}
+				if back := ev.Key == ui.KeyUp; television() && (back || ev.Key == ui.KeyDown) {
+					// A remote has no Tab to leave the box by: past the first and
+					// the last line found, the focus goes on.
+					if _, ok := f.current(); !ok || back && f.at == 0 || !back && f.at == len(f.matches)-1 {
+						pressTab(back)
+						return true
+					}
+				}
 				switch ev.Key {
 				case ui.KeyEscape:
 					if f.query.Peek() != "" {

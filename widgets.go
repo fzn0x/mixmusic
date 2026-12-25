@@ -279,7 +279,7 @@ func (s *shell) switchOf(on *ui.Signal[bool], label string) ui.Element {
 	return s.pointerKeys(ui.Switch(on, "")).Label(label)
 }
 func (s *shell) selectOf(chosen *ui.Signal[string], options []string) ui.Element {
-	return unhovered(s.pointerKeys(ui.Select(chosen, options)))
+	return remoteLeaves(unhovered(s.pointerKeys(ui.Select(chosen, options))), false)
 }
 func (s *shell) linkOf(label, url string) ui.Element {
 	l := unhovered(s.pointerKeys(ui.Link(label, url)))
@@ -913,6 +913,7 @@ func (s *shell) segmented(key, label string, selected *ui.Signal[int], changed f
 	across := func() bool { return onPhone && line.across.Get() }
 	wraps := func() bool { return !across() && narrow() }
 	seg := ui.SegmentedBase(at)
+	remoteLeaves(seg.Group, false)
 	// The track clips its segments, so that the chosen one's flood keeps
 	// to its rounded corners.
 	track := style.Of(style.BorderWidth(2), style.BorderColor(k.outline))

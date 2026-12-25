@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"reflect"
 	"slices"
 	"testing"
 	"time"
@@ -172,6 +173,70 @@ func TestTVRemoteLeavesSliders(t *testing.T) {
 	reach(map[string][4]string{locales.EqualizerBandDB("1k"): along})
 }
 
+// TestTVRemoteWalks goes through whole pages by the remote's Down alone, to where
+// it began, and finds nothing that holds the focus: no more Downs than a long
+// list's rows between two Tabs. It sets nothing on its way. The equalizer's
+// sliders, which stand, are passed by Right.
+func TestTVRemoteWalks(t *testing.T) {
+	tabs, _ := asTV(t)
+	for _, path := range []string{"/", "/search", "/library", "/stats", "/now-playing",
+		"/settings", "/settings/playback", "/settings/accounts", "/settings/plugins", "/settings/shortcuts", "/settings/about"} {
+		s := newTestShell(t)
+		s.p.PlayTracks(testTracks, 0)
+		s.settle(t, func(st player.State) bool { return st.Playing })
+		s.p.Pause()
+		s.settle(t, func(st player.State) bool { return !st.Playing })
+		s.setPref(func(st *settings.Settings) { st.Equalizer.Enabled = true })
+		tt := testerOf(t, s, 960, 540)
+		show(s, tt, path)
+		was := s.svc.Preferences.Get()
+		press := func(key ui.Key) {
+			tt.Key(0, key)
+			drain(s)
+			tt.Frame()
+		}
+		press(ui.KeyTab)
+		type stop struct {
+			name string
+			x, w float32
+		}
+		at := func() stop {
+			name, r, _ := focusRect(tt)
+			return stop{name, r.X, r.W}
+		}
+		seen, first := 1, at()
+		for held := 0; seen < 400; {
+			*tabs = nil
+			key := ui.KeyDown
+			if a, ok := tt.AccessByRole(ui.RoleSlider, at().name); ok && a.Bounds.H > a.Bounds.W {
+				key = ui.KeyRight
+			}
+			press(key)
+			if len(*tabs) == 0 {
+				if held++; held > 60 {
+					t.Errorf("%s: %q holds the remote's focus", path, at().name)
+					break
+				}
+				continue
+			}
+			if (*tabs)[0] || len(*tabs) > 1 {
+				t.Errorf("%s: Down on %q pressed Tab back %v", path, at().name, *tabs)
+			}
+			press(ui.KeyTab)
+			held = 0
+			if seen++; at() == first {
+				break
+			}
+		}
+		if seen < 15 {
+			t.Errorf("%s: only %d stops", path, seen)
+		}
+		if now := s.svc.Preferences.Get(); !reflect.DeepEqual(now, was) {
+			t.Errorf("%s: the walk changed the settings", path)
+		}
+	}
+}
+
 // TestTVRemoteLeavesSearch: from the search box, Up and Down move the focus on
 // with no suggestion that way, which held it for good, and go through the
 // suggestions first.
@@ -187,6 +252,14 @@ func TestTVRemoteLeavesSearch(t *testing.T) {
 	}
 	if got, want := remotePresses(s, tt, tabs), [4]string{"on", "back", "", ""}; got != want {
 		t.Errorf("in the empty box, the arrows press Tab %q, not %q", got, want)
+	}
+	// OK opens the recent searches, which Down did.
+	s.loads["suggest:"] = &loaded[media.Suggestions]{done: true, value: media.Suggestions{Searches: []string{"boards of canada"}}}
+	tt.Key(0, ui.KeyEnter)
+	drain(s)
+	tt.Frame()
+	if !tt.HasText("boards of canada") {
+		t.Errorf("OK in the empty box shows no recent searches: %q", tt.Texts())
 	}
 	tt.Type("tear")
 	tt.Advance(suggestPause)
@@ -236,6 +309,65 @@ func TestTVRemoteLeavesTextAreas(t *testing.T) {
 	if n := presses(ui.KeyDown); n < 3 || !slices.Equal(*tabs, []bool{false}) {
 		t.Errorf("from the start, %d Downs pressed Tab back: %v", n, *tabs)
 	}
+	// With text selected, an arrow lets go of it first.
+	*tabs = nil
+	tt.Key(ui.Cmd, ui.KeyA)
+	tt.Key(0, ui.KeyDown)
+	tt.Frame()
+	if len(*tabs) != 0 {
+		t.Errorf("Down with all selected pressed Tab back: %v", *tabs)
+	}
+}
+
+// TestTVRemoteLeavesLyricsFind: the box that finds words in the lyrics lets the
+// focus go with nothing found, and past the first and the last line found.
+func TestTVRemoteLeavesLyricsFind(t *testing.T) {
+	s, tt := sungIn(t, "en", harbourLines, 35*time.Second)
+	openFind(t, s, tt, locales.LyricsFind())
+	tabs, _ := asTV(t)
+	press := func(key ui.Key) []bool {
+		*tabs = nil
+		tt.Key(0, key)
+		drain(s)
+		tt.Frame()
+		return *tabs
+	}
+	if got := append(press(ui.KeyDown), press(ui.KeyUp)...); !slices.Equal(got, []bool{false, true}) {
+		t.Errorf("in the empty box, Down and Up press Tab back %v", got)
+	}
+	findWords(s, tt, "light") // the second of four
+	for i, want := range [][]bool{nil, {true}} {
+		if got := press(ui.KeyUp); !slices.Equal(got, want) {
+			t.Errorf("Up %d among the lines found pressed Tab back %v, not %v", i, got, want)
+		}
+	}
+	for i, want := range [][]bool{nil, nil, nil, {false}} {
+		if got := press(ui.KeyDown); !slices.Equal(got, want) {
+			t.Errorf("Down %d among the lines found pressed Tab back %v, not %v", i, got, want)
+		}
+	}
+}
+
+// TestTVRemoteLeavesLyricsEdit: from the lyrics being edited, whose box has the
+// focus as the dialog opens, Down comes to its end and goes on to the buttons.
+func TestTVRemoteLeavesLyricsEdit(t *testing.T) {
+	tabs, _ := asTV(t)
+	s := newTestShell(t)
+	tt := newTester(t, s, func() { s.lyricsEditDialog() }, 960, 540)
+	s.pickEditText().Set("[00:01.00]one\n[00:02.00]two")
+	s.pickEditOpen().Set(true)
+	drain(s)
+	tt.Frame()
+	if !tt.Focused(locales.LyricsEditLabel()) {
+		t.Fatal("the lyrics being edited don't have the focus")
+	}
+	for range 4 {
+		tt.Key(0, ui.KeyDown)
+		tt.Frame()
+	}
+	if len(*tabs) == 0 || (*tabs)[0] {
+		t.Errorf("Down past the lyrics pressed Tab back %v", *tabs)
+	}
 }
 
 // TestTVRemoteScrollsDialogs: the body of a dialog too long for the window
@@ -250,6 +382,7 @@ func TestTVRemoteScrollsDialogs(t *testing.T) {
 			for i := range 40 {
 				ui.Text(fmt.Sprintf("Line %d", i))
 			}
+			s.dialogButton("long-more", "More", false)
 		}, func() { s.dialogButton("long-close", "Close", true) })
 	}, 960, 540)
 	open.Set(true)
@@ -275,6 +408,28 @@ func TestTVRemoteScrollsDialogs(t *testing.T) {
 		if r, ok := tt.Find(c.line); !ok || r.Y < 0 || r.Y+r.H > 540 || presses < 2 || len(*tabs) != 1 {
 			t.Errorf("after %d presses, %q is at %v, and Tab was pressed %v", presses, c.line, r, *tabs)
 		}
+	}
+}
+
+// TestTVRemoteLeavesControlsOfDialogs: a control in the body of a long dialog
+// lets the focus go at once, and scrolls nothing.
+func TestTVRemoteLeavesControlsOfDialogs(t *testing.T) {
+	tabs, _ := asTV(t)
+	s := newTestShell(t)
+	open := ui.NewSignal(false)
+	tt := newTester(t, s, func() {
+		s.dialog(open, dialogOptions{key: "long", title: "Long"}, func() {
+			s.dialogButton("long-more", "More", false).AutoFocus()
+			for i := range 40 {
+				ui.Text(fmt.Sprintf("Line %d", i))
+			}
+		}, func() { s.dialogButton("long-close", "Close", true) })
+	}, 960, 540)
+	open.Set(true)
+	tt.Frame()
+	tt.Advance(time.Second)
+	if got, want := remotePresses(s, tt, tabs), [4]string{"on", "back", "on", "back"}; got != want {
+		t.Errorf("on a button in a long dialog, the arrows press Tab %q, not %q", got, want)
 	}
 }
 

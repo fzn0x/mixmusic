@@ -186,7 +186,7 @@ func (s *shell) searchField() {
 		cb.Input.Style(style.Grow(1), style.MinWidth(0), style.FontSize(k.bodySize())).Ref(&s.searchBox).Label(locales.TopbarSearch())
 		s.finishChoice(cb.Input)
 		var shown []string // the suggestions' values, from the top
-		remoteLeavesSearch(cb, func() []string { return shown })
+		remoteLeavesSearch(cb, text, func() []string { return shown })
 		cb.Popup(func(panel ui.Element) {
 			// A menu, below the box and as wide, rather than below the text:
 			// a long title ends in an ellipsis rather than widen it, but in a

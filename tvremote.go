@@ -13,7 +13,8 @@ package main
 // and volume, give them up on a TV: the remote's own keys do those.
 //
 // What takes more of the arrows than that would hold the focus for good, as a
-// remote has no Tab, so each lets go of some: a slider, of the two across it
+// remote has no Tab, so each lets go of some: a slider, a segmented choice and a
+// drop-down, of the two across it
 // (remoteLeaves), a text area and the search box, past their ends
 // (remoteLeavesText, remoteLeavesSearch), and the body of a dialog, once it is
 // scrolled as far as it goes (remoteScrolls). A dialog and a sheet, behind
@@ -65,14 +66,14 @@ func remoteArrows() {
 	}
 }
 
-// remoteLeaves has sl, a slider, or one that stands when up, keep only the
-// arrows along it on a TV: those across it move the focus on, which couldn't
-// leave the slider otherwise.
-func remoteLeaves(sl ui.Element, up bool) ui.Element {
+// remoteLeaves has el, a slider, a segmented choice or a drop-down, or a slider
+// that stands when up, keep only the arrows along it on a TV: those across it
+// move the focus on, which couldn't leave el otherwise.
+func remoteLeaves(el ui.Element, up bool) ui.Element {
 	if !television() {
-		return sl
+		return el
 	}
-	return sl.OnKey(func(ev ui.KeyEvent) bool {
+	return el.OnKey(func(ev ui.KeyEvent) bool {
 		stands := ev.Key == ui.KeyLeft || ev.Key == ui.KeyRight
 		if !remoteArrow(ev.Mods, ev.Key) || stands != up {
 			return false
@@ -100,14 +101,22 @@ func remoteLeavesText(in *ui.TextAreaElement) *ui.TextAreaElement {
 
 // remoteLeavesSearch has the remote's Up and Down move the focus on from the
 // search box, whose suggestions, of the values shown, keep them while there is
-// one more that way.
-func remoteLeavesSearch(cb *ui.ComboboxParts, shown func() []string) {
+// one more that way. Down no longer opens the recent searches of the empty box,
+// so OK does.
+func remoteLeavesSearch(cb *ui.ComboboxParts, text *ui.Signal[string], shown func() []string) {
 	if !television() {
 		return
 	}
 	cb.Input.OnKey(func(ev ui.KeyEvent) bool {
+		if ev.Mods != 0 || ui.Untrack(cb.Input.Composing) {
+			return false
+		}
+		if ev.Key == ui.KeyEnter && text.Peek() == "" && !ui.Untrack(cb.Open) {
+			cb.SetOpen(true)
+			return true
+		}
 		back := ev.Key == ui.KeyUp
-		if ev.Mods != 0 || !back && ev.Key != ui.KeyDown || ui.Untrack(cb.Input.Composing) {
+		if !back && ev.Key != ui.KeyDown {
 			return false
 		}
 		if values := shown(); len(values) > 0 && ui.Untrack(cb.Open) {

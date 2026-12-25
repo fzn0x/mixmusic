@@ -277,7 +277,7 @@
   "appearanceLayoutExpressive": "Expressive",
   "appearanceLayoutExpressiveDescription": "Eğlenceli ve renkli: tonlu dolgular, büyük yuvarlak biçimler, hap düğmeler, yüzen bir oynatıcı çubuğu ve yaylanan hareket. Material temaları buna uyar; renkleri kapağın renklerinden üretilir.",
   "appearanceLayoutGlass": "Cam",
-  "appearanceLayoutGlassDescription": "Tüm pencerenin arkasındaki tek bir arka planın üzerinde buzlu cam: sayfalar üst çubuğun ve havada duran oynatıcı çubuğunun altından geçer, çubuklar onları bulanıklaştırır. Arka plan olarak “Hareketli kapak” seçiliyken kapağın renkleri her şeyin arkasında akar.",
+  "appearanceLayoutGlassDescription": "Tüm pencerenin arkasındaki tek bir arka planın üzerinde buzlu cam: sayfalar üst çubuğun ve havada duran oynatıcı çubuğunun altından geçer, çubuklar onları bulanıklaştırır. Başlangıçta arka plan “Hareketli kapak” olur: kapağın renkleri her şeyin arkasında akar.",
   "appearanceLayoutTiles": "Tiles",
   "appearanceLayoutTilesDescription": "Düz karolar, dev ince küçük harfli sözcükler ve çerçeveli kutular; MixMusic'in ilk hali gibi.",
   "appearanceLayoutTitle": "Düzen",

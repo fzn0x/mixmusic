@@ -277,7 +277,7 @@
   "appearanceLayoutExpressive": "Expressive",
   "appearanceLayoutExpressiveDescription": "活潑多彩：色調填色、大圓角造型、藥丸形按鈕、懸浮的播放列和彈性動態。Material 佈景主題與它相配，色彩取自封面。",
   "appearanceLayoutGlass": "玻璃",
-  "appearanceLayoutGlassDescription": "整個視窗後面是同一個背景，上面覆著毛玻璃：頁面從頂列和懸浮的播放列下方滑過，透過它們變得模糊。將「正在播放頁面背景」設為「流動封面」時，封面的色彩會在一切後面流動。",
+  "appearanceLayoutGlassDescription": "整個視窗後面是同一個背景，上面覆著毛玻璃：頁面從頂列和懸浮的播放列下方滑過，透過它們變得模糊。「正在播放頁面背景」最初為「流動封面」，封面的色彩會在一切後面流動。",
   "appearanceLayoutTiles": "Tiles",
   "appearanceLayoutTilesDescription": "平面磚塊、巨大的細體小寫文字和外框方塊，就像 MixMusic 最初的樣子。",
   "appearanceLayoutTitle": "版面配置",

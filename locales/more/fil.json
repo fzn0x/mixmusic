@@ -277,7 +277,7 @@
   "appearanceLayoutExpressive": "Expressive",
   "appearanceLayoutExpressiveDescription": "Masigla at makulay: mga tonal na pagpuno, malalaking bilugang hugis, pill button, lumulutang na player bar at bumabalikwas na galaw. Kasama nito ang mga Material na tema, na ang mga kulay ay hango sa cover.",
   "appearanceLayoutGlass": "Salamin",
-  "appearanceLayoutGlassDescription": "Malabong salamin sa ibabaw ng iisang background sa likod ng buong window: dumaraan ang mga page sa ilalim ng bar sa itaas at ng nakalutang na bar ng player, na nagpapalabo sa mga ito. Kapag “Gumagalaw na cover” ang background, umaagos ang mga kulay ng cover sa likod ng lahat.",
+  "appearanceLayoutGlassDescription": "Malabong salamin sa ibabaw ng iisang background sa likod ng buong window: dumaraan ang mga page sa ilalim ng bar sa itaas at ng nakalutang na bar ng player, na nagpapalabo sa mga ito. Sa simula, “Gumagalaw na cover” ang background: umaagos ang mga kulay ng cover sa likod ng lahat.",
   "appearanceLayoutTiles": "Tiles",
   "appearanceLayoutTilesDescription": "Patag na mga tile, higanteng magagaan na salitang lowercase at mga kahong may balangkas, gaya ng MixMusic noong una.",
   "appearanceLayoutTitle": "Layout",

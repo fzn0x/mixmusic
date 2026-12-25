@@ -277,7 +277,7 @@
   "appearanceLayoutExpressive": "Expressive",
   "appearanceLayoutExpressiveDescription": "चंचल और रंगीन: टोन वाले रंग, बड़े गोल आकार, गोली जैसे बटन, तैरता प्लेयर बार और उछलती हरकत। Material थीम इसके साथ चलती हैं, जिनके रंग कवर के रंगों से बनते हैं।",
   "appearanceLayoutGlass": "काँच",
-  "appearanceLayoutGlassDescription": "पूरी विंडो के पीछे एक ही बैकग्राउंड पर धुंधला काँच: पेज ऊपर के बार और तैरते प्लेयर बार के नीचे से गुज़रते हैं, जो उन्हें धुंधला करते हैं। “गतिशील कवर” चुनने पर कवर के रंग सबके पीछे बहते हैं।",
+  "appearanceLayoutGlassDescription": "पूरी विंडो के पीछे एक ही बैकग्राउंड पर धुंधला काँच: पेज ऊपर के बार और तैरते प्लेयर बार के नीचे से गुज़रते हैं, जो उन्हें धुंधला करते हैं। शुरू में बैकग्राउंड “गतिशील कवर” होता है: कवर के रंग सबके पीछे बहते हैं।",
   "appearanceLayoutTiles": "Tiles",
   "appearanceLayoutTilesDescription": "सपाट टाइल, बहुत बड़े हल्के छोटे अक्षरों वाले शब्द और आउटलाइन वाले बॉक्स, जैसा MixMusic पहले था।",
   "appearanceLayoutTitle": "लेआउट",

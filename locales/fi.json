@@ -277,7 +277,7 @@
   "appearanceLayoutExpressive": "Expressive",
   "appearanceLayoutExpressiveDescription": "Leikkisä ja värikäs: sävytäytöt, isot pyöreät muodot, pillerinmuotoiset painikkeet, kelluva soitinpalkki ja joustava liike. Material-teemat sopivat siihen, ja niiden värit johdetaan kannesta.",
   "appearanceLayoutGlass": "Lasi",
-  "appearanceLayoutGlassDescription": "Huurrelasia yhden taustan päällä koko ikkunan takana: sivut kulkevat yläpalkin ja kelluvan soitinpalkin alta, jotka sumentavat ne. Kun taustaksi on valittu ”Liikkuva kansi”, kannen värit virtaavat kaiken takana.",
+  "appearanceLayoutGlassDescription": "Huurrelasia yhden taustan päällä koko ikkunan takana: sivut kulkevat yläpalkin ja kelluvan soitinpalkin alta, jotka sumentavat ne. Aluksi taustana on ”Liikkuva kansi”: kannen värit virtaavat kaiken takana.",
   "appearanceLayoutTiles": "Tiles",
   "appearanceLayoutTilesDescription": "Litteät laatat, jättimäiset kevyet pienaakkoset ja ääriviivalaatikot, kuten MixMusic alun perin oli.",
   "appearanceLayoutTitle": "Asettelu",

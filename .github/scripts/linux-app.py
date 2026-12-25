@@ -372,16 +372,21 @@ def make_tone(work):
     return tone
 
 
-def fetch(url):
-    """Downloads url, trying again twice."""
-    for attempt in range(3):
+def fetch(url, patience=300):
+    """Downloads url, trying again for patience seconds, each time after a
+    longer wait: a server with too many connections, as GitHub's was, takes
+    a while to have room."""
+    end, wait = time.monotonic() + patience, 5
+    while True:
         try:
             with urllib.request.urlopen(url, timeout=30) as r:
                 return r.read()
-        except OSError:
-            if attempt == 2:
+        except OSError as err:
+            if time.monotonic() + wait > end:
                 raise
-            time.sleep(5)
+            print(f"{url}: {err}; again in {wait} s", flush=True)
+        time.sleep(wait)
+        wait = min(2 * wait, 60)
 
 
 def make_profile(root, tone, cover_url):

@@ -257,7 +257,8 @@ func (s *shell) keepField() {
 // showPages shows the router's pages. Tests set it, to follow as they are
 // made and go: a Tester has no system's stack.
 var showPages = func(s *shell) {
-	s.router.View(func(r *ui.Route) { s.page(r) }).Style(style.Grow(1), style.MinWidth(0))
+	pages := s.router.View(func(r *ui.Route) { s.page(r) }).Style(style.Grow(1), style.MinWidth(0))
+	landmark(pages, ui.RoleMain, "")
 }
 
 // titleByHead names the page of r, which is named by what it shows, as an

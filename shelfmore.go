@@ -417,7 +417,7 @@ func (s *shell) moreGrid(key string, items []media.Item, tracks []media.Track) {
 				}
 				start := r * cols
 				end := min(start+cols, len(items))
-				s.nearBuildsAs(key+"-row-"+count(r), rowEl, k.tileHeight(), s.nearRooms.rowOf(k.tileHeight()), func() {
+				s.nearBuildsAs(key+"-row-"+count(r), rowEl, k.tileHeight(), s.nearRooms.rowOf(k.tileHeight()), nil, func() {
 					for i := start; i < end; i++ {
 						s.itemTile(key+"-"+count(i), items[i], tracks)
 					}

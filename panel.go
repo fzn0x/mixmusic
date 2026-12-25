@@ -47,6 +47,15 @@ func (s *shell) sidePanel() {
 		panel.Style(mygostyle.BorderWidth(mygostyle.Pad(0, 0, 0, 1).Logical()),
 			mygostyle.When(swapped, mygostyle.BorderWidth(mygostyle.Pad(0, 1, 0, 0).Logical())), mygostyle.BorderColor(k.border))
 	}
+	landmark(panel, ui.RoleComplementary, func() string {
+		switch s.panel.Get() {
+		case panelQueue:
+			return locales.PanelUpNext()
+		case panelComments:
+			return locales.CommentsTitle()
+		}
+		return s.lyricsTitle()
+	})
 	panel.Children(func() {
 		ui.DynamicOn(s.panel.Get, func(p string) {
 			s.inPage(pg, func() {
@@ -72,7 +81,7 @@ func (s *shell) panelHead(title string, actions func()) {
 		size = 22 * k.scale
 	}
 	ui.Row().Style(mygostyle.Padding(16, 16, 12), mygostyle.PaddingStart(24), mygostyle.Gap(8), mygostyle.NoShrink(true)).Children(func() {
-		ui.Text(title).Style(mygostyle.FontSize(size), mygostyle.FontWeight(mygostyle.Weight(k.titleWeight())), mygostyle.Font(k.display), mygostyle.LetterSpacing(k.tracking(-0.02, size)), mygostyle.SingleLine(true), mygostyle.Grow(1), mygostyle.MinWidth(0))
+		heading(ui.Text(title).Style(mygostyle.FontSize(size), mygostyle.FontWeight(mygostyle.Weight(k.titleWeight())), mygostyle.Font(k.display), mygostyle.LetterSpacing(k.tracking(-0.02, size)), mygostyle.SingleLine(true), mygostyle.Grow(1), mygostyle.MinWidth(0)), 2)
 		if actions != nil {
 			actions()
 		}

@@ -1232,7 +1232,7 @@
   },
   "arrangePlayerBar": "Player bar",
   "@arrangePlayerBar": {
-    "description": "The title of the list of the player bar's buttons in Settings › Appearance › Player bar and sidebar."
+    "description": "The title of the list of the player bar's buttons in Settings › Appearance › Player bar and sidebar. Also what screen readers call the player bar, as a part of the window to jump to."
   },
   "arrangeResetBar": "Reset the player bar",
   "@arrangeResetBar": {
@@ -1278,7 +1278,7 @@
   },
   "arrangeSidebar": "Sidebar",
   "@arrangeSidebar": {
-    "description": "The title of the list of the sidebar's pages in Settings › Appearance › Player bar and sidebar."
+    "description": "The title of the list of the sidebar's pages in Settings › Appearance › Player bar and sidebar. Also what screen readers call the sidebar, as a part of the window to jump to."
   },
   "arrangeStaysFoot": "Stays at the sidebar's foot",
   "@arrangeStaysFoot": {

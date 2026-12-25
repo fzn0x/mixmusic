@@ -44,6 +44,7 @@ func (s *shell) playerBar() {
 		bar.Style(style.Background(func() style.Color { return s.panelFill(k.surface) }), style.BorderWidth(1, 0, 0, 0), style.BorderColor(k.border))
 	}
 	s.groundUnderBar(bar)
+	landmark(bar, ui.RoleRegion, locales.ArrangePlayerBar())
 	bar.Children(func() {
 		ui.Row().Style(style.Grow(1), style.Basis(0), style.MinWidth(infoLeast), style.Gap(12)).Children(func() { s.nowPlayingInfo() })
 		ui.Column().Style(style.Grow(midGrow), style.Basis(0), style.MinWidth(func() float32 {

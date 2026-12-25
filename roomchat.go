@@ -234,7 +234,7 @@ func (s *shell) roomChat() {
 	}
 	v := &s.rooms.chat
 	ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
-		ui.Text(locales.RoomChatTitle()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.Grow(1), style.MinWidth(0))
+		heading(ui.Text(locales.RoomChatTitle()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.Grow(1), style.MinWidth(0)), 2)
 		s.button("room-chat-hide", locales.RoomChatHide(), false).OnClick(func() {
 			s.showRoomChat(false)
 		})

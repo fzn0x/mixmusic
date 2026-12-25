@@ -3,6 +3,8 @@ package main
 import (
 	"cmp"
 	"fmt"
+	"slices"
+	"strconv"
 	"testing"
 
 	"github.com/egoist/mygo/ui"
@@ -347,5 +349,45 @@ func TestShelfMoreFocusMarkGoes(t *testing.T) {
 	tt.Frame()
 	if focusedName(tt) != more {
 		t.Errorf("the More keyed %q didn't take the focus passed to it now", mark)
+	}
+}
+
+// TestShelfMoreFocusAfterFeed turns a shelf back into its row that the feed,
+// come anew, put where one was too far to be built: its More is built after
+// the page, and takes the focus still (#1600).
+func TestShelfMoreFocusAfterFeed(t *testing.T) {
+	asTV(t)
+	more, less := locales.ShelfMoreLabel("New releases"), locales.ShelfLessLabel("New releases")
+	whole := moreAlbums("Jam", 12)
+	rel := media.Shelf{Title: "New releases", Source: media.SourceYouTube, Key: "FEmusic_new_releases_albums",
+		Items: whole[:10], MoreID: "FEmusic_new_releases_albums", MoreParams: "ggMCCAE%3D"}
+	var below []media.Shelf
+	for i := range 9 {
+		name := "Below " + strconv.Itoa(i)
+		below = append(below, media.Shelf{Title: name, Source: media.SourceYouTube, Items: moreAlbums(name, 6)})
+	}
+	s, tt := homeOf(t, append([]media.Shelf{rel}, below...))
+	s.loads["more:"+rel.MoreID+"/"+rel.MoreParams] = &loaded[[]media.Shelf]{done: true, value: []media.Shelf{{Source: media.SourceYouTube, Items: whole}}}
+	settle(tt)
+	click(t, s, tt, more)
+	settle(tt)
+	s.update(func() {
+		s.loads["home:youtube"] = &loaded[[]media.Shelf]{done: true, value: append(slices.Clone(below), rel)}
+		s.touch()
+	})
+	redraw(s)
+	settle(tt)
+	if !reveal(tt, less) {
+		t.Fatalf("no %q in view", less)
+	}
+	if err := tt.Focus(less); err != nil {
+		t.Fatal(err)
+	}
+	settle(tt)
+	tt.Key(0, ui.KeyEnter)
+	drain(s)
+	settle(tt)
+	if got := focusedName(tt); got != more {
+		t.Errorf("the focus is on %q, not on %q", got, more)
 	}
 }

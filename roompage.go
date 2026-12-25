@@ -132,7 +132,7 @@ func (s *shell) roomsLanding() {
 			Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640))
 		return
 	}
-	ui.Text(locales.RoomPageRoomsOnNetwork()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
+	heading(ui.Text(locales.RoomPageRoomsOnNetwork()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight()))), 2)
 	for _, f := range found {
 		ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
 			ui.Text(locales.RoomPageNameRoom(f.Name)).Style(style.FontSize(k.bodySize()), style.Grow(1))
@@ -174,7 +174,7 @@ func (s *shell) hostedRoom(h app.HostedRoom) {
 		ui.Text(locales.RoomPageWaitingGuests()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	}
 	s.roomWaiting()
-	ui.Text(locales.RoomPageGuests()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
+	heading(ui.Text(locales.RoomPageGuests()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight()))), 2)
 	if len(h.Guests) == 0 {
 		ui.Text(locales.RoomPageNoGuests()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	}
@@ -199,7 +199,7 @@ func (s *shell) hostedRoom(h app.HostedRoom) {
 		})
 	}
 	if len(h.Blocked) > 0 {
-		ui.Text(locales.RoomPageBlocked()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
+		heading(ui.Text(locales.RoomPageBlocked()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight()))), 2)
 		for _, g := range h.Blocked {
 			ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
 				ui.Text(g.Name).Style(style.FontSize(k.bodySize()), style.Grow(1), style.MinWidth(0))
@@ -213,7 +213,7 @@ func (s *shell) hostedRoom(h app.HostedRoom) {
 	s.hostPlaying()
 	s.roomChat()
 	if len(h.Activity) > 0 {
-		ui.Text(locales.RoomPageActivity()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
+		heading(ui.Text(locales.RoomPageActivity()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight()))), 2)
 		for i := len(h.Activity) - 1; i >= 0 && i >= len(h.Activity)-20; i-- {
 			act := h.Activity[i]
 			ui.Text(locales.RoomPageActivityLine(roomActivityWhat(act.What), act.Name, act.Song, act.At.Local())).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
@@ -279,7 +279,7 @@ func (s *shell) inRoom(g app.GuestView) {
 	if g.Step == app.RoomAway {
 		title = locales.RoomPageStopped(g.Host)
 	}
-	ui.Text(title).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
+	heading(ui.Text(title).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight()))), 2)
 	st := g.State
 	if !g.HasState || st.Track == nil {
 		ui.Text(locales.RoomPageNothingPlays()).Style(style.FontSize(k.bodySize()))
@@ -317,7 +317,7 @@ func (s *shell) inRoom(g app.GuestView) {
 	s.roomChat()
 	q := g.Queue
 	if len(q.Tracks) > q.Index+1 {
-		ui.Text(locales.RoomPageNextInRoom()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
+		heading(ui.Text(locales.RoomPageNextInRoom()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight()))), 2)
 		for _, t := range q.Tracks[q.Index+1 : min(len(q.Tracks), q.Index+11)] {
 			ui.Text(locales.RoomPageTitleArtists(t.Title, roomArtists(t))).Style(style.FontSize(k.smallSize()), style.MaxWidth(640))
 		}

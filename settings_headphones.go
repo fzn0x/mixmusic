@@ -206,7 +206,7 @@ func (s *shell) headphonesDialog() {
 	k := &s.lk
 	s.dialogFrame(hp.open, dialogOptions{key: "headphones", title: locales.EqualizerHeadphones(), width: 640}, func(panel ui.Element) {
 		panel.Style(style.Padding(24), style.Gap(12))
-		ui.Text(locales.EqualizerHeadphones()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.NoShrink(true))
+		heading(ui.Text(locales.EqualizerHeadphones()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.NoShrink(true)), 2)
 		keyboard(ui.TextInput(hp.query), fieldFind).Placeholder(k.sentence(locales.EqualizerHeadphonesSearch())).
 			Key("headphones-search").AutoFocus().Label(locales.EqualizerHeadphonesSearch()).Style(style.NoShrink(true))
 		status := func(text string) {

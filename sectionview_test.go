@@ -138,7 +138,7 @@ func TestSectionsHoldStill(t *testing.T) {
 func pageTitleBox(s *shell, tt *ui.Tester, title string) (ui.Rect, bool) {
 	var box ui.Rect
 	for _, a := range tt.AccessAll() {
-		if a.Role == ui.RoleText && (a.Name == title || a.Name == s.lk.words(title)) && a.Bounds.H > box.H {
+		if a.Role == ui.RoleHeading && (a.Name == title || a.Name == s.lk.words(title)) && a.Bounds.H > box.H {
 			box = a.Bounds
 		}
 	}

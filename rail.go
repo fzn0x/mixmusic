@@ -230,6 +230,7 @@ func (s *shell) railOf(collapsed, showMixes, showLive bool) {
 		s.railGlass(rail)
 	}
 	s.contextMenu(rail, s.arrangeMenu)
+	landmark(rail, ui.RoleNavigation, locales.ArrangeSidebar())
 	rail.Children(func() {
 		least := s.brand(collapsed, func() float32 { return s.railWidth() - 2*pad }) + railGap + navLeast + railGap + railFoot
 		// Where the rail is short, and only there, as the mixes grow from

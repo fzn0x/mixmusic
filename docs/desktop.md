@@ -694,10 +694,11 @@ or my computer), and, since 0.5.14:
 
 - `{speed}`, which shows "1.25×" while the track plays at another speed than
   its own, and nothing at its own;
-- `{quality}`, which shows the format and the bitrate of what plays, as
-  [Track info](playing-music.md#track-info) tells them, as "Opus in WebM ·
-  160 kbit/s", and nothing where MixMusic doesn't know them yet, as for what
-  Spotify plays itself.
+- `{quality}`, which shows the quality of what plays in a few words: "Opus
+  130 kbit/s", "5.1 E-AC-3", or "Lossless", with its bits and kHz above
+  48 kHz, as "Lossless 24/96". It shows nothing while a track loads, for
+  what Spotify plays itself, and while a cast device plays, which chooses
+  the quality. [Track info](playing-music.md#track-info) tells more.
 
 In a link of your own, each placeholder shows as part of an address, so
 that `https://example.com/?q={title}` finds the song.

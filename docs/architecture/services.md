@@ -543,8 +543,9 @@
   (`internal/app/discordstatus.go`): `DiscordActivityWith` makes it of
   what plays, the settings and `DiscordExtras` (the artist's picture and
   `{quality}`, which `presence` finds: the picture once for each artist
-  from `Catalog.Artist`, the quality from `Player.TrackInfo`, and only
-  while a setting shows them), as a pure function that the settings page's
+  from `Catalog.Artist`, the quality from `Player.NowQuality`, which tells
+  `presence` as it changes, and only while a setting shows them), as a
+  pure function that the settings page's
   preview draws too, and `presence` sends it again whenever the track, the
   play or pause, the position, those settings or those extras change. The
   pictures' choices (`settings.Desktop.DiscordLarge` and `DiscordSmall`)

@@ -479,8 +479,8 @@ How MixMusic sits in your system. This section is for computers, unless a line s
 
 Themes, colours, sizes and motion.
 
-- **[Layouts](look-and-feel.md#layouts).** Changes the shapes, density, player bar and motion with one of four layouts, Blend, Expressive, Crate or Tiles, under any theme. *Settings › Appearance › Layout* · since 0.5.9
-- **[Built-in themes](look-and-feel.md#the-built-in-themes).** Wears one of 14 built-in themes, light and dark: Mix, Daylight, Midnight, Aurora, Sakura, Terminal, Greenroom, Glasshouse, Anime, Mochi, Material, Material Dark, Walnut and Walnut Light. *Settings › Appearance › Theme* · since 0.1.0
+- **[Layouts](look-and-feel.md#layouts).** Changes the shapes, density, player bar and motion with one of five layouts, Blend, Expressive, Crate, Tiles or Glass, under any theme. *Settings › Appearance › Layout* · since 0.5.9
+- **[Built-in themes](look-and-feel.md#the-built-in-themes).** Wears one of 15 built-in themes, light and dark: Mix, Daylight, Midnight, Aurora, Sakura, Terminal, Greenroom, Glasshouse, Glass Dark, Anime, Mochi, Material, Material Dark, Walnut and Walnut Light. *Settings › Appearance › Theme* · since 0.1.0
 - **[Theme options](look-and-feel.md#theme-options).** Tunes the effects of a built-in theme, such as Aurora's drifting lights and glass blur or Terminal's scanlines and glow. *Settings › Appearance › <theme> options, as Aurora options* · since 0.1.0
 - **[Material themes](look-and-feel.md#the-material-themes).** Colours the whole window from the cover that plays, in Material and Material Dark, which suit the Expressive layout. *Settings › Appearance › Theme* · since 0.5.9
 - **[Follow the computer's light or dark mode](look-and-feel.md#follow-the-computers-light-or-dark-mode).** Switches between a light theme and a dark theme of your choice as the computer changes between light and dark. *Settings › Appearance › Theme › Follow the computer* · since 0.2.0

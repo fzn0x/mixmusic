@@ -137,7 +137,7 @@ func (s *shell) equalizerSettings() {
 			return deviceWords(func() string { return locales.EqualizerSpotifyNote(link) }, func() string { return locales.EqualizerSpotifyNoteDevice(link) })
 		}
 		s.found("", note(locales.EqualizerSpotifyNotes()), func() {
-			ui.RichText(func() {
+			s.linkedText(func() {
 				inlineMessage(note(mark(0, locales.EqualizerSpotifyNotes())), func(text string) {
 					s.linkOf(text, spotifyEqualizer)
 				})

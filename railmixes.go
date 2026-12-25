@@ -367,7 +367,7 @@ func (s *shell) sideSearch() {
 	var in *ui.TextInputElement
 	box.Children(func() {
 		ui.Icon(icon("search")).Style(style.FontSize(14), style.TextColor(k.muted))
-		in = keyboard(ui.TextInputBase(query), fieldFind).Placeholder(k.sentence(locales.RailSearch()))
+		in = s.keyboard(ui.TextInputBase(query), fieldFind).Placeholder(k.sentence(locales.RailSearch()))
 		in.Key("side-search").Style(style.Grow(1), style.MinWidth(0), style.FontSize(k.smallSize())).Label(locales.LibraryMixesSearchLabel())
 		// Escape clears what was typed, and goes on once it's clear.
 		in.OnKey(func(ev ui.KeyEvent) bool {

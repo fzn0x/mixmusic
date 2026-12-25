@@ -35,10 +35,13 @@ const (
 	// LayoutTiles is MixMusic's first layout: flat tiles, giant light
 	// lowercase words and outlined boxes.
 	LayoutTiles Layout = "tiles"
+	// LayoutGlass has frosted panels over one ground behind the whole
+	// window, which the pages run under, and a player bar that floats.
+	LayoutGlass Layout = "glass"
 )
 
 // Layouts are the layout designs, in the order the settings list them.
-var Layouts = []Layout{LayoutBlend, LayoutExpressive, LayoutCrate, LayoutTiles}
+var Layouts = []Layout{LayoutBlend, LayoutExpressive, LayoutCrate, LayoutTiles, LayoutGlass}
 
 // ColorSource chooses where the colours come from: the theme, or a file
 // that pywal or matugen make of the wallpaper, or one of the user's.

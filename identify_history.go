@@ -33,7 +33,7 @@ func (s *shell) identifiedHistory() {
 		s.button("identified-new", locales.CmdIdentify(), true).OnClick(func() {
 			s.openIdentify()
 		})
-		keyboard(ui.TextInput(query), fieldFind).Placeholder(locales.IdentifiedSearch()).
+		s.keyboard(ui.TextInput(query), fieldFind).Placeholder(locales.IdentifiedSearch()).
 			Key("identified-search").Label(locales.IdentifiedSearch()).Style(style.Width(260))
 		s.button("identified-clear", locales.IdentifiedClear(), false).OnClick(func() {
 			s.identifyClearing().Set(true)

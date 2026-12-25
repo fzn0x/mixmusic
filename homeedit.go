@@ -305,6 +305,7 @@ func (s *shell) arrangeRow(a arrangement, i int, e settings.Arranged, label stri
 	gripping := ui.NewSignal(false)
 	row := ui.Row().Key(a.list+"-row-"+e.Key).Style(style.Height(rowHeight(sub)), style.PaddingEnd(8), style.Radius(k.radiusSm), style.Background(k.surface2),
 		s.hover(style.Background(k.surface2.Mix(k.text, 0.06))), style.When(gripping.Get, style.Opacity(0.4))).Label(label).Focusable()
+	s.keepsClear(row)
 	if onPhone {
 		// On phones, tablets and TVs, only the grip handle starts a drag so
 		// swiping the card body scrolls the list (#1244).
@@ -335,7 +336,7 @@ func (s *shell) arrangeRow(a arrangement, i int, e settings.Arranged, label stri
 	row.OnShortcut(ui.Alt, ui.KeyDown, func() { step(i + 1) })
 	if *a.focus == e.Key {
 		*a.focus = ""
-		row.AutoFocus()
+		s.focusMoved(row)
 	}
 	row.Children(func() {
 		if onPhone {
@@ -386,7 +387,7 @@ func (s *shell) moveButtons(key string, i, n int, step func(by int)) {
 		})
 		if focus == key {
 			s.moveFocus = ""
-			b.AutoFocus()
+			s.focusMoved(b)
 		}
 	}
 	button(key+"-up", "chevronUp", locales.PhonePageMoveUp(), i == 0, -1)

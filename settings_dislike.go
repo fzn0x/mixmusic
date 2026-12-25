@@ -23,7 +23,7 @@ func (s *shell) skipDislikedRow() {
 		note = locales.DislikeNoteSee(locales.DislikeSee())
 	}
 	s.found("", note, func() {
-		ui.RichText(func() {
+		s.linkedText(func() {
 			if !see {
 				ui.Text(dislikesNote())
 				return

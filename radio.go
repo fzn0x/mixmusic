@@ -85,7 +85,7 @@ func (s *shell) openAddressPage() {
 	}
 	if el := s.radio.addressEl; el.Valid() {
 		s.radio.focusAddress = false
-		el.Focus()
+		s.focusOn(el)
 	}
 }
 
@@ -177,7 +177,7 @@ func (s *shell) radioPage() {
 			r.addressEl = in.Element
 			if r.focusAddress {
 				r.focusAddress = false
-				in.AutoFocus()
+				s.focusMoved(in.Element)
 			}
 			s.button("radio-open", locales.LibraryPlay(), true).OnClick(open)
 		})
@@ -214,7 +214,7 @@ func (s *shell) radioField(key, label string, value *ui.Signal[string], kind fie
 	var in *ui.TextInputElement
 	box := ui.Row().Style(style.Height(36), style.Width(width), style.Shrink(1), style.MinWidth(120), style.Padding(0, 12, 0, 12), style.Radius(k.round(36)), style.Cursor(style.CursorText))
 	box.Children(func() {
-		in = keyboard(ui.TextInputBase(value), kind).Placeholder(k.sentence(label))
+		in = s.keyboard(ui.TextInputBase(value), kind).Placeholder(k.sentence(label))
 		in.Key(key).Style(style.Grow(1), style.MinWidth(0), style.FontSize(k.bodySize())).Label(label)
 	})
 	box.Style(style.BorderWidth(2), style.BorderColor(func() style.Color {

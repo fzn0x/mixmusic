@@ -408,7 +408,7 @@ func (s *shell) barChart(key string, bars []chartBar, tip *dayTip, label, keys s
 			c.Announce(bars[day].tip)
 		})
 	}
-	plot.OnFocus(func(on bool) {
+	s.keepsClear(plot).OnFocus(func(on bool) {
 		switch {
 		case on && !tip.focused && !shownS.Peek():
 			dayS.Set(n - 1)

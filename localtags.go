@@ -548,7 +548,7 @@ func (s *shell) moveDialog() {
 		s.dialog(open, dialogOptions{key: "move-album", title: locales.LocalTagsMoveTitle(), width: 520, busy: mv.saving.Get}, func() {
 			ui.Text(deviceWords(func() string { return locales.LocalTagsMoveAbout(mv.track.Title) }, func() string { return locales.LocalTagsMoveAboutDevice(mv.track.Title) })).
 				Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
-			keyboard(ui.TextInput(mv.query), fieldFind).Placeholder(k.sentence(locales.LocalTagsFindAlbum())).OnSubmit(move).
+			s.keyboard(ui.TextInput(mv.query), fieldFind).Placeholder(k.sentence(locales.LocalTagsFindAlbum())).OnSubmit(move).
 				Key("move-album-find").AutoFocus().Label(locales.LocalTagsAlbum()).Style(fieldWidth(400))
 			ui.Column().Style(style.Gap(4)).Children(func() {
 				forEach(found.Get, func(i int, a media.Album) { s.moveChoice(mv, i, a) })

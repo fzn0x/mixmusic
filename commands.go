@@ -309,6 +309,16 @@ func sameShortcut(a, b string) bool {
 	return aok == bok && am == bm && ak == bk
 }
 
+// keyBound reports whether a command has key with mods as a shortcut.
+func (s *shell) keyBound(mods ui.Modifiers, key ui.Key) bool {
+	return slices.ContainsFunc(s.commands(), func(cmd command) bool {
+		return slices.ContainsFunc(s.shortcutsOf(cmd), func(keys string) bool {
+			m, k, ok := parseShortcut(keys)
+			return ok && m == mods && k == key
+		})
+	})
+}
+
 // parseShortcut reads a shortcut as "Mod+Shift+L": Mod is Ctrl, or Cmd on
 // macOS.
 func parseShortcut(s string) (ui.Modifiers, ui.Key, bool) {
@@ -540,7 +550,7 @@ func (s *shell) palette() {
 			s.paletteOpen.Set(false)
 			cmd.run()
 		}
-		keyboard(ui.TextInputBase(query), fieldFind).Placeholder(k.sentence(locales.CmdPalettePlaceholder())).
+		s.keyboard(ui.TextInputBase(query), fieldFind).Placeholder(k.sentence(locales.CmdPalettePlaceholder())).
 			OnChange(func() { at.Set(0) }).
 			OnSubmit(func() {
 				if f := found.Peek(); len(f) > 0 {

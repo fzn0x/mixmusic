@@ -27,6 +27,7 @@ func layoutChoices() []choice {
 		{locales.AppearanceLayoutExpressive(), locales.AppearanceLayoutExpressiveDescription(), false},
 		{locales.AppearanceLayoutCrate(), locales.AppearanceLayoutCrateDescription(), false},
 		{locales.AppearanceLayoutTiles(), locales.AppearanceLayoutTilesDescription(), false},
+		{locales.AppearanceLayoutGlass(), locales.AppearanceLayoutGlassDescription(), false},
 	}
 }
 

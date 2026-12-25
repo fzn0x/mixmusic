@@ -92,11 +92,7 @@ func (s *shell) paneWidths() paneWidths {
 	if w := s.set.PanelWidth; w > 0 {
 		panel = float32(w)
 	}
-	margin := float32(0)
-	if s.lk.floating {
-		margin = floatMargin
-	}
-	return fitWidths(s.windowW, rail, base, panel, s.lk.panel, s.sidePanelShown(), margin)
+	return fitWidths(s.windowW, rail, base, panel, s.lk.panel, s.sidePanelShown(), s.lk.margin)
 }
 
 // hasSidebar tells whether the window has the rail, the sidebar, folded or
@@ -201,7 +197,8 @@ func (s *shell) railOf(collapsed, showMixes, showLive bool) {
 	// Its height check counts the pages shown only.
 	navLeast := float32(len(entries))*s.leastEntry() + float32(max(len(entries)-1, 0))*4
 	rail := ui.Column().Style(style.Width(s.railWidth), style.NoShrink(true), style.Gap(railGap),
-		style.Background(func() style.Color { s.prefs.Get(); return s.panelFill(k.bg) }), style.Overflow(style.Clip), style.Padding(0, pad, railFoot))
+		style.Background(func() style.Color { s.prefs.Get(); return s.panelFill(k.railFill()) }), style.Overflow(style.Clip), style.Padding(0, pad, railFoot),
+		style.MarginBottom(s.footRoom))
 	s.contextMenu(rail, s.arrangeMenu)
 	rail.Children(func() {
 		least := s.brand(collapsed, func() float32 { return s.railWidth() - 2*pad }) + railGap + navLeast + railGap + railFoot

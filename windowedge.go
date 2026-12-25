@@ -186,11 +186,7 @@ func (s *shell) panelEdge() {
 	swapped := func() bool { return s.prefs.Get().SwapSides }
 	el := ui.Box().Key("panel-edge").Style(style.Position(style.Absolute), style.Top(0), style.Height(style.Fill), style.Width(edgeHold),
 		style.Dynamic(func() style.Attr {
-			margin := float32(0)
-			if s.lk.floating {
-				margin = floatMargin
-			}
-			x := s.panelWidth() + margin - edgeHold
+			x := s.panelWidth() + s.lk.margin - edgeHold
 			if swapped() {
 				return style.InsetStart(x)
 			}

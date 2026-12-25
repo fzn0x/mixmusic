@@ -80,7 +80,7 @@ func (s *shell) collectionHead(h headProps) {
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(12)).Children(func() {
 			ui.Row().Style(style.Gap(6), style.Wrap(true)).Children(func() {
 				s.sourceMark(h.source, false)
-				ui.RichText(func() {
+				s.linkedText(func() {
 					ui.Text(sourceName(h.source))
 					for _, f := range h.facts {
 						switch {
@@ -499,7 +499,7 @@ func (s *shell) mixDialogs() {
 			s.closeDialog(open)
 		}
 		s.dialog(open, dialogOptions{key: "rename", title: locales.CollectionRenameMix()}, func() {
-			keyboard(ui.TextInput(name).OnSubmit(rename), fieldName).Key("rename").AutoFocus().Label(locales.RailName()).Style(fieldWidth(360))
+			s.keyboard(ui.TextInput(name).OnSubmit(rename), fieldName).Key("rename").AutoFocus().Label(locales.RailName()).Style(fieldWidth(360))
 		}, func() {
 			s.dialogButton("rename-cancel", locales.LibraryCancel(), false).OnClick(func() {
 				s.closeDialog(open)
@@ -727,7 +727,7 @@ func (s *shell) artistPage(id string) {
 			return
 		}
 		if el, ok := els[names[i]]; ok && el.Valid() {
-			el.ScrollIntoView(ui.ScrollIntoViewOptions{})
+			s.scrollTo(el, ui.ScrollIntoViewOptions{})
 		}
 	})
 	s.pageScroll(func() {

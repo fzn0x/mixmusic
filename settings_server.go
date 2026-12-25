@@ -39,13 +39,13 @@ func (s *shell) serverAccount(sv app.ServerAccount) {
 			ui.Text(locales.ServerSettingsAbout(secretWhere())).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Padding(12, 0), style.MaxWidth(720))
 			addr, user, password := s.listenbrainzDraft(serverAddressKey), s.listenbrainzDraft(serverUserKey), s.listenbrainzDraft(serverPasswordKey)
 			s.rowOf(locales.LibrefmSettingsAddress(), locales.ServerSettingsAddressHint(), func() {
-				keyboard(ui.TextInput(addr.text).Placeholder("https://music.example.com"), fieldURL).Key(serverAddressKey).Style(style.Width(260)).Label(locales.LibrefmSettingsAddress())
+				s.keyboard(ui.TextInput(addr.text).Placeholder("https://music.example.com"), fieldURL).Key(serverAddressKey).Style(style.Width(260)).Label(locales.LibrefmSettingsAddress())
 			})
 			s.rowOf(locales.ServerSettingsUser(), locales.ServerSettingsUserHint(), func() {
-				keyboard(ui.TextInput(user.text), fieldCode).Key(serverUserKey).Style(style.Width(260)).Label(locales.ServerSettingsUser())
+				s.keyboard(ui.TextInput(user.text), fieldCode).Key(serverUserKey).Style(style.Width(260)).Label(locales.ServerSettingsUser())
 			})
 			s.rowOf(locales.ServerSettingsPassword(), "", func() {
-				keyboard(ui.TextInput(password.text).Password(true), fieldCode).Key(serverPasswordKey).Style(style.Width(260)).Label(locales.ServerSettingsPassword())
+				s.keyboard(ui.TextInput(password.text).Password(true), fieldCode).Key(serverPasswordKey).Style(style.Width(260)).Label(locales.ServerSettingsPassword())
 			})
 			ui.Show(func() bool { return plainHTTP(addr.text.Get()) }, func() {
 				ui.Text(locales.ServerSettingsPlain()).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.Padding(8, 0), style.MaxWidth(720))

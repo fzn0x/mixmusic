@@ -127,9 +127,9 @@ func (s *shell) joinAtAddress() {
 				addrCode.Set("")
 			}
 		}
-		at := keyboard(ui.TextInput(addr), fieldURL).Placeholder("203.0.113.7:41234")
+		at := s.keyboard(ui.TextInput(addr), fieldURL).Placeholder("203.0.113.7:41234")
 		at.Key("room-at-addr").Style(style.Width(220)).Label(locales.RoomReachAddressLabel())
-		in := keyboard(ui.TextInput(addrCode), fieldLetters).Placeholder("ABC 123")
+		in := s.keyboard(ui.TextInput(addrCode), fieldLetters).Placeholder("ABC 123")
 		in.OnSubmit(knock)
 		in.Key("room-at-code").Style(style.Width(120)).Label(locales.RoomReachCodeLabel())
 		s.button("room-knock-at", locales.RoomReachJoinButton(), false).Label(locales.RoomReachJoinAtAddress()).Disabled(func() bool { return !ok(false) }).OnClick(knock)

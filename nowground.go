@@ -262,11 +262,12 @@ func (s *shell) nowBakedCover(t media.Track, inks groundInks) (c *bakedCover, no
 }
 
 // nowGroundFlows tells whether the moving cover moves behind the now
-// playing page, or the full-screen player: while music plays, and the
+// playing page, or the full-screen player, or every page of the Glass
+// layout: while music plays, and the
 // full-screen lyrics, whose ground moves then, don't cover it. Under the
 // player bar on another page, it holds still.
 func (s *shell) nowGroundFlows() bool {
-	return s.st.Playing && !s.stageOpen().Peek() && (s.full.open || ui.Untrack(s.router.Path) == "/now-playing")
+	return s.st.Playing && !s.stageOpen().Peek() && (s.full.open || s.glassGround() || ui.Untrack(s.router.Path) == "/now-playing")
 }
 
 // followBakedCover has the effect that calls it run again as the moving
@@ -317,8 +318,8 @@ func (s *shell) groundUnderBar(bar ui.Element) {
 		bar.Repaint()
 	})
 	bar.Draw(func(p *ui.Painter, r ui.Rect) {
-		if !s.set.GroundUnderBar {
-			return
+		if !s.set.GroundUnderBar || s.glassGround() {
+			return // the Glass layout has it behind the whole window
 		}
 		paint := s.nowGroundPaint()
 		if paint == nil {

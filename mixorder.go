@@ -53,7 +53,10 @@ const (
 func dragOrder[T any](s *shell, el ui.Element, line func(d T) orderLine, drop func(d T)) {
 	dragging := ui.NewSignal(false)
 	over := ui.NewSignal(lineNone)
-	el.OnDragging(func(on bool) { dragging.Set(on) })
+	el.OnDragging(func(on bool) {
+		dragging.Set(on)
+		s.dragged(on)
+	})
 	el.OnDragOver(func(d T, in bool) {
 		if in {
 			over.Set(line(d))
@@ -111,7 +114,7 @@ func (s *shell) movable(row, lead ui.Element, key string, i, n int, move func(fr
 	row.OnShortcut(ui.Alt, ui.KeyDown, func() { step(i + 1) })
 	if s.moves.focus && s.moves.list == key && s.moves.index == i {
 		s.moves.focus = false
-		lead.AutoFocus()
+		s.focusMoved(lead)
 	}
 }
 

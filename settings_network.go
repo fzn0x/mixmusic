@@ -128,7 +128,7 @@ func (s *shell) proxyRows() {
 			s.set.ProxyUser = v
 			s.save()
 		})
-		keyboard(in, fieldCode).Placeholder(locales.NetworkOptional()).Style(style.Width(200)).Label(locales.NetworkUser())
+		s.keyboard(in, fieldCode).Placeholder(locales.NetworkOptional()).Style(style.Width(200)).Label(locales.NetworkUser())
 	}, "proxy user name sign in login authentication")
 	s.proxyPasswordRow()
 	s.row(locales.NetworkBypass(), deviceWords(locales.NetworkBypassDesc, locales.NetworkBypassDescDevice), func() {
@@ -136,7 +136,7 @@ func (s *shell) proxyRows() {
 			s.set.ProxyBypass = v
 			s.save()
 		})
-		keyboard(in, fieldCode).Placeholder(settings.DefaultProxyBypass).Style(style.Width(260)).Label(locales.NetworkBypass())
+		s.keyboard(in, fieldCode).Placeholder(settings.DefaultProxyBypass).Style(style.Width(260)).Label(locales.NetworkBypass())
 	}, "proxy bypass exceptions direct local network no_proxy")
 	s.row(locales.NetworkDirectStreams(), deviceWords(locales.NetworkDirectStreamsDesc, locales.NetworkDirectStreamsDescDevice), func() {
 		s.toggle(func(st *settings.Settings) *bool { return &st.ProxyDirectStreams }, locales.NetworkDirectStreams()).Key("proxy-direct-streams")
@@ -199,7 +199,7 @@ func (s *shell) proxyAddressRow() {
 			s.save()
 		})
 		typed = d
-		keyboard(in, fieldURL).Placeholder(proxyExampleSOCKS).Style(style.Width(260)).Label(locales.NetworkAddress())
+		s.keyboard(in, fieldURL).Placeholder(proxyExampleSOCKS).Style(style.Width(260)).Label(locales.NetworkAddress())
 		// The type follows the scheme of the address as it is typed.
 		typeOf := func(scheme string) string { return proxyTypes[max(slices.Index(settings.ProxySchemes, scheme), 0)] }
 		chosen := ui.NewSignal(typeOf(proxySchemeOf(d.text.Peek(), kind.text.Peek())))
@@ -272,7 +272,7 @@ func (s *shell) proxyPasswordRow() {
 		if kept {
 			placeholder = locales.NetworkPasswordKept()
 		}
-		in := keyboard(ui.TextInput(d.text).Password(true).Placeholder(placeholder), fieldCode)
+		in := s.keyboard(ui.TextInput(d.text).Password(true).Placeholder(placeholder), fieldCode)
 		// Enter, or leaving the field, keeps what was typed.
 		done := func() {
 			pw := d.text.Peek()
@@ -412,7 +412,7 @@ func (s *shell) dohRows() {
 			s.save()
 		})
 		typed = d
-		keyboard(in, fieldURL).Placeholder(dohExample).Style(style.Width(300)).Label(locales.NetworkAddress())
+		s.keyboard(in, fieldURL).Placeholder(dohExample).Style(style.Width(300)).Label(locales.NetworkAddress())
 	}, "doh dns over https resolver address custom url dns-query")
 	if typed == nil {
 		return

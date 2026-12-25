@@ -107,7 +107,7 @@ func (s *shell) shareForm() {
 		smb := func() bool { return app.SMBAddress(addr.Get()) }
 		guest := func() bool { return smb() && guestDraft.Get() == "1" }
 		s.rowOf(locales.LibrefmSettingsAddress(), locales.ComputerShareAddressHint(), func() {
-			in := keyboard(ui.TextInput(addr), fieldURL).Placeholder("https://nas.example.com/dav/music")
+			in := s.keyboard(ui.TextInput(addr), fieldURL).Placeholder("https://nas.example.com/dav/music")
 			in.Key(shareAddressKey).Style(style.Width(260)).Label(locales.LibrefmSettingsAddress())
 		})
 		ui.Show(smb, func() {
@@ -123,11 +123,11 @@ func (s *shell) shareForm() {
 		})
 		ui.Show(func() bool { return !guest() }, func() {
 			s.rowOf(locales.ServerSettingsUser(), "", func() {
-				in := keyboard(ui.TextInput(user), fieldCode)
+				in := s.keyboard(ui.TextInput(user), fieldCode)
 				in.Key(shareUserKey).Style(style.Width(260)).Label(locales.ServerSettingsUser())
 			})
 			s.rowOf(locales.NetworkPassword(), locales.ComputerShareAppPassword(), func() {
-				in := keyboard(ui.TextInput(password), fieldCode).Password(true)
+				in := s.keyboard(ui.TextInput(password), fieldCode).Password(true)
 				in.Key(sharePasswordKey).Style(style.Width(260)).Label(locales.NetworkPassword())
 			})
 		})
@@ -216,7 +216,7 @@ func (s *shell) sharePasswordRow(n settings.NetworkShare) {
 	s.found(n.Name(), locales.NetworkPassword(), func() {
 		s.rowOf(locales.NetworkPassword(), locales.ComputerShareAppPassword(), func() {
 			ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
-				in := keyboard(ui.TextInput(password), fieldCode).Password(true)
+				in := s.keyboard(ui.TextInput(password), fieldCode).Password(true)
 				in.Key(shareNewPassword).Style(style.Width(200)).
 					Label(locales.ComputerShareChangePasswordLabel(n.Name()))
 				s.button("computer-share-password-save", save, true).Disabled(busy).OnClick(func() {

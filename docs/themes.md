@@ -122,12 +122,15 @@ with any theme:
 - **Expressive**, after Material 3 Expressive: tonal fills, big rounded
   shapes, pill buttons, a floating player bar and springy motion.
 - **Crate**: dense rows, big covers in cards and bold, tight headings.
+- **Glass**: frosted glass over one ground behind the whole window, with
+  pages that run under the bars. Your `surface` and `surface-2` get
+  translucent, and your `text` and `muted` say how clear the glass can be.
 - **Tiles**, MixMusic's first: flat tiles, giant light lowercase words
   and outlined boxes. Only Tiles rounds with your `radius`; the others
   have corners of their own.
 
 The layouts set your `display` face at their own weights: light in Tiles,
-regular in Expressive, and heavy in Blend and Crate. A face with those
+regular in Expressive, and heavy in Blend, Crate and Glass. A face with those
 weights looks its best in all of them.
 
 ## Effects

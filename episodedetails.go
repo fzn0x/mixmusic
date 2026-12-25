@@ -94,7 +94,7 @@ func (s *shell) episodeDetails(t media.Track, large bool) {
 	}
 	box := ui.Column().Key("details-"+where+"-"+t.ID).Style(style.Grow(1), style.MinHeight(0))
 	box.Children(func() {
-		ui.List(rows, func(i int) int { return i }, func(i int, _ ui.ListRow) {
+		list := ui.List(rows, func(i int) int { return i }, func(i int, _ ui.ListRow) {
 			switch {
 			case i > desc:
 				s.transcriptRow(i-1-desc, tr, limit, said)
@@ -113,8 +113,10 @@ func (s *shell) episodeDetails(t media.Track, large bool) {
 				}
 				s.descriptionLine(lines[i-1], ink, limit)
 			}
-		}).Key("details-list-"+where).
+		})
+		list.Key("details-list-"+where).
 			Style(style.Grow(1), style.MinHeight(0))
+		s.innerScroller(box, list.Element)
 	})
 }
 
@@ -148,7 +150,7 @@ func (s *shell) episodeFacts(t media.Track, d media.EpisodeDetails) {
 	if length > 0 {
 		facts = append(facts, longDuration(ms(length)))
 	}
-	ui.RichText(func() {
+	s.linkedText(func() {
 		sep := ""
 		if show.Name != "" {
 			if show.ID == "" {
@@ -172,7 +174,7 @@ func (s *shell) episodeFacts(t media.Track, d media.EpisodeDetails) {
 // there, once it plays; the rest is plain text.
 func (s *shell) descriptionLine(line []media.TextRun, ink func() style.Color, limit time.Duration) {
 	k := &s.lk
-	ui.RichText(func() {
+	s.linkedText(func() {
 		for _, r := range line {
 			switch {
 			case strings.HasPrefix(r.Link, "https://") || strings.HasPrefix(r.Link, "http://"):

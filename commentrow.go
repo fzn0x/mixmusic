@@ -80,7 +80,7 @@ func (s *shell) commentText(key string, cm youtube.Comment) {
 	}
 	v := &s.commentsView
 	limit := s.seekLimit(media.Track{}, media.EpisodeDetails{})
-	text := ui.RichText(func() {
+	text := s.linkedText(func() {
 		for _, p := range cm.Parts {
 			switch {
 			case p.Link != "":

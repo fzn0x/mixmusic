@@ -75,6 +75,7 @@ func (s *shell) transcriptRow(i int, tr lyrics.Lyrics, limit time.Duration, said
 	seeks := tr.Synced && ms(line.TimeMs) < limit
 	if seeks {
 		row.Label(locales.EpisodePlayFrom(when + ", " + line.Text)).Style(style.Cursor(style.CursorPointer)).Focusable()
+		s.keepsClear(row)
 		row.OnClick(func() {
 			if !s.st.Loading {
 				s.p.Seek(ms(line.TimeMs))

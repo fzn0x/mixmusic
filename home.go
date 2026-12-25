@@ -233,11 +233,12 @@ func (s *shell) pageScroll(content func()) {
 	track := s.showPage(page)
 	s.scrollBack(track)
 	page.TrackScroll(track)
+	s.clearBars(page)
 	page.Children(func() {
 		if !onPhone {
 			s.pullStrip()
 		}
-		col := ui.Column().Key("page-content").Style(style.Padding(0, s.lk.gutter, 64), s.pageRoom())
+		col := ui.Column().Key("page-content").Style(style.Padding(0, s.lk.gutter, barFoot), s.pageRoom())
 		s.takeContent(page, col)
 		col.Children(content)
 	})

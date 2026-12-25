@@ -256,7 +256,7 @@ func (s *shell) groupWith(title string, links, rows func()) {
 			if !g.Valid() || f.reveal != title {
 				return
 			}
-			g.ScrollIntoView(ui.ScrollIntoViewOptions{Align: style.Start})
+			s.scrollTo(g, ui.ScrollIntoViewOptions{Align: style.Start})
 			if f.timed {
 				return
 			}
@@ -364,9 +364,9 @@ func (s *shell) settingInput(key, saved string, commit func(string)) (*ui.TextIn
 	}
 	in := ui.TextInput(d.text)
 	if kind, ok := settingKeyboards[key]; ok {
-		keyboard(in, kind)
+		s.keyboard(in, kind)
 	} else {
-		unhovered(in.Element)
+		unhovered(s.keepsClear(in.Element))
 	}
 	done := func() {
 		if v := strings.TrimSpace(d.text.Peek()); v != saved {
@@ -395,7 +395,7 @@ func (s *shell) rowWith(title string, describe, control func(), words ...string)
 		s.settingRow(func(text ui.Element) {
 			text.Children(func() {
 				ui.Text(title).Style(style.FontSize(k.bodySize()))
-				ui.RichText(func() { describe() }).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+				s.linkedText(func() { describe() }).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			})
 		}, control)
 	})

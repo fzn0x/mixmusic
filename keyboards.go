@@ -70,6 +70,19 @@ func keyboardArea(in *ui.TextAreaElement, kind fieldKind) *ui.TextAreaElement {
 	return in
 }
 
+// keyboard is keyboard for a field of a page, which comes out from under the
+// bars as it takes the focus (keepsClear).
+func (s *shell) keyboard(in *ui.TextInputElement, kind fieldKind) *ui.TextInputElement {
+	s.keepsClear(in.Element)
+	return keyboard(in, kind)
+}
+
+// keyboardArea is keyboardArea for a text area of a page, likewise.
+func (s *shell) keyboardArea(in *ui.TextAreaElement, kind fieldKind) *ui.TextAreaElement {
+	s.keepsClear(in.Element)
+	return keyboardArea(in, kind)
+}
+
 // settingKeyboards are the keyboards of the settings' text fields
 // (settingInput), by their keys. The size of the cache, which takes its
 // unit, keeps the default one.

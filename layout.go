@@ -5,6 +5,7 @@ package main
 // theme, whose colours and faces they wear.
 
 import (
+	"cmp"
 	"math"
 	"strings"
 	"unicode"
@@ -51,14 +52,16 @@ const floatMargin = 12
 // layoutDesign is a layout design's measures and styles. pill rounds
 // buttons, chips and the search box fully; tonal fills controls rather
 // than outlining them; cards sets covers in filled cards; floating floats
-// the player bar over the window's foot.
+// the player bar over the window's foot; glass makes the panels translucent,
+// over one ground behind the window (glass.go).
 type layoutDesign struct {
 	// radius and small are the corners of what is large, as tiles and
 	// dialogs, and of what is small, as rows and covers. Tiles has the
-	// theme's radius, and 0.6 of it.
-	radius, small                         float32
+	// theme's radius, and 0.6 of it. middle are those of the menus the app
+	// draws, small's for 0.
+	radius, middle, small                 float32
 	row, rail, player, gutter, gap, cover float32
-	pill, tonal, cards, floating          bool
+	pill, tonal, cards, floating, glass   bool
 	headings                              headingStyle
 	motion                                motionStyle
 }
@@ -79,6 +82,9 @@ var layoutDesigns = map[settings.Layout]layoutDesign{
 	// headings.
 	settings.LayoutBlend: {radius: 20, small: 10, row: 56, rail: 232, player: 80, gutter: 28, gap: 14, cover: 188,
 		pill: true, tonal: true, cards: true, floating: true, headings: headingsBold, motion: motionExpressive},
+	// Blend's density and springs, in frosted glass (glass.go).
+	settings.LayoutGlass: {radius: 20, middle: 14, small: 10, row: 56, rail: 232, player: 80, gutter: 28, gap: 14, cover: 188,
+		pill: true, tonal: true, cards: true, floating: true, glass: true, headings: headingsBold, motion: motionExpressive},
 }
 
 // designOf is the layout design the setting l names, Blend's for one
@@ -97,7 +103,15 @@ func (k *look) layoutOf(d layoutDesign) {
 	if d.radius > 0 {
 		k.radius, k.radiusSm = d.radius, d.small
 	}
-	k.pill, k.tonal, k.cards, k.floating = d.pill, d.tonal, d.cards, d.floating
+	k.radiusMd = cmp.Or(d.middle, k.radiusSm)
+	k.pill, k.tonal, k.cards, k.floating, k.glass = d.pill, d.tonal, d.cards, d.floating, d.glass
+	k.margin = 0
+	switch {
+	case d.glass:
+		k.margin = glassMargin
+	case d.floating:
+		k.margin = floatMargin
+	}
 	k.headings, k.motion = d.headings, d.motion
 	k.row, k.rail, k.panel, k.player, k.gutter = d.row, d.rail, 340, d.player, d.gutter
 	k.gap, k.cover = d.gap, d.cover

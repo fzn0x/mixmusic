@@ -64,7 +64,7 @@ func (s *shell) stepSlider(v *ui.Signal[float64], lo, hi, step float64, around .
 // goes down the page at first scrolls it as before.
 func (s *shell) fingerKeeps(v *ui.Signal[float64], o slide, build func() ui.Element, around ...style.Attr) ui.Element {
 	if !onPhone {
-		sl := build()
+		sl := s.keepsClear(build())
 		if o.press != nil {
 			s.tellPress(sl, o.press)
 		}

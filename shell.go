@@ -48,7 +48,11 @@ func (s *shell) window() {
 	}
 	root := ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(ink(func(k *look) style.Color { return k.bg })),
 		style.TextColor(ink(func(k *look) style.Color { return k.text })), style.Font(s.lk.body)).DrawOver(s.notePixels)
+	if !onPhone {
+		s.computerToasts()
+	}
 	s.noteKeyboard(root)
+	s.pageKeys(root)
 	s.ground(root)
 	s.restsUnderStage(root)
 	root.Children(func() {
@@ -163,6 +167,9 @@ func (s *shell) computerShell() {
 						s.panelEdge()
 					})
 				})
+				if s.underBars() {
+					s.topGlass()
+				}
 			})
 		})
 		s.sidebarEdge()

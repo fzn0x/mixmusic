@@ -135,6 +135,7 @@ var noticeNames = map[string]func() string{
 	"Material Color Utilities, which make the Material themes' colours":                          locales.AboutNoticeMaterialColor,
 	"Kawarp, which the moving cover ground is a port of":                                         locales.AboutNoticeKawarp,
 	"Lyric Glow, whose settings the moving cover ground moves by":                                locales.AboutNoticeLyricGlow,
+	"Clarity, whose player bar the Glass layout's is after":                                      locales.AboutNoticeClarity,
 	"SponsorBlock's data, the parts of videos MixMusic skips":                                    locales.AboutNoticeSponsorBlock,
 	"Unihan, whose readings of Chinese characters write Chinese lyrics in pinyin":                locales.AboutNoticeUnihan,
 	"Sustain, whose springs move the lines of the full-screen lyrics":                            locales.AboutNoticeSustain,

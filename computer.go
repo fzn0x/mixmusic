@@ -85,7 +85,7 @@ func (s *shell) computerLibrary() {
 	}
 	ui.Row().Style(style.Gap(16), style.Wrap(true), style.Align(style.Center), style.Margin(0, 0, 24)).Children(func() {
 		s.chips(computerViewLabels(), []int{len(tracks), len(albums), len(artists), len(folders)}, page.view)
-		ui.RichText(func() {
+		s.linkedText(func() {
 			if st.Scanning {
 				ui.Text(scanLine(st) + " · ")
 			} else {

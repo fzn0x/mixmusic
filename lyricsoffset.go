@@ -175,7 +175,7 @@ func (s *shell) timingField(key, label string, d func() time.Duration, set func(
 	}
 	in := ui.TextInput(text)
 	in.OnSubmit(done)
-	return in.Key(key).Label(label).Tooltip(locales.LyricsTimingFieldTip()).OnFocus(func(on bool) {
+	return s.keepsClear(in.Key(key)).Label(label).Tooltip(locales.LyricsTimingFieldTip()).OnFocus(func(on bool) {
 		if on {
 			// The focus came: the timing shows in milliseconds, to type.
 			f.focused = true

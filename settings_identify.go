@@ -84,21 +84,21 @@ func (s *shell) identifyKeyForm() {
 			ui.Text(locales.IdentifySettingsAudDSteps()).Style(style.FontSize(k.smallSize()), style.MaxWidth(720))
 			s.linkOf("dashboard.audd.io", "https://dashboard.audd.io/")
 			s.row(locales.IdentifySettingsToken(), "", func() {
-				keyboard(ui.TextInput(token.text), fieldCode).Password(true).Key(identifyTokenKey).Style(style.Width(260)).Label(locales.IdentifySettingsToken())
+				s.keyboard(ui.TextInput(token.text), fieldCode).Password(true).Key(identifyTokenKey).Style(style.Width(260)).Label(locales.IdentifySettingsToken())
 			})
 			return
 		}
 		ui.Text(locales.IdentifySettingsACRSteps()).Style(style.FontSize(k.smallSize()), style.MaxWidth(720))
 		s.linkOf("console.acrcloud.com", "https://console.acrcloud.com/")
 		s.row(locales.IdentifySettingsHost(), "", func() {
-			keyboard(ui.TextInput(host.text), fieldURL).Placeholder("identify-eu-west-1.acrcloud.com").
+			s.keyboard(ui.TextInput(host.text), fieldURL).Placeholder("identify-eu-west-1.acrcloud.com").
 				Key(identifyHostKey).Style(style.Width(260)).Label(locales.IdentifySettingsHost())
 		})
 		s.row(locales.IdentifySettingsAccessKey(), "", func() {
-			keyboard(ui.TextInput(access.text), fieldCode).Key(identifyAccessKey).Style(style.Width(260)).Label(locales.IdentifySettingsAccessKey())
+			s.keyboard(ui.TextInput(access.text), fieldCode).Key(identifyAccessKey).Style(style.Width(260)).Label(locales.IdentifySettingsAccessKey())
 		})
 		s.row(locales.IdentifySettingsAccessSecret(), "", func() {
-			keyboard(ui.TextInput(secret.text), fieldCode).Password(true).Key(identifySecretKey).Style(style.Width(260)).Label(locales.IdentifySettingsAccessSecret())
+			s.keyboard(ui.TextInput(secret.text), fieldCode).Password(true).Key(identifySecretKey).Style(style.Width(260)).Label(locales.IdentifySettingsAccessSecret())
 		})
 	})
 	ui.Row().Style(style.Padding(12, 0)).Children(func() {

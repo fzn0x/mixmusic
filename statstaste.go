@@ -160,6 +160,7 @@ func (s *shell) tasteMap(m *taste.Map) {
 	// The map reads left to right in every language, as it draws.
 	plot := ui.Box().Key("stats-taste").Direction(ui.LeftToRight).Style(style.Width(style.Fill), style.AspectRatio(float32(taste.FieldW)/taste.FieldH), style.MaxWidth(900), style.Radius(k.radiusSm), style.Background(k.surface)).
 		Label(locales.StatsTasteLabel(n)).Description(keys).Focusable()
+	s.keepsClear(plot)
 	// The covers of the first stars, as far as the window shows them: they
 	// follow the images as they load.
 	var covers []*ui.Bitmap

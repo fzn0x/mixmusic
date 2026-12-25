@@ -420,7 +420,7 @@ func uncoloured(k *look) *look {
 	x.text, x.muted, x.accent, x.accentText = none, none, none, none
 	x.danger, x.success, x.youtube, x.spotify = none, none, none, none
 	x.tiles, x.tileText, x.themeAccent = [4]style.Color{}, none, none
-	x.hover, x.press, x.rule, x.outline, x.scrim, x.raised = none, none, none, none, none, none
+	x.hover, x.press, x.rule, x.outline, x.scrim, x.raised, x.pane = none, none, none, none, none, none, none
 	x.selected, x.selectedText, x.selectedSub, x.tonalFill, x.tonalInk = none, none, none, none, none
 	return &x
 }

@@ -37,7 +37,7 @@ const (
 // it follows as the track changes: the theme's look, with the wave while
 // the settings ask for it, which waves while the track plays, and which
 // marks the parts the player passes over (seekparts.go), flat unless it
-// waves.
+// waves. In a page, it comes out from under the bars (keepsClear).
 func (s *shell) seekSlider(at *ui.Signal[float64], most func() float64) ui.Element {
 	c := ui.Current()
 	dur := func() time.Duration { return time.Duration(most() * float64(time.Second)) }
@@ -53,7 +53,7 @@ func (s *shell) seekSlider(at *ui.Signal[float64], most func() float64) ui.Eleme
 		s.prefs.Get()
 	})
 	s.markTip(sl, dur, ui.Untrack(c.Theme).Space(5)/2, lineWay() == ui.RightToLeft)
-	return sl
+	return s.keepsClear(sl)
 }
 
 // wavySlider is a slider of v from lo to hi, which looks as the theme's

@@ -46,6 +46,9 @@ type effects struct {
 	speedlines, screentone bool
 	// sparkles drift up the ground, twinkling (Mochi).
 	sparkles bool
+	// halo lights the ground with two faint glows of the accent, and panes
+	// makes the dialogs glass, tinted as their surface (Glass Dark).
+	halo, panes bool
 	// material makes the colours of Material's scheme of a seed: the
 	// artwork's, as the accent follows it, or the accent (Material).
 	material bool
@@ -102,6 +105,8 @@ func themeEffects(th addons.Theme, chosen map[string]string) effects {
 		fx.sparkles = opt("sparkles") == "true"
 	case "material", "material-dark":
 		fx.material = true
+	case "glass-dark":
+		fx.halo, fx.panes = true, true
 	}
 	return fx
 }
@@ -164,7 +169,7 @@ func (s *shell) groundOn(e ui.Element) {
 // back on the page, the cover of the song playing then comes at once.
 func (s *shell) followGround() {
 	switch {
-	case s.fullOpen(), s.router.Path() == "/now-playing":
+	case s.fullOpen(), s.router.Path() == "/now-playing", s.glassGround():
 		s.followBakedCover()
 	case !s.set.GroundUnderBar:
 		s.coverGround.moving.clear()
@@ -174,7 +179,8 @@ func (s *shell) followGround() {
 // groundPaint paints the theme's ground on the window's box, or is nil
 // for a theme of none. The now playing page, and the full-screen player, are
 // laid on the ground of the cover the settings choose, if any
-// (nowground.go), which moves only while music plays under the player.
+// (nowground.go), which moves only while music plays under the player. The
+// Glass layout lays the moving cover behind every page.
 func (s *shell) groundPaint() func(p *ui.Painter, r ui.Rect) {
 	return s.groundPaintOf(false)
 }
@@ -192,10 +198,18 @@ func (s *shell) groundPaintOf(mini bool) func(p *ui.Painter, r ui.Rect) {
 	if paint := s.ownPaint(mini); paint != nil {
 		return paint
 	}
+	if !mini && s.glassGround() {
+		if paint := s.nowGroundPaint(); paint != nil {
+			return s.veiled(paint)
+		}
+	}
 	switch {
 	case k.fx.aurora:
 		bg, tint, accent, drift := k.bg, k.fx.tint, k.accentRaw, k.fx.drift && !s.still() && s.groundMoves()
 		return func(p *ui.Painter, r ui.Rect) { s.paintAurora(p, r, bg, tint, accent, drift) }
+	case k.fx.halo:
+		bg, accent := k.bg, k.accentRaw
+		return func(p *ui.Painter, r ui.Rect) { s.paintHalo(p, r, bg, accent) }
 	case k.fx.petals:
 		return paintPetals
 	case k.fx.wash:
@@ -255,6 +269,8 @@ func (s *shell) frosted(panel ui.Element) ui.Element {
 	k := &s.lk
 	switch {
 	case ui.Untrack(s.saving): // as the panel is made
+	case k.glass || k.fx.panes:
+		return panel.Material(pane{s: s, blur: menuBlur, tint: k.pane})
 	case k.fx.blur > 0 && k.fx.white:
 		return panel.Material(frost{glass.Blur{Radius: k.fx.blur}, k.surface2})
 	case k.fx.blur > 0:
@@ -318,6 +334,16 @@ func (s *shell) paintAurora(p *ui.Painter, r ui.Rect, bg, tint, accent style.Col
 		{0.50, 1, 0.70, 0.60, style.RGBA(40, 90, 255, 64.0/255)},
 	})
 	p.Clip(r, 0, func() { p.Image(ground, ui.Rect{X: r.X - (w-r.W)*x, Y: r.Y - (h-r.H)*y, W: w, H: h}, ui.FillBox) })
+}
+
+// paintHalo paints Glass Dark's ground: bg, with two faint lights of the
+// accent at its top.
+func (s *shell) paintHalo(p *ui.Painter, r ui.Rect, bg, accent style.Color) {
+	p.Image(s.lights.of(bg, [3]groundLight{
+		{0.16, 0, 0.70, 0.60, withAlpha(accent, 0.12)},
+		{0.88, 0.12, 0.55, 0.50, withAlpha(accent, 0.07)},
+		{0.50, 1.10, 0.90, 0.40, style.RGBA(0, 0, 0, 0.25)},
+	}), r, ui.FillBox)
 }
 
 // groundLight is one of the lights of a ground: a glow of c, at its

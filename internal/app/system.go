@@ -12,6 +12,7 @@ import (
 	"github.com/egoist/mygo"
 
 	"github.com/fzn0x/mixmusic/aac"
+	"github.com/fzn0x/mixmusic/builtin"
 	"github.com/fzn0x/mixmusic/internal/artwork"
 	"github.com/fzn0x/mixmusic/internal/audio"
 	"github.com/fzn0x/mixmusic/internal/audio/output"
@@ -163,6 +164,7 @@ func (s *System) Notices() []Notice {
 		{Name: "Material Color Utilities, which make the Material themes' colours", Text: hct.License},
 		{Name: "Kawarp, which the moving cover ground is a port of", Text: coverwash.KawarpLicense},
 		{Name: "Lyric Glow, whose settings the moving cover ground moves by", Text: coverwash.LyricGlowLicense},
+		{Name: "Clarity, whose player bar the Glass layout's is after", Text: builtin.ClarityLicense},
 		{Name: "SponsorBlock's data, the parts of videos MixMusic skips", Text: sponsorblock.License},
 		{Name: "Unihan, whose readings of Chinese characters write Chinese lyrics in pinyin", Text: romanize.UnihanLicense},
 		{Name: "Sustain, whose springs move the lines of the full-screen lyrics", Text: ripple.License},

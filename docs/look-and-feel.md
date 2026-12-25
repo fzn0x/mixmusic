@@ -1,7 +1,7 @@
 # Look and feel
 <!-- docs: group=using order=50 -->
 
-MixMusic's look is a layout and a theme: four layouts, fourteen built-in
+MixMusic's look is a layout and a theme: five layouts, fifteen built-in
 themes, light and dark, and colours from the artwork or from pywal and matugen.
 
 Everything on this page is in [Settings › Appearance](settings.md#appearance).
@@ -24,11 +24,12 @@ Choose one in Settings › Appearance › Layout.
 | **Expressive** | After Material 3 Expressive: tonal fills, large rounded cards, pill buttons and chips, a floating player bar, and springs that overshoot a little. The Material themes are made for it. |
 | **Crate** | Restrained: dense rows, big covers in cards, bold and tight headings and small corners, so that the covers do the work. Its player bar stays at the foot of the window. |
 | **Tiles** | MixMusic's look before 0.5.9: flat tiles, giant light lowercase words and outlined boxes, and presses that show at once. |
+| **Glass** | Frosted glass over one ground behind the whole window: the pages run under the top bar and a floating player bar, which blur them, and so do menus, messages and dialogs. |
 
 Tiles is the only layout that rounds with the theme's own corner radius;
 the others have corners of their own. The layouts set the theme's heading
 face at their own weight: light in Tiles, regular in Expressive, heavy in
-Blend and Crate.
+Blend, Crate and Glass.
 
 ### After the update to 0.5.9
 
@@ -37,7 +38,24 @@ before. Your theme, your accent and your other settings stay. To keep the
 look you had, choose **Tiles**.
 
 In `settings.json`, the layout is `"layout"`: `"blend"`, `"expressive"`,
-`"crate"` or `"tiles"`.
+`"crate"`, `"tiles"` or `"glass"`.
+
+### The Glass layout
+
+- **With the moving cover.** Choose **Moving cover** as the
+  [Now playing ground](#the-now-playing-ground), and the cover's colours flow
+  behind every page, not only behind Now playing. Without it, the theme's own
+  ground shows, or your [own picture](#a-picture-of-your-own).
+- **With any theme.** Every built-in theme wears it. **Glass Dark** is made
+  for it, and **Glasshouse** is the light one of glass.
+- **Text stays easy to read.** In each theme, the glass is only as clear as
+  leaves its text easy to read over a white cover and over a black one.
+- **In a narrow window.** On phones, on small tablets and in a window less
+  than 940 wide, the pages keep between the bars.
+- **Where nothing blurs.** On phones and tablets, and on a computer without
+  a graphics card, the glass is a nearly solid tint. While the computer asks
+  for less transparency, or runs on battery with
+  [lighter effects](#battery), it is solid.
 
 ## Themes
 
@@ -65,6 +83,7 @@ The title bar of the window is light or dark as the theme is.
 | **Terminal** | dark | Green phosphor on black, in a monospaced face, with phosphor-green artwork. | Scanlines, Text glow (0 to 16 px) |
 | **Greenroom** | dark | Charcoal lit by one jade light, washed down from the top in the colour of the cover that plays. | Colour of the cover |
 | **Glasshouse** | light | White glass and a rose-red accent over the colours of the cover. | Colours of the cover, Glass blur (0 to 48 px) |
+| **Glass Dark** | dark | Near-black glass with white hairlines and a violet accent, for the Glass layout. | |
 | **Anime** | light | Summer-sky blues and cel colours, with manga screentone and speed lines that burst as each track starts. | Speed lines, Screentone |
 | **Mochi** | light | Candy pastels, set in the round Quicksand, with sparkles drifting up while music plays. | Drifting sparkles |
 | **Material** | light | Every colour made of the cover that plays, in Roboto Flex. | |
@@ -190,7 +209,9 @@ theme's too:
 
 **Under the player bar too**, under it and off at first, lays the same
 ground under the player bar, on every page. A moving cover holds still
-there while another page than the now playing page shows.
+there while another page than the now playing page shows. In the
+[Glass layout](#the-glass-layout) it lies behind the whole window, and flows
+on every page.
 
 The cover's colour is the one [Follow the artwork](#the-accent-and-the-artwork)
 reads, whether or not the accent follows it, toned to the theme's ground,

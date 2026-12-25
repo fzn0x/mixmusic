@@ -197,7 +197,7 @@ func (s *shell) orderable(el ui.Element, list, key string, keys []string, tiles 
 		el.OnShortcut(ui.Alt, ui.KeyRight, step(1))
 	}
 	if s.order.focus == list+" "+key {
-		el.AutoFocus()
+		s.focusMoved(el)
 	}
 }
 

@@ -48,10 +48,10 @@ func (s *shell) listenbrainzSettings() {
 			)
 			token, server := s.listenbrainzDraft(listenbrainzTokenKey), s.listenbrainzDraft(listenbrainzServerKey)
 			s.row(locales.ListenBrainzSettingsUserToken(), "", func() {
-				keyboard(ui.TextInput(token.text).Password(true).Placeholder(locales.ListenBrainzSettingsTokenPlaceholder()), fieldCode).Key(listenbrainzTokenKey).Style(style.Width(260)).Label(locales.ListenBrainzSettingsUserToken())
+				s.keyboard(ui.TextInput(token.text).Password(true).Placeholder(locales.ListenBrainzSettingsTokenPlaceholder()), fieldCode).Key(listenbrainzTokenKey).Style(style.Width(260)).Label(locales.ListenBrainzSettingsUserToken())
 			})
 			s.row(locales.ListenBrainzSettingsServerLabel(), locales.ListenBrainzSettingsServer(), func() {
-				keyboard(ui.TextInput(server.text).Placeholder("https://api.listenbrainz.org"), fieldURL).Key(listenbrainzServerKey).Style(style.Width(260)).Label(locales.ListenBrainzSettingsServerLabel())
+				s.keyboard(ui.TextInput(server.text).Placeholder("https://api.listenbrainz.org"), fieldURL).Key(listenbrainzServerKey).Style(style.Width(260)).Label(locales.ListenBrainzSettingsServerLabel())
 			})
 			ui.Show(func() bool { return plainHTTP(server.text.Get()) }, s.listenbrainzWarning)
 			busy := s.signingIn == "listenbrainz"
@@ -95,7 +95,7 @@ func (s *shell) listenbrainzConnected(lb app.ListenBrainzAccount) {
 		s.found(title, text, func() {
 			s.alert(title, text, func() {
 				again := s.listenbrainzDraft(listenbrainzAgainKey)
-				keyboard(ui.TextInput(again.text).Password(true).Placeholder(locales.ListenBrainzSettingsNewTokenPlaceholder()), fieldCode).Key(listenbrainzAgainKey).Style(style.Width(260)).Label(locales.ListenBrainzSettingsNewTokenLabel())
+				s.keyboard(ui.TextInput(again.text).Password(true).Placeholder(locales.ListenBrainzSettingsNewTokenPlaceholder()), fieldCode).Key(listenbrainzAgainKey).Style(style.Width(260)).Label(locales.ListenBrainzSettingsNewTokenLabel())
 				busy := s.signingIn == "listenbrainz"
 				label := locales.ListenBrainzSettingsConnectAgain()
 				if busy {

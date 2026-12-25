@@ -218,6 +218,38 @@ func TestPinningMovesNothing(t *testing.T) {
 	settled(t, tt)
 }
 
+// apart is the most a colour of a is from b's.
+func apart(a, b color.RGBA) int {
+	return max(int(max(a.R, b.R)-min(a.R, b.R)), int(max(a.G, b.G)-min(a.G, b.G)), int(max(a.B, b.B)-min(a.B, b.B)))
+}
+
+// TestPinnedRowKeepsTheGround goes back to a playlist whose search is pinned:
+// the ground of its row is the window's there in every frame, as the page fades
+// in too, over which MyGo paints it in a layer of its own.
+func TestPinnedRowKeepsTheGround(t *testing.T) {
+	s := newTestShell(t)
+	wear(s, "aurora", nil)
+	p := longPlaylist(s, "yt:PLlong", "Late night drive", 80)
+	tt := tester(t, s)
+	show(s, tt, playlistPath(p.ID))
+	scrollBy(tt, 900)
+	tt.Advance(time.Second)
+	ground := func() color.RGBA { return tt.Image().RGBAAt(250, 52) }
+	rest := ground()
+	show(s, tt, "/explore")
+	s.router.Back()
+	drain(s)
+	for i := range 8 {
+		tt.Advance(16 * time.Millisecond)
+		if got := ground(); apart(got, rest) > 2 {
+			t.Errorf("frame %d back, the pinned row's ground is %v, not %v", i, got, rest)
+		}
+	}
+	if pin := s.hereNow().pins["playlist:"+p.ID+"-tools"]; pin == nil || !pin.pinned.Peek() {
+		t.Error("the playlist's search isn't pinned")
+	}
+}
+
 // TestPinnedSearch keeps the search and the sort of a playlist's tracks
 // under the top bar once the page scrolled past them, in every layout
 // design, the box keeping the focus. What the user types there shows the

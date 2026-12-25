@@ -223,11 +223,7 @@ func (a *App) chatReacted(r room.Reaction) { a.rise([]room.Reaction{r}) }
 // session s, and has the reactions rise, until the session ends: what it
 // told before too, as the last messages as the guest joined.
 func (a *App) watchChat(g *guestRoom, s *room.Session) {
-	defer func() {
-		on, muted, told := s.HostChats(), s.Muted(), s.Chat()
-		a.setGuest(g, func() { g.chat.on, g.chat.muted = on, muted; g.chat.add(told) })
-	}()
-	s.Watch(func(e room.Event) {
+	heard := func(e room.Event) {
 		switch e.Kind {
 		case room.ChatTold:
 			a.setGuest(g, func() { g.chat.add(e.Chat) })
@@ -248,6 +244,13 @@ func (a *App) watchChat(g *guestRoom, s *room.Session) {
 			a.setGuest(g, func() { host = g.name })
 			a.notifyRooms(chatRefusal(host, e.Reason))
 		}
+	}
+	// What it tells meanwhile waits for the room, so that it is kept after
+	// what it told before: its messages in their order, and a mute for good.
+	a.setGuest(g, func() {
+		s.Watch(heard)
+		g.chat.on, g.chat.muted = s.HostChats(), s.Muted()
+		g.chat.add(s.Chat())
 	})
 }
 

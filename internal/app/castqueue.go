@@ -479,6 +479,9 @@ func (o *castOut) serveOnly() {
 	if o.followed != nil {
 		of = append(of, o.followed.item.of)
 	}
+	if o.went != "" {
+		of = append(of, o.went)
+	}
 	o.mu.Unlock()
 	o.keep(of...)
 }

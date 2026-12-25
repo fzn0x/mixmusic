@@ -25,6 +25,8 @@ type qualities struct {
 	// to the run refused, and down has it answer nothing.
 	runs, refused atomic.Int32
 	down          atomic.Bool
+	// With a gate, a request of the best one tells asked, and waits for it.
+	asked, gate chan struct{}
 }
 
 func twoQualities(t *testing.T) *qualities {
@@ -40,6 +42,10 @@ func twoQualities(t *testing.T) *qualities {
 		data := q.saver
 		if r.URL.Path == "/best" {
 			data = q.best
+			if q.gate != nil {
+				q.asked <- struct{}{}
+				<-q.gate
+			}
 			var run int32
 			fmt.Sscan(r.URL.Query().Get("run"), &run)
 			if run <= q.refused.Load() {

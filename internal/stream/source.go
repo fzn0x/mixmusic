@@ -10,7 +10,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-	"time"
 )
 
 // Long audio, as a podcast's episode of hours: a Source keeps only a window
@@ -68,8 +67,9 @@ type Source struct {
 	mu   sync.Mutex
 	cond *sync.Cond
 	// spans are the bytes that came, in order, apart from one another.
-	spans  []span
-	size   int64     // from the first answer, or -1
+	spans []span
+	// oneFile is the file its audio comes from, whose size it reads to.
+	oneFile
 	dl     *download // the download under way, or nil
 	err    error     // why a download failed
 	closed bool
@@ -80,10 +80,6 @@ type Source struct {
 	// has none: it isn't kept whole.
 	first *download
 	whole bool
-
-	// stream is what YouTube served the first of the audio from, or nil: a
-	// download that starts later goes on in it (goesOn).
-	stream *Stream
 
 	// local is set when the last download's audio came from this
 	// computer: from what is kept, as a download, or from the cache.
@@ -133,7 +129,7 @@ func (p *Proxy) OpenSignedOut(ctx context.Context, videoID string, interrupted f
 
 func (p *Proxy) open(ctx context.Context, videoID, path string, interrupted func() bool) (*Source, error) {
 	ctx, cancel := context.WithCancel(ctx)
-	s := &Source{p: p, videoID: videoID, path: path, ctx: ctx, cancel: cancel, interrupted: interrupted, size: -1}
+	s := &Source{p: p, videoID: videoID, path: path, ctx: ctx, cancel: cancel, interrupted: interrupted, oneFile: oneFile{size: -1}}
 	s.cond = sync.NewCond(&s.mu)
 	s.mu.Lock()
 	w, served := s.fetch(0)
@@ -404,47 +400,26 @@ type sourceWriter struct {
 
 func (w *sourceWriter) Header() http.Header { return w.header }
 
-// started returns the stream the source of w started with, unless it's
-// about to expire: false for the first download of a source, one that
-// started with audio on this computer, and a nil w, as of another client of
-// the proxy.
 func (w *sourceWriter) started() (Stream, bool) {
-	if w == nil {
-		return Stream{}, false
-	}
 	w.s.mu.Lock()
 	defer w.s.mu.Unlock()
-	if s := w.s.stream; s != nil && time.Until(s.Expires) >= expiryMargin {
-		return *s, true
-	}
-	return Stream{}, false
+	return w.s.oneFile.started()
 }
 
-// goesOn reports whether s holds the same bytes as the audio the source of
-// w started with, if any: joined to another's, the song would play noise,
-// or stop. The player starts it again where it was once this one fails. Of
-// audio that started on this computer, as a download deleted since, only
-// the size tells.
 func (w *sourceWriter) goesOn(s Stream) bool {
-	if w == nil {
-		return true
-	}
 	w.s.mu.Lock()
 	defer w.s.mu.Unlock()
-	if w.s.stream == nil {
-		return w.s.size < 0 || w.s.size == s.Size
-	}
-	return w.s.stream.Version() == s.Version()
+	return w.s.oneFile.goesOn(s)
 }
 
-// start keeps s as the stream the source of w goes on in.
-func (w *sourceWriter) start(s Stream) {
-	if w == nil {
-		return
-	}
+func (w *sourceWriter) start(s Stream) bool {
 	w.s.mu.Lock()
 	defer w.s.mu.Unlock()
+	if !w.s.oneFile.goesOn(s) {
+		return false
+	}
 	w.s.stream = &s
+	return true
 }
 
 func (w *sourceWriter) WriteHeader(status int) {
@@ -454,30 +429,13 @@ func (w *sourceWriter) WriteHeader(status int) {
 }
 
 // pass reports whether the copy on this computer that the proxy answers
-// with status from is another file than the one the source started with, by
-// its size: a download, say, of another quality, made as the song plays.
+// with status from is another file than the one the source started with.
 func (w *sourceWriter) pass(status int) bool {
-	if !w.here || w.passed {
-		return w.passed
+	if w.here && !w.passed {
+		w.s.mu.Lock()
+		w.passed = w.s.differs(status, w.header)
+		w.s.mu.Unlock()
 	}
-	w.s.mu.Lock()
-	size := w.s.size
-	w.s.mu.Unlock()
-	if size < 0 {
-		return false // it starts with this one
-	}
-	n := int64(-1)
-	switch status {
-	case http.StatusOK:
-		if v, err := strconv.ParseInt(w.header.Get("Content-Length"), 10, 64); err == nil {
-			n = v
-		}
-	case http.StatusPartialContent:
-		if _, v, ok := contentRange(w.header.Get("Content-Range")); ok {
-			n = v
-		}
-	}
-	w.passed = n != size
 	return w.passed
 }
 
@@ -511,20 +469,17 @@ func (w *sourceWriter) answer(status int) {
 }
 
 // fromHere has serve answer w from audio on this computer, as a download
-// or the cache, and reports whether it had it: a Source the proxy answers
-// learns so before the first of its bytes.
-func fromHere(w http.ResponseWriter, serve func() bool) bool {
-	sw, ok := w.(*sourceWriter)
-	if ok {
-		sw.here = true
-	}
+// or the cache, and reports whether it had it: the source learns so before
+// the first of its bytes.
+func (w *sourceWriter) fromHere(serve func() bool) bool {
+	w.here = true
 	served := serve()
-	if ok && sw.passed {
-		served, sw.passed = false, false
-		clear(sw.header)
+	if w.passed {
+		served, w.passed = false, false
+		clear(w.header)
 	}
-	if ok && !served {
-		sw.here = false
+	if !served {
+		w.here = false
 	}
 	return served
 }

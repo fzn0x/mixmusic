@@ -71,9 +71,11 @@ type castOut struct {
 	castable func(t media.Track) (rawURL string, ok bool)
 	// art, when set, serves the cover of a song on this computer, whose
 	// stream is of, and returns its address; keep has the server serve
-	// the files of the streams of alone (castServer.keep).
+	// the files of the streams of alone (castServer.keep), and anew has it
+	// find the file of the stream of again (castServer.anew).
 	art  func(t media.Track, of string) string
 	keep func(of ...string)
+	anew func(of string)
 	// events is told what the device does: the player, while the output is
 	// its own.
 	events audio.Events
@@ -104,7 +106,9 @@ type castOut struct {
 	// toldCur and toldAhead are the player's current entry and those it
 	// moves on to by itself after it, as it last told (Queue); items are
 	// the device's queue, of which the item cur plays, and next a
-	// renderer's next; followed is the item the device went on to by
+	// renderer's next, whose stream went is, from the unload of the one
+	// before it to the load after: a renderer goes on to it without a word,
+	// with what it fetched of it. followed is the item the device went on to by
 	// itself, until the player loads it; goOn waits for the device to go
 	// on to the next item; noQueue is set once the device turned its queue
 	// down; syncDue is set while bringing it in line is due; inserting is
@@ -116,6 +120,7 @@ type castOut struct {
 	items     []castItem
 	cur       int
 	next      castItem
+	went      string
 	followed  *castFollow
 	goOn      *time.Timer
 	noQueue   bool
@@ -232,12 +237,19 @@ func (o *castOut) Load(rawURL string, cue audio.Cue) error {
 	o.wantPlay = cue.Autoplay
 	// The device's queue starts again from the entry loaded.
 	o.dropQueue()
+	// Another stream of the same video, as the signed-out one, or its 5.1
+	// audio, is what the renderer plays too: both are served from one path.
+	went := castKey(o.went) != "" && castKey(o.went) == castKey(rawURL)
+	o.went = ""
 	first, ahead := castItem{uid: o.uid, of: rawURL}, o.toldAhead
 	o.mu.Unlock()
 	if t := cue.Track; t != nil {
 		o.describe(&m, *t, rawURL)
 	}
 	o.serveOnly()
+	if o.anew != nil && !went {
+		o.anew(rawURL)
+	}
 	o.native(true)
 	o.load(gen, m, cue.Speed, first, ahead)
 	return nil
@@ -419,6 +431,13 @@ func (o *castOut) unload(stop bool) {
 	had := o.loading || o.media != 0 && (!o.idle || o.followed != nil)
 	o.gen++
 	o.media, o.idle, o.loading, o.loadedURL, o.uid = 0, true, false, "", ""
+	// Kept over another unload before the load, as while the next track waits
+	// for the network.
+	if stop {
+		o.went = ""
+	} else if o.next.of != "" {
+		o.went = o.next.of
+	}
 	o.dropQueue()
 	o.mu.Unlock()
 	o.serveOnly()

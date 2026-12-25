@@ -29,9 +29,10 @@
   leave the track out of the cache; of a track the engine passes over
   parts of (#548), the download from the start goes on beside the one
   from there (`Source.KeepWhole`), so that it still goes to the cache.
-  It goes on in the stream the `Source` started with (`Source.stream`),
-  or a copy of it on this computer, told by its size, and not in another
-  file, as a change of quality finds (#1593). Where YouTube refuses that
+  It goes on in the stream the `Source` started with (`oneFile`,
+  onefile.go), or a copy of it on this computer, told by its size, and not
+  in another file, as a change of quality finds (#1593). A `Held` is the
+  same for a client without a `Source`, as a cast device (#1662). Where YouTube refuses that
   stream, it's found again, and where that is another file by then, the
   load fails, and the player starts the track again where it was.
   YouTube lists no 5.1 surround audio to the visionOS app, so the direct

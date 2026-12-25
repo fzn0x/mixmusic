@@ -154,9 +154,14 @@ type Appearance struct {
 	// FontScale scales too, and everything else.
 	Zoom float64 `json:"zoom"`
 	// NowPlayingGround is the ground of the now playing page (#602): the
-	// theme's at first.
+	// theme's at first. The Glass layout has GlassGround in its place.
 	NowPlayingGround Ground `json:"nowPlayingGround"`
-	// GroundUnderBar lays NowPlayingGround under the player bar too, on
+	// GlassGround is the ground of the now playing page in the Glass layout,
+	// which lays a moving cover behind the whole window: one of its own, so
+	// that what is chosen for the glass doesn't stay in the other layouts.
+	// Settings from before it have NowPlayingGround's.
+	GlassGround Ground `json:"glassGround"`
+	// GroundUnderBar lays the now playing ground under the player bar too, on
 	// every page: Under the player bar too. It is off at first.
 	GroundUnderBar bool `json:"groundUnderBar"`
 	// GroundBeat has the moving cover quicken and swell a little on strong
@@ -252,6 +257,9 @@ func (a Appearance) clean(d Appearance) Appearance {
 		a.Layout = d.Layout
 	}
 	a.TextFont, a.TitleFont = cleanFont(a.TextFont), cleanFont(a.TitleFont)
+	if !slices.Contains(Grounds, a.GlassGround) {
+		a.GlassGround = GroundTheme
+	}
 	if !slices.Contains(Grounds, a.NowPlayingGround) {
 		a.NowPlayingGround = GroundTheme
 	}
@@ -261,6 +269,15 @@ func (a Appearance) clean(d Appearance) Appearance {
 	a.Zoom = zoomStep(a.Zoom, d.Zoom)
 	a.Background = a.Background.clean(d.Background)
 	return a
+}
+
+// LayoutGround is the now playing ground of the layout chosen, to read and to
+// choose: GlassGround in the Glass layout, and NowPlayingGround in the others.
+func (a *Appearance) LayoutGround() *Ground {
+	if a.Layout == LayoutGlass {
+		return &a.GlassGround
+	}
+	return &a.NowPlayingGround
 }
 
 // cleanFont is the family name, without the spaces around it, or "" for

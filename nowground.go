@@ -12,7 +12,9 @@ package main
 // Each ground is a fill, a gradient or one small bitmap stretched, drawn
 // once for its colours, as Aurora's lights are (#325), but for the moving
 // cover's (movingground.go). Only the drifting lights move, a step every
-// auroraFrame, and the moving cover.
+// auroraFrame, and the moving cover. The Glass layout has a ground of its own
+// (settings.Appearance.LayoutGround), which stays there as the user goes to
+// another layout.
 
 import (
 	"image"
@@ -145,7 +147,7 @@ func (f blurFade) shown(now time.Time) float32 {
 // window's box: nil for the theme's, and while nothing plays.
 func (s *shell) nowGroundPaint() func(p *ui.Painter, r ui.Rect) {
 	cur, ok := s.st.Current()
-	ground := s.set.NowPlayingGround
+	ground := *s.set.LayoutGround()
 	if ground == settings.GroundTheme || !ok {
 		return nil
 	}
@@ -274,7 +276,7 @@ func (s *shell) nowGroundFlows() bool {
 // ground's cover loads, and as the full-screen lyrics open over it and
 // close, while that is the ground the settings choose.
 func (s *shell) followBakedCover() {
-	if s.set.NowPlayingGround != settings.GroundMoving {
+	if *s.set.LayoutGround() != settings.GroundMoving {
 		return
 	}
 	s.stageOpen().Get()
@@ -344,21 +346,21 @@ func groundChoices() []string {
 
 func init() { addSettings(colorTypeRows, 25, (*shell).groundRows) }
 
-// groundRows choose the now playing ground, whether it lies under the player
+// groundRows choose the now playing ground of the layout, whether it lies under the player
 // bar too, and whether the moving cover, which the full-screen lyrics have
 // whatever the ground, follows the beat.
 func (s *shell) groundRows() {
 	labels := groundChoices()
-	chosen := ui.NewSignal(labels[max(slices.Index(settings.Grounds, s.set.NowPlayingGround), 0)])
+	chosen := ui.NewSignal(labels[max(slices.Index(settings.Grounds, *s.set.LayoutGround()), 0)])
 	s.row(locales.AppearanceGround(), locales.AppearanceGroundDescription(), func() {
 		s.selectOf(chosen, labels).Key("now-playing-ground").Style(style.Width(240)).Label(locales.AppearanceGround()).OnChange(func() {
 			if i := slices.Index(labels, chosen.Peek()); i >= 0 {
-				s.set.NowPlayingGround = settings.Grounds[i]
+				*s.set.LayoutGround() = settings.Grounds[i]
 				s.save()
 			}
 		})
 	}, "background", "blur", "cover")
-	if s.set.NowPlayingGround != settings.GroundTheme {
+	if *s.set.LayoutGround() != settings.GroundTheme {
 		s.row(locales.AppearanceGroundUnderBar(), locales.AppearanceGroundUnderBarDescription(), func() {
 			s.toggle(func(x *settings.Settings) *bool { return &x.GroundUnderBar }, locales.AppearanceGroundUnderBar()).Key("ground-under-bar")
 		})

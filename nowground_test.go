@@ -12,6 +12,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // TestGroundReadable keeps the text and the muted text of every built-in
@@ -113,6 +114,67 @@ func TestNowPlayingGround(t *testing.T) {
 	}
 	if got := pixel(tt, edge.X, edge.Y); got != home {
 		t.Errorf("another page's ground is %v under the bar's", got)
+	}
+}
+
+// TestGlassGroundStaysInGlass chooses Moving cover in Settings in the Glass
+// layout: the now playing page lies on it there, and on the theme's ground in
+// every other layout, whose own choice the Glass layout doesn't take either.
+func TestGlassGroundStaysInGlass(t *testing.T) {
+	s, tt := groundShell(t, settings.GroundTheme, false)
+	wears := func(l settings.Layout) {
+		t.Helper()
+		set := s.svc.Preferences.Get()
+		set.Layout = l
+		if _, err := s.svc.Preferences.Set(set); err != nil {
+			t.Fatal(err)
+		}
+		s.refresh()
+		drain(s)
+		tt.Frame()
+	}
+	choose := func(ground string) {
+		t.Helper()
+		show(s, tt, "/settings/appearance")
+		clickRole(t, s, tt, ui.RolePopUpButton, locales.AppearanceGround())
+		click(t, s, tt, ground)
+	}
+	chosen := func() string {
+		show(s, tt, "/settings/appearance")
+		sel, _ := tt.AccessByRole(ui.RolePopUpButton, locales.AppearanceGround())
+		return sel.Value
+	}
+	covered := func() bool {
+		show(s, tt, "/now-playing")
+		return pixel(tt, 1197, 400) != nrgba(s.lk.bg)
+	}
+	wears(settings.LayoutGlass)
+	if covered() {
+		t.Fatal("the Glass layout starts on a ground of the cover")
+	}
+	choose(locales.AppearanceGroundMoving())
+	if !covered() {
+		t.Error("the moving cover chosen in the Glass layout doesn't show there")
+	}
+	for _, l := range settings.Layouts {
+		if wears(l); covered() != (l == settings.LayoutGlass) {
+			t.Errorf("%s: the now playing page is on the cover: %v", l, covered())
+		}
+	}
+	wears(settings.LayoutBlend)
+	if got := chosen(); got != locales.AppearanceGroundTheme() {
+		t.Errorf("the settings of the Blend layout show %q", got)
+	}
+	choose(locales.AppearanceGroundColor())
+	if !covered() {
+		t.Error("the colour chosen in the Blend layout doesn't show there")
+	}
+	if set := s.svc.Preferences.Get(); set.NowPlayingGround != settings.GroundColor || set.GlassGround != settings.GroundMoving {
+		t.Errorf("kept %q, and %q for the Glass layout", set.NowPlayingGround, set.GlassGround)
+	}
+	wears(settings.LayoutGlass)
+	if got := chosen(); got != locales.AppearanceGroundMoving() {
+		t.Errorf("the settings of the Glass layout show %q", got)
 	}
 }
 

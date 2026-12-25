@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"image"
 	"image/color"
+	"math"
 	"os"
 	"slices"
 	"testing"
@@ -114,7 +115,7 @@ func TestLyricStylesTable(t *testing.T) {
 		if st.title() == "" || st.about() == "" {
 			t.Errorf("%q has no name or no description", st.id)
 		}
-		if !slices.Contains([]string{face, faceRound, faceMaterial, faceArchivo}, st.family) {
+		if !slices.Contains([]string{face, faceRound, faceMaterial, faceArchivo, faceInter}, st.family) {
 			t.Errorf("%q is set in %q, a face MixMusic doesn't bring", st.id, st.family)
 		}
 		if got := st.depthAt(0, false); got != (lineFade{opacity: 1, scale: 1}) {
@@ -287,6 +288,181 @@ func stageKeys(s *shell) {
 	s.setPref(func(st *settings.Settings) { st.Shortcuts["view.lyricsStage"] = "Mod+Alt+F" })
 }
 
+// TestGlassLyricsInks draws the words to come as faint as the style Glass has
+// them, and the next line as faint as those, so that its words don't change
+// as it becomes the one sung: less faint while the computer asks for more
+// contrast, which the stage follows while it shows, as no other style does.
+func TestGlassLyricsInks(t *testing.T) {
+	for _, st := range lyricStyles {
+		if glass := st.id == settings.LyricStyleGlass; (st.in(true) != st) != glass {
+			t.Errorf("%q asked for more contrast is %+v, and %+v else", st.id, st.in(true), st)
+		}
+	}
+	s, tt := stageOn(t, stageSong, 15200*time.Millisecond, false)
+	s.setPref(func(st *settings.Settings) { st.LyricsStyle = settings.LyricStyleGlass })
+	// shares are how much of white, over the ground beside it, the brightest
+	// pixels are of the start of the line text and of its last letters.
+	shares := func(text string) (start, end float64) {
+		t.Helper()
+		r, ok := tt.Find(text)
+		if !ok {
+			t.Fatalf("the stage doesn't show %q: %q", text, tt.Texts())
+		}
+		img := tt.Image()
+		column := func(x int) (best float64) {
+			for y := int(r.Y); y < int(r.Y+r.H); y++ {
+				// The line's box goes on after its words.
+				ground := float64(img.RGBAAt(int(r.X+r.W)-2, y).G)
+				best = max(best, (float64(img.RGBAAt(x, y).G)-ground)/(255-ground))
+			}
+			return best
+		}
+		last := int(r.X + r.W)
+		for last > int(r.X) && column(last) < 0.2 {
+			last--
+		}
+		for x := range 40 {
+			start, end = max(start, column(int(r.X)+x)), max(end, column(last-x))
+		}
+		return start, end
+	}
+	for _, c := range []struct {
+		contrast bool
+		want     float64
+	}{{false, 0.3}, {true, 0.46}, {false, 0.3}} {
+		tt.SetPreferences(ui.Preferences{HighContrast: c.contrast})
+		drain(s)
+		tt.Frame()
+		tt.Advance(time.Second)
+		// The song went on meanwhile: back to its second word.
+		s.p.Time(15200*time.Millisecond, 200*time.Second)
+		drain(s)
+		tt.Frame()
+		sung, later := shares("Slow wind over the pier")
+		if sung < 0.95 || math.Abs(later-c.want) > 0.03 {
+			t.Errorf("more contrast %v: the words sung are %.2f of white, and those to come %.2f, not %.2f", c.contrast, sung, later, c.want)
+		}
+		if next, _ := shares("Lifts me, sets me down again"); math.Abs(next-c.want) > 0.03 {
+			t.Errorf("more contrast %v: the next line is %.2f of white, not %.2f", c.contrast, next, c.want)
+		}
+	}
+}
+
+// TestLyricInksAsTheSongGoesOn follows the inks of the next line, its words
+// and its background vocals, frame by frame as it becomes the one sung: they
+// go from what they were to what they are without a dip between, and those of
+// the style Glass stay as faint as they were.
+func TestLyricInksAsTheSongGoesOn(t *testing.T) {
+	song := slices.Clone(stageSong)
+	next, vocal := "Lifts me, sets me down again", "(oh, so slow)"
+	song[4].Text = next + " " + vocal
+	song[4].Words = []lyrics.Word{word("Lifts", 21000, 21400), word("me,", 21400, 21800), word("sets", 21800, 22200), word("me", 22200, 22600), word("down", 22600, 23000), word("again", 23000, 23500)}
+	song[4].Background = []lyrics.Vocal{{Text: vocal, Words: []lyrics.Word{word("(oh,", 22000, 22500), word("so", 22500, 23000), word("slow)", 23000, 23500)}}}
+	for _, st := range lyricStyles {
+		for _, more := range []bool{false, true} {
+			if more && st.strong == (lyricInks{}) {
+				continue
+			}
+			s, tt := stageOn(t, song, 15200*time.Millisecond, false)
+			s.setPref(func(set *settings.Settings) { set.LyricsStyle, set.LyricsBall = st.id, false })
+			tt.SetPreferences(ui.Preferences{HighContrast: more})
+			drain(s)
+			tt.Frame()
+			tt.Advance(2 * time.Second)
+			// share is how much of white, over the ground beside it, the
+			// brightest pixel of text is, past its first letters, where the "ft"
+			// of "Lifts" overlap.
+			share := func(text string) (best float64) {
+				t.Helper()
+				r, ok := tt.Find(text)
+				if !ok {
+					t.Fatalf("the stage doesn't show %q: %q", text, tt.Texts())
+				}
+				img := tt.Image()
+				for y := int(r.Y); y < int(r.Y+r.H); y++ {
+					ground := float64(img.RGBAAt(int(r.X)-4, y).G)
+					for x := int(r.X + r.W/4); x < int(r.X+r.W); x++ {
+						best = max(best, (float64(img.RGBAAt(x, y).G)-ground)/(255-ground))
+					}
+				}
+				return best
+			}
+			// The song goes on to the line, none of which is sung for a while.
+			s.p.Time(18600*time.Millisecond, 200*time.Second)
+			var words, vocals []float64
+			for range 24 {
+				words, vocals = append(words, share(next)), append(vocals, share(vocal))
+				drain(s)
+				tt.Advance(33 * time.Millisecond)
+			}
+			if s.stage.moved.now != 4 {
+				t.Fatalf("%q: the song didn't go on to the next line, but is at %d", st.id, s.stage.moved.now)
+			}
+			for _, is := range []struct {
+				of     string
+				shares []float64
+			}{{"words", words}, {"background vocals", vocals}} {
+				first, last := is.shares[0], is.shares[len(is.shares)-1]
+				if low := slices.Min(is.shares); low < min(first, last)-0.03 {
+					t.Errorf("%q, more contrast %v: the %s of the line that becomes the one sung dip to %.2f of white between %.2f and %.2f", st.id, more, is.of, low, first, last)
+				}
+				if want := float64(st.in(more).later); st.id == settings.LyricStyleGlass && math.Abs(last-want) > 0.03 {
+					t.Errorf("%q, more contrast %v: the %s to come are %.2f of white, not %.2f", st.id, more, is.of, last, want)
+				}
+			}
+		}
+	}
+}
+
+// TestLyricPreviewKeepsTheLineSung has the line sung in the middle of the
+// preview in every style, however big the text and wide its spacing.
+func TestLyricPreviewKeepsTheLineSung(t *testing.T) {
+	for _, st := range lyricStyles {
+		for _, big := range []bool{false, true} {
+			s := newTestShell(t)
+			s.set.LyricsStyle = st.id
+			if big {
+				s.set.LyricsSize, s.set.LyricsSpacing = 1.8, 4
+			}
+			tt := tester(t, s)
+			show(s, tt, "/settings/appearance")
+			if !reveal(tt, "Preview of the full-screen lyrics") {
+				t.Fatalf("Settings has no preview: %q", tt.Texts())
+			}
+			tt.Frame()
+			box, ok := tt.Find("Preview of the full-screen lyrics")
+			sung, also := tt.Find(previewLines[0])
+			if !ok || !also {
+				t.Fatalf("%q: the preview doesn't show its first line: %q", st.id, tt.Texts())
+			}
+			if off := sung.Y + sung.H/2 - box.Y - box.H/2; math.Abs(float64(off)) > 8 {
+				t.Errorf("%q, big %v: the line sung lies %.0f DIPs from the middle of the preview", st.id, big, off)
+			}
+		}
+	}
+}
+
+// TestGlassLyricsFarApart lays the lines of the style Glass about twice their
+// size apart, with the ball over them and without.
+func TestGlassLyricsFarApart(t *testing.T) {
+	s, tt := stageOn(t, stageSong, 15200*time.Millisecond, false)
+	for _, ball := range []bool{true, false} {
+		s.setPref(func(st *settings.Settings) { st.LyricsStyle, st.LyricsBall = settings.LyricStyleGlass, ball })
+		drain(s)
+		tt.Frame()
+		tt.Advance(2 * time.Second)
+		before, ok := tt.Find("Quiet as the harbour light")
+		sung, also := tt.Find("Slow wind over the pier")
+		if !ok || !also {
+			t.Fatalf("the stage doesn't show the lines: %q", tt.Texts())
+		}
+		apart := (sung.Y + sung.H/2 - before.Y - before.H/2) / s.lk.size(3)
+		if apart < 1.95 || apart > 2.2 {
+			t.Errorf("ball %v: the lines lie %.2f times their size apart, not about twice", ball, apart)
+		}
+	}
+}
+
 // TestStageInkReadsOnAnyCover checks the stage's ink, and its quieter one,
 // at 4.5:1 on the lightest ground a style can have: that of a white cover
 // under its scrim, a bright cover being the worst the stage lies over.
@@ -414,6 +590,28 @@ func TestLyricPreview(t *testing.T) {
 	tt.Frame()
 	if got := shown(); got != 3 {
 		t.Errorf("in another style the preview shows %d of its lines", got)
+	}
+}
+
+// TestGlassLyricsPreviewContrast has the preview's other lines less faint,
+// as the full-screen lyrics' are, while the computer asks for more contrast.
+func TestGlassLyricsPreviewContrast(t *testing.T) {
+	s := newTestShell(t)
+	s.set.LyricsStyle = settings.LyricStyleGlass
+	tt := tester(t, s)
+	show(s, tt, "/settings/appearance")
+	if !reveal(tt, "Preview of the full-screen lyrics") {
+		t.Fatalf("Settings has no preview: %q", tt.Texts())
+	}
+	// The line sung first is in the middle, under the last.
+	last := previewLines[len(previewLines)-1]
+	tt.Frame()
+	faint := brightest(t, tt, last)
+	tt.SetPreferences(ui.Preferences{HighContrast: true})
+	drain(s)
+	tt.Frame()
+	if strong := brightest(t, tt, last); strong < faint+60 {
+		t.Errorf("the line before the one sung is %d bright, and %d with more contrast", faint, strong)
 	}
 }
 
@@ -1149,7 +1347,7 @@ func TestStageRender(t *testing.T) {
 	renderTo(t, qs, qtt, dir, "stage-queue")
 	// The preview in Settings.
 	s.stageOpen().Set(false)
-	for _, id := range []settings.LyricStyle{settings.LyricStyleSpotlight, settings.LyricStyleGlow, settings.LyricStyleCalm} {
+	for _, id := range []settings.LyricStyle{settings.LyricStyleSpotlight, settings.LyricStyleGlow, settings.LyricStyleCalm, settings.LyricStyleGlass} {
 		s.setPref(func(st *settings.Settings) { st.LyricsStyle = id })
 		show(s, tt, "/settings/appearance")
 		reveal(tt, "Preview of the full-screen lyrics")
@@ -1158,7 +1356,7 @@ func TestStageRender(t *testing.T) {
 	// A white cover is the worst ground for white ink.
 	s, tt = stageOnWith(t, stageSong, 15200*time.Millisecond, stageCover{white: true})
 	coversLoad(t, s, tt)
-	for _, id := range []settings.LyricStyle{settings.LyricStyleGlow, settings.LyricStyleCalm} {
+	for _, id := range []settings.LyricStyle{settings.LyricStyleGlow, settings.LyricStyleCalm, settings.LyricStyleGlass} {
 		s.setPref(func(st *settings.Settings) { st.LyricsStyle = id })
 		renderTo(t, s, tt, dir, "stage-white-"+string(id))
 	}

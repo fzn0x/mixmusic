@@ -235,8 +235,9 @@ MixMusic इन प्रोजेक्ट पर बना है:
 - **[FFmpeg](https://ffmpeg.org)**, जिससे डिकोडरों के टेस्ट तुलना करते हैं।
 - **[Selawik](https://github.com/microsoft/Selawik)**,
   **[Quicksand](https://github.com/andrew-paglinawan/QuicksandFamily)**,
-  **[Roboto Flex](https://github.com/googlefonts/roboto-flex)** और
-  **[Archivo](https://github.com/Omnibus-Type/Archivo)**, विंडो के फ़ॉन्ट।
+  **[Roboto Flex](https://github.com/googlefonts/roboto-flex)**,
+  **[Archivo](https://github.com/Omnibus-Type/Archivo)** और
+  **[Inter](https://github.com/rsms/inter)**, विंडो के फ़ॉन्ट।
 - **[Material Color Utilities](https://github.com/material-foundation/material-color-utilities)**,
   जिसके HCT कलर साइंस का पोर्ट Material थीम के रंग हैं।
 - **[FCast](https://docs.fcast.org)**, वह खुला प्रोटोकॉल जिससे MixMusic FCast
@@ -274,8 +275,9 @@ MixMusic दोहरे लाइसेंस के तहत है: इस�
 आपको पसंद हो। योगदान दोनों के तहत स्वीकार किए जाते हैं। `fonts` में मौजूद
 फ़ॉन्ट SIL Open Font License के तहत हैं: [Selawik के](fonts/OFL.txt),
 [Quicksand के](fonts/quicksand-OFL.txt),
-[Roboto Flex के](fonts/robotoflex-OFL.txt) और
-[Archivo के](fonts/archivo-OFL.txt)। Opus डिकोडर libopus का पोर्ट है,
+[Roboto Flex के](fonts/robotoflex-OFL.txt),
+[Archivo के](fonts/archivo-OFL.txt) और
+[Inter के](fonts/interdisplay-OFL.txt)। Opus डिकोडर libopus का पोर्ट है,
 [उसके BSD लाइसेंस](opus/LICENSE.libopus) के तहत, AAC डिकोडर SharpJaad से निकला
 है, [उसके MIT लाइसेंस](aac/LICENSE.sharpjaad) के तहत, और HCT कलर साइंस Material
 Color Utilities का पोर्ट है, [उसके Apache लाइसेंस](internal/hct/LICENSE.material-color-utilities)

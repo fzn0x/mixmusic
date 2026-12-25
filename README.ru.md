@@ -253,8 +253,9 @@ MixMusic построен на этих проектах:
   декодеров.
 - **[Selawik](https://github.com/microsoft/Selawik)**,
   **[Quicksand](https://github.com/andrew-paglinawan/QuicksandFamily)**,
-  **[Roboto Flex](https://github.com/googlefonts/roboto-flex)** и
-  **[Archivo](https://github.com/Omnibus-Type/Archivo)**, шрифты окон.
+  **[Roboto Flex](https://github.com/googlefonts/roboto-flex)**,
+  **[Archivo](https://github.com/Omnibus-Type/Archivo)** и
+  **[Inter](https://github.com/rsms/inter)**, шрифты окон.
 - **[Material Color Utilities](https://github.com/material-foundation/material-color-utilities)**,
   портом чьей цветовой науки HCT являются цвета тем Material.
 - **[FCast](https://docs.fcast.org)**, открытый протокол, по которому MixMusic
@@ -294,8 +295,9 @@ MixMusic распространяется под двумя лицензиями
 версии 3](LICENSE-GPL), как вам больше нравится. Вклады принимаются под
 обеими. Шрифты в `fonts` распространяются под SIL Open Font License:
 [Selawik](fonts/OFL.txt), [Quicksand](fonts/quicksand-OFL.txt),
-[Roboto Flex](fonts/robotoflex-OFL.txt) и
-[Archivo](fonts/archivo-OFL.txt). Декодер Opus это порт libopus под
+[Roboto Flex](fonts/robotoflex-OFL.txt),
+[Archivo](fonts/archivo-OFL.txt) и
+[Inter](fonts/interdisplay-OFL.txt). Декодер Opus это порт libopus под
 [её лицензией BSD](opus/LICENSE.libopus), декодер AAC происходит от
 SharpJaad под [его лицензией MIT](aac/LICENSE.sharpjaad), а цветовая
 наука HCT это порт Material Color Utilities под

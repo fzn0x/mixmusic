@@ -19,7 +19,9 @@ import (
 // themes' face, comes as static instances of its variable font, at the
 // weights of Material's type scale, and Archivo SemiCondensed ExtraBold
 // sets the Walnut themes' headings; robotoflex-OFL.txt and archivo-OFL.txt
-// are their licenses.
+// are their licenses. Inter Display Bold, Inter's cut for large text, sets
+// the Glass style of the full-screen lyrics: its Latin, Greek and Cyrillic
+// letters, from Inter 4.1, under interdisplay-OFL.txt.
 //
 //go:embed fonts/*.ttf fonts/*.txt
 var fontFiles embed.FS
@@ -38,6 +40,11 @@ const (
 	// faceArchivo Archivo SemiCondensed, the Walnut themes' headings'.
 	faceMaterial = "Roboto Flex"
 	faceArchivo  = "Archivo SemiCondensed"
+	// faceInter is Inter Display Bold, which the Glass style of the
+	// full-screen lyrics is set in. Its family is its own, not Inter
+	// Display: a computer may have all of that one, which a family
+	// registered hides, and a user or a theme may set text in it.
+	faceInter = "Inter Display Bold"
 )
 
 var fontsOnce sync.Once
@@ -64,6 +71,7 @@ var fonts = []struct{ file, family string }{
 	{"fonts/robotoflex-medium.ttf", faceMaterial},
 	{"fonts/robotoflex-bold.ttf", faceMaterial},
 	{"fonts/archivo-semicondensed-extrabold.ttf", faceArchivo},
+	{"fonts/interdisplay-bold.ttf", faceInter},
 }
 
 // registerFonts registers the faces once.
@@ -97,6 +105,7 @@ func fontNotices() []app.Notice {
 		{locales.FontNoticeMochi, "fonts/quicksand-OFL.txt"},
 		{locales.FontNoticeMaterial, "fonts/robotoflex-OFL.txt"},
 		{locales.FontNoticeWalnut, "fonts/archivo-OFL.txt"},
+		{locales.FontNoticeGlass, "fonts/interdisplay-OFL.txt"},
 	} {
 		if text, ok := texts[f.file]; ok {
 			notices = append(notices, app.Notice{Name: f.name(), Text: text})
@@ -109,7 +118,7 @@ func fontNotices() []app.Notice {
 // by file: they are read once.
 var fontLicenseTexts = sync.OnceValue(func() map[string]string {
 	texts := map[string]string{}
-	for _, file := range []string{"fonts/OFL.txt", "fonts/quicksand-OFL.txt", "fonts/robotoflex-OFL.txt", "fonts/archivo-OFL.txt"} {
+	for _, file := range []string{"fonts/OFL.txt", "fonts/quicksand-OFL.txt", "fonts/robotoflex-OFL.txt", "fonts/archivo-OFL.txt", "fonts/interdisplay-OFL.txt"} {
 		if text, err := fontFiles.ReadFile(file); err == nil {
 			texts[file] = string(text)
 		}

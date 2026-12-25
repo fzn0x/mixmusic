@@ -14,8 +14,8 @@ import (
 // What the full-screen lyrics (lyricsstage.go) show at their sides: at the
 // left of the cover, or under the title in a window taller than it is wide,
 // the buttons that play and pause, and go to the next and the previous track;
-// at the right, beside the lyrics' scroll bar, the covers
-// of the tracks next in the queue, which a click plays.
+// at the right, the covers of the tracks next in the queue, which a click
+// plays.
 
 const (
 	// stageControlsW is the width of the column of buttons at the left of the

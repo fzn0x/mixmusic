@@ -53,12 +53,15 @@ const (
 	// LyricStyleSpotlight is Selawik Bold, very large, the lines away from
 	// the one sung blurred hard.
 	LyricStyleSpotlight LyricStyle = "spotlight"
+	// LyricStyleGlass is Inter Display Bold, large and far apart, the words
+	// to come, and the lines, faint until they are sung.
+	LyricStyleGlass LyricStyle = "glass"
 )
 
 // LyricStyles are the lyrics' styles, in the order the settings list them.
 // The first is the one a new install has, and the one a style the settings
 // don't know becomes.
-var LyricStyles = []LyricStyle{LyricStyleSpotlight, LyricStyleGlow, LyricStyleFocus, LyricStyleSimple, LyricStyleBold, LyricStyleCalm}
+var LyricStyles = []LyricStyle{LyricStyleSpotlight, LyricStyleGlow, LyricStyleFocus, LyricStyleSimple, LyricStyleBold, LyricStyleCalm, LyricStyleGlass}
 
 // The bounds of the scale of the full-screen lyrics' text (LyricsSize), and
 // the step the settings move it by.

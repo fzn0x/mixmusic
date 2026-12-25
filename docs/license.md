@@ -124,6 +124,7 @@ tells.
 | Quicksand, the Mochi theme's face | by Andrew Paglinawan | SIL Open Font License 1.1 | [fonts/quicksand-OFL.txt](../fonts/quicksand-OFL.txt) |
 | Roboto Flex, the Material themes' face | by Google Fonts | SIL Open Font License 1.1 | [fonts/robotoflex-OFL.txt](../fonts/robotoflex-OFL.txt) |
 | Archivo, the Walnut themes' headings | by Omnibus-Type | SIL Open Font License 1.1 | [fonts/archivo-OFL.txt](../fonts/archivo-OFL.txt) |
+| Inter Display, the Glass lyrics' face | by Rasmus Andersson and the Inter Project Authors | SIL Open Font License 1.1 | [fonts/interdisplay-OFL.txt](../fonts/interdisplay-OFL.txt) |
 
 The Go modules MixMusic is built with keep their own licences: MyGo and
 Sobek under MIT, purego under Apache 2.0, and golang.org/x/image,

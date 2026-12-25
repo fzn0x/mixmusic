@@ -3,6 +3,8 @@ package main
 import (
 	"slices"
 
+	mygostyle "github.com/egoist/mygo/style"
+
 	"github.com/fzn0x/mixmusic/internal/ripple"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -23,10 +25,18 @@ type lyricStyle struct {
 	weight  int
 	size    float32
 	leading float32
+	// room is the room over a line and under it, in shares of its size, for
+	// Settings' Line spacing to widen.
+	room float32
 	// dim is how strong the ink of the lines that aren't sung is, and blur
 	// the most they blur, in DIPs, 0 for not at all: each line takes the share
 	// of both its distance from the one sung gives it (internal/ripple).
 	dim, blur float32
+	// later is how strong the ink of the words to come is, in the line sung.
+	later float32
+	// strong are the inks of a style whose own are fainter than the others',
+	// while the computer asks for more contrast (in); zero for the same.
+	strong lyricInks
 	// glow is the blur of the glow behind the words sung, in DIPs; 0 for
 	// none.
 	glow float32
@@ -37,38 +47,49 @@ type lyricStyle struct {
 	cover, scrim float32
 }
 
+// lyricInks are a style's dim and later.
+type lyricInks struct{ dim, later float32 }
+
 // lyricStyles are the styles, in the order of settings.LyricStyles: a test
 // keeps the two the same.
 var lyricStyles = []lyricStyle{
 	{
 		id:     settings.LyricStyleSpotlight,
-		family: face, weight: 700, size: 3.2, leading: 1.1,
-		dim: 0.58, blur: 10, cover: 16, scrim: 0.64,
+		family: face, weight: 700, size: 3.2, leading: 1.1, room: 0.14,
+		dim: 0.58, later: 0.5, blur: 10, cover: 16, scrim: 0.64,
 	},
 	{
 		id:     settings.LyricStyleGlow,
-		family: faceRound, weight: 700, size: 2.1, leading: 1.25,
-		dim: 0.6, blur: 6, glow: 9, cover: 12, scrim: 0.62,
+		family: faceRound, weight: 700, size: 2.1, leading: 1.25, room: 0.14,
+		dim: 0.6, later: 0.5, blur: 6, glow: 9, cover: 12, scrim: 0.62,
 	},
 	{
 		id:     settings.LyricStyleFocus,
-		family: faceMaterial, weight: 700, size: 2, leading: 1.2,
-		dim: 0.62, blur: 5, cover: 6, scrim: 0.64,
+		family: faceMaterial, weight: 700, size: 2, leading: 1.2, room: 0.14,
+		dim: 0.62, later: 0.5, blur: 5, cover: 6, scrim: 0.64,
 	},
 	{
 		id:     settings.LyricStyleSimple,
-		family: face, weight: 600, size: 1.9, leading: 1.3,
-		dim: 0.58, cover: 4, scrim: 0.62,
+		family: face, weight: 600, size: 1.9, leading: 1.3, room: 0.14,
+		dim: 0.58, later: 0.5, cover: 4, scrim: 0.62,
 	},
 	{
 		id:     settings.LyricStyleBold,
-		family: faceArchivo, weight: 800, size: 2.9, leading: 1.02,
-		dim: 0.52, cover: 0, scrim: 0.68,
+		family: faceArchivo, weight: 800, size: 2.9, leading: 1.02, room: 0.14,
+		dim: 0.52, later: 0.5, cover: 0, scrim: 0.68,
 	},
 	{
 		id:     settings.LyricStyleCalm,
-		family: faceMaterial, weight: 500, size: 1.5, leading: 1.4,
-		dim: 0.66, blur: 2, cover: 14, scrim: 0.62,
+		family: faceMaterial, weight: 500, size: 1.5, leading: 1.4, room: 0.14,
+		dim: 0.66, later: 0.5, blur: 2, cover: 14, scrim: 0.62,
+	},
+	{
+		// The next line, at 0.88 of dim (internal/ripple), is as faint as the
+		// words to come, so that its words don't change as it becomes the one
+		// sung. The lines lie about twice their size apart.
+		id:     settings.LyricStyleGlass,
+		family: faceInter, weight: 700, size: 3, leading: 1.1, room: 0.4,
+		dim: 0.34, later: 0.3, strong: lyricInks{dim: 0.52, later: 0.46}, blur: 6, cover: 10, scrim: 0.64,
 	},
 }
 
@@ -86,6 +107,8 @@ func (st lyricStyle) title() string {
 		return locales.LyricsStyleBold()
 	case settings.LyricStyleCalm:
 		return locales.LyricsStyleCalm()
+	case settings.LyricStyleGlass:
+		return locales.LyricsStyleGlass()
 	}
 	return locales.LyricsStyleSpotlight()
 }
@@ -102,6 +125,8 @@ func (st lyricStyle) about() string {
 		return locales.LyricsStyleBoldAbout()
 	case settings.LyricStyleCalm:
 		return locales.LyricsStyleCalmAbout()
+	case settings.LyricStyleGlass:
+		return locales.LyricsStyleGlassAbout()
 	}
 	return locales.LyricsStyleSpotlightAbout()
 }
@@ -113,6 +138,25 @@ func lyricStyleOf(id settings.LyricStyle) lyricStyle {
 		return lyricStyles[i]
 	}
 	return lyricStyles[0]
+}
+
+// in is st as it shows while the computer asks for more contrast, for a
+// contrast that is set.
+func (st lyricStyle) in(contrast bool) lyricStyle {
+	if contrast && st.strong != (lyricInks{}) {
+		st.dim, st.later = st.strong.dim, st.strong.later
+	}
+	return st
+}
+
+// vocalsLater is the ink of the background vocals to come, in the line sung:
+// the stage's quieter one, or that of the words to come in a style that
+// keeps those fainter than the others do.
+func (st lyricStyle) vocalsLater() mygostyle.Color {
+	if st.strong != (lyricInks{}) {
+		return stageInk.Alpha(st.later)
+	}
+	return stageDim
 }
 
 // depthAt is how the line looks that lies dist lines after the one sung, or

@@ -185,7 +185,7 @@ MixMusic 基于以下项目构建：
 - **[AutoEq](https://github.com/jaakkopasanen/AutoEq)**：由 Jaakko Pasanen 及其贡献者建立，它的配置文件用来校正耳机的音色，采用 [Equalizer APO](https://sourceforge.net/projects/equalizerapo/) 的格式。
 - **[go-mp3](https://github.com/hajimehoshi/go-mp3)** 和 **[jfreymuth/vorbis](https://github.com/jfreymuth/vorbis)**：解码你电脑上的 MP3 和 Vorbis 文件；**[Xiph.Org](https://xiph.org)**：`flac` 和 `ogg` 所读取的 FLAC 和 Ogg 格式出自它。
 - **[FFmpeg](https://ffmpeg.org)**：解码器的测试以它作为对照。
-- **[Selawik](https://github.com/microsoft/Selawik)**、**[Quicksand](https://github.com/andrew-paglinawan/QuicksandFamily)**、**[Roboto Flex](https://github.com/googlefonts/roboto-flex)** 和 **[Archivo](https://github.com/Omnibus-Type/Archivo)**：窗口中使用的字体。
+- **[Selawik](https://github.com/microsoft/Selawik)**、**[Quicksand](https://github.com/andrew-paglinawan/QuicksandFamily)**、**[Roboto Flex](https://github.com/googlefonts/roboto-flex)**、**[Archivo](https://github.com/Omnibus-Type/Archivo)** 和 **[Inter](https://github.com/rsms/inter)**：窗口中使用的字体。
 - **[Material Color Utilities](https://github.com/material-foundation/material-color-utilities)**：Material 主题的颜色移植自它的 HCT 色彩科学。
 - **[FCast](https://docs.fcast.org)**：MixMusic 用来在 FCast 接收器上播放的开放协议。MixMusic 是它的独立实现，与 FUTO 没有关联；FCast 是 FUTO 的注册商标。
 - **[Kevin MacLeod](https://incompetech.com)**：网站中播放的是他的音乐，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可。
@@ -205,7 +205,7 @@ MixMusic 基于以下项目构建：
 
 ## 许可证
 
-MixMusic 采用双重许可：你可以任选 [MIT 许可证](LICENSE-MIT)或 [GNU General Public License, version 3](LICENSE-GPL) 来使用它。贡献同时以这两种许可证接受。`fonts` 中的字体采用 SIL Open Font License：[Selawik 的许可证](fonts/OFL.txt)、[Quicksand 的许可证](fonts/quicksand-OFL.txt)、[Roboto Flex 的许可证](fonts/robotoflex-OFL.txt)和 [Archivo 的许可证](fonts/archivo-OFL.txt)。Opus 解码器移植自 libopus，采用[它的 BSD 许可证](opus/LICENSE.libopus)；AAC 解码器源自 SharpJaad，采用[它的 MIT 许可证](aac/LICENSE.sharpjaad)；HCT 色彩科学移植自 Material Color Utilities，采用[它的 Apache 许可证](internal/hct/LICENSE.material-color-utilities)。其他部分沿用它们所源自项目的许可证，例如 Chromium 的 Web Audio 的滤波器、go-mp3、jfreymuth/vorbis、kagome 和 Unihan 数据：[许可证](docs/license.md)逐一列出了它们。
+MixMusic 采用双重许可：你可以任选 [MIT 许可证](LICENSE-MIT)或 [GNU General Public License, version 3](LICENSE-GPL) 来使用它。贡献同时以这两种许可证接受。`fonts` 中的字体采用 SIL Open Font License：[Selawik 的许可证](fonts/OFL.txt)、[Quicksand 的许可证](fonts/quicksand-OFL.txt)、[Roboto Flex 的许可证](fonts/robotoflex-OFL.txt)、[Archivo 的许可证](fonts/archivo-OFL.txt)和 [Inter 的许可证](fonts/interdisplay-OFL.txt)。Opus 解码器移植自 libopus，采用[它的 BSD 许可证](opus/LICENSE.libopus)；AAC 解码器源自 SharpJaad，采用[它的 MIT 许可证](aac/LICENSE.sharpjaad)；HCT 色彩科学移植自 Material Color Utilities，采用[它的 Apache 许可证](internal/hct/LICENSE.material-color-utilities)。其他部分沿用它们所源自项目的许可证，例如 Chromium 的 Web Audio 的滤波器、go-mp3、jfreymuth/vorbis、kagome 和 Unihan 数据：[许可证](docs/license.md)逐一列出了它们。
 
 MixMusic 的 Windows 版本包含一个仅采用 GPL 第 3 版的包，因此这些版本整体上采用 GPL 第 3 版：[许可证](docs/license.md)说明了是哪个包，以及如何在不包含它的情况下构建。
 

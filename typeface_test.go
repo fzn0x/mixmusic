@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/colorfile"
 	"github.com/fzn0x/mixmusic/internal/player"
@@ -55,8 +56,14 @@ func TestFaceChoices(t *testing.T) {
 	if got[0] != "The theme's" || !slices.Equal(got[1:5], ownFaces) || got[len(got)-1] != "Font file…" {
 		t.Errorf("the faces are %q", got)
 	}
-	if !slices.Contains(got, "Gone Face") || slices.Contains(got, faceSemilight) {
+	if !slices.Contains(got, "Gone Face") || slices.Contains(got, faceSemilight) || slices.Contains(got, faceInter) {
 		t.Errorf("the faces are %q", got)
+	}
+	// The lyrics' bold cut of Inter Display doesn't hide a computer's own.
+	for _, f := range ui.FontFamilies() {
+		if f.Registered && f.Name == "Inter Display" {
+			t.Error("MixMusic registers a cut as the whole of Inter Display")
+		}
 	}
 }
 

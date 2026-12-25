@@ -184,7 +184,9 @@ of its own.
   - [Roboto Flex](https://github.com/googlefonts/roboto-flex), the
     Material themes';
   - [Archivo](https://github.com/Omnibus-Type/Archivo), by Omnibus-Type,
-    the Walnut themes' headings, in its semi-condensed extra bold.
+    the Walnut themes' headings, in its semi-condensed extra bold;
+  - [Inter](https://github.com/rsms/inter), by Rasmus Andersson, the
+    full-screen lyrics' in the Glass style, in its bold for large text.
 - **[Braccato](https://github.com/better-lyrics/braccato)**, by Boidushya
   Bhattacharya and Better Lyrics, whose timing the words of lyrics light by
   as they are sung.

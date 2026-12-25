@@ -8618,6 +8618,10 @@
   "followedInMixMusic": "Followed in MixMusic",
   "followedOnSpotify": "Followed on Spotify",
   "followedOnYouTube": "Followed on YouTube Music",
+  "fontNoticeGlass": "Inter Display, the Glass lyrics' face",
+  "@fontNoticeGlass": {
+    "description": "The name of a font's licence in the list of licences, in Settings › About: Inter Display is the font of the full-screen lyrics in the style Glass."
+  },
   "fontNoticeInterface": "Selawik, the interface's face",
   "fontNoticeMaterial": "Roboto Flex, the Material themes' face",
   "fontNoticeMochi": "Quicksand, Mochi's face",
@@ -11956,6 +11960,14 @@
   "lyricsStyleCalmAbout": "Small, quiet letters, with a light fade and almost no blur, for a relaxed mood.",
   "lyricsStyleFocus": "Focus",
   "lyricsStyleFocusAbout": "Bold, even letters. The farther a line is from the one sung, the more it fades and blurs.",
+  "lyricsStyleGlass": "Glass",
+  "@lyricsStyleGlass": {
+    "description": "A style of the full-screen lyrics, in Settings › Appearance › Lyrics style and in the command palette, beside Spotlight, Glow and Calm: glass, the material."
+  },
+  "lyricsStyleGlassAbout": "Large, clear letters in widely spaced lines. Words and lines stay faint until they are sung.",
+  "@lyricsStyleGlassAbout": {
+    "description": "What the full-screen lyrics look like in the style Glass, under its name in Settings › Appearance › Lyrics style."
+  },
   "lyricsStyleGlow": "Glow",
   "lyricsStyleGlowAbout": "Round, bold letters with a soft glow on the words as they are sung. The other lines blur.",
   "lyricsStyleSimple": "Simple",

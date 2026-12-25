@@ -29550,6 +29550,26 @@ func (msgs Messages) FollowedOnYouTube() string {
 	return Catalog.Format(msgs.locale, "followedOnYouTube", nil)
 }
 
+// FontNoticeGlass says "Inter Display, the Glass lyrics' face"
+// in the language the app shows.
+//
+// The name of a font's licence in the list of licences, in Settings ›
+// About: Inter Display is the font of the full-screen lyrics in the style
+// Glass.
+func FontNoticeGlass() string {
+	return Catalog.Say("fontNoticeGlass", nil)
+}
+
+// FontNoticeGlass says "Inter Display, the Glass lyrics' face"
+// in the language of msgs.
+//
+// The name of a font's licence in the list of licences, in Settings ›
+// About: Inter Display is the font of the full-screen lyrics in the style
+// Glass.
+func (msgs Messages) FontNoticeGlass() string {
+	return Catalog.Format(msgs.locale, "fontNoticeGlass", nil)
+}
+
 // FontNoticeInterface says "Selawik, the interface's face"
 // in the language the app shows.
 func FontNoticeInterface() string {
@@ -42162,6 +42182,44 @@ func LyricsStyleFocusAbout() string {
 // in the language of msgs.
 func (msgs Messages) LyricsStyleFocusAbout() string {
 	return Catalog.Format(msgs.locale, "lyricsStyleFocusAbout", nil)
+}
+
+// LyricsStyleGlass says "Glass"
+// in the language the app shows.
+//
+// A style of the full-screen lyrics, in Settings › Appearance › Lyrics
+// style and in the command palette, beside Spotlight, Glow and Calm: glass,
+// the material.
+func LyricsStyleGlass() string {
+	return Catalog.Say("lyricsStyleGlass", nil)
+}
+
+// LyricsStyleGlass says "Glass"
+// in the language of msgs.
+//
+// A style of the full-screen lyrics, in Settings › Appearance › Lyrics
+// style and in the command palette, beside Spotlight, Glow and Calm: glass,
+// the material.
+func (msgs Messages) LyricsStyleGlass() string {
+	return Catalog.Format(msgs.locale, "lyricsStyleGlass", nil)
+}
+
+// LyricsStyleGlassAbout says "Large, clear letters in widely spaced lines. Words and lines stay faint until they are sung."
+// in the language the app shows.
+//
+// What the full-screen lyrics look like in the style Glass, under its name
+// in Settings › Appearance › Lyrics style.
+func LyricsStyleGlassAbout() string {
+	return Catalog.Say("lyricsStyleGlassAbout", nil)
+}
+
+// LyricsStyleGlassAbout says "Large, clear letters in widely spaced lines. Words and lines stay faint until they are sung."
+// in the language of msgs.
+//
+// What the full-screen lyrics look like in the style Glass, under its name
+// in Settings › Appearance › Lyrics style.
+func (msgs Messages) LyricsStyleGlassAbout() string {
+	return Catalog.Format(msgs.locale, "lyricsStyleGlassAbout", nil)
 }
 
 // LyricsStyleGlow says "Glow"

@@ -255,9 +255,10 @@ MixMusic is built on these projects:
 - **[FFmpeg](https://ffmpeg.org)**, which the decoders' tests compare with.
 - **[Selawik](https://github.com/microsoft/Selawik)**,
   **[Quicksand](https://github.com/andrew-paglinawan/QuicksandFamily)**,
-  **[Roboto Flex](https://github.com/googlefonts/roboto-flex)** and
-  **[Archivo](https://github.com/Omnibus-Type/Archivo)**, the typefaces of
-  the windows.
+  **[Roboto Flex](https://github.com/googlefonts/roboto-flex)**,
+  **[Archivo](https://github.com/Omnibus-Type/Archivo)** and
+  **[Inter](https://github.com/rsms/inter)**, the typefaces of the
+  windows.
 - **[Material Color Utilities](https://github.com/material-foundation/material-color-utilities)**,
   whose HCT color science the Material themes' colors are a port of.
 - **[FCast](https://docs.fcast.org)**, the open protocol MixMusic plays on
@@ -295,8 +296,9 @@ the [GNU General Public License, version 3](LICENSE-GPL), whichever you
 prefer. Contributions are accepted under both. The typefaces in `fonts` are
 under the SIL Open Font License: [Selawik's](fonts/OFL.txt),
 [Quicksand's](fonts/quicksand-OFL.txt),
-[Roboto Flex's](fonts/robotoflex-OFL.txt) and
-[Archivo's](fonts/archivo-OFL.txt). The Opus decoder is a port of
+[Roboto Flex's](fonts/robotoflex-OFL.txt),
+[Archivo's](fonts/archivo-OFL.txt) and
+[Inter's](fonts/interdisplay-OFL.txt). The Opus decoder is a port of
 libopus, under [its BSD license](opus/LICENSE.libopus), the AAC decoder
 derives from SharpJaad, under [its MIT license](aac/LICENSE.sharpjaad), and
 the HCT color science is a port of Material Color Utilities, under

@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "Erakutsi gai bat gailua modu argian dagoenean eta beste bat modu ilunean. Behean aukeratzen duzun gaia une honetan dagoen moduarena da.",
   "appearanceGetMoreThemes": "lortu gai gehiago",
   "appearanceGround": "Orain erreproduzitzen orriaren hondoa",
+  "appearanceGroundBeat": "Azal mugikorrak erritmoari jarraitzen dio",
+  "appearanceGroundBeatDescription": "Bizkortu eta pixka bat handitzen da taupada indartsuetan, baita pantaila osoko letraren atzean ere.",
   "appearanceGroundBlur": "Azal lausotua",
   "appearanceGroundBlurGradient": "Azal lausotua gradientearekin",
   "appearanceGroundColor": "Azalaren kolorea",

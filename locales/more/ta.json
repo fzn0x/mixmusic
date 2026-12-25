@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "சாதனம் ஒளிப் பயன்முறையில் இருக்கும்போது ஒரு தீமையும், இருள் பயன்முறையில் வேறொன்றையும் காட்டு. கீழே நீங்கள் தேர்ந்தெடுக்கும் தீம், அது இப்போது உள்ள பயன்முறைக்கானது.",
   "appearanceGetMoreThemes": "மேலும் தீம்களைப் பெறு",
   "appearanceGround": "இப்போது இயங்குவது பக்கத்தின் பின்புலம்",
+  "appearanceGroundBeat": "நகரும் அட்டைப்படம் பீட்டைப் பின்தொடர்கிறது",
+  "appearanceGroundBeatDescription": "வலுவான பீட்களில் அது வேகமாகி சற்றுப் பெரிதாகும், முழுத்திரைப் பாடல் வரிகளின் பின்னாலும்.",
   "appearanceGroundBlur": "மங்கலான அட்டைப்படம்",
   "appearanceGroundBlurGradient": "சாய்வுடன் மங்கலான அட்டைப்படம்",
   "appearanceGroundColor": "அட்டைப்பட வண்ணம்",

@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "పరికరం లైట్ మోడ్‌లో ఉన్నప్పుడు ఒక థీమ్‌ను, డార్క్ మోడ్‌లో మరొకదాన్ని చూపండి. మీరు కింద ఎంచుకునే థీమ్ ప్రస్తుతం ఉన్న మోడ్ కోసం.",
   "appearanceGetMoreThemes": "మరిన్ని థీమ్‌లు పొందండి",
   "appearanceGround": "ఇప్పుడు ప్లే అవుతోంది పేజీ బ్యాక్‌గ్రౌండ్",
+  "appearanceGroundBeat": "కదిలే కవర్ బీట్‌ను అనుసరిస్తుంది",
+  "appearanceGroundBeatDescription": "బలమైన బీట్‌ల వద్ద అది వేగవంతమై కొంచెం పెద్దదవుతుంది, ఫుల్-స్క్రీన్ లిరిక్స్ వెనుక కూడా.",
   "appearanceGroundBlur": "బ్లర్ చేసిన కవర్",
   "appearanceGroundBlurGradient": "గ్రేడియంట్‌తో బ్లర్ చేసిన కవర్",
   "appearanceGroundColor": "కవర్ రంగు",

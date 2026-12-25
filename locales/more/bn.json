@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "ডিভাইস লাইট মোডে থাকলে একটি থিম, ডার্ক মোডে থাকলে আরেকটি দেখান। নিচে যে থিম বাছবেন, তা এখনকার মোডের জন্য।",
   "appearanceGetMoreThemes": "আরও থিম নিন",
   "appearanceGround": "এখন বাজছে পেজের পটভূমি",
+  "appearanceGroundBeat": "চলমান কভার বিট অনুসরণ করে",
+  "appearanceGroundBeatDescription": "জোরালো বিটে এটি দ্রুত হয় ও একটু বড় হয়, ফুল-স্ক্রিন লিরিক্সের পেছনেও।",
   "appearanceGroundBlur": "ঝাপসা কভার",
   "appearanceGroundBlurGradient": "গ্রেডিয়েন্টসহ ঝাপসা কভার",
   "appearanceGroundColor": "কভারের রং",

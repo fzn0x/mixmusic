@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "기기가 라이트 모드일 때와 다크 모드일 때 서로 다른 테마를 표시합니다. 아래에서 고르는 테마는 지금 모드에 사용됩니다.",
   "appearanceGetMoreThemes": "테마 더 받기",
   "appearanceGround": "지금 재생 중 배경",
+  "appearanceGroundBeat": "움직이는 커버가 비트를 따라감",
+  "appearanceGroundBeatDescription": "강한 비트에서 빨라지고 조금 커집니다. 전체 화면 가사 뒤에서도 그렇습니다.",
   "appearanceGroundBlur": "흐린 커버",
   "appearanceGroundBlurGradient": "흐린 커버와 그라데이션",
   "appearanceGroundColor": "커버 색상",

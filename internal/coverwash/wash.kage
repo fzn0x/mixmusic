@@ -1,11 +1,12 @@
 package main
 
-// The covers, warped by two octaves of noise and blended by their light,
-// their corners toward Edge, darkened by Scrim and Foot, and dithered: what
-// View.Frame works out.
+// The covers, larger by Zoom, warped by two octaves of noise and blended by
+// their light, their corners toward Edge, darkened by Scrim and Foot, and
+// dithered: what View.Frame works out.
 
 var Time float
 var Mix float
+var Zoom float
 var Strength float
 var Edge vec3
 var Vignette float
@@ -54,10 +55,11 @@ func hash(p vec3) float {
 func Fragment(dst vec4, pos vec2) vec4 {
 	uv := pos / rectSize()
 	t := Time * 0.05
-	by := (1 - smoothstep(0, 0.7, length(uv-0.5))) * Strength
-	near := vec2(noise(uv*0.35+vec2(t, 0.7*t)), noise(uv*0.35+vec2(-0.8*t+50, 0.5*t+50)))
-	fine := vec2(noise(uv*0.9+vec2(1.2*t+100, -t)), noise(uv*0.9+vec2(-t, 1.1*t+100)))
-	at := clamp(uv+(near*0.65+fine*0.35)*by, vec2(0), vec2(1))
+	in := 0.5 + (uv-0.5)/(1+Zoom)
+	by := (1 - smoothstep(0, 0.7, length(in-0.5))) * Strength
+	near := vec2(noise(in*0.35+vec2(t, 0.7*t)), noise(in*0.35+vec2(-0.8*t+50, 0.5*t+50)))
+	fine := vec2(noise(in*0.9+vec2(1.2*t+100, -t)), noise(in*0.9+vec2(-t, 1.1*t+100)))
+	at := clamp(in+(near*0.65+fine*0.35)*by, vec2(0), vec2(1))
 	from := image0Sample(at * image0Size()).rgb
 	to := image1Sample(at * image1Size()).rgb
 	c := sqrt(mix(from*from, to*to, Mix))

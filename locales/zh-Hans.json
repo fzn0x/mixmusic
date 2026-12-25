@@ -255,6 +255,8 @@
   "appearanceFollowDeviceDescription": "系统处于浅色模式时显示一个主题，深色模式时显示另一个。下方选择的主题是当前模式所对应的主题。",
   "appearanceGetMoreThemes": "获取更多主题",
   "appearanceGround": "正在播放页面背景",
+  "appearanceGroundBeat": "流动封面跟随节拍",
+  "appearanceGroundBeatDescription": "遇到强拍时，封面会流动得更快并略微放大，全屏歌词背后也是如此。",
   "appearanceGroundBlur": "模糊封面",
   "appearanceGroundBlurGradient": "带渐变的模糊封面",
   "appearanceGroundColor": "封面颜色",

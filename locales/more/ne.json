@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "डिभाइस लाइट मोडमा हुँदा एउटा थिम र डार्क मोडमा हुँदा अर्को थिम देखाउनुहोस्। तल तपाईंले छान्ने थिम अहिलेको मोडका लागि हो।",
   "appearanceGetMoreThemes": "थप थिमहरू पाउनुहोस्",
   "appearanceGround": "“अहिले बज्दै” पृष्ठको पृष्ठभूमि",
+  "appearanceGroundBeat": "चलायमान कभरले बिट पछ्याउँछ",
+  "appearanceGroundBeatDescription": "कडा बिटमा यो छिटो हुन्छ र अलिकति ठूलो हुन्छ, पूर्ण स्क्रिनका गीतका शब्दको पछाडि पनि।",
   "appearanceGroundBlur": "धमिलो कभर",
   "appearanceGroundBlurGradient": "ग्रेडियन्टसहित धमिलो कभर",
   "appearanceGroundColor": "कभरको रङ",

@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "Visa ett tema när enheten är i ljust läge och ett annat i mörkt läge. Temat du väljer nedan gäller det läge enheten är i nu.",
   "appearanceGetMoreThemes": "hämta fler teman",
   "appearanceGround": "Bakgrund för Spelas nu",
+  "appearanceGroundBeat": "Omslaget i rörelse följer takten",
+  "appearanceGroundBeatDescription": "Det går fortare och växer lite på starka slag, även bakom låttexten i helskärm.",
   "appearanceGroundBlur": "Suddigt omslag",
   "appearanceGroundBlurGradient": "Suddigt omslag med toning",
   "appearanceGroundColor": "Omslagsfärg",

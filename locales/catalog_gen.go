@@ -3942,6 +3942,46 @@ func (msgs Messages) AppearanceGround() string {
 	return Catalog.Format(msgs.locale, "appearanceGround", nil)
 }
 
+// AppearanceGroundBeat says "The moving cover follows the beat"
+// in the language the app shows.
+//
+// A switch under Now playing ground in Settings › Appearance › Colour
+// and type, about its choice Moving cover (appearanceGroundMoving): the
+// blurred cover that flows behind the page. The beat is the music's.
+func AppearanceGroundBeat() string {
+	return Catalog.Say("appearanceGroundBeat", nil)
+}
+
+// AppearanceGroundBeat says "The moving cover follows the beat"
+// in the language of msgs.
+//
+// A switch under Now playing ground in Settings › Appearance › Colour
+// and type, about its choice Moving cover (appearanceGroundMoving): the
+// blurred cover that flows behind the page. The beat is the music's.
+func (msgs Messages) AppearanceGroundBeat() string {
+	return Catalog.Format(msgs.locale, "appearanceGroundBeat", nil)
+}
+
+// AppearanceGroundBeatDescription says "It quickens and swells a little on strong beats, behind the full-screen lyrics too."
+// in the language the app shows.
+//
+// Under the switch The moving cover follows the beat
+// (appearanceGroundBeat). It: the moving cover, which flows faster and
+// grows a little larger for a moment.
+func AppearanceGroundBeatDescription() string {
+	return Catalog.Say("appearanceGroundBeatDescription", nil)
+}
+
+// AppearanceGroundBeatDescription says "It quickens and swells a little on strong beats, behind the full-screen lyrics too."
+// in the language of msgs.
+//
+// Under the switch The moving cover follows the beat
+// (appearanceGroundBeat). It: the moving cover, which flows faster and
+// grows a little larger for a moment.
+func (msgs Messages) AppearanceGroundBeatDescription() string {
+	return Catalog.Format(msgs.locale, "appearanceGroundBeatDescription", nil)
+}
+
 // AppearanceGroundBlur says "Blurred cover"
 // in the language the app shows.
 //

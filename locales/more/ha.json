@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "Nuna jigo ɗaya idan naʼurar tana yanayin haske da wani idan tana yanayin duhu. Jigon da ka zaɓa a ƙasa shi ne na yanayin da take ciki yanzu.",
   "appearanceGetMoreThemes": "samo ƙarin jigogi",
   "appearanceGround": "Bangon abin da ake kunnawa",
+  "appearanceGroundBeat": "Murfi mai motsi yana bin bugu",
+  "appearanceGroundBeatDescription": "Yana sauri kuma yana ɗan girma a kan bugu mai ƙarfi, har a bayan kalmomin waƙa a cikakken allo.",
   "appearanceGroundBlur": "Murfi da aka dusashe",
   "appearanceGroundBlurGradient": "Murfi da aka dusashe da gradient",
   "appearanceGroundColor": "Launin murfi",

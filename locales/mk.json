@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "Прикажува една тема додека уредот е во светол режим, а друга во темен режим. Темата што ја избирате подолу е онаа за режимот во кој е сега.",
   "appearanceGetMoreThemes": "преземи уште теми",
   "appearanceGround": "Позадина на „Моментално свири“",
+  "appearanceGroundBeat": "Подвижната насловна слика го следи ритамот",
+  "appearanceGroundBeatDescription": "На силните удари се забрзува и малку расте, и зад текстот на песната на цел екран.",
   "appearanceGroundBlur": "Замаглена насловна слика",
   "appearanceGroundBlurGradient": "Замаглена насловна слика со градиент",
   "appearanceGroundColor": "Боја на насловната слика",

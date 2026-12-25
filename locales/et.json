@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "Näita ühte teemat, kui seade on heledas režiimis, ja teist tumedas režiimis. Allpool valitud teema kehtib režiimile, milles seade praegu on.",
   "appearanceGetMoreThemes": "hangi rohkem teemasid",
   "appearanceGround": "Praegu mängib lehe taust",
+  "appearanceGroundBeat": "Liikuv kaanepilt järgib rütmi",
+  "appearanceGroundBeatDescription": "Tugevate löökide ajal läheb see kiiremaks ja veidi suuremaks, ka täisekraani sõnade taga.",
   "appearanceGroundBlur": "Hägustatud kaanepilt",
   "appearanceGroundBlurGradient": "Hägustatud kaanepilt värviüleminekuga",
   "appearanceGroundColor": "Kaanepildi värv",

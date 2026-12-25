@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "Mostra um tema quando o dispositivo está no modo claro e outro no modo escuro. O tema que escolher abaixo é o do modo em que está agora.",
   "appearanceGetMoreThemes": "obter mais temas",
   "appearanceGround": "Fundo da página de reprodução",
+  "appearanceGroundBeat": "A capa em movimento segue a batida",
+  "appearanceGroundBeatDescription": "Acelera e cresce um pouco nas batidas fortes, também atrás da letra em ecrã completo.",
   "appearanceGroundBlur": "Capa desfocada",
   "appearanceGroundBlurGradient": "Capa desfocada com gradiente",
   "appearanceGroundColor": "Cor da capa",

@@ -21,6 +21,10 @@ const (
 	minDecibels  = -100
 	maxDecibels  = -30
 	analyserBins = FFTSize / 2
+	// heardFrames is how many samples the analyser keeps, 170 ms: it reads
+	// the last FFTSize, and Beats, which a picture reads as it draws, all
+	// that came since it last did.
+	heardFrames = 8192
 )
 
 // Analysis is what the analyser gives, as an AnalyserNode does.
@@ -35,11 +39,11 @@ type Analysis struct {
 	Waveform [FFTSize]float32
 }
 
-// analyser keeps the last FFTSize samples of the mono mix of what plays, and
-// the smoothed magnitudes of their spectrum.
+// analyser keeps the last samples of the mono mix of what plays, and the
+// smoothed magnitudes of the spectrum of the last FFTSize.
 type analyser struct {
 	mu      sync.Mutex
-	input   [FFTSize]float32 // a ring of the last samples
+	input   [heardFrames]float32 // a ring of the last samples
 	write   int
 	written int64 // the samples written so far
 
@@ -112,7 +116,7 @@ func (a *analyser) writeInput(buf []float32, ch int) {
 		_, w := a.conv.Process(a.mono[:n], a.out)
 		for _, v := range a.out[:w] {
 			a.input[a.write] = v
-			a.write = (a.write + 1) % FFTSize
+			a.write = (a.write + 1) % heardFrames
 		}
 		a.written += int64(w)
 		a.mu.Unlock()
@@ -123,12 +127,12 @@ func (a *analyser) writeInput(buf []float32, ch int) {
 		for i := 0; i < len(buf); i += ch {
 			f := buf[i : i+ch]
 			a.input[a.write] = 0.5*(f[0]+f[1]) + c*f[2] + s*(f[4]+f[5])
-			a.write = (a.write + 1) % FFTSize
+			a.write = (a.write + 1) % heardFrames
 		}
 	} else {
 		for i := 0; i < len(buf); i += 2 {
 			a.input[a.write] = 0.5 * (buf[i] + buf[i+1])
-			a.write = (a.write + 1) % FFTSize
+			a.write = (a.write + 1) % heardFrames
 		}
 	}
 	a.written += int64(len(buf) / ch)
@@ -139,7 +143,7 @@ func (a *analyser) writeInput(buf []float32, ch int) {
 // does while nothing plays: its spectrum then falls to nothing.
 func (a *analyser) silence() {
 	a.mu.Lock()
-	a.input = [FFTSize]float32{}
+	a.input = [heardFrames]float32{}
 	a.written += FFTSize
 	a.mu.Unlock()
 }
@@ -158,8 +162,8 @@ func (a *analyser) analyse(out *Analysis) {
 	a.analysing.Lock()
 	defer a.analysing.Unlock()
 	a.mu.Lock()
-	n := copy(a.samples[:], a.input[a.write:])
-	copy(a.samples[n:], a.input[:a.write])
+	n := copy(a.samples[:], a.input[(a.write-FFTSize+heardFrames)%heardFrames:])
+	copy(a.samples[n:], a.input[:])
 	written := a.written
 	a.mu.Unlock()
 	out.Waveform = a.samples

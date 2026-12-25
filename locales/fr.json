@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "Affiche un thème quand l’appareil est en mode clair et un autre en mode sombre. Le thème choisi ci-dessous est celui du mode actuel.",
   "appearanceGetMoreThemes": "obtenir d’autres thèmes",
   "appearanceGround": "Fond d’En cours de lecture",
+  "appearanceGroundBeat": "La pochette en mouvement suit le rythme",
+  "appearanceGroundBeatDescription": "Elle accélère et grossit un peu sur les temps forts, derrière les paroles en plein écran aussi.",
   "appearanceGroundBlur": "Pochette floutée",
   "appearanceGroundBlurGradient": "Pochette floutée avec dégradé",
   "appearanceGroundColor": "Couleur de la pochette",

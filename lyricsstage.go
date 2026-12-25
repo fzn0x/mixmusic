@@ -403,7 +403,7 @@ func (s *shell) coverBehind(e ui.Element, ground *movingGround, st lyricStyle, c
 			p.FillGradient(r, ui.LinearGradient{From: mygostyle.Transparent, To: mygostyle.RGBA(0, 0, 0, stageFoot), Angle: 180}, 0)
 			return
 		}
-		ground.paint(p, r, coverwash.Look{Edge: black, Scrim: st.scrim, Foot: stageFoot}, s.st.Playing, still)
+		ground.paint(p, r, coverwash.Look{Edge: black, Scrim: st.scrim, Foot: stageFoot}, s.groundBeats(), s.st.Playing, still)
 	})
 	ui.Effect(func() {
 		var none bool

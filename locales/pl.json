@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "Pokazuj jeden motyw, gdy urządzenie jest w trybie jasnym, a inny w trybie ciemnym. Motyw wybrany poniżej dotyczy trybu, w którym urządzenie jest teraz.",
   "appearanceGetMoreThemes": "pobierz więcej motywów",
   "appearanceGround": "Tło strony „Teraz odtwarzane”",
+  "appearanceGroundBeat": "Ruchoma okładka podąża za rytmem",
+  "appearanceGroundBeatDescription": "Na mocnych uderzeniach przyspiesza i trochę rośnie, także za tekstem piosenki na pełnym ekranie.",
   "appearanceGroundBlur": "Rozmyta okładka",
   "appearanceGroundBlurGradient": "Rozmyta okładka z gradientem",
   "appearanceGroundColor": "Kolor okładki",

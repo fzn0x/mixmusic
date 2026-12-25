@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "Показувати одну тему, коли пристрій у світлому режимі, і іншу в темному. Тема, яку ви виберете нижче, діє для режиму, у якому пристрій зараз.",
   "appearanceGetMoreThemes": "отримати більше тем",
   "appearanceGround": "Фон «Зараз грає»",
+  "appearanceGroundBeat": "Рухома обкладинка йде за ритмом",
+  "appearanceGroundBeatDescription": "На сильних ударах вона пришвидшується й трохи збільшується, зокрема за текстом пісні на весь екран.",
   "appearanceGroundBlur": "Розмита обкладинка",
   "appearanceGroundBlurGradient": "Розмита обкладинка з градієнтом",
   "appearanceGroundColor": "Колір обкладинки",

@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "Rodyti vieną temą, kai įrenginys šviesiame režime, ir kitą tamsiame. Žemiau pasirinkta tema skirta režimui, kuriame įrenginys yra dabar.",
   "appearanceGetMoreThemes": "gauti daugiau temų",
   "appearanceGround": "Puslapio Dabar groja fonas",
+  "appearanceGroundBeat": "Judantis viršelis seka ritmą",
+  "appearanceGroundBeatDescription": "Per stiprius dūžius jis pagreitėja ir šiek tiek padidėja, taip pat už viso ekrano dainos žodžių.",
   "appearanceGroundBlur": "Sulietas viršelis",
   "appearanceGroundBlurGradient": "Sulietas viršelis su spalvų perėjimu",
   "appearanceGroundColor": "Viršelio spalva",

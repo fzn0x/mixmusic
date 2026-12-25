@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "ડિવાઇસ લાઇટ મોડમાં હોય ત્યારે એક થીમ અને ડાર્ક મોડમાં બીજી થીમ બતાવો. નીચે તમે જે થીમ પસંદ કરો તે હાલના મોડ માટેની છે.",
   "appearanceGetMoreThemes": "વધુ થીમ મેળવો",
   "appearanceGround": "હમણાં વાગી રહ્યું છે પેજની પૃષ્ઠભૂમિ",
+  "appearanceGroundBeat": "ગતિશીલ કવર બીટને અનુસરે છે",
+  "appearanceGroundBeatDescription": "જોરદાર બીટ પર તે ઝડપી બને છે અને થોડું મોટું થાય છે, પૂર્ણ સ્ક્રીન ગીતના શબ્દો પાછળ પણ.",
   "appearanceGroundBlur": "ઝાંખું કવર",
   "appearanceGroundBlurGradient": "ગ્રેડિયન્ટ સાથે ઝાંખું કવર",
   "appearanceGroundColor": "કવરનો રંગ",

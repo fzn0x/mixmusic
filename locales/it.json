@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "Mostra un tema quando il dispositivo è in modalità chiara e un altro in modalità scura. Il tema scelto qui sotto è quello della modalità attuale.",
   "appearanceGetMoreThemes": "scarica altri temi",
   "appearanceGround": "Sfondo di In riproduzione",
+  "appearanceGroundBeat": "La copertina in movimento segue il ritmo",
+  "appearanceGroundBeatDescription": "Accelera e si ingrandisce un po’ sui battiti forti, anche dietro ai testi a schermo intero.",
   "appearanceGroundBlur": "Copertina sfocata",
   "appearanceGroundBlurGradient": "Copertina sfocata con sfumatura",
   "appearanceGroundColor": "Colore della copertina",

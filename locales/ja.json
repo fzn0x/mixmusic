@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "デバイスがライトモードのときと、ダークモードのときで、別のテーマを表示します。下で選ぶテーマは、現在のモードのものです。",
   "appearanceGetMoreThemes": "テーマを入手",
   "appearanceGround": "再生中ページの背景",
+  "appearanceGroundBeat": "動くカバーを拍に合わせる",
+  "appearanceGroundBeatDescription": "強い拍で動きが速まり、少し大きくなります。全画面歌詞の背景でも同じです。",
   "appearanceGroundBlur": "ぼかしたカバー",
   "appearanceGroundBlurGradient": "ぼかしたカバーとグラデーション",
   "appearanceGroundColor": "カバーの色",

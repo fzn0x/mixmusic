@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "裝置在淺色模式時顯示一個佈景主題，在深色模式時顯示另一個。你在下方選擇的佈景主題，屬於目前所處的模式。",
   "appearanceGetMoreThemes": "取得更多佈景主題",
   "appearanceGround": "正在播放頁面背景",
+  "appearanceGroundBeat": "流動封面跟隨節拍",
+  "appearanceGroundBeatDescription": "遇到強拍時，封面會流動得更快並稍微放大，全螢幕歌詞背後也是如此。",
   "appearanceGroundBlur": "模糊封面",
   "appearanceGroundBlurGradient": "帶漸層的模糊封面",
   "appearanceGroundColor": "封面色彩",

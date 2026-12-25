@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "डिव्हाइस लाइट मोडमध्ये असताना एक थीम आणि डार्क मोडमध्ये दुसरी थीम दाखवा. तुम्ही खाली निवडलेली थीम सध्याच्या मोडसाठी आहे.",
   "appearanceGetMoreThemes": "आणखी थीम मिळवा",
   "appearanceGround": "आता वाजत आहे पृष्ठाची पार्श्वभूमी",
+  "appearanceGroundBeat": "हलते कव्हर बीटनुसार चालते",
+  "appearanceGroundBeatDescription": "जोरदार बीटवर ते वेगवान होते आणि थोडे मोठे होते, फुल-स्क्रीन बोलांच्या मागेही.",
   "appearanceGroundBlur": "धूसर कव्हर",
   "appearanceGroundBlurGradient": "ग्रेडियंटसह धूसर कव्हर",
   "appearanceGroundColor": "कव्हरचा रंग",

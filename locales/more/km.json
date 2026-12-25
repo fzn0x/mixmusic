@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "បង្ហាញរចនាប័ទ្មមួយខណៈឧបករណ៍ស្ថិតក្នុងរបៀបភ្លឺ និងមួយទៀតក្នុងរបៀបងងឹត។ រចនាប័ទ្មដែលអ្នកជ្រើសខាងក្រោម គឺសម្រាប់របៀបដែលវាកំពុងស្ថិតនៅឥឡូវនេះ។",
   "appearanceGetMoreThemes": "យករចនាប័ទ្មបន្ថែម",
   "appearanceGround": "ផ្ទៃខាងក្រោយទំព័រកំពុងចាក់",
+  "appearanceGroundBeat": "គម្របមានចលនាតាមចង្វាក់",
+  "appearanceGroundBeatDescription": "វារត់លឿនជាងមុន ហើយធំឡើងបន្តិចនៅចង្វាក់ខ្លាំង រួមទាំងនៅខាងក្រោយទំនុកច្រៀងពេញអេក្រង់ផងដែរ។",
   "appearanceGroundBlur": "គម្របព្រាល",
   "appearanceGroundBlurGradient": "គម្របព្រាលជាមួយជម្រាលពណ៌",
   "appearanceGroundColor": "ពណ៌គម្រប",

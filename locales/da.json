@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "Vis ét tema, mens enheden er i lys tilstand, og et andet i mørk tilstand. Det tema, du vælger nedenfor, er det til den tilstand, den er i nu.",
   "appearanceGetMoreThemes": "hent flere temaer",
   "appearanceGround": "Baggrund for Afspilles nu",
+  "appearanceGroundBeat": "Coveret i bevægelse følger beatet",
+  "appearanceGroundBeatDescription": "Det bliver hurtigere og vokser lidt på kraftige slag, også bag sangteksten i fuld skærm.",
   "appearanceGroundBlur": "Sløret cover",
   "appearanceGroundBlurGradient": "Sløret cover med farveforløb",
   "appearanceGroundColor": "Coverfarve",

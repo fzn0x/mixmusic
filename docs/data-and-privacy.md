@@ -389,11 +389,12 @@ Where the credential store can't keep a secret:
   itself, and sends no lyrics for them. Only Arabic's come from Unison,
   while romanize is on.
 - The audio: the offline cache, the downloads (their folder also holds a downloaded episode's description, beside its audio), and on Windows what the
-  visualizer hears of Spotify through Windows' process loopback, which
-  hears only Spotify's app. On macOS it hears Spotify in MixMusic through
-  a process tap of MixMusic's own web views, which macOS lets it do once
-  you allowed it to record what other apps play. The visualizer analyzes
-  that audio in memory, and never records or sends it. Of what MixMusic
+  visualizer, or a moving cover that follows the beat, hears of Spotify
+  through Windows' process loopback, which hears only Spotify's app. On
+  macOS it hears Spotify in MixMusic through a process tap of MixMusic's
+  own web views, which macOS lets it do once you allowed it to record what
+  other apps play. MixMusic analyzes that audio in memory, and never
+  records or sends it. Of what MixMusic
   hears, only a take of [Identify a song](identify.md) leaves your
   computer: it hears this computer, the microphone, what MixMusic played
   last, or a file, only while a take you started runs, and sends that

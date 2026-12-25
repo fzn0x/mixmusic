@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "Cihaz açık moddayken bir temayı, koyu moddayken başka bir temayı göster. Aşağıda seçtiğiniz tema, şu anki mod içindir.",
   "appearanceGetMoreThemes": "daha fazla tema edin",
   "appearanceGround": "Şimdi çalıyor arka planı",
+  "appearanceGroundBeat": "Hareketli kapak ritmi izler",
+  "appearanceGroundBeatDescription": "Güçlü vuruşlarda hızlanır ve biraz büyür, tam ekran şarkı sözlerinin arkasında da.",
   "appearanceGroundBlur": "Bulanık kapak",
   "appearanceGroundBlurGradient": "Gradyanlı bulanık kapak",
   "appearanceGroundColor": "Kapak rengi",

@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "Прикажи једну тему док је уређај у светлом режиму, а другу у тамном. Тема коју изаберете испод је она за режим у коме је сада.",
   "appearanceGetMoreThemes": "преузми још тема",
   "appearanceGround": "Позадина „Тренутно се пушта”",
+  "appearanceGroundBeat": "Покретни омот прати ритам",
+  "appearanceGroundBeatDescription": "На јаким откуцајима убрза и мало порасте, и иза текста песме преко целог екрана.",
   "appearanceGroundBlur": "Замућен омот",
   "appearanceGroundBlurGradient": "Замућен омот са градијентом",
   "appearanceGroundColor": "Боја омота",

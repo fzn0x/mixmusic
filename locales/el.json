@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "Εμφάνιση ενός θέματος όταν η συσκευή είναι σε φωτεινή λειτουργία και άλλου σε σκοτεινή. Το θέμα που επιλέγετε παρακάτω είναι εκείνο για τη λειτουργία στην οποία βρίσκεται τώρα.",
   "appearanceGetMoreThemes": "περισσότερα θέματα",
   "appearanceGround": "Φόντο σελίδας «Αναπαραγωγή τώρα»",
+  "appearanceGroundBeat": "Το εξώφυλλο σε κίνηση ακολουθεί τον ρυθμό",
+  "appearanceGroundBeatDescription": "Επιταχύνει και μεγαλώνει λίγο στους δυνατούς χτύπους, και πίσω από τους στίχους πλήρους οθόνης.",
   "appearanceGroundBlur": "Θολό εξώφυλλο",
   "appearanceGroundBlurGradient": "Θολό εξώφυλλο με διαβάθμιση",
   "appearanceGroundColor": "Χρώμα εξωφύλλου",

@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "Arată o temă cât timp dispozitivul e în modul luminos și alta în modul întunecat. Tema pe care o alegi mai jos este cea pentru modul în care se află acum.",
   "appearanceGetMoreThemes": "descarcă mai multe teme",
   "appearanceGround": "Fundalul paginii Se redă acum",
+  "appearanceGroundBeat": "Coperta în mișcare urmează ritmul",
+  "appearanceGroundBeatDescription": "Accelerează și crește puțin pe bătăile puternice, și în spatele versurilor pe tot ecranul.",
   "appearanceGroundBlur": "Coperta încețoșată",
   "appearanceGroundBlurGradient": "Coperta încețoșată cu gradient",
   "appearanceGroundColor": "Culoarea copertei",

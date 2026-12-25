@@ -976,6 +976,14 @@
   "@appearanceGround": {
     "description": "A row of Settings › Appearance › Colour and type that chooses what the now playing page is laid on: the theme's ground, or one made of the cover of what plays."
   },
+  "appearanceGroundBeat": "The moving cover follows the beat",
+  "@appearanceGroundBeat": {
+    "description": "A switch under Now playing ground in Settings › Appearance › Colour and type, about its choice Moving cover (appearanceGroundMoving): the blurred cover that flows behind the page. The beat is the music's."
+  },
+  "appearanceGroundBeatDescription": "It quickens and swells a little on strong beats, behind the full-screen lyrics too.",
+  "@appearanceGroundBeatDescription": {
+    "description": "Under the switch The moving cover follows the beat (appearanceGroundBeat). It: the moving cover, which flows faster and grows a little larger for a moment."
+  },
   "appearanceGroundBlur": "Blurred cover",
   "@appearanceGroundBlur": {
     "description": "A choice of Now playing ground: the cover of what plays, blurred to a wash of its colours."

@@ -213,6 +213,16 @@ there while another page than the now playing page shows. In the
 [Glass layout](#the-glass-layout) it lies behind the whole window, and flows
 on every page.
 
+**The moving cover follows the beat**, off at first, has a moving cover
+quicken and swell a little on the strong beats of what plays, here and behind
+the full-screen lyrics. The beats are where the bass hits hardest, three a
+second at most, so of a fast song every other one counts. It follows what
+MixMusic hears, as the visualizer does, and has it
+[hear Spotify](audio-engine.md#the-visualizer) while such a cover shows, for
+which a Mac asks you once: music that plays on another device moves the
+cover evenly. While the system asks for less motion, the cover
+holds still, beats or not.
+
 The cover's colour is the one [Follow the artwork](#the-accent-and-the-artwork)
 reads, whether or not the accent follows it, toned to the theme's ground,
 dark or light. The text and the muted text keep a contrast of 4.5:1 or more
@@ -226,7 +236,8 @@ window, so it costs the window no more than Aurora's lights. The moving
 cover costs more, as the window is drawn anew 20 times a second while music
 plays, or 15 on a phone, a tablet or a TV, and on a computer that draws
 without a graphics card: the cover is blurred once, as it loads, and a small
-picture of it then moves.
+picture of it then moves. While it follows the beat, it is drawn about 60
+times a second for a moment on each, or about 30 there.
 
 ## A picture of your own
 

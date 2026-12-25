@@ -5,6 +5,7 @@ import (
 	"errors"
 	"image"
 	"image/color"
+	"math"
 	"runtime"
 	"slices"
 	"testing"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/audio"
 	"github.com/fzn0x/mixmusic/internal/coverwash"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
@@ -301,13 +303,16 @@ func TestMovingGroundFades(t *testing.T) {
 // frame, and in no more than half as many again as another drawing paints
 // the window at each refresh.
 func TestMovingGroundPace(t *testing.T) {
-	for _, hz := range []float64{50, 60, 75, 90, 120, 144, 165, 240} {
+	for _, hz := range []float64{50, 59.94, 60, 75, 90, 120, 144, 165, 240} {
 		for _, fps := range []float32{movingRate, movingRateSlim} {
 			refresh := time.Duration(float64(time.Second) / hz)
-			steps := func(every time.Duration) (n int) {
+			steps := func(every time.Duration, fps float32, beat bool) (n int) {
 				var g movingGround
 				now := time.Unix(1000, 0)
 				g.pace(now, fps)
+				if beat {
+					g.clock.Beat()
+				}
 				for range int(time.Second / every) {
 					now = now.Add(every)
 					if g.pace(now, fps); g.step.Equal(now) {
@@ -318,11 +323,15 @@ func TestMovingGroundPace(t *testing.T) {
 			}
 			// As MyGo's AnimationFrameRate counts them.
 			own := refresh * time.Duration(hz/float64(fps)+0.05)
-			if n := steps(own); n != int(time.Second/own) {
+			if n := steps(own, fps, false); n != int(time.Second/own) {
 				t.Errorf("at %v Hz, the ground moves in %d of the %d frames it asked for in a second", hz, n, time.Second/own)
 			}
-			if n := steps(refresh); n < int(fps)-1 || float32(n) > 1.5*fps {
+			if n := steps(refresh, fps, false); n < int(fps)-1 || float32(n) > 1.5*fps {
 				t.Errorf("painted at every refresh of %v Hz, the ground moves %d times a second, not about %v", hz, n, fps)
+			}
+			fps := map[float32]float32{movingRate: beatRate, movingRateSlim: beatRateSlim}[fps]
+			if n := steps(refresh, fps, true); n < min(int(hz), int(fps))-1 || float32(n) > 1.7*fps {
+				t.Errorf("painted at every refresh of %v Hz, the ground moves %d times a second in a beat, not about %v", hz, n, fps)
 			}
 		}
 	}
@@ -333,9 +342,9 @@ func TestMovingGroundPace(t *testing.T) {
 func TestMovingGroundRate(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
 	onPhone = false
-	computer, slow := movingFrames(true), movingFrames(false)
+	computer, slow := new(movingGround).fps(true), new(movingGround).fps(false)
 	onPhone = true
-	if phone := movingFrames(true); computer != 20 || phone != 15 || slow != 15 {
+	if phone := new(movingGround).fps(true); computer != 20 || phone != 15 || slow != 15 {
 		t.Errorf("the ground asks for %v frames a second, %v on a phone and %v without a GPU", computer, phone, slow)
 	}
 	onPhone = false
@@ -364,6 +373,120 @@ func TestMovingGroundRate(t *testing.T) {
 	tt.Advance(time.Second)
 	if asked != 0 {
 		t.Errorf("on another page, the ground asks for %d frames a second", asked)
+	}
+}
+
+// TestMovingGroundBeats has the cover swell on the beats of what plays, behind
+// the page and the full-screen lyrics, at twice the frames as it does, once
+// the setting is on: and hear none, of a listener that would capture the sound
+// for it, while that is off, the music is paused, another page shows or the
+// computer asks for less motion.
+func TestMovingGroundBeats(t *testing.T) {
+	heard := 0
+	was, frames := heardBeat, askFrames
+	t.Cleanup(func() { heardBeat, askFrames = was, frames })
+	// A beat each half second, at 15 frames a second and more.
+	heardBeat = func(_ *shell, b *audio.Beats) bool {
+		if b == nil {
+			t.Fatal("a ground without its beats asks for one")
+		}
+		heard++
+		return heard%7 == 0
+	}
+	var fastest float32
+	askFrames = func(p *ui.Painter, fps float32) {
+		fastest = max(fastest, fps)
+		frames(p, fps)
+	}
+	s, tt := washShell(t)
+	// swells is how much larger the cover of g gets over two seconds: 0 of
+	// one that isn't drawn.
+	swells := func(g *movingGround) (zoom float64) {
+		heard, fastest = 0, 0
+		last := g.drawn
+		for end := tt.Now().Add(2 * time.Second); tt.Now().Before(end); tt.Frame() {
+			if g.drawn != last {
+				zoom = max(zoom, g.drawn.Zoom)
+			}
+		}
+		return zoom
+	}
+	page, stage := &s.coverGround.moving, &s.stage.ground
+	tt.Advance(3 * time.Second)
+	if zoom := swells(page); zoom != 0 || heard != 0 || fastest != movingRateSlim {
+		t.Errorf("not following the beat, the cover is %v larger, listened %d times and asks for %v frames a second", zoom, heard, fastest)
+	}
+	s.setPref(func(st *settings.Settings) { st.GroundBeat = true })
+	tt.Frame()
+	if zoom := swells(page); zoom < 0.1 || fastest != beatRateSlim {
+		t.Errorf("on the beat, the cover is %v larger, and asks for %v frames a second", zoom, fastest)
+	}
+	// The seek bar paints the window at 60 frames a second.
+	if heard > 2*beatRateSlim {
+		t.Errorf("in two seconds, the ground listened %d times", heard)
+	}
+	quiet := func(when string, g *movingGround) {
+		t.Helper()
+		drain(s)
+		tt.Frame()
+		tt.Advance(4 * time.Second)
+		if zoom := swells(g); zoom != 0 || heard != 0 {
+			t.Errorf("%s, the cover is %v larger, and listened %d times", when, zoom, heard)
+		}
+	}
+	s.toggleStage()
+	drain(s)
+	tt.Frame()
+	coversLoad(t, s, tt)
+	if zoom := swells(stage); zoom < 0.1 {
+		t.Errorf("on the beat, the cover behind the full-screen lyrics is %v larger", zoom)
+	}
+	s.toggleStage()
+	show(s, tt, "/")
+	quiet("on another page", page)
+	show(s, tt, "/now-playing")
+	s.p.Toggle()
+	s.settle(t, func(st player.State) bool { return !st.Playing })
+	quiet("paused", page)
+	s.p.Toggle()
+	s.settle(t, func(st player.State) bool { return st.Playing })
+	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
+	quiet("under less motion", page)
+}
+
+// TestMovingGroundBeatFrames has the ground move in each frame that a beat asks
+// for, on displays of any rate, and no more than it is drawn for by what else
+// moves: a frame painted without a step is lost.
+func TestMovingGroundBeatFrames(t *testing.T) {
+	start := time.Date(2026, 12, 25, 0, 0, 0, 0, time.UTC)
+	for _, hz := range []float64{60, 75, 90, 120, 144, 165, 240} {
+		for _, gpu := range []bool{true, false} {
+			g := &movingGround{}
+			g.clock.Step(start, true)
+			g.step = start
+			at := func(refreshes int) time.Time {
+				return start.Add(time.Duration(float64(refreshes) / hz * float64(time.Second)))
+			}
+			frames, largest := 0, 0.0
+			g.clock.Beat()
+			for n := 0; g.clock.Rising(); frames++ {
+				// As MyGo's AnimationFrameRate picks the next frame.
+				n += max(int(hz/float64(g.fps(gpu))+0.05), 1)
+				was := g.clock.Zoom()
+				if !g.pace(at(n), g.fps(gpu)) {
+					t.Fatalf("at %v Hz, with a GPU %v, frame %d of the beat doesn't move", hz, gpu, frames)
+				}
+				g.clock.Step(g.step, true)
+				largest = max(largest, g.clock.Zoom()-was)
+			}
+			most := 0.03
+			if !gpu {
+				most = 0.055
+			}
+			if largest > most {
+				t.Errorf("at %v Hz, with a GPU %v, a frame swells the cover by %.3f", hz, gpu, largest)
+			}
+		}
 	}
 }
 
@@ -403,6 +526,7 @@ func TestMovingGroundShader(t *testing.T) {
 	src, _ := quarters{}.Image(t.Context(), "")
 	c := newBakedCover(coverwash.Bake(src))
 	const w, h = 160, 90
+	var hit func(*audio.Beats) bool
 	paint := func(gpu bool) (*movingGround, *image.RGBA) {
 		groundOnGPU = func(*ui.Painter) bool { return gpu }
 		g := &movingGround{}
@@ -411,15 +535,18 @@ func TestMovingGroundShader(t *testing.T) {
 				r := ui.Rect{W: w, H: h}
 				g.show(c, p.Now(), true)
 				look := coverwash.Look{Edge: black, Scrim: 0.3, Foot: 0.4}
-				g.paint(p, r, look, false, true)
+				g.paint(p, r, look, hit, hit != nil, hit == nil)
 				canvas := g.canvas
-				g.paint(p, r, look, false, true)
+				g.paint(p, r, look, hit, hit != nil, hit == nil)
 				if g.canvas != canvas {
 					t.Error("the same frame made another canvas")
 				}
 			})
 		}, w, h)
 		tt.Frame()
+		if hit != nil {
+			tt.Advance(150 * time.Millisecond)
+		}
 		return g, tt.Image()
 	}
 	fast, got := paint(true)
@@ -427,13 +554,25 @@ func TestMovingGroundShader(t *testing.T) {
 	if fast.canvas == nil || fast.slow != nil || slow.canvas != nil || slow.slow == nil {
 		t.Error("a ground keeps what the other way of painting made")
 	}
-	for _, pt := range []image.Point{{5, 5}, {40, 20}, {80, 45}, {120, 60}, {155, 85}} {
-		a, b := got.RGBAAt(pt.X, pt.Y), want.RGBAAt(pt.X, pt.Y)
-		// The canvas's few pixels, stretched, and the dither.
-		if levelsApart(a, b) > 6 {
-			t.Errorf("at %v the shader paints %v, and the processor %v", pt, a, b)
+	same := func(when string, got, want *image.RGBA) {
+		t.Helper()
+		for _, pt := range []image.Point{{5, 5}, {40, 20}, {80, 45}, {120, 60}, {155, 85}} {
+			a, b := got.RGBAAt(pt.X, pt.Y), want.RGBAAt(pt.X, pt.Y)
+			// The canvas's few pixels, stretched, and the dither.
+			if levelsApart(a, b) > 6 {
+				t.Errorf("%s, at %v the shader paints %v, and the processor %v", when, pt, a, b)
+			}
 		}
 	}
+	same("at rest", got, want)
+	// A beat swells the cover alike.
+	hit = func(*audio.Beats) bool { return true }
+	fast, got = paint(true)
+	slow, swelled := paint(false)
+	if fast.drawn.Zoom < 0.05 || math.Abs(fast.drawn.Zoom-slow.drawn.Zoom) > 1e-9 {
+		t.Fatalf("on a beat, the cover is %v larger on a GPU, and %v without one", fast.drawn.Zoom, slow.drawn.Zoom)
+	}
+	same("on a beat", got, swelled)
 }
 
 // TestMovingGroundReadable keeps the text and the muted text of every

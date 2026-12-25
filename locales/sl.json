@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "Prikaži eno temo, ko je naprava v svetlem načinu, in drugo v temnem načinu. Tema, ki jo izberete spodaj, velja za način, v katerem je zdaj.",
   "appearanceGetMoreThemes": "pridobi več tem",
   "appearanceGround": "Ozadje strani Zdaj se predvaja",
+  "appearanceGroundBeat": "Premikajoča se naslovnica sledi ritmu",
+  "appearanceGroundBeatDescription": "Ob močnih udarcih se pospeši in malo poveča, tudi za besedilom čez ves zaslon.",
   "appearanceGroundBlur": "Zamegljena naslovnica",
   "appearanceGroundBlurGradient": "Zamegljena naslovnica s prelivom",
   "appearanceGroundColor": "Barva naslovnice",

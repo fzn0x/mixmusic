@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "اعرض مظهرًا واحدًا عندما يكون الجهاز في الوضع الفاتح، وآخر في الوضع الداكن. المظهر الذي تختاره أدناه هو مظهر الوضع الحالي.",
   "appearanceGetMoreThemes": "الحصول على مزيد من المظاهر",
   "appearanceGround": "خلفية «قيد التشغيل»",
+  "appearanceGroundBeat": "الغلاف المتحرّك يتبع النبضة",
+  "appearanceGroundBeatDescription": "يتسارع ويكبر قليلًا مع النبضات القوية، وخلف الكلمات بملء الشاشة أيضًا.",
   "appearanceGroundBlur": "غلاف مموّه",
   "appearanceGroundBlurGradient": "غلاف مموّه بتدرّج",
   "appearanceGroundColor": "لون الغلاف",

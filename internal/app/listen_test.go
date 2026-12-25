@@ -83,6 +83,36 @@ func TestRootNamed(t *testing.T) {
 	}
 }
 
+// TestBeatOfOutside finds the beats of the listener's tap while the track
+// plays outside the engine, which has it hear, and of the engine otherwise.
+func TestBeatOfOutside(t *testing.T) {
+	a := &App{}
+	l := &listener{tap: audio.NewTap()}
+	a.listen.Store(l)
+	// A tenth of a second of a low note, from silence.
+	frames := make([]float32, 2*audio.Rate/10)
+	for i := range len(frames) / 2 {
+		v := float32(0.5 * math.Sin(2*math.Pi*60*float64(i)/audio.Rate))
+		frames[2*i], frames[2*i+1] = v, v
+	}
+	l.tap.Write(frames)
+	p := &Player{a: a}
+	if p.Beat(&audio.Beats{}) || l.reading() {
+		t.Error("in the engine, which plays nothing, a beat hits, or the listener is asked for one")
+	}
+	l.outside.Store(true)
+	var b audio.Beats
+	if !p.Beat(&b) || !l.reading() {
+		t.Error("outside the engine, no beat hits, or the listener isn't asked to hear")
+	}
+	if p.Beat(&b) {
+		t.Error("the same beat hits again")
+	}
+	if e := a.native; e != nil {
+		e.Close()
+	}
+}
+
 // TestNativeAnalyserOfOutside reads the listener's tap while the track
 // plays outside the engine, and the engine's analyser otherwise.
 func TestNativeAnalyserOfOutside(t *testing.T) {

@@ -159,6 +159,10 @@ type Appearance struct {
 	// GroundUnderBar lays NowPlayingGround under the player bar too, on
 	// every page: Under the player bar too. It is off at first.
 	GroundUnderBar bool `json:"groundUnderBar"`
+	// GroundBeat has the moving cover quicken and swell a little on strong
+	// beats (#1480), behind the full-screen lyrics too: The moving cover
+	// follows the beat. It is off at first.
+	GroundBeat bool `json:"groundBeat"`
 	// SidebarCollapsed shows the sidebar as icons only.
 	SidebarCollapsed bool `json:"sidebarCollapsed"`
 	// WavyProgress draws the played part of the seek bar as a wave that

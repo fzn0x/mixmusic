@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "Onyesha mandhari moja kifaa kikiwa katika hali ya mwangaza na nyingine kikiwa katika hali ya giza. Mandhari unayochagua hapa chini ni ya hali iliyopo sasa.",
   "appearanceGetMoreThemes": "pata mandhari zaidi",
   "appearanceGround": "Mandharinyuma ya inayocheza sasa",
+  "appearanceGroundBeat": "Jalada linalosogea hufuata mdundo",
+  "appearanceGroundBeatDescription": "Huongeza kasi na kukua kidogo kwenye midundo mikali, hata nyuma ya maneno ya wimbo katika skrini nzima.",
   "appearanceGroundBlur": "Jalada lenye ukungu",
   "appearanceGroundBlurGradient": "Jalada lenye ukungu na gredienti",
   "appearanceGroundColor": "Rangi ya jalada",

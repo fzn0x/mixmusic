@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "ഉപകരണം ലൈറ്റ് മോഡിലായിരിക്കുമ്പോൾ ഒരു തീമും ഡാർക്ക് മോഡിലായിരിക്കുമ്പോൾ മറ്റൊന്നും കാണിക്കുക. താഴെ നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന തീം ഇപ്പോഴത്തെ മോഡിനുള്ളതാണ്.",
   "appearanceGetMoreThemes": "കൂടുതൽ തീമുകൾ നേടുക",
   "appearanceGround": "ഇപ്പോൾ പ്ലേ ചെയ്യുന്നത് പേജിന്റെ പശ്ചാത്തലം",
+  "appearanceGroundBeat": "ചലിക്കുന്ന കവർ ബീറ്റ് പിന്തുടരുന്നു",
+  "appearanceGroundBeatDescription": "ശക്തമായ ബീറ്റുകളിൽ അത് വേഗത്തിലാകുകയും അൽപ്പം വലുതാകുകയും ചെയ്യുന്നു, പൂർണ്ണ സ്ക്രീൻ വരികൾക്ക് പിന്നിലും.",
   "appearanceGroundBlur": "മങ്ങിയ കവർ",
   "appearanceGroundBlurGradient": "ഗ്രേഡിയന്റോടെ മങ്ങിയ കവർ",
   "appearanceGroundColor": "കവർ നിറം",

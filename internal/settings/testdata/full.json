@@ -20,6 +20,7 @@
   "zoom": 1.25,
   "nowPlayingGround": "drifting-lights",
   "groundUnderBar": true,
+  "groundBeat": true,
   "sidebarCollapsed": true,
   "wavyProgress": true,
   "longTitles": "scroll",

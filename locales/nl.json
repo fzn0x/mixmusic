@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "Toon één thema als het apparaat in lichte modus staat en een ander in donkere modus. Het thema dat je hieronder kiest, is dat van de modus waarin het apparaat nu staat.",
   "appearanceGetMoreThemes": "meer thema's ophalen",
   "appearanceGround": "Achtergrond van Nu aan het afspelen",
+  "appearanceGroundBeat": "De bewegende hoes volgt de beat",
+  "appearanceGroundBeatDescription": "Op sterke beats gaat hij sneller en wordt hij iets groter, ook achter de songtekst op volledig scherm.",
   "appearanceGroundBlur": "Vervaagde hoes",
   "appearanceGroundBlurGradient": "Vervaagde hoes met verloop",
   "appearanceGroundColor": "Hoeskleur",

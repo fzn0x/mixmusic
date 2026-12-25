@@ -217,7 +217,7 @@ func (s *shell) nowGroundPaint() func(p *ui.Painter, r ui.Rect) {
 				fade(p)
 				return
 			}
-			g.paint(p, r, coverwash.Look{Edge: inks.bg}, moves, still)
+			g.paint(p, r, coverwash.Look{Edge: inks.bg}, s.groundBeats(), moves, still)
 		}
 	}
 	// The lights: the cover's colour in two, the accent, as it reads on
@@ -344,8 +344,9 @@ func groundChoices() []string {
 
 func init() { addSettings(colorTypeRows, 25, (*shell).groundRows) }
 
-// groundRows choose the now playing ground, and whether it lies under the
-// player bar too.
+// groundRows choose the now playing ground, whether it lies under the player
+// bar too, and whether the moving cover, which the full-screen lyrics have
+// whatever the ground, follows the beat.
 func (s *shell) groundRows() {
 	labels := groundChoices()
 	chosen := ui.NewSignal(labels[max(slices.Index(settings.Grounds, s.set.NowPlayingGround), 0)])
@@ -357,10 +358,12 @@ func (s *shell) groundRows() {
 			}
 		})
 	}, "background", "blur", "cover")
-	if s.set.NowPlayingGround == settings.GroundTheme {
-		return
+	if s.set.NowPlayingGround != settings.GroundTheme {
+		s.row(locales.AppearanceGroundUnderBar(), locales.AppearanceGroundUnderBarDescription(), func() {
+			s.toggle(func(x *settings.Settings) *bool { return &x.GroundUnderBar }, locales.AppearanceGroundUnderBar()).Key("ground-under-bar")
+		})
 	}
-	s.row(locales.AppearanceGroundUnderBar(), locales.AppearanceGroundUnderBarDescription(), func() {
-		s.toggle(func(x *settings.Settings) *bool { return &x.GroundUnderBar }, locales.AppearanceGroundUnderBar()).Key("ground-under-bar")
-	})
+	s.row(locales.AppearanceGroundBeat(), locales.AppearanceGroundBeatDescription(), func() {
+		s.toggle(func(x *settings.Settings) *bool { return &x.GroundBeat }, locales.AppearanceGroundBeat()).Key("ground-beat")
+	}, "music", "pulse")
 }

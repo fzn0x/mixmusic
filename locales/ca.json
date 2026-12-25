@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "Mostra un tema quan el dispositiu és en mode clar i un altre en mode fosc. El tema que triïs a sota és el del mode en què és ara.",
   "appearanceGetMoreThemes": "obtén més temes",
   "appearanceGround": "Fons d’ara sona",
+  "appearanceGroundBeat": "La portada en moviment segueix el ritme",
+  "appearanceGroundBeatDescription": "S’accelera i creix una mica en els temps forts, també darrere de la lletra a pantalla completa.",
   "appearanceGroundBlur": "Portada desenfocada",
   "appearanceGroundBlurGradient": "Portada desenfocada amb degradat",
   "appearanceGroundColor": "Color de la portada",

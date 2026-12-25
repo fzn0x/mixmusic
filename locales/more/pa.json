@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "ਡੀਵਾਈਸ ਦੇ ਹਲਕੇ ਮੋਡ ਵਿੱਚ ਇੱਕ ਥੀਮ ਅਤੇ ਗੂੜ੍ਹੇ ਮੋਡ ਵਿੱਚ ਦੂਜਾ ਥੀਮ ਦਿਖਾਓ। ਹੇਠਾਂ ਤੁਸੀਂ ਜੋ ਥੀਮ ਚੁਣਦੇ ਹੋ ਉਹ ਹੁਣ ਵਾਲੇ ਮੋਡ ਲਈ ਹੈ।",
   "appearanceGetMoreThemes": "ਹੋਰ ਥੀਮ ਲਓ",
   "appearanceGround": "“ਹੁਣ ਚੱਲ ਰਿਹਾ ਹੈ” ਦਾ ਪਿਛੋਕੜ",
+  "appearanceGroundBeat": "ਚਲਦਾ ਕਵਰ ਬੀਟ ਦੇ ਨਾਲ ਚੱਲਦਾ ਹੈ",
+  "appearanceGroundBeatDescription": "ਜ਼ੋਰਦਾਰ ਬੀਟ ਉੱਤੇ ਇਹ ਤੇਜ਼ ਹੋ ਜਾਂਦਾ ਹੈ ਅਤੇ ਥੋੜ੍ਹਾ ਵੱਡਾ ਹੋ ਜਾਂਦਾ ਹੈ, ਪੂਰੀ ਸਕ੍ਰੀਨ ਵਾਲੇ ਬੋਲਾਂ ਦੇ ਪਿੱਛੇ ਵੀ।",
   "appearanceGroundBlur": "ਧੁੰਦਲਾ ਕਵਰ",
   "appearanceGroundBlurGradient": "ਗ੍ਰੇਡੀਐਂਟ ਨਾਲ ਧੁੰਦਲਾ ਕਵਰ",
   "appearanceGroundColor": "ਕਵਰ ਦਾ ਰੰਗ",

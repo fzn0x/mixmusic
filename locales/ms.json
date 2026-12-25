@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "Tunjuk satu tema semasa peranti dalam mod cerah dan satu lagi dalam mod gelap. Tema yang anda pilih di bawah ialah tema untuk mod yang sedang digunakan.",
   "appearanceGetMoreThemes": "dapatkan lebih banyak tema",
   "appearanceGround": "Latar halaman sedang dimainkan",
+  "appearanceGroundBeat": "Kulit bergerak mengikut rentak",
+  "appearanceGroundBeatDescription": "Ia menjadi laju dan membesar sedikit pada rentak kuat, juga di belakang lirik skrin penuh.",
   "appearanceGroundBlur": "Kulit kabur",
   "appearanceGroundBlurGradient": "Kulit kabur dengan kecerunan",
   "appearanceGroundColor": "Warna kulit",

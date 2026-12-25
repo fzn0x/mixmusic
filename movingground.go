@@ -13,6 +13,8 @@ package main
 //
 // It moves only while music plays, and holds still while the computer asks
 // for less motion or runs on battery with Lighter on battery on (still).
+// Where The moving cover follows the beat is on (#1480), it quickens and
+// swells a little on the strong beats of what MixMusic hears.
 
 import (
 	"image"
@@ -23,6 +25,7 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/shader"
 
+	"github.com/fzn0x/mixmusic/internal/audio"
 	"github.com/fzn0x/mixmusic/internal/coverwash"
 )
 
@@ -30,10 +33,14 @@ import (
 // tablets and TVs, and without a GPU. Each has the whole window drawn again,
 // which is what the ground costs. It is as smooth at these as at the
 // display's rate: from one frame to the next, a pixel changes by a few
-// levels of 255 at most, under covers of the strongest colours.
+// levels of 255 at most, under covers of the strongest colours. A beat that
+// swells it moves it further, so for as long as one does, a seventh of a
+// second, it has more: about beatRate, or beatRateSlim there.
 const (
 	movingRate     = 20
 	movingRateSlim = 15
+	beatRate       = 60
+	beatRateSlim   = 30
 )
 
 // slowW and slowH are the size, in pixels, of the frames worked out on the
@@ -55,6 +62,7 @@ func newBakedCover(img *image.RGBA) *bakedCover {
 // movingGround has no cover to show.
 type movingGround struct {
 	clock coverwash.Clock
+	beats audio.Beats
 	// cur is the cover shown, and prev the one it fades in over since at,
 	// nil once it has.
 	cur, prev *bakedCover
@@ -114,17 +122,20 @@ func (g *movingGround) mix(now time.Time) float32 {
 // paint paints the ground, which has a cover to show, on r, and asks for
 // its next frame while it moves: while moves is set, as it eases to a stop
 // after, and as a cover fades in. While still is set, it holds as it is.
-func (g *movingGround) paint(p *ui.Painter, r ui.Rect, look coverwash.Look, moves, still bool) {
+// While it moves, it follows the beats that hit tells, unless hit is nil
+// (groundBeats).
+func (g *movingGround) paint(p *ui.Painter, r ui.Rect, look coverwash.Look, hit func(*audio.Beats) bool, moves, still bool) {
 	gpu := groundOnGPU(p)
-	fps := movingFrames(gpu)
 	if still {
 		g.step = p.Now()
 		g.clock.Hold(g.step)
-	} else {
-		g.pace(p.Now(), fps)
+	} else if g.pace(p.Now(), g.fps(gpu)) {
 		g.clock.Step(g.step, moves)
+		if moves && hit != nil && hit(&g.beats) {
+			g.clock.Beat()
+		}
 	}
-	v := coverwash.View{From: g.cur.img, To: g.cur.img, Mix: g.mix(g.step), Time: g.clock.Time(), Look: look}
+	v := coverwash.View{From: g.cur.img, To: g.cur.img, Mix: g.mix(g.step), Time: g.clock.Time(), Zoom: g.clock.Zoom(), Look: look}
 	if v.Mix >= 1 {
 		g.prev = nil
 	} else {
@@ -136,29 +147,58 @@ func (g *movingGround) paint(p *ui.Painter, r ui.Rect, look coverwash.Look, move
 		p.Image(g.onCPU(v), r, ui.FillBox)
 	}
 	if !still && (moves || g.clock.Moving()) || g.prev != nil {
-		askFrames(p, fps)
+		askFrames(p, g.fps(gpu))
 	}
 }
 
-// pace brings step to now, fps times a second at most: what else moves in
-// the window, as the seek bar does, paints it as often as the display
-// shows, and the ground keeps its frame between its own.
-func (g *movingGround) pace(now time.Time, fps float32) {
+// pace brings step to now, fps times a second at most, and tells whether it
+// did: what else moves in the window, as the seek bar does, paints it as
+// often as the display shows, and the ground keeps its frame between its own.
+func (g *movingGround) pace(now time.Time, fps float32) bool {
 	// A quarter less: a display has a whole number of its refreshes to a
-	// frame, and one of 144 a second shows 20 of them every 48.6 ms.
-	least := time.Duration(0.75 / float64(fps) * float64(time.Second))
-	if since := now.Sub(g.step); since < 0 || since >= least {
-		g.step = now
+	// frame, and one of 144 a second shows 20 of them every 48.6 ms. A
+	// beat's frames may come sooner yet: of beatRate, a display of 90 a
+	// second shows one at each refresh, and one of 120 at every other.
+	share := 0.75
+	if g.clock.Rising() {
+		share = 0.55
 	}
+	least := time.Duration(share / float64(fps) * float64(time.Second))
+	since := now.Sub(g.step)
+	if since >= 0 && since < least {
+		return false
+	}
+	g.step = now
+	return true
 }
 
-// movingFrames is how many frames a second the ground moves at.
-func movingFrames(gpu bool) float32 {
-	if onPhone || !gpu {
+// fps is how many frames a second the ground has now: more while a beat
+// swells it.
+func (g *movingGround) fps(gpu bool) float32 {
+	switch slim := onPhone || !gpu; {
+	case g.clock.Rising() && slim:
+		return beatRateSlim
+	case g.clock.Rising():
+		return beatRate
+	case slim:
 		return movingRateSlim
 	}
 	return movingRate
 }
+
+// groundBeats is what tells a moving ground the beats of what plays, nil
+// where it doesn't follow them.
+func (s *shell) groundBeats() func(*audio.Beats) bool {
+	if !s.set.GroundBeat {
+		return nil
+	}
+	return func(b *audio.Beats) bool { return heardBeat(s, b) }
+}
+
+// heardBeat has b follow what MixMusic hears, and tells whether a beat hit
+// since b last did: never where it hears nothing, as of a Spotify device
+// elsewhere. It is a variable for tests, which play no sound.
+var heardBeat = func(s *shell, b *audio.Beats) bool { return s.svc.Player.Beat(b) }
 
 // groundOnGPU tells whether p draws on a GPU, which the shader needs to be
 // fast. It is a variable for tests, whose windows draw on none.
@@ -200,7 +240,7 @@ func (g *movingGround) onGPU(p *ui.Painter, r ui.Rect, v coverwash.View) *ui.Bit
 			from = g.prev.bmp
 		}
 		fx, e := movingShader(), v.Look.Edge
-		fx.values.Float(fx.time, float32(v.Time)).Float(fx.mix, v.Mix).Float(fx.scrim, v.Look.Scrim).Float(fx.foot, v.Look.Foot).
+		fx.values.Float(fx.time, float32(v.Time)).Float(fx.mix, v.Mix).Float(fx.zoom, float32(v.Zoom)).Float(fx.scrim, v.Look.Scrim).Float(fx.foot, v.Look.Foot).
 			Vec3(fx.edge, float32(e.R)/255, float32(e.G)/255, float32(e.B)/255).
 			Float(fx.grain, float32(math.Mod(math.Floor(v.Time*60), 1024)))
 		g.canvas.Draw(p, func(cp *ui.Painter) {
@@ -220,9 +260,9 @@ func movingCanvas(px float32) int {
 
 // movingFx is the ground's shader, and its variables.
 type movingFx struct {
-	wash                                *shader.Shader
-	values                              *shader.Values
-	time, mix, scrim, foot, edge, grain shader.Uniform
+	wash                                      *shader.Shader
+	values                                    *shader.Values
+	time, mix, zoom, scrim, foot, edge, grain shader.Uniform
 }
 
 // movingShader compiles the ground's shader the first time one shows.
@@ -230,7 +270,7 @@ var movingShader = sync.OnceValue(func() *movingFx {
 	wash := shader.MustCompile(coverwash.Shader)
 	fx := &movingFx{
 		wash: wash, values: wash.NewValues(),
-		time: wash.Uniform("Time"), mix: wash.Uniform("Mix"), scrim: wash.Uniform("Scrim"), foot: wash.Uniform("Foot"),
+		time: wash.Uniform("Time"), mix: wash.Uniform("Mix"), zoom: wash.Uniform("Zoom"), scrim: wash.Uniform("Scrim"), foot: wash.Uniform("Foot"),
 		edge: wash.Uniform("Edge"), grain: wash.Uniform("Grain"),
 	}
 	fx.values.Float(wash.Uniform("Strength"), coverwash.WarpStrength).Float(wash.Uniform("Vignette"), coverwash.Vignette).

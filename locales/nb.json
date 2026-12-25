@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "Vis ett tema når enheten er i lys modus og et annet i mørk modus. Temaet du velger nedenfor, er det for modusen den er i nå.",
   "appearanceGetMoreThemes": "hent flere temaer",
   "appearanceGround": "Bakgrunn for «Spilles nå»",
+  "appearanceGroundBeat": "Omslaget i bevegelse følger takten",
+  "appearanceGroundBeatDescription": "Det går fortere og vokser litt på kraftige slag, også bak sangteksten i fullskjerm.",
   "appearanceGroundBlur": "Uskarpt omslag",
   "appearanceGroundBlurGradient": "Uskarpt omslag med fargeovergang",
   "appearanceGroundColor": "Omslagsfarge",

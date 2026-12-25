@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "Cihaz açıq rejimdə olduqda bir temanı, tünd rejimdə olduqda başqasını göstər. Aşağıda seçdiyiniz tema indiki rejim üçündür.",
   "appearanceGetMoreThemes": "daha çox tema əldə et",
   "appearanceGround": "İndi oxunur fonu",
+  "appearanceGroundBeat": "Hərəkətli üz qabığı ritmi izləyir",
+  "appearanceGroundBeatDescription": "Güclü vuruşlarda sürətlənir və bir az böyüyür, tam ekran sözlərin arxasında da.",
   "appearanceGroundBlur": "Bulanıq üz qabığı",
   "appearanceGroundBlurGradient": "Qradiyentli bulanıq üz qabığı",
   "appearanceGroundColor": "Üz qabığı rəngi",

@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "Magpakita ng isang tema habang nasa light mode ang device at ng isa pa sa dark mode. Ang temang pipiliin mo sa ibaba ang para sa mode na nandoon ngayon.",
   "appearanceGetMoreThemes": "kumuha ng higit pang tema",
   "appearanceGround": "Background ng Tumutugtog ngayon",
+  "appearanceGroundBeat": "Sumasabay sa beat ang gumagalaw na cover",
+  "appearanceGroundBeatDescription": "Bumibilis ito at bahagyang lumalaki sa malalakas na beat, pati sa likod ng full-screen na lyrics.",
   "appearanceGroundBlur": "Malabong cover",
   "appearanceGroundBlurGradient": "Malabong cover na may gradient",
   "appearanceGroundColor": "Kulay ng cover",

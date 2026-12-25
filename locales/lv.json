@@ -253,6 +253,8 @@
   "appearanceFollowDeviceDescription": "Rādīt vienu motīvu, kamēr ierīcei ir gaišais režīms, un citu tumšajā režīmā. Zemāk izvēlētais motīvs ir tas, kas der pašreizējam režīmam.",
   "appearanceGetMoreThemes": "iegūt vairāk motīvu",
   "appearanceGround": "Lapas Tagad skan fons",
+  "appearanceGroundBeat": "Kustīgais vāciņš seko ritmam",
+  "appearanceGroundBeatDescription": "Spēcīgos sitienos tas paātrinās un nedaudz palielinās, arī aiz pilnekrāna dziesmas vārdiem.",
   "appearanceGroundBlur": "Izplūdis vāciņš",
   "appearanceGroundBlurGradient": "Izplūdis vāciņš ar krāsu pāreju",
   "appearanceGroundColor": "Vāciņa krāsa",

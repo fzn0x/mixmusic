@@ -8,6 +8,7 @@ import (
 	"math/rand/v2"
 	"net/url"
 	"time"
+	"weak"
 
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -18,9 +19,13 @@ import (
 )
 
 const (
-	// artBudget bounds the pixels of the artwork kept, in bytes: what shows
-	// fits, and some of what showed.
-	artBudget = 48 << 20
+	// artBudget and artMaxBudget are the least and the most of the pixels of
+	// artwork the cache keeps, in bytes (budgetFor).
+	artBudget    = 16 << 20
+	artMaxBudget = 48 << 20
+	// artKeep is how long the cache keeps an image after what showed it
+	// goes, for the way back to it not to blink (#1552).
+	artKeep = time.Minute
 	// artFirstRetry is how long an image that couldn't load waits at
 	// first, doubling with each failure up to artMaxRetry; an address that
 	// gives no image waits artMissingRetry.
@@ -51,11 +56,18 @@ type artKey struct {
 type artEntry struct {
 	// ver counts the entry's changes: what shows the image follows it.
 	ver *ui.Signal[int]
+	// bmp is the image while the cache keeps it.
 	bmp *ui.Bitmap
 	// baked is the image of a key of baked, whose bitmap is bmp.
 	baked *bakedCover
 	size  int
-	used  uint64
+	// shown and shownBaked are the image once the cache let go of it: it
+	// lasts for as long as something shows it.
+	shown      weak.Pointer[ui.Bitmap]
+	shownBaked weak.Pointer[bakedCover]
+	// used orders the entries by their last use, which was at usedAt.
+	used   uint64
+	usedAt time.Time
 	// waking is set while a timer waits to try the image again.
 	waking bool
 	// host is the address's host.
@@ -92,14 +104,19 @@ type artworks struct {
 	src    artSource
 	m      map[artKey]*artEntry
 	bytes  int
+	// budget bounds bytes.
+	budget int
 	clock  uint64
 	// phosphor tints the artwork as the theme asks.
 	phosphor bool
 	// failing are the hosts whose images failed, until one loads.
 	failing map[string]bool
-	// now is time.Now, and jitter picks a wait from half of d to d: tests
-	// replace them.
+	// resting is set while rest waits to run.
+	resting bool
+	// now is time.Now, after runs fn once d passed, and jitter picks a wait
+	// from half of d to d: tests replace them.
 	now    func() time.Time
+	after  func(d time.Duration, fn func())
 	jitter func(d time.Duration) time.Duration
 }
 
@@ -108,8 +125,10 @@ func newArtworks(update func(func()), src artSource) *artworks {
 		update:  update,
 		src:     src,
 		m:       map[artKey]*artEntry{},
+		budget:  artBudget,
 		failing: map[string]bool{},
 		now:     time.Now,
+		after:   func(d time.Duration, fn func()) { time.AfterFunc(d, fn) },
 		jitter:  func(d time.Duration) time.Duration { return d/2 + rand.N(d/2+1) },
 	}
 }
@@ -131,10 +150,13 @@ func (a *artworks) held(rawURL string, px int, large bool) *ui.Bitmap {
 	if px <= 0 {
 		return nil
 	}
-	if e := a.m[artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor, large: large}]; e != nil {
-		return e.bmp
+	k := artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor, large: large}
+	e := a.m[k]
+	if e == nil {
+		return nil
 	}
-	return nil
+	a.use(k, e)
+	return e.bmp
 }
 
 // farAway is a margin past any page's length, for InView: every element
@@ -210,12 +232,12 @@ func (a *artworks) lookup(k artKey) *ui.Bitmap {
 }
 
 // entry is what the cache keeps for k, which loads if it hasn't, or nil for
-// no address.
+// no address. What asks shows the image, and holds it: as the binding or the
+// effect that asked runs again or goes, the cache keeps it for artKeep more.
 func (a *artworks) entry(k artKey) *artEntry {
 	if k.url == "" {
 		return nil
 	}
-	a.clock++
 	e, ok := a.m[k]
 	if !ok {
 		e = &artEntry{ver: ui.NewSignal(0)}
@@ -225,9 +247,15 @@ func (a *artworks) entry(k artKey) *artEntry {
 		a.m[k] = e
 	}
 	e.ver.Get()
-	e.used = a.clock
+	a.use(k, e)
 	switch now := a.now(); {
-	case e.bmp != nil, e.loading:
+	case e.bmp != nil:
+		ui.OnCleanup(func() {
+			if a.m[k] == e {
+				a.use(k, e)
+			}
+		})
+	case e.loading:
 	case now.Before(e.retryAt):
 		if !e.waking {
 			e.waking = true
@@ -287,14 +315,14 @@ func (a *artworks) fetch(k artKey, e *artEntry) {
 		}
 		e.bmp, e.baked, e.size, e.fails, e.retryAt = bmp, baked, size, 0, time.Time{}
 		a.bytes += e.size
-		a.evict()
+		a.use(k, e)
 		e.changed()
 		if a.failing[e.host] {
 			// The host answers again: the images that failed as the
 			// network did try again at once.
 			delete(a.failing, e.host)
 			for _, o := range a.m {
-				if o.host == e.host && o.bmp == nil && !o.loading && o.temporary {
+				if o.host == e.host && o.bmp == nil && !o.loading && o.fails > 0 && o.temporary {
 					o.retryAt = time.Time{}
 					o.changed()
 				}
@@ -439,6 +467,60 @@ func scaleDown(img image.Image, px int) image.Image {
 	return dst
 }
 
+// use notes that k's image shows, or did until now, and keeps it for
+// artKeep, taking it back from what shows it if the cache let go of it.
+func (a *artworks) use(k artKey, e *artEntry) {
+	a.clock++
+	e.used, e.usedAt = a.clock, a.now()
+	if e.bmp == nil {
+		bmp, baked := e.shown.Value(), e.shownBaked.Value()
+		if bmp == nil || k.baked && baked == nil {
+			return // it never loaded, or it went
+		}
+		e.bmp, e.baked = bmp, baked
+		a.bytes += e.size
+	}
+	a.evict()
+	a.restLater()
+}
+
+// letGo leaves e's image to what shows it: where nothing does, its memory
+// is free.
+func (a *artworks) letGo(e *artEntry) {
+	e.shown, e.shownBaked = weak.Make(e.bmp), weak.Make(e.baked)
+	e.bmp, e.baked = nil, nil
+	a.bytes -= e.size
+}
+
+// restLater has rest run after artKeep, once.
+func (a *artworks) restLater() {
+	if a.resting {
+		return
+	}
+	a.resting = true
+	a.after(artKeep, func() { a.update(a.rest) })
+}
+
+// rest lets go of the images that nothing used for artKeep, and forgets
+// those that went since, for a window left on a page to keep no more than
+// it shows.
+func (a *artworks) rest() {
+	a.resting = false
+	now := a.now()
+	for k, e := range a.m {
+		switch {
+		case e.loading || e.fails > 0 || now.Sub(e.usedAt) < artKeep:
+		case e.bmp != nil:
+			a.letGo(e)
+		case e.shown.Value() == nil:
+			delete(a.m, k)
+		}
+	}
+	if a.bytes > 0 {
+		a.restLater()
+	}
+}
+
 // trim drops every image the cache keeps, as the system runs short of
 // memory (#907): what shows stays, held by its element, and loads again
 // from the store on the disk once it shows anew.
@@ -451,22 +533,26 @@ func (a *artworks) trim() {
 	}
 }
 
-// evict drops the images looked up least recently, past the budget: one
-// that still shows stays, held by its element, until it goes.
+// evict lets go of the images used least recently, past the budget.
 func (a *artworks) evict() {
-	for a.bytes > artBudget {
-		var oldest artKey
-		var found bool
-		var min uint64
-		for k, e := range a.m {
-			if e.bmp != nil && (!found || e.used < min) {
-				oldest, min, found = k, e.used, true
+	for a.bytes > a.budget {
+		var oldest *artEntry
+		for _, e := range a.m {
+			if e.bmp != nil && (oldest == nil || e.used < oldest.used) {
+				oldest = e
 			}
 		}
-		if !found {
+		if oldest == nil {
 			return
 		}
-		a.bytes -= a.m[oldest].size
-		delete(a.m, oldest)
+		a.letGo(oldest)
 	}
+}
+
+// budgetFor is the budget for a window of w by h pixels: three times its
+// own. Covers load at up to about twice the pixels they show at (bucket), so
+// that is what the page that shows and the one before it take, for the way
+// back to it.
+func budgetFor(w, h float32) int {
+	return min(max(3*4*int(w)*int(h), artBudget), artMaxBudget)
 }

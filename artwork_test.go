@@ -5,11 +5,15 @@ import (
 	"errors"
 	"image"
 	"image/color"
+	"runtime"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/ui"
+
 	"github.com/fzn0x/mixmusic/internal/artwork"
+	"github.com/fzn0x/mixmusic/internal/coverwash"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 )
@@ -227,6 +231,153 @@ func TestScaleDown(t *testing.T) {
 		if got.Dx() != c.ww || got.Dy() != c.wh {
 			t.Errorf("%dx%d at %d: %dx%d", c.w, c.h, c.px, got.Dx(), got.Dy())
 		}
+	}
+}
+
+// largeArt is a source whose every image takes 4 MB.
+type largeArt struct{ scriptedArt }
+
+func (s *largeArt) Image(ctx context.Context, rawURL string) (image.Image, error) {
+	if _, err := s.scriptedArt.Image(ctx, rawURL); err != nil {
+		return nil, err
+	}
+	return image.NewRGBA(image.Rect(0, 0, 1024, 1024)), nil
+}
+
+// TestArtworkBudget keeps no more images than the budget, and gives those
+// that show past it, held by their elements, without loading them again.
+func TestArtworkBudget(t *testing.T) {
+	src := &largeArt{}
+	a := newTestArt(src)
+	urls := []string{"a", "b", "c", "d", "e", "f", "g"}
+	shown := map[string]*ui.Bitmap{}
+	for _, u := range urls {
+		a.get(u, 1024)
+		a.settle(t)
+		shown[u] = a.get(u, 1024)
+	}
+	for range 2 {
+		for _, u := range urls {
+			if b := a.get(u, 1024); b == nil || b != shown[u] {
+				t.Errorf("%s shows, and isn't the image the cache gives", u)
+			}
+			if a.bytes > a.budget {
+				t.Errorf("the images keep %d bytes, past the budget", a.bytes)
+			}
+		}
+	}
+	runtime.KeepAlive(shown)
+	for _, u := range urls {
+		if n := src.count(u); n != 1 {
+			t.Errorf("%s loaded %d times, want once", u, n)
+		}
+	}
+}
+
+// TestBudgetFor keeps three times the window's pixels, within reason.
+func TestBudgetFor(t *testing.T) {
+	for _, c := range []struct {
+		w, h float32
+		want int
+	}{{390, 844, artBudget}, {1920, 1080, 3 * 4 * 1920 * 1080}, {3840, 2160, artMaxBudget}} {
+		if got := budgetFor(c.w, c.h); got != c.want {
+			t.Errorf("%v by %v pixels: %d bytes, want %d", c.w, c.h, got, c.want)
+		}
+	}
+}
+
+// TestArtworkRests keeps an image for artKeep after its last use, then
+// leaves it to what shows it, and forgets it once nothing does.
+func TestArtworkRests(t *testing.T) {
+	src := &scriptedArt{}
+	a := newTestArt(src)
+	var rests []func()
+	a.after = func(d time.Duration, fn func()) {
+		if d != artKeep {
+			t.Errorf("the cache rests after %v, not %v", d, artKeep)
+		}
+		rests = append(rests, fn)
+	}
+	// rest runs the one that waits, d on.
+	rest := func(d time.Duration) {
+		t.Helper()
+		if len(rests) != 1 {
+			t.Fatalf("%d rests wait, want 1", len(rests))
+		}
+		a.at = a.at.Add(d)
+		fn := rests[0]
+		rests = nil
+		go fn()
+		(<-a.updates)()
+	}
+	const cover = "https://i.ytimg.com/vi/a/hq.jpg"
+	a.get(cover, 64)
+	a.settle(t)
+	if rest(artKeep - time.Second); a.bytes == 0 {
+		t.Fatal("the cache let go of an image used less than artKeep ago")
+	}
+	shown := a.get(cover, 64)
+	if rest(artKeep); a.bytes != 0 || a.entry(cover).bmp != nil {
+		t.Errorf("artKeep on, the images keep %d bytes, want none", a.bytes)
+	}
+	if len(rests) != 0 {
+		t.Error("the cache rests again with nothing to let go of")
+	}
+	runtime.GC()
+	if a.get(cover, 64) != shown {
+		t.Error("the image that shows isn't the cache's")
+	}
+	if a.bytes == 0 {
+		t.Error("the cache didn't take back the image that shows")
+	}
+	runtime.KeepAlive(shown)
+	shown = nil
+	rest(artKeep)
+	runtime.GC()
+	a.restLater()
+	if rest(artKeep); a.entry(cover) != nil {
+		t.Error("the cache keeps the entry of an image that went")
+	}
+	a.get(cover, 64)
+	if a.settle(t); a.get(cover, 64) == nil || src.count(cover) != 2 {
+		t.Errorf("the image that went loaded %d times, want 2", src.count(cover))
+	}
+}
+
+// TestArtworkRestsBaked is TestArtworkRests for the moving ground's cover,
+// whose pixels stay beside its bitmap's.
+func TestArtworkRestsBaked(t *testing.T) {
+	a := newTestArt(&scriptedArt{})
+	a.after = func(time.Duration, func()) {}
+	const cover = "https://i.ytimg.com/vi/a/hq.jpg"
+	a.baked(cover, groundInks{})
+	a.settle(t)
+	shown, _ := a.baked(cover, groundInks{})
+	if shown == nil {
+		t.Fatal("the cover never baked")
+	}
+	a.at = a.at.Add(artKeep)
+	if a.rest(); a.bytes != 0 {
+		t.Errorf("artKeep on, the images keep %d bytes, want none", a.bytes)
+	}
+	runtime.GC()
+	if c, none := a.baked(cover, groundInks{}); c != shown || none {
+		t.Error("the cover that shows isn't the cache's")
+	}
+	runtime.KeepAlive(shown)
+	// Its bitmap alone, as a frame may still hold it, isn't the cover.
+	shown = nil
+	bmp := a.m[artKey{url: cover, px: coverwash.Size, baked: true}].bmp
+	a.at = a.at.Add(artKeep)
+	a.rest()
+	runtime.GC()
+	if c, _ := a.baked(cover, groundInks{}); c != nil {
+		t.Error("the cache gives a cover that went")
+	}
+	runtime.KeepAlive(bmp)
+	a.settle(t)
+	if c, _ := a.baked(cover, groundInks{}); c == nil {
+		t.Error("the cover that went didn't load again")
 	}
 }
 

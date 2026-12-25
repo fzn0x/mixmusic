@@ -760,9 +760,12 @@ func (s *shell) artAt(images []media.Image, size float32) string {
 
 // notePixels keeps the device pixels of a DIP the window paints at, for
 // the sizes of its artwork, which load again at the new size as the window
-// moves to a display of another scale.
-func (s *shell) notePixels(p *ui.Painter, _ ui.Rect) {
-	if sc := p.Scale(); sc != s.pixelScale {
+// moves to a display of another scale, and what the cache keeps of it, by
+// the window's size.
+func (s *shell) notePixels(p *ui.Painter, r ui.Rect) {
+	sc := p.Scale()
+	s.art.budget = budgetFor(r.W*sc, r.H*sc)
+	if sc != s.pixelScale {
 		s.pixelScale = sc
 		s.update(func() { s.scale.Set(sc) })
 	}

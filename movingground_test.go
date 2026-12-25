@@ -5,6 +5,7 @@ import (
 	"errors"
 	"image"
 	"image/color"
+	"runtime"
 	"slices"
 	"testing"
 	"time"
@@ -149,6 +150,31 @@ func TestMovingGroundComesPaused(t *testing.T) {
 			tt.Frame()
 		})
 	})
+}
+
+// TestMovingGroundOutlastsItsRest leaves a paused song on the page for longer
+// than the cache keeps a cover: back from another page, it comes at once.
+func TestMovingGroundOutlastsItsRest(t *testing.T) {
+	s, tt := washShell(t)
+	s.p.Toggle()
+	s.settle(t, func(st player.State) bool { return !st.Playing })
+	drain(s)
+	tt.Frame()
+	at := time.Now().Add(2 * artKeep)
+	s.art.now = func() time.Time { return at }
+	s.art.rest()
+	show(s, tt, "/")
+	if s.coverGround.moving.cur != nil {
+		t.Fatal("another page keeps the ground's cover")
+	}
+	runtime.GC()
+	gate := make(chan struct{})
+	defer close(gate)
+	s.art.src = gated{quarters{}, gate}
+	show(s, tt, "/now-playing")
+	if s.coverGround.moving.cur == nil {
+		t.Error("back on the page, the ground's cover loads again")
+	}
 }
 
 func comesPaused(t *testing.T, open func(s *shell, tt *ui.Tester)) {

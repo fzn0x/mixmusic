@@ -40224,6 +40224,66 @@ func (msgs Messages) LyricsLookDuetsDesc() string {
 	return Catalog.Format(msgs.locale, "lyricsLookDuetsDesc", nil)
 }
 
+// LyricsLookFace says "Lyrics typeface"
+// in the language the app shows.
+//
+// The title of a row of Settings › Playback › Lyrics, and the name of
+// its menu: the typeface the lyrics are set in. Its first choice is
+// lyricsLookFaceDefault; the others are names of typefaces.
+func LyricsLookFace() string {
+	return Catalog.Say("lyricsLookFace", nil)
+}
+
+// LyricsLookFace says "Lyrics typeface"
+// in the language of msgs.
+//
+// The title of a row of Settings › Playback › Lyrics, and the name of
+// its menu: the typeface the lyrics are set in. Its first choice is
+// lyricsLookFaceDefault; the others are names of typefaces.
+func (msgs Messages) LyricsLookFace() string {
+	return Catalog.Format(msgs.locale, "lyricsLookFace", nil)
+}
+
+// LyricsLookFaceDefault says "The style's"
+// in the language the app shows.
+//
+// The first choice of lyricsLookFace, a short label: the typeface of the
+// lyrics style chosen in Appearance › Lyrics style, as
+// appearanceTypefaceTheme is the theme's.
+func LyricsLookFaceDefault() string {
+	return Catalog.Say("lyricsLookFaceDefault", nil)
+}
+
+// LyricsLookFaceDefault says "The style's"
+// in the language of msgs.
+//
+// The first choice of lyricsLookFace, a short label: the typeface of the
+// lyrics style chosen in Appearance › Lyrics style, as
+// appearanceTypefaceTheme is the theme's.
+func (msgs Messages) LyricsLookFaceDefault() string {
+	return Catalog.Format(msgs.locale, "lyricsLookFaceDefault", nil)
+}
+
+// LyricsLookFaceDesc says "The face of the lyrics, the full-screen ones too. With “The style's”, those keep their style's face, and the othe…"
+// in the language the app shows.
+//
+// Under lyricsLookFace, in Settings › Playback › Lyrics. “The
+// style's” is lyricsLookFaceDefault; the text's is the typeface of the
+// rest of MixMusic, set in Appearance › Typeface.
+func LyricsLookFaceDesc() string {
+	return Catalog.Say("lyricsLookFaceDesc", nil)
+}
+
+// LyricsLookFaceDesc says "The face of the lyrics, the full-screen ones too. With “The style's”, those keep their style's face, and the othe…"
+// in the language of msgs.
+//
+// Under lyricsLookFace, in Settings › Playback › Lyrics. “The
+// style's” is lyricsLookFaceDefault; the text's is the typeface of the
+// rest of MixMusic, set in Appearance › Typeface.
+func (msgs Messages) LyricsLookFaceDesc() string {
+	return Catalog.Format(msgs.locale, "lyricsLookFaceDesc", nil)
+}
+
 // LyricsLookOthers says "Other lines"
 // in the language the app shows.
 //

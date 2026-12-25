@@ -533,8 +533,9 @@ shows is unsure (`presence.unsure`), so the next report goes whatever it
 is, even of nothing playing. MixMusic coming back to the foreground
 (`mygo.Power.OnResume`, `presence.woke`) ends the wait, starts the waits
 from the first again, and sends the newest report again at once,
-whatever was last sent, as the status may have gone with MixMusic's
-window and the player sends none while paused. Meanwhile
+whatever was last sent, as the status may have gone meanwhile, as with a
+Discord app that Android ended, and the player sends none while paused.
+Meanwhile
 `app.PhoneDiscordMissing` is set, and the group says under its switch
 that the status didn't reach Discord, as the Discord app isn't
 installed, signed in or answering, or the application ID is wrong, which

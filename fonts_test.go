@@ -34,7 +34,7 @@ func TestFacesRegistered(t *testing.T) {
 			have[f.Name] = true
 		}
 	}
-	for _, family := range []string{face, faceSemilight, faceRound, faceMaterial, faceArchivo} {
+	for _, family := range []string{face, faceSemilight, faceRound, faceMaterial, faceArchivo, faceInter} {
 		if !have[family] {
 			t.Errorf("%s isn't registered: %v", family, have)
 		}
@@ -43,7 +43,7 @@ func TestFacesRegistered(t *testing.T) {
 		}
 	}
 	notices := fontNotices()
-	for _, want := range []string{"Roboto Flex Project Authors", "Archivo Project Authors"} {
+	for _, want := range []string{"Roboto Flex Project Authors", "Archivo Project Authors", "Inter Project Authors"} {
 		found := false
 		for _, n := range notices {
 			found = found || strings.Contains(n.Text, want)

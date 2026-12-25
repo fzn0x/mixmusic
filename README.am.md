@@ -247,8 +247,9 @@ MixMusic የተገነባው በእነዚህ ፕሮጀክቶች ላይ ነው፦
 - **[FFmpeg](https://ffmpeg.org)**፣ የdecoderዎቹ ሙከራዎች የሚያነጻጽሩት።
 - **[Selawik](https://github.com/microsoft/Selawik)**፣
   **[Quicksand](https://github.com/andrew-paglinawan/QuicksandFamily)**፣
-  **[Roboto Flex](https://github.com/googlefonts/roboto-flex)** እና
-  **[Archivo](https://github.com/Omnibus-Type/Archivo)**፣ የመስኮቶቹ ፊደል ቅርጾች።
+  **[Roboto Flex](https://github.com/googlefonts/roboto-flex)**፣
+  **[Archivo](https://github.com/Omnibus-Type/Archivo)** እና
+  **[Inter](https://github.com/rsms/inter)**፣ የመስኮቶቹ ፊደል ቅርጾች።
 - **[Material Color Utilities](https://github.com/material-foundation/material-color-utilities)**፣
   የMaterial ገጽታዎች ቀለሞች ፖርት የሆኑበት የHCT የቀለም ሳይንስ ባለቤት።
 - **[FCast](https://docs.fcast.org)**፣ MixMusic በFCast ተቀባዮች ላይ የሚጫወትበት ክፍት
@@ -286,7 +287,8 @@ MixMusic ሁለት ፈቃዶች አሉት፦ በ[MIT ፈቃድ](LICENSE-MIT) ወ
 Public License፣ ስሪት 3](LICENSE-GPL) ከመረጡት ጋር ይጠቀሙት። መዋጮዎች በሁለቱም
 ስር ተቀባይነት አላቸው። በ`fonts` ውስጥ ያሉት ፊደል ቅርጾች በSIL Open Font License
 ስር ናቸው፦ [የSelawik](fonts/OFL.txt)፣ [የQuicksand](fonts/quicksand-OFL.txt)፣
-[የRoboto Flex](fonts/robotoflex-OFL.txt) እና [የArchivo](fonts/archivo-OFL.txt)።
+[የRoboto Flex](fonts/robotoflex-OFL.txt)፣ [የArchivo](fonts/archivo-OFL.txt) እና
+[የInter](fonts/interdisplay-OFL.txt)።
 የOpus decoder የlibopus ፖርት ነው፣ በ[BSD ፈቃዱ](opus/LICENSE.libopus) ስር፤
 የAAC decoder ከSharpJaad የተገኘ ነው፣ በ[MIT ፈቃዱ](aac/LICENSE.sharpjaad) ስር፤
 የHCT የቀለም ሳይንስም የMaterial Color Utilities ፖርት ነው፣ በ

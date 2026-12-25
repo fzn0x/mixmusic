@@ -244,8 +244,9 @@ An gina MixMusic a kan waɗannan ayyuka:
   da shi.
 - **[Selawik](https://github.com/microsoft/Selawik)**,
   **[Quicksand](https://github.com/andrew-paglinawan/QuicksandFamily)**,
-  **[Roboto Flex](https://github.com/googlefonts/roboto-flex)** da
-  **[Archivo](https://github.com/Omnibus-Type/Archivo)**, haruffan tagogi.
+  **[Roboto Flex](https://github.com/googlefonts/roboto-flex)**,
+  **[Archivo](https://github.com/Omnibus-Type/Archivo)** da
+  **[Inter](https://github.com/rsms/inter)**, haruffan tagogi.
 - **[Material Color Utilities](https://github.com/material-foundation/material-color-utilities)**,
   wanda launukan jigogin Material fassarar kimiyyar launi ta HCT ɗinsa ne.
 - **[FCast](https://docs.fcast.org)**, buɗaɗɗiyar yarjejeniyar sadarwa wadda
@@ -287,8 +288,9 @@ MixMusic yana da lasisi biyu: yi amfani da shi a ƙarƙashin
 gudummawa a ƙarƙashin duka biyun. Haruffan da ke `fonts` suna ƙarƙashin SIL
 Open Font License: [na Selawik](fonts/OFL.txt),
 [na Quicksand](fonts/quicksand-OFL.txt),
-[na Roboto Flex](fonts/robotoflex-OFL.txt) da
-[na Archivo](fonts/archivo-OFL.txt). Decoder na Opus fassara ne na libopus,
+[na Roboto Flex](fonts/robotoflex-OFL.txt),
+[na Archivo](fonts/archivo-OFL.txt) da
+[na Inter](fonts/interdisplay-OFL.txt). Decoder na Opus fassara ne na libopus,
 a ƙarƙashin [lasisin BSD ɗinsa](opus/LICENSE.libopus), decoder na AAC ya samo
 asali daga SharpJaad, a ƙarƙashin [lasisin MIT ɗinsa](aac/LICENSE.sharpjaad),
 kuma kimiyyar launi ta HCT fassara ce ta Material Color Utilities, a ƙarƙashin

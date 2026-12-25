@@ -244,8 +244,9 @@ O MixMusic é construído sobre estes projetos:
   comparam.
 - **[Selawik](https://github.com/microsoft/Selawik)**,
   **[Quicksand](https://github.com/andrew-paglinawan/QuicksandFamily)**,
-  **[Roboto Flex](https://github.com/googlefonts/roboto-flex)** e
-  **[Archivo](https://github.com/Omnibus-Type/Archivo)**, as fontes das
+  **[Roboto Flex](https://github.com/googlefonts/roboto-flex)**,
+  **[Archivo](https://github.com/Omnibus-Type/Archivo)** e
+  **[Inter](https://github.com/rsms/inter)**, as fontes das
   janelas.
 - **[Material Color Utilities](https://github.com/material-foundation/material-color-utilities)**,
   de quem a ciência de cor HCT, da qual vêm as cores dos temas Material, é um
@@ -286,8 +287,9 @@ O MixMusic tem licença dupla: use-o sob a [licença MIT](LICENSE-MIT) ou a
 As contribuições são aceitas sob as duas. As fontes em `fonts` estão sob a
 SIL Open Font License: a do [Selawik](fonts/OFL.txt), a do
 [Quicksand](fonts/quicksand-OFL.txt), a do
-[Roboto Flex](fonts/robotoflex-OFL.txt) e a do
-[Archivo](fonts/archivo-OFL.txt). O decodificador Opus é um port do
+[Roboto Flex](fonts/robotoflex-OFL.txt), a do
+[Archivo](fonts/archivo-OFL.txt) e a da
+[Inter](fonts/interdisplay-OFL.txt). O decodificador Opus é um port do
 libopus, sob [a licença BSD dele](opus/LICENSE.libopus), o decodificador AAC
 deriva do SharpJaad, sob [a licença MIT dele](aac/LICENSE.sharpjaad), e a
 ciência de cor HCT é um port do Material Color Utilities, sob

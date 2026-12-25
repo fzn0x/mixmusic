@@ -26,6 +26,10 @@ import (
 // them first.
 var ownFaces = []string{face, faceRound, faceMaterial, faceArchivo}
 
+// ownCuts are the single weights MixMusic carries under families of their
+// own, each for one use, which the menus leave out.
+var ownCuts = []string{faceSemilight, faceInter}
+
 // userFontsOnce registers the font files of the data folder once.
 var userFontsOnce sync.Once
 
@@ -42,7 +46,7 @@ func (s *shell) registerUserFonts() {
 // registerUserFont registers a font file the user added under its family,
 // unless MixMusic carries a face of that family.
 func registerUserFont(f app.FontFile) error {
-	if slices.Contains(ownFaces, f.Family) || f.Family == faceSemilight {
+	if slices.Contains(ownFaces, f.Family) || slices.Contains(ownCuts, f.Family) {
 		return nil
 	}
 	return ui.RegisterFont(f.Data, f.Family)
@@ -130,7 +134,7 @@ func faceChoices(first, file, current string) []string {
 		}
 	}
 	for _, f := range ui.FontFamilies() {
-		if f.Name != faceSemilight && !slices.Contains(out, f.Name) {
+		if !slices.Contains(ownCuts, f.Name) && !slices.Contains(out, f.Name) {
 			out = append(out, f.Name)
 		}
 	}

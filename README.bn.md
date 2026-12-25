@@ -248,8 +248,9 @@ MixMusic এই প্রজেক্টগুলোর ওপর দাঁড�
 - **[FFmpeg](https://ffmpeg.org),** যার সঙ্গে ডিকোডারগুলোর টেস্ট তুলনা করে।
 - **[Selawik](https://github.com/microsoft/Selawik),**
   **[Quicksand](https://github.com/andrew-paglinawan/QuicksandFamily),**
-  **[Roboto Flex](https://github.com/googlefonts/roboto-flex)** ও
-  **[Archivo](https://github.com/Omnibus-Type/Archivo),** উইন্ডোগুলোর
+  **[Roboto Flex](https://github.com/googlefonts/roboto-flex),**
+  **[Archivo](https://github.com/Omnibus-Type/Archivo)** ও
+  **[Inter](https://github.com/rsms/inter),** উইন্ডোগুলোর
   টাইপফেস।
 - **[Material Color Utilities](https://github.com/material-foundation/material-color-utilities),**
   যার HCT কালার সায়েন্সের পোর্ট হলো Material থিমগুলোর রং।
@@ -288,8 +289,9 @@ MixMusic দ্বৈত-লাইসেন্সযুক্ত: এটি ব�
 আপনার পছন্দ। অবদান দুটির অধীনেই গৃহীত হয়। `fonts`-এর টাইপফেসগুলো SIL Open
 Font License-এর অধীনে: [Selawik-এরটি](fonts/OFL.txt),
 [Quicksand-এরটি](fonts/quicksand-OFL.txt),
-[Roboto Flex-এরটি](fonts/robotoflex-OFL.txt) এবং
-[Archivo-এরটি](fonts/archivo-OFL.txt)। Opus ডিকোডার libopus-এর পোর্ট, [এর BSD
+[Roboto Flex-এরটি](fonts/robotoflex-OFL.txt),
+[Archivo-এরটি](fonts/archivo-OFL.txt) এবং
+[Inter-এরটি](fonts/interdisplay-OFL.txt)। Opus ডিকোডার libopus-এর পোর্ট, [এর BSD
 লাইসেন্সের](opus/LICENSE.libopus) অধীনে, AAC ডিকোডার SharpJaad থেকে উদ্ভূত,
 [এর MIT লাইসেন্সের](aac/LICENSE.sharpjaad) অধীনে, আর HCT কালার সায়েন্স
 Material Color Utilities-এর পোর্ট, [এর Apache লাইসেন্সের](internal/hct/LICENSE.material-color-utilities)

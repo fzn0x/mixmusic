@@ -245,8 +245,9 @@ MixMusic dibangun di atas proyek-proyek berikut:
   decoder.
 - **[Selawik](https://github.com/microsoft/Selawik)**,
   **[Quicksand](https://github.com/andrew-paglinawan/QuicksandFamily)**,
-  **[Roboto Flex](https://github.com/googlefonts/roboto-flex)** dan
-  **[Archivo](https://github.com/Omnibus-Type/Archivo)**, jenis huruf yang
+  **[Roboto Flex](https://github.com/googlefonts/roboto-flex)**,
+  **[Archivo](https://github.com/Omnibus-Type/Archivo)**, dan
+  **[Inter](https://github.com/rsms/inter)**, jenis huruf yang
   dipakai di jendela aplikasi.
 - **[Material Color Utilities](https://github.com/material-foundation/material-color-utilities)**,
   yang ilmu warna HCT-nya diportkan menjadi warna-warna tema Material.
@@ -290,8 +291,9 @@ pilih. Kontribusi diterima di bawah kedua lisensi tersebut. Jenis huruf di
 `fonts` berada di bawah SIL Open Font License:
 [lisensi Selawik](fonts/OFL.txt),
 [lisensi Quicksand](fonts/quicksand-OFL.txt),
-[lisensi Roboto Flex](fonts/robotoflex-OFL.txt), dan
-[lisensi Archivo](fonts/archivo-OFL.txt). Decoder Opus adalah port dari
+[lisensi Roboto Flex](fonts/robotoflex-OFL.txt),
+[lisensi Archivo](fonts/archivo-OFL.txt), dan
+[lisensi Inter](fonts/interdisplay-OFL.txt). Decoder Opus adalah port dari
 libopus, di bawah [lisensi BSD-nya](opus/LICENSE.libopus), decoder AAC
 berasal dari SharpJaad, di bawah [lisensi MIT-nya](aac/LICENSE.sharpjaad),
 dan ilmu warna HCT adalah port dari Material Color Utilities, di bawah

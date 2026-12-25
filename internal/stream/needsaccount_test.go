@@ -94,7 +94,7 @@ func TestSignedInOnlyWords(t *testing.T) {
 		{"on, another Google account", premium, noSession(AccountNotFirst), AccountNotFirst,
 			why + "; your account is asked only while MixMusic uses the first Google account of your session, in Settings › Accounts", 0},
 		{"on, data saver", premium, func(r *Resolver) { r.SetQuality(QualitySaver) }, AccountSaver,
-			why + "; your account is asked only at the best Quality, in Settings › Playback", 0},
+			why + "; data saver never asks as your account: choose Normal or High in Settings › Playback", 0},
 		{"on, no runtime", premium, func(r *Resolver) { r.Tools.Configure(yes(t), "none-such") }, AccountNoTools,
 			why + "; asking as your account takes yt-dlp and a JavaScript runtime, in Settings › Playback › Tools", 0},
 		{"on, refused the account too", func(context.Context) ([]byte, error) { return nil, signInRequired() }, nil,
@@ -167,7 +167,7 @@ func TestAccountStepsInTheDetails(t *testing.T) {
 
 	r, _ := signedInOnly(t, premium, func(r *Resolver) { r.SetQuality(QualitySaver) })
 	_, err := r.Resolve(context.Background(), testID)
-	if got, want := stepsOf(t, err), [][2]string{{"as your account", "not asked: Quality is data saver"}, {"yt-dlp", why}}; !slices.Equal(got, want) {
+	if got, want := stepsOf(t, err), [][2]string{{"as your account", "not asked: the quality is data saver's"}, {"yt-dlp", why}}; !slices.Equal(got, want) {
 		t.Errorf("data saver: steps %q, want %q", got, want)
 	}
 

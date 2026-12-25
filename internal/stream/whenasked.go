@@ -77,12 +77,20 @@ func (r *Resolver) takeOnce(videoID string) bool {
 	return once
 }
 
-// everyTrack reports whether the user asks for every stream as their
-// account (SetAsAccount).
-func (r *Resolver) everyTrack() bool {
+// everyTrack reports whether the user asks for every stream of quality as
+// their account (every).
+func (r *Resolver) everyTrack(quality Quality) bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	return r.asAccount
+	return r.every(quality)
+}
+
+// every reports whether the user asks for every stream of quality as their
+// account (SetAsAccount): but at QualityNormal, whose streams YouTube gives
+// signed out too, faster, so that Every track asks there as Only when
+// YouTube asks to sign in does. It runs under the resolver's mutex.
+func (r *Resolver) every(quality Quality) bool {
+	return r.asAccount && quality != QualityNormal
 }
 
 // asksToSignIn reports whether err, why the signed-out ways found no
@@ -103,13 +111,13 @@ func asksToSignIn(err error) bool {
 // once: the account isn't asked for it again for refusalMark. Every
 // track's runs leave no mark: its marks are of the streams YouTube
 // refused (refused).
-func (r *Resolver) markAsked(videoID string, err error, first, again accountTry) {
+func (r *Resolver) markAsked(videoID string, quality Quality, err error, first, again accountTry) {
 	if !asksToSignIn(err) || first.skip != "" && again.skip != "" {
 		return
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if !r.asAccount {
+	if !r.every(quality) {
 		r.mark(videoID)
 	}
 }

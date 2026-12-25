@@ -1019,8 +1019,9 @@ func (f playerFormat) stream() Stream {
 // of the audio track want, a track or a language, asks for, its original
 // for "" (chosenTrack): the best or the smallest Opus stream of the track,
 // else, for a video YouTube has only in AAC, its AAC-LC stream. A video
-// whose Opus streams need yt-dlp goes to yt-dlp, which finds them. length
-// is the video's, 0 when unknown.
+// whose Opus streams need yt-dlp goes to yt-dlp, which finds them. Asked
+// signed out, YouTube lists none of Premium's, so that the best is
+// QualityNormal's too. length is the video's, 0 when unknown.
 func pickAudio(formats []playerFormat, q Quality, length time.Duration, want string) (playerFormat, error) {
 	track := chosenTrack(formats, length, want)
 	best, found, ciphered := pickOf(formats, q, length, track, playerFormat.opus)

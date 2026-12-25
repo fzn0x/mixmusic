@@ -28,18 +28,38 @@ import (
 	"github.com/fzn0x/mixmusic/internal/tools"
 )
 
-// Quality chooses between the best audio and smaller streams.
+// Quality chooses how many bits the streams take.
 type Quality string
 
 const (
-	QualityBest  Quality = "best"
+	// QualityBest is the best audio YouTube gives: Premium's, of about 256
+	// kbit/s, asked for as the user's account, else QualityNormal's.
+	QualityBest Quality = "best"
+	// QualityNormal is the best audio YouTube gives everyone, of about 130
+	// kbit/s, to a Premium account too.
+	QualityNormal Quality = "normal"
+	// QualitySaver is the smallest, of about 50 kbit/s.
 	QualitySaver Quality = "saver"
 )
 
+// notPremium are yt-dlp's filters that pass over the formats YouTube
+// serves only to a Premium account: Opus of format 774 and AAC-LC of
+// format 141, whose IDs go on with a track's number where a video has
+// several, as "774-1".
+const notPremium = "[format_id!^=774][format_id!^=141]"
+
+// picks are the choice of yt-dlp's each quality takes, with its filters.
+var picks = map[Quality]string{
+	QualityBest:   "bestaudio",
+	QualityNormal: "bestaudio" + notPremium,
+	QualitySaver:  "worstaudio",
+}
+
 // formats are yt-dlp's format selectors for each quality: Opus in WebM
 // first, else AAC-LC in MP4, of itag 140, for a video YouTube has only in
-// AAC, never the HE-AAC of itag 139, which the engine doesn't play. Data
-// saver takes the smallest Opus, else AAC-LC too. YouTube's stable-volume
+// AAC, never the HE-AAC of itag 139, which the engine doesn't play. Normal
+// takes the best of what isn't Premium's alone (notPremium), and data
+// saver the smallest Opus, else AAC-LC too. YouTube's stable-volume
 // formats, whose IDs end in -drc, come only when a video has no other of
 // their codec: their dynamics are squeezed, and the loudness YouTube
 // measured is of the original audio. Both are stereo, or mono: a video's
@@ -52,12 +72,13 @@ const (
 // one the engine plays comes beside the stereo one, as the Stream's
 // Surround, from the formats yt-dlp lists.
 var formats = map[Quality]string{
-	QualityBest:  trackTiers("bestaudio") + "234/233/bestaudio",
-	QualitySaver: trackTiers("worstaudio") + "233/234/worstaudio",
+	QualityBest:   trackTiers(picks[QualityBest]) + "234/233/bestaudio",
+	QualityNormal: trackTiers(picks[QualityNormal]) + "234/233/bestaudio",
+	QualitySaver:  trackTiers(picks[QualitySaver]) + "233/234/worstaudio",
 }
 
-// trackTiers returns the selectors of one choice of which (bestaudio or
-// worstaudio) for each audio track rank, with the stereo codecs in the
+// trackTiers returns the selectors of one choice of which (one of picks)
+// for each audio track rank, with the stereo codecs in the
 // order formats tells: the original track's (yt-dlp's language preference
 // of 10), then YouTube's default (5), then any track: yt-dlp's filters
 // take no negative number, so a dub (-1) and an audio description (-10)
@@ -88,10 +109,7 @@ func formatsFor(q Quality, want string) string {
 	if want == "" || !ValidTrack(want) {
 		return formats[q]
 	}
-	which := "bestaudio"
-	if q == QualitySaver {
-		which = "worstaudio"
-	}
+	which := picks[q]
 	base := BaseLanguage(want)
 	codes := []string{base}
 	for old, c := range oldCodes {
@@ -125,8 +143,9 @@ func formatsFor(q Quality, want string) string {
 // whose AAC-LC core the engine plays. YouTube serves both in HLS, as
 // packed audio.
 var liveFormats = map[Quality][]string{
-	QualityBest:  {"234", "233"},
-	QualitySaver: {"233", "234"},
+	QualityBest:   {"234", "233"},
+	QualityNormal: {"234", "233"},
+	QualitySaver:  {"233", "234"},
 }
 
 // resolveTimeout bounds one run of yt-dlp.
@@ -589,7 +608,7 @@ func (r *Resolver) resolve(ctx context.Context, videoID string, quality Quality)
 	if again.took() {
 		return s, nil
 	}
-	r.markAsked(videoID, err, first, again)
+	r.markAsked(videoID, quality, err, first, again)
 	return Stream{}, r.asAccountFailure(videoID, quality, err, first, again)
 }
 

@@ -38,6 +38,8 @@ func selectYTDLP(t *testing.T, selector string, formats []ytFormat) string {
 					ok = ok && f.AudioChannels <= 2
 				case strings.HasPrefix(filter, "format_id!*="):
 					ok = ok && !strings.Contains(f.FormatID, strings.TrimPrefix(filter, "format_id!*="))
+				case strings.HasPrefix(filter, "format_id!^="):
+					ok = ok && !strings.HasPrefix(f.FormatID, strings.TrimPrefix(filter, "format_id!^="))
 				// The filters of an audio track's language, of which a format
 				// with none passes no one, as in yt-dlp.
 				case strings.HasPrefix(filter, "language="):

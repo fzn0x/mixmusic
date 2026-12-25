@@ -102,11 +102,11 @@ func TestWhenAskedAsksAtTheSignIn(t *testing.T) {
 	r.SetQuality(QualitySaver)
 	_, err := r.Resolve(context.Background(), testID)
 	const why = "YouTube plays this track only to signed-in viewers"
-	if err == nil || Account(err) != AccountSaver || err.Error() != why+"; your account is asked only at the best Quality, in Settings › Playback" ||
+	if err == nil || Account(err) != AccountSaver || err.Error() != why+"; data saver never asks as your account: choose Normal or High in Settings › Playback" ||
 		!errors.Is(err, ErrNeedsAccount) || OffersAccount(err) {
 		t.Errorf("data saver: %v, as the account %q", err, Account(err))
 	}
-	if got, want := stepsOf(t, err), [][2]string{{"yt-dlp", why}, {"as your account", "not asked: Quality is data saver"}}; !slices.Equal(got, want) {
+	if got, want := stepsOf(t, err), [][2]string{{"yt-dlp", why}, {"as your account", "not asked: the quality is data saver's"}}; !slices.Equal(got, want) {
 		t.Errorf("data saver: steps %q, want %q", got, want)
 	}
 	if n := asAccountRuns(y); n != 0 {

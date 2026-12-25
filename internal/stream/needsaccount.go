@@ -31,8 +31,8 @@ const (
 	// AccountNotFirst: the switch is on, and MixMusic uses another Google
 	// account of the session than its first, the one yt-dlp asks as.
 	AccountNotFirst = "notFirst"
-	// AccountSaver: the switch is on, and Quality is data saver, which
-	// never asks as the account.
+	// AccountSaver: the switch is on, and the streams are data saver's,
+	// which never asks as the account.
 	AccountSaver = "saver"
 	// AccountNoTools: the switch is on, without yt-dlp or a JavaScript
 	// runtime, which asking as the account takes.
@@ -59,7 +59,7 @@ const (
 // ErrNeedsAccount is the kind of the failure of a track YouTube plays only
 // to some signed-in viewers, whose words tell what to change in the
 // settings for the user's account to be asked: signing in, Play audio as
-// your account, the best Quality, a JavaScript runtime or the session's
+// your account, more than data saver, a JavaScript runtime or the session's
 // first Google account. It is an ErrUnavailable too.
 var ErrNeedsAccount = fmt.Errorf("stream: YouTube sends this track only to some signed-in viewers: %w", ErrUnavailable)
 
@@ -83,7 +83,7 @@ var notAsked = map[string]string{
 	AccountSignedOut: "MixMusic isn't signed in to YouTube Music",
 	AccountEnded:     "YouTube ended the session, or it lacks its LOGIN_INFO or SAPISID cookie",
 	AccountNotFirst:  "MixMusic uses another Google account of the session than its first, which yt-dlp asks as",
-	AccountSaver:     "Quality is data saver",
+	AccountSaver:     "the quality is data saver's",
 	AccountNoTools:   "yt-dlp or a JavaScript runtime is missing",
 	accountMarked:    fmt.Sprintf("YouTube refused the audio found as your account less than %d minutes ago", int(refusalMark.Minutes())),
 	accountLater:     "Play audio as your account asks only when YouTube asks to sign in",
@@ -112,7 +112,7 @@ var accountWords = map[string]string{
 	AccountSignedOut: "sign in to YouTube Music in Settings › Accounts for your account to be asked",
 	AccountEnded:     "sign in to YouTube Music again, in Settings › Accounts, for your account to be asked",
 	AccountNotFirst:  "your account is asked only while MixMusic uses the first Google account of your session, in Settings › Accounts",
-	AccountSaver:     "your account is asked only at the best Quality, in Settings › Playback",
+	AccountSaver:     "data saver never asks as your account: choose Normal or High in Settings › Playback",
 	AccountNoTools:   "asking as your account takes yt-dlp and a JavaScript runtime, in Settings › Playback › Tools",
 	AccountRefused:   "YouTube didn't give it to your account either",
 }

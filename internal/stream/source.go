@@ -35,6 +35,12 @@ func Long(size int64) bool { return size >= longAudio }
 // element's does when it seeks.
 const jumpAhead = 512 << 10
 
+// roomAtOnce is the most room a span takes for the bytes to come (room):
+// a song's, of about 15 minutes of Opus. Grown a quarter at a time as they
+// come, a song would take over five times its size in all, as it's copied
+// over and over.
+const roomAtOnce = 16 << 20
+
 var (
 	// ErrInterrupted is returned by a Read that stopped waiting for bytes.
 	ErrInterrupted = errors.New("stream: read interrupted")
@@ -158,6 +164,7 @@ func (s *Source) fetch(off int64) (*sourceWriter, chan struct{}) {
 		s.first = d
 	default:
 		d.cancel()
+		s.fit(d.at)
 	}
 	ctx, cancel := context.WithCancel(s.ctx)
 	d := &download{start: off, at: off, cancel: cancel}
@@ -220,8 +227,9 @@ func (s *Source) put(off int64, b []byte) {
 		s.spans = slices.Insert(s.spans, i, span{off: off})
 	}
 	sp := &s.spans[i]
-	if end := off + int64(len(b)); end > sp.end() {
-		sp.data = append(sp.data, b[sp.end()-off:]...)
+	if more := off + int64(len(b)) - sp.end(); more > 0 {
+		s.room(sp, more)
+		sp.data = append(sp.data, b[int64(len(b))-more:]...)
 	}
 	// It may reach the spans after it now.
 	for i+1 < len(s.spans) && s.spans[i+1].off <= sp.end() {
@@ -229,6 +237,30 @@ func (s *Source) put(off int64, b []byte) {
 			sp.data = append(sp.data, next.data[sp.end()-next.off:]...)
 		}
 		s.spans = slices.Delete(s.spans, i+1, i+2)
+	}
+}
+
+// room makes room in sp for more bytes, once it has too little, and for
+// those to come after them, up to roomAtOnce. Long audio, and audio whose
+// size isn't known, grows as append has it. Its caller holds mu.
+func (s *Source) room(sp *span, more int64) {
+	rest := min(s.size-sp.end(), roomAtOnce)
+	if s.long() || rest < more || int64(cap(sp.data)-len(sp.data)) >= more {
+		return
+	}
+	sp.data = append(make([]byte, 0, int64(len(sp.data))+rest), sp.data...)
+}
+
+// fit gives back the room of the span a download left at the byte at, when
+// it's most of it: each seek far ahead in an hour of audio would hold
+// roomAtOnce otherwise. Its caller holds mu.
+func (s *Source) fit(at int64) {
+	i := sort.Search(len(s.spans), func(i int) bool { return s.spans[i].end() >= at })
+	if i == len(s.spans) || s.spans[i].off > at {
+		return // nothing came
+	}
+	if sp := &s.spans[i]; cap(sp.data) > 2*len(sp.data) {
+		sp.data = slices.Clone(sp.data)
 	}
 }
 

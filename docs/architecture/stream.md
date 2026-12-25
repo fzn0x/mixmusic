@@ -20,7 +20,10 @@
   (sourcefile.go, #1511): clearing the cache or removing the download as
   the song plays leaves the file it opened readable. A copy on storage
   that may go, as an SD card, a USB drive or a network share, isn't read:
-  the song stays in memory, as before.
+  the song stays in memory, as before. Bytes that come take room for
+  the rest of the song at once, up to 16 MB (`roomAtOnce`, #1705): grown
+  as they come, they'd be copied over and over. A seek far ahead gives
+  back what the download it stops had left (`Source.fit`).
   `Proxy.OpenRanges` reads a video's audio a block at a time instead, as
   it is read, with range requests of 64 KB that grow to 1 MB as the reads
   go on: the stretches of a song that time its music video's lyrics

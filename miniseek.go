@@ -52,28 +52,22 @@ func (s *shell) miniSeek(w float32) {
 		}
 	})
 	ui.OnCleanup(func() { s.seeking = false })
-	seek := ui.SliderBase(at, 0, hi).Key("mini-seek").Style(style.Position(style.Absolute), style.Left(0), style.Bottom(0), style.Width(w), style.Height(miniSeekRoom), style.Cursor(style.CursorPointer)).
-		Label(locales.PlayerSeek()).Value(func() string {
-		return locales.MiniSeekValue(clock(time.Duration(at.Get()*float64(time.Second))), clockLength(dur.Get()))
-	}).Disabled(loading.Get)
-	seek.OnPointer(func(ev ui.PointerEvent) {
-		switch ev.Kind {
-		case ui.PointerPress:
-			if ev.Button == 0 {
-				held.Set(true)
-				s.seeking = true
-			}
-		case ui.PointerRelease, ui.PointerCancel:
-			if !held.Peek() {
-				return
-			}
-			held.Set(false)
-			s.seeking = false
-			if ev.Kind == ui.PointerRelease {
-				s.p.Seek(time.Duration(at.Peek() * float64(time.Second)))
-			}
+	// A press holds the line, on an iPad until the finger lifts, and seeks
+	// where it lets go.
+	press := func(down, letGo bool) {
+		held.Set(down)
+		s.seeking = down
+		if letGo {
+			s.p.Seek(time.Duration(at.Peek() * float64(time.Second)))
 		}
-	})
+	}
+	along := []style.Attr{style.Position(style.Absolute), style.Left(0), style.Bottom(0), style.Width(w), style.Height(miniSeekRoom)}
+	seek := s.fingerKeeps(at, slide{most: hi, press: press}, func() ui.Element {
+		return ui.SliderBase(at, 0, hi).Key("mini-seek").Style(along...).Style(style.Cursor(style.CursorPointer)).
+			Label(locales.PlayerSeek()).Value(func() string {
+			return locales.MiniSeekValue(clock(time.Duration(at.Get()*float64(time.Second))), clockLength(dur.Get()))
+		}).Disabled(loading.Get)
+	}, along...)
 	seek.OnPointerMove(func(x, _ float32) { px.Set(x) })
 	seek.OnHover(over.Set)
 	// The keys step it, with no press on it.

@@ -157,6 +157,8 @@ type remoteState struct {
 	pokes  []*func()
 	// phone is control from a phone's (phoneremote.go).
 	phone phoneState
+	// orders are the commands that wait to be sent (remoteorders.go).
+	orders remoteOrders
 }
 
 // Remote is remote control, for the windows.

@@ -14,6 +14,12 @@ type slide struct {
 	lo, hi, step float64
 	pad          float32
 	up           bool
+	// most, unless nil, tells hi as it is now, of a slider whose end moves.
+	most func() float64
+	// press, unless nil, is told as a press on the slider begins, before
+	// it sets the value, and as it ends: let go of, or not, as the page
+	// took the finger, or the slider went.
+	press func(down, letGo bool)
 }
 
 // at is the value where a finger is, along of a slider long from its
@@ -58,7 +64,11 @@ func (s *shell) stepSlider(v *ui.Signal[float64], lo, hi, step float64, around .
 // goes down the page at first scrolls it as before.
 func (s *shell) fingerKeeps(v *ui.Signal[float64], o slide, build func() ui.Element, around ...style.Attr) ui.Element {
 	if !onPhone {
-		return build()
+		sl := build()
+		if o.press != nil {
+			s.tellPress(sl, o.press)
+		}
+		return sl
 	}
 	c := ui.Current()
 	along, across := style.Horizontal, style.Vertical
@@ -69,30 +79,44 @@ func (s *shell) fingerKeeps(v *ui.Signal[float64], o slide, build func() ui.Elem
 	var sl ui.Element
 	box := ui.Row().Style(style.MinWidth(0)).Style(around...)
 	box.Children(func() { sl = build() })
-	// down is that a finger holds the slider, from where it landed; slid
-	// that it went along it; and passing that the slider or the box lost
-	// it, for the other to take.
+	// down is that a finger, or mouse that a mouse, holds the slider, from
+	// where it landed; slid that it went along it; and passing that the
+	// slider or the box lost it, for the other to take.
 	var (
-		down, slid, passing bool
-		from                ui.Point
+		down, mouse, slid, passing bool
+		from                       ui.Point
 	)
 	// The settings wait with their save, which makes the slider again,
 	// while the box has the finger too.
 	saves := s.slideHold()
-	end := func() {
+	tell := func(down, letGo bool) {
+		if o.press != nil {
+			o.press(down, letGo)
+		}
+	}
+	end := func(letGo bool) {
 		if !down {
 			return
 		}
 		down, slid, passing = false, false, false
 		box.DragAxis(along)
+		tell(false, letGo)
 		saves(false)
 	}
+	s.pressGone(&down, o.press)
+	// Another button of the mouse elsewhere has its release (tellPress). A
+	// second finger takes nothing from the first.
+	sl.OnPressOutside(func() {
+		if mouse {
+			end(false)
+		}
+	})
 	// The other one takes the finger at once, or the press ended.
 	passed := func() {
 		passing = true
 		c.Post(func() {
 			if passing {
-				end()
+				end(false)
 			}
 		})
 	}
@@ -104,10 +128,14 @@ func (s *shell) fingerKeeps(v *ui.Signal[float64], o slide, build func() ui.Elem
 			case passing:
 				passing = false
 			default:
-				down, from = true, ev.Window
+				if !down {
+					tell(true, false)
+				}
+				down, mouse, from = true, ev.Pointer == ui.PointerMouse, ev.Window
 				saves(true)
 			}
 		case ui.PointerMove:
+			s.slideMoved()
 			x, y := ev.Window.X-from.X, ev.Window.Y-from.Y
 			if o.up {
 				x, y = y, x
@@ -117,12 +145,12 @@ func (s *shell) fingerKeeps(v *ui.Signal[float64], o slide, build func() ui.Elem
 				box.DragAxis(across)
 			}
 		case ui.PointerRelease:
-			end()
+			end(true)
 		case ui.PointerCancel:
 			if slid {
 				passed()
 			} else {
-				end()
+				end(false)
 			}
 		}
 	})
@@ -134,7 +162,11 @@ func (s *shell) fingerKeeps(v *ui.Signal[float64], o slide, build func() ui.Elem
 		case ui.PointerPress:
 			passing = false
 		case ui.PointerMove:
+			s.slideMoved()
 			b := sl.LayoutBounds()
+			if o.most != nil {
+				o.hi = o.most()
+			}
 			to := o.at(ev.X, b.W)
 			switch {
 			case o.up:
@@ -147,10 +179,69 @@ func (s *shell) fingerKeeps(v *ui.Signal[float64], o slide, build func() ui.Elem
 				sl.SetChanged()
 			}
 		case ui.PointerRelease:
-			end()
+			end(true)
 		case ui.PointerCancel:
 			passed()
 		}
 	})
 	return sl
+}
+
+// tellPress tells press of the presses of the pointer on slider sl, on a
+// computer (slide.press). The rows wait to be made again while it is held,
+// as the settings' sliders have them (slideHold).
+//
+// Another button that goes down elsewhere meanwhile takes the pointer from
+// the slider, which hears no release then: the press ends there, not let
+// go of. Where nothing took the pointer, the slider's next move goes on.
+func (s *shell) tellPress(sl ui.Element, press func(down, letGo bool)) {
+	hold := s.slideHold()
+	down := false
+	begin := func() {
+		if !down {
+			down = true
+			hold(true)
+			press(true, false)
+		}
+	}
+	end := func(letGo bool) {
+		if down {
+			down = false
+			press(false, letGo)
+			hold(false)
+		}
+	}
+	s.pressGone(&down, press)
+	sl.OnPressOutside(func() { end(false) })
+	sl.OnPointer(func(ev ui.PointerEvent) {
+		switch ev.Kind {
+		case ui.PointerPress, ui.PointerMove:
+			// Only a press has moves.
+			if ev.Button == 0 {
+				begin()
+				s.slideMoved()
+			}
+		case ui.PointerRelease:
+			end(true)
+		case ui.PointerCancel:
+			end(false)
+		}
+	})
+}
+
+// pressGone tells press that the press on a slider that goes while it is
+// held, as down says, ended, not let go of: a slider gone tells no release.
+// It comes after what removed the slider, as slideHold's save does.
+func (s *shell) pressGone(down *bool, press func(down, letGo bool)) {
+	if press == nil {
+		return
+	}
+	ui.OnCleanup(func() {
+		s.update(func() {
+			if *down {
+				*down = false
+				press(false, false)
+			}
+		})
+	})
 }

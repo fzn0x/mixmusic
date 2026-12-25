@@ -244,7 +244,7 @@ func (s *shell) followLibrary() func() {
 		if s.libQueued.CompareAndSwap(false, true) {
 			s.update(func() {
 				s.libQueued.Store(false)
-				s.touch()
+				s.touchFreed()
 			})
 		}
 	})
@@ -254,7 +254,7 @@ func (s *shell) followLibrary() func() {
 // in the page shown, the side panel and the sidebar.
 func (s *shell) localChanged() {
 	s.localVer.Set(s.localVer.Peek() + 1)
-	s.touch()
+	s.touchFreed()
 }
 
 // identifyChanged counts what song recognition told.
@@ -294,6 +294,22 @@ func (s *shell) keepUp(fns ...func()) {
 // island shows calls it, and the island is made again. The pages the router
 // keeps hidden are made again as they show.
 func (s *shell) touch() { s.viewVer.Set(s.viewVer.Peek() + 1) }
+
+// touchFreed is touch for what changes by itself, as a play counted or a
+// like made elsewhere, rather than by what the user does in the part shown:
+// while a slider is held, the islands stay, which made again would take it
+// from under the hand (#1584), and are made as it lets go (slideHold), or
+// after slideHoldMost.
+func (s *shell) touchFreed() {
+	if s.slideHolds > 0 {
+		s.slideTouch = true
+		if s.slideCap == nil && s.ctx != nil {
+			s.capSlide()
+		}
+		return
+	}
+	s.touch()
+}
 
 // wake has what reads it, a binding or an island, run again once d has
 // passed: as the view asked for a frame later before MyGo 1.0 (c.After(d)),

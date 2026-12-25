@@ -388,8 +388,8 @@ belongs to its main thread: what finishes elsewhere comes back through
   keep to one line on the now playing page; its field shows words
   without the focus and milliseconds with it (`timingField`).
 - **The full-screen lyrics** (`lyricsstage.go`) are a `DialogBase` whose
-  panel fills the window, so that no click falls on its backdrop, and
-  that shows the lyrics of the panel and of the now playing page, which
+  panel fills the window, so that no click falls on its backdrop, and that
+  shows the lyrics of the panel and of the now playing page, which
   `lyricsWith` builds for `lyricsOptions{stage: &style}`: the same fetch,
   states, translation and romanization (`lyricsChoicesWith` with `quiet`,
   which draws no switches) and scroll (`lyricsState.stage`), each line
@@ -399,73 +399,77 @@ belongs to its main thread: what finishes elsewhere comes back through
   through `artworks.blurred`, which blurs it once as it loads, then
   stretched over the window by `paintStageGround` under a dark layer of the
   style's scrim and a gradient darkening the foot, so no blur of the window
-  is drawn in a frame. Without a cover, the accent at 40% stands in. Covers
-  in the windows are fetched at the window's device pixels, its size in
-  DIPs times the display's scale (`artAt`, `artPixels`), so they are sharp
-  on Retina and other high-density screens, and fetched again when the
-  window moves to a display of another scale (`notePixels`). A line away from the one sung
+  is drawn in a frame. A clear style (`lyricStyle.clear`, Glass) has next
+  to no scrim: the cover is baked with its light parts darkened as far as
+  the ink needs (`inks`), and the buttons lie on glass (`stageGlass`).
+  Without a cover, the accent at 40% stands in. Covers in the windows are
+  fetched at the window's device pixels, its size in DIPs times the
+  display's scale (`artAt`, `artPixels`), so they are sharp on Retina and
+  other high-density screens, and fetched again when the window moves to a
+  display of another scale (`notePixels`). A line away from the one sung
   shrinks (`Scale`), fades (`Opacity`) and blurs (`Blur`) by its distance
   (`lyricStyle.depthAt`). It is kept as it shows (`Cache`), around the
   element that blurs: on one element, the two keep the line sharp, and the
-  GPU blurs it again for each frame the line sung asks for. All three move with
-  `Animate`. On phones, and where the painter has no GPU
-  (`stageState.seeGPU`), no line blurs. The list's padding leaves its
-  own view a strip at 37% of the column (`stageRoom`), where it puts the
-  line sung, and it makes enough rows past the strip on each side to fill
-  the window (`stageRows`). As the
-  song goes on to a line within four of the one before, the list scrolls
-  there at once, and each row, by a `LivePose`, is painted from where it
-  was and goes to its place on a spring (`stageRipple`,
-  `lyricsripple.go`): `internal/ripple` has the spring, a pure function of
-  the time since the move, and how much later each line starts, and adds
-  up the moves under way, so one that cuts into another keeps the speed.
-  The rows move by whole pixels, so a line kept moves as it is.
-  Nothing is made again or laid out in the frames between. From further,
-  at first, under Reduce Motion, and when a style or a size changes the
-  height of the lines (`stageLook`), the list jumps (`ScrollTo`), as the
-  panel's does. A mask fades the column out at its top and foot
-  (`stageEdges`). A line is built by
-  `stageLineView` (`lyricsstageline.go`), which takes a scale, so that
-  the preview in Settings (`lyricspreview.go`) draws the same lines, small,
-  on a made-up song's clock (`sungOptions.state`, rebuilt every 250 ms
-  while it shows). The style, the size of the text (`Lyrics.LyricsSize`)
-  and the ball (`Lyrics.LyricsBall`) are Settings' alone: the stage has no
-  keys of its own. Its glow is the shadow of the glyphs that are lit, alone,
-  under the line's text (`sungGlow`, `lyricsletters.go`), and a text shadow
-  on a line without words' times. The ball is not painted by the line it
-  is on: a line blurs and fades as it becomes the line sung, which is when
-  the ball lands on it, and the list clips what flies past its edges. The
-  line's `Draw` only tells a rig (`ballRig`, `lyricsballrig.go`)
-  where the words lie (`sungLayout.spots`: the middle of each word, at the
-  top of its letters over the row's baseline, `glyphRise`), in the window's
-  DIPs from `Element.Bounds`, and where and when the first word of the next
-  line lands; one overlay over the lyrics (`ballOverlay`, absolute and
-  `PassThrough`) paints the ball from it. `ballPlan.pose`
-  (`lyricsball.go`) is a pure function of the song's time and the plan:
-  the ball rests on a word, hops to the next in the last 460 ms before it
-  starts, squashes and rings as it lands, and, from the last word, flies to
-  the next line along the legs of a motion (`lyricsballmotion.go`: hop,
-  boomerang, loop, dive and ricochet, or the mix, which takes them in turn
-  by the line's place among those whose least time fits the pause;
-  `Lyrics.LyricsBallMotion`). The trail is the poses a moment before. The
-  rig keeps the plan of the line before for as long as its flight lasts,
-  moved by how far the lyrics glided, as the next line is sung 250 ms
-  early (`lyricsLead`). The overlay asks for its frames itself
-  (`ballRig.wakeIn`), as a frame that only paints again runs the drawings
-  that asked for it. While the ball is on and the lyrics have words timed,
-  every line keeps room above it for the ball, so that the lines don't
-  change height as the song goes on; the ball switch is in `stageLook`, so
-  that the line sung is centered again when it changes. In a window taller
-  than it is wide, or narrower than a phone's, the cover is over the
-  lyrics (`stageUpright`, #1483), with the title and, but on a phone, the
-  player's buttons beside it. Else, at the left of the
-  cover are the player's buttons, and at the right the covers of the
-  queue's next entries (`lyricsstageside.go`, the entries of `s.st.Queue`
-  after `s.st.Index`, played with `PlayAt` by their place in the whole
-  queue), whose strip keeps its width when it is empty, so that the lyrics
-  don't wrap anew as the queue runs out. The panel runs the window's
-  shortcuts itself, `c.Shortcut` being false behind a dialog. It is built
-  before the command palette, which therefore shows over it.
+  GPU blurs it again for each frame the line sung asks for. All three move
+  with `Animate`. On phones, and where the painter has no GPU
+  (`stageState.seeGPU`), no line blurs. The list's padding leaves its own
+  view a strip at 37% of the column (`stageRoom`), where it puts the line
+  sung, and it makes enough rows past the strip on each side to fill the
+  window (`stageRows`). As the song goes on to a line within four of the
+  one before, the list scrolls there at once, and each row, by a
+  `LivePose`, is painted from where it was and goes to its place on a
+  spring (`stageRipple`, `lyricsripple.go`): `internal/ripple` has the
+  spring, a pure function of the time since the move, and how much later
+  each line starts, and adds up the moves under way, so one that cuts into
+  another keeps the speed. The rows move by whole pixels, so a line kept
+  moves as it is. Nothing is made again or laid out in the frames between.
+  From further, at first, under Reduce Motion, and when a style or a size
+  changes the height of the lines (`stageLook`), the list jumps
+  (`ScrollTo`), as the panel's does. A mask fades the column out at its top
+  and foot (`stageEdges`). A line is built by `stageLineView`
+  (`lyricsstageline.go`), which takes a scale, so that the preview in
+  Settings (`lyricspreview.go`) draws the same lines, small, on a made-up
+  song's clock (`sungOptions.state`, rebuilt every 250 ms while it shows).
+  The style, the size of the text (`Lyrics.LyricsSize`) and the ball
+  (`Lyrics.LyricsBall`) are Settings' alone: the stage has no keys of its
+  own. Its glow is the shadow of the glyphs that are lit, alone, under the
+  line's text (`sungGlow`, `lyricsletters.go`), and a text shadow on a line
+  without words' times. The ball is not painted by the line it is on: a
+  line blurs and fades as it becomes the line sung, which is when the ball
+  lands on it, and the list clips what flies past its edges. The line's
+  `Draw` only tells a rig (`ballRig`, `lyricsballrig.go`) where the words
+  lie (`sungLayout.spots`: the middle of each word, at the top of its
+  letters over the row's baseline, `glyphRise`), in the window's DIPs from
+  `Element.Bounds`, and where and when the first word of the next line
+  lands; one overlay over the lyrics (`ballOverlay`, absolute and
+  `PassThrough`) paints the ball from it. `ballPlan.pose` (`lyricsball.go`)
+  is a pure function of the song's time and the plan: the ball rests on a
+  word, hops to the next in the last 460 ms before it starts, squashes and
+  rings as it lands, and, from the last word, flies to the next line along
+  the legs of a motion (`lyricsballmotion.go`: hop, boomerang, loop, dive
+  and ricochet, or the mix, which takes them in turn by the line's place
+  among those whose least time fits the pause; `Lyrics.LyricsBallMotion`).
+  The trail is the poses a moment before. The rig keeps the plan of the
+  line before for as long as its flight lasts, moved by how far the lyrics
+  glided, as the next line is sung 250 ms early (`lyricsLead`). The overlay
+  asks for its frames itself (`ballRig.wakeIn`), as a frame that only
+  paints again runs the drawings that asked for it. While the ball is on
+  and the lyrics have words timed, every line keeps room above it for the
+  ball, so that the lines don't change height as the song goes on; the ball
+  switch is in `stageLook`, so that the line sung is centered again when it
+  changes. In a window taller than it is wide, or narrower than a phone's,
+  the cover is over the lyrics (`stageUpright`, #1483), with the title and,
+  but on a phone, the player's buttons beside it. Else, the cover and its
+  player are at the left (`stageplayer.go`, #1730): the names, a line that
+  seeks, which shares what a press does with the player bar's (`seekBar`,
+  `holdBar`) and its marks (`paintMarks`), and the buttons, sized by the
+  window's height (`stageCoverSize`). At the right are the covers of the
+  queue's next entries, but in a clear style (`lyricsstageside.go`, the
+  entries of `s.st.Queue` after `s.st.Index`, played with `PlayAt` by their
+  place in the whole queue), whose strip keeps its width when it is empty,
+  so that the lyrics don't wrap anew as the queue runs out. The panel runs
+  the window's shortcuts itself, `c.Shortcut` being false behind a dialog.
+  It is built before the command palette, which therefore shows over it.
 - **Full screen** (`fullscreen.go`, #605) is the main window's
   (`Window.SetFullScreen`): View's command "Full screen, or leave it"
   (`view.fullScreen`, F11, `Ctrl+Mod+F` on macOS and an iPad, where F11

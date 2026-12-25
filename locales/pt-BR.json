@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Mais lento e mais grave, em um hall: 0,85×, 2,81 semitons abaixo.",
   "moodTitle": "Clima sonoro",
   "moodTurnOff": "Desativar {mood}",
+  "moveToTop": "Mover para o topo",
   "movingClipAlbum": "Clipe do álbum: {title}",
   "movingClipFindAgain": "Procurar a capa em movimento de novo",
   "movingClipLooking": "Procurando de novo a capa em movimento de {title}",

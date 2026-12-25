@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Lėčiau ir žemiau, salėje: 0,85×, 2,81 pustonio žemiau.",
   "moodTitle": "Garso nuotaika",
   "moodTurnOff": "Išjungti {mood}",
+  "moveToTop": "Perkelti į patį viršų",
   "movingClipAlbum": "Albumo klipas: {title}",
   "movingClipFindAgain": "Iš naujo rasti judantį viršelį",
   "movingClipLooking": "Iš naujo ieškoma {title} judančio viršelio",

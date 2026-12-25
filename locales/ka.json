@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "უფრო ნელა და ღრმად, დარბაზში: 0,85×, 2,81 ნახევარტონით დაბლა.",
   "moodTitle": "ხმის განწყობა",
   "moodTurnOff": "გამორთვა: {mood}",
+  "moveToTop": "სულ ზემოთ გადატანა",
   "movingClipAlbum": "ალბომის კლიპი: {title}",
   "movingClipFindAgain": "მოძრავი გარეკნის ხელახლა ძიება",
   "movingClipLooking": "„{title}“-ის მოძრავი გარეკანი ხელახლა იძებნება",

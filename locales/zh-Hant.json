@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "更慢、更低沉，帶有大廳殘響：0.85×，降低 2.81 個半音。",
   "moodTitle": "聲音風格",
   "moodTurnOff": "關閉 {mood}",
+  "moveToTop": "移到最前",
   "movingClipAlbum": "專輯片段：{title}",
   "movingClipFindAgain": "重新尋找動態封面",
   "movingClipLooking": "正在重新尋找 {title} 的動態封面",

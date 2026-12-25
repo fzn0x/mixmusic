@@ -361,6 +361,7 @@ func trackLine2(t media.Track) string {
 func (s *shell) radioTrackMenu(m *ui.Menu, t media.Track, queued int) {
 	if queued > s.st.Index {
 		entry := s.entryAt(queued)
+		s.queueMoveItems(m, t, queued)
 		m.Item(locales.PanelRemoveFromQueue()).OnClick(func() {
 			s.takeFromQueueAt(entry())
 		})

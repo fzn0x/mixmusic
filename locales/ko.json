@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "더 느리고 깊게, 홀의 울림으로: 0.85×, 2.81반음 아래로.",
   "moodTitle": "사운드 무드",
   "moodTurnOff": "{mood} 끄기",
+  "moveToTop": "맨 위로 이동",
   "movingClipAlbum": "앨범 클립: {title}",
   "movingClipFindAgain": "움직이는 커버 다시 찾기",
   "movingClipLooking": "{title}의 움직이는 커버를 다시 찾는 중",

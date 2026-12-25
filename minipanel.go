@@ -412,12 +412,11 @@ func queuePlace(at, n int) string { return locales.MiniPanelPlace(at+1, n) }
 // miniQueueRow is the height of an entry of the mini player's queue.
 const miniQueueRow = 44
 
-// miniEntry is an entry of the mini player's queue list: its UID, its
-// place in the queue, why the queue passes over it, if it does, and the
-// changes of its file's tags.
+// miniEntry is an entry of the mini player's queue list: its UID, why the
+// queue passes over it, if it does, and the changes of its file's tags. Its
+// place isn't of it, as in queueLine: a row that moves keeps the focus.
 type miniEntry struct {
 	uid  string
-	at   int
 	skip string
 	tags int
 }
@@ -434,7 +433,7 @@ func (s *shell) miniQueue() {
 		}
 		out := make([]miniEntry, 0, len(st.Queue)-st.Index)
 		for i := st.Index; i < len(st.Queue); i++ {
-			out = append(out, miniEntry{st.Queue[i].UID, i, st.Queue[i].Skip, st.Queue[i].Tags})
+			out = append(out, miniEntry{st.Queue[i].UID, st.Queue[i].Skip, st.Queue[i].Tags})
 		}
 		return out
 	}, slices.Equal[[]miniEntry])
@@ -451,11 +450,11 @@ func (s *shell) miniQueue() {
 // with the accent: its cover, title and artists, and its length.
 func (s *shell) miniQueueEntry(e miniEntry) {
 	k := &s.lk
-	i, it := e.at, player.Item{}
-	if q := s.st.Queue; i < len(q) && q[i].UID == e.uid {
-		it = q[i]
-	} else if j := slices.IndexFunc(q, func(x player.Item) bool { return x.UID == e.uid }); j >= 0 {
-		i, it = j, q[j]
+	// The place of the entry in the queue, as it is now.
+	at := func() int { return slices.IndexFunc(s.st.Queue, func(x player.Item) bool { return x.UID == e.uid }) }
+	it := player.Item{}
+	if i := at(); i >= 0 {
+		it = s.st.Queue[i]
 	}
 	t := it.Track
 	current := func() bool { return s.curUID.Get() == e.uid }
@@ -474,12 +473,13 @@ func (s *shell) miniQueueEntry(e miniEntry) {
 			}
 			return locales.MiniPanelPlay(t.Title)
 		})
-	row.ContextMenu(func(m *ui.Menu) { s.trackMenuAt(m, t, i) })
+	row.ContextMenu(func(m *ui.Menu) { s.trackMenuAt(m, t, at()) })
+	s.queueMoveKeys(row, e.uid, t)
 	row.OnClick(func() {
 		if s.curUID.Peek() == e.uid {
 			s.p.Toggle()
 		} else {
-			s.p.PlayAt(i)
+			s.p.PlayAt(at())
 		}
 	})
 	sub := func() style.Color {

@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Motelago eta sakonago, areto batean: 0,85×, 2,81 tonuerdi behera.",
   "moodTitle": "Soinu-giroa",
   "moodTurnOff": "Desaktibatu {mood}",
+  "moveToTop": "Eraman goren-gorenera",
   "movingClipAlbum": "Albumaren klipa: {title}",
   "movingClipFindAgain": "Bilatu azal mugikorra berriro",
   "movingClipLooking": "{title}-(r)en azal mugikorra berriro bilatzen",

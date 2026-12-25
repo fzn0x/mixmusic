@@ -144,12 +144,12 @@ const (
 )
 
 // queueLine is a line of the queue's list: its kind, and the entry's UID,
-// place in the queue, and why the queue passes over it, if it does. A row
-// is made again as its line changes.
+// and why the queue passes over it, if it does. A row is made again as its
+// line changes, which its place in the queue doesn't make it do: a row that
+// moves keeps the focus that is in it.
 type queueLine struct {
 	kind int
 	uid  string
-	i    int
 	skip string
 	// radio is set for an entry a radio added, and tags counts the changes
 	// of the tags of its file.
@@ -168,17 +168,17 @@ func queueLines(st player.State) []queueLine {
 	if at > 0 && at <= len(q) {
 		out = append(out, queueLine{kind: qlPlayedHead})
 		for i := 0; i < at; i++ {
-			out = append(out, queueLine{kind: qlPlayed, uid: q[i].UID, i: i, skip: q[i].Skip, radio: q[i].Radio, tags: q[i].Tags, gap: i == at-1})
+			out = append(out, queueLine{kind: qlPlayed, uid: q[i].UID, skip: q[i].Skip, radio: q[i].Radio, tags: q[i].Tags, gap: i == at-1})
 		}
 	}
 	if cur, ok := st.Current(); ok {
-		out = append(out, queueLine{kind: qlNowHead}, queueLine{kind: qlCurrent, uid: cur.UID, i: at, radio: cur.Radio, tags: cur.Tags, gap: upcomingOf(st) > 0})
+		out = append(out, queueLine{kind: qlNowHead}, queueLine{kind: qlCurrent, uid: cur.UID, radio: cur.Radio, tags: cur.Tags, gap: upcomingOf(st) > 0})
 	}
 	if upcomingOf(st) == 0 {
 		return append(out, queueLine{kind: qlEmpty})
 	}
 	for i := at + 1; i < len(q); i++ {
-		out = append(out, queueLine{kind: qlUpcoming, uid: q[i].UID, i: i, skip: q[i].Skip, radio: q[i].Radio, tags: q[i].Tags})
+		out = append(out, queueLine{kind: qlUpcoming, uid: q[i].UID, skip: q[i].Skip, radio: q[i].Radio, tags: q[i].Tags})
 	}
 	return out
 }
@@ -227,14 +227,15 @@ func (s *shell) queueEntries() {
 			ui.Text(text).Style(mygostyle.FontSize(k.bodySize()), mygostyle.TextColor(k.muted), mygostyle.Padding(16, 8))
 		default:
 			q := s.play.Peek().Queue
-			if l.i < 0 || l.i >= len(q) {
+			i := slices.IndexFunc(q, func(it player.Item) bool { return it.UID == l.uid })
+			if i < 0 {
 				return
 			}
 			if !l.gap {
-				s.queueRow(q[l.i], l.kind)
+				s.queueRow(q[i], l.kind)
 				return
 			}
-			ui.Column().Style(mygostyle.Padding(0, 0, 12)).Children(func() { s.queueRow(q[l.i], l.kind) })
+			ui.Column().Style(mygostyle.Padding(0, 0, 12)).Children(func() { s.queueRow(q[i], l.kind) })
 		}
 	}).EstimatedRowHeight(queueRowHeight).Style(mygostyle.Grow(1), mygostyle.MinHeight(0), mygostyle.Padding(func() mygostyle.Edges { return mygostyle.Pad(0, 12, foot(), 12) }))
 	// The entry Now playing is at the top, as the queue opens and as the next
@@ -337,6 +338,7 @@ func (s *shell) queueRow(it player.Item, kind int) {
 	}
 	if kind == qlUpcoming {
 		s.queueDraggable(row, uid)
+		s.queueMoveKeys(row, uid, t)
 	}
 	// What the entry does as it swipes (rowswipe.go).
 	slid := s.swipeEntry(row, rowKey, it, current || played)
@@ -1112,7 +1114,7 @@ func (s *shell) trackMenu(m *ui.Menu, t media.Track) { s.trackMenuAt(m, t, -1) }
 // of another track when queued is -1: in the queue, Play plays that entry,
 // and the entry can be taken out, but the current one.
 func (s *shell) trackMenuAt(m *ui.Menu, t media.Track, queued int) {
-	s.trackMenuOf(m, t, queued, false)
+	s.trackMenuOf(m, t, queued, false, nil)
 }
 
 // entryAt returns where the entry at i of the queue is when it is called,
@@ -1128,11 +1130,16 @@ func (s *shell) entryAt(i int) func() int {
 }
 
 // trackMenuOf is trackMenuAt, with suggested set for a song of Picked for
-// you: it can be hidden from suggestions (suggestions.go).
-func (s *shell) trackMenuOf(m *ui.Menu, t media.Track, queued int, suggested bool) {
+// you: it can be hidden from suggestions (suggestions.go). moves, if set, adds
+// the items that move the track in the list it is of (moveItems).
+func (s *shell) trackMenuOf(m *ui.Menu, t media.Track, queued int, suggested bool, moves func(m *ui.Menu)) {
 	s.menuHead(m, t.Title, names(t.Artists))
 	if t.Source == media.SourceRadio {
 		s.radioTrackMenu(m, t, queued)
+		if moves != nil {
+			m.Separator()
+			moves(m)
+		}
 		return
 	}
 	one := []media.Track{t}
@@ -1155,6 +1162,7 @@ func (s *shell) trackMenuOf(m *ui.Menu, t media.Track, queued int, suggested boo
 				}
 			})
 		}
+		rest.add(s, m, func(m *ui.Menu) { s.queueMoveItems(m, t, entry()) })
 		// A played entry stays: the queue moved on from it.
 		if queued > s.st.Index {
 			m.Item(locales.PanelRemoveFromQueue()).OnClick(func() {
@@ -1266,6 +1274,12 @@ func (s *shell) trackMenuOf(m *ui.Menu, t media.Track, queued int, suggested boo
 			}
 		}
 	})
+	if moves != nil {
+		rest.add(s, m, func(m *ui.Menu) {
+			m.Separator()
+			moves(m)
+		})
+	}
 	if len(rest) > 0 {
 		s.submenu(m, locales.CollectionMore(), func(m *ui.Menu) {
 			for _, fill := range rest {

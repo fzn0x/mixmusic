@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "ढिलो र गहिरो, एउटा हलमा: 0.85×, 2.81 सेमिटोन तल।",
   "moodTitle": "ध्वनि मुड",
   "moodTurnOff": "{mood} बन्द गर्नुहोस्",
+  "moveToTop": "सबैभन्दा माथि सार्नुहोस्",
   "movingClipAlbum": "एल्बम क्लिप: {title}",
   "movingClipFindAgain": "चल्ने कभर फेरि खोज्नुहोस्",
   "movingClipLooking": "{title} को चल्ने कभर फेरि खोजिँदैछ",

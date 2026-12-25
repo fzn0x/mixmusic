@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "සෙමින් සහ ගැඹුරින්, ශාලාවක: 0.85×, අර්ධ ස්වර 2.81 ක් පහළට.",
   "moodTitle": "ශබ්ද මනෝභාවය",
   "moodTurnOff": "{mood} අක්‍රිය කරන්න",
+  "moveToTop": "ඉහළටම ගෙන යන්න",
   "movingClipAlbum": "ඇල්බම ක්ලිපය: {title}",
   "movingClipFindAgain": "චලනය වන කවරය නැවත සොයන්න",
   "movingClipLooking": "{title} හි චලනය වන කවරය නැවත සොයමින්",

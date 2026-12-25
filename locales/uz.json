@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Sekinroq va chuqurroq, zalda: 0,85×, 2,81 yarim ton pastga.",
   "moodTitle": "Tovush kayfiyati",
   "moodTurnOff": "{mood} rejimini oʻchirish",
+  "moveToTop": "Eng yuqoriga surish",
   "movingClipAlbum": "Albom kliplari: {title}",
   "movingClipFindAgain": "Harakatlanuvchi muqovani qayta topish",
   "movingClipLooking": "Harakatlanuvchi muqova yana qidirilmoqda: {title}",

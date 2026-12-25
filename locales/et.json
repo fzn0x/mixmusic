@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Aeglasem ja sügavam, saalis: 0,85×, 2,81 pooltooni madalamale.",
   "moodTitle": "Helimeeleolu",
   "moodTurnOff": "Lülita {mood} välja",
+  "moveToTop": "Liiguta kõige üles",
   "movingClipAlbum": "Albumi klipp: {title}",
   "movingClipFindAgain": "Leia liikuv kaanepilt uuesti",
   "movingClipLooking": "Otsin uuesti liikuvat kaanepilti: {title}",

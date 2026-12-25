@@ -337,10 +337,10 @@ func (s *shell) spotifyMovable(r *playlistRead, p media.Playlist) bool {
 // Spotify the user may change, which the page of key shows as read in r,
 // to to: the page shows it there at once, and Spotify hears of it. Until
 // it answers, the page moves no other. Refused, the page reads the
-// playlist again, as Spotify keeps it.
-func (s *shell) moveOnSpotifyPlaylist(key string, r *playlistRead, p media.Playlist, from, to int) {
+// playlist again, as Spotify keeps it. It reports whether the page moved it.
+func (s *shell) moveOnSpotifyPlaylist(key string, r *playlistRead, p media.Playlist, from, to int) bool {
 	if from < 0 || from >= len(r.p.Tracks) || to < 0 || to >= len(r.p.Tracks) {
-		return
+		return false
 	}
 	r.p.Tracks = movedTo(r.p.Tracks, from, to)
 	busy := collabKey(p.ID)
@@ -359,6 +359,7 @@ func (s *shell) moveOnSpotifyPlaylist(key string, r *playlistRead, p media.Playl
 			s.touch()
 		})
 	}()
+	return true
 }
 
 // mixShare is the share of the mix or the playlist p, whose tracks are

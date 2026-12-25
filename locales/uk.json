@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Повільніше й нижче, у залі: 0,85×, на 2,81 півтону нижче.",
   "moodTitle": "Настрій звуку",
   "moodTurnOff": "Вимкнути {mood}",
+  "moveToTop": "Перемістити на самий початок",
   "movingClipAlbum": "Кліп альбому: {title}",
   "movingClipFindAgain": "Знайти рухому обкладинку знову",
   "movingClipLooking": "Повторний пошук рухомої обкладинки для {title}",

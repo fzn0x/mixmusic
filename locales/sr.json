@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Спорије и дубље, у сали: 0,85×, 2,81 полутона наниже.",
   "moodTitle": "Звучно расположење",
   "moodTurnOff": "Искључи {mood}",
+  "moveToTop": "Помери на врх",
   "movingClipAlbum": "Клип албума: {title}",
   "movingClipFindAgain": "Поново пронађи покретни омот",
   "movingClipLooking": "Поново се тражи покретни омот за {title}",

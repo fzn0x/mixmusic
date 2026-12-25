@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Saktere og dypere, i en sal: 0,85×, 2,81 halvtoner ned.",
   "moodTitle": "Lydstemning",
   "moodTurnOff": "Slå av {mood}",
+  "moveToTop": "Flytt øverst",
   "movingClipAlbum": "Albumklipp: {title}",
   "movingClipFindAgain": "Finn det bevegelige omslaget igjen",
   "movingClipLooking": "Leter etter det bevegelige omslaget til {title} igjen",

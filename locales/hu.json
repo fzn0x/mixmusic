@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Lassabb és mélyebb, hangversenyteremben: 0,85×, 2,81 félhanggal lejjebb.",
   "moodTitle": "Hanghangulat",
   "moodTurnOff": "{mood} kikapcsolása",
+  "moveToTop": "A lista elejére",
   "movingClipAlbum": "Albumklip: {title}",
   "movingClipFindAgain": "A mozgó borító újrakeresése",
   "movingClipLooking": "A(z) {title} mozgó borítójának újrakeresése",

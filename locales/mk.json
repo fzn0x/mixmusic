@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Побавно и подлабоко, во сала: 0,85×, 2,81 полутонови надолу.",
   "moodTitle": "Звучно расположение",
   "moodTurnOff": "Исклучи {mood}",
+  "moveToTop": "Помести најгоре",
   "movingClipAlbum": "Клип од албум: {title}",
   "movingClipFindAgain": "Најди ја подвижната насловна слика повторно",
   "movingClipLooking": "Повторно се бара подвижната насловна слика на {title}",

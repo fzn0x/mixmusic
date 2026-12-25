@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Plus lent et plus grave, dans une salle : 0,85×, 2,81 demi-tons plus bas.",
   "moodTitle": "Ambiance sonore",
   "moodTurnOff": "Désactiver {mood}",
+  "moveToTop": "Placer tout en haut",
   "movingClipAlbum": "Clip de l’album : {title}",
   "movingClipFindAgain": "Chercher de nouveau la pochette animée",
   "movingClipLooking": "Nouvelle recherche de la pochette animée de {title}",

@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Ավելի դանդաղ և խորը, դահլիճում՝ 0,85×, 2,81 կիսատոն ներքև։",
   "moodTitle": "Ձայնային տրամադրություն",
   "moodTurnOff": "Անջատել՝ {mood}",
+  "moveToTop": "Տեղափոխել ամենավերև",
   "movingClipAlbum": "Ալբոմի հոլովակ՝ {title}",
   "movingClipFindAgain": "Կրկին գտնել շարժվող շապիկը",
   "movingClipLooking": "Կրկին փնտրվում է «{title}» ալբոմի շարժվող շապիկը",

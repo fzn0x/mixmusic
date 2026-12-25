@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "धीमा और गहरा, हॉल में: 0.85×, 2.81 सेमीटोन नीचे।",
   "moodTitle": "साउंड मूड",
   "moodTurnOff": "{mood} बंद करें",
+  "moveToTop": "सबसे ऊपर ले जाएँ",
   "movingClipAlbum": "एल्बम क्लिप: {title}",
   "movingClipFindAgain": "चलता कवर फिर से ढूँढें",
   "movingClipLooking": "{title} का चलता कवर फिर से ढूँढा जा रहा है",

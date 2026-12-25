@@ -2776,6 +2776,7 @@
   "moodSlowedDesc": "更慢、更低沉，带大厅混响：0.85×，降低 2.81 个半音。",
   "moodTitle": "声音风格",
   "moodTurnOff": "关闭 {mood}",
+  "moveToTop": "移到最前",
   "movingClipAlbum": "专辑动态封面：{title}",
   "movingClipFindAgain": "重新查找动态封面",
   "movingClipLooking": "正在重新查找 {title} 的动态封面",

@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "آهسته‌تر و بم‌تر، در یک سالن: 0.85×، 2.81 نیم‌پرده پایین‌تر.",
   "moodTitle": "حال‌وهوای صدا",
   "moodTurnOff": "خاموش کردن {mood}",
+  "moveToTop": "انتقال به بالاترین جایگاه",
   "movingClipAlbum": "کلیپ آلبوم: {title}",
   "movingClipFindAgain": "یافتن دوبارهٔ جلد متحرک",
   "movingClipLooking": "در حال جستجوی دوبارهٔ جلد متحرک {title}",

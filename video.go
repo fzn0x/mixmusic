@@ -895,6 +895,8 @@ func (s *shell) videoCover(images []media.Image, w, h float32) {
 		if cancel != nil {
 			cancel()
 		}
+		// Kept for the way back, as other covers are: a timer asked for it.
+		s.art.held(s.artAt(images, w), s.artPixels(w), true)
 	})
 	frame.Children(func() {
 		ui.Show(func() bool { return bmp.Get() != nil }, func() {

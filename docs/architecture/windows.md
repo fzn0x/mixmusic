@@ -234,11 +234,14 @@ belongs to its main thread: what finishes elsewhere comes back through
   same path.
 
 - **Artwork** downloads only for what shows in the window, scaled to the
-  size it shows at, and the images shown most recently are kept, up to 48
-  MB of pixels (`artwork.go`). An image that couldn't load tries again
-  after 1 to 2 seconds, then less often, up to every 2 minutes, and at once
-  when another of its host loads; one whose address gives no image waits
-  half an hour. Both windows, the accent, Terminal's tint and the
+  size it shows at, a few of its rows at a time (`artwork.Scale`). The
+  cache (`artwork.go`) keeps an image for a minute after what showed it
+  went, up to three times the window's pixels, 16 to 48 MB (`budgetFor`); past
+  either, it keeps a weak pointer, and what shows the image keeps the
+  image. An image that couldn't load tries
+  again after 1 to 2 seconds, then less often, up to every 2 minutes, and
+  at once when another of its host loads; one whose address gives no image
+  waits half an hour. Both windows, the accent, Terminal's tint and the
   system's media controls read the images through `artwork.Store`
   (`internal/artwork`), which downloads each once, keeps it on disk as it
   came, up to 256 MB, and logs a host's failures at most once a minute,

@@ -1,8 +1,10 @@
 package main
 
 import (
+	"fmt"
 	"image"
 	"image/color"
+	"runtime"
 	"testing"
 	"time"
 
@@ -297,6 +299,165 @@ func TestCoversStayAsTheyAreMadeAgain(t *testing.T) {
 			}
 			settle(tt)
 		}
+	}
+}
+
+// TestCoversOutlastTheirRest leaves a cover on the page for longer than the
+// cache keeps one: it still shows, its element's alone, and the cache keeps
+// it again as it goes, for the way back to it not to blink.
+func TestCoversOutlastTheirRest(t *testing.T) {
+	art := []media.Image{{URL: "https://i.ytimg.com/vi/a/hq.jpg", Width: 600, Height: 600}}
+	for name, cover := range map[string]func(s *shell){
+		"a cover":              func(s *shell) { s.cover("c", art, 100, false) },
+		"a cover made as such": func(s *shell) { s.coverNow("c", art, 100, false) },
+		"a large cover":        func(s *shell) { s.coverLarge("c", art, 100, false) },
+	} {
+		s := newTestShell(t)
+		s.art = newArtworks(s.update, stageCover{})
+		at := time.Now()
+		s.art.now = func() time.Time { return at }
+		s.art.after = func(time.Duration, func()) {}
+		on := ui.NewSignal(true)
+		tt := partTester(t, s, func() {
+			ui.Column().DrawOver(s.notePixels).Children(func() { ui.Show(on.Get, func() { cover(s) }) })
+		}, 200, 200)
+		// The stage's cover is red.
+		red := func() bool {
+			c := tt.Image().RGBAAt(50, 50)
+			return c.R > 100 && c.G < 60 && c.B < 60
+		}
+		tt.Frame()
+		if artCame(s, tt); !red() {
+			t.Fatalf("%s never showed", name)
+		}
+		settle(tt)
+		rest := func() {
+			at = at.Add(artKeep)
+			s.art.rest()
+			runtime.GC()
+		}
+		if rest(); s.art.bytes != 0 {
+			t.Errorf("%s shows, and the cache keeps %d bytes of it too", name, s.art.bytes)
+		}
+		if tt.Frame(); !red() {
+			t.Errorf("%s went as the cache let go of it", name)
+		}
+		on.Set(false)
+		tt.Frame()
+		if settle(tt); s.art.bytes == 0 {
+			t.Errorf("%s isn't kept as it goes", name)
+		}
+		runtime.GC()
+		on.Set(true)
+		if tt.Frame(); !red() {
+			t.Errorf("%s is blank in the first frame it shows again", name)
+		}
+		on.Set(false)
+		settle(tt)
+		rest()
+		if rest(); len(s.art.m) != 0 {
+			t.Errorf("%s went, and the cache keeps %d entries", name, len(s.art.m))
+		}
+	}
+}
+
+// TestCoversOfThePageBefore goes from a page of covers to another and back at
+// once, on displays whose covers take the most memory: the first page's show
+// in its first frame (#1552).
+func TestCoversOfThePageBefore(t *testing.T) {
+	// across are the covers a row holds beside the sidebar.
+	for _, d := range []struct {
+		w, h, scale float32
+		across      int
+	}{{1512, 982, 2, 6}, {1707, 960, 1.5, 7}, {1700, 900, 1, 7}} {
+		s := newTestShell(t)
+		s.art = newArtworks(s.update, stageCover{})
+		const side, down = 188, 3
+		across := d.across
+		first := ui.NewSignal(true)
+		page := func(name string) {
+			ui.Column().Children(func() {
+				for y := range down {
+					ui.Row().Children(func() {
+						for x := range across {
+							art := []media.Image{{URL: fmt.Sprintf("https://i.ytimg.com/vi/%s%d-%d/hq.jpg", name, x, y), Width: 600, Height: 600}}
+							s.cover(fmt.Sprint(name, x, y), art, side, false)
+						}
+					})
+				}
+			})
+		}
+		tt := partTester(t, s, func() {
+			ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).DrawOver(s.notePixels).Children(func() {
+				ui.Show(first.Get, func() { page("a") })
+				ui.Show(func() bool { return !first.Get() }, func() { page("b") })
+			})
+		}, d.w, d.h)
+		tt.SetScale(d.scale)
+		blank := func() (n int) {
+			img := tt.Image()
+			at := func(i int) int { return int((float32(i) + 0.5) * side * d.scale) }
+			for y := range down {
+				for x := range across {
+					if c := img.RGBAAt(at(x), at(y)); c.R <= 100 || c.G >= 60 {
+						n++
+					}
+				}
+			}
+			return n
+		}
+		for _, on := range []bool{true, false} {
+			first.Set(on)
+			tt.Frame()
+			artCame(s, tt)
+			if n := blank(); n != 0 {
+				t.Fatalf("%v by %v at %v: %d of %d covers never showed", d.w, d.h, d.scale, n, across*down)
+			}
+		}
+		if s.art.bytes > s.art.budget {
+			t.Errorf("%v by %v at %v: the cache keeps %d bytes, past %d", d.w, d.h, d.scale, s.art.bytes, s.art.budget)
+		}
+		runtime.GC()
+		first.Set(true)
+		if tt.Frame(); blank() != 0 {
+			t.Errorf("%v by %v at %v: back on the page, %d of %d covers are blank", d.w, d.h, d.scale, blank(), across*down)
+		}
+	}
+}
+
+// TestVideoStillOutlastsItsRest is TestCoversOutlastTheirRest for the still
+// of a music video, which a timer asks for.
+func TestVideoStillOutlastsItsRest(t *testing.T) {
+	s := newTestShell(t)
+	s.art = newArtworks(s.update, stageCover{})
+	at := time.Now()
+	s.art.now = func() time.Time { return at }
+	s.art.after = func(time.Duration, func()) {}
+	on := ui.NewSignal(true)
+	tt := partTester(t, s, func() {
+		ui.Column().DrawOver(s.notePixels).Children(func() {
+			ui.Show(on.Get, func() {
+				s.videoCover([]media.Image{{URL: "https://i.ytimg.com/vi/a/hq.jpg", Width: 600, Height: 600}}, 100, 100)
+			})
+		})
+	}, 200, 200)
+	red := func() bool { c := tt.Image().RGBAAt(50, 50); return c.R > 100 && c.G < 60 }
+	for range 5 {
+		tt.Advance(250 * time.Millisecond)
+		artCame(s, tt)
+	}
+	if !red() {
+		t.Fatal("the still never showed")
+	}
+	at = at.Add(artKeep)
+	s.art.rest()
+	on.Set(false)
+	settle(tt)
+	runtime.GC()
+	on.Set(true)
+	tt.Frame()
+	if tt.Frame(); !red() {
+		t.Error("back on the page, the still loads again")
 	}
 }
 

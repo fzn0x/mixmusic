@@ -43,8 +43,8 @@ type settingsFind struct {
 	// screen readers heard of.
 	typedAt time.Time
 	told    string
-	// focus has the box take the keyboard focus once it shows; box is the
-	// box of the settings page shown last, which takes it at once.
+	// focus has the box take the keyboard focus as it is made; box is the
+	// box of the settings page shown, or shown last, which takes it at once.
 	focus bool
 	box   *ui.TextInputElement
 
@@ -225,13 +225,38 @@ func (s *shell) findGroup(title string, links, rows func()) {
 // page of the settings, the search it shows stays; from another page, the
 // settings open unsearched.
 func (s *shell) searchSettings() {
-	tab, q := "", ""
-	if p := s.router.Path(); p == "/settings" || strings.HasPrefix(p, "/settings/") {
-		tab, q = strings.TrimPrefix(strings.TrimPrefix(p, "/settings"), "/"), s.router.Query("q")
+	tab, on := s.settingsTab()
+	q := ""
+	if on {
+		q = s.router.Query("q")
+	}
+	s.findSettings(tab, q)
+}
+
+// settingsTab is the section of the settings that shows, "" for the first,
+// and whether the settings show at all.
+func (s *shell) settingsTab() (tab string, on bool) {
+	p := s.router.Path()
+	if p != "/settings" && !strings.HasPrefix(p, "/settings/") {
+		return "", false
+	}
+	return strings.TrimPrefix(strings.TrimPrefix(p, "/settings"), "/"), true
+}
+
+// findSettings shows the settings' section tab, searched for q, with their
+// search box focused.
+func (s *shell) findSettings(tab, q string) {
+	if _, on := s.settingsTab(); !on {
+		// A page new to the window gives its box the focus as it is made, which
+		// is after this in a handler and within navigate elsewhere: until then,
+		// find.box is that of a page shown before, which the router keeps.
+		s.find.focus = true
+		s.navigate(settingsPath(tab, q))
+		return
 	}
 	s.navigate(settingsPath(tab, q))
-	// The box of the page shown takes the focus at once; one of a page new
-	// to the window, as it shows.
+	// The page that shows stays, at another section or search: its box takes
+	// the focus at once.
 	if b := s.find.box; b != nil && b.Valid() && settingsPath(tab, q) == s.router.Location() {
 		s.focusOn(b.Element)
 		return
@@ -261,8 +286,8 @@ func (s *shell) findBox(r *ui.Route, first string) {
 	f := &s.find
 	// The section shown, which the sections' pivots change under the box.
 	tab := func() string {
-		if p := s.router.Path(); p == "/settings" || strings.HasPrefix(p, "/settings/") {
-			return strings.TrimPrefix(strings.TrimPrefix(p, "/settings"), "/")
+		if tab, on := s.settingsTab(); on {
+			return tab
 		}
 		return first
 	}
@@ -287,7 +312,15 @@ func (s *shell) findBox(r *ui.Route, first string) {
 			query.Set("")
 			s.router.Replace(settingsPath(tab(), ""))
 		})
-		f.box = in
+		// Back and Forward show a page the router kept, whose box is made already.
+		if ui.Untrack(r.Active) {
+			f.box = in
+		}
+		ui.Watch(r.Active, func(on, _ bool) {
+			if on {
+				f.box = in
+			}
+		})
 		in.OnChange(func() {
 			f.typedAt = c.Now()
 			// A shortcut being recorded stops: its row may go.

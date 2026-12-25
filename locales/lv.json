@@ -22,6 +22,7 @@
   "aboutNoticePinyin": "pinyin-data un phrase-pinyin-data, ķīniešu rakstzīmju un vārdu izruna pinjinā",
   "aboutNoticeSmb": "go-smb2, kas nolasa tīkla mapes caur SMB",
   "aboutNoticeSponsorBlock": "SponsorBlock dati, tas ir, video daļas, ko MixMusic izlaiž",
+  "aboutNoticeSustain": "Sustain, kura atsperes kustina pilnekrāna dziesmas vārdu rindas",
   "aboutNoticeUnihan": "Unihan, kura ķīniešu rakstzīmju izruna ļauj rakstīt ķīniešu dziesmu vārdus pinjinā",
   "aboutNoticeVorbis": "jfreymuth/vorbis, kas atkodē Vorbis audio",
   "aboutNoticeWebAudio": "Chromium Web Audio, kas veido skaņu",

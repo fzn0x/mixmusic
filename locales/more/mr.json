@@ -22,6 +22,7 @@
   "aboutNoticePinyin": "pinyin-data आणि phrase-pinyin-data, चिनी अक्षरांचे आणि शब्दांचे पिनयिनमधील उच्चार",
   "aboutNoticeSmb": "go-smb2, जे SMB द्वारे नेटवर्क फोल्डर वाचते",
   "aboutNoticeSponsorBlock": "SponsorBlock चा डेटा, व्हिडिओंचे जे भाग MixMusic वगळते",
+  "aboutNoticeSustain": "Sustain, ज्याच्या स्प्रिंग फुल-स्क्रीन बोलांच्या ओळी हलवतात",
   "aboutNoticeUnihan": "Unihan, ज्याच्या चिनी अक्षरांच्या उच्चारांमुळे चिनी बोल पिनयिनमध्ये लिहिले जातात",
   "aboutNoticeVorbis": "jfreymuth/vorbis, जे Vorbis ऑडिओ डीकोड करते",
   "aboutNoticeWebAudio": "Chromium चे Web Audio, जे ध्वनीला आकार देते",

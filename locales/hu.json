@@ -22,6 +22,7 @@
   "aboutNoticePinyin": "pinyin-data és phrase-pinyin-data, a kínai írásjegyek és szavak pinyin olvasatai",
   "aboutNoticeSmb": "go-smb2, amely a hálózati mappákat SMB-n keresztül olvassa",
   "aboutNoticeSponsorBlock": "A SponsorBlock adatai, a videók MixMusic által kihagyott részei",
+  "aboutNoticeSustain": "Sustain, amelynek rugói a teljes képernyős dalszöveg sorait mozgatják",
   "aboutNoticeUnihan": "Unihan, amelynek a kínai írásjegyekre vonatkozó olvasatai pinyinben írják le a kínai dalszövegeket",
   "aboutNoticeVorbis": "jfreymuth/vorbis, amely az Vorbis hangot dekódolja",
   "aboutNoticeWebAudio": "A Chromium Web Audio, amely a hangot alakítja",

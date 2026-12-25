@@ -22,6 +22,7 @@
   "aboutNoticePinyin": "pinyin-data i phrase-pinyin-data, les lectures en pinyin dels caràcters i les paraules xineses",
   "aboutNoticeSmb": "go-smb2, que llegeix les carpetes de xarxa per SMB",
   "aboutNoticeSponsorBlock": "Les dades de SponsorBlock, les parts dels vídeos que MixMusic omet",
+  "aboutNoticeSustain": "Sustain, les molles del qual mouen les línies de la lletra a pantalla completa",
   "aboutNoticeUnihan": "Unihan, les lectures de caràcters xinesos del qual escriuen en pinyin les lletres en xinès",
   "aboutNoticeVorbis": "jfreymuth/vorbis, que descodifica l’àudio Vorbis",
   "aboutNoticeWebAudio": "Web Audio de Chromium, que dona forma al so",

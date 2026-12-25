@@ -22,6 +22,7 @@
   "aboutNoticePinyin": "pinyin-data และ phrase-pinyin-data คือคำอ่านพินอินของอักษรและคำภาษาจีน",
   "aboutNoticeSmb": "go-smb2 ซึ่งอ่านโฟลเดอร์เครือข่ายผ่าน SMB",
   "aboutNoticeSponsorBlock": "ข้อมูลของ SponsorBlock คือช่วงของวิดีโอที่ MixMusic ข้าม",
+  "aboutNoticeSustain": "Sustain ซึ่งสปริงของมันเคลื่อนบรรทัดของเนื้อเพลงเต็มหน้าจอ",
   "aboutNoticeUnihan": "Unihan ซึ่งคำอ่านของอักษรจีนใช้เขียนเนื้อเพลงภาษาจีนเป็นพินอิน",
   "aboutNoticeVorbis": "jfreymuth/vorbis ซึ่งถอดรหัสเสียง Vorbis",
   "aboutNoticeWebAudio": "Web Audio ของ Chromium ซึ่งปรับแต่งเสียง",

@@ -22,6 +22,7 @@
   "aboutNoticePinyin": "pinyin-data и phrase-pinyin-data, чтения китайских иероглифов и слов в пиньине",
   "aboutNoticeSmb": "go-smb2, который читает сетевые папки по SMB",
   "aboutNoticeSponsorBlock": "Данные SponsorBlock, части видео, которые MixMusic пропускает",
+  "aboutNoticeSustain": "Sustain, пружины которого двигают строки текста песни на весь экран",
   "aboutNoticeUnihan": "Unihan, чтения иероглифов которого записывают китайские тексты песен пиньинем",
   "aboutNoticeVorbis": "jfreymuth/vorbis, декодер аудио Vorbis",
   "aboutNoticeWebAudio": "Web Audio из Chromium, который формирует звук",

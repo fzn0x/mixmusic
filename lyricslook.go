@@ -263,18 +263,7 @@ var rankMove = &ui.Transition{Opacity: true, Pose: true, Animation: ui.Animation
 
 // drawLineFrom is drawLine for a line coming from the look from.
 func drawLineFrom(line ui.Element, d lineDraw, from *lineDraw, side style.Alignment, padX float32) {
-	// The origin of the scale, as a fraction of the line's width, and the
-	// way the words move back toward their side as the line shrinks.
-	x, way := float32(0), float32(1)
-	switch side {
-	case style.Center:
-		x, way = 0.5, 0
-	case style.End:
-		x, way = 1, -1
-	}
-	if lineWay() == ui.RightToLeft {
-		x, way = 1-x, -way
-	}
+	x, way := sideOf(side)
 	moving := from != nil && *from != d
 	var attrs []style.Attr
 	if d.scale != 1 || moving && from.scale != 1 {
@@ -297,6 +286,22 @@ func drawLineFrom(line ui.Element, d lineDraw, from *lineDraw, side style.Alignm
 	if d.blur > 0.05 {
 		line.Cache()
 	}
+}
+
+// sideOf is where a line that lines up on side scales about, as a fraction of
+// its width, and the way its words move back toward their side as it shrinks.
+func sideOf(side style.Alignment) (x, way float32) {
+	x, way = 0, 1
+	switch side {
+	case style.Center:
+		x, way = 0.5, 0
+	case style.End:
+		x, way = 1, -1
+	}
+	if lineWay() == ui.RightToLeft {
+		x, way = 1-x, -way
+	}
+	return x, way
 }
 
 // lyricsGlide is how the lyrics glide to the line sung, as the song goes on

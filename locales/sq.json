@@ -22,6 +22,7 @@
   "aboutNoticePinyin": "pinyin-data dhe phrase-pinyin-data, leximet e shkronjave dhe fjalëve kineze në pinyin",
   "aboutNoticeSmb": "go-smb2, që lexon dosjet e rrjetit përmes SMB",
   "aboutNoticeSponsorBlock": "Të dhënat e SponsorBlock, pjesët e videove që MixMusic i kalon",
+  "aboutNoticeSustain": "Sustain, sustat e të cilit lëvizin rreshtat e tekstit në ekran të plotë",
   "aboutNoticeUnihan": "Unihan, leximet e së cilës i shkruajnë tekstet kineze në pinyin",
   "aboutNoticeVorbis": "jfreymuth/vorbis, që dekodon audion Vorbis",
   "aboutNoticeWebAudio": "Web Audio i Chromium, që formëson tingullin",

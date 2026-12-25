@@ -1,7 +1,9 @@
 package main
 
 import (
+	"bytes"
 	"context"
+	"fmt"
 	"image"
 	"image/color"
 	"os"
@@ -14,6 +16,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/ripple"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 	"github.com/fzn0x/mixmusic/lyrics"
@@ -99,7 +102,7 @@ func stageOnWith(t *testing.T, lines []lyrics.Line, pos time.Duration, src artSo
 
 // TestLyricStylesTable keeps the table of styles as the settings list them,
 // and each style's fade and blur growing with the distance of a line from
-// the one sung, to whole pixels, so that the lines hold a few levels.
+// the one sung, up to the most the style has.
 func TestLyricStylesTable(t *testing.T) {
 	if len(lyricStyles) != len(settings.LyricStyles) {
 		t.Fatalf("%d styles in the table, %d in the settings", len(lyricStyles), len(settings.LyricStyles))
@@ -114,19 +117,24 @@ func TestLyricStylesTable(t *testing.T) {
 		if !slices.Contains([]string{face, faceRound, faceMaterial, faceArchivo}, st.family) {
 			t.Errorf("%q is set in %q, a face MixMusic doesn't bring", st.id, st.family)
 		}
-		if st.opacity(0) != 1 || st.blurAt(0) != 0 {
-			t.Errorf("%q: the line sung is %v opaque and %v blurred", st.id, st.opacity(0), st.blurAt(0))
+		if got := st.depthAt(0, false); got != (lineFade{opacity: 1, scale: 1}) {
+			t.Errorf("%q: the line sung is %+v", st.id, got)
 		}
-		prevOpacity, prevBlur := float32(1), float32(0)
-		for dist := 1; dist <= 12; dist++ {
-			o, b := st.opacity(dist), st.blurAt(dist)
-			if o > prevOpacity || o < st.floor {
-				t.Errorf("%q: %d lines away is %v opaque, after %v, with a floor of %v", st.id, dist, o, prevOpacity, st.floor)
+		for _, way := range []int{1, -1} {
+			was := st.depthAt(0, false)
+			for dist := 1; dist <= 9; dist++ {
+				d := st.depthAt(way*dist, false)
+				if d.opacity > was.opacity || d.opacity > st.dim || d.blur < was.blur || d.blur > st.blur || d.scale >= 1 {
+					t.Errorf("%q: %d lines away a line is %+v, after %+v", st.id, way*dist, d, was)
+				}
+				if flat := st.depthAt(way*dist, true); flat.blur != 0 || flat.opacity != d.opacity || flat.scale != d.scale {
+					t.Errorf("%q: %d lines away a line that only fades is %+v, and %+v else", st.id, way*dist, flat, d)
+				}
+				was = d
 			}
-			if b < prevBlur || b > st.maxBlur || b != float32(int(b)) {
-				t.Errorf("%q: %d lines away is blurred %v, after %v, with a most of %v", st.id, dist, b, prevBlur, st.maxBlur)
+			if was.opacity != 0 {
+				t.Errorf("%q: a line far away still shows: %+v", st.id, was)
 			}
-			prevOpacity, prevBlur = o, b
 		}
 		if lyricStyleOf(st.id).id != st.id {
 			t.Errorf("lyricStyleOf(%q) finds %q", st.id, lyricStyleOf(st.id).id)
@@ -523,27 +531,374 @@ func stageAbs(v float32) float32 {
 	return v
 }
 
-// TestStageGlidesToTheNextLine keeps the line sung in the middle of the
-// window, and, as the song goes on to the next, glides the lyrics up to it
-// rather than jumping: it still lies below the middle in the frame the song
-// goes on, and rests at it once the glide ends.
-func TestStageGlidesToTheNextLine(t *testing.T) {
+// stagePlace is where the middle of the line sung lies in a stage h high.
+func stagePlace(h float32) float32 { return ripple.Middle * h }
+
+// stageNoBall is stageOn without the ball, which has the words of each line lie
+// a little under its middle.
+func stageNoBall(t *testing.T) (*shell, *ui.Tester) {
+	t.Helper()
 	s, tt := stageOn(t, stageSong, 15200*time.Millisecond, false)
-	tt.Advance(time.Second)
-	middle := float32(820) / 2
-	if d := stageMid(t, tt, "Slow wind over the pier") - middle; stageAbs(d) > 30 {
-		t.Fatalf("the line sung lies %v from the middle of the window", d)
+	s.setPref(func(st *settings.Settings) { st.LyricsBall = false })
+	drain(s)
+	tt.Frame()
+	return s, tt
+}
+
+// TestStageRipplesToTheNextLine keeps the line sung at its place, over the
+// middle, and, as the song goes on to the next, moves each line up to its own
+// rather than have it jump: the farther below, the later, a little too far and
+// back.
+func TestStageRipplesToTheNextLine(t *testing.T) {
+	s, tt := stageNoBall(t)
+	tt.Advance(2 * time.Second)
+	place := stagePlace(820)
+	const sung, next, after, far = "Slow wind over the pier", "Lifts me, sets me down again", "Lantern after lantern", "Home is where the tide turns"
+	mids := func() (m [4]float32) {
+		for i, text := range []string{sung, next, after, far} {
+			m[i] = stageMid(t, tt, text)
+		}
+		return m
+	}
+	was := mids()
+	if d := was[0] - place; stageAbs(d) > 2 {
+		t.Fatalf("the line sung lies %v from its place", d)
 	}
 	s.p.Time(19500*time.Millisecond, 200*time.Second)
 	s.settle(t, func(st player.State) bool { return st.Position == 19500*time.Millisecond })
 	tt.Frame()
-	if d := stageMid(t, tt, "Lifts me, sets me down again") - middle; d < 25 {
-		t.Errorf("the next line jumps to the middle at once: it lies %v below it", d)
+	first := mids()
+	for i := range first {
+		if d := first[i] - was[i]; stageAbs(d) > 3 {
+			t.Errorf("line %d jumps %v as the song goes on", i, d)
+		}
 	}
+	way := was[1] - place
+	least, prev := first, first
+	trails := false
+	for range 100 {
+		tt.Advance(16 * time.Millisecond)
+		now := mids()
+		for i := range now {
+			if d := now[i] - prev[i]; stageAbs(d) > way/5 {
+				t.Fatalf("line %d hops by %v of %v in a frame", i, d, way)
+			}
+			least[i] = min(least[i], now[i])
+		}
+		// Half way up, those below have more to go, the farther the more.
+		if up := first[1] - now[1]; up > way/3 && up < way*2/3 {
+			trails = first[2]-now[2] < up-1 && first[3]-now[3] < first[2]-now[2]-1 && stageAbs(first[0]-now[0]-up) < 2
+		}
+		prev = now
+	}
+	if !trails {
+		t.Error("the lines below don't trail the one sung")
+	}
+	if d := prev[1] - place; stageAbs(d) > 1 {
+		t.Errorf("the next line ends %v from its place", d)
+	}
+	for i := range prev {
+		if d := first[i] - prev[i] - way; stageAbs(d) > 2 {
+			t.Errorf("line %d ends %v from its place", i, d)
+		}
+		if over := prev[i] - least[i]; over < way*0.02 || over > way*0.06 {
+			t.Errorf("line %d goes %v too far of %v, want 4%%", i, over, way)
+		}
+	}
+}
+
+// TestStageRippleCutShort goes on to a third line while the lines still move to
+// the second: they go on at the speed they have, and end in their places.
+func TestStageRippleCutShort(t *testing.T) {
+	s, tt := stageNoBall(t)
+	tt.Advance(2 * time.Second)
+	const after = "Lantern after lantern"
+	at, when, was := stageMid(t, tt, after), tt.Now(), float32(0)
+	for i := range 40 {
+		if pos := map[int]time.Duration{1: 19500 * time.Millisecond, 11: 24500 * time.Millisecond}[i]; pos > 0 {
+			// This may paint a frame or two of its own.
+			s.p.Time(pos, 200*time.Second)
+			s.settle(t, func(st player.State) bool { return st.Position == pos })
+		}
+		tt.Frame()
+		now := stageMid(t, tt, after)
+		// DIPs in a frame of 16 ms.
+		speed := (now - at) / float32(tt.Now().Sub(when).Seconds()/0.016)
+		if stageAbs(speed-was) > 5 {
+			t.Errorf("in frame %d the line goes from %v a frame to %v", i, was, speed)
+		}
+		if i == 11 && speed > -5 {
+			t.Fatalf("the line moves by %v a frame as the song goes on, want it on its way", speed)
+		}
+		at, when, was = now, tt.Now(), speed
+	}
+	tt.Advance(2 * time.Second)
+	if d := stageMid(t, tt, after) - stagePlace(820); stageAbs(d) > 1 {
+		t.Errorf("the line sung ends %v from its place", d)
+	}
+}
+
+// TestStageRippleOutOfSight has the song go on through three lines while the
+// window draws no frame, as one out of sight doesn't: once it draws again, the
+// lines go on from where they were, not from three times as far.
+func TestStageRippleOutOfSight(t *testing.T) {
+	s, tt := stageNoBall(t)
+	tt.Advance(2 * time.Second)
+	const next = "Lantern after lantern"
+	was := stageMid(t, tt, next)
+	tt.SetWindowHidden(true)
+	for _, pos := range []time.Duration{19500 * time.Millisecond, 24500 * time.Millisecond, 29500 * time.Millisecond} {
+		s.p.Time(pos, 200*time.Second)
+		deadline := time.Now().Add(5 * time.Second)
+		for s.p.State().Position != pos && time.Now().Before(deadline) {
+			time.Sleep(time.Millisecond)
+		}
+		// The window's main thread hears of it, as settle has it do, without
+		// the frames settle draws.
+		s.playChanged()
+	}
+	tt.SetWindowHidden(false)
+	tt.Frame()
+	// The lines are on their way by a frame or two.
+	if d := stageMid(t, tt, next) - was; stageAbs(d) > 12 {
+		t.Errorf("once the window draws again, a line jumps %v", d)
+	}
+	tt.Advance(2 * time.Second)
+	if d := stageMid(t, tt, "Home is where the tide turns") - stagePlace(820); stageAbs(d) > 1 {
+		t.Errorf("the line sung ends %v from its place", d)
+	}
+}
+
+// TestStageRippleAfterABreak keeps each line where it was as a break ends,
+// whose dots under the line before go at once.
+func TestStageRippleAfterABreak(t *testing.T) {
+	song := []lyrics.Line{
+		{TimeMs: 0, Text: "Stones remember every tide", Words: []lyrics.Word{word("Stones", 0, 500), word("remember", 500, 1000), word("every", 1000, 1500), word("tide", 1500, 2000)}},
+		{TimeMs: 2000, Text: "Sand keeps the shape", Words: []lyrics.Word{word("Sand", 2000, 2500), word("keeps", 2500, 3000), word("the", 3000, 3500), word("shape", 3500, 4000)}},
+		{TimeMs: 14000, Text: "Quiet as the harbour", Words: []lyrics.Word{word("Quiet", 14000, 14500), word("as", 14500, 15000)}},
+		{TimeMs: 17000, Text: "Slow wind", Words: []lyrics.Word{word("Slow", 17000, 17500), word("wind", 17500, 18000)}},
+	}
+	s, tt := stageOn(t, song, 3000*time.Millisecond, false)
+	s.setPref(func(st *settings.Settings) { st.LyricsBall = false })
+	drain(s)
+	at := func(pos time.Duration) {
+		s.p.Time(pos, 200*time.Second)
+		s.settle(t, func(st player.State) bool { return st.Position == pos })
+	}
+	tops := func() (ys [4]float32) {
+		for i, l := range song {
+			ys[i] = placeOf(t, tt, l.Text).Y
+		}
+		return ys
+	}
+	sung := tops()
+	at(9 * time.Second)
+	tt.Advance(2 * time.Second)
+	at(12 * time.Second)
+	tt.Frame()
+	was := tops()
+	if gap := was[2] - was[1] - (sung[2] - sung[1]); gap < 10 {
+		t.Fatalf("the break's dots take %v under the line", gap)
+	}
+	at(13900 * time.Millisecond)
+	tt.Frame()
+	for i, y := range tops() {
+		if d := y - was[i]; stageAbs(d) > 4 {
+			t.Errorf("as the break ends, line %d jumps %v", i, d)
+		}
+	}
+}
+
+// TestStageRippleLongWord keeps the lines where they were as the song goes on,
+// next to a line whose one word is wider than the column, and breaks.
+func TestStageRippleLongWord(t *testing.T) {
+	song := []lyrics.Line{
+		{TimeMs: 0, Text: "Stones remember"}, {TimeMs: 9000, Text: "Quiet harbour"}, {TimeMs: 14000, Text: "Slow wind"},
+		{TimeMs: 19000, Text: "Lifts me up"}, {TimeMs: 24000, Text: "Misunderstanding"}, {TimeMs: 29000, Text: "Home again"},
+	}
+	s, tt := stageOn(t, song, 15200*time.Millisecond, false)
+	s.setPref(func(st *settings.Settings) { st.LyricsBall = false })
+	tt.Resize(800, 600)
+	drain(s)
+	tt.Advance(2 * time.Second)
+	if long, short := placeOf(t, tt, "Misunderstanding"), placeOf(t, tt, "Home again"); long.H < 1.5*short.H {
+		t.Fatalf("the long word is %v high, in one row as %v", long.H, short.H)
+	}
+	was := map[string]float32{}
+	for _, l := range song {
+		was[l.Text] = placeOf(t, tt, l.Text).Y
+	}
+	s.p.Time(19500*time.Millisecond, 200*time.Second)
+	s.settle(t, func(st player.State) bool { return st.Position == 19500*time.Millisecond })
+	tt.Frame()
+	for _, l := range song {
+		if d := placeOf(t, tt, l.Text).Y - was[l.Text]; stageAbs(d) > 4 {
+			t.Errorf("as the song goes on, %q hops %v", l.Text, d)
+		}
+	}
+}
+
+// TestLyricPreviewOnlyFades has the lines of the preview in Settings blur where
+// a GPU draws it, and only fade where none does, as those of the stage.
+func TestLyricPreviewOnlyFades(t *testing.T) {
+	seen := map[bool][]byte{}
+	t.Cleanup(func() { linesOnGPU = (*ui.Painter).Accelerated })
+	for _, gpu := range []bool{true, false} {
+		linesOnGPU = func(*ui.Painter) bool { return gpu }
+		s := newTestShell(t)
+		tt := tester(t, s)
+		show(s, tt, "/settings/appearance")
+		if !reveal(tt, "Preview of the full-screen lyrics") {
+			t.Fatalf("Settings has no preview: %q", tt.Texts())
+		}
+		s.setPref(func(st *settings.Settings) { st.LyricsStyle = settings.LyricStyleGlow })
+		drain(s)
+		tt.Advance(time.Second)
+		seen[gpu] = tt.Image().Pix
+	}
+	if bytes.Equal(seen[true], seen[false]) {
+		t.Error("the lines look the same without a GPU as with one")
+	}
+}
+
+// TestStageFillsTheWindow makes lines enough to fill the window over and under
+// the one sung, where they are the smallest and the window is large.
+func TestStageFillsTheWindow(t *testing.T) {
+	lines := make([]lyrics.Line, 120)
+	for i := range lines {
+		lines[i] = lyrics.Line{TimeMs: 2000 * i, Text: fmt.Sprintf("Line %d of the song", i)}
+	}
+	for _, style := range []settings.LyricStyle{settings.LyricStyleCalm, settings.LyricStyleSpotlight} {
+		s, tt := stageOn(t, lines, 120500*time.Millisecond, false)
+		s.setPref(func(st *settings.Settings) { st.LyricsStyle, st.LyricsSize = style, 0.6 })
+		drain(s)
+		tt.Resize(1920, 1080)
+		drain(s)
+		tt.Advance(time.Second)
+		top, foot := float32(1080), float32(0)
+		for i := range lines {
+			if r, ok := tt.Find(lines[i].Text); ok {
+				top, foot = min(top, r.Y), max(foot, r.Y+r.H)
+			}
+		}
+		if top > 0 || foot < 1080 {
+			t.Errorf("in %s, the lines made reach from %v to %v of 1080", style, top, foot)
+		}
+	}
+}
+
+// TestStageStill has the lyrics go to the next line at once, as they always
+// did, while the system asks for less motion.
+func TestStageStill(t *testing.T) {
+	s, tt := stageNoBall(t)
+	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
+	drain(s)
+	tt.Advance(2 * time.Second)
+	s.p.Time(19500*time.Millisecond, 200*time.Second)
+	s.settle(t, func(st player.State) bool { return st.Position == 19500*time.Millisecond })
+	tt.Frame()
+	tt.Frame()
+	if d := stageMid(t, tt, "Lifts me, sets me down again") - stagePlace(820); stageAbs(d) > 2 {
+		t.Errorf("under Reduce Motion, the next line lies %v from its place", d)
+	}
+}
+
+// TestStageBlursOnGPU blurs the lines away from the one sung on a GPU, and
+// only fades them without one, and on a phone.
+func TestStageBlursOnGPU(t *testing.T) {
+	for _, c := range []struct{ gpu, phone, flat bool }{{true, false, false}, {false, false, true}, {true, true, true}} {
+		t.Run(fmt.Sprintf("GPU %v, phone %v", c.gpu, c.phone), func(t *testing.T) {
+			was := linesOnGPU
+			linesOnGPU = func(*ui.Painter) bool { return c.gpu }
+			t.Cleanup(func() { linesOnGPU = was })
+			if c.phone {
+				asDevice(t, "android", 360, 800)
+			}
+			s, tt := stageNoBall(t)
+			tt.Advance(time.Second)
+			if flat := s.stage.flatLines().Peek(); flat != c.flat {
+				t.Errorf("the lines only fade: %v, want %v", flat, c.flat)
+			}
+			// Lines that blur are painted in layers of their own as they move,
+			// and those that only fade in hardly any.
+			before := tt.Stats().Layers
+			s.p.Time(19500*time.Millisecond, 200*time.Second)
+			s.settle(t, func(st player.State) bool { return st.Position == 19500*time.Millisecond })
+			tt.Advance(2 * stageFade)
+			if n := tt.Stats().Layers - before; (n < 40) != c.flat {
+				t.Errorf("%d layers are painted as the lines move, where they only fade: %v", n, c.flat)
+			}
+		})
+	}
+}
+
+// TestStageKeepsBlurredLines paints the lines that wait, which blur, no more
+// than it must: not for the frames the line sung asks for, and, as the lines
+// move, only as their looks change.
+func TestStageKeepsBlurredLines(t *testing.T) {
+	was := linesOnGPU
+	linesOnGPU = func(*ui.Painter) bool { return true }
+	t.Cleanup(func() { linesOnGPU = was })
+	s, tt := stageNoBall(t)
+	tt.Advance(2 * time.Second)
+	painted := func(frames int) int {
+		before := tt.Stats().Layers
+		for range frames {
+			tt.Frame()
+		}
+		return tt.Stats().Layers - before
+	}
+	if n := painted(20); n > 0 {
+		t.Errorf("at rest, 20 frames paint lines %d times", n)
+	}
+	s.p.Time(19500*time.Millisecond, 200*time.Second)
+	s.settle(t, func(st player.State) bool { return st.Position == 19500*time.Millisecond })
+	if n := painted(1); n == 0 {
+		t.Error("the lines take their new looks without being painted")
+	}
+	// Their looks settle before the last lines do, which trail the others.
+	tt.Advance(stageFade)
+	const last = "Carry me back to shore"
+	at := stageMid(t, tt, last)
+	// Once or twice for each as it settles, not in every frame.
+	if n := painted(20); n > 40 {
+		t.Errorf("as lines move, their looks settled, 20 frames paint them %d times", n)
+	}
+	if d := stageMid(t, tt, last) - at; d < 1 {
+		t.Errorf("the last line moves by %v, want it still on its way back", d)
+	}
+}
+
+// TestStageHidesFarLines keeps a click on a line too far from the one sung to
+// show from seeking there, until the user reads back, when it shows.
+func TestStageHidesFarLines(t *testing.T) {
+	const far = "Home is where the tide turns"
+	s, tt := stageOn(t, stageSong, 200*time.Millisecond, false)
+	// Paused, the line sung stays while the test waits.
+	s.p.Pause()
+	s.settle(t, func(st player.State) bool { return !st.Playing })
+	s.setPref(func(st *settings.Settings) { st.LyricsBall, st.LyricsSize = false, 0.6 })
+	drain(s)
 	tt.Advance(time.Second)
-	if d := stageMid(t, tt, "Lifts me, sets me down again") - middle; stageAbs(d) > 30 {
-		t.Errorf("the next line doesn't come to the middle: it lies %v from it", d)
+	seek := func() time.Duration {
+		r, ok := tt.Find(far)
+		if !ok {
+			t.Fatalf("%q isn't made: %q", far, tt.Texts())
+		}
+		tt.ClickAt(ui.Point{X: r.X + 20, Y: r.Y + r.H/2})
+		drain(s)
+		return s.p.State().Position
 	}
+	if at := seek(); at >= 29*time.Second {
+		t.Errorf("a click where a hidden line lies plays from %v", at)
+	}
+	tt.Scroll(pt(640, 410), 0, 2)
+	tt.Frame()
+	tt.Advance(stageFade)
+	seek()
+	s.settle(t, func(st player.State) bool { return st.Position >= 29*time.Second })
+	// A screen reader's press, which IgnoreInput lets through, plays from any
+	// line; a Tester can't send one.
 }
 
 // TestStageFadesAsTheUserReads fades the lines of the stage away from the
@@ -581,22 +936,22 @@ func TestStageFadesAsTheUserReads(t *testing.T) {
 func TestStageCentersWhenTheLookChanges(t *testing.T) {
 	s, tt := stageOn(t, stageSong, 24500*time.Millisecond, false)
 	tt.Advance(time.Second)
-	middle := float32(820) / 2
+	middle := stagePlace(820)
 	for _, step := range []struct {
 		name string
 		do   func()
 	}{
+		{"the ball off", func() { s.setPref(func(st *settings.Settings) { st.LyricsBall = false }) }},
 		{"a larger style", func() { s.setPref(func(st *settings.Settings) { st.LyricsStyle = settings.LyricStyleBold }) }},
 		{"a larger size", func() { s.setPref(func(st *settings.Settings) { st.LyricsSize = 1.6 }) }},
 		{"a smaller size", func() { s.setPref(func(st *settings.Settings) { st.LyricsSize = 0.7 }) }},
-		{"the ball off", func() { s.setPref(func(st *settings.Settings) { st.LyricsBall = false }) }},
 	} {
 		step.do()
 		drain(s)
 		tt.Frame()
 		tt.Advance(time.Second)
-		if d := stageMid(t, tt, "Lantern after lantern") - middle; stageAbs(d) > 40 {
-			t.Errorf("after %s, the line sung lies %v from the middle of the window", step.name, d)
+		if d := stageMid(t, tt, "Lantern after lantern") - middle; stageAbs(d) > 2 {
+			t.Errorf("after %s, the line sung lies %v from its place", step.name, d)
 		}
 	}
 }
@@ -604,11 +959,11 @@ func TestStageCentersWhenTheLookChanges(t *testing.T) {
 // TestStageFollowsTheWindow centers the line sung again when the window
 // changes size, which wraps the lines anew.
 func TestStageFollowsTheWindow(t *testing.T) {
-	s, _ := stageOn(t, stageSong, 15200*time.Millisecond, false)
+	s, _ := stageNoBall(t)
 	narrow := testerOf(t, s, 960, 640)
 	narrow.Advance(time.Second)
-	if d := stageMid(t, narrow, "Slow wind over the pier") - float32(640)/2; stageAbs(d) > 50 {
-		t.Errorf("in a narrow window the line sung lies %v from the middle", d)
+	if d := stageMid(t, narrow, "Slow wind over the pier") - stagePlace(640); stageAbs(d) > 2 {
+		t.Errorf("in a narrow window the line sung lies %v from its place", d)
 	}
 }
 
@@ -670,8 +1025,10 @@ func TestStageUpright(t *testing.T) {
 	if r.X > 40 || r.H > 100 {
 		t.Errorf("the line lies at %v, not across the width", r)
 	}
-	if d := stageMid(t, tt, "Slow wind over the pier") - float32(800)/2; stageAbs(d) > 80 {
-		t.Errorf("the line sung lies %v from the middle", d)
+	lines := s.lyricsView.stage.list.LayoutBounds()
+	// The room for the ball has the text a little under the line's middle.
+	if d := stageMid(t, tt, "Slow wind over the pier") - lines.Y - stagePlace(lines.H); stageAbs(d) > 8 {
+		t.Errorf("the line sung lies %v from its place", d)
 	}
 	if err := tt.Click(locales.LyricsStageClose()); err != nil {
 		t.Fatalf("closing: %v", err)

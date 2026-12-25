@@ -22,6 +22,7 @@
   "aboutNoticePinyin": "pinyin-data 및 phrase-pinyin-data, 한자와 단어의 병음 읽기",
   "aboutNoticeSmb": "go-smb2, SMB로 네트워크 폴더를 읽습니다",
   "aboutNoticeSponsorBlock": "SponsorBlock의 데이터, MixMusic이 건너뛰는 동영상 구간",
+  "aboutNoticeSustain": "Sustain, 전체 화면 가사의 줄을 움직이는 스프링 동작을 제공합니다",
   "aboutNoticeUnihan": "Unihan, 한자의 읽기로 중국어 가사를 병음으로 표시합니다",
   "aboutNoticeVorbis": "jfreymuth/vorbis, Vorbis 오디오를 디코딩합니다",
   "aboutNoticeWebAudio": "Chromium의 Web Audio, 소리를 가공합니다",

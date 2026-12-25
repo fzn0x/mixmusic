@@ -22,6 +22,7 @@
   "aboutNoticePinyin": "pinyin-data a phrase-pinyin-data, čítania čínskych znakov a slov v pinyine",
   "aboutNoticeSmb": "go-smb2, ktorý číta sieťové priečinky cez SMB",
   "aboutNoticeSponsorBlock": "Údaje SponsorBlock, časti videí, ktoré MixMusic preskakuje",
+  "aboutNoticeSustain": "Sustain, ktorého pružiny hýbu riadkami textov na celú obrazovku",
   "aboutNoticeUnihan": "Unihan, ktorého čítania čínskych znakov zapisujú čínske texty v pinyine",
   "aboutNoticeVorbis": "jfreymuth/vorbis, ktorý dekóduje zvuk Vorbis",
   "aboutNoticeWebAudio": "Web Audio v Chromiu, ktoré tvaruje zvuk",

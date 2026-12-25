@@ -17,6 +17,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/audio/output"
 	"github.com/fzn0x/mixmusic/internal/coverwash"
 	"github.com/fzn0x/mixmusic/internal/hct"
+	"github.com/fzn0x/mixmusic/internal/ripple"
 	"github.com/fzn0x/mixmusic/internal/romaji"
 	"github.com/fzn0x/mixmusic/internal/romanize"
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -164,6 +165,7 @@ func (s *System) Notices() []Notice {
 		{Name: "Lyric Glow, whose settings the moving cover ground moves by", Text: coverwash.LyricGlowLicense},
 		{Name: "SponsorBlock's data, the parts of videos MixMusic skips", Text: sponsorblock.License},
 		{Name: "Unihan, whose readings of Chinese characters write Chinese lyrics in pinyin", Text: romanize.UnihanLicense},
+		{Name: "Sustain, whose springs move the lines of the full-screen lyrics", Text: ripple.License},
 		{Name: "pinyin-data and phrase-pinyin-data, the readings of Chinese characters and words in pinyin", Text: romanize.PinyinLicense},
 		{Name: "kagome, which reads the kanji of Japanese lyrics for their romaji", Text: romaji.License},
 		{Name: "The IPA dictionary (mecab-ipadic), which romaji downloads the first time it's turned on", Text: romaji.DictionaryNotice},

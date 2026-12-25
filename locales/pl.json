@@ -22,6 +22,7 @@
   "aboutNoticePinyin": "pinyin-data i phrase-pinyin-data, czyli odczyty chińskich znaków i słów w pinyin",
   "aboutNoticeSmb": "go-smb2, który odczytuje foldery sieciowe przez SMB",
   "aboutNoticeSponsorBlock": "Dane SponsorBlock, czyli fragmenty filmów pomijane przez MixMusic",
+  "aboutNoticeSustain": "Sustain, którego sprężyny poruszają wersami tekstu piosenki na pełnym ekranie",
   "aboutNoticeUnihan": "Unihan, którego odczyty chińskich znaków zapisują chińskie teksty piosenek w pinyin",
   "aboutNoticeVorbis": "jfreymuth/vorbis, który dekoduje dźwięk Vorbis",
   "aboutNoticeWebAudio": "Web Audio w Chromium, które kształtuje dźwięk",

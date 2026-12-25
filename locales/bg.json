@@ -22,6 +22,7 @@
   "aboutNoticePinyin": "pinyin-data и phrase-pinyin-data, изговорът на китайски знаци и думи в пинин",
   "aboutNoticeSmb": "go-smb2, който чете мрежовите папки през SMB",
   "aboutNoticeSponsorBlock": "Данните на SponsorBlock, частите от видеоклиповете, които MixMusic пропуска",
+  "aboutNoticeSustain": "Sustain, чиито пружини движат редовете на текста на цял екран",
   "aboutNoticeUnihan": "Unihan, чийто изговор на китайски знаци записва китайските текстове в пинин",
   "aboutNoticeVorbis": "jfreymuth/vorbis, който декодира Vorbis аудио",
   "aboutNoticeWebAudio": "Web Audio на Chromium, който оформя звука",

@@ -22,6 +22,7 @@
   "aboutNoticePinyin": "pinyin-data och phrase-pinyin-data, uttalen av kinesiska tecken och ord i pinyin",
   "aboutNoticeSmb": "go-smb2, som läser nätverksmappar över SMB",
   "aboutNoticeSponsorBlock": "SponsorBlocks data, de delar av videor som MixMusic hoppar över",
+  "aboutNoticeSustain": "Sustain, vars fjädrar flyttar raderna i låttexten i helskärm",
   "aboutNoticeUnihan": "Unihan, vars uttal av kinesiska tecken skriver kinesiska låttexter i pinyin",
   "aboutNoticeVorbis": "jfreymuth/vorbis, som avkodar Vorbis-ljud",
   "aboutNoticeWebAudio": "Chromiums Web Audio, som formar ljudet",

@@ -382,6 +382,28 @@ func (msgs Messages) AboutNoticeSponsorBlock() string {
 	return Catalog.Format(msgs.locale, "aboutNoticeSponsorBlock", nil)
 }
 
+// AboutNoticeSustain says "Sustain, whose springs move the lines of the full-screen lyrics"
+// in the language the app shows.
+//
+// The name of a license in Settings › About › Licenses: that of
+// Sustain, a theme for lyrics whose motion MixMusic took over. Springs: the
+// lines move as if hung on springs, a little too far and back, as the song
+// goes on to the next. Sustain is a name: keep it as it is.
+func AboutNoticeSustain() string {
+	return Catalog.Say("aboutNoticeSustain", nil)
+}
+
+// AboutNoticeSustain says "Sustain, whose springs move the lines of the full-screen lyrics"
+// in the language of msgs.
+//
+// The name of a license in Settings › About › Licenses: that of
+// Sustain, a theme for lyrics whose motion MixMusic took over. Springs: the
+// lines move as if hung on springs, a little too far and back, as the song
+// goes on to the next. Sustain is a name: keep it as it is.
+func (msgs Messages) AboutNoticeSustain() string {
+	return Catalog.Format(msgs.locale, "aboutNoticeSustain", nil)
+}
+
 // AboutNoticeUnihan says "Unihan, whose readings of Chinese characters write Chinese lyrics in pinyin"
 // in the language the app shows.
 func AboutNoticeUnihan() string {

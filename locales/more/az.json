@@ -22,6 +22,7 @@
   "aboutNoticePinyin": "pinyin-data və phrase-pinyin-data, Çin hieroqlifləri və sözlərinin pinyin oxunuşları",
   "aboutNoticeSmb": "go-smb2, şəbəkə qovluqlarını SMB üzərindən oxuyur",
   "aboutNoticeSponsorBlock": "SponsorBlock məlumatları, MixMusic'in keçdiyi video hissələri",
+  "aboutNoticeSustain": "Sustain, onun yayları tam ekran sözlərin sətirlərini hərəkət etdirir",
   "aboutNoticeUnihan": "Unihan, onun Çin hieroqliflərinin oxunuşları Çin mahnı sözlərini pinyin ilə yazır",
   "aboutNoticeVorbis": "jfreymuth/vorbis, Vorbis audiosunu deşifrə edir",
   "aboutNoticeWebAudio": "Chromium'un Web Audio-su, səsi formalaşdırır",

@@ -22,6 +22,7 @@
   "aboutNoticePinyin": "pinyin-data და phrase-pinyin-data, ჩინური იეროგლიფებისა და სიტყვების წაკითხვა პინიინით",
   "aboutNoticeSmb": "go-smb2, რომელიც ქსელურ საქაღალდეებს SMB-ით კითხულობს",
   "aboutNoticeSponsorBlock": "SponsorBlock-ის მონაცემები, ვიდეოების ნაწილები, რომლებსაც MixMusic გამოტოვებს",
+  "aboutNoticeSustain": "Sustain, რომლის ზამბარებიც სრულეკრანიანი ტექსტის სტრიქონებს ამოძრავებს",
   "aboutNoticeUnihan": "Unihan, რომლის ჩინური იეროგლიფების წაკითხვებით ჩინური ტექსტები პინიინით იწერება",
   "aboutNoticeVorbis": "jfreymuth/vorbis, რომელიც Vorbis აუდიოს დეკოდირებას ახდენს",
   "aboutNoticeWebAudio": "Chromium-ის Web Audio, რომელიც ხმას აყალიბებს",

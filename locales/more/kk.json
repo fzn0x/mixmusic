@@ -22,6 +22,7 @@
   "aboutNoticePinyin": "pinyin-data және phrase-pinyin-data, қытай иероглифтері мен сөздерінің пиньинь оқылуы",
   "aboutNoticeSmb": "go-smb2, SMB арқылы желілік қалталарды оқиды",
   "aboutNoticeSponsorBlock": "SponsorBlock деректері, MixMusic өткізіп жіберетін бейне бөліктері",
+  "aboutNoticeSustain": "Sustain, оның серіппелері толық экрандағы ән мәтінінің жолдарын қозғалтады",
   "aboutNoticeUnihan": "Unihan, оның иероглиф оқылымдары қытай ән мәтінін пиньинмен жазады",
   "aboutNoticeVorbis": "jfreymuth/vorbis, Vorbis аудиосын декодтайды",
   "aboutNoticeWebAudio": "Chromium Web Audio, дыбысты өңдейді",

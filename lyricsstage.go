@@ -37,9 +37,10 @@ var (
 )
 
 var (
-	// stageGlide is how the lyrics glide to the line sung, slowly, as the
-	// song goes on to the next, instead of jumping there. While the computer
-	// asks for less motion they do jump.
+	// stageGlide is how lyrics glide to the line sung, slowly, as the song goes
+	// on to the next, instead of jumping there: the panel's, and the stage's
+	// where its lines don't ripple (lyricsripple.go). While the computer asks
+	// for less motion they do jump.
 	stageGlide = ui.Animation{Duration: 650 * time.Millisecond, Ease: ui.EaseInOut}
 )
 
@@ -54,7 +55,7 @@ type stageState struct {
 	open *ui.Signal[bool]
 	// look is what the stage was last made in. When it changes, the lines
 	// change height, and the user's scrolling, which would hold the line sung
-	// back from the middle, goes.
+	// back from its place, goes.
 	look stageLook
 	// ball is what the line sung tells the ball of itself, which the overlay
 	// over the lyrics paints it from (lyricsballrig.go).
@@ -62,6 +63,11 @@ type stageState struct {
 	// scale is how big the lines are drawn (stageScale): 1, and less in a
 	// window narrower than a phone's.
 	scale float32
+	// flat is set where no line blurs, but only fades: on phones, and without a
+	// GPU, as the first frame that paints the lines tells (seeGPU).
+	flat *ui.Signal[bool]
+	// height is how high the column of the lines is, 0 until one was painted.
+	height *ui.Signal[float32]
 	// moved is the song's going on from line to line, which the lines made
 	// again for it fade from (stageLine).
 	moved stageMoved
@@ -85,6 +91,40 @@ func (s *shell) stageOpen() *ui.Signal[bool] {
 		s.stage.open = ui.NewSignal(false)
 	}
 	return s.stage.open
+}
+
+// flatLines is whether the stage's lines only fade.
+func (st *stageState) flatLines() *ui.Signal[bool] {
+	if st.flat == nil {
+		st.flat = ui.NewSignal(onPhone)
+	}
+	return st.flat
+}
+
+// linesHeight is how high the column of the stage's lines is, and 0 until it
+// was painted.
+func (st *stageState) linesHeight() *ui.Signal[float32] {
+	if st.height == nil {
+		st.height = ui.NewSignal(float32(0))
+	}
+	return st.height
+}
+
+// seeGPU notes whether p, which paints the lines of the stage, or of its
+// preview in Settings, can blur them.
+func (st *stageState) seeGPU(c *ui.Context, p *ui.Painter) {
+	if flat := onPhone || !linesOnGPU(p); flat != st.flatLines().Peek() {
+		c.Post(func() { st.flat.Set(flat) })
+	}
+}
+
+// seeLines notes whether p, which paints the stage's lines in a column h high,
+// can blur them, and that height.
+func (st *stageState) seeLines(c *ui.Context, p *ui.Painter, h float32) {
+	st.seeGPU(c, p)
+	if h != st.linesHeight().Peek() {
+		c.Post(func() { st.height.Set(h) })
+	}
 }
 
 // lineScale is the scale of the stage's lines, 1 before the stage set one.
@@ -222,7 +262,7 @@ func (s *shell) stageBody(key stageKey) {
 	s.stage.scale = stageScale(w)
 	// The lyrics made again center the line sung at once. A style, a size,
 	// the ball or a window sets the height of the lines, so the line sung is
-	// no longer in the middle: the user's scrolling, which would hold it
+	// no longer in its place: the user's scrolling, which would hold it
 	// back, goes too. Shown again, the stage starts so.
 	view := &s.lyricsView.stage
 	view.scrolled = -1

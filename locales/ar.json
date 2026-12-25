@@ -22,6 +22,7 @@
   "aboutNoticePinyin": "pinyin-data وphrase-pinyin-data، وهما قراءات الحروف والكلمات الصينية بنظام بينيين",
   "aboutNoticeSmb": "go-smb2 الذي يقرأ مجلدات الشبكة عبر SMB",
   "aboutNoticeSponsorBlock": "بيانات SponsorBlock، وهي أجزاء مقاطع الفيديو التي يتخطاها MixMusic",
+  "aboutNoticeSustain": "Sustain الذي تحرّك نوابضه أسطر الكلمات بملء الشاشة",
   "aboutNoticeUnihan": "Unihan التي تتيح قراءاتها للحروف الصينية كتابة كلمات الأغاني الصينية بنظام بينيين",
   "aboutNoticeVorbis": "jfreymuth/vorbis الذي يفك ترميز صوت Vorbis",
   "aboutNoticeWebAudio": "Web Audio في Chromium الذي يشكّل الصوت",

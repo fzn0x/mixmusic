@@ -85,15 +85,14 @@ func TestStageBallFliesToTheNextLine(t *testing.T) {
 			}
 
 			// The song goes on to the next line, sung before the ball lands on it:
-			// the ball is still on its way, over the line that is now sung, and the
-			// first word is where the flight meant it to be.
+			// the ball is still on its way, over the line that is now sung,
+			// and the first word is as far down as the flight meant it to be.
 			ballAt(t, s, tt, 8000*time.Millisecond-120*time.Millisecond)
 			if rig.cur.line != 1 || !rig.hasPrev || rig.prev.line != 0 {
 				t.Fatalf("the rig holds lines %d and %d, with the line before kept: %v", rig.prev.line, rig.cur.line, rig.hasPrev)
 			}
-			first := rig.cur.spots[0]
-			if ballDist(first.x, first.y, arrival.x, arrival.y) > 1.5 {
-				t.Errorf("the first word lies at %+v, and the flight lands at %+v", first, arrival)
+			if d := stageAbs(rig.cur.spots[0].y - arrival.y); d > 2.5 {
+				t.Errorf("the first word lies %v from where the flight lands", d)
 			}
 			at = rig.clock.pos
 			if !rig.inbound(at) {
@@ -113,10 +112,61 @@ func TestStageBallFliesToTheNextLine(t *testing.T) {
 				t.Error("the ball is still on its way once the first word is sung")
 			}
 			pl, _, po, shift, shown = rig.current(rig.stamp, rig.cur.field)
-			first = rig.cur.spots[0]
+			first := rig.cur.spots[0]
 			if !shown || pl != &rig.cur || po.flying || po.sy >= 0.99 || !ballNear(po.x, first.x) || !ballNear(po.y, first.y-rig.cur.radius) {
 				t.Errorf("landed, the ball is %+v, not squashed on %+v", po, first)
 			}
+			// Once the line has grown to its size, the first word is as far along
+			// as the flight meant it to be.
+			tt.Advance(2 * stageFade)
+			if first = rig.cur.spots[0]; stageAbs(first.x-arrival.x) > 1.5 {
+				t.Errorf("the first word lies at %+v, and the flight lands at %+v", first, arrival)
+			}
+		})
+	}
+}
+
+// TestStageBallKeepsItsWay has the ball never turn back as the next line,
+// which still grows to its size about its side, takes over its flight there.
+func TestStageBallKeepsItsWay(t *testing.T) {
+	song := []lyrics.Line{
+		{TimeMs: 2000, Text: "Slow wind", Words: []lyrics.Word{word("Slow", 2000, 2800), word("wind", 2800, 3600)}},
+		{TimeMs: 8000, Text: "Lanterns drifting home tonight", Words: []lyrics.Word{word("Lanterns", 8000, 9000), word("drifting", 9000, 10200), word("home", 10200, 11000), word("tonight", 11000, 12000)}},
+		{TimeMs: 14000, Text: "Quiet as the harbour light", Words: []lyrics.Word{word("Quiet", 14000, 14800), word("as", 14800, 15200)}},
+	}
+	for _, align := range settings.LyricAligns {
+		t.Run(string(align), func(t *testing.T) {
+			s, tt := stageOn(t, song, 3000*time.Millisecond, false)
+			s.setPref(func(st *settings.Settings) {
+				st.LyricsAlign, st.LyricsBallMotion, st.LyricsStyle = align, settings.LyricBallHop, settings.LyricStyleGlow
+			})
+			drain(s)
+			tt.Advance(2 * time.Second)
+			rig := &s.stage.ball
+			s.p.Time(7640*time.Millisecond, 200*time.Second)
+			s.settle(t, func(st player.State) bool { return st.Position == 7640*time.Millisecond })
+			var was, sped float32
+			took := false
+			for i := range 40 {
+				tt.Frame()
+				_, at, po, shift, ok := rig.current(tt.Now(), rig.cur.field)
+				if !ok {
+					t.Fatalf("no ball at %v", at)
+				}
+				if took = took || rig.cur.line == 1; took && !rig.inbound(at) {
+					first := rig.cur.spots[0]
+					if d := stageAbs(po.x + shift.x - first.x); d > 1.5 {
+						t.Errorf("the ball lands %v beside the word", d)
+					}
+					return
+				}
+				x := po.x + shift.x
+				if step := x - was; i > 1 && step > 0.5 {
+					t.Errorf("at %v, the ball turns back by %v, after a step of %v", at, step, sped)
+				}
+				was, sped = x, x-was
+			}
+			t.Error("the ball never lands")
 		})
 	}
 }
@@ -151,7 +201,12 @@ func TestStageBallLandsOnTheLinesSide(t *testing.T) {
 				if rig.cur.line != 1 {
 					t.Fatalf("the line sung is %d", rig.cur.line)
 				}
-				if first := rig.cur.spots[0]; ballDist(first.x, first.y, lands.x, lands.y) > 1.5 {
+				if d := stageAbs(rig.cur.spots[0].y - lands.y); d > 2.5 {
+					t.Errorf("the first word lies %v from where the ball lands", d)
+				}
+				// The line grows to its size first, about its side.
+				tt.Advance(2 * stageFade)
+				if first := rig.cur.spots[0]; stageAbs(first.x-lands.x) > 1.5 {
 					t.Errorf("the first word lies at %+v, and the ball lands at %+v", first, lands)
 				}
 				r, ok := tt.Find(c.lines[1].Text)

@@ -22,6 +22,7 @@
   "aboutNoticePinyin": "pinyin-data ಮತ್ತು phrase-pinyin-data, ಚೀನೀ ಅಕ್ಷರಗಳು ಮತ್ತು ಪದಗಳ ಪಿನ್‌ಯಿನ್ ಓದುಗಳು",
   "aboutNoticeSmb": "go-smb2, ಇದು SMB ಮೂಲಕ ನೆಟ್‌ವರ್ಕ್ ಫೋಲ್ಡರ್‌ಗಳನ್ನು ಓದುತ್ತದೆ",
   "aboutNoticeSponsorBlock": "SponsorBlock ನ ಡೇಟಾ, MixMusic ಸ್ಕಿಪ್ ಮಾಡುವ ವೀಡಿಯೊಗಳ ಭಾಗಗಳು",
+  "aboutNoticeSustain": "Sustain, ಇದರ ಸ್ಪ್ರಿಂಗ್‌ಗಳು ಪೂರ್ಣ ಪರದೆಯ ಸಾಹಿತ್ಯದ ಸಾಲುಗಳನ್ನು ಚಲಿಸುತ್ತವೆ",
   "aboutNoticeUnihan": "Unihan, ಇದರ ಚೀನೀ ಅಕ್ಷರಗಳ ಓದುಗಳು ಚೀನೀ ಸಾಹಿತ್ಯವನ್ನು ಪಿನ್‌ಯಿನ್‌ನಲ್ಲಿ ಬರೆಯುತ್ತವೆ",
   "aboutNoticeVorbis": "jfreymuth/vorbis, ಇದು Vorbis ಆಡಿಯೊವನ್ನು ಡಿಕೋಡ್ ಮಾಡುತ್ತದೆ",
   "aboutNoticeWebAudio": "Chromium ನ Web Audio, ಇದು ಧ್ವನಿಯನ್ನು ರೂಪಿಸುತ್ತದೆ",

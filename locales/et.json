@@ -22,6 +22,7 @@
   "aboutNoticePinyin": "pinyin-data ja phrase-pinyin-data, hiina märkide ja sõnade pinyin-lugemised",
   "aboutNoticeSmb": "go-smb2, mis loeb võrgukaustu SMB kaudu",
   "aboutNoticeSponsorBlock": "SponsorBlocki andmed, videote osad, mille MixMusic vahele jätab",
+  "aboutNoticeSustain": "Sustain, mille vedrud liigutavad täisekraani sõnade ridu",
   "aboutNoticeUnihan": "Unihan, mille hiina märkide lugemised kirjutavad hiina laulusõnu pinyinis",
   "aboutNoticeVorbis": "jfreymuth/vorbis, mis dekodeerib Vorbis-heli",
   "aboutNoticeWebAudio": "Chromiumi Web Audio, mis kujundab heli",

@@ -109,37 +109,37 @@ func (s *shell) lyricPreview() {
 	})
 	shown := -1
 	box.Children(func() {
-		ui.DynamicOn(func() int {
+		type looks struct {
+			active int
+			flat   bool
+		}
+		ui.DynamicOn(func() looks {
 			tick.Get()
-			return int(at() / previewLineFor)
-		}, func(active int) {
-			was := shown
+			return looks{int(at() / previewLineFor), s.stage.flatLines().Get()}
+		}, func(now looks) {
+			active, was := now.active, shown
 			shown = active
 			lines := previewLinesOf()
 			n := len(lines)
-			ui.Column().Style(mygostyle.Height(previewHeight), mygostyle.Justify(mygostyle.Center), mygostyle.Padding(0, 14)).Children(func() {
+			ui.Column().Style(mygostyle.Height(previewHeight), mygostyle.Justify(mygostyle.Center), mygostyle.Padding(0, 14)).Draw(func(p *ui.Painter, _ ui.Rect) { s.stage.seeGPU(c, p) }).Children(func() {
 				for d := -1; d <= 1; d++ {
 					line := active + d
 					if line < 0 {
 						// Before the first, the last: the preview goes round.
 						line += n * (1 + (-line)/n)
 					}
-					dist := d
-					if dist < 0 {
-						dist = -dist
-					}
 					// The lines line up, and keep the room between them, as the
 					// full-screen lyrics' do (lyricslook.go).
 					v := stageLineView{
 						style: style, scale: previewScale, text: lines[line%n], key: "preview-" + strconv.Itoa(line%n),
-						opacity: style.opacity(dist), blur: style.blurAt(dist), state: state, ball: s.set.LyricsBall,
+						look: style.depthAt(d, now.flat), state: state, ball: s.set.LyricsBall,
 						side: alignedSide(s.set.LyricsAlign, lines[line%n], lineWay()), spacing: s.lyricsSpacing(),
 					}
 					if was >= 0 && active == was+1 {
 						// The song went on to the next line: each line comes from
 						// where its distance from the line before put it.
-						from := max(d+1, -d-1)
-						v.from = &lineFade{style.opacity(from), style.blurAt(from)}
+						from := style.depthAt(d+1, now.flat)
+						v.from = &from
 					}
 					if d == 0 {
 						v.words, v.active = previewWordsOf(line), true

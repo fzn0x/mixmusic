@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"slices"
@@ -597,6 +598,8 @@ type lyricState struct {
 	found   int
 	// ink is the ink of the line sung, which follows the accent.
 	ink mygostyle.Color
+	// flat has no line of the full-screen lyrics blur (stageState.flat).
+	flat bool
 }
 
 // lyricsWith is lyrics for the options o. It is made again as the track,
@@ -703,6 +706,7 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 		if !synced {
 			return st
 		}
+		st.flat = o.stage != nil && s.stage.flatLines().Get()
 		s.pos.Get()
 		st.active = s.sungAt(t, ly)
 		if !st.finding {
@@ -742,10 +746,20 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 		view.read()
 		return s.scrolledInside(ev)
 	}
+	// The lines of the full-screen lyrics ripple into place.
+	var rip *stageRipple
+	if o.stage != nil && !still {
+		rip = newStageRipple()
+	}
 	var list *ui.ListElement[lyricLine, int]
-	ui.Column().Style(mygostyle.Grow(1), mygostyle.MinHeight(0)).OnScroll(scrolled).Children(func() {
+	column := ui.Column().Style(mygostyle.Grow(1), mygostyle.MinHeight(0)).OnScroll(scrolled)
+	column.Children(func() {
 		list = ui.List(lines, func(l lyricLine) int { return l.i }, func(l lyricLine, _ ui.ListRow) {
-			ui.Column().OnScroll(scrolled).Children(func() {
+			row := ui.Column().OnScroll(scrolled)
+			if rip != nil {
+				rip.add(l.i, row)
+			}
+			row.Children(func() {
 				i := l.i
 				if i == len(ly.Lines) {
 					if o.stage != nil {
@@ -779,16 +793,31 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 	view.scrolled = -1
 	if o.stage != nil || o.full {
 		// Room above the first line and below the last, so that the line sung
-		// can sit in the middle of the window even at the song's ends.
+		// can sit in its place even at the song's ends.
 		size := c.Size()
-		list.Style(mygostyle.Padding(func() mygostyle.Edges {
+		pad := func() mygostyle.Edges {
 			h := 0.38 * size.Get().Height
 			return mygostyle.Pad(h, 0, h, 0)
-		}))
+		}
+		if o.stage != nil {
+			column.Mask(stageEdges).Draw(func(p *ui.Painter, r ui.Rect) { s.stage.seeLines(c, p, r.H) })
+			text, over, under := s.stageLineRoom(*o.stage, s.stage.lineScale(), s.lyricsSpacing(), ball)
+			list.Overscan(stageRows(size.Peek().Height, over+text*o.stage.leading+under))
+			// The strip the list shows makes a scroll bar that tells nothing.
+			list.Scrollbars(false)
+			pad = func() mygostyle.Edges { return stageRoom(cmp.Or(s.stage.linesHeight().Get(), size.Get().Height)) }
+			// In a column of another height, the line sung goes to its place again.
+			ui.Watch(s.stage.linesHeight().Get, func(_, _ float32) {
+				if active := view.scrolled; active >= 0 && !readingLyrics(view) {
+					c.Post(func() { list.ScrollTo(active, mygostyle.Center) })
+				}
+			})
+		}
+		list.Style(mygostyle.Padding(pad))
 	}
-	// The lyrics follow the song to the line sung: they glide to it when the
-	// song goes on to it from a line near, and from afar, or at first, they
-	// jump. While words are found, they hold the line found in view, and
+	// The lyrics follow the song to the line sung: they glide to it, or ripple,
+	// when the song goes on to it from a line near, and from afar, or at first,
+	// they jump. While words are found, they hold the line found in view, and
 	// don't follow the song; once none are, they go back to it at once.
 	type follow struct {
 		active, found int
@@ -814,10 +843,21 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 		was := view.scrolled
 		view.scrolled = active
 		if glides(was, active, false) {
-			ui.Current().Post(func() { list.ScrollTo(active, mygostyle.Center, lyricsGlide) })
+			ui.Current().Post(func() {
+				if rip != nil && rip.to(list.Element, active) {
+					list.ScrollTo(active, mygostyle.Center)
+					return
+				}
+				list.ScrollTo(active, mygostyle.Center, lyricsGlide)
+			})
 			return
 		}
-		ui.Current().Post(func() { list.ScrollTo(active, mygostyle.Center) })
+		ui.Current().Post(func() {
+			if rip != nil {
+				rip.stop()
+			}
+			list.ScrollTo(active, mygostyle.Center)
+		})
 	})
 }
 
@@ -933,7 +973,7 @@ func (s *shell) lyricLineBody(l lyricLineOf) {
 			}
 		}
 		stl := stageLine{style: *o.stage, index: i, active: active, line: line, text: text, roman: roman, meaning: meaning,
-			words: words, synced: synced, reading: l.readingNow, glide: glides(-1, active, l.reading), ball: l.ball, next: next, shift: shift,
+			words: words, synced: synced, flat: st.flat, reading: l.readingNow, ball: l.ball, next: next, shift: shift,
 			side: side, vocal: vocal}
 		if dots {
 			stl.rest = &brk

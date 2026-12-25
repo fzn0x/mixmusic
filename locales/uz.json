@@ -22,6 +22,7 @@
   "aboutNoticePinyin": "pinyin-data va phrase-pinyin-data, xitoy iyeroglif va soʻzlarining pinyin oʻqilishi",
   "aboutNoticeSmb": "go-smb2, tarmoq jildlarini SMB orqali oʻqiydi",
   "aboutNoticeSponsorBlock": "SponsorBlock maʼlumotlari, MixMusic oʻtkazib yuboradigan video qismlari",
+  "aboutNoticeSustain": "Sustain, uning prujinalari butun ekran qoʻshiq matni satrlarini harakatlantiradi",
   "aboutNoticeUnihan": "Unihan, xitoy iyerogliflarining oʻqilishi xitoycha matnlarni pinyinda yozadi",
   "aboutNoticeVorbis": "jfreymuth/vorbis, Vorbis audiosini dekodlaydi",
   "aboutNoticeWebAudio": "Chromium Web Audio, tovushni shakllantiradi",

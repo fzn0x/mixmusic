@@ -22,6 +22,7 @@
   "aboutNoticePinyin": "pinyin-data ir phrase-pinyin-data, kinų rašmenų ir žodžių tarimas pinyin",
   "aboutNoticeSmb": "go-smb2, skaitantis tinklo aplankus per SMB",
   "aboutNoticeSponsorBlock": "SponsorBlock duomenys, vaizdo įrašų dalys, kurias MixMusic praleidžia",
+  "aboutNoticeSustain": "Sustain, kurio spyruoklės judina viso ekrano dainos žodžių eilutes",
   "aboutNoticeUnihan": "Unihan, kurio kinų rašmenų tarimas leidžia rašyti kinų dainos žodžius pinyin",
   "aboutNoticeVorbis": "jfreymuth/vorbis, dekoduojantis Vorbis garsą",
   "aboutNoticeWebAudio": "Chromium Web Audio, formuojantis garsą",

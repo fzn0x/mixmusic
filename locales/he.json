@@ -22,6 +22,7 @@
   "aboutNoticePinyin": "pinyin-data ו-phrase-pinyin-data, הגייה בפיניין של תווים ומילים בסינית",
   "aboutNoticeSmb": "go-smb2, שקורא את תיקיות הרשת דרך SMB",
   "aboutNoticeSponsorBlock": "הנתונים של SponsorBlock, קטעי הסרטונים ש-MixMusic מדלגת עליהם",
+  "aboutNoticeSustain": "Sustain, שהקפיצים שלו מזיזים את השורות של מילות השיר במסך מלא",
   "aboutNoticeUnihan": "Unihan, שההגייה שלו של תווים סיניים כותבת מילות שירים בסינית בפיניין",
   "aboutNoticeVorbis": "jfreymuth/vorbis, שמפענח שמע Vorbis",
   "aboutNoticeWebAudio": "Web Audio של Chromium, שמעצב את הצליל",

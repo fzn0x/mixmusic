@@ -44,6 +44,7 @@ func TestResetKeepsServices(t *testing.T) {
 	p := &Preferences{a}
 	s := p.Get()
 	s.SpotifyOn, s.YouTubeMusicOn, s.ServicesOffered = false, true, true
+	s.AudioAsAccountOffered = true
 	if _, err := p.Set(s); err != nil {
 		t.Fatal(err)
 	}
@@ -53,5 +54,8 @@ func TestResetKeepsServices(t *testing.T) {
 	}
 	if got.SpotifyOn || !got.YouTubeMusicOn || !got.ServicesOffered {
 		t.Errorf("reset: Spotify %v, YouTube Music %v, asked %v", got.SpotifyOn, got.YouTubeMusicOn, got.ServicesOffered)
+	}
+	if !got.AudioAsAccountOffered {
+		t.Error("reset: to play audio as the account is offered again")
 	}
 }

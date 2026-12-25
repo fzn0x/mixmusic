@@ -67,7 +67,7 @@ func (p *Preferences) Change(base, next settings.Settings) (settings.Settings, e
 }
 
 // Reset puts back the settings of a new install, keeping the accounts and
-// which services show, the tools set up, the folder the downloads are in,
+// which services show, what was offered of them, the tools set up, the folder the downloads are in,
 // and a private session that is on, which goes on until it's turned off or
 // MixMusic quits (#662). A settings.json with a mistake is kept as
 // settings.json.broken.
@@ -78,6 +78,7 @@ func (p *Preferences) Reset() (settings.Settings, error) {
 	d := settings.Default()
 	d.SpotifyClientID = cur.SpotifyClientID
 	d.SpotifyOn, d.YouTubeMusicOn, d.ServicesOffered = cur.SpotifyOn, cur.YouTubeMusicOn, cur.ServicesOffered
+	d.AudioAsAccountOffered = cur.AudioAsAccountOffered
 	d.YTDLPPath, d.JSRuntime = cur.YTDLPPath, cur.JSRuntime
 	d.CacheFolder, d.CacheWithDownloads = cur.CacheFolder, cur.CacheWithDownloads
 	d.DownloadsFolder = cur.DownloadsFolder

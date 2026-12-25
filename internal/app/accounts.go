@@ -104,6 +104,7 @@ func (a *App) knownAccountsStatus() AccountsStatus {
 	}
 	status.Spotify.Profile = spotifyMe
 	if status.YouTube.SignedIn {
+		status.YouTube.Premium, status.YouTube.AuthUser = a.youtube.Premium(), a.youtube.AuthUser()
 		status.YouTube.Sessions = a.youtubeSessionList()
 	}
 	status.ListenBrainz = a.listenbrainzAccount()

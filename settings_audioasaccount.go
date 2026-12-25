@@ -64,6 +64,8 @@ func (s *shell) audioAsAccountRow() {
 		s.selectOf(chosen, choices).Style(style.Width(260)).Key("audio-as-account").Label(audioAsAccountTitle()).OnChange(func() {
 			i := slices.Index(choices, chosen.Peek())
 			s.set.AudioAsAccount, s.set.AudioAsAccountWhenAsked = i == 2, i == 1
+			// Who chose here needs no offer, as Off would bring (audioAsAccountOffer).
+			s.set.AudioAsAccountOffered = true
 			s.save()
 		})
 	}, "premium", "bitrate", "signed in", "sign in", "youtube music")

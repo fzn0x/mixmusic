@@ -266,3 +266,74 @@ func TestFailureToastPlaysAsAccount(t *testing.T) {
 		t.Errorf("the action opened %q", got)
 	}
 }
+
+// TestAudioAsAccountChosenFirst doesn't offer what the user turns off in the
+// settings, before any offer was answered.
+func TestAudioAsAccountChosenFirst(t *testing.T) {
+	for _, first := range []string{locales.AudioAsAccountEvery(), locales.AudioAsAccountWhenAsked()} {
+		s := premiumShell(t, true)
+		s.setPref(func(st *settings.Settings) {
+			st.AudioAsAccount, st.AudioAsAccountWhenAsked = first == locales.AudioAsAccountEvery(), first != locales.AudioAsAccountEvery()
+		})
+		s.save()
+		tt := testerOf(t, s, 1280, 6000)
+		show(s, tt, settingsPath("playback", ""))
+		click(t, s, tt, first)
+		click(t, s, tt, locales.AudioAsAccountOff())
+		drain(s)
+		tt.Frame()
+		if set := s.svc.Preferences.Get(); set.AudioAsAccount || set.AudioAsAccountWhenAsked {
+			t.Fatalf("%s: Off isn't chosen", first)
+		}
+		if tt.HasText(audioAsAccountOfferText()) {
+			t.Errorf("%s: turned off, it's offered", first)
+		}
+	}
+}
+
+// TestAudioAsAccountOfferWaits has the offer wait while the user types in a
+// prompt or the palette, whose next Space would answer it, and until the
+// last question that waits its turn is answered.
+func TestAudioAsAccountOfferWaits(t *testing.T) {
+	for _, c := range []struct {
+		what       string
+		open, done func(s *shell)
+	}{
+		{"a prompt", func(s *shell) { s.promptName("a name", "Name", "", "ok", func(string) {}) }, func(s *shell) { s.naming.Set(nil) }},
+		{"the palette", func(s *shell) { s.paletteOpen.Set(true) }, func(s *shell) { s.paletteOpen.Set(false) }},
+	} {
+		s := premiumShell(t, false)
+		tt := tester(t, s)
+		c.open(s)
+		tt.Frame()
+		s.loads["accounts"].(*loaded[app.AccountsStatus]).value.YouTube.Premium = true
+		s.touch()
+		drain(s)
+		tt.Frame()
+		if tt.HasText(audioAsAccountOfferText()) {
+			t.Errorf("%s: the offer comes over it", c.what)
+		}
+		c.done(s)
+		drain(s)
+		tt.Frame()
+		if !tt.HasText(audioAsAccountOfferText()) {
+			t.Errorf("%s: no offer once it's closed", c.what)
+		}
+	}
+
+	s := premiumShell(t, true)
+	s.ask("first question", "The first.", "first ok", func() {})
+	s.queued = append(s.queued, &question{title: "second question", message: "The second.", ok: "second ok", run: func() {}})
+	tt := tester(t, s)
+	tt.Frame()
+	click(t, s, tt, "first ok")
+	tt.Frame()
+	if tt.HasText(audioAsAccountOfferText()) || !tt.HasText("The second.") {
+		t.Errorf("the offer comes over the second question: %q", tt.Texts())
+	}
+	click(t, s, tt, "second ok")
+	tt.Frame()
+	if !tt.HasText(audioAsAccountOfferText()) {
+		t.Error("no offer after the last question")
+	}
+}

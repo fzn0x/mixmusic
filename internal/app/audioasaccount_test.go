@@ -132,6 +132,32 @@ func TestAudioAsAccount(t *testing.T) {
 	}
 }
 
+// TestStatusTellsPremium tells the windows, which read the accounts without
+// asking the services, that the account has Premium, which has them offer to
+// play audio as the account, and which account of the session MixMusic uses.
+func TestStatusTellsPremium(t *testing.T) {
+	a, requests := cookieApp(t, premiumMenu(true))
+	accounts, ctx := &Accounts{a}, context.Background()
+	if st := accounts.Status(ctx).YouTube; st.Premium || st.AuthUser != 0 {
+		t.Errorf("signed out: %+v", st)
+	}
+	if _, err := accounts.YouTubePasteCookies(ctx, "SAPISID=madeup; LOGIN_INFO=madeup"); err != nil {
+		t.Fatal(err)
+	}
+	asked := requests.Load()
+	if st := accounts.Status(ctx).YouTube; !st.SignedIn || !st.Premium || st.AuthUser != 0 {
+		t.Errorf("signed in with Premium: %+v", st)
+	}
+	// What YouTube Music told of the first account says nothing of another.
+	a.youtube.SetAuthUser(1)
+	if st := accounts.Status(ctx).YouTube; st.Premium || st.AuthUser != 1 {
+		t.Errorf("another account of the session: %+v", st)
+	}
+	if n := requests.Load(); n != asked {
+		t.Errorf("the state asked YouTube Music %d times", n-asked)
+	}
+}
+
 // TestAccountsTellNoPremium tells no Premium of an account YouTube Music
 // says hasn't it.
 func TestAccountsTellNoPremium(t *testing.T) {

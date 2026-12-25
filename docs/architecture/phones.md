@@ -331,13 +331,19 @@ yt-dlp, so phones turn them off, whatever the settings say, and hide
 their rows, the tools' group of Settings › Playback, and Home's word of
 a yt-dlp to install.
 
-Data saver on mobile data (#914, `SaverOnMetered`), a switch of a phone's
-Settings › Playback, off at first, has the streams and the picture of
-music videos take data saver's quality while the connection is metered,
-as MyGo's `Network` tells it, whatever Quality says (`streamQuality`): the
-resolver's quality follows the settings (`apply`) and the network
-(`setMetered`). The moving covers' clips wait out a metered connection
-already.
+On mobile data (#914, #1604, `QualityOnMetered`), a row of Settings ›
+Playback › Audio quality, has the streams take another quality than
+Streaming's (`Quality`) while the connection is metered, as MyGo's
+`Network` tells it, and the picture of music videos its smallest in Data
+saver (`streamQuality`): the resolver's quality follows the settings and
+the network (`applyQuality`, from `apply` and `setMetered`). A computer has
+the same row, as On a metered connection. `SaverOnMetered`, the switch
+the row was before 0.5.17, is written still, for an older MixMusic, and
+read before `QualityOnMetered` (`Playback.OnMetered`). A phone's best is
+Normal, as it never asks as the account: its page offers no High, and
+`streamQuality` gives the resolver one quality for both, so that the
+streams found stay as it leaves the Wi-Fi. The moving covers' clips wait
+out a metered connection already.
 
 Spotify's sign-in through the developer API (#899) opens Spotify's page in
 a window of MixMusic on a phone (`internal/app/spotifyphone.go`), not in the

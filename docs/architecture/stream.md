@@ -125,7 +125,9 @@
   `web_creator` and `web`, whose audio is `tv_samsung`'s, and the HLS
   and DASH manifests (`accountArgs`, #955); the formats are the same,
   so Premium's Opus of format 774 comes first. It
-  asks only with the best quality, a JavaScript runtime, and a session
+  asks first only with the best quality (`every`, which at `QualityNormal`
+  makes Every track ask as Only when YouTube asks to sign in does),
+  never with data saver, and with a JavaScript runtime and a session
   holding LOGIN_INFO and SAPISID, without which yt-dlp asks signed out.
   The run gets `accountTimeout`, 30 s; one that fails, finds nothing the
   engine plays, or a live stream, falls back to the ways above, and a

@@ -104,11 +104,13 @@ YouTube Music Premium's audio has a higher bitrate: Opus of format 774
 and AAC-LC of format 141, near 256 kbit/s, beside the 130 or so of
 formats 251 and 140. YouTube serves them only to a request made as a
 Premium account. **Play audio as your account**, in Settings › Playback
-› Sound, chooses when MixMusic asks as your account: Off, as at first,
+› Audio quality, chooses when MixMusic asks as your account: Off, as at first,
 never but for a track you choose **play as your account** for in its
 toast; Only when YouTube asks to sign in, after the signed-out ways, for
 a track they can't find as YouTube asks to sign in; and Every track,
-before anything else, for each track. See
+before anything else, for each track, while they stream in High. In
+Normal, which signed-out requests get too, Every track asks as the choice
+before it does. See
 [Playing music](playing-music.md#play-audio-as-your-account) for when it
 does, and what it risks.
 
@@ -149,7 +151,7 @@ does, and what it risks.
   while the one before plays, so they start as your account.
 - **What it picks.** The same formats as signed out, best first: Opus of
   the most bits, so 774 when YouTube lists it, else AAC-LC, so 141 before
-  140.
+  140. In Normal, 774 and 141 are passed over.
 - **When it fails, with Every track.** yt-dlp gets 30 seconds. A run as
   your account that fails, finds no audio the engine plays, or finds a
   live stream, whose audio is the same either way, is followed by the
@@ -181,8 +183,8 @@ does, and what it risks.
 - **Play as your account.** With the choice Off, the failure of a track
   YouTube asks to sign in to play, of the same kinds, offers **play as
   your account** in its toast, while asking as your account would ask:
-  signed in, the session's first Google account or one of its brand channels, the best quality and a
-  JavaScript runtime, and your account not refused the track in the last
+  signed in, the session's first Google account or one of its brand
+  channels, more than data saver and a JavaScript runtime, and your account not refused the track in the last
   10 minutes. It plays the track again from its place in the queue, asked
   for as your account first, as Every track does, once: the stream found
   so plays until it expires, after a few hours, and the track's play
@@ -204,8 +206,8 @@ play, MixMusic says why, and how asking as your account went:
 - **Your account not asked, with another choice.** What to change: sign
   in to YouTube Music, or sign in again once YouTube ended the session;
   use the first Google account of your session, or one of its brand
-  channels, which yt-dlp can be told; set
-  Quality to best; or install yt-dlp and a JavaScript runtime, in
+  channels, which yt-dlp can be told; stream in Normal or High rather
+  than data saver; or install yt-dlp and a JavaScript runtime, in
   Settings › Playback › Tools. The words never tell you to turn on Play
   audio as your account while it is on.
 - **Your account asked too.** That YouTube didn't give it to your account
@@ -225,16 +227,18 @@ sign in, those of a track YouTube asked to sign in to play end with it.
 
 ## Formats and quality
 
-Settings › Playback › Sound › Quality chooses between best, the default,
-and data saver, which streams smaller files. Downloads take the same
-quality.
+Settings › Playback › Audio quality › Streaming chooses High, the
+default on computers, Normal, the best a phone gets, or data saver. The
+row under it can choose another for a metered connection. Downloads take
+Streaming's, unless Download quality says otherwise.
 
-| | Best | Data saver |
-|---|---|---|
-| Songs and videos | the Opus stream of the most bits | the smallest Opus stream |
-| Videos YouTube has only in AAC | AAC-LC in MP4, format 140 | the same |
-| Live streams | AAC-LC at 44.1 kHz in stereo, about 128 kbit/s, format 234 | HE-AAC at 22.05 kHz, format 233, whose AAC-LC core the engine plays |
-| The picture of music videos | Auto: at least 1.5 times its frame at the zoom, at most 1080 lines; or the height chosen | the smallest picture |
+| | High | Normal | Data saver |
+|---|---|---|---|
+| Songs and videos | Premium's Opus, format 774, [as your account](#as-your-account), else as Normal | the Opus stream of the most bits, format 251 as a rule | the smallest Opus stream, format 249 as a rule |
+| Videos YouTube has only in AAC | Premium's AAC-LC, format 141, else as Normal | AAC-LC in MP4, format 140 | the same |
+| Live streams | as Normal | AAC-LC at 44.1 kHz in stereo, about 128 kbit/s, format 234 | HE-AAC at 22.05 kHz, format 233, whose AAC-LC core the engine plays |
+| 5.1 surround, while it's on | the track's 5.1 mix, 384 kbit/s | the same | stereo, unless the offline cache holds the mix |
+| The picture of music videos | Auto: at least 1.5 times its frame at the zoom, at most 1080 lines; or the height chosen | the same | the smallest picture |
 
 Of a video's audio, MixMusic picks:
 

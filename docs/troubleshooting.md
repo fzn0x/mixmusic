@@ -170,9 +170,9 @@ Settings › Playback; its details stay in Settings › About.
 - Tracks YouTube restricts to some countries, to signed-in adults or to a
   channel's members do not play, as streams are found signed out while
   Play audio as your account is off. With it on, Every track or Only when
-  YouTube asks to sign in, yt-dlp asks as your account, at the best
-  quality, which may play those for adults or members, but not those of
-  another country.
+  YouTube asks to sign in, yt-dlp asks as your account, in every quality
+  but data saver, which may play those for adults or members, but not
+  those of another country.
 - The macOS app is not notarized and the Windows installer is not signed
   yet, so the first launch asks you to allow it.
 - The portable zip does not register

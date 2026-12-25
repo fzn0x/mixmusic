@@ -321,8 +321,9 @@ alone, once, yt-dlp gets your session and asks as you. With **Only when
 YouTube asks to sign in**, it gets it for every track YouTube asks to
 sign in to play, once the ways that ask signed out found nothing, and
 for no other. With **Every track**, it gets it for each track, and asks
-as your account first, for YouTube Music Premium's higher bitrate. Each
-asks at the best quality only: data saver never asks as your account.
+as your account first, for YouTube Music Premium's higher bitrate, while
+Streaming is on [High](playing-music.md#audio-quality): in Normal, it asks
+as the choice before it does. Data saver never asks as your account.
 With Every track, a track it can't get that way is found signed out.
 When MixMusic sees your account has Premium, it offers Every track once.
 

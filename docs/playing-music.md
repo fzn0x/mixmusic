@@ -571,6 +571,7 @@ Some YouTube Music tracks have a 5.1 surround mix beside their stereo one. While
 
 - A track doesn't wait to learn whether it has a 5.1 mix: it starts at once, and the 5.1 button may show a moment later, once YouTube has said so. With 5.1 on, the track then plays its surround mix from where it is.
 - Nor does it wait for its surround mix: with 5.1 on, or as you press 5.1, it plays in stereo while the mix is found and YouTube starts serving it, a few seconds the first time, and goes on in 5.1 from where it is then. A mix found before, or in the offline cache, plays at once. A mix that can't be had leaves the track in stereo, and MixMusic says why. Before 0.5.11, the track was silent meanwhile.
+- [Data saver](#data-saver) plays tracks in stereo, without a 5.1 button: the surround mix takes 384 kbit/s, near eight times what it streams. The line under the setting says so. A mix the offline cache holds still plays.
 - On a 5.1 output device, the six channels play as they are. On headphones or two speakers, they're mixed down to stereo, as the track's own downmix levels say.
 - While it's on, stereo tracks play on the front left and right speakers of a 5.1 system.
 - The surround mix [needs yt-dlp and a JavaScript runtime](streams.md#surround-mixes-and-what-they-need), which find it in a few seconds the first time the track plays.
@@ -582,7 +583,7 @@ Some videos, podcasts and long ones more often than songs, carry several audio t
 
 - While a video with more than one track plays, an **Audio track** button shows by the player, and the menu of the track that plays has an Audio track submenu. They list every track by its language, marked Original, Dubbed, Auto-dubbed or Audio description, the one that plays checked. A track chosen plays from where the video is, playing or paused as it was, as the 5.1 button switches. The choice holds for that video while it plays; the next one follows Audio language. Changing Audio language switches the video that plays too, unless you chose its track.
 - Tracks show once YouTube told them, as the video's stream was found. A video that plays from the offline cache or a download shows them only if MixMusic found its stream since it started.
-- Each track is a stream of its own: [Data saver](#data-saver) takes the smallest of the track chosen, best its best, and each dub has its own loudness, which [Even loudness](#even-loudness-volume-levelling-and-the-volume) reads. A video's 5.1 mix plays only of the track it is of, so a dub without one plays in stereo.
+- Each track is a stream of its own: [Data saver](#data-saver) takes the smallest of the track chosen, Normal and High their best, and each dub has its own loudness, which [Even loudness](#even-loudness-volume-levelling-and-the-volume) reads. A video's 5.1 mix plays only of the track it is of, so a dub without one plays in stereo.
 - The offline cache keeps each track apart, and plays one it holds without the network. With a language set, a video the cache holds only in its original asks YouTube which tracks it has, for up to 3 seconds, while the network answers, and plays what is held if the answer is slower; offline, it plays what is held.
 - Downloads take the Audio language set as each was added, as they take [Download quality](streams.md#downloads-and-the-cache).
 - [Track info](#track-info) names the track that plays.
@@ -600,30 +601,45 @@ When Spotify can't play a track the way you chose, MixMusic plays it from YouTub
 
 While Spotify plays a track, in MixMusic or on Spotify Connect, its sound is Spotify's: the equalizer, Even loudness, the speed and crossfade leave it as it is.
 
-## Data saver
+## Audio quality
 
-Quality, in Settings › Playback › Sound, chooses between best and data saver.
+Settings › Playback › Audio quality chooses how many bits songs of YouTube Music stream in. **Streaming** has three choices, and High, the first one set, is on computers only:
 
-- **Data saver** plays the smallest audio YouTube offers for each track, and a live stream's 22 kHz stream. For the few videos that also come in YouTube's stable-volume version, which is no smaller and squeezes the sound, it plays the original.
+| Choice | On YouTube Music | An hour takes about |
+|---|---|---|
+| **Data saver** | Opus, about 50 kbit/s | 22 MB |
+| **Normal** | Opus, about 130 kbit/s, or AAC where a song has no Opus | 58 MB |
+| **High** | Opus, about 256 kbit/s, or AAC, for YouTube Music Premium members | 115 MB |
+
+- **High** takes YouTube Music Premium, and [Play audio as your account](#play-audio-as-your-account) on Every track, as YouTube gives that audio only to a Premium member's own requests. Until then, High plays as Normal, and a line under Streaming says what it waits for. It never turns that setting on by itself. A song that has no such audio plays in Normal too.
+- **On mobile data**, on a phone or a tablet, chooses the quality over mobile data, or a metered Wi-Fi. On a computer it's **On a metered connection**: one your system counts as metered, such as a phone's hotspot. At first it's **Same as streaming**. MixMusic changes from one quality to the other as the connection does, from the next song. Data saver on mobile data, the switch before 0.5.17, stays on as this row's Data saver.
+- **Phones and tablets have no High,** as they [can't ask for audio as your account](streams.md#as-your-account). Nor has a computer with YouTube Music off.
+- [Downloads](library.md#how-they-download) follow Streaming, unless Download quality says otherwise.
+- Songs played before, and kept in the [offline cache](library.md#the-offline-cache), play in the quality they were kept in.
+
+There's no choice of lossless audio, nor of kHz: YouTube Music has no lossless audio, and a stream's sample rate comes with its format, 48 kHz in Opus and 44.1 kHz in AAC as a rule. Lossless audio plays from [your own files](local-music.md), from [your music server](music-server.md#playing) at Original, and from Spotify [on Spotify Connect](spotify-playback.md#lossless), where Spotify offers it. In [Exclusive mode](#exclusive-mode), each track plays at its own sample rate.
+
+### Data saver
+
+- It plays the smallest audio YouTube offers for each track, and a live stream's 22 kHz stream. For the few videos that also come in YouTube's stable-volume version, which is no smaller and squeezes the sound, it plays the original.
 - The picture of music videos takes its lowest quality, whatever Video quality says.
-- [Downloads](library.md#how-they-download) take the quality chosen here.
-- **Data saver on mobile data**, on a phone or a tablet, plays at data saver's quality over mobile data, or a metered Wi-Fi, whatever Quality says, and at Quality's again on Wi-Fi. It is off at first.
+- Tracks play in stereo, with [5.1 surround](audio-engine.md#surround-sound) on too: a 5.1 mix takes 384 kbit/s. One kept in the offline cache still plays.
 
 ## Play audio as your account
 
-YouTube serves YouTube Music Premium's audio of a higher bitrate, near 256 kbit/s rather than near 130, only to a request made as a Premium account, and plays some tracks only to signed-in viewers. MixMusic asks for each track's audio signed out, so a Premium member hears what everyone hears, unless they choose otherwise in **Play audio as your account**, in Settings › Playback › Sound, beside Quality:
+YouTube serves YouTube Music Premium's audio of a higher bitrate, near 256 kbit/s rather than near 130, only to a request made as a Premium account, and plays some tracks only to signed-in viewers. MixMusic asks for each track's audio signed out, so a Premium member hears what everyone hears, unless they choose otherwise in **Play audio as your account**, in Settings › Playback › Audio quality:
 
 - **Off**, as at first. Every track is asked for signed out. A track YouTube asks to sign in to play doesn't play, and its toast offers **play as your account**, which plays that track as your account, once.
 - **Only when YouTube asks to sign in.** Every track is asked for signed out, and starts as fast as with Off. Only a track that won't play signed out, as YouTube asks to sign in to play it, is asked for as your account, once, after that: a track YouTube plays only to signed-in viewers, signed-in adults, a channel's members or YouTube Music Premium's members, or one YouTube's check of bots stops. It plays when your account can play it, such as a members-only track of a channel you're a member of.
-- **Every track.** Every track is asked for as your account first, for Premium's higher bitrate. Settings from before 0.5.14 whose switch was on choose it.
+- **Every track.** Every track is asked for as your account first, for Premium's higher bitrate, while Streaming is on [High](#audio-quality). In Normal, which gains nothing from it, a track is asked for as your account only when YouTube asks to sign in. Settings from before 0.5.14 whose switch was on choose it.
 
 - **What it risks.** YouTube may flag an account used this way, as it's asked through [yt-dlp](streams.md#as-your-account), which takes a few seconds where YouTube's player API takes a moment. Only when YouTube asks to sign in asks as your account for those few tracks alone.
 - **A track you play starts at once.** With Every track, while yt-dlp asks as your account, the track starts with the audio found signed out, if that comes first, and plays it to its end. Its next play is as your account, and so are the tracks after it in the queue, which MixMusic finds while the one before plays. Track info says which audio plays.
-- **When it asks as your account.** While you're [signed in to YouTube Music](accounts.md#youtube-music), with the best quality: data saver never asks as your account. yt-dlp needs a JavaScript runtime for it, which Settings › Playback › Tools shows. It asks as the Google account of your session that MixMusic uses, and as the brand channel you chose under Settings › Accounts › Account and channel, when that account is the session's first. yt-dlp can't be told which Google account to ask as, only its channel, so while MixMusic uses [another Google account](accounts.md#several-google-accounts-and-brand-channels) of the session, tracks are asked for signed out, and the switch's row in Settings says so. The toast offers play as your account only when all of that is so.
+- **When it asks as your account.** While you're [signed in to YouTube Music](accounts.md#youtube-music), in High or Normal: data saver never asks as your account. yt-dlp needs a JavaScript runtime for it, which Settings › Playback › Tools shows. It asks as the Google account of your session that MixMusic uses, and as the brand channel you chose under Settings › Accounts › Account and channel, when that account is the session's first. yt-dlp can't be told which Google account to ask as, only its channel, so while MixMusic uses [another Google account](accounts.md#several-google-accounts-and-brand-channels) of the session, tracks are asked for signed out, and the switch's row in Settings says so. The toast offers play as your account only when all of that is so.
 - **With Every track, a track never fails for it.** When YouTube gives nothing that plays as your account, or turns the request down, or refuses the audio it gave, the track is found signed out, as with Off. After YouTube refused the audio found as your account, that track is found signed out for 10 minutes at most, or until you change the choice, sign in or out, or use another Google account or channel. A track YouTube plays only to signed-in viewers, or only to YouTube Music Premium members, is asked for as your account once more meanwhile, so it plays without a restart when your account can play it.
 - **When YouTube refuses your account too.** With Only when YouTube asks to sign in, or after play as your account, a track YouTube doesn't give your account either says so, and isn't asked for as your account again for 10 minutes, or until you change the choice, sign in or out, or use another Google account or channel: it fails at once meanwhile. Audio that YouTube gave your account and refused later, as after a move to another network, is asked for again at its next play.
-- **Tracks only signed-in viewers can play.** When one doesn't play, it says whether your account was asked, and when it wasn't, what to change, such as Quality or a JavaScript runtime, with **settings** in its toast, or **play as your account** while the choice is Off: see [When a track needs an account](streams.md#when-a-track-needs-an-account).
-- **The offer.** When MixMusic sees that your YouTube Music account has Premium, it offers once to choose Every track, saying what it risks. It never chooses it by itself, and doesn't offer it while you chose Only when YouTube asks to sign in.
+- **Tracks only signed-in viewers can play.** When one doesn't play, it says whether your account was asked, and when it wasn't, what to change, such as the audio quality or a JavaScript runtime, with **settings** in its toast, or **play as your account** while the choice is Off: see [When a track needs an account](streams.md#when-a-track-needs-an-account).
+- **The offer.** When MixMusic sees that your YouTube Music account has Premium, it offers once to choose Every track, saying what it risks. It never chooses it by itself, and doesn't offer it while you chose Only when YouTube asks to sign in, or Normal or Data saver for Streaming.
 - Tracks played before, and kept in the [offline cache](library.md#the-offline-cache), play as they were kept. [Downloads](library.md#how-they-download) are asked for as your account as tracks are.
 
 ## Without the network

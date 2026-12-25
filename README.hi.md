@@ -146,6 +146,12 @@ MixMusic को macOS 13 या उससे नया चाहिए, और L
   -android-(arm64-v8a|armeabi-v7a|x86_64)\.apk$
   ```
 
+- **Android**, [F-Droid](https://f-droid.org) से, या उसके रिपॉज़िटरी पढ़ने वाले किसी और ऐप से। F-Droid में सेटिंग › रिपॉज़िटरी खोलें, नीचे दिए पते से MixMusic का अपना रिपॉज़िटरी जोड़ें, और MixMusic खोजें। इसके बाद F-Droid हर रिलीज़ की पेशकश करता है। [शुरुआती गाइड](docs/getting-started.md#install) (अंग्रेज़ी में) में स्कैन करने के लिए एक कोड है।
+
+  ```text
+  https://fzn0x.github.io/fdroid/repo?fingerprint=3D6FE8C1C678DEA97A8967DFFC47359D90D133B56DF4D212D060072A1D7083A8
+  ```
+
 ## समुदाय
 
 कोई भी मार्केटप्लेस से समुदाय की थीम और प्लगइन इंस्टॉल कर सकता है, जो साइडबार में

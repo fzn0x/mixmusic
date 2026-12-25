@@ -155,6 +155,12 @@ MixMusic-এর জন্য macOS 13 বা তার পরের সংস্
   -android-(arm64-v8a|armeabi-v7a|x86_64)\.apk$
   ```
 
+- **Android**, [F-Droid](https://f-droid.org) দিয়ে, বা এর রিপোজিটরি পড়তে পারে এমন অন্য অ্যাপ দিয়ে। F-Droid-এ সেটিংস › রিপোজিটরি খুলুন, নিচের ঠিকানা দিয়ে MixMusic-এর নিজস্ব রিপোজিটরি যোগ করুন, তারপর MixMusic খুঁজুন। এরপর F-Droid প্রতিটি রিলিজ দেখায়। [শুরু করার নির্দেশিকায়](docs/getting-started.md#install) (ইংরেজিতে) স্ক্যান করার একটি কোড আছে।
+
+  ```text
+  https://fzn0x.github.io/fdroid/repo?fingerprint=3D6FE8C1C678DEA97A8967DFFC47359D90D133B56DF4D212D060072A1D7083A8
+  ```
+
 ## কমিউনিটি
 
 যে কেউ মার্কেটপ্লেস থেকে, অর্থাৎ সাইডবারের স্টোর আইকন থেকে, কমিউনিটি থিম ও

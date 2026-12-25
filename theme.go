@@ -67,11 +67,14 @@ type look struct {
 	// and the search box fully; tonal fills controls rather than outlining
 	// them; cards sets covers in filled cards; floating floats the player
 	// bar over the window's foot.
+	//
 	// glass has the panels translucent over one ground (glass.go), and margin
 	// is the room around the player bar where it floats.
 	pill, tonal, cards, floating, glass bool
 
-	margin   float32
+	margin float32
+	// lens is the glass of the panes in the Glass layout.
+	lens     lens
 	headings headingStyle
 	motion   motionStyle
 	// selected fills what is chosen, as the current page and the track
@@ -180,7 +183,7 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 		p.keepReadable(whiteTiles)
 	}
 	if design.glass {
-		p.glassSurfaces()
+		p.glassSurfaces(luminance(p.bg) < luminance(p.text))
 	}
 	bg, text := p.bg, p.text
 	k := look{dark: mode == "dark", systemDark: dark, scale: float32(s.FontScale), compact: s.Density == settings.DensityCompact}
@@ -207,6 +210,12 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 			p.accent, p.accentText = a, inkOn(a)
 		}
 	}
+	if design.glass {
+		// The accent's words lie on the cover's colours.
+		if a := readableAt(p.accent, p.glassWorst(luminance(bg) < luminance(text)), 4.5); a != p.accent {
+			p.accent, p.accentText = a, inkOn(a)
+		}
+	}
 	accent := p.accent
 	if k.scale <= 0 {
 		k.scale = 1
@@ -227,6 +236,7 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 	k.scrim = col(alpha(bg, 0.72))
 	k.raised = col(over(p.surface2, bg))
 	k.pane = col(glassTint(over(p.surface2, bg), over(text, bg), over(p.muted, bg)))
+	k.lens = lensOf(over(text, bg), over(p.muted, bg), k.dark)
 	k.radius = cssLength(th.Radius)
 	k.body, k.display = themeFaces(th)
 	// The typeface the user chose, apart for the text and the titles, in
@@ -242,6 +252,10 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 	k.selected, k.selectedText, k.selectedSub = k.accent, k.accentText, k.accentText.Alpha(0.78)
 	k.tonalFill, k.tonalInk = col(over(p.surface3, bg)), k.text
 	switch {
+	case k.glass:
+		k.tonalFill = k.surface2
+		fill, sub := p.glassChosen(luminance(bg) < luminance(text))
+		k.selected, k.selectedText, k.selectedSub = col(fill), k.text, col(sub)
 	case k.tonal && mat != nil:
 		// Material's secondary container.
 		k.selected, k.selectedText, k.selectedSub = col(mat.selected), col(mat.selectedText), col(mat.selectedText)

@@ -2,6 +2,7 @@ package main
 
 import (
 	"reflect"
+	"runtime"
 	"sync/atomic"
 	"time"
 
@@ -442,6 +443,9 @@ func (s *shell) setLook() {
 		s.inks.Set(s.inks.Peek() + 1)
 	default:
 		s.layout.Set(s.layout.Peek() + 1)
+	}
+	if old := s.look.Peek(); s.main && s.win != nil && old.glass != k.glass {
+		s.win.SetVibrancy(windowMaterial(runtime.GOOS, k.glass))
 	}
 	s.look.Set(&k)
 }

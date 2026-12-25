@@ -42,6 +42,9 @@ func inGlass(t *testing.T, s *shell, theme string, blurs bool) *shell {
 	return s
 }
 
+// glassPlayer is how high the Glass layout's player bar is.
+const glassPlayer = 100
+
 // focusRect is the place in the window of what has the focus.
 func focusRect(tt *ui.Tester) (name string, r ui.Rect, ok bool) {
 	for _, a := range tt.AccessAll() {
@@ -60,7 +63,7 @@ func TestGlassPagesRunUnderTheBars(t *testing.T) {
 	p := longPlaylist(s, "yt:PLlong", "Late night drive", 40)
 	tt := tester(t, s)
 	show(s, tt, playlistPath(p.ID))
-	const bar, foot float32 = 48, 820 - 80 - glassMargin
+	const bar, foot float32 = 48, 820 - glassPlayer - glassMargin
 	first, last := p.Tracks[0].Title, p.Tracks[len(p.Tracks)-1].Title
 	if r, ok := tt.Find("shuffle"); !ok || r.Y < bar {
 		t.Errorf("the page's button is at %v, %v, under the top bar", r, ok)
@@ -112,7 +115,7 @@ func TestGlassFocusComesOutFromUnderTheBars(t *testing.T) {
 	tt := tester(t, s)
 	list := playlistPath(longPlaylist(s, "yt:PLlong", "Late night drive", 40).ID)
 	for _, path := range []string{"/settings/playback", "/settings/accounts", "/stats", list} {
-		const top, foot float32 = 48, 820 - 80 - glassMargin
+		const top, foot float32 = 48, 820 - glassPlayer - glassMargin
 		// The bars' own controls, on a page with nothing under them.
 		bars := map[string]bool{}
 		show(s, tt, "/nothing")
@@ -284,20 +287,19 @@ func stripes(p *ui.Painter, r ui.Rect) {
 	}
 }
 
-// TestGlassPanes paints a pane over stripes: blurred to one grey under its
-// tint, the stripes themselves showing, faintly, where nothing sharp is said
-// to be under it, nearly solid without a GPU, and solid while the computer
-// asks for less transparency or runs on battery.
+// TestGlassPanes paints a pane over stripes: nearly solid without a GPU, and
+// solid while the computer asks for less transparency or runs on battery. The
+// lens of a GPU shows in none of the tester's windows, which draw without one
+// (TestGlassLensReads).
 func TestGlassPanes(t *testing.T) {
 	s := glassShell(t, "glass-dark", true)
 	plug := plugOf(t, s)
-	blurs, sharp := true, true
-	paneBlurs = func(*ui.Painter) bool { return blurs }
+	paneBlurs = func(*ui.Painter) bool { return false }
 	// contrast is how far apart the stripes are through the pane.
 	apart := func(reduce bool) int {
 		tt := partTester(t, s, func() {
 			ui.Box().Style(style.Width(style.Fill), style.Height(style.Fill)).Draw(stripes)
-			ui.Box().Style(style.Position(style.Absolute), style.Top(0), style.Bottom(0), style.Left(0), style.Right(0)).Material(pane{s: s, blur: menuBlur, tint: s.lk.pane, sharp: func() bool { return sharp }})
+			ui.Box().Style(style.Position(style.Absolute), style.Top(0), style.Bottom(0), style.Left(0), style.Right(0)).Material(pane{s: s, blur: menuBlur, tint: s.lk.pane})
 		}, 320, 200)
 		tt.SetPreferences(ui.Preferences{ReduceTransparency: reduce})
 		tt.Frame()
@@ -305,17 +307,14 @@ func TestGlassPanes(t *testing.T) {
 		return max(int(img.RGBAAt(164, 100).R)-int(img.RGBAAt(172, 100).R), 0)
 	}
 	for _, c := range []struct {
-		name                          string
-		blurs, sharp, reduce, battery bool
-		least, most                   int
+		name            string
+		reduce, battery bool
+		least, most     int
 	}{
-		{"on a GPU", true, true, false, false, 0, 4},
-		{"over what is soft", true, false, false, false, 30, 72},
-		{"without a GPU", false, true, false, false, 5, 16},
-		{"with less transparency", true, false, true, false, 0, 0},
-		{"on battery", true, false, false, true, 0, 0},
+		{"without a GPU", false, false, 5, 16},
+		{"with less transparency", true, false, 0, 0},
+		{"on battery", false, true, 0, 0},
 	} {
-		blurs, sharp = c.blurs, c.sharp
 		plug(c.battery)
 		if got := apart(c.reduce); got < c.least || got > c.most {
 			t.Errorf("%s: the stripes under a pane are %d apart, not %d to %d", c.name, got, c.least, c.most)
@@ -731,7 +730,7 @@ func glassMix(t *testing.T) (*shell, *ui.Tester) {
 // and shows between the bars.
 func TestGlassKeysMoveRows(t *testing.T) {
 	s, tt := glassMix(t)
-	const top, foot float32 = 48, 820 - 80 - glassMargin
+	const top, foot float32 = 48, 820 - glassPlayer - glassMargin
 	for range 60 {
 		if name, r, ok := focusRect(tt); ok && s.hereOf("").content.FocusWithin() && strings.HasPrefix(name, "Play ") && r.Y > 400 {
 			break
@@ -898,12 +897,12 @@ func TestGlassBarsTakePresses(t *testing.T) {
 	song, queued, path := at()
 	all := tt.AccessAll()
 	pressed := 0
-	for _, y := range []float32{4, 46, 730, 745, 754, 765, 776, 787, 800} {
+	for _, y := range []float32{4, 46, 708, 720, 735, 754, 765, 776, 787, 800} {
 		for x := float32(250); x < 1270; x += 13 {
 			own := false
 			for _, a := range all {
 				b := a.Bounds
-				own = own || (b.Y+b.H <= 49 || b.Y >= 723) && x >= b.X-2 && x <= b.X+b.W+2 && y >= b.Y-2 && y <= b.Y+b.H+2 && b.W < 700
+				own = own || (b.Y+b.H <= 49 || b.Y >= 703) && x >= b.X-2 && x <= b.X+b.W+2 && y >= b.Y-2 && y <= b.Y+b.H+2 && b.W < 700
 			}
 			if own {
 				continue // a control of the bar's
@@ -946,7 +945,7 @@ func TestGlassDragScrolls(t *testing.T) {
 			tt.MoveTo(pt(500, y))
 			tt.Frame()
 			tt.Frame()
-			if y := pg.content.LayoutBounds().Y; y != first || pg.view != 820-48-80-glassMargin {
+			if y := pg.content.LayoutBounds().Y; y != first || pg.view != 820-48-glassPlayer-glassMargin {
 				t.Errorf("%s: as a drag starts, the page moves from %v to %v, and shows %v of itself", name, first, y, pg.view)
 			}
 		}
@@ -972,7 +971,7 @@ func TestGlassDragScrolls(t *testing.T) {
 	if from, end := hold("up", 60); end > from-200 {
 		t.Errorf("held under the top bar, a drag scrolls the page from %v to %v", from, end)
 	}
-	if from, end := hold("down", 712); end < from+200 {
+	if from, end := hold("down", 692); end < from+200 {
 		t.Errorf("held over the player bar, a drag scrolls the page from %v to %v", from, end)
 	}
 }
@@ -1089,7 +1088,7 @@ func TestGlassLyricsKeepTheirKeys(t *testing.T) {
 		tt.Advance(time.Second)
 		return page.Y() - from
 	}
-	down := press(ui.KeyPageDown, 200, 330, (*ui.ScrollState).MaxY)
+	down := press(ui.KeyPageDown, 200, 310, (*ui.ScrollState).MaxY)
 	up := press(ui.KeyPageUp, page.MaxY(), 150, func(*ui.ScrollState) float32 { return 0 })
 	if down != step || up != -step {
 		t.Errorf("at the ends of the lyrics, Page Down turns the page by %v and Page Up by %v, not by %v", down, up, step)

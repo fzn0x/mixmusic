@@ -344,9 +344,9 @@ func (s *shell) picksBar() {
 				panel = s.panelWidth()
 				panel += k.margin
 			}
-			start, end := s.railWidth(), panel
+			start, end := s.railTakes(), panel
 			if s.prefs.Get().SwapSides {
-				start, end = panel, s.railWidth()
+				start, end = panel, s.railTakes()
 			}
 			return style.Of(style.InsetStart(start), style.InsetEnd(end), style.Bottom(foot+pickGap))
 		})

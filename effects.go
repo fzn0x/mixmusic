@@ -124,6 +124,11 @@ func (s *shell) ground(root ui.Element) { s.groundOf(root, false) }
 // what moves holds still.
 func (s *shell) groundOf(root ui.Element, mini bool) {
 	root.Draw(func(p *ui.Painter, r ui.Rect) {
+		if !mini && ui.Untrack(s.seeThrough) {
+			// The window has no background of its own, for its rail.
+			r = s.beside(r)
+			p.Fill(r, s.lk.bg, 0)
+		}
 		if paint := s.groundPaintOf(mini); paint != nil {
 			paint(p, r)
 		}
@@ -135,6 +140,9 @@ func (s *shell) groundOf(root ui.Element, mini bool) {
 		s.ownVer.Get()
 		s.followGround()
 		s.still()
+		if !mini {
+			s.railSide()
+		}
 		root.Repaint()
 	})
 }
@@ -152,7 +160,7 @@ func (s *shell) groundOn(e ui.Element) {
 		}
 		// In what fades as a whole, a layer of its own, r is e's box there.
 		w, in := size.Peek(), e.LayoutBounds()
-		p.Clip(r, 0, func() { paint(p, ui.Rect{X: r.X - in.X, Y: r.Y - in.Y, W: w.Width, H: w.Height}) })
+		p.Clip(r, 0, func() { paint(p, s.beside(ui.Rect{X: r.X - in.X, Y: r.Y - in.Y, W: w.Width, H: w.Height})) })
 	})
 	ui.Effect(func() {
 		s.play.Get()

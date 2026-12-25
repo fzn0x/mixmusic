@@ -129,6 +129,7 @@ func (s *shell) searchField() {
 	box.OnClick(func() {
 		s.searchBox.Focus()
 	})
+	k.rimmed(box)
 	focused := func() bool { return s.searchBox.Valid() && s.searchBox.Focused() }
 	box.Style(style.Background(func() style.Color {
 		s.prefs.Get()

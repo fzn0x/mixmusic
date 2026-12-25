@@ -50,6 +50,7 @@ func Open(a *app.App, hidden bool) *mygo.Window {
 		MinWidth:        least.Width,
 		MinHeight:       least.Height,
 		BackgroundColor: hexColor(s.lk.bg),
+		Vibrancy:        windowMaterial(runtime.GOOS, s.lk.glass),
 		StateKey:        "main",
 		TitleBarStyle:   titleBarStyle(runtime.GOOS),
 		Hidden:          hidden,

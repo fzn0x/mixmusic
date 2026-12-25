@@ -132,6 +132,7 @@ func (s *shell) cardTile(t ui.Element, tone int, large bool, title, caption stri
 	k := &s.lk
 	pad := max(16, 1.25*k.gap)
 	t.Style(style.Background(k.surface), s.hover(style.Background(k.surface2)), style.Direction(style.Vertical), style.Align(style.Start), style.Justify(style.SpaceBetween), style.Padding(pad))
+	k.rimmed(t)
 	heading := func() {
 		ui.Text(title).Style(style.FontSize(size), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.LineHeight(1.1),
 			style.LetterSpacing(func() float32 { return k.tracking(-0.02, size()) }), style.TextColor(k.text))
@@ -285,6 +286,7 @@ func (s *shell) artTileOf(key string, art []media.Image, title, subtitle string,
 	s.rowHover(tile, hov)
 	if pad := k.cardPad(); pad > 0 {
 		tile.Style(style.Padding(pad, pad, pad+4), style.Radius(k.radiusSm+pad), style.Background(k.surface), s.hover(style.Background(k.surface2)))
+		k.rimmed(tile)
 	}
 	// The play circle rises into place on the theme's spring as the
 	// pointer comes, and sinks as it goes.

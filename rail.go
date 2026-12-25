@@ -69,6 +69,16 @@ func (s *shell) railWidth() float32 {
 	return s.paneWidths().rail
 }
 
+// railTakes is how much of the window's width the rail takes: its own, and the
+// margin it has as a pane of the Glass layout.
+func (s *shell) railTakes() float32 {
+	w := s.railWidth()
+	if w > 0 && s.lk.glass && !s.seeThrough() {
+		w += railMargin
+	}
+	return w
+}
+
 // paneWidths are the widths of the rail and of the side panel in the
 // window as the frame began: the rail's, the layout's until the user
 // dragged it, and 76 folded; the panel's, 340 until the user dragged it,
@@ -198,7 +208,15 @@ func (s *shell) railOf(collapsed, showMixes, showLive bool) {
 	navLeast := float32(len(entries))*s.leastEntry() + float32(max(len(entries)-1, 0))*4
 	rail := ui.Column().Style(style.Width(s.railWidth), style.NoShrink(true), style.Gap(railGap),
 		style.Background(func() style.Color { s.prefs.Get(); return s.panelFill(k.railFill()) }), style.Overflow(style.Clip), style.Padding(0, pad, railFoot),
-		style.MarginBottom(s.footRoom))
+		style.MarginBottom(func() float32 {
+			if s.seeThrough() {
+				return 0
+			}
+			return s.footRoom()
+		}))
+	if k.glass {
+		s.railGlass(rail)
+	}
 	s.contextMenu(rail, s.arrangeMenu)
 	rail.Children(func() {
 		least := s.brand(collapsed, func() float32 { return s.railWidth() - 2*pad }) + railGap + navLeast + railGap + railFoot
@@ -219,10 +237,22 @@ func (s *shell) railOf(collapsed, showMixes, showLive bool) {
 		// the entries tight and the mixes short, above the player bar,
 		// which covered it in a short window when the rail ran on (#258).
 		size := c.Size()
-		ui.Show(func() bool { return showLive && size.Get().Height-k.barRoom()-least >= railGap+liveSize(collapsed) }, func() {
+		ui.Show(func() bool { return showLive && size.Get().Height-s.railLoses()-least >= railGap+liveSize(collapsed) }, func() {
 			s.liveTile(collapsed)
 		})
 	})
+}
+
+// railLoses is how much of the window's height the rail doesn't have: the player
+// bar's, but where it is see-through, and the margins it has as a pane.
+func (s *shell) railLoses() float32 {
+	switch {
+	case s.seeThrough():
+		return 0
+	case s.lk.glass:
+		return s.lk.barRoom() + 2*railMargin
+	}
+	return s.lk.barRoom()
 }
 
 // brandMark is MixMusic's mark, the pink rings with a play button of its
@@ -421,9 +451,9 @@ func (k *look) tonalEntry() float32 { return min(56, k.row-8) }
 
 // leastEntry is the least height of a page's entry in the rail: a tonal
 // one tightens to tightEntry in a short window, and an outlined one keeps
-// its box.
+// its box, as do those of the Glass layout, whose player bar is the tallest.
 func (s *shell) leastEntry() float32 {
-	if s.lk.tonal {
+	if s.lk.tonal && !s.lk.glass {
 		return min(s.lk.tonalEntry(), tightEntry)
 	}
 	return 42
@@ -464,7 +494,7 @@ func (s *shell) tonalNav(key, label string, svg *ui.SVG, path string, current fu
 			return
 		}
 		w := r.W * (0.5 + 0.5*g)
-		p.Fill(ui.Rect{X: r.X + (r.W-w)/2, Y: r.Y, W: w, H: r.H}, withAlpha(fill, float64(min(1, 2*g))), min(radius, w/2))
+		p.Fill(ui.Rect{X: r.X + (r.W-w)/2, Y: r.Y, W: w, H: r.H}, withAlpha(fill, float64(min(1, 2*g))*float64(fill.A)/255), min(radius, w/2))
 	})
 	ink := func() style.Color {
 		if current() {

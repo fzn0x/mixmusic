@@ -161,7 +161,7 @@ func (s *shell) sidebarEdge() {
 		swapped := func() bool { return s.prefs.Get().SwapSides }
 		el := ui.Box().Key("rail-edge").Style(style.Position(style.Absolute), style.Top(0), style.Height(style.Fill), style.Width(edgeHold),
 			style.Dynamic(func() style.Attr {
-				x := s.railWidth() - edgeHold
+				x := s.railTakes() - edgeHold
 				if swapped() {
 					return style.InsetEnd(x)
 				}

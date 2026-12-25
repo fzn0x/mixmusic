@@ -36,6 +36,15 @@ func (s *shell) view() {
 	s.remoteKeys()
 	// What was told before the window, as at its start.
 	s.toastSoon()
+	// Nor does what is under the window's parts have a background, for the
+	// see-through rail (seethrough.go).
+	c.Root().Style(style.Dynamic(func() style.Attr {
+		s.look.Get()
+		if s.seeThrough() {
+			return style.Background(style.Transparent)
+		}
+		return style.Attr{}
+	}))
 	ui.DynamicOn(s.layout.Get, func(int) { s.window() })
 }
 
@@ -46,7 +55,12 @@ func (s *shell) window() {
 	ink := func(of func(k *look) style.Color) func() style.Color {
 		return func() style.Color { return of(s.look.Get()) }
 	}
-	root := ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(ink(func(k *look) style.Color { return k.bg })),
+	root := ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(func() style.Color {
+		if s.seeThrough() {
+			return style.Transparent
+		}
+		return s.look.Get().bg
+	}),
 		style.TextColor(ink(func(k *look) style.Color { return k.text })), style.Font(s.lk.body)).DrawOver(s.notePixels)
 	if !onPhone {
 		s.computerToasts()

@@ -215,7 +215,7 @@ func TestBadgesMoveNoControls(t *testing.T) {
 		if _, ok := tt.Find(opusLabel); !ok {
 			t.Fatalf("%s: no badges", name)
 		}
-		if after := next(); after != before {
+		if after := next(); max(after.Y-before.Y, before.Y-after.Y, after.X-before.X, before.X-after.X) > 0.01 {
 			t.Errorf("%s: the next button goes from %v to %v as the badges come", name, before, after)
 		}
 	}

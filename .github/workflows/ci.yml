@@ -243,8 +243,9 @@ jobs:
     needs: changes
     # Never skipped as a job: GitHub reports a skipped matrix job once, under
     # its name as written here, and the checks the rules require never come.
+    # With nothing to check, each passes on Linux: no wait for a Mac.
     if: ${{ !cancelled() }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ (needs.changes.outputs.go || 'full') == 'full' && matrix.os || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:

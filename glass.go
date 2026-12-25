@@ -823,13 +823,14 @@ func (s *shell) overInnerSig() *ui.Signal[*ui.ScrollState] {
 	return s.overInner
 }
 
-// computerToasts places the toasts of a computer's window: MyGo's, or, in
-// the Glass layout, panes of its glass, above the player bar.
+// computerToasts places the toasts of a computer's window: as every window's
+// (messages), or, in the Glass layout, panes of its glass, above the player
+// bar.
 func (s *shell) computerToasts() {
 	if !s.lk.glass {
 		if s.glassToasts {
 			// Another layout was chosen.
-			ui.ToastViewport(nil)
+			s.messages()
 			s.glassToasts = false
 		}
 		return
@@ -853,10 +854,10 @@ func (s *shell) computerToasts() {
 			}
 		})
 		if t.Action != "" {
-			t.ActionButton().Style(style.Padding(6, 12), style.NoShrink(true), style.Radius(k.round(32)), style.Cursor(style.CursorPointer),
-				style.Background(k.tonalFill), style.TextColor(k.tonalInk), s.hover(style.Background(k.hover))).Children(func() {
-				ui.Text(k.sentence(t.Action)).Style(k.labelAttr())
-			})
+			b := s.pointerKeys(t.ActionButton()).Style(style.Padding(6, 12), style.NoShrink(true), style.Radius(k.round(32)), style.Cursor(style.CursorPointer),
+				style.Background(k.tonalFill), style.TextColor(k.tonalInk), s.hover(style.Background(k.hover)))
+			b.Children(func() { ui.Text(k.sentence(t.Action)).Style(k.labelAttr()) })
+			s.messageButton(t.ID, b)
 		}
 	})
 }

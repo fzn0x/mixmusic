@@ -99,7 +99,7 @@ Idan waƙoƙinka sun rabu tsakanin YouTube Music da Spotify, yawanci kana buƙat
 ## Duba kewaye
 
 <p align="center">
-  <img src="docs/look-glass.webp" alt="Tagogi biyu na MixMusic a tsarin Glass: shafin gida tare da jerin shirye-shirye da na sabbin waƙoƙin yau da kullum, da sharhin waƙar a gefensu; da kalmomin waƙa na cikakken allo da ke haskakawa kalma bayan kalma a kan launukan bangon waƙar masu motsi." />
+  <img src="docs/look-glass.webp" alt="Tagogi biyu na MixMusic a tsarin Glass: shafin gida tare da jerin playlist da aka haɗa da na sabbin waƙoƙi, da sharhin waƙar a gefensu; da kalmomin waƙa na cikakken allo da ke haskakawa kalma bayan kalma a kan launukan bangon waƙar masu motsi, tare da maɓallan kunna waƙa da alamar ingancin sauti a ƙarƙashin bangon." />
 </p>
 
 <p align="center"><sub>Tsarin Glass: shafin gida tare da sharhin waƙar a gefensa, da kalmomin waƙa na cikakken allo a kan bangon waƙa mai motsi.</sub></p>

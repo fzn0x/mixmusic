@@ -99,7 +99,7 @@ Se a sua música está dividida entre o YouTube Music e o Spotify, você costuma
 ## Uma olhada
 
 <p align="center">
-  <img src="docs/look-glass.webp" alt="Duas janelas do MixMusic no layout Glass: a tela Início, com fileiras de programas e de descobertas do dia e os comentários da música no painel ao lado; e as letras em tela cheia, iluminadas palavra por palavra sobre as cores em movimento da capa da música." />
+  <img src="docs/look-glass.webp" alt="Duas janelas do MixMusic no layout Glass: a tela Início, com fileiras de mixes e de músicas para descobrir e os comentários da música no painel ao lado; e as letras em tela cheia, iluminadas palavra por palavra sobre as cores em movimento da capa da música, com um player e um selo da qualidade do som sob a capa." />
 </p>
 
 <p align="center"><sub>O layout Glass: o Início com os comentários da música ao lado, e as letras em tela cheia sobre a capa em movimento.</sub></p>

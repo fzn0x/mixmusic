@@ -99,7 +99,7 @@
 ## 界面一览
 
 <p align="center">
-  <img src="docs/look-glass.webp" alt="Glass 布局下的两个 MixMusic 窗口：主页上有节目和每日发现的推荐行，旁边的面板显示歌曲的评论；以及在歌曲封面流动的色彩上逐字亮起的全屏歌词。" />
+  <img src="docs/look-glass.webp" alt="Glass 布局下的两个 MixMusic 窗口：主页上有混合歌单和新歌的推荐行，旁边的面板显示歌曲的评论；以及在歌曲封面流动的色彩上逐字亮起的全屏歌词，封面下方有播放器和音质徽标。" />
 </p>
 
 <p align="center"><sub>Glass 布局：旁边显示歌曲评论的主页，以及流动封面上的全屏歌词。</sub></p>

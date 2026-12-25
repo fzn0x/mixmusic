@@ -106,7 +106,7 @@ with the version each came in.
 ## A look around
 
 <p align="center">
-  <img src="docs/look-glass.webp" alt="Two windows of MixMusic in the Glass layout: Home, with rows of shows and of the daily discover, and a song's comments in the panel beside them; and the full-screen lyrics, lit word by word over the moving colours of the song's cover." />
+  <img src="docs/look-glass.webp" alt="Two windows of MixMusic in the Glass layout: Home, with rows of mixed playlists and of songs to discover, and a song's comments in the panel beside them; and the full-screen lyrics, lit word by word over the moving colours of the song's cover, with a player and a badge of the sound's quality under the cover." />
 </p>
 
 <p align="center"><sub>The Glass layout: Home with the song's comments beside it, and full-screen lyrics over the moving cover.</sub></p>

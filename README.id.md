@@ -99,7 +99,7 @@ Jika musik Anda terbagi antara YouTube Music dan Spotify, biasanya Anda perlu du
 ## Sekilas tampilan
 
 <p align="center">
-  <img src="docs/look-glass.webp" alt="Dua jendela MixMusic dalam tata letak Glass: Beranda dengan deretan acara dan temuan harian, serta komentar lagu di panel sampingnya; dan lirik layar penuh yang menyala kata demi kata di atas warna sampul lagu yang bergerak." />
+  <img src="docs/look-glass.webp" alt="Dua jendela MixMusic dalam tata letak Glass: Beranda dengan deretan mix dan lagu baru, serta komentar lagu di panel sampingnya; dan lirik layar penuh yang menyala kata demi kata di atas warna sampul lagu yang bergerak, dengan pemutar dan lencana kualitas suara di bawah sampulnya." />
 </p>
 
 <p align="center"><sub>Tata letak Glass: Beranda dengan komentar lagu di sampingnya, dan lirik layar penuh di atas sampul yang bergerak.</sub></p>

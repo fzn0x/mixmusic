@@ -1091,7 +1091,8 @@ Some tracks on YouTube Music have a 5.1 surround mix beside their stereo
 one, in AC-3 or E-AC-3. While one plays, a 5.1 button shows by the player,
 which plays the surround mix from where the stereo one was. "Play 5.1
 surround when a track has it", in Settings › Playback › Sound and off by
-default, keeps the choice for later tracks. Finding the mix takes yt-dlp
+default, keeps the choice for later tracks. [Data
+saver](playing-music.md#data-saver) sets it aside. Finding the mix takes yt-dlp
 and a JavaScript runtime: [where the audio comes from](streams.md#surround-mixes-and-what-they-need)
 tells why.
 

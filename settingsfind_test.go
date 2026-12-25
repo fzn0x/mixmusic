@@ -17,6 +17,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/spotify"
 	"github.com/fzn0x/mixmusic/internal/tools"
 	"github.com/fzn0x/mixmusic/internal/youtube"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // typeKeys types text into the focused input a letter at a time, a frame
@@ -329,6 +330,52 @@ func TestSettingsFindNothingElse(t *testing.T) {
 				slices.Contains(settingsTabs, x):
 			default:
 				t.Errorf("%s, a search that found nothing shows %q", c.name, x)
+			}
+		}
+	}
+}
+
+// TestSettingsGroupsTold has assistive technology read each group of the
+// settings as a group of its name, with its rows in it, in its section and
+// searched for, on a computer: in one list, a search's hundreds of
+// elements held the window up at each letter on Linux (#1726). A search
+// tells no group it found nothing in, and phones, tablets and TVs, whose
+// screen readers stop at each named group, tell none at all.
+func TestSettingsGroupsTold(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	for _, phone := range []bool{false, true} {
+		onPhone = phone
+		s := newTestShell(t)
+		tt := testerOf(t, s, 1280, 2400)
+		for _, at := range []struct {
+			path     string
+			has, not []string
+		}{
+			{"/settings/playback", []string{locales.PlaybackSound(), locales.VideosGroup()}, nil},
+			{"/settings/playback?q=crossfade", []string{locales.PlaybackSound()}, []string{locales.VideosGroup()}},
+		} {
+			show(s, tt, at.path)
+			for _, name := range at.has {
+				name = s.lk.words(name)
+				if _, ok := tt.AccessByRole(ui.RoleText, name); !ok {
+					t.Errorf("phone %v, %s doesn't show the title %q", phone, at.path, name)
+				}
+				if _, ok := tt.AccessByRole(ui.RoleGroup, name); ok == phone {
+					t.Errorf("phone %v, %s: the group %q is told: %v", phone, at.path, name, ok)
+				}
+			}
+			if !phone {
+				g, _ := tt.AccessByRole(ui.RoleGroup, s.lk.words(locales.PlaybackSound()))
+				row, ok := tt.AccessByRole(ui.RoleSlider, locales.CrossfadeTitle())
+				in, box := row.UnclippedBounds, g.UnclippedBounds
+				if !ok || in.Y < box.Y || in.Y+in.H > box.Y+box.H || in.X < box.X || in.X+in.W > box.X+box.W {
+					t.Errorf("%s: the crossfade, at %v, isn't in its group, at %v", at.path, in, box)
+				}
+			}
+			for _, name := range at.not {
+				if _, ok := tt.AccessByRole(ui.RoleGroup, s.lk.words(name)); ok {
+					t.Errorf("phone %v, %s tells the group %q, which it found nothing in", phone, at.path, name)
+				}
 			}
 		}
 	}

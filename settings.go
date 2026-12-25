@@ -244,7 +244,7 @@ func (s *shell) groupWith(title string, links, rows func()) {
 		s.findGroup(title, links, rows)
 		return
 	}
-	g := ui.Column().Style(style.Margin(0, 0, k.sections()))
+	g := s.settingsGroup(ui.Column(), title).Style(style.Margin(0, 0, k.sections()))
 	// The group a search's link showed in its section comes into view, once
 	// it is laid out.
 	if f.reveal != "" && f.reveal == title && f.current {
@@ -288,6 +288,21 @@ func (s *shell) groupWith(title string, links, rows func()) {
 		}
 		group.Children(rows)
 	})
+}
+
+// settingsGroup makes g, which holds a group of the settings, a group to
+// assistive technology too, on computers, named as its title shows. On
+// Linux, MyGo tells GTK of each element that comes or goes at the top of
+// what changed, and GTK counts the element's siblings, one call back into
+// Go each: with all a search of the settings finds in one list, of over a
+// thousand elements, a letter typed held the window up for half a second
+// and more (#1726). The screen readers of phones, tablets and TVs would
+// stop at each named group.
+func (s *shell) settingsGroup(g ui.Element, title string) ui.Element {
+	if onPhone {
+		return g
+	}
+	return g.Role(ui.RoleGroup).Label(s.lk.words(title))
 }
 
 // row is a setting: its title and description, and its control. The

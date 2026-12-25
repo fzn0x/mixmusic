@@ -216,7 +216,7 @@ func (s *shell) findGroup(title string, links, rows func()) {
 	g := ui.Column()
 	g.Children(rows)
 	if f.inGroup > 0 {
-		g.Style(style.Margin(0, 0, 48))
+		s.settingsGroup(g, title).Style(style.Margin(0, 0, 48))
 	}
 	f.group, f.links, f.head, f.whole, f.inGroup = group, before, head, whole, inGroup
 }

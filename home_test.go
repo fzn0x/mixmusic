@@ -6,8 +6,45 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 )
+
+// TestSameAccountsMakeNothing makes a page once, not twice, as the app tells of a
+// change that isn't of the accounts, and follows one that is.
+func TestSameAccountsMakeNothing(t *testing.T) {
+	s := newTestShell(t)
+	tt := tester(t, s)
+	show(s, tt, "/")
+	accounts := func() *loaded[app.AccountsStatus] {
+		l, _ := s.loads["accounts"].(*loaded[app.AccountsStatus])
+		return l
+	}
+	until(t, s, tt, "the accounts", func() bool { return accounts() != nil && accounts().done })
+	// asked is how often a refresh changes what the page follows of them.
+	asked := func() int {
+		t.Helper()
+		l := accounts()
+		ver, answers := l.ver.Peek(), l.answers
+		s.update(s.refresh)
+		until(t, s, tt, "the answer", func() bool { return l.answers > answers })
+		return l.ver.Peek() - ver
+	}
+	asked() // the app's own, for those the harness gave
+	if n := asked(); n != 1 {
+		t.Errorf("the same accounts change the page %d times, not once", n)
+	}
+	// What it shows isn't so anymore: the answer changes it.
+	accounts().value.Spotify.SignedIn = !accounts().value.Spotify.SignedIn
+	if n := asked(); n != 2 {
+		t.Errorf("other accounts change the page %d times, not twice", n)
+	}
+	// Nor does an answer after an error count as the same.
+	accounts().err = errors.New("no answer")
+	if n := asked(); n != 2 || accounts().err != nil {
+		t.Errorf("after an error, the page changes %d times, with %v", n, accounts().err)
+	}
+}
 
 // TestHomeFollowsPlays shows on Home what the user played and made after
 // it first showed: the jump back in tile, recently played and your mixes

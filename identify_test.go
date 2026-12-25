@@ -14,6 +14,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/recognize"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // TestIdentifyCommand: Identify a song… is in the palette, on Mod+Shift+I,
@@ -96,6 +97,36 @@ func TestIdentifySettings(t *testing.T) {
 	click(t, s, tt, "save key")
 	if got := s.a.IdentifyKeyStatus(); got.Service != "" {
 		t.Errorf("kept %+v of a host off ACRCloud's", got)
+	}
+}
+
+// TestIdentifyStepSpacing: how to get a key and the link to where stand
+// together, as far from the rows around them as rows are from each other,
+// for both services.
+func TestIdentifyStepSpacing(t *testing.T) {
+	s := newTestShell(t)
+	tt := testerOf(t, s, 1280, 6000)
+	show(s, tt, "/settings/playback")
+	for _, x := range []struct{ service, step, link, next string }{
+		{app.IdentifyAudD, locales.IdentifySettingsAudDSteps(), "dashboard.audd.io", locales.IdentifySettingsToken()},
+		{app.IdentifyACRCloud, locales.IdentifySettingsACRSteps(), "console.acrcloud.com", locales.IdentifySettingsHost()},
+	} {
+		s.identifyDraft(identifyServiceAt).text.Set(x.service)
+		tt.Frame()
+		var at [4]ui.Rect
+		for i, text := range []string{locales.IdentifySettingsService(), x.step, x.link, x.next} {
+			r, ok := tt.Find(text)
+			if !ok {
+				t.Fatalf("%s: no %q: %q", x.service, text, tt.Texts())
+			}
+			at[i] = r
+		}
+		// The padding of a row, 14, at each side of the line between two.
+		for i, want := range []struct{ least, most float32 }{{28, 60}, {4, 8}, {28, 60}} {
+			if gap := at[i+1].Y - (at[i].Y + at[i].H); gap < want.least || gap > want.most {
+				t.Errorf("%s: %v apart, want %v to %v: %v, then %v", x.service, gap, want.least, want.most, at[i], at[i+1])
+			}
+		}
 	}
 }
 

@@ -63,7 +63,7 @@ func (s *shell) identifySettings() {
 // get it. What is sent, and when, comes first.
 func (s *shell) identifyKeyForm() {
 	k := &s.lk
-	ui.Text(locales.IdentifySettingsAbout()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(720), style.Padding(8, 0))
+	ui.Text(locales.IdentifySettingsAbout()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(720), style.Padding(14, 0))
 	at := s.identifyDraft(identifyServiceAt)
 	services := app.IdentifyServices
 	// The service chosen: the first, until the user chooses.
@@ -81,15 +81,13 @@ func (s *shell) identifyKeyForm() {
 	access, secret := s.identifyDraft(identifyAccessKey), s.identifyDraft(identifySecretKey)
 	ui.DynamicOn(service, func(service string) {
 		if service == app.IdentifyAudD {
-			ui.Text(locales.IdentifySettingsAudDSteps()).Style(style.FontSize(k.smallSize()), style.MaxWidth(720))
-			s.linkOf("dashboard.audd.io", "https://dashboard.audd.io/")
+			s.identifyStep(locales.IdentifySettingsAudDSteps(), "dashboard.audd.io", "https://dashboard.audd.io/")
 			s.row(locales.IdentifySettingsToken(), "", func() {
 				s.keyboard(ui.TextInput(token.text), fieldCode).Password(true).Key(identifyTokenKey).Style(style.Width(260)).Label(locales.IdentifySettingsToken())
 			})
 			return
 		}
-		ui.Text(locales.IdentifySettingsACRSteps()).Style(style.FontSize(k.smallSize()), style.MaxWidth(720))
-		s.linkOf("console.acrcloud.com", "https://console.acrcloud.com/")
+		s.identifyStep(locales.IdentifySettingsACRSteps(), "console.acrcloud.com", "https://console.acrcloud.com/")
 		s.row(locales.IdentifySettingsHost(), "", func() {
 			s.keyboard(ui.TextInput(host.text), fieldURL).Placeholder("identify-eu-west-1.acrcloud.com").
 				Key(identifyHostKey).Style(style.Width(260)).Label(locales.IdentifySettingsHost())
@@ -119,5 +117,16 @@ func (s *shell) identifyKeyForm() {
 				s.touch()
 			}
 		})
+	})
+}
+
+// identifyStep says how to get a service's key, with the link to where
+// under it: one child of the group, padded as its rows are, as the group
+// draws a line between each two.
+func (s *shell) identifyStep(text, label, url string) {
+	k := &s.lk
+	ui.Column().Style(style.Gap(4), style.Padding(14, 0), style.MaxWidth(720)).Children(func() {
+		ui.Text(text).Style(style.FontSize(k.bodySize()))
+		s.linkOf(label, url).Style(style.FontSize(k.bodySize()), style.AlignSelf(style.Start))
 	})
 }

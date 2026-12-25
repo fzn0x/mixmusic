@@ -10,7 +10,7 @@ import (
 	"github.com/fzn0x/mixmusic/locales"
 )
 
-func init() { addSettings(soundRows, 15, (*shell).audioAsAccountRow) }
+func init() { addSettings(qualityRows, 30, (*shell).audioAsAccountRow) }
 
 // audioAsAccountTitle names the choice of when MixMusic asks for YouTube
 // Music's audio as the user's account: for Premium's higher bitrate
@@ -19,7 +19,7 @@ func init() { addSettings(soundRows, 15, (*shell).audioAsAccountRow) }
 func audioAsAccountTitle() string { return locales.AudioAsAccountTitle() }
 
 // audioAsAccountDescription tells what the choices bring and what they
-// risk, in Settings › Playback › Sound.
+// risk, in Settings › Playback › Audio quality.
 func audioAsAccountDescription() string { return locales.AudioAsAccountDesc() }
 
 // audioAsAccountChoices are the choices of Play audio as your account, in
@@ -42,8 +42,8 @@ func audioAsAccountChoice(set settings.Settings) int {
 }
 
 // audioAsAccountRow chooses when MixMusic asks for the audio of YouTube
-// Music's tracks as the user's account, in Settings › Playback › Sound,
-// beside Quality, while YouTube Music is on. Phones have no such row:
+// Music's tracks as the user's account, in Settings › Playback › Audio
+// quality, which High takes, while YouTube Music is on. Phones have no such row:
 // asking as the account takes yt-dlp, which they don't run (#887).
 func (s *shell) audioAsAccountRow() {
 	if !s.set.YouTubeMusicOn || onPhone {
@@ -57,6 +57,9 @@ func (s *shell) audioAsAccountRow() {
 		// yt-dlp can't be told which Google account to ask as: it asks as
 		// the first, so the tracks are asked for signed out (#643).
 		description += " " + locales.AudioAsAccountNotFirst()
+	case s.set.AudioAsAccount && !s.choosesHigh():
+		// Less than High gains nothing from the account (#1604).
+		description += " " + locales.AudioAsAccountNotHigh()
 	}
 	choices := audioAsAccountChoices()
 	chosen := ui.NewSignal(choices[audioAsAccountChoice(s.set)])

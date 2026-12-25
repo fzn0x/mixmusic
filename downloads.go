@@ -399,6 +399,7 @@ type markRoom struct {
 	sources       uint64
 	language      string
 	surround      bool
+	surroundAside bool
 	serverQuality int
 	room          bool
 }
@@ -430,6 +431,7 @@ func (s *shell) downloadMarkRoom(key string, tracks []media.Track, curID string,
 		sources:       s.svc.System.SourcesVersion(),
 		language:      s.set.AudioLanguage,
 		surround:      s.set.Surround,
+		surroundAside: s.svc.System.SurroundAside(s.set),
 		serverQuality: s.set.ServerQuality,
 	}
 	// The playing track's source is nil until the player knows it, and its

@@ -1820,28 +1820,32 @@
   "audioAccount2TurnOn": "turn on",
   "audioAsAccountDesc": "With Only when YouTube asks to sign in, MixMusic asks for a track's audio as your YouTube Music account when the track won't play signed out, as one YouTube plays only to signed-in viewers. With Every track, it asks this way for every track, for YouTube Music Premium's higher bitrate. YouTube may flag an account used this way, and tracks asked for this way start more slowly.",
   "@audioAsAccountDesc": {
-    "description": "In Settings › Playback › Sound, under Play audio as your account (audioAsAccountTitle): what its choices Only when YouTube asks to sign in (audioAsAccountWhenAsked) and Every track (audioAsAccountEvery) bring, and what they risk. Name the choices as those messages do."
+    "description": "In Settings › Playback › Audio quality, under Play audio as your account (audioAsAccountTitle): what its choices Only when YouTube asks to sign in (audioAsAccountWhenAsked) and Every track (audioAsAccountEvery) bring, and what they risk. Name the choices as those messages do."
   },
   "audioAsAccountEvery": "Every track",
   "@audioAsAccountEvery": {
-    "description": "A choice of Play audio as your account (audioAsAccountTitle), in Settings › Playback › Sound: MixMusic asks for every track's audio as the user's YouTube Music account, for YouTube Music Premium's higher bitrate."
+    "description": "A choice of Play audio as your account (audioAsAccountTitle), in Settings › Playback › Audio quality: MixMusic asks for every track's audio as the user's YouTube Music account, for YouTube Music Premium's higher bitrate."
   },
   "audioAsAccountNotFirst": "MixMusic uses another Google account of your session than its first. yt-dlp can't be told which account to ask as, so tracks are asked for signed out. Choose the first account, or one of its channels, in Settings › Accounts to ask as it.",
   "@audioAsAccountNotFirst": {
-    "description": "In Settings › Playback › Sound, under Play audio as your account (audioAsAccountTitle), after audioAsAccountDesc, while MixMusic uses another Google account of the YouTube Music session than its first: yt-dlp asks as the first one only, so tracks are asked for signed out. yt-dlp is a program's name: keep it."
+    "description": "In Settings › Playback › Audio quality, under Play audio as your account (audioAsAccountTitle), after audioAsAccountDesc, while MixMusic uses another Google account of the YouTube Music session than its first: yt-dlp asks as the first one only, so tracks are asked for signed out. yt-dlp is a program's name: keep it."
+  },
+  "audioAsAccountNotHigh": "Every track asks as your account only for High: choose it in Streaming, above.",
+  "@audioAsAccountNotHigh": {
+    "description": "In Settings › Playback › Audio quality, under Play audio as your account (audioAsAccountTitle), after audioAsAccountDesc, while its choice Every track (audioAsAccountEvery) is on and neither row above it chooses High (audioQualityHigh). Name Every track, High and Streaming as audioAsAccountEvery, audioQualityHigh and audioQualityStreaming do."
   },
   "audioAsAccountOff": "Off",
   "@audioAsAccountOff": {
-    "description": "A choice of Play audio as your account (audioAsAccountTitle), in Settings › Playback › Sound, as at first: MixMusic asks for every track's audio signed out."
+    "description": "A choice of Play audio as your account (audioAsAccountTitle), in Settings › Playback › Audio quality, as at first: MixMusic asks for every track's audio signed out."
   },
   "audioAsAccountSignIn": "With Only when YouTube asks to sign in, MixMusic asks for a track's audio as your YouTube Music account when the track won't play signed out, as one YouTube plays only to signed-in viewers. With Every track, it asks this way for every track, for YouTube Music Premium's higher bitrate. YouTube may flag an account used this way, and tracks asked for this way start more slowly. Sign in to YouTube Music in accounts first.",
   "@audioAsAccountSignIn": {
-    "description": "In Settings › Playback › Sound, under Play audio as your account (audioAsAccountTitle), while the user isn't signed in to YouTube Music: what its choices bring and what they risk, as audioAsAccountDesc, and to sign in first."
+    "description": "In Settings › Playback › Audio quality, under Play audio as your account (audioAsAccountTitle), while the user isn't signed in to YouTube Music: what its choices bring and what they risk, as audioAsAccountDesc, and to sign in first."
   },
   "audioAsAccountTitle": "Play audio as your account",
   "audioAsAccountWhenAsked": "Only when YouTube asks to sign in",
   "@audioAsAccountWhenAsked": {
-    "description": "A choice of Play audio as your account (audioAsAccountTitle), in Settings › Playback › Sound: MixMusic asks for a track's audio as the user's YouTube Music account only when the track won't play signed out, as YouTube asks to sign in to play it."
+    "description": "A choice of Play audio as your account (audioAsAccountTitle), in Settings › Playback › Audio quality: MixMusic asks for a track's audio as the user's YouTube Music account only when the track won't play signed out, as YouTube asks to sign in to play it."
   },
   "audioLanguageDescription": "Some videos have several audio tracks: the original, dubs, some made by YouTube itself, and audio descriptions. A video with a track in the language chosen plays it, whatever its region, and one without plays its original. The Audio track button by the player chooses another for the video that plays.",
   "@audioLanguageDescription": {
@@ -1850,6 +1854,86 @@
   "audioLanguageTitle": "Audio language",
   "@audioLanguageTitle": {
     "description": "Settings › Playback › Sound: the title of the row that chooses the language of the audio track of the videos that have several, as dubs: Original (audioTrackOriginal), or a language, by name."
+  },
+  "audioQualityAt": "{quality}, about {bitrate} kbit/s",
+  "@audioQualityAt": {
+    "description": "In Settings › Playback › Audio quality: a choice of the lists of the rows Streaming (audioQualityStreaming) and On mobile data (audioQualityMobile): a quality and about how many kilobits a second it takes. {quality} is audioQualitySaver, audioQualityNormal or audioQualityHigh; {bitrate} is 50, 130 or 256. Keep it short: it shows in a closed list 260 px wide.",
+    "placeholders": {
+      "quality": {
+        "type": "String"
+      },
+      "bitrate": {
+        "type": "int"
+      }
+    }
+  },
+  "audioQualityHigh": "High",
+  "@audioQualityHigh": {
+    "description": "In Settings › Playback › Audio quality: the best quality songs stream in, in audioQualityAt: YouTube Music Premium's."
+  },
+  "audioQualityHighAbout": "Opus at about 256 kbit/s, or AAC. It takes YouTube Music Premium, and a song without it plays in Normal.",
+  "@audioQualityHighAbout": {
+    "description": "In Settings › Playback › Audio quality, under Streaming (audioQualityStreaming) while High is chosen: what it is on YouTube Music. \"Without it\" is a song that has no such audio. Name Normal as audioQualityNormal does. Opus and AAC are audio formats' names: keep them."
+  },
+  "audioQualityHighWaits": "High plays as Normal until {setting}, below, is on {everyTrack} and you're signed in to YouTube Music with Premium. YouTube may flag an account used this way.",
+  "@audioQualityHighWaits": {
+    "description": "In Settings › Playback › Audio quality, under Streaming, while High (audioQualityHigh) is chosen and MixMusic doesn't ask for it: what it waits for, and the risk. {setting} is audioAsAccountTitle, the title of a row further down in the same group, and {everyTrack} its choice audioAsAccountEvery. Name High and Normal as audioQualityHigh and audioQualityNormal do.",
+    "placeholders": {
+      "setting": {
+        "type": "String"
+      },
+      "everyTrack": {
+        "type": "String"
+      }
+    }
+  },
+  "audioQualityLossless": "YouTube Music has no lossless audio, and a song's sample rate is its recording's own, so neither is a choice here. Lossless plays from your own files, from a music server at Original, and from Spotify on Spotify Connect where Spotify offers it.",
+  "@audioQualityLossless": {
+    "description": "In Settings › Playback › Audio quality, at its foot: why there is no choice of lossless audio or of kHz. Name Original, the choice of Server quality, as serverSettingsOriginal does."
+  },
+  "audioQualityMetered": "On a metered connection",
+  "@audioQualityMetered": {
+    "description": "In Settings › Playback › Audio quality, on a computer: the title of the row that chooses the quality songs stream in over a connection the system counts as metered, whose data costs money or is limited, under Streaming (audioQualityStreaming)."
+  },
+  "audioQualityMeteredAbout": "Over a connection your system counts as metered, such as a phone's hotspot, songs stream in this quality. With Data saver, music videos show their smallest picture too.",
+  "@audioQualityMeteredAbout": {
+    "description": "In Settings › Playback › Audio quality, on a computer, under the title On a metered connection (audioQualityMetered). Name Data saver as audioQualitySaver does."
+  },
+  "audioQualityMobile": "On mobile data",
+  "@audioQualityMobile": {
+    "description": "In Settings › Playback › Audio quality, on a phone or a tablet: the title of the row that chooses the quality songs stream in over mobile data, under Streaming (audioQualityStreaming)."
+  },
+  "audioQualityMobileAbout": "Over mobile data, or a metered Wi-Fi, songs stream in this quality. With Data saver, music videos show their smallest picture too.",
+  "@audioQualityMobileAbout": {
+    "description": "In Settings › Playback › Audio quality, on a phone or a tablet, under the title On mobile data (audioQualityMobile). Name Data saver as audioQualitySaver does."
+  },
+  "audioQualityNormal": "Normal",
+  "@audioQualityNormal": {
+    "description": "In Settings › Playback › Audio quality: the middle quality songs stream in, in audioQualityAt: what YouTube Music gives everyone."
+  },
+  "audioQualityNormalAbout": "Opus at about 130 kbit/s, or AAC where a song has no Opus.",
+  "@audioQualityNormalAbout": {
+    "description": "In Settings › Playback › Audio quality, under Streaming (audioQualityStreaming) while Normal is chosen: what it is on YouTube Music. Opus and AAC are audio formats' names: keep them."
+  },
+  "audioQualitySame": "Same as streaming",
+  "@audioQualitySame": {
+    "description": "In Settings › Playback › Audio quality: the first choice of the row On mobile data (audioQualityMobile), or On a metered connection (audioQualityMetered): songs stream there in the quality of the row Streaming (audioQualityStreaming)."
+  },
+  "audioQualitySaver": "Data saver",
+  "@audioQualitySaver": {
+    "description": "In Settings › Playback › Audio quality: the smallest quality songs stream in, in audioQualityAt. Name it as playbackQualitySaver does, with a capital where a label starts with one."
+  },
+  "audioQualitySaverAbout": "Opus at about 50 kbit/s. Music videos show their smallest picture.",
+  "@audioQualitySaverAbout": {
+    "description": "In Settings › Playback › Audio quality, under Streaming (audioQualityStreaming) while Data saver is chosen: what it is on YouTube Music. Opus is an audio format's name: keep it."
+  },
+  "audioQualityStreaming": "Streaming",
+  "@audioQualityStreaming": {
+    "description": "In Settings › Playback › Audio quality: the title of the row that chooses the quality songs stream in, of audioQualitySaver, audioQualityNormal and audioQualityHigh. A noun: how songs are streamed."
+  },
+  "audioQualityTitle": "Audio quality",
+  "@audioQualityTitle": {
+    "description": "The title of a group of Settings › Playback: how many bits the streams of YouTube Music take, on any connection and over mobile data."
   },
   "audioTrackAutoDubbed": "Auto-dubbed",
   "@audioTrackAutoDubbed": {
@@ -5380,7 +5464,7 @@
   },
   "downloadQualityFollow": "follow playback",
   "@downloadQualityFollow": {
-    "description": "The first choice of Download quality, beside best and data saver (playbackQualityBest, playbackQualitySaver): downloads take the quality playback streams in, Settings › Playback › Sound › Quality. Lowercase, as those are."
+    "description": "The first choice of Download quality, beside best and data saver (playbackQualityBest, playbackQualitySaver): downloads take the quality playback streams in, Settings › Playback › Audio quality › Streaming. Lowercase, as those are."
   },
   "downloadQualityTitle": "Download quality",
   "@downloadQualityTitle": {
@@ -7424,9 +7508,9 @@
       }
     }
   },
-  "errorStreamAccountSaver": "{why}; your account is asked only at the best Quality, in Settings › Playback",
+  "errorStreamAccountSaver": "{why}; data saver never asks as your account: choose Normal or High in Settings › Playback",
   "@errorStreamAccountSaver": {
-    "description": "Why a track's audio wasn't found, as a toast or inside a message that leads it, as playerCouldntPlay: YouTube plays it only to some signed-in viewers, Play audio as your account is on, and Quality is data saver, which never asks for the audio as the user's account. Quality is the setting playbackQuality, and best its value playbackQualityBest: name them as those do. {why} is errorStreamSignedInOnly, errorStreamAdults, errorStreamMembers or errorStreamPremium.",
+    "description": "Why a track's audio wasn't found, as a toast or inside a message that leads it, as playerCouldntPlay: YouTube plays it only to some signed-in viewers, Play audio as your account is on, and songs stream in data saver, which never asks for the audio as the user's account. Name Normal and High as audioQualityNormal and audioQualityHigh do. {why} is errorStreamSignedInOnly, errorStreamAdults, errorStreamMembers or errorStreamPremium.",
     "placeholders": {
       "why": {
         "type": "String"
@@ -8855,7 +8939,6 @@
   },
   "globalKeysShowApp": "Show MixMusic",
   "handoverLeft": "Moved to {name}, and paused here, but for {count, plural, one {# track} other {# tracks}}, files of this computer it doesn't have{next, select, yes {: it plays from the next one} other {}}",
-  "handoverLeftDevice": "Moved to {name}, and paused here, but for {count, plural, one {# track} other {# tracks}}, files of this device it doesn't have{next, select, yes {: it plays from the next one} other {}}",
   "@handoverLeft": {
     "description": "A notice once what played here moved to the computer named {name}, from its remote control page, but for {count} music files of this one which that computer has no file of the same song of. {next} is yes when the track that played here was one of them. On a computer.",
     "placeholders": {
@@ -8870,6 +8953,7 @@
       }
     }
   },
+  "handoverLeftDevice": "Moved to {name}, and paused here, but for {count, plural, one {# track} other {# tracks}}, files of this device it doesn't have{next, select, yes {: it plays from the next one} other {}}",
   "@handoverLeftDevice": {
     "description": "A notice once what played here moved to the computer named {name}, from its remote control page, but for {count} music files of this device which that computer has no file of the same song of. {next} is yes when the track that played here was one of them. On a phone, a tablet or a TV.",
     "placeholders": {
@@ -8909,7 +8993,6 @@
     }
   },
   "handoverNone": "{name} has none of these tracks, files of this computer: they play on here",
-  "handoverNoneDevice": "{name} has none of these tracks, files of this device: they play on here",
   "@handoverNone": {
     "description": "A notice when moving what plays here to the computer named {name}, from its remote control page, moved nothing: every track here is a music file of this one, and that computer has no file of the same songs. On a computer.",
     "placeholders": {
@@ -8918,6 +9001,7 @@
       }
     }
   },
+  "handoverNoneDevice": "{name} has none of these tracks, files of this device: they play on here",
   "@handoverNoneDevice": {
     "description": "A notice when moving what plays here to the computer named {name}, from its remote control page, moved nothing: every track here is a music file of this device, and that computer has no file of the same songs. On a phone, a tablet or a TV.",
     "placeholders": {
@@ -14325,15 +14409,9 @@
   "playbackOnConnectDesc": "Your Spotify app, or another Spotify device, plays them, at Spotify's own quality. Needs Spotify Premium and a device with Spotify open.",
   "playbackQuality": "Quality",
   "playbackQualityBest": "best",
-  "playbackQualityDesc": "Data saver streams smaller files of YouTube Music.",
   "playbackQualitySaver": "data saver",
-  "playbackSaverOnMobile": "Data saver on mobile data",
-  "@playbackSaverOnMobile": {
-    "description": "On a phone or a tablet, the switch of Settings › Playback that streams at data saver's quality over mobile data, beside the Quality setting."
-  },
-  "playbackSaverOnMobileDesc": "Over mobile data, or a metered Wi-Fi, songs and music videos stream at data saver's smaller quality, whatever Quality says.",
-  "@playbackSaverOnMobileDesc": {
-    "description": "Under the switch that streams at data saver's quality over mobile data."
+  "@playbackQualitySaver": {
+    "description": "The last choice of Download quality (downloadQualityTitle), in Settings › Playback › Downloads: the smallest audio. Lowercase, as playbackQualityBest is. The quality of streams is named with audioQualitySaver."
   },
   "playbackSignInAgain": "sign in again",
   "playbackSignInAgainBody": "You signed in before MixMusic played Spotify itself, which your sign-in doesn't allow yet. Until you sign in again, Spotify tracks play from YouTube Music.",
@@ -16538,7 +16616,6 @@
   },
   "remoteBothWays": "Can control this computer; You control it from here",
   "remoteBroughtLeft": "Moved here from {name}, and paused there, but for {count, plural, one {# track} other {# tracks}}, files of {name} this computer doesn't have{next, select, yes {: it plays from the next one} other {}}",
-  "remoteBroughtLeftDevice": "Moved here from {name}, and paused there, but for {count, plural, one {# track} other {# tracks}}, files of {name} this device doesn't have{next, select, yes {: it plays from the next one} other {}}",
   "@remoteBroughtLeft": {
     "description": "A notice once what played on the computer named {name} moved to this one, from that computer's remote control page, but for {count} music files of that computer which this one has no file of the same song of. {next} is yes when the track that played there was one of them, and this computer plays from the track after it. On a computer.",
     "placeholders": {
@@ -16556,6 +16633,7 @@
       }
     }
   },
+  "remoteBroughtLeftDevice": "Moved here from {name}, and paused there, but for {count, plural, one {# track} other {# tracks}}, files of {name} this device doesn't have{next, select, yes {: it plays from the next one} other {}}",
   "@remoteBroughtLeftDevice": {
     "description": "A notice once what played on the computer named {name} moved to this device, from that computer's remote control page, but for {count} music files of that computer which this device has no file of the same song of. {next} is yes when the track that played there was one of them, and this device plays from the track after it. On a phone, a tablet or a TV.",
     "placeholders": {
@@ -16574,7 +16652,6 @@
     }
   },
   "remoteBroughtNone": "This computer has none of the tracks on {name}, files of that computer: they play on there",
-  "remoteBroughtNoneDevice": "This device has none of the tracks on {name}, files of that computer: they play on there",
   "@remoteBroughtNone": {
     "description": "A notice when moving what plays on the computer named {name} to this one, from that computer's remote control page, moved nothing: every track there is a music file of that computer, and this one has no file of the same songs. On a computer.",
     "placeholders": {
@@ -16584,6 +16661,7 @@
       }
     }
   },
+  "remoteBroughtNoneDevice": "This device has none of the tracks on {name}, files of that computer: they play on there",
   "@remoteBroughtNoneDevice": {
     "description": "A notice when moving what plays on the computer named {name} to this device, from that computer's remote control page, moved nothing: every track there is a music file of that computer, and this device has no file of the same songs. On a phone, a tablet or a TV.",
     "placeholders": {
@@ -16853,7 +16931,6 @@
     }
   },
   "remoteOlderModes": "MixMusic on {name} is older: update it there to bring its music here, and to set its shuffle, repeat, mute, like and output device from this computer.",
-  "remoteOlderModesDevice": "MixMusic on {name} is older: update it there to bring its music here, and to set its shuffle, repeat, mute, like and output device from this device.",
   "@remoteOlderModes": {
     "description": "Under the remote control page of the computer named {name}, whose MixMusic is older than this one's, and can't move what plays there to this computer, nor take shuffle, repeat, mute, like and the output device from here. On a computer.",
     "placeholders": {
@@ -16863,6 +16940,7 @@
       }
     }
   },
+  "remoteOlderModesDevice": "MixMusic on {name} is older: update it there to bring its music here, and to set its shuffle, repeat, mute, like and output device from this device.",
   "@remoteOlderModesDevice": {
     "description": "Under the remote control page of the computer named {name}, whose MixMusic is older than this device's, and can't move what plays there to this device, nor take shuffle, repeat, mute, like and the output device from here. On a phone, a tablet or a TV.",
     "placeholders": {
@@ -17008,7 +17086,6 @@
     }
   },
   "remoteProblemNotPaired": "{name} removed this computer: pair again to control it.",
-  "remoteProblemNotPairedDevice": "{name} removed this device: pair again to control it.",
   "@remoteProblemNotPaired": {
     "description": "Why remote control with the computer named {name} failed: it no longer keeps this computer as paired. On a computer.",
     "placeholders": {
@@ -17017,6 +17094,7 @@
       }
     }
   },
+  "remoteProblemNotPairedDevice": "{name} removed this device: pair again to control it.",
   "@remoteProblemNotPairedDevice": {
     "description": "Why remote control with the computer named {name} failed: it no longer keeps this device as paired. On a phone, a tablet or a TV.",
     "placeholders": {
@@ -20293,6 +20371,10 @@
   "suggestionsRefreshLabel": "Refresh the suggestions",
   "suggestionsTitle": "Suggestions",
   "suggestionsTryAgain": "try again",
+  "surroundDataSaver": "With Data saver, tracks play in stereo: their 5.1 mix takes 384 kbit/s. A mix kept in the offline cache still plays.",
+  "@surroundDataSaver": {
+    "description": "In Settings › Playback › Sound, under Play 5.1 surround when a track has it (surroundTitle), while it is on and Data saver (audioQualitySaver) is chosen for streaming or for mobile data: why tracks don't play in 5.1 then."
+  },
   "surroundDescription": "Some tracks have a 5.1 surround mix beside their stereo one. It plays on six speakers where your output has them, else mixed down to stereo. The 5.1 button by the player turns it on and off too.",
   "surroundTitle": "Play 5.1 surround when a track has it",
   "swipeRemove": "Remove",

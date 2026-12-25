@@ -6721,10 +6721,10 @@ func (msgs Messages) AudioAccount2TurnOn() string {
 // AudioAsAccountDesc says "With Only when YouTube asks to sign in, MixMusic asks for a track's audio as your YouTube Music account when the trac…"
 // in the language the app shows.
 //
-// In Settings › Playback › Sound, under Play audio as your account
-// (audioAsAccountTitle): what its choices Only when YouTube asks to sign in
-// (audioAsAccountWhenAsked) and Every track (audioAsAccountEvery) bring,
-// and what they risk. Name the choices as those messages do.
+// In Settings › Playback › Audio quality, under Play audio as your
+// account (audioAsAccountTitle): what its choices Only when YouTube asks to
+// sign in (audioAsAccountWhenAsked) and Every track (audioAsAccountEvery)
+// bring, and what they risk. Name the choices as those messages do.
 func AudioAsAccountDesc() string {
 	return Catalog.Say("audioAsAccountDesc", nil)
 }
@@ -6732,10 +6732,10 @@ func AudioAsAccountDesc() string {
 // AudioAsAccountDesc says "With Only when YouTube asks to sign in, MixMusic asks for a track's audio as your YouTube Music account when the trac…"
 // in the language of msgs.
 //
-// In Settings › Playback › Sound, under Play audio as your account
-// (audioAsAccountTitle): what its choices Only when YouTube asks to sign in
-// (audioAsAccountWhenAsked) and Every track (audioAsAccountEvery) bring,
-// and what they risk. Name the choices as those messages do.
+// In Settings › Playback › Audio quality, under Play audio as your
+// account (audioAsAccountTitle): what its choices Only when YouTube asks to
+// sign in (audioAsAccountWhenAsked) and Every track (audioAsAccountEvery)
+// bring, and what they risk. Name the choices as those messages do.
 func (msgs Messages) AudioAsAccountDesc() string {
 	return Catalog.Format(msgs.locale, "audioAsAccountDesc", nil)
 }
@@ -6744,8 +6744,9 @@ func (msgs Messages) AudioAsAccountDesc() string {
 // in the language the app shows.
 //
 // A choice of Play audio as your account (audioAsAccountTitle), in Settings
-// › Playback › Sound: MixMusic asks for every track's audio as the
-// user's YouTube Music account, for YouTube Music Premium's higher bitrate.
+// › Playback › Audio quality: MixMusic asks for every track's audio as
+// the user's YouTube Music account, for YouTube Music Premium's higher
+// bitrate.
 func AudioAsAccountEvery() string {
 	return Catalog.Say("audioAsAccountEvery", nil)
 }
@@ -6754,8 +6755,9 @@ func AudioAsAccountEvery() string {
 // in the language of msgs.
 //
 // A choice of Play audio as your account (audioAsAccountTitle), in Settings
-// › Playback › Sound: MixMusic asks for every track's audio as the
-// user's YouTube Music account, for YouTube Music Premium's higher bitrate.
+// › Playback › Audio quality: MixMusic asks for every track's audio as
+// the user's YouTube Music account, for YouTube Music Premium's higher
+// bitrate.
 func (msgs Messages) AudioAsAccountEvery() string {
 	return Catalog.Format(msgs.locale, "audioAsAccountEvery", nil)
 }
@@ -6763,9 +6765,9 @@ func (msgs Messages) AudioAsAccountEvery() string {
 // AudioAsAccountNotFirst says "MixMusic uses another Google account of your session than its first. yt-dlp can't be told which account to ask as, so…"
 // in the language the app shows.
 //
-// In Settings › Playback › Sound, under Play audio as your account
-// (audioAsAccountTitle), after audioAsAccountDesc, while MixMusic uses
-// another Google account of the YouTube Music session than its first:
+// In Settings › Playback › Audio quality, under Play audio as your
+// account (audioAsAccountTitle), after audioAsAccountDesc, while MixMusic
+// uses another Google account of the YouTube Music session than its first:
 // yt-dlp asks as the first one only, so tracks are asked for signed out.
 // yt-dlp is a program's name: keep it.
 func AudioAsAccountNotFirst() string {
@@ -6775,21 +6777,45 @@ func AudioAsAccountNotFirst() string {
 // AudioAsAccountNotFirst says "MixMusic uses another Google account of your session than its first. yt-dlp can't be told which account to ask as, so…"
 // in the language of msgs.
 //
-// In Settings › Playback › Sound, under Play audio as your account
-// (audioAsAccountTitle), after audioAsAccountDesc, while MixMusic uses
-// another Google account of the YouTube Music session than its first:
+// In Settings › Playback › Audio quality, under Play audio as your
+// account (audioAsAccountTitle), after audioAsAccountDesc, while MixMusic
+// uses another Google account of the YouTube Music session than its first:
 // yt-dlp asks as the first one only, so tracks are asked for signed out.
 // yt-dlp is a program's name: keep it.
 func (msgs Messages) AudioAsAccountNotFirst() string {
 	return Catalog.Format(msgs.locale, "audioAsAccountNotFirst", nil)
 }
 
+// AudioAsAccountNotHigh says "Every track asks as your account only for High: choose it in Streaming, above."
+// in the language the app shows.
+//
+// In Settings › Playback › Audio quality, under Play audio as your
+// account (audioAsAccountTitle), after audioAsAccountDesc, while its choice
+// Every track (audioAsAccountEvery) is on and neither row above it chooses
+// High (audioQualityHigh). Name Every track, High and Streaming as
+// audioAsAccountEvery, audioQualityHigh and audioQualityStreaming do.
+func AudioAsAccountNotHigh() string {
+	return Catalog.Say("audioAsAccountNotHigh", nil)
+}
+
+// AudioAsAccountNotHigh says "Every track asks as your account only for High: choose it in Streaming, above."
+// in the language of msgs.
+//
+// In Settings › Playback › Audio quality, under Play audio as your
+// account (audioAsAccountTitle), after audioAsAccountDesc, while its choice
+// Every track (audioAsAccountEvery) is on and neither row above it chooses
+// High (audioQualityHigh). Name Every track, High and Streaming as
+// audioAsAccountEvery, audioQualityHigh and audioQualityStreaming do.
+func (msgs Messages) AudioAsAccountNotHigh() string {
+	return Catalog.Format(msgs.locale, "audioAsAccountNotHigh", nil)
+}
+
 // AudioAsAccountOff says "Off"
 // in the language the app shows.
 //
 // A choice of Play audio as your account (audioAsAccountTitle), in Settings
-// › Playback › Sound, as at first: MixMusic asks for every track's
-// audio signed out.
+// › Playback › Audio quality, as at first: MixMusic asks for every
+// track's audio signed out.
 func AudioAsAccountOff() string {
 	return Catalog.Say("audioAsAccountOff", nil)
 }
@@ -6798,8 +6824,8 @@ func AudioAsAccountOff() string {
 // in the language of msgs.
 //
 // A choice of Play audio as your account (audioAsAccountTitle), in Settings
-// › Playback › Sound, as at first: MixMusic asks for every track's
-// audio signed out.
+// › Playback › Audio quality, as at first: MixMusic asks for every
+// track's audio signed out.
 func (msgs Messages) AudioAsAccountOff() string {
 	return Catalog.Format(msgs.locale, "audioAsAccountOff", nil)
 }
@@ -6807,10 +6833,10 @@ func (msgs Messages) AudioAsAccountOff() string {
 // AudioAsAccountSignIn says "With Only when YouTube asks to sign in, MixMusic asks for a track's audio as your YouTube Music account when the trac…"
 // in the language the app shows.
 //
-// In Settings › Playback › Sound, under Play audio as your account
-// (audioAsAccountTitle), while the user isn't signed in to YouTube Music:
-// what its choices bring and what they risk, as audioAsAccountDesc, and to
-// sign in first.
+// In Settings › Playback › Audio quality, under Play audio as your
+// account (audioAsAccountTitle), while the user isn't signed in to YouTube
+// Music: what its choices bring and what they risk, as audioAsAccountDesc,
+// and to sign in first.
 func AudioAsAccountSignIn() string {
 	return Catalog.Say("audioAsAccountSignIn", nil)
 }
@@ -6818,10 +6844,10 @@ func AudioAsAccountSignIn() string {
 // AudioAsAccountSignIn says "With Only when YouTube asks to sign in, MixMusic asks for a track's audio as your YouTube Music account when the trac…"
 // in the language of msgs.
 //
-// In Settings › Playback › Sound, under Play audio as your account
-// (audioAsAccountTitle), while the user isn't signed in to YouTube Music:
-// what its choices bring and what they risk, as audioAsAccountDesc, and to
-// sign in first.
+// In Settings › Playback › Audio quality, under Play audio as your
+// account (audioAsAccountTitle), while the user isn't signed in to YouTube
+// Music: what its choices bring and what they risk, as audioAsAccountDesc,
+// and to sign in first.
 func (msgs Messages) AudioAsAccountSignIn() string {
 	return Catalog.Format(msgs.locale, "audioAsAccountSignIn", nil)
 }
@@ -6842,9 +6868,9 @@ func (msgs Messages) AudioAsAccountTitle() string {
 // in the language the app shows.
 //
 // A choice of Play audio as your account (audioAsAccountTitle), in Settings
-// › Playback › Sound: MixMusic asks for a track's audio as the user's
-// YouTube Music account only when the track won't play signed out, as
-// YouTube asks to sign in to play it.
+// › Playback › Audio quality: MixMusic asks for a track's audio as the
+// user's YouTube Music account only when the track won't play signed out,
+// as YouTube asks to sign in to play it.
 func AudioAsAccountWhenAsked() string {
 	return Catalog.Say("audioAsAccountWhenAsked", nil)
 }
@@ -6853,9 +6879,9 @@ func AudioAsAccountWhenAsked() string {
 // in the language of msgs.
 //
 // A choice of Play audio as your account (audioAsAccountTitle), in Settings
-// › Playback › Sound: MixMusic asks for a track's audio as the user's
-// YouTube Music account only when the track won't play signed out, as
-// YouTube asks to sign in to play it.
+// › Playback › Audio quality: MixMusic asks for a track's audio as the
+// user's YouTube Music account only when the track won't play signed out,
+// as YouTube asks to sign in to play it.
 func (msgs Messages) AudioAsAccountWhenAsked() string {
 	return Catalog.Format(msgs.locale, "audioAsAccountWhenAsked", nil)
 }
@@ -6896,6 +6922,340 @@ func AudioLanguageTitle() string {
 // Original (audioTrackOriginal), or a language, by name.
 func (msgs Messages) AudioLanguageTitle() string {
 	return Catalog.Format(msgs.locale, "audioLanguageTitle", nil)
+}
+
+// AudioQualityAt says "{quality}, about {bitrate} kbit/s"
+// in the language the app shows.
+//
+// In Settings › Playback › Audio quality: a choice of the lists of the
+// rows Streaming (audioQualityStreaming) and On mobile data
+// (audioQualityMobile): a quality and about how many kilobits a second it
+// takes. {quality} is audioQualitySaver, audioQualityNormal or
+// audioQualityHigh; {bitrate} is 50, 130 or 256. Keep it short: it shows in
+// a closed list 260 px wide.
+func AudioQualityAt(quality string, bitrate int) string {
+	return Catalog.Say("audioQualityAt", map[string]any{"quality": quality, "bitrate": bitrate})
+}
+
+// AudioQualityAt says "{quality}, about {bitrate} kbit/s"
+// in the language of msgs.
+//
+// In Settings › Playback › Audio quality: a choice of the lists of the
+// rows Streaming (audioQualityStreaming) and On mobile data
+// (audioQualityMobile): a quality and about how many kilobits a second it
+// takes. {quality} is audioQualitySaver, audioQualityNormal or
+// audioQualityHigh; {bitrate} is 50, 130 or 256. Keep it short: it shows in
+// a closed list 260 px wide.
+func (msgs Messages) AudioQualityAt(quality string, bitrate int) string {
+	return Catalog.Format(msgs.locale, "audioQualityAt", map[string]any{"quality": quality, "bitrate": bitrate})
+}
+
+// AudioQualityHigh says "High"
+// in the language the app shows.
+//
+// In Settings › Playback › Audio quality: the best quality songs stream
+// in, in audioQualityAt: YouTube Music Premium's.
+func AudioQualityHigh() string {
+	return Catalog.Say("audioQualityHigh", nil)
+}
+
+// AudioQualityHigh says "High"
+// in the language of msgs.
+//
+// In Settings › Playback › Audio quality: the best quality songs stream
+// in, in audioQualityAt: YouTube Music Premium's.
+func (msgs Messages) AudioQualityHigh() string {
+	return Catalog.Format(msgs.locale, "audioQualityHigh", nil)
+}
+
+// AudioQualityHighAbout says "Opus at about 256 kbit/s, or AAC. It takes YouTube Music Premium, and a song without it plays in Normal."
+// in the language the app shows.
+//
+// In Settings › Playback › Audio quality, under Streaming
+// (audioQualityStreaming) while High is chosen: what it is on YouTube
+// Music. "Without it" is a song that has no such audio. Name Normal as
+// audioQualityNormal does. Opus and AAC are audio formats' names: keep
+// them.
+func AudioQualityHighAbout() string {
+	return Catalog.Say("audioQualityHighAbout", nil)
+}
+
+// AudioQualityHighAbout says "Opus at about 256 kbit/s, or AAC. It takes YouTube Music Premium, and a song without it plays in Normal."
+// in the language of msgs.
+//
+// In Settings › Playback › Audio quality, under Streaming
+// (audioQualityStreaming) while High is chosen: what it is on YouTube
+// Music. "Without it" is a song that has no such audio. Name Normal as
+// audioQualityNormal does. Opus and AAC are audio formats' names: keep
+// them.
+func (msgs Messages) AudioQualityHighAbout() string {
+	return Catalog.Format(msgs.locale, "audioQualityHighAbout", nil)
+}
+
+// AudioQualityHighWaits says "High plays as Normal until {setting}, below, is on {everyTrack} and you're signed in to YouTube Music with Premium. Y…"
+// in the language the app shows.
+//
+// In Settings › Playback › Audio quality, under Streaming, while High
+// (audioQualityHigh) is chosen and MixMusic doesn't ask for it: what it
+// waits for, and the risk. {setting} is audioAsAccountTitle, the title of a
+// row further down in the same group, and {everyTrack} its choice
+// audioAsAccountEvery. Name High and Normal as audioQualityHigh and
+// audioQualityNormal do.
+func AudioQualityHighWaits(setting string, everyTrack string) string {
+	return Catalog.Say("audioQualityHighWaits", map[string]any{"setting": setting, "everyTrack": everyTrack})
+}
+
+// AudioQualityHighWaits says "High plays as Normal until {setting}, below, is on {everyTrack} and you're signed in to YouTube Music with Premium. Y…"
+// in the language of msgs.
+//
+// In Settings › Playback › Audio quality, under Streaming, while High
+// (audioQualityHigh) is chosen and MixMusic doesn't ask for it: what it
+// waits for, and the risk. {setting} is audioAsAccountTitle, the title of a
+// row further down in the same group, and {everyTrack} its choice
+// audioAsAccountEvery. Name High and Normal as audioQualityHigh and
+// audioQualityNormal do.
+func (msgs Messages) AudioQualityHighWaits(setting string, everyTrack string) string {
+	return Catalog.Format(msgs.locale, "audioQualityHighWaits", map[string]any{"setting": setting, "everyTrack": everyTrack})
+}
+
+// AudioQualityLossless says "YouTube Music has no lossless audio, and a song's sample rate is its recording's own, so neither is a choice here. Lo…"
+// in the language the app shows.
+//
+// In Settings › Playback › Audio quality, at its foot: why there is no
+// choice of lossless audio or of kHz. Name Original, the choice of Server
+// quality, as serverSettingsOriginal does.
+func AudioQualityLossless() string {
+	return Catalog.Say("audioQualityLossless", nil)
+}
+
+// AudioQualityLossless says "YouTube Music has no lossless audio, and a song's sample rate is its recording's own, so neither is a choice here. Lo…"
+// in the language of msgs.
+//
+// In Settings › Playback › Audio quality, at its foot: why there is no
+// choice of lossless audio or of kHz. Name Original, the choice of Server
+// quality, as serverSettingsOriginal does.
+func (msgs Messages) AudioQualityLossless() string {
+	return Catalog.Format(msgs.locale, "audioQualityLossless", nil)
+}
+
+// AudioQualityMetered says "On a metered connection"
+// in the language the app shows.
+//
+// In Settings › Playback › Audio quality, on a computer: the title of
+// the row that chooses the quality songs stream in over a connection the
+// system counts as metered, whose data costs money or is limited, under
+// Streaming (audioQualityStreaming).
+func AudioQualityMetered() string {
+	return Catalog.Say("audioQualityMetered", nil)
+}
+
+// AudioQualityMetered says "On a metered connection"
+// in the language of msgs.
+//
+// In Settings › Playback › Audio quality, on a computer: the title of
+// the row that chooses the quality songs stream in over a connection the
+// system counts as metered, whose data costs money or is limited, under
+// Streaming (audioQualityStreaming).
+func (msgs Messages) AudioQualityMetered() string {
+	return Catalog.Format(msgs.locale, "audioQualityMetered", nil)
+}
+
+// AudioQualityMeteredAbout says "Over a connection your system counts as metered, such as a phone's hotspot, songs stream in this quality. With Data s…"
+// in the language the app shows.
+//
+// In Settings › Playback › Audio quality, on a computer, under the
+// title On a metered connection (audioQualityMetered). Name Data saver as
+// audioQualitySaver does.
+func AudioQualityMeteredAbout() string {
+	return Catalog.Say("audioQualityMeteredAbout", nil)
+}
+
+// AudioQualityMeteredAbout says "Over a connection your system counts as metered, such as a phone's hotspot, songs stream in this quality. With Data s…"
+// in the language of msgs.
+//
+// In Settings › Playback › Audio quality, on a computer, under the
+// title On a metered connection (audioQualityMetered). Name Data saver as
+// audioQualitySaver does.
+func (msgs Messages) AudioQualityMeteredAbout() string {
+	return Catalog.Format(msgs.locale, "audioQualityMeteredAbout", nil)
+}
+
+// AudioQualityMobile says "On mobile data"
+// in the language the app shows.
+//
+// In Settings › Playback › Audio quality, on a phone or a tablet: the
+// title of the row that chooses the quality songs stream in over mobile
+// data, under Streaming (audioQualityStreaming).
+func AudioQualityMobile() string {
+	return Catalog.Say("audioQualityMobile", nil)
+}
+
+// AudioQualityMobile says "On mobile data"
+// in the language of msgs.
+//
+// In Settings › Playback › Audio quality, on a phone or a tablet: the
+// title of the row that chooses the quality songs stream in over mobile
+// data, under Streaming (audioQualityStreaming).
+func (msgs Messages) AudioQualityMobile() string {
+	return Catalog.Format(msgs.locale, "audioQualityMobile", nil)
+}
+
+// AudioQualityMobileAbout says "Over mobile data, or a metered Wi-Fi, songs stream in this quality. With Data saver, music videos show their smallest…"
+// in the language the app shows.
+//
+// In Settings › Playback › Audio quality, on a phone or a tablet, under
+// the title On mobile data (audioQualityMobile). Name Data saver as
+// audioQualitySaver does.
+func AudioQualityMobileAbout() string {
+	return Catalog.Say("audioQualityMobileAbout", nil)
+}
+
+// AudioQualityMobileAbout says "Over mobile data, or a metered Wi-Fi, songs stream in this quality. With Data saver, music videos show their smallest…"
+// in the language of msgs.
+//
+// In Settings › Playback › Audio quality, on a phone or a tablet, under
+// the title On mobile data (audioQualityMobile). Name Data saver as
+// audioQualitySaver does.
+func (msgs Messages) AudioQualityMobileAbout() string {
+	return Catalog.Format(msgs.locale, "audioQualityMobileAbout", nil)
+}
+
+// AudioQualityNormal says "Normal"
+// in the language the app shows.
+//
+// In Settings › Playback › Audio quality: the middle quality songs
+// stream in, in audioQualityAt: what YouTube Music gives everyone.
+func AudioQualityNormal() string {
+	return Catalog.Say("audioQualityNormal", nil)
+}
+
+// AudioQualityNormal says "Normal"
+// in the language of msgs.
+//
+// In Settings › Playback › Audio quality: the middle quality songs
+// stream in, in audioQualityAt: what YouTube Music gives everyone.
+func (msgs Messages) AudioQualityNormal() string {
+	return Catalog.Format(msgs.locale, "audioQualityNormal", nil)
+}
+
+// AudioQualityNormalAbout says "Opus at about 130 kbit/s, or AAC where a song has no Opus."
+// in the language the app shows.
+//
+// In Settings › Playback › Audio quality, under Streaming
+// (audioQualityStreaming) while Normal is chosen: what it is on YouTube
+// Music. Opus and AAC are audio formats' names: keep them.
+func AudioQualityNormalAbout() string {
+	return Catalog.Say("audioQualityNormalAbout", nil)
+}
+
+// AudioQualityNormalAbout says "Opus at about 130 kbit/s, or AAC where a song has no Opus."
+// in the language of msgs.
+//
+// In Settings › Playback › Audio quality, under Streaming
+// (audioQualityStreaming) while Normal is chosen: what it is on YouTube
+// Music. Opus and AAC are audio formats' names: keep them.
+func (msgs Messages) AudioQualityNormalAbout() string {
+	return Catalog.Format(msgs.locale, "audioQualityNormalAbout", nil)
+}
+
+// AudioQualitySame says "Same as streaming"
+// in the language the app shows.
+//
+// In Settings › Playback › Audio quality: the first choice of the row
+// On mobile data (audioQualityMobile), or On a metered connection
+// (audioQualityMetered): songs stream there in the quality of the row
+// Streaming (audioQualityStreaming).
+func AudioQualitySame() string {
+	return Catalog.Say("audioQualitySame", nil)
+}
+
+// AudioQualitySame says "Same as streaming"
+// in the language of msgs.
+//
+// In Settings › Playback › Audio quality: the first choice of the row
+// On mobile data (audioQualityMobile), or On a metered connection
+// (audioQualityMetered): songs stream there in the quality of the row
+// Streaming (audioQualityStreaming).
+func (msgs Messages) AudioQualitySame() string {
+	return Catalog.Format(msgs.locale, "audioQualitySame", nil)
+}
+
+// AudioQualitySaver says "Data saver"
+// in the language the app shows.
+//
+// In Settings › Playback › Audio quality: the smallest quality songs
+// stream in, in audioQualityAt. Name it as playbackQualitySaver does, with
+// a capital where a label starts with one.
+func AudioQualitySaver() string {
+	return Catalog.Say("audioQualitySaver", nil)
+}
+
+// AudioQualitySaver says "Data saver"
+// in the language of msgs.
+//
+// In Settings › Playback › Audio quality: the smallest quality songs
+// stream in, in audioQualityAt. Name it as playbackQualitySaver does, with
+// a capital where a label starts with one.
+func (msgs Messages) AudioQualitySaver() string {
+	return Catalog.Format(msgs.locale, "audioQualitySaver", nil)
+}
+
+// AudioQualitySaverAbout says "Opus at about 50 kbit/s. Music videos show their smallest picture."
+// in the language the app shows.
+//
+// In Settings › Playback › Audio quality, under Streaming
+// (audioQualityStreaming) while Data saver is chosen: what it is on YouTube
+// Music. Opus is an audio format's name: keep it.
+func AudioQualitySaverAbout() string {
+	return Catalog.Say("audioQualitySaverAbout", nil)
+}
+
+// AudioQualitySaverAbout says "Opus at about 50 kbit/s. Music videos show their smallest picture."
+// in the language of msgs.
+//
+// In Settings › Playback › Audio quality, under Streaming
+// (audioQualityStreaming) while Data saver is chosen: what it is on YouTube
+// Music. Opus is an audio format's name: keep it.
+func (msgs Messages) AudioQualitySaverAbout() string {
+	return Catalog.Format(msgs.locale, "audioQualitySaverAbout", nil)
+}
+
+// AudioQualityStreaming says "Streaming"
+// in the language the app shows.
+//
+// In Settings › Playback › Audio quality: the title of the row that
+// chooses the quality songs stream in, of audioQualitySaver,
+// audioQualityNormal and audioQualityHigh. A noun: how songs are streamed.
+func AudioQualityStreaming() string {
+	return Catalog.Say("audioQualityStreaming", nil)
+}
+
+// AudioQualityStreaming says "Streaming"
+// in the language of msgs.
+//
+// In Settings › Playback › Audio quality: the title of the row that
+// chooses the quality songs stream in, of audioQualitySaver,
+// audioQualityNormal and audioQualityHigh. A noun: how songs are streamed.
+func (msgs Messages) AudioQualityStreaming() string {
+	return Catalog.Format(msgs.locale, "audioQualityStreaming", nil)
+}
+
+// AudioQualityTitle says "Audio quality"
+// in the language the app shows.
+//
+// The title of a group of Settings › Playback: how many bits the streams
+// of YouTube Music take, on any connection and over mobile data.
+func AudioQualityTitle() string {
+	return Catalog.Say("audioQualityTitle", nil)
+}
+
+// AudioQualityTitle says "Audio quality"
+// in the language of msgs.
+//
+// The title of a group of Settings › Playback: how many bits the streams
+// of YouTube Music take, on any connection and over mobile data.
+func (msgs Messages) AudioQualityTitle() string {
+	return Catalog.Format(msgs.locale, "audioQualityTitle", nil)
 }
 
 // AudioTrackAutoDubbed says "Auto-dubbed"
@@ -19413,8 +19773,8 @@ func (msgs Messages) DownloadQualityAboutPhone() string {
 //
 // The first choice of Download quality, beside best and data saver
 // (playbackQualityBest, playbackQualitySaver): downloads take the quality
-// playback streams in, Settings › Playback › Sound › Quality.
-// Lowercase, as those are.
+// playback streams in, Settings › Playback › Audio quality ›
+// Streaming. Lowercase, as those are.
 func DownloadQualityFollow() string {
 	return Catalog.Say("downloadQualityFollow", nil)
 }
@@ -19424,8 +19784,8 @@ func DownloadQualityFollow() string {
 //
 // The first choice of Download quality, beside best and data saver
 // (playbackQualityBest, playbackQualitySaver): downloads take the quality
-// playback streams in, Settings › Playback › Sound › Quality.
-// Lowercase, as those are.
+// playback streams in, Settings › Playback › Audio quality ›
+// Streaming. Lowercase, as those are.
 func (msgs Messages) DownloadQualityFollow() string {
 	return Catalog.Format(msgs.locale, "downloadQualityFollow", nil)
 }
@@ -25800,30 +26160,30 @@ func (msgs Messages) ErrorStreamAccountRefused(why string) string {
 	return Catalog.Format(msgs.locale, "errorStreamAccountRefused", map[string]any{"why": why})
 }
 
-// ErrorStreamAccountSaver says "{why}; your account is asked only at the best Quality, in Settings › Playback"
+// ErrorStreamAccountSaver says "{why}; data saver never asks as your account: choose Normal or High in Settings › Playback"
 // in the language the app shows.
 //
 // Why a track's audio wasn't found, as a toast or inside a message that
 // leads it, as playerCouldntPlay: YouTube plays it only to some signed-in
-// viewers, Play audio as your account is on, and Quality is data saver,
-// which never asks for the audio as the user's account. Quality is the
-// setting playbackQuality, and best its value playbackQualityBest: name
-// them as those do. {why} is errorStreamSignedInOnly, errorStreamAdults,
-// errorStreamMembers or errorStreamPremium.
+// viewers, Play audio as your account is on, and songs stream in data
+// saver, which never asks for the audio as the user's account. Name Normal
+// and High as audioQualityNormal and audioQualityHigh do. {why} is
+// errorStreamSignedInOnly, errorStreamAdults, errorStreamMembers or
+// errorStreamPremium.
 func ErrorStreamAccountSaver(why string) string {
 	return Catalog.Say("errorStreamAccountSaver", map[string]any{"why": why})
 }
 
-// ErrorStreamAccountSaver says "{why}; your account is asked only at the best Quality, in Settings › Playback"
+// ErrorStreamAccountSaver says "{why}; data saver never asks as your account: choose Normal or High in Settings › Playback"
 // in the language of msgs.
 //
 // Why a track's audio wasn't found, as a toast or inside a message that
 // leads it, as playerCouldntPlay: YouTube plays it only to some signed-in
-// viewers, Play audio as your account is on, and Quality is data saver,
-// which never asks for the audio as the user's account. Quality is the
-// setting playbackQuality, and best its value playbackQualityBest: name
-// them as those do. {why} is errorStreamSignedInOnly, errorStreamAdults,
-// errorStreamMembers or errorStreamPremium.
+// viewers, Play audio as your account is on, and songs stream in data
+// saver, which never asks for the audio as the user's account. Name Normal
+// and High as audioQualityNormal and audioQualityHigh do. {why} is
+// errorStreamSignedInOnly, errorStreamAdults, errorStreamMembers or
+// errorStreamPremium.
 func (msgs Messages) ErrorStreamAccountSaver(why string) string {
 	return Catalog.Format(msgs.locale, "errorStreamAccountSaver", map[string]any{"why": why})
 }
@@ -50708,62 +51068,26 @@ func (msgs Messages) PlaybackQualityBest() string {
 	return Catalog.Format(msgs.locale, "playbackQualityBest", nil)
 }
 
-// PlaybackQualityDesc says "Data saver streams smaller files of YouTube Music."
-// in the language the app shows.
-func PlaybackQualityDesc() string {
-	return Catalog.Say("playbackQualityDesc", nil)
-}
-
-// PlaybackQualityDesc says "Data saver streams smaller files of YouTube Music."
-// in the language of msgs.
-func (msgs Messages) PlaybackQualityDesc() string {
-	return Catalog.Format(msgs.locale, "playbackQualityDesc", nil)
-}
-
 // PlaybackQualitySaver says "data saver"
 // in the language the app shows.
+//
+// The last choice of Download quality (downloadQualityTitle), in Settings
+// › Playback › Downloads: the smallest audio. Lowercase, as
+// playbackQualityBest is. The quality of streams is named with
+// audioQualitySaver.
 func PlaybackQualitySaver() string {
 	return Catalog.Say("playbackQualitySaver", nil)
 }
 
 // PlaybackQualitySaver says "data saver"
 // in the language of msgs.
+//
+// The last choice of Download quality (downloadQualityTitle), in Settings
+// › Playback › Downloads: the smallest audio. Lowercase, as
+// playbackQualityBest is. The quality of streams is named with
+// audioQualitySaver.
 func (msgs Messages) PlaybackQualitySaver() string {
 	return Catalog.Format(msgs.locale, "playbackQualitySaver", nil)
-}
-
-// PlaybackSaverOnMobile says "Data saver on mobile data"
-// in the language the app shows.
-//
-// On a phone or a tablet, the switch of Settings › Playback that streams
-// at data saver's quality over mobile data, beside the Quality setting.
-func PlaybackSaverOnMobile() string {
-	return Catalog.Say("playbackSaverOnMobile", nil)
-}
-
-// PlaybackSaverOnMobile says "Data saver on mobile data"
-// in the language of msgs.
-//
-// On a phone or a tablet, the switch of Settings › Playback that streams
-// at data saver's quality over mobile data, beside the Quality setting.
-func (msgs Messages) PlaybackSaverOnMobile() string {
-	return Catalog.Format(msgs.locale, "playbackSaverOnMobile", nil)
-}
-
-// PlaybackSaverOnMobileDesc says "Over mobile data, or a metered Wi-Fi, songs and music videos stream at data saver's smaller quality, whatever Quality…"
-// in the language the app shows.
-//
-// Under the switch that streams at data saver's quality over mobile data.
-func PlaybackSaverOnMobileDesc() string {
-	return Catalog.Say("playbackSaverOnMobileDesc", nil)
-}
-
-// PlaybackSaverOnMobileDesc says "Over mobile data, or a metered Wi-Fi, songs and music videos stream at data saver's smaller quality, whatever Quality…"
-// in the language of msgs.
-//
-// Under the switch that streams at data saver's quality over mobile data.
-func (msgs Messages) PlaybackSaverOnMobileDesc() string {
-	return Catalog.Format(msgs.locale, "playbackSaverOnMobileDesc", nil)
 }
 
 // PlaybackSignInAgain says "sign in again"
@@ -68806,6 +69130,28 @@ func SuggestionsTryAgain() string {
 // in the language of msgs.
 func (msgs Messages) SuggestionsTryAgain() string {
 	return Catalog.Format(msgs.locale, "suggestionsTryAgain", nil)
+}
+
+// SurroundDataSaver says "With Data saver, tracks play in stereo: their 5.1 mix takes 384 kbit/s. A mix kept in the offline cache still plays."
+// in the language the app shows.
+//
+// In Settings › Playback › Sound, under Play 5.1 surround when a track
+// has it (surroundTitle), while it is on and Data saver (audioQualitySaver)
+// is chosen for streaming or for mobile data: why tracks don't play in 5.1
+// then.
+func SurroundDataSaver() string {
+	return Catalog.Say("surroundDataSaver", nil)
+}
+
+// SurroundDataSaver says "With Data saver, tracks play in stereo: their 5.1 mix takes 384 kbit/s. A mix kept in the offline cache still plays."
+// in the language of msgs.
+//
+// In Settings › Playback › Sound, under Play 5.1 surround when a track
+// has it (surroundTitle), while it is on and Data saver (audioQualitySaver)
+// is chosen for streaming or for mobile data: why tracks don't play in 5.1
+// then.
+func (msgs Messages) SurroundDataSaver() string {
+	return Catalog.Format(msgs.locale, "surroundDataSaver", nil)
 }
 
 // SurroundDescription says "Some tracks have a 5.1 surround mix beside their stereo one. It plays on six speakers where your output has them, els…"

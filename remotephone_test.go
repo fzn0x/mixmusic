@@ -91,6 +91,7 @@ func TestPhoneAskAllowed(t *testing.T) {
 	if !tt.HasText(locales.PhoneAskMessage("Sofa phone")) {
 		t.Errorf("the ask doesn't name the phone: %q", tt.Texts())
 	}
+	settle(tt)
 	click(t, s, tt, locales.RemoteSignInAllow())
 	select {
 	case code := <-done:
@@ -141,6 +142,7 @@ func TestPhoneCodeDialog(t *testing.T) {
 	if !tt.HasText(locales.RemoteCodeTitle("Kitchen")) {
 		t.Errorf("the code's dialog doesn't name the phone: %q", tt.Texts())
 	}
+	settle(tt)
 	click(t, s, tt, locales.ShortcutsCancel())
 	phoneFramesUntil(t, tt, "code gone", func() bool { return !tt.HasText(shown) })
 }

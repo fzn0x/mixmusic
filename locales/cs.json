@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Přihlaste se ke Spotify v Nastavení › Účty, abyste mohli otevírat jeho odkazy.",
   "topbarPalette": "Otevřít paletu příkazů",
   "topbarSearch": "Hledat",
+  "topbarSearchClear": "Vymazat hledání",
   "topbarSearchPlaceholder": "Hledat ve Spotify a YouTube Music",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Při přehrávání se svým albem přebírá hodnotu alba, {lkfs}, čímž se zachová dynamika alba.",

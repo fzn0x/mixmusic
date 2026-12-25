@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "سجّل الدخول إلى Spotify في الإعدادات › الحسابات لفتح روابطه.",
   "topbarPalette": "فتح لوحة الأوامر",
   "topbarSearch": "بحث",
+  "topbarSearchClear": "مسح البحث",
   "topbarSearchPlaceholder": "ابحث في Spotify وYouTube Music",
   "topbarSuggestedLabel": "{title}، {line}",
   "trackInfoAlbumLevel": "{line} وعند تشغيلها مع ألبومها تأخذ مستوى الألبوم عند {lkfs}، وهذا يُبقي على ديناميكية الألبوم.",

@@ -69172,6 +69172,24 @@ func (msgs Messages) TopbarSearch() string {
 	return Catalog.Format(msgs.locale, "topbarSearch", nil)
 }
 
+// TopbarSearchClear says "Clear the search"
+// in the language the app shows.
+//
+// The X in the phone's search box, which empties the box and leaves the
+// keyboard open: the button's accessible name and tip.
+func TopbarSearchClear() string {
+	return Catalog.Say("topbarSearchClear", nil)
+}
+
+// TopbarSearchClear says "Clear the search"
+// in the language of msgs.
+//
+// The X in the phone's search box, which empties the box and leaves the
+// keyboard open: the button's accessible name and tip.
+func (msgs Messages) TopbarSearchClear() string {
+	return Catalog.Format(msgs.locale, "topbarSearchClear", nil)
+}
+
 // TopbarSearchPlaceholder says "Search Spotify and YouTube Music"
 // in the language the app shows.
 func TopbarSearchPlaceholder() string {

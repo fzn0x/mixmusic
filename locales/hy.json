@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Մուտք գործեք Spotify այստեղ՝ Կարգավորումներ › Հաշիվներ, որպեսզի բացեք դրա հղումները։",
   "topbarPalette": "Բացել հրամանների վահանակը",
   "topbarSearch": "Որոնում",
+  "topbarSearchClear": "Մաքրել որոնումը",
   "topbarSearchPlaceholder": "Որոնել Spotify-ում և YouTube Music-ում",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Իր ալբոմի հետ նվագարկվելիս այն ստանում է ալբոմի մակարդակը՝ {lkfs}, ինչը պահպանում է ալբոմի դինամիկան։",

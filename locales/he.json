@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "יש להתחבר ל-Spotify ב\"הגדרות › חשבונות\" כדי לפתוח את הקישורים שלו.",
   "topbarPalette": "פתיחת לוח הפקודות",
   "topbarSearch": "חיפוש",
+  "topbarSearchClear": "ניקוי החיפוש",
   "topbarSearchPlaceholder": "חיפוש ב-Spotify וב-YouTube Music",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} כשהוא מושמע עם האלבום שלו, הוא מקבל את רמת האלבום, {lkfs}, מה ששומר על הדינמיקה של האלבום.",

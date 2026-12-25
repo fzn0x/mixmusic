@@ -178,5 +178,6 @@ over HTTPS. [Your data and privacy](data-and-privacy.md#what-each-feature-sends-
 lists it with the others.
 
 Phones, tablets and TVs have Identify a song too: its button is in the search box,
+where a phone's or a tablet's X takes its place while the box holds text,
 and its key goes in Settings › Playback › Identify a song, as on a
 computer. It hears this device's microphone, the one source it has.

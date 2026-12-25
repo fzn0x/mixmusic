@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "เข้าสู่ระบบ Spotify ในการตั้งค่า › บัญชี เพื่อเปิดลิงก์ของ Spotify",
   "topbarPalette": "เปิดพาเลตต์คำสั่ง",
   "topbarSearch": "ค้นหา",
+  "topbarSearchClear": "ล้างการค้นหา",
   "topbarSearchPlaceholder": "ค้นหา Spotify และ YouTube Music",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} เมื่อเล่นพร้อมกับอัลบั้ม เพลงจะใช้ค่า {lkfs} ของอัลบั้ม ซึ่งช่วยคงไดนามิกของอัลบั้มไว้",

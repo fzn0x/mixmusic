@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Hyni në Spotify te Cilësimet › Llogaritë për të hapur lidhjet e tij.",
   "topbarPalette": "Hap paletën e komandave",
   "topbarSearch": "Kërko",
+  "topbarSearchClear": "Pastro kërkimin",
   "topbarSearchPlaceholder": "Kërko në Spotify dhe YouTube Music",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Kur luhet me albumin, merr volumin e albumit, {lkfs}, çka e ruan dinamikën e albumit.",

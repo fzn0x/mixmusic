@@ -4477,6 +4477,7 @@
   "topbarLinkSpotifySignIn": "Spotify-এর লিংক খুলতে সেটিংস › অ্যাকাউন্ট-এ Spotify-তে সাইন ইন করুন।",
   "topbarPalette": "কমান্ড প্যালেট খুলুন",
   "topbarSearch": "সার্চ",
+  "topbarSearchClear": "সার্চ মুছুন",
   "topbarSearchPlaceholder": "Spotify ও YouTube Music-এ সার্চ করুন",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} অ্যালবামের সঙ্গে বাজলে এটি অ্যালবামের {lkfs} নেয়, যা অ্যালবামের ডাইনামিকস বজায় রাখে।",

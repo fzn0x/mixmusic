@@ -737,6 +737,119 @@ func TestPhoneSearchKey(t *testing.T) {
 	}
 }
 
+// TestPhoneSearchClears empties the phone's search box with its X, which
+// shows while the box has text, and leaves the keyboard and the recent
+// searches open; a computer's box, and a TV's, has none (#1588).
+func TestPhoneSearchClears(t *testing.T) {
+	asDevice(t, "android", 390, 844)
+	open := func(w, h int) (*shell, *ui.Tester) {
+		s := newTestShell(t)
+		s.loads["suggest:"] = &loaded[media.Suggestions]{done: true, value: media.Suggestions{Searches: []string{"boards of canada"}}}
+		s.loads["suggest:daft"] = &loaded[media.Suggestions]{done: true, value: media.Suggestions{Searches: []string{"daft punk"}}}
+		tt := testerOf(t, s, w, h)
+		show(s, tt, "/search")
+		s.focusSearch()
+		drain(s)
+		tt.Frame()
+		return s, tt
+	}
+	clears := func(tt *ui.Tester) bool { _, ok := tt.Find(locales.TopbarSearchClear()); return ok }
+
+	s, tt := open(390, 844)
+	if clears(tt) {
+		t.Error("the empty box offers to clear it")
+	}
+	tt.Type("daft")
+	tt.Advance(time.Second)
+	if !clears(tt) || !tt.HasText("daft punk") {
+		t.Fatalf("the box with text has no X, or suggests nothing: %q", tt.Texts())
+	}
+	tapOn(t, s, tt, locales.TopbarSearchClear())
+	tt.Frame()
+	if s.query != "" || s.searchText().Peek() != "" || clears(tt) {
+		t.Errorf("the X leaves %q in the box, and shows still: %v", s.query, clears(tt))
+	}
+	if !tt.Focused(locales.TopbarSearch()) || !tt.HasText("boards of canada") || tt.HasText("daft punk") {
+		t.Errorf("the box cleared is focused %v, with %q", tt.Focused(locales.TopbarSearch()), tt.Texts())
+	}
+	// Cleared before the typing paused, it doesn't suggest for what is gone.
+	tt.Type("daft")
+	tapOn(t, s, tt, locales.TopbarSearchClear())
+	tt.Advance(time.Second)
+	if tt.HasText("daft punk") || !tt.HasText("boards of canada") {
+		t.Errorf("the box cleared at once suggests %q", tt.Texts())
+	}
+	// The search key searches nothing then, not the first recent search.
+	tt.Key(0, ui.KeyEnter)
+	drain(s)
+	tt.Frame()
+	if got := s.searchText().Peek(); got != "" {
+		t.Errorf("the search key in the box cleared searches %q", got)
+	}
+	// A phone's keyboard composes the word typed, and may take one typed
+	// back to compose it again: the box holds it, and the X clears it.
+	for _, before := range []string{"", "daft "} {
+		s, tt = open(390, 844)
+		if before != "" {
+			tt.Type(before)
+		}
+		tt.Compose("punk", 4)
+		if !clears(tt) {
+			t.Fatalf("the box with %q and a word composed has no X", before)
+		}
+		tapOn(t, s, tt, locales.TopbarSearchClear())
+		tt.Frame()
+		if s.searchIn.Composing() || s.searchText().Peek() != "" || clears(tt) {
+			t.Errorf("the X leaves %q, composing %v, and shows still: %v", s.searchText().Peek(), s.searchIn.Composing(), clears(tt))
+		}
+		if !tt.Focused(locales.TopbarSearch()) || !tt.HasText("boards of canada") {
+			t.Errorf("the box cleared as a word was composed is focused %v, with %q", tt.Focused(locales.TopbarSearch()), tt.Texts())
+		}
+	}
+	tt.Type("m83")
+	if s.query != "m83" {
+		t.Errorf("typing on makes %q", s.query)
+	}
+	// The X takes no room from the text: Identify gives it its own.
+	for _, w := range []int{320, 390, 600, 673} {
+		s, tt = open(w, 844)
+		_, identify := tt.Find(locales.CmdIdentify())
+		was := s.searchBox.Bounds().W
+		tt.Type("daft")
+		settle(tt)
+		if now := s.searchBox.Bounds().W; !identify || !clears(tt) || now < was {
+			t.Errorf("%d wide: the text has %v with the X, %v without; Identify shows without: %v", w, now, was, identify)
+		}
+		if _, ok := tt.Find(locales.CmdIdentify()); ok {
+			t.Errorf("%d wide: Identify shows beside the X", w)
+		}
+	}
+
+	was := television
+	television = func() bool { return true }
+	t.Cleanup(func() { television = was })
+	_, tt = open(390, 844)
+	tt.Type("daft")
+	if clears(tt) {
+		t.Error("a TV's box has an X")
+	}
+	television = was
+	// A tablet, laid out as a computer, has it.
+	if _, tt = open(1280, 820); clears(tt) {
+		t.Error("a tablet's empty box offers to clear it")
+	}
+	tt.Type("daft")
+	if !clears(tt) {
+		t.Error("a tablet's box has no X")
+	}
+	deviceOS, onPhone = "windows", false
+	_, tt = open(1280, 820)
+	tt.Type("daft")
+	if clears(tt) {
+		t.Error("a computer's box has an X")
+	}
+}
+
 // TestPhonePlayerBar shows in the phone's player bar the title and the
 // artists of what plays, which open the now playing sheet, with play and
 // next; and, with nothing to play, what to do, and play dimmed.

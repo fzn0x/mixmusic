@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Spotify 링크를 열려면 설정 › 계정에서 Spotify에 로그인하세요.",
   "topbarPalette": "명령 팔레트 열기",
   "topbarSearch": "검색",
+  "topbarSearchClear": "검색어 지우기",
   "topbarSearchPlaceholder": "Spotify 및 YouTube Music 검색",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} 앨범과 함께 재생하면 앨범의 수준인 {lkfs}에 맞춰져 앨범의 다이내믹스가 유지됩니다.",

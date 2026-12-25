@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Најавете се на Spotify во Поставки › Сметки за да ги отворате неговите врски.",
   "topbarPalette": "Отвори ја палетата со команди",
   "topbarSearch": "Пребарување",
+  "topbarSearchClear": "Исчисти го пребарувањето",
   "topbarSearchPlaceholder": "Пребарајте Spotify и YouTube Music",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Пуштена со својот албум, ја презема гласноста на албумот, {lkfs}, со што ја задржува динамиката на албумот.",

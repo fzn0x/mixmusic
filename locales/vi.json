@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Hãy đăng nhập vào Spotify trong Cài đặt › Tài khoản để mở các liên kết của Spotify.",
   "topbarPalette": "Mở bảng lệnh",
   "topbarSearch": "Tìm kiếm",
+  "topbarSearchClear": "Xóa nội dung tìm kiếm",
   "topbarSearchPlaceholder": "Tìm kiếm Spotify và YouTube Music",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Khi phát cùng album, nó lấy {lkfs} của album, nhờ đó giữ được chênh lệch âm lượng trong album.",

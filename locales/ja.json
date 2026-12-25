@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Spotifyのリンクを開くには、「設定 › アカウント」でSpotifyにサインインしてください。",
   "topbarPalette": "コマンドパレットを開く",
   "topbarSearch": "検索",
+  "topbarSearchClear": "検索を消去",
   "topbarSearchPlaceholder": "SpotifyとYouTube Musicを検索",
   "topbarSuggestedLabel": "{title}、{line}",
   "trackInfoAlbumLevel": "{line}アルバムとともに再生するときは、アルバムのレベルである{lkfs}に合わせるため、アルバムのダイナミクスが保たれます。",

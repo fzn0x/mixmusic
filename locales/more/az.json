@@ -4477,6 +4477,7 @@
   "topbarLinkSpotifySignIn": "Spotify linklərini açmaq üçün Ayarlar › Hesablar bölməsində Spotify'a daxil olun.",
   "topbarPalette": "Əmr panelini aç",
   "topbarSearch": "Axtarış",
+  "topbarSearchClear": "Axtarışı təmizlə",
   "topbarSearchPlaceholder": "Spotify və YouTube Music'də axtarın",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Albomu ilə oxunanda albomun {lkfs} səviyyəsini alır ki, bu da albomun dinamikasını saxlayır.",

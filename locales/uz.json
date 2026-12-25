@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Spotify havolalarini ochish uchun Sozlamalar › Hisoblar boʻlimida Spotify hisobiga kiring.",
   "topbarPalette": "Buyruqlar panelini ochish",
   "topbarSearch": "Qidiruv",
+  "topbarSearchClear": "Qidiruvni tozalash",
   "topbarSearchPlaceholder": "Spotify va YouTube Music-dan qidirish",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Albomi bilan birga ijro etilganda u albomning {lkfs} qiymatini oladi, bu albom dinamikasini saqlaydi.",

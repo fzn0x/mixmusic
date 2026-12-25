@@ -4477,6 +4477,7 @@
   "topbarLinkSpotifySignIn": "Spotify இணைப்புகளைத் திறக்க, அமைப்புகள் › கணக்குகள் என்பதில் Spotify-இல் உள்நுழையவும்.",
   "topbarPalette": "கட்டளைத் தட்டைத் திற",
   "topbarSearch": "தேடல்",
+  "topbarSearchClear": "தேடலை அழி",
   "topbarSearchPlaceholder": "Spotify, YouTube Music-இல் தேடு",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} ஆல்பத்துடன் இயக்கப்படும்போது இது ஆல்பத்தின் ஒலியுரப்பான {lkfs} அளவை ஏற்கும், இதனால் ஆல்பத்தின் ஒலி ஏற்றத்தாழ்வு காக்கப்படும்.",

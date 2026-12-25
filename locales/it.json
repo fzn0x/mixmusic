@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Accedi a Spotify in Impostazioni › Account per aprirne i link.",
   "topbarPalette": "Apri il riquadro comandi",
   "topbarSearch": "Cerca",
+  "topbarSearchClear": "Cancella la ricerca",
   "topbarSearchPlaceholder": "Cerca su Spotify e YouTube Music",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Se riprodotto con il suo album, prende il livello dell’album, {lkfs}, che mantiene la dinamica dell’album.",

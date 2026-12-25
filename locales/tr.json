@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Spotify bağlantılarını açmak için Ayarlar › Hesaplar bölümünde Spotify'da oturum açın.",
   "topbarPalette": "Komut paletini aç",
   "topbarSearch": "Ara",
+  "topbarSearchClear": "Aramayı temizle",
   "topbarSearchPlaceholder": "Spotify ve YouTube Music'te ara",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Albümüyle birlikte çalındığında albümün {lkfs} değerini alır; böylece albümün dinamiği korunur.",

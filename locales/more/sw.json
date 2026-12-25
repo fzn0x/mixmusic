@@ -4477,6 +4477,7 @@
   "topbarLinkSpotifySignIn": "Ingia kwenye Spotify katika Mipangilio › Akaunti ili kufungua viungo vyake.",
   "topbarPalette": "Fungua orodha ya amri",
   "topbarSearch": "Tafuta",
+  "topbarSearchClear": "Futa utafutaji",
   "topbarSearchPlaceholder": "Tafuta kwenye Spotify na YouTube Music",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Unapochezwa pamoja na albamu yake, huchukua kiwango cha albamu, {lkfs}, jambo linalobakiza utofauti wa sauti wa albamu.",

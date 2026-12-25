@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Log masuk ke Spotify dalam Tetapan › Akaun untuk membuka pautannya.",
   "topbarPalette": "Buka palet arahan",
   "topbarSearch": "Carian",
+  "topbarSearchClear": "Kosongkan carian",
   "topbarSearchPlaceholder": "Cari Spotify dan YouTube Music",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Apabila dimainkan bersama albumnya, ia mengambil {lkfs} album itu, yang mengekalkan dinamik album.",

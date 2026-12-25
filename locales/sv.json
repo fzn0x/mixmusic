@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Logga in på Spotify under Inställningar › Konton för att öppna Spotify-länkar.",
   "topbarPalette": "Öppna kommandopaletten",
   "topbarSearch": "Sök",
+  "topbarSearchClear": "Rensa sökningen",
   "topbarSearchPlaceholder": "Sök på Spotify och YouTube Music",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} När den spelas med sitt album tar den albumets {lkfs}, vilket bevarar albumets dynamik.",

@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Masuk ke Spotify di Pengaturan › Akun untuk membuka tautannya.",
   "topbarPalette": "Buka palet perintah",
   "topbarSearch": "Cari",
+  "topbarSearchClear": "Hapus pencarian",
   "topbarSearchPlaceholder": "Cari di Spotify dan YouTube Music",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Jika diputar bersama albumnya, lagu memakai tingkat album, {lkfs}, yang menjaga dinamika album.",

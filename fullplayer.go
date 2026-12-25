@@ -478,7 +478,7 @@ func (s *shell) fullControls(t media.Track, width float32, fade func() float32) 
 				}
 			}
 		})
-		s.qualityBadges("full-quality", k.muted, style.Center, func() bool { return fade() > 0.5 })
+		s.qualitySlot("full-quality", k.muted)
 		s.progress()
 		ui.Row().Style(style.GapX(16), style.GapY(8), style.Wrap(true), style.Justify(style.Center), style.Align(style.Center)).Children(func() {
 			ui.Row().Children(func() {

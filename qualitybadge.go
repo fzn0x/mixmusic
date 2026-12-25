@@ -70,10 +70,11 @@ func qualityMarks(q app.AudioQuality) []qualityMark {
 
 // qualityBadges are the badges of the track playing, in ink, at the side of the
 // column they are in. They change with what plays, and make nothing while its
-// quality isn't known, as while a track loads: the column then has no gap for
-// them. The pointer on them, or a tap on a phone, brings up a card with the
-// numbers (qualityCard), while shown tells that they show, unless it is nil.
-func (s *shell) qualityBadges(key string, ink style.Color, side style.Alignment, shown func() bool) {
+// quality isn't known, as while a track loads: over controls, which would move
+// as they come, they need a qualitySlot. The pointer on them, or a tap on a
+// phone, brings up a card with the numbers (qualityCard). A TV's remote reaches
+// neither: Track info has them there.
+func (s *shell) qualityBadges(key string, ink style.Color, side style.Alignment) {
 	ui.DynamicOn(s.qualityPlaying, func(q app.AudioQuality) {
 		marks := qualityMarks(q)
 		if len(marks) == 0 {
@@ -81,12 +82,16 @@ func (s *shell) qualityBadges(key string, ink style.Color, side style.Alignment,
 		}
 		size := s.lk.captionSize()
 		over, open := ui.NewSignal(false), ui.NewSignal(false)
-		// One picture to a screen reader, which reads all of it.
-		row := ui.Row().Key(key).Role(ui.RoleImage).Label(q.Long()).OnHover(over.Set).Style(style.Gap(6), style.NoShrink(true), style.Align(style.Center), style.AlignSelf(side))
+		// One picture to a screen reader, which reads all of the card.
+		all, rest := qualityNumbers(q)
+		if rest != "" {
+			all += ", " + rest
+		}
+		row := ui.Row().Key(key).Role(ui.RoleImage).Label(all).OnHover(over.Set).Style(style.Gap(6), style.NoShrink(true), style.Align(style.Center), style.AlignSelf(side))
 		row.Children(func() {
 			for _, m := range marks {
 				ui.Row().Style(style.Gap(4), style.Height(size+8), style.Padding(0, 7), style.Radius(6), style.Align(style.Center),
-					style.BorderWidth(1), style.BorderColor(ink.Alpha(0.32)), style.Background(ink.Alpha(0.07))).Children(func() {
+					style.BorderWidth(1), style.BorderColor(ink.Alpha(0.32))).Children(func() {
 					if m.icon != "" {
 						high := size + 1
 						switch m.icon {
@@ -106,13 +111,22 @@ func (s *shell) qualityBadges(key string, ink style.Color, side style.Alignment,
 		})
 		place, card := ui.Placement{Side: ui.SideTop, Align: style.Center, Offset: 8}, func(panel ui.Element) { s.qualityCard(panel, q) }
 		if onPhone {
-			// No pointer rests there: a tap brings up the card, and the next
-			// one, anywhere, takes it away.
+			// No pointer rests there: a tap brings up the card, and one beside
+			// it takes it away, and does no more, as on a line of the lyrics,
+			// which would play from there.
+			place.SwallowOutside = true
 			row.Style(style.HitSlop(12, 8)).OnClick(func() { open.Set(!open.Peek()) })
 			ui.PopoverBase(row, open, card, place)
 			return
 		}
-		ui.Show(func() bool { return over.Get() && (shown == nil || shown()) }, func() { ui.AttachTo(row, place, card) })
+		ui.Show(over.Get, func() { ui.AttachTo(row, place, card) })
+	})
+}
+
+// qualitySlot is qualityBadges in a row of its own, as high while there are none.
+func (s *shell) qualitySlot(key string, ink style.Color) {
+	ui.Column().Style(style.MinHeight(s.lk.captionSize()+8), style.NoShrink(true), style.AlignSelf(style.Center)).Children(func() {
+		s.qualityBadges(key, ink, style.Center)
 	})
 }
 
@@ -134,9 +148,10 @@ func (s *shell) qualityCard(panel ui.Element, q app.AudioQuality) {
 }
 
 // qualityNumbers are the card's two lines of q: "151 kbit/s" over "Opus, 48 kHz,
-// stereo". A lossless file's bitrate is its average.
+// stereo". A lossless file's bitrate is its average, and the most a music server
+// was asked for is none.
 func qualityNumbers(q app.AudioQuality) (head, rest string) {
-	if q.Bitrate <= 0 || q.Device != "" {
+	if q.Bitrate <= 0 || q.AtMost || q.Device != "" {
 		return q.Long(), ""
 	}
 	head = locales.TrackInfoBitrateValue(int(math.Round(q.Bitrate)))

@@ -12,6 +12,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/locales"
 	"github.com/fzn0x/mixmusic/lyrics"
 )
 
@@ -60,6 +61,8 @@ func TestQualityNumbers(t *testing.T) {
 		{app.AudioQuality{Codec: "Opus", Bitrate: 151, SampleRate: 48000, Channels: 2}, "151 kbit/s", "Opus, 48 kHz, stereo"},
 		{app.AudioQuality{Codec: "FLAC", Container: "FLAC", SampleRate: 96000, BitDepth: 24, Channels: 2, Bitrate: 2841, Average: true}, "About 2841 kbit/s, on average", "FLAC, 24-bit, 96 kHz"},
 		{app.AudioQuality{Codec: "FLAC", Container: "FLAC", SampleRate: 44100, BitDepth: 16, Channels: 2}, "FLAC, 16-bit, 44.1 kHz", ""},
+		// The most a music server was asked for, not what it sent.
+		{app.AudioQuality{Codec: "MP3", Bitrate: 320, AtMost: true, SampleRate: 44100, Channels: 2}, app.AudioQuality{Codec: "MP3", Bitrate: 320, AtMost: true, SampleRate: 44100, Channels: 2}.Long(), ""},
 	} {
 		if head, rest := qualityNumbers(test.q); head != test.head || rest != test.rest {
 			t.Errorf("%+v has %q over %q, not %q over %q", test.q, head, rest, test.head, test.rest)
@@ -81,6 +84,9 @@ func playsAt(t *testing.T, s *shell, q app.AudioQuality) {
 
 var opusQuality = app.AudioQuality{Codec: "Opus", Bitrate: 151, SampleRate: 48000, Channels: 2, YouTube: true}
 
+// opusLabel is what a screen reader reads of its badges.
+const opusLabel = "151 kbit/s, Opus, 48 kHz, stereo"
+
 // TestBadgesTellTheBitrate brings up the card with the bitrate as the pointer
 // rests on the badges of the full-screen lyrics and of the full-screen player,
 // and takes it away as it leaves, and with the player's controls.
@@ -99,7 +105,7 @@ func TestBadgesTellTheBitrate(t *testing.T) {
 			playsAt(t, s, opusQuality)
 			open(s)
 			frames(s, tt)
-			badge, ok := tt.Find(opusQuality.Long())
+			badge, ok := tt.Find(opusLabel)
 			if !ok {
 				t.Fatalf("no badges: %q", tt.Texts())
 			}
@@ -116,6 +122,18 @@ func TestBadgesTellTheBitrate(t *testing.T) {
 			if card(tt) {
 				t.Error("the card stays as the pointer leaves the badges")
 			}
+			if name != "the full-screen player" {
+				return
+			}
+			tt.MoveTo(pt(badge.X+badge.W/2, badge.Y+badge.H/2))
+			tt.Advance(100 * time.Millisecond)
+			if !card(tt) {
+				t.Error("no card as the pointer comes back")
+			}
+			tt.Advance(fullIdle + time.Second)
+			if card(tt) {
+				t.Error("the card stays as the player's controls go")
+			}
 		})
 	}
 }
@@ -129,7 +147,7 @@ func TestPhoneBadgesTellTheBitrate(t *testing.T) {
 	playsAt(t, s, opusQuality)
 	frames(s, tt)
 	card := func() bool { return slices.Contains(tt.Texts(), "151 kbit/s") }
-	badge, ok := tt.Find(opusQuality.Long())
+	badge, ok := tt.Find(opusLabel)
 	if !ok || badge.W > 100 || card() {
 		t.Fatalf("the badges are at %v, %v, the card %v", badge, ok, card())
 	}
@@ -138,10 +156,68 @@ func TestPhoneBadgesTellTheBitrate(t *testing.T) {
 	if !card() {
 		t.Errorf("a tap on the badges brings up no card: %q", tt.Texts())
 	}
-	tt.ClickAt(pt(200, 600))
+	// The tap that takes it away is on a line of the lyrics, which plays from
+	// there else.
+	line, ok := tt.Find(stageSong[3].Text)
+	if !ok || line.Y > 844 {
+		t.Fatalf("the line to tap is at %v, %v", line, ok)
+	}
+	at := s.p.State().Position
+	tt.ClickAt(pt(line.X+line.W/2, line.Y+line.H/2))
+	time.Sleep(50 * time.Millisecond)
 	frames(s, tt)
 	if card() {
 		t.Error("the card stays after a tap elsewhere")
+	}
+	if now := s.p.State().Position; now > at+3*time.Second {
+		t.Errorf("the tap that takes the card away plays from %v, not %v", now, at)
+	}
+}
+
+// TestLosslessBadgesReadTheBitrate reads the average bitrate of a lossless file
+// to a screen reader too, as its card shows it.
+func TestLosslessBadgesReadTheBitrate(t *testing.T) {
+	s, tt := stageOn(t, stageSong, time.Second, false)
+	playsAt(t, s, app.AudioQuality{Codec: "FLAC", Container: "FLAC", SampleRate: 192000, BitDepth: 24, Channels: 2, Bitrate: 5123, Average: true})
+	frames(s, tt)
+	if want := "About 5123 kbit/s, on average, FLAC, 24-bit, 192 kHz"; !slices.ContainsFunc(tt.AccessAll(), func(a ui.AccessInfo) bool { return a.Name == want }) {
+		t.Errorf("no badges read %q", want)
+	}
+}
+
+// TestBadgesMoveNoControls has the buttons of the full-screen player, and of the
+// player on the full-screen lyrics, stay where they are as the badges come.
+func TestBadgesMoveNoControls(t *testing.T) {
+	for name, c := range map[string]struct {
+		open func(s *shell)
+		next string
+	}{
+		"the full-screen lyrics": {(*shell).toggleStage, locales.CmdPlayerNext()},
+		"the full-screen player": {(*shell).toggleFullPlayer, locales.PlayerNext()},
+	} {
+		s, tt := stageOn(t, stageSong, time.Second, false)
+		s.toggleStage() // stageOn opened the lyrics
+		playsAt(t, s, app.AudioQuality{})
+		c.open(s)
+		frames(s, tt)
+		next := func() ui.Rect {
+			for _, a := range tt.AccessAll() {
+				if a.Name == c.next && !a.Offscreen && a.Bounds.W > 0 {
+					return a.Bounds
+				}
+			}
+			t.Fatalf("%s: no next button: %q", name, tt.Texts())
+			return ui.Rect{}
+		}
+		before := next()
+		playsAt(t, s, opusQuality)
+		frames(s, tt)
+		if _, ok := tt.Find(opusLabel); !ok {
+			t.Fatalf("%s: no badges", name)
+		}
+		if after := next(); after != before {
+			t.Errorf("%s: the next button goes from %v to %v as the badges come", name, before, after)
+		}
 	}
 }
 

@@ -60,7 +60,7 @@ func (s *shell) stageSide(t media.Track, w, h float32, st lyricStyle) {
 				by += " · " + t.Album.Name
 			}
 			line(by, k.bodySize(), 400, stageDim)
-			s.qualityBadges("stage-quality", stageDim, style.Center, nil)
+			s.qualitySlot("stage-quality", stageDim)
 			wide := max(size-72, stagePlayerW)
 			s.stageSeek(wide)
 			s.stageTransport(t, wide, stageMutes(w, h))

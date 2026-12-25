@@ -1003,7 +1003,7 @@ func (s *shell) lyricLineBody(l lyricLineOf) {
 				if synced && i == lit && len(vocal.words) > 0 {
 					vocalDim = k.lyricsDimInk()
 				}
-				s.vocalRow(vocal, size, synced && i == lit, litInk, vocalDim, k.body, shift, side)
+				s.vocalRow(vocal, size, synced && i == lit, litInk, vocalDim, k.lyricsFace(), shift, side)
 			}
 			if roman != "" {
 				romanDim := subInk
@@ -1013,7 +1013,7 @@ func (s *shell) lyricLineBody(l lyricLineOf) {
 				s.lyricsRoman(roman, sub, romanWords, romanDim, shift, side)
 			}
 			if meaning != "" {
-				textAlign(ui.Text(meaning).Style(mygostyle.FontSize(sub), mygostyle.TextColor(subInk)), meaning, side)
+				textAlign(ui.Text(meaning).Style(mygostyle.Font(k.lyricsFace()), mygostyle.FontSize(sub), mygostyle.TextColor(subInk)), meaning, side)
 			}
 			if dots && !above {
 				s.breakDots(brk, shift, 0.4*size, litInk, side, 0).Style(mygostyle.Padding(0.3*size, 0, 0, 0))

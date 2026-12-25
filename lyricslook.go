@@ -367,10 +367,10 @@ func (k *look) lyricsPastInk() style.Color { return k.text.Alpha(0.32) }
 func (s *shell) lyricsTextWith(text string, words []lyrics.Word, o lyricsTextOptions) ui.Element {
 	k := &s.lk
 	s.seeLetters(text)
-	e := textAlign(ui.Text(text).Style(style.FontSize(o.size), style.FontWeight(style.Weight(k.leadWeight())), style.TextColor(o.ink), style.Padding(o.padY, o.padX)), text, o.side)
+	e := textAlign(ui.Text(text).Style(style.Font(k.lyricsFace()), style.FontSize(o.size), style.FontWeight(style.Weight(k.leadWeight())), style.TextColor(o.ink), style.Padding(o.padY, o.padX)), text, o.side)
 	if len(words) == 0 {
 		return e
 	}
-	font := ui.Font{Family: k.body, Size: o.size, Weight: k.leadWeight()}
+	font := ui.Font{Family: k.lyricsFace(), Size: o.size, Weight: k.leadWeight()}
 	return s.sungTextWith(e, text, font, o.ink, k.lyricsDimInk(), words, o.padX, o.padY, sungOptions{shift: o.shift, look: sungLook{align: ownSide(text, o.side)}})
 }

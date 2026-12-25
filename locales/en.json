@@ -11476,6 +11476,18 @@
   "@lyricsLookDuetsDesc": {
     "description": "Under lyricsLookDuets, in Settings › Playback › Lyrics. Alignment is lyricsLookAlign, the row above; the start side is the left in English, the end side the right."
   },
+  "lyricsLookFace": "Lyrics typeface",
+  "@lyricsLookFace": {
+    "description": "The title of a row of Settings › Playback › Lyrics, and the name of its menu: the typeface the lyrics are set in. Its first choice is lyricsLookFaceDefault; the others are names of typefaces."
+  },
+  "lyricsLookFaceDefault": "The style's",
+  "@lyricsLookFaceDefault": {
+    "description": "The first choice of lyricsLookFace, a short label: the typeface of the lyrics style chosen in Appearance › Lyrics style, as appearanceTypefaceTheme is the theme's."
+  },
+  "lyricsLookFaceDesc": "The face of the lyrics, the full-screen ones too. With “The style's”, those keep their style's face, and the others have the text's.",
+  "@lyricsLookFaceDesc": {
+    "description": "Under lyricsLookFace, in Settings › Playback › Lyrics. “The style's” is lyricsLookFaceDefault; the text's is the typeface of the rest of MixMusic, set in Appearance › Typeface."
+  },
   "lyricsLookOthers": "Other lines",
   "@lyricsLookOthers": {
     "description": "The title of a row of Settings › Playback › Lyrics: how the lines of synced lyrics other than the line being sung show. Its choices are lyricsLookOthersSame, lyricsLookOthersDim and lyricsLookOthersBlur."

@@ -308,8 +308,9 @@ Only the family changes: each layout keeps the weights of its titles, light
 in Tiles, bold in Crate. Letters a face lacks, as Chinese, Japanese or Arabic
 ones, come from your system's font, as they do with MixMusic's own faces. A
 face this computer doesn't have, as one chosen on another computer, leaves
-the default in its place. The [lyrics' own look](lyrics.md#how-lyrics-look) and the
-full-screen lyrics' styles keep their faces.
+the default in its place. The full-screen lyrics' styles keep their faces.
+[Lyrics typeface](lyrics.md#how-lyrics-look), in Settings › Playback ›
+Lyrics, chooses another for the lyrics alone, those included.
 
 ## Density, text size and zoom
 

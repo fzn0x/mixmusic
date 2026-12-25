@@ -77,7 +77,7 @@ func (s *shell) videoLyrics(t media.Track, w, h, lift float32) {
 						s.videoSung(roman, size*0.6, romanWords, shift)
 					}
 					if meaning != "" {
-						videoLine(meaning, size*0.6, floatingFaint)
+						s.videoLine(meaning, size*0.6, floatingFaint)
 					}
 				})
 				ui.Show(credit.Get, func() {
@@ -96,20 +96,20 @@ func (s *shell) videoLyrics(t media.Track, w, h, lift float32) {
 // it otherwise.
 func (s *shell) videoSung(text string, size float32, words []lyrics.Word, shift time.Duration) {
 	if len(words) == 0 {
-		videoLine(text, size, floatingWhite)
+		s.videoLine(text, size, floatingWhite)
 		return
 	}
 	k := &s.lk
 	x, y, blur := floatingShadowOf(size)
 	e := ui.Text(text).Style(style.FontSize(size), style.TextAlign(style.Center), style.MinWidth(0))
 	look := sungLook{shadow: ui.TextShadow(x, y, blur, floatingShadow), align: style.Center}
-	s.sungTextWith(e, text, ui.Font{Family: k.body, Size: size, Weight: 600}, floatingWhite, floatingFaint, words, 0, 0,
+	s.sungTextWith(e, text, ui.Font{Family: k.lyricsFace(), Size: size, Weight: 600}, floatingWhite, floatingFaint, words, 0, 0,
 		sungOptions{shift: shift, look: look})
 }
 
 // videoLine is a line over the picture, size high in ink, centred, with
 // the shadow of the floating lyrics' words.
-func videoLine(text string, size float32, ink style.Color) ui.Element {
+func (s *shell) videoLine(text string, size float32, ink style.Color) ui.Element {
 	x, y, blur := floatingShadowOf(size)
-	return ui.Text(text).Style(style.FontSize(size), style.FontWeight(600), style.TextColor(ink), ui.TextShadow(x, y, blur, floatingShadow), style.TextAlign(style.Center), style.MaxLines(2), style.MinWidth(0))
+	return ui.Text(text).Style(style.Font(s.lk.lyricsFace()), style.FontSize(size), style.FontWeight(600), style.TextColor(ink), ui.TextShadow(x, y, blur, floatingShadow), style.TextAlign(style.Center), style.MaxLines(2), style.MinWidth(0))
 }

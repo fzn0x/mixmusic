@@ -305,6 +305,11 @@ func (f *floating) text(text string, size float32, ink style.Color) ui.Element {
 	return ui.Text(text).Style(style.FontSize(size), style.FontWeight(600), style.TextColor(ink), ui.TextShadow(x, y, blur, floatingShadow), style.TextAlign(style.Center), style.MaxLines(2), style.MinWidth(0))
 }
 
+// line is text for a line of the lyrics, in their face.
+func (f *floating) line(text string, size float32, ink style.Color) ui.Element {
+	return f.text(text, size, ink).Style(style.Font(f.s.lk.lyricsFace()))
+}
+
 // floatingShadowOf is the offset and the blur of the shadow of words size
 // high: a little below them, and as soft as they are large.
 func floatingShadowOf(size float32) (x, y, blur float32) {
@@ -366,14 +371,14 @@ func (f *floating) lines(t media.Track, credit func() bool) {
 			f.sung(roman, size/2, romanWords, shift)
 		}
 		if meaning != "" {
-			f.text(meaning, size/2, floatingFaint)
+			f.line(meaning, size/2, floatingFaint)
 		}
 		if s.set.FloatingLyricsNext && at+1 < len(ly.Lines) {
 			next, _, _ := x.line(at+1, ly.Lines[at+1].Text)
 			if next == "" {
 				next = "♪"
 			}
-			f.text(next, size/2, floatingFaint)
+			f.line(next, size/2, floatingFaint)
 		}
 	})
 	ui.Show(func() bool { return credit() && s.pos.Get() < floatingCredit }, func() {
@@ -386,14 +391,14 @@ func (f *floating) lines(t media.Track, credit func() bool) {
 // otherwise. The lit and the unlit cast the words' shadow.
 func (f *floating) sung(text string, size float32, words []lyrics.Word, shift time.Duration) {
 	if len(words) == 0 {
-		f.text(text, size, f.lit())
+		f.line(text, size, f.lit())
 		return
 	}
 	k := &f.s.lk
 	x, y, blur := floatingShadowOf(size)
 	e := ui.Text(text).Style(style.FontSize(size), style.TextAlign(style.Center), style.MinWidth(0))
 	look := sungLook{shadow: ui.TextShadow(x, y, blur, floatingShadow), align: style.Center}
-	f.s.sungTextWith(e, text, ui.Font{Family: k.body, Size: size, Weight: 600}, f.lit(), floatingFaint, words, 0, 0,
+	f.s.sungTextWith(e, text, ui.Font{Family: k.lyricsFace(), Size: size, Weight: 600}, f.lit(), floatingFaint, words, 0, 0,
 		sungOptions{shift: shift, look: look})
 }
 

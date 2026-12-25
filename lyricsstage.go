@@ -148,14 +148,15 @@ func stageScale(w float32) float32 {
 
 // stageLook is what sets the height of the stage's lines: the style, the
 // size of the text, the room the ball keeps above each line, and the size of
-// the window, which wraps them; and whether the computer asks for more
-// contrast, which sets their inks.
+// the window, which wraps them; whether the computer asks for more contrast,
+// which sets their inks; and their face.
 type stageLook struct {
 	style    settings.LyricStyle
 	size     float64
 	ball     bool
 	w, h     float32
 	contrast bool
+	face     string // the user's for lyrics, "" for the style's
 }
 
 // restsUnderStage has e, which the stage covers, not paint while the stage is
@@ -261,7 +262,7 @@ func (s *shell) lyricStage() {
 		pg := s.newPage(panelPath)
 		ui.DynamicOn(func() stageKey {
 			set, w, in := s.prefs.Get(), size.Get(), safe.Get()
-			look := stageLook{lyricStyleOf(set.LyricsStyle).id, set.LyricsSize, set.LyricsBall, w.Width, w.Height, c.Preferences().HighContrast}
+			look := stageLook{lyricStyleOf(set.LyricsStyle).id, set.LyricsSize, set.LyricsBall, w.Width, w.Height, c.Preferences().HighContrast, s.look.Get().lyrics}
 			return stageKey{look: look, track: s.curEntry.Get(), top: in.Top, bottom: in.Bottom, bar: bar.Get().Height}
 		}, func(key stageKey) { s.inPage(pg, func() { s.stageBody(key) }) })
 	})
@@ -274,7 +275,7 @@ func (s *shell) stageBody(key stageKey) {
 		return
 	}
 	t, k := cur.Track, &s.lk
-	style := lyricStyleOf(key.look.style).in(key.look.contrast)
+	style := s.lk.lyricStyle(key.look.style).in(key.look.contrast)
 	w, h, top, bottom := key.look.w, key.look.h, key.top, key.bottom
 	s.stage.scale = stageScale(w)
 	// The lyrics made again center the line sung at once. A style, a size,

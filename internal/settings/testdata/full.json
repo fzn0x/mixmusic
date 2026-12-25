@@ -62,6 +62,7 @@
   "lyricsBall": false,
   "lyricsBallMotion": "boomerang",
   "lyricsTextSize": 1.45,
+  "lyricsFont": "Quicksand",
   "lyricsAlign": "center",
   "lyricsSpacing": 2.5,
   "lyricsOthers": "blur",

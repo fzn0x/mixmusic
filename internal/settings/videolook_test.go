@@ -38,24 +38,24 @@ func TestMusicVideoLook(t *testing.T) {
 // and those of earlier versions (#602), and cleans what a hand edit puts.
 func TestGroundAndTypeface(t *testing.T) {
 	for _, c := range []struct {
-		file        string
-		ground      Ground
-		bar         bool
-		text, title string
+		file                string
+		ground              Ground
+		bar                 bool
+		text, title, lyrics string
 	}{
-		{`{}`, GroundTheme, false, "", ""},
-		{`{"nowPlayingGround":"blur-gradient","groundUnderBar":true}`, GroundBlurGradient, true, "", ""},
-		{`{"nowPlayingGround":"sparkles"}`, GroundTheme, false, "", ""},
-		{`{"textFont":"  Inter ","titleFont":"Quicksand"}`, GroundTheme, false, "Inter", "Quicksand"},
-		{`{"textFont":"bad\nname","titleFont":"` + strings.Repeat("x", maxFontName+1) + `"}`, GroundTheme, false, "", ""},
+		{`{}`, GroundTheme, false, "", "", ""},
+		{`{"nowPlayingGround":"blur-gradient","groundUnderBar":true}`, GroundBlurGradient, true, "", "", ""},
+		{`{"nowPlayingGround":"sparkles"}`, GroundTheme, false, "", "", ""},
+		{`{"textFont":"  Inter ","titleFont":"Quicksand","lyricsFont":" Nunito  "}`, GroundTheme, false, "Inter", "Quicksand", "Nunito"},
+		{`{"textFont":"bad\nname","titleFont":"` + strings.Repeat("x", maxFontName+1) + `","lyricsFont":"no\ttabs"}`, GroundTheme, false, "", "", ""},
 	} {
 		s := Default()
 		if err := json.Unmarshal([]byte(c.file), &s); err != nil {
 			t.Fatal(err)
 		}
 		s = s.Clean()
-		if s.NowPlayingGround != c.ground || s.GroundUnderBar != c.bar || s.TextFont != c.text || s.TitleFont != c.title {
-			t.Errorf("%s: ground %q, under the bar %v, faces %q and %q", c.file, s.NowPlayingGround, s.GroundUnderBar, s.TextFont, s.TitleFont)
+		if s.NowPlayingGround != c.ground || s.GroundUnderBar != c.bar || s.TextFont != c.text || s.TitleFont != c.title || s.LyricsFont != c.lyrics {
+			t.Errorf("%s: ground %q, under the bar %v, faces %q, %q and %q", c.file, s.NowPlayingGround, s.GroundUnderBar, s.TextFont, s.TitleFont, s.LyricsFont)
 		}
 	}
 }

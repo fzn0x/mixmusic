@@ -349,13 +349,15 @@ func coverVideo(t *testing.T, h int, over bool) (*shell, *ui.Tester, media.Track
 func TestCoverLyricsTallScript(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
 	onPhone = true
-	const tall = "MixMusic Test Tall"
+	const tall, tallest = "MixMusic Test Tall", "MixMusic Test Tallest"
 	data, err := fontFiles.ReadFile("fonts/selawk.ttf")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := ui.RegisterFont(tallerFont(t, data, 1.4), tall); err != nil {
-		t.Fatal(err)
+	for name, scale := range map[string]float64{tall: 1.4, tallest: 1.9} {
+		if err := ui.RegisterFont(tallerFont(t, data, scale), name); err != nil {
+			t.Fatal(err)
+		}
 	}
 	long := harbour.Lines[2]
 	timed := harbour
@@ -365,26 +367,34 @@ func TestCoverLyricsTallScript(t *testing.T) {
 		timed.Lines[2].Words = append(timed.Lines[2].Words, lyrics.Word{Text: w, StartMs: at, EndMs: at + 300})
 	}
 	for _, c := range []struct {
-		name string
-		face string
-		ly   lyrics.Lyrics
-		rows float32
+		name       string
+		text, face string
+		ly         lyrics.Lyrics
+		rows       float32
 	}{
-		{"lit whole", "", harbour, 2},
-		{"word by word", "", timed, 2},
-		{"tall, lit whole", tall, harbour, 1},
-		{"tall, word by word", tall, timed, 1},
+		{"lit whole", "", "", harbour, 2},
+		{"word by word", "", "", timed, 2},
+		{"tall, lit whole", tall, "", harbour, 1},
+		{"tall, word by word", tall, "", timed, 1},
+		{"in the lyrics' tall face", "", tall, harbour, 1},
+		{"in the lyrics' tallest face, without room for the next", "", tallest, harbour, 0},
 	} {
 		s, tt := coverSheet(t, 360, 1000, "Low Tide", c.ly)
-		s.setPref(func(st *settings.Settings) { st.TextFont = c.face })
+		s.setPref(func(st *settings.Settings) { st.TextFont, st.LyricsFont = c.text, c.face })
 		s.restyle()
 		drain(s)
 		settle(tt)
 		sungAtTime(t, s, tt, ms(long.TimeMs)+time.Second)
 		size, _ := s.coverLyricsSizes()
-		row := ui.ShapeText("Home", style.Of(style.Font(s.lk.body), style.FontSize(size)), 0).Height
+		row := ui.ShapeText("Home", style.Of(style.Font(s.lk.lyricsFace()), style.FontSize(size)), 0).Height
 		sung, ok := tt.Find(long.Text)
 		next, also := tt.Find(harbour.Lines[3].Text)
+		if c.rows == 0 {
+			if !ok || sung.X >= 360 || also && next.X < 360 {
+				t.Errorf("%s: the lines are at %v, %v and %v, %v", c.name, sung, ok, next, also)
+			}
+			continue
+		}
 		if !ok || !also || sung.X >= 360 || next.X >= 360 {
 			t.Errorf("%s: the lines are at %v, %v and %v, %v", c.name, sung, ok, next, also)
 			continue

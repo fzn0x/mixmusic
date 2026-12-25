@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, load, test } from "./page.js";
 
 // The feature cards that act out what they do (#358): the tiles of "What's new"
@@ -124,6 +125,59 @@ test("the keyboard's focus holds a card too", async ({ page }) => {
   await radio.evaluate((el) => el.blur());
   await expect.poll(at, { message: "and goes on once the focus left", ...round }).not.toBe(was);
 });
+
+test("the words of the pictures can be read in either scheme", async ({ page }) => {
+  // The pictures stay dark in the light scheme: their words must not take
+  // the page's dark ink. They are read at rest, as reduced motion shows
+  // them: playing, they fade from one to the next, whose colours halfway
+  // axe would read.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await load(page, "/");
+  await expect(card(page, "Your year").locator("[data-minutes]"), "the pictures are drawn as they end").toHaveText("12,480", round);
+  const result = await new AxeBuilder({ page }).include(".tile-act").withRules(["color-contrast"]).analyze();
+  const nodes = (found) => found.flatMap((rule) => rule.nodes);
+  expect(nodes(result.passes).length, "axe reads the pictures' words").toBeGreaterThan(headings.length);
+  expect(nodes(result.violations).map((n) => `${n.target.join(" ")}: ${n.any[0]?.message}`)).toEqual([]);
+  // Those axe can't tell, as what lies over or under them takes part: the
+  // sung words, whose colour lies over the plain one, and the dimmed history.
+  const unsure = nodes(result.incomplete).map((n) => n.target.join(" "));
+  expect(await page.evaluate(faint, unsure), "the words axe can't tell").toEqual([]);
+});
+
+// faint returns those of the elements of a page whose words are under 4.5:1
+// on what they lie on, each as drawn: its colour, dimmed as the elements
+// around it are, over the grounds from its picture's own up to it.
+const faint = (selectors) => {
+  const rgba = (css) => {
+    const c = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    c.fillStyle = css;
+    c.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = c.getImageData(0, 0, 1, 1).data;
+    return [r, g, b, a / 255];
+  };
+  const over = ([r, g, b, a], under) => [r, g, b].map((v, i) => v * a + under[i] * (1 - a));
+  const light = (rgb) => {
+    const [r, g, b] = rgb.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  return selectors.filter((selector) => {
+    const el = document.querySelector(selector);
+    const around = [];
+    for (let e = el; e; e = e.classList.contains("tile-act") ? null : e.parentElement) around.unshift(getComputedStyle(e));
+    let ground = [0, 0, 0];
+    let opacity = 1;
+    for (const style of around) {
+      opacity *= Number(style.opacity);
+      const [r, g, b, a] = rgba(style.backgroundColor);
+      ground = over([r, g, b, a * opacity], ground);
+    }
+    const [r, g, b, a] = rgba(getComputedStyle(el).color);
+    // A plain word under its sung colour isn't seen.
+    if (el.matches(".w.is-sung")) return false;
+    const [hi, lo] = [light(over([r, g, b, a * opacity], ground)), light(ground)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05) < 4.5;
+  });
+};
 
 test("on a touch screen the cards play on their own too", async ({ browser, browserName, baseURL }) => {
   test.skip(browserName !== "chromium", "only Chromium takes mobile emulation");

@@ -53,6 +53,8 @@
   isolation: isolate;
 }
 .column > .tile-act { justify-self: stretch; width: 100%; max-width: 460px; margin: 0; }
+/* The card's own paragraphs take the page's ink, dark in the light scheme. */
+.tile-act p { color: var(--ta-ink); }
 .tile-act small { color: var(--ta-ink-3); font-size: 0.75rem; font-weight: 500; }
 .tile-act .icon { flex: none; }
 .tile-act.is-snap,

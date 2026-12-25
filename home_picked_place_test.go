@@ -119,13 +119,14 @@ func pickedHeldPlace(t *testing.T, layout settings.Layout, width int, answer []a
 			drain(s)
 			tt.Frame()
 		}
-		if again := first(); again != after {
+		if again := first(); max(again-after, after-again) > 0.01 {
 			t.Errorf("YouTube Music's first shelf moved again, from %v to %v", after, again)
 		}
 		return
 	}
 	until(t, s, tt, "Picked for you's songs", func() bool { return tt.HasText("Picked Song") })
-	if after := first(); after != before {
+	// But for what a Mac rounds apart.
+	if after := first(); max(after-before, before-after) > 0.01 {
 		t.Errorf("YouTube Music's first shelf moved from %v to %v as Picked for you came", before, after)
 	}
 	if tt.HasText("Loading") {

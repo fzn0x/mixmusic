@@ -27,6 +27,7 @@ func sheetPager(page *ui.Signal[int], count int, build func(i int)) ui.Element {
 	}
 	d := &pageDrag{c: c, at: ui.NewSignal[float32](0), dragging: ui.NewSignal(false)}
 	settle := &ui.Transition{Animation: ui.Snappy, Pose: true, Colors: true}
+	d.landsOn(box)
 	box.Children(func() {
 		track := ui.Row().Style(style.Dynamic(func() style.Attr {
 			moves := settle
@@ -109,7 +110,12 @@ type pageDrag struct {
 	// across is how far the finger went the other way since it came down,
 	// at side.
 	side, across float32
-	samples      []pageSample
+	// landed is when the finger came down on what drags, by the window's
+	// clock, and from where: what it drags may take it only later.
+	landed  time.Time
+	from    float32
+	samples []pageSample
+	heard   time.Time // when sample last ran, by the window's clock
 }
 
 // pageRests is how long a finger stays where it is before it lifts to have
@@ -120,6 +126,17 @@ const pageRests = 40 * time.Millisecond
 type pageSample struct {
 	t time.Time
 	x float32
+}
+
+// landsOn has d see when a finger comes down on el, which holds what drags.
+// Over what scrolls, or what another drags, MyGo presses it with a finger
+// only once it is on its way, at the time of that move.
+func (d *pageDrag) landsOn(el ui.Element) {
+	el.ObserveInput(func(ev ui.InputEvent) {
+		if ev.Kind == ui.InputPointerDown {
+			d.landed = d.c.Now()
+		}
+	})
 }
 
 func (d *pageDrag) pointer(ev ui.PointerEvent) {
@@ -140,7 +157,7 @@ func (d *pageDrag) pointer(ev ui.PointerEvent) {
 		}
 		d.start, d.side, d.across = x-d.at.Peek(), y, 0
 		d.lo, d.hi = d.bounds()
-		d.samples = d.samples[:0]
+		d.samples, d.from = d.samples[:0], x
 		d.sample(at, x)
 		d.dragging.Set(true)
 		return
@@ -168,10 +185,14 @@ func (d *pageDrag) pointer(ev ui.PointerEvent) {
 	case ui.PointerRelease:
 		// Android tells the lift after the last move, where that was: as
 		// a place of its own, it would slow a throw.
-		if last := d.samples[len(d.samples)-1]; x != last.x || at.Sub(last.t) > pageRests {
+		last := d.samples[len(d.samples)-1]
+		if x != last.x {
 			d.sample(at, x)
 		}
 		pos, velocity := d.at.Peek(), d.velocity()
+		if at.Sub(last.t) > pageRests {
+			velocity = 0
+		}
 		d.dragging.Set(false)
 		d.release(pos, velocity)
 		d.at.Set(0)
@@ -193,14 +214,24 @@ func (d *pageDrag) stop() {
 // sample keeps where the finger was at t, and before, as far back as
 // velocity asks. Of two at one time the last counts: a finger that turns
 // from the pages to the sheet comes down on it where it first came down,
-// and moves to where it is at once. Of two at one place the last counts too:
-// MyGo's beta 15 tells what Android hands over at once each at its own time,
-// but all at the last one's place, as if the finger stood still between
-// frames (#1700).
+// and moves to where it is at once. Of two at one place heard at once the
+// last counts too: MyGo's beta 15 tells what Android hands over at once each
+// at its own time, but all at the last one's place, as if the finger stood
+// still between frames (#1700).
 func (d *pageDrag) sample(t time.Time, x float32) {
-	if n := len(d.samples); n > 0 && (d.samples[n-1].t.Equal(t) || d.samples[n-1].x == x) {
-		d.samples[n-1] = pageSample{t, x}
-		return
+	now := d.c.Now()
+	atOnce := now.Sub(d.heard) < heardAtOnce
+	d.heard = now
+	if n := len(d.samples); n > 0 {
+		last := &d.samples[n-1]
+		if last.t.Equal(t) || last.x == x && atOnce {
+			*last = pageSample{t, x}
+			return
+		}
+		// Nothing told for long, it stood still there until just now.
+		if t.Sub(last.t) > pageRests {
+			last.t = t.Add(-pageRests)
+		}
 	}
 	for len(d.samples) > 1 && t.Sub(d.samples[1].t) >= pageRests {
 		d.samples = append(d.samples[:0], d.samples[1:]...)
@@ -208,22 +239,33 @@ func (d *pageDrag) sample(t time.Time, x float32) {
 	d.samples = append(d.samples, pageSample{t, x})
 }
 
+// heardAtOnce is how soon after one another the moves come that the system
+// hands over together: sooner than any screen's next frame.
+const heardAtOnce = 4 * time.Millisecond
+
 // velocity is how fast the finger went since where it was pageRests before
 // its last place, or somewhat earlier, in DIPs a second. Over its last two
 // places alone, a finger thrown down goes back up: Android's last move of a
 // frame runs ahead, to where it expects the finger, and the lift tells where
-// it last saw it.
+// it last saw it. One held for less than that went as fast as since it came
+// down, or faster if it stood still first.
 func (d *pageDrag) velocity() float32 {
-	last, first := d.samples[len(d.samples)-1], d.samples[0]
-	for _, s := range d.samples {
-		if last.t.Sub(s.t) < pageRests {
-			break
+	speed := func(way float32, in time.Duration) float32 {
+		if in <= 0 {
+			return 0
 		}
-		first = s
+		return way / float32(in.Seconds())
 	}
-	dt := float32(last.t.Sub(first.t).Seconds())
-	if dt <= 0 {
-		return 0
+	last := d.samples[len(d.samples)-1]
+	for i := len(d.samples) - 1; i >= 0; i-- {
+		if s := d.samples[i]; last.t.Sub(s.t) >= pageRests {
+			return speed(last.x-s.x, last.t.Sub(s.t))
+		}
 	}
-	return (last.x - first.x) / dt
+	way, held := last.x-d.from, d.samples[0]
+	whole := speed(way, d.c.Now().Sub(d.landed))
+	if v := speed(last.x-held.x, last.t.Sub(held.t)); v*way > 0 && abs32(v) > abs32(whole) {
+		return v
+	}
+	return whole
 }

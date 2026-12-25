@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"testing"
+	"time"
 
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -317,8 +318,58 @@ func TestAndroidThrowsCount(t *testing.T) {
 	}
 }
 
+// TestShortThrowsCount closes the sheet by a finger that lifts right after
+// the one move told of it, as on a slow phone, and turns a page the same way
+// over a list: MyGo presses what drags only at that move, at its time.
+func TestShortThrowsCount(t *testing.T) {
+	s, tt := sheetShell(t)
+	fingerAlong(tt, pt(195, 220), pt(195, 320))
+	drain(s)
+	settle(tt)
+	if s.phone.sheetSig().Peek() {
+		t.Error("a short throw down leaves the sheet open")
+	}
+	s, tt = longQueueSheet(t)
+	fingerAlong(tt, pt(120, 400), pt(220, 400))
+	drain(s)
+	settle(tt)
+	if s.phone.pages.Peek() == sheetQueue {
+		t.Error("a short throw across Up next doesn't turn its page")
+	}
+}
+
+// TestPageDragToldStill has a finger thrown stop for 100 ms, which Android
+// goes on telling, a frame at a time, and lift: it isn't thrown any more.
+func TestPageDragToldStill(t *testing.T) {
+	var d *pageDrag
+	got := float32(-1)
+	tt := ui.NewTester(func() {
+		d = &pageDrag{c: ui.Current(), down: true, at: ui.NewSignal[float32](0), dragging: ui.NewSignal(false)}
+		d.bounds = func() (float32, float32) { return 0, 800 }
+		d.release = func(_, velocity float32) { got = velocity }
+	}, 100, 100)
+	defer tt.Close()
+	ev := ui.PointerEvent{Kind: ui.PointerPress, Time: 5000}
+	d.pointer(ev)
+	ev.Kind = ui.PointerMove
+	for i := range 6 {
+		tt.Advance(32 * time.Millisecond)
+		ev.Time += 32
+		if i < 3 {
+			ev.Window.Y += 96 // 3,000 a second
+		}
+		d.pointer(ev)
+	}
+	ev.Kind = ui.PointerRelease
+	d.pointer(ev)
+	if got < 0 || got > pageFlingSpeed {
+		t.Errorf("lifted after 100 ms told still, it goes at %v", got)
+	}
+}
+
 // TestPageDragStops tells of a finger that stood still before it lifted, or
-// turned back, by that and not by how it went before.
+// turned back, by that and not by how it went before; and of one that stood
+// still first, by how it went after.
 func TestPageDragStops(t *testing.T) {
 	var got float32
 	throw := func(after func(d *pageDrag, ev ui.PointerEvent)) float32 {
@@ -367,5 +418,16 @@ func TestPageDragStops(t *testing.T) {
 		d.pointer(ev)
 	}); v > -pageFlingSpeed {
 		t.Errorf("thrown back up, it goes at %v", v)
+	}
+	if v := throw(func(d *pageDrag, ev ui.PointerEvent) {
+		ev.Time += 300
+		for range 5 {
+			ev.Time, ev.Window.Y = ev.Time+8, ev.Window.Y+16
+			d.pointer(ev)
+		}
+		ev.Kind = ui.PointerRelease
+		d.pointer(ev)
+	}); v < pageFlingSpeed {
+		t.Errorf("thrown after 300 ms still, it goes at %v", v)
 	}
 }

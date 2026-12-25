@@ -5,7 +5,7 @@ import { pages } from "./pages.js";
 // Rules of axe that are turned off, each with its reason. None for now.
 const off = [];
 
-// Each page loads once, and its four checks run on that load, each a step
+// Each page loads once, and its checks run on that load, each a step
 // of its own (#1207): loading a page for each check took most of the time
 // they took together. A check that fails names itself, as its step, and
 // the page, and the checks after it still run.
@@ -18,6 +18,11 @@ for (const { name, path } of pages) {
         expect.soft(seen.console, "console errors").toEqual([]);
         expect.soft(seen.failed, "failed requests").toEqual([]);
         expect.soft(seen.outside, "requests to addresses outside the site").toEqual([]);
+      });
+
+      await test.step("names its one address to search engines, unless they skip it", async () => {
+        const [canonical, robots] = await page.evaluate(() => [document.querySelector("link[rel=canonical]")?.href, document.querySelector("meta[name=robots]")?.content]);
+        if (robots !== "noindex") expect.soft(canonical, "canonical link").toBe(`https://mixmusic.functionx.dev${path}`);
       });
 
       await test.step("does not scroll sideways", async () => {

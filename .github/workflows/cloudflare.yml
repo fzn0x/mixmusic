@@ -2,11 +2,11 @@ name: Cloudflare
 
 # Builds the site in site/ as pages.yml does, for its copy on Cloudflare at
 # https://mixmusic.functionx.dev, and deploys it there as the Worker of
-# site/wrangler.jsonc, which only serves the built files. Pull requests that
-# change what the site is built from build it and check the Worker without
-# deploying it, and keep the build as the site-cloudflare artifact. Pushes to
-# main deploy it, with the repository's CLOUDFLARE_API_TOKEN and
-# CLOUDFLARE_ACCOUNT_ID secrets.
+# site/wrangler.jsonc, which serves the built files, and the F-Droid
+# repository's (site/worker.mjs). Pull requests that change what the site is
+# built from build it and check the Worker without deploying it, and keep the
+# build as the site-cloudflare artifact. Pushes to main deploy it, with the
+# repository's CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets.
 on:
   push:
     branches: [main]

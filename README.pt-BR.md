@@ -149,7 +149,7 @@ Um gerenciador de pacotes também pode instalá-lo e mantê-lo atualizado:
 - **Android**, com o [F-Droid](https://f-droid.org), ou outro app que leia os repositórios dele. No F-Droid, abra Configurações › Repositórios, adicione o repositório do próprio MixMusic, com o endereço abaixo, e procure por MixMusic. O F-Droid então oferece cada versão. O [guia de primeiros passos](docs/getting-started.md#install) (em inglês) tem um código para escanear.
 
   ```text
-  https://fzn0x.github.io/fdroid/repo?fingerprint=3D6FE8C1C678DEA97A8967DFFC47359D90D133B56DF4D212D060072A1D7083A8
+  https://mixmusic.functionx.dev/fdroid/repo?fingerprint=3D6FE8C1C678DEA97A8967DFFC47359D90D133B56DF4D212D060072A1D7083A8
   ```
 
 ## Comunidade

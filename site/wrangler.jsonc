@@ -1,6 +1,7 @@
 // The site's home on Cloudflare: a Worker that serves the files Zola builds
-// into site/public, at https://mixmusic.functionx.dev, and runs no code of
-// its own. .github/workflows/cloudflare.yml builds and deploys it. To deploy
+// into site/public, at https://mixmusic.functionx.dev, and MixMusic's F-Droid
+// repository with them (worker.mjs).
+// .github/workflows/cloudflare.yml builds and deploys it. To deploy
 // it by hand, build the site with that base URL first, and write its
 // robots.txt as cloudflare.yml does:
 //
@@ -11,8 +12,12 @@
 {
   "name": "mixmusic-site",
   "compatibility_date": "2026-11-01",
+  "main": "./worker.mjs",
   "assets": {
     "directory": "./public",
+    "binding": "ASSETS",
+    // The F-Droid repository's files are on GitHub, never among the site's.
+    "run_worker_first": ["/fdroid/repo", "/fdroid/repo/*"],
     // Zola makes public/404.html from templates/404.html.
     "not_found_handling": "404-page"
   },

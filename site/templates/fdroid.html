@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{#- The page of MixMusic's own F-Droid repository, at /fdroid/ (#1465). On
+    mixmusic.functionx.dev, worker.mjs answers for the repository itself, at
+    /fdroid/repo, and sends a browser that opens its address here. The test
+    of tools/fdroid keeps the address right. #}
+
+{%- block title %}{{ page.title }} · MixMusic{% endblock title %}
+{%- block description %}{{ page.description }}{% endblock description %}
+{%- block meta %}
+  {%- set social_base = config.extra.canonical_url | trim_end(pat='/') %}
+  {%- set social_title = page.title ~ " · MixMusic" %}
+  {%- set social_description = page.description %}
+  {%- set social_url = social_base ~ current_path %}
+  {%- set social_kind = "website" %}
+  {% include "partials/social.html" %}
+{%- endblock meta %}
+{%- block head %}
+  <script src="{{ get_url(path='copy.js') }}" defer></script>
+  <style>
+    .fdroid { max-width: 44rem; margin: 0 auto; padding: clamp(32px, 7vw, 80px) 24px 24px; }
+    .fdroid h1 span { white-space: nowrap; }
+    .fdroid pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+{%- endblock head %}
+
+{%- block body %}
+  {%- set address = "https://mixmusic.functionx.dev/fdroid/repo?fingerprint=3D6FE8C1C678DEA97A8967DFFC47359D90D133B56DF4D212D060072A1D7083A8" %}
+  {%- set install = get_url(path='@/docs/getting-started/index.md') %}
+  <main id="content" class="fdroid prose">
+    <h1>MixMusic's <span>F-Droid</span> repository</h1>
+    <p>With it, <a href="https://f-droid.org">F-Droid</a>, or another app that reads its repositories, installs MixMusic on your Android phone or tablet, and offers you each release.</p>
+
+    <h2>On the phone</h2>
+    <p>With F-Droid installed, this opens the repository in it. Add it there, then search for MixMusic and install it.</p>
+    <p><a class="btn btn-filled" href="{{ address | replace(from='https://', to='fdroidrepos://') }}">Add it to F-Droid</a></p>
+
+    <h2>From another screen</h2>
+    <p>In F-Droid on the phone, open Settings › Repositories, tap <strong>+</strong>, and scan this code:</p>
+    <p><img src="{{ install }}fdroid.png" width="212" height="212" alt="A QR code of the repository's address" /></p>
+
+    <h2>By its address</h2>
+    <p>Or enter the address there:</p>
+    <pre data-copy="Copy the address"><code>{{ address }}</code></pre>
+
+    <h2>What it holds</h2>
+    <ul>
+      <li>The last three releases, a while after GitHub has them, as the APK that works on every chip.</li>
+      <li>It is the same MixMusic, with the same signature: it updates one you installed from GitHub or with Obtainium, and they update it.</li>
+      <li>F-Droid shows two notes on it. YouTube Music and Spotify aren't free network services, and from 0.5.15 the APK holds Discord's Social SDK, which is closed source.</li>
+    </ul>
+    <p><a href="{{ install }}#install">Every way to install MixMusic</a></p>
+  </main>
+{%- endblock body %}

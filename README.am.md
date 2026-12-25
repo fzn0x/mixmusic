@@ -158,7 +158,7 @@ MixMusic macOS 13 ወይም ከዚያ በኋላ ያለውን ይፈልጋል፤ 
 - **Android**፣ በ[F-Droid](https://f-droid.org)፣ ወይም ማከማቻዎቹን በሚያነብ ሌላ መተግበሪያ። በF-Droid ውስጥ ቅንብሮች › ማከማቻዎች የሚለውን ይክፈቱ፣ ከታች ባለው አድራሻ የMixMusicን የራሱ ማከማቻ ያክሉ፣ ከዚያ MixMusicን ይፈልጉ። ከዚያ በኋላ F-Droid እያንዳንዱን ልቀት ያቀርባል። [የመጀመሪያ መመሪያው](docs/getting-started.md#install) (በእንግሊዝኛ) የሚቃኝ ኮድ አለው።
 
   ```text
-  https://fzn0x.github.io/fdroid/repo?fingerprint=3D6FE8C1C678DEA97A8967DFFC47359D90D133B56DF4D212D060072A1D7083A8
+  https://mixmusic.functionx.dev/fdroid/repo?fingerprint=3D6FE8C1C678DEA97A8967DFFC47359D90D133B56DF4D212D060072A1D7083A8
   ```
 
 ## ማህበረሰብ

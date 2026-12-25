@@ -156,7 +156,7 @@ A package manager can install it too, and keep it up to date:
 - **Android**, with [F-Droid](https://f-droid.org), or another app that reads its repositories. In F-Droid, open Settings › Repositories, add MixMusic's own repository, the address below, and search for MixMusic. F-Droid then offers each release. [Getting started](docs/getting-started.md#install) has a code to scan.
 
   ```text
-  https://fzn0x.github.io/fdroid/repo?fingerprint=3D6FE8C1C678DEA97A8967DFFC47359D90D133B56DF4D212D060072A1D7083A8
+  https://mixmusic.functionx.dev/fdroid/repo?fingerprint=3D6FE8C1C678DEA97A8967DFFC47359D90D133B56DF4D212D060072A1D7083A8
   ```
 
 - **iPhone and iPad**, from MixMusic 0.5.15, with [AltStore Classic](https://faq.altstore.io) or [SideStore](https://docs.sidestore.io), which sign it with your own Apple ID, a free one too. Add the source below, and install MixMusic from it. [Getting started](docs/getting-started.md#install) tells what they need, and how Sideloadly installs the release's IPA.

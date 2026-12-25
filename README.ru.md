@@ -159,7 +159,7 @@ MixMusic нужен macOS 13 или новее, а в Linux — GTK 4.14 с WebK
 - **Android**, через [F-Droid](https://f-droid.org) или другое приложение, которое читает его репозитории. В F-Droid откройте «Настройки» › «Репозитории», добавьте собственный репозиторий MixMusic по адресу ниже и найдите MixMusic. После этого F-Droid будет предлагать каждый релиз. В [руководстве по началу работы](docs/getting-started.md#install) (на английском) есть код для сканирования.
 
   ```text
-  https://fzn0x.github.io/fdroid/repo?fingerprint=3D6FE8C1C678DEA97A8967DFFC47359D90D133B56DF4D212D060072A1D7083A8
+  https://mixmusic.functionx.dev/fdroid/repo?fingerprint=3D6FE8C1C678DEA97A8967DFFC47359D90D133B56DF4D212D060072A1D7083A8
   ```
 
 ## Сообщество

@@ -51,6 +51,10 @@ type castServer struct {
 	// from another address was turned away.
 	served  map[string]castServed
 	refused bool
+	// held are the files the songs cast and queued play from, by their paths
+	// of the proxy: a device asks for a song in parts, and gets them all of
+	// the one it started with (#1662).
+	held map[string]*stream.Held
 }
 
 // castServed is what an address handed to a device serves: a path of the
@@ -88,7 +92,7 @@ func serveCast(local, device net.IP, proxy http.Handler, dlna bool) (*castServer
 		return nil, err
 	}
 	s := &castServer{ln: ln, token: hex.EncodeToString(b[:]), device: device, proxy: proxy, dlna: dlna,
-		served: map[string]castServed{}}
+		served: map[string]castServed{}, held: map[string]*stream.Held{}}
 	s.srv = &http.Server{Handler: s, ReadHeaderTimeout: 10 * time.Second}
 	if dlna {
 		ln = netutil.LimitListener(ln, castConns)
@@ -119,6 +123,44 @@ func (s *castServer) keep(of ...string) {
 			delete(s.served, at)
 		}
 	}
+	for path := range s.held {
+		if !slices.ContainsFunc(of, func(of string) bool { return castKey(of) == castKey(path) }) {
+			delete(s.held, path)
+		}
+	}
+}
+
+// anew has the song of the stream of play from the file found next, as it's
+// cast again: the one it started with may be gone from YouTube.
+func (s *castServer) anew(of string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for path := range s.held {
+		if castKey(path) == castKey(of) {
+			delete(s.held, path)
+		}
+	}
+}
+
+// holds is the file the song at path, a path of the proxy, plays from.
+func (s *castServer) holds(path string) *stream.Held {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	h := s.held[path]
+	if h == nil {
+		h = stream.NewHeld()
+		s.held[path] = h
+	}
+	return h
+}
+
+// castKey is the audio key of the video that a path of the proxy, or the
+// address of a stream the player plays, is of, or "".
+func castKey(path string) string {
+	_, key, _ := strings.Cut(path, stream.Path(""))
+	key, _, _ = strings.Cut(key, "/")
+	key, _, _ = strings.Cut(key, "?")
+	return key
 }
 
 // streamKey is the address of a stream the player plays, without its
@@ -183,7 +225,7 @@ func (s *castServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	r2 := r.Clone(r.Context())
 	r2.URL.Path = "/" + path
 	r2.URL.RawPath = ""
-	s.proxy.ServeHTTP(w, r2)
+	s.proxy.ServeHTTP(s.holds(r2.URL.Path).Writer(w), r2)
 }
 
 // turnedAway logs, once, that a request from an address other than the

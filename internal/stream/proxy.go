@@ -153,16 +153,15 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	p.setFailure(videoID, nil)
 	// A song under way goes on in the stream it started with, or a copy of
-	// it on this computer (fromHere), whatever a search finds now: another
-	// quality is another file (#1593).
-	src, _ := w.(*sourceWriter)
+	// it on this computer, whatever a search finds now (onefile.go).
+	src := clientOf(w)
 	held, holds := src.started()
 	// What is kept holds stereo audio only: 5.1 surround audio comes from
 	// the cache or YouTube, and with no network fails, which the player
 	// plays in stereo instead.
 	// The stream a track started with signed out plays to its end from
 	// YouTube (ResolveFirst): neither what is kept nor the cache holds it.
-	if !surround && !aac && !signedOut && p.Kept != nil && fromHere(w, func() bool { return p.Kept.Serve(w, r, videoID) }) {
+	if !surround && !aac && !signedOut && p.Kept != nil && src.fromHere(func() bool { return p.Kept.Serve(w, r, videoID) }) {
 		return
 	}
 	key := videoID
@@ -172,7 +171,7 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case aac:
 		key = AACKey(videoID)
 	}
-	if p.Cache != nil && !signedOut && fromHere(w, func() bool { return p.Cache.Serve(w, r, key) }) {
+	if p.Cache != nil && !signedOut && src.fromHere(func() bool { return p.Cache.Serve(w, r, key) }) {
 		return
 	}
 	find := func() (Stream, error) {
@@ -254,7 +253,10 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer first.Close()
-	src.start(s)
+	if !src.start(s) {
+		p.fail(w, videoID, errChanged)
+		return
+	}
 
 	h := w.Header()
 	h.Set("Content-Type", s.MimeType)

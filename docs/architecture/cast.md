@@ -156,7 +156,13 @@ on FCast receivers.
   128-bit token. It serves the file of a song on this computer, and the
   cover the index keeps of it, at the addresses handed to the device, only
   while that track is the one cast or one queued on the device after it
-  (`castServer.keep`), and no other path. A request from another address
+  (`castServer.keep`), and no other path. A device asks for a song in
+  parts, with requests that know nothing of each other: all are answered
+  from the file the first came from (`stream.Held`), until the song is cast
+  again (`castServer.anew`), though its quality changed or a download was
+  made since (#1662). A renderer goes on by itself to the song it was handed
+  ahead, and only tells that the one before ended: the load that follows
+  keeps that song's file (`castOut.went`). A request from another address
   is turned away, and the log tells it once: which speaker of a group
   fetches the audio is to be checked on a real group, where the one that
   leads it is taken to. A renderer or a receiver fetches the addresses handed to

@@ -20,8 +20,8 @@ import (
 // an Android phone's 360 by 800.
 var testPhones = [][2]int{{390, 844}, {360, 800}}
 
-// tabBarHeight is the height of the phone's bar of tabs, as MyGo draws it
-// on the system the tests run on.
+// tabBarHeight is the height of the phone's bar of tabs, as footTabs draws
+// it on the system the tests run on.
 func tabBarHeight() float32 {
 	if mobile.Current() == mobile.Cupertino {
 		return 49
@@ -481,6 +481,49 @@ func TestPagesKeepTheirOwnPlace(t *testing.T) {
 		settle(tt)
 		if y := sc.Y(); y != 100 {
 			t.Errorf("%d wide, scrolled to 100, the page went to %v as the window shrank", w, y)
+		}
+	}
+}
+
+// TestPhoneTabsTold reads the phone's bar as screen readers get it, on Home
+// and once Library is chosen: the tab chosen, and no other, is told. On a
+// phone they are buttons, one of them selected, in no list that would be a
+// stop without a name: MyGo never tells Android which of its tabs is
+// (egoist/mygo#4616). In a computer's narrow window they are a list's tabs.
+func TestPhoneTabsTold(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	for _, phone := range []bool{true, false} {
+		onPhone = phone
+		s := newTestShell(t)
+		tt := testerOf(t, s, 360, 800)
+		show(s, tt, "/")
+		role := ui.RoleTab
+		if phone {
+			role = ui.RoleButton
+		}
+		for _, chosen := range []int{0, 2} {
+			tapTab(s, tt, 360, 800, 0, chosen)
+			for i, tab := range phoneTabs {
+				name := s.lk.words(tab.label())
+				told := 0
+				for _, a := range tt.AccessAll() {
+					if a.Name != name || a.Bounds.Y < 800-tabBarHeight() {
+						continue
+					}
+					told++
+					if a.Role != role || a.Selected != (i == chosen) {
+						t.Errorf("phone %v, tab %d chosen: %q has role %d, selected %v", phone, chosen, name, a.Role, a.Selected)
+					}
+				}
+				if told != 1 {
+					t.Errorf("phone %v: %q is read %d times", phone, name, told)
+				}
+			}
+			for _, a := range tt.AccessAll() {
+				if phone && a.Role == ui.RoleTabList {
+					t.Errorf("a phone's bar is a list of tabs, named %q", a.Name)
+				}
+			}
 		}
 	}
 }

@@ -60,7 +60,8 @@ grep -q "MixMusic ci0001" dns-sd-browse.txt ||
 	echo "::warning::The Mac's own Bonjour didn't list the runner's computer within 10 s."
 found=0
 if mygo-automation open --socket /tmp/mixmusic.sock; then
-	more=$(mygo-automation snapshot | sed -n 's/^ *\(@e[0-9]*\) \[tab\] "More".*/\1/p' | head -n 1)
+	# The tabs along the foot are buttons on a phone (footTabs), after the page.
+	more=$(mygo-automation snapshot | sed -n 's/^ *\(@e[0-9]*\) \[button\] "More".*/\1/p' | tail -n 1)
 	if [ -n "$more" ] && mygo-automation press "$more" --settle >/dev/null &&
 		mygo-automation press key=more-remote --settle >/dev/null &&
 		mygo-automation wait key=computer-ci0001 --timeout 60000; then

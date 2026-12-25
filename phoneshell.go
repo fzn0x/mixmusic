@@ -199,12 +199,6 @@ func (s *shell) phoneTopBar() {
 // Search, Library and More. A tab shows its page afresh, as the first of
 // the history, as a phone's tabs do: there is no way back to another tab.
 func (s *shell) phoneTabBar() {
-	k := &s.lk
-	buttons := make([]mobile.BarButton, len(phoneTabs))
-	for i, t := range phoneTabs {
-		svg := icon(t.icon)
-		buttons[i] = mobile.BarButton{Label: k.words(t.label()), Icon: func(p *ui.Painter, r ui.Rect, ink mygostyle.Color) { p.Icon(svg, r, ink) }}
-	}
 	tab := s.phone.tabSig()
 	// The tab follows the page; one no tab holds leaves it.
 	ui.Watch(func() int { return tabOf(s.router.Path()) }, func(t, _ int) {
@@ -212,7 +206,7 @@ func (s *shell) phoneTabBar() {
 			tab.Set(t)
 		}
 	})
-	mobile.BottomBar(tab, buttons...).Key("phone-tabs")
+	s.footTabs(tab).Key("phone-tabs")
 	// A tab chosen shows its page; one the page being at it chose already
 	// (usePhone) shows nothing again.
 	at := tab.Peek()
@@ -224,6 +218,68 @@ func (s *shell) phoneTabBar() {
 		at = i
 		if i != was && i >= 0 && i < len(phoneTabs) && tabOf(s.router.Path()) != i {
 			s.toTab(phoneTabs[i].path)
+		}
+	})
+}
+
+// footTabs is that bar, with chosen its tab. It looks as MyGo's own,
+// mobile.BottomBar, and differs in what a phone's screen reader gets. MyGo
+// never tells Android which tab of its own bar is chosen (egoist/mygo#4616),
+// and both systems stop at the bar as at a thing without a name. So the tabs
+// are buttons there, which do say that they are selected.
+func (s *shell) footTabs(chosen *ui.Signal[int]) ui.Element {
+	cupertino := mobile.Current() == mobile.Cupertino
+	height, size := float32(80), float32(12)
+	if cupertino {
+		height, size = 49, 10
+	}
+	safe := ui.Current().SafeArea()
+	bar := ui.Row().BaseStyle(mygostyle.Direction(mygostyle.Horizontal), mygostyle.Width(mygostyle.Fill), mygostyle.Background(mygostyle.Palette.Surface), mygostyle.NoShrink(true))
+	if !onPhone {
+		bar.Role(ui.RoleTabList)
+	}
+	// The keyboard covers it: more at the bottom than the system's own bars.
+	bar.Hidden(func() bool { return safe.Get().Bottom > 120 })
+	return bar.Children(func() {
+		// Its ground goes on under the home bar, down to the window's edge.
+		ui.Box().Style(mygostyle.Dynamic(func() mygostyle.Attr {
+			return mygostyle.Of(mygostyle.Position(mygostyle.Absolute), mygostyle.Left(0), mygostyle.Right(0), mygostyle.Top(mygostyle.Percent(100)),
+				mygostyle.Height(safe.Get().Bottom), mygostyle.Background(mygostyle.Palette.Surface))
+		}))
+		for i, t := range phoneTabs {
+			label, svg := s.lk.words(t.label()), icon(t.icon)
+			on := func() bool { return chosen.Get() == i }
+			ink := func() mygostyle.Color {
+				if on() {
+					return mygostyle.Palette.Accent
+				}
+				return mygostyle.Palette.TextMuted
+			}
+			item := ui.Column().Style(mygostyle.Grow(1), mygostyle.Height(height), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center), mygostyle.Gap(2)).
+				Label(label).OnClick(func() { chosen.Set(i) })
+			if onPhone {
+				item.Role(ui.RoleButton).AccessSelected(on)
+			} else {
+				item.Role(ui.RoleTab).Checked(on)
+			}
+			item.Children(func() {
+				pic := ui.Box().Style(mygostyle.Dynamic(func() mygostyle.Attr {
+					if !cupertino && on() {
+						return mygostyle.Of(mygostyle.Width(56), mygostyle.Height(32), mygostyle.Radius(16), mygostyle.Background(mygostyle.Palette.Accent.Alpha(0.18)))
+					}
+					return mygostyle.Of(mygostyle.Width(28), mygostyle.Height(24))
+				}))
+				pic.Draw(func(p *ui.Painter, r ui.Rect) {
+					p.Icon(svg, ui.Rect{X: r.X + (r.W-24)/2, Y: r.Y + (r.H-24)/2, W: 24, H: 24}, ui.Untrack(ink))
+				})
+				ui.Effect(func() {
+					on()
+					pic.Repaint()
+				})
+				ui.Text(label).Style(mygostyle.Dynamic(func() mygostyle.Attr {
+					return mygostyle.Of(mygostyle.FontSize(size), mygostyle.TextColor(ink()), mygostyle.NoWrap(true))
+				}))
+			})
 		}
 	})
 }

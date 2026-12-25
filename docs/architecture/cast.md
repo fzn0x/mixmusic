@@ -160,7 +160,10 @@ on FCast receivers.
   parts, with requests that know nothing of each other: all are answered
   from the file the first came from (`stream.Held`), until the song is cast
   again (`castServer.anew`), though its quality changed or a download was
-  made since (#1662). A renderer goes on by itself to the song it was handed
+  made since (#1662). Its address has a number before the path then
+  (`castServer.turn`): Chrome keeps what it fetched of an address for some
+  minutes, though told not to, and asked for the rest of the first file in
+  the second. A renderer goes on by itself to the song it was handed
   ahead, and only tells that the one before ended: the load that follows
   keeps that song's file (`castOut.went`). A request from another address
   is turned away, and the log tells it once: which speaker of a group

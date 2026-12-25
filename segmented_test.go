@@ -11,18 +11,31 @@ import (
 	"github.com/fzn0x/mixmusic/locales"
 )
 
+// chosenSegment shows Download quality in the settings, with q chosen, and
+// tells where q's segment, of label, is in the window.
+func chosenSegment(t *testing.T, s *shell, q settings.DownloadQuality, label string) (*ui.Tester, ui.Rect) {
+	t.Helper()
+	s.setPref(func(st *settings.Settings) { st.DownloadQuality = q })
+	tt := testerOf(t, s, 1280, 800)
+	show(s, tt, settingsPath("playback", locales.DownloadQualityTitle()))
+	r, ok := tt.Find(label)
+	if !ok {
+		t.Fatalf("no segment %s: %q", label, tt.Texts())
+	}
+	c, want := tt.Image().RGBAAt(int(r.X+r.W/2), int(r.Y)+2), nrgba(s.lk.accentRaw)
+	if c.R != want.R || c.G != want.G || c.B != want.B {
+		t.Fatalf("no chosen segment is drawn at %v: %v there, not %v", r, c, want)
+	}
+	return tt, r
+}
+
 // TestSegmentFloodKeepsCorners keeps the chosen segment's flood within the
 // track's rounded corners: in Mochi, of round corners, its square corner
 // stood out of them.
 func TestSegmentFloodKeepsCorners(t *testing.T) {
 	s := newTestShell(t)
 	wear(s, "mochi", nil)
-	tt := testerOf(t, s, 1280, 2400)
-	show(s, tt, "/settings/playback")
-	r, ok := tt.Find("best")
-	if !ok {
-		t.Fatalf("no segment best: %q", tt.Texts())
-	}
+	tt, r := chosenSegment(t, s, settings.DownloadFollow, locales.DownloadQualityFollow())
 	c, want := tt.Image().RGBAAt(int(r.X)+1, int(r.Y)+1), nrgba(s.lk.accentRaw)
 	if c.R == want.R && c.G == want.G && c.B == want.B {
 		t.Errorf("the chosen segment floods its corner out of the track's: %v", c)
@@ -51,12 +64,7 @@ func TestSegmentLabelsWhole(t *testing.T) {
 		}
 		return n
 	}
-	tt := testerOf(t, s, 1280, 2400)
-	show(s, tt, "/settings/playback")
-	r, ok := tt.Find("best")
-	if !ok {
-		t.Fatalf("no segment best: %q", tt.Texts())
-	}
+	tt, r := chosenSegment(t, s, settings.DownloadBest, "best")
 	inSegment := ink(tt.Image(), r)
 	whole := partTester(t, s, func() {
 		c := ui.Current()

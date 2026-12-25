@@ -203,12 +203,11 @@ func (p *presence) updateLocked(d settings.Desktop, np NowPlaying) {
 
 // woke tells Discord what plays again, as MixMusic comes back to the
 // foreground: a phone's client calls its module, which it left alone a
-// while after the Discord app was missing or MixMusic showed no window
-// (#1151). The status may have gone with MixMusic's window, which the
-// module reaches the Discord app through, and the player sends no report
-// while paused: so the newest report goes again at once, whatever was
-// shown, beside the caller, MyGo's main thread (phoneWokeRun), read as it
-// goes, so that a report that came meanwhile wins.
+// while after the Discord app was missing (#1151). The status may have
+// gone meanwhile, as with a Discord app that Android ended, and the player
+// sends no report while paused: so the newest report goes again at once,
+// whatever was shown, beside the caller, MyGo's main thread (phoneWokeRun),
+// read as it goes, so that a report that came meanwhile wins.
 func (p *presence) woke() {
 	p.mu.Lock()
 	c, ok := p.client.(*phonePresence)

@@ -578,11 +578,6 @@ func (c *phonePresence) call(ctx context.Context, clearing bool, f func(discordp
 		}
 		keepPhoneAccount("", gen)
 		return discord.ErrNotRunning
-	case errors.Is(err, discordphone.ErrNoWindow):
-		// Until MixMusic's window shows again, which ends the wait
-		// (woke): the Discord app may well be there.
-		c.quiet()
-		return discord.ErrNotRunning
 	case err != nil && waited && ctx.Err() != nil:
 		// The wait for its place, or for its turn, left the module less
 		// than ctx's time: the next report tries again.

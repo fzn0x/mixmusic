@@ -48,10 +48,10 @@ type Presence interface {
 	// number Discord's developer portal shows, which names it: the SDK's
 	// Client::SetApplicationId, an Activity of a's fields, and
 	// Client::UpdateRichPresence. It returns ErrNoDiscord while the Discord
-	// app isn't installed or isn't signed in, and ErrNoWindow while
-	// MixMusic shows no window. On iOS appID is the build's application
-	// (Account.App), and Set returns ErrNotLinked while no account is
-	// linked; it refreshes the account's token as it nears its end.
+	// app isn't installed or isn't signed in. On iOS appID is the build's
+	// application (Account.App), and Set returns ErrNotLinked while no
+	// account is linked; it refreshes the account's token as it nears its
+	// end.
 	Set(ctx context.Context, appID string, a Activity) error
 	// Clear removes the status.
 	Clear(ctx context.Context) error
@@ -116,12 +116,6 @@ var ErrNotLinked = native.NewError("not_linked")
 // from the Discord app without deciding tells nothing: Link waits until
 // its context ends, which Settings' cancel ends.
 var ErrCanceled = native.NewError("canceled")
-
-// ErrNoWindow is returned while MixMusic shows no window, as once it was
-// swiped away from the recent apps while music plays: the SDK reaches the
-// Discord app through MixMusic's activity, and Android ends what a closed
-// one reached. The status shows again once MixMusic's window does.
-var ErrNoWindow = native.NewError("no_window")
 
 // ActivityType is what a status shows the user doing: the SDK's
 // discordpp::ActivityTypes.

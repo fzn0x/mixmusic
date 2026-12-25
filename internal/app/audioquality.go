@@ -62,6 +62,8 @@ type AudioQuality struct {
 	Float                bool
 	// Channels is 2 for stereo, 6 for 5.1 surround.
 	Channels int
+	// YouTube is set for YouTube's audio, streamed or a copy of it.
+	YouTube bool
 	// Smaller is set for a copy a music server made smaller.
 	Smaller bool
 	// Tier is what a service names it, when it tells no more.
@@ -113,6 +115,7 @@ func QualityOf(info TrackInfo) AudioQuality {
 	case streamed:
 		q.SampleRate = pl.SampleRate
 	}
+	q.YouTube = sv == nil && pl == nil && info.Share == nil && !info.Radio && q.From != FromFile
 	q.Smaller = found && !sv.Original
 	if e := info.Engine; e != nil {
 		q.Output, q.OutputRate = e.Played, e.Rate
@@ -238,13 +241,12 @@ var madeAt = []float64{32, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320
 // shortBitrate is the bitrate, in kbit/s, for a badge: in tens, as Opus's
 // changes from song to song, but as a server or a plugin tells it. A file's
 // average, its tags among it, is the one its MP3 or AAC was made at when it
-// is within 2% of that; an AAC of YouTube's, downloaded or cached, is told
-// as its stream is.
+// is within 2% of that; a copy of YouTube's AAC is told as its stream is.
 func (q AudioQuality) shortBitrate() int {
 	if !q.Average && q.From != FromStream || q.Bitrate < 10 {
 		return int(math.Round(q.Bitrate))
 	}
-	if q.Average && (q.Codec == "MP3" || q.Codec == "AAC" && q.From == FromFile) {
+	if q.Average && (q.Codec == "MP3" || q.Codec == "AAC" && !q.YouTube) {
 		for _, made := range madeAt {
 			if math.Abs(q.Bitrate-made) <= made/50 {
 				return int(made)

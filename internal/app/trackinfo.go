@@ -75,8 +75,8 @@ type TrackInfo struct {
 	// Plugin is the source of music a plugin adds, of a track of it
 	// (#918).
 	Plugin *TrackPlugin
-	// Share is the file of a network share it plays from, while the offline
-	// cache doesn't hold it.
+	// Share is the file of a network share it is, which it plays from
+	// unless File is the offline cache's copy of it.
 	Share *TrackShare
 	// Radio is set for a radio station.
 	Radio bool
@@ -117,7 +117,7 @@ type TrackInfo struct {
 	Trim, LoudnessLevel     float64
 }
 
-// TrackShare is a file of a network share, which a track plays from.
+// TrackShare is a file of a network share.
 type TrackShare struct {
 	// Size is its size, in bytes, as the last scan found it.
 	Size int64
@@ -220,9 +220,7 @@ func (a *App) trackInfo(ctx context.Context, t media.Track, now *player.Source, 
 				info.File = read(FileCache, p, true)
 			}
 		}
-		if info.File == nil {
-			info.Share = &TrackShare{Size: e.Size}
-		}
+		info.Share = &TrackShare{Size: e.Size}
 		info.engine(a, now)
 		return info, ctx.Err()
 	}

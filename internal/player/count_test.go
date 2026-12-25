@@ -58,6 +58,32 @@ func TestCountWithoutLength(t *testing.T) {
 	h.wait("c counted", func(*Player) bool { return slices.Equal(h.played(), []string{"yt:b", "yt:c"}) })
 }
 
+// TestPausedTrackNotCounted counts no track that waits paused past where it
+// counts, as one of a queue switched back to, until it plays on.
+func TestPausedTrackNotCounted(t *testing.T) {
+	h := newHarness(t, Saved{})
+	h.p.PlayTracks(noLength("a"), 0)
+	h.wait("a playing", playing("a"))
+	h.p.Time(21*time.Second, 0)
+	h.p.Await()
+	first := h.p.State().QueueID
+	h.p.NewQueue()
+	h.wait("a new queue", func(p *Player) bool { return p.s.QueueID != first })
+	h.p.PlayTracks(tracks("b"), 0)
+	h.wait("b playing", playing("b"))
+	h.p.SwitchQueue(first)
+	h.wait("a waiting paused", func(p *Player) bool { return p.s.QueueID == first && p.paused && p.s.Source != nil })
+	// The engine tells where it waits, then the length its stream tells.
+	h.p.Time(21*time.Second, 0)
+	h.p.Time(21*time.Second, 40*time.Second)
+	h.p.Await()
+	h.noneCounted("while it waits paused")
+	h.p.Toggle()
+	h.wait("a playing on", playing("a"))
+	h.p.Time(22*time.Second, 40*time.Second)
+	h.wait("a counted", func(*Player) bool { return slices.Equal(h.played(), []string{"yt:a"}) })
+}
+
 // TestFailedTrackNotCounted counts neither a track listed without its
 // length whose stream fails as it opens, nor the next one as it starts.
 func TestFailedTrackNotCounted(t *testing.T) {

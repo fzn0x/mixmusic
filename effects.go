@@ -124,7 +124,11 @@ func (s *shell) ground(root ui.Element) { s.groundOf(root, false) }
 // what moves holds still.
 func (s *shell) groundOf(root ui.Element, mini bool) {
 	root.Draw(func(p *ui.Painter, r ui.Rect) {
-		if paint := s.groundPaintOf(mini); paint != nil {
+		paint := s.groundPaintOf(mini)
+		if !mini && !onPhone {
+			s.pagesFade(paint != nil)
+		}
+		if paint != nil {
 			paint(p, r)
 		}
 	})
@@ -164,6 +168,47 @@ func (s *shell) groundOn(e ui.Element) {
 	})
 }
 
+// carryGround has the page of r, on a phone, paint the window's ground under
+// what it shows while the router moves pages, by itself or with a finger that
+// goes back: a page that slides lies on the theme's flat background, to cover
+// the one under it, which hid the ground until the page was there. At rest it
+// paints none, and the window's own shows through.
+func (s *shell) carryGround(r *ui.Route) {
+	page := r.Page()
+	size := ui.Current().Size()
+	moving := false
+	ui.Watch(s.router.Transitioning, func(now, _ bool) {
+		moving = now
+		page.Repaint()
+	})
+	page.Draw(func(p *ui.Painter, box ui.Rect) {
+		if !moving {
+			return
+		}
+		paint := s.groundPaint()
+		if paint == nil {
+			return
+		}
+		// Over the page's own background, as a ground that lets some through,
+		// as Greenroom's wash, would else lie on the window's too.
+		p.Fill(box, s.lk.bg, 0)
+		w, in := size.Peek(), page.LayoutBounds()
+		p.Clip(box, 0, func() { paint(p, ui.Rect{X: box.X - in.X, Y: box.Y - in.Y, W: w.Width, H: w.Height}) })
+	})
+}
+
+// pagesFade has the pages of a computer's window fade from one to the next
+// while a ground shows, or not: ones that slide lie on the theme's flat background,
+// which hid the ground until they were there, so that the window went dark and
+// lit up again. It is the router's own choice, not each page's, as a page made
+// before the ground came would still slide.
+func (s *shell) pagesFade(ground bool) {
+	s.router.Transition = ui.PageAuto
+	if ground {
+		s.router.Transition = ui.PageFade
+	}
+}
+
 // followGround has the effect that calls it run again as the page changes,
 // as the full-screen player opens and closes, and as the cover that they are
 // laid on loads. Where nothing shows the moving cover any more, it goes:
@@ -193,6 +238,10 @@ func (s *shell) groundPaintOf(mini bool) func(p *ui.Painter, r ui.Rect) {
 	k := &s.lk
 	if ui.Untrack(s.router.Path) == "/now-playing" || s.full.open {
 		if paint := s.nowGroundPaint(); paint != nil {
+			if !mini && !s.full.open && s.glassGround() {
+				// As on the other pages: it stays as it is from one to the next.
+				return s.veiled(paint)
+			}
 			return paint
 		}
 	}

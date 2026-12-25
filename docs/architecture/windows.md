@@ -169,11 +169,16 @@ belongs to its main thread: what finishes elsewhere comes back through
   state, as the focus of the pivot pressed, and the section alone fades
   in. The router slides a page in that goes deeper, as from `/settings` to
   `/settings/playback`, so the view of the sections builds with the
-  router's `Transition` at fade. The page scrolls as one, its header with
-  the section: a section shown anew keeps the page where it was while it
-  showed where the sections start, as for a pivot pressed, or shows it from
-  its top, as a link far down another section opens it; one that Back
-  shows again goes back to where it was, which its page keeps.
+  router's `Transition` at fade. A page that slides lies on the theme's
+  flat background, which hides the window's ground: with one that shows,
+  as a picture, the window's router fades pages on a computer
+  (`pagesFade`), and on a phone each paints the ground itself while the
+  router moves pages, by itself or with a gesture going back
+  (`carryGround`). The page scrolls as one, its header with the section:
+  a section shown anew keeps the page where it was while it showed where
+  the sections start, as for a pivot pressed, or shows it from its top,
+  as a link far down another section opens it; one that Back shows again
+  goes back to where it was, which its page keeps.
 
 - **Sorting by plays and putting a mix in order.** A list of tracks
   sorted by plays (`trackplays.go`) counts them from the play log

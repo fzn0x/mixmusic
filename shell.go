@@ -399,6 +399,9 @@ func (s *shell) page(r *ui.Route) {
 		// path the others' go on from, and faded the rest (#1241).
 		r.Transition(ui.PageFade)
 	}
+	if onPhone {
+		s.carryGround(r)
+	}
 	s.inkedPage(r)
 }
 

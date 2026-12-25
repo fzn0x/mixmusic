@@ -443,6 +443,58 @@ func TestSettingsFindShowIn(t *testing.T) {
 	showsOnly(t, tt, "Back", []string{"Crossfade"}, []string{"Volume levelling"})
 }
 
+// TestSettingsFindLinkKeyboard hides a phone's soft keyboard as a link of
+// what the search of the settings found opens a section, which it covered
+// half of (#1652): a group's link, a link in a group's words, and a group's
+// on a page Back returned to, after another page of the settings.
+func TestSettingsFindLinkKeyboard(t *testing.T) {
+	const w, h = 400, 2400
+	for _, c := range []struct {
+		name, find, link, opens string
+		back                    bool
+	}{
+		{"a group", "crossfade", "Show sound in playback", "/settings/playback", false},
+		{"words", "spotify tracks", "accounts", "/settings/accounts", false},
+		{"after Back", "crossfade", "Show sound in playback", "/settings/playback", true},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			asDevice(t, "android", w, h)
+			s := newTestShell(t)
+			tt := testerOf(t, s, w, h)
+			show(s, tt, "/settings/appearance")
+			if c.back {
+				show(s, tt, "/library")
+				show(s, tt, "/settings/playback")
+				for range 2 {
+					s.router.Back()
+					drain(s)
+					settle(tt)
+				}
+			}
+			click(t, s, tt, "Search the settings")
+			typeKeys(s, tt, c.find)
+			if active, _ := tt.TextInputActive(); !active {
+				t.Fatal("the box doesn't take text")
+			}
+			link, ok := tt.AccessByRole(ui.RoleLink, c.link)
+			if !ok {
+				t.Fatalf("no link %q: %q", c.link, tt.Texts())
+			}
+			at := pt(link.Bounds.X+link.Bounds.W/2, link.Bounds.Y+link.Bounds.H/2)
+			tt.FingerDown(at)
+			tt.FingerUp(at)
+			drain(s)
+			settle(tt)
+			if got := s.router.Location(); got != c.opens {
+				t.Errorf("the link went to %q", got)
+			}
+			if active, _ := tt.TextInputActive(); active {
+				t.Error("the keyboard still takes text")
+			}
+		})
+	}
+}
+
 // TestSettingsFindReveal shows a found group in its section, scrolled to
 // it, from the search in another section and in its own.
 func TestSettingsFindReveal(t *testing.T) {

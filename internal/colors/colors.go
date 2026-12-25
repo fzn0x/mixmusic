@@ -7,7 +7,6 @@ package colors
 import (
 	"image/color"
 	"math"
-	"slices"
 	"strconv"
 	"strings"
 )
@@ -304,13 +303,10 @@ func Readable(c, ground color.NRGBA, ratio float64) color.NRGBA {
 	return toward
 }
 
-// Nearest is the colour nearest to c, an opaque one, that reads at ratio
-// on each of the grounds: c shifted toward white or toward black, whichever
-// changes it less. ok is false where no shade of c reads on them all.
-func Nearest(c color.NRGBA, ratio float64, grounds ...color.NRGBA) (nearest color.NRGBA, ok bool) {
-	reads := func(c color.NRGBA) bool {
-		return !slices.ContainsFunc(grounds, func(g color.NRGBA) bool { return Contrast(c, g) < ratio })
-	}
+// Nearest is the colour nearest to c, an opaque one, that reads, as reads
+// tells: c shifted toward white or toward black, whichever changes it less.
+// ok is false where no shade of c reads.
+func Nearest(c color.NRGBA, reads func(color.NRGBA) bool) (nearest color.NRGBA, ok bool) {
 	const steps = 255
 	least := math.Inf(1)
 	for _, toward := range []color.NRGBA{white, black} {

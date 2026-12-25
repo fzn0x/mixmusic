@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"image/color"
 	"math"
+	"slices"
 	"strings"
 
 	"github.com/fzn0x/mixmusic/internal/colors"
@@ -21,7 +22,8 @@ var inkedPairs = []struct {
 	ink     string
 	grounds []string
 	// fills tells that the grounds are fills of their own, which a theme
-	// may change rather than the ink.
+	// may change rather than the ink. Another ground is named only where no
+	// one ink reads on them all.
 	fills bool
 }{
 	{ink: "text", grounds: []string{"bg", "surface", "surface-2", "surface-3"}},
@@ -66,11 +68,20 @@ func (t Theme) CheckContrast() error {
 				continue
 			}
 			var fixes []string
-			if c, ok := colors.Nearest(inks[i], MinContrast, grounds...); ok {
-				fixes = append(fixes, p.ink+" "+hex(c))
+			ink, inkReads := colors.Nearest(inks[i], func(ink color.NRGBA) bool {
+				return !slices.ContainsFunc(grounds, func(g color.NRGBA) bool { return colors.Contrast(ink, g) < MinContrast })
+			})
+			if inkReads {
+				fixes = append(fixes, p.ink+" "+hex(ink))
 			}
-			if c, ok := colors.Nearest(grounds[i], MinContrast, inks[i]); ok && p.fills {
-				fixes = append(fixes, g+" "+hex(c))
+			if p.fills || !inkReads {
+				// A translucent ink changes with the ground under it.
+				ground, ok := colors.Nearest(grounds[i], func(g color.NRGBA) bool {
+					return colors.Contrast(colors.Over(shown[p.ink], g), g) >= MinContrast
+				})
+				if ok {
+					fixes = append(fixes, g+" "+hex(ground))
+				}
 			}
 			err := fmt.Sprintf("%s %s on %s %s has a contrast of %s:1, under %v:1", p.ink, t.Colors[p.ink], g, t.Colors[g], floored(ratio), MinContrast)
 			if len(fixes) > 0 {

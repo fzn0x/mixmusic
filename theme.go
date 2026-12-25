@@ -316,12 +316,12 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 	return k
 }
 
-// faint is the text's ink at 38%, or at as much more as it takes to read at
-// ratio on the ground, as in the light themes: for the page titles not
-// chosen, which are large and need 3:1, and their counts, which need 4.5:1.
-func (k *look) faint(ratio float64) style.Color {
+// faint is the text's ink at a, from 0 to 1, or at as much more as it takes
+// to read at ratio on the ground, as in the light themes: for the page
+// titles not chosen, which are large and need 3:1, and their counts, which
+// need 4.5:1.
+func (k *look) faint(a, ratio float64) style.Color {
 	bg, text := nrgba(k.bg), nrgba(k.text)
-	a := 0.38
 	for a < 1 && contrast(over(alpha(text, a), bg), bg) < ratio {
 		a += 0.02
 	}

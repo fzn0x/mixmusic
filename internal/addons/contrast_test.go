@@ -2,6 +2,7 @@ package addons
 
 import (
 	"maps"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -28,7 +29,7 @@ func TestCheckContrast(t *testing.T) {
 			[]string{"text-muted #8a8a8a on bg #ffffff", "text-muted #8a8a8a on surface #f6f6f6", "text-muted #8a8a8a on surface-2 #ebebeb"},
 			[]string{"a contrast of 3.45:1, under 4.5:1; the nearest that reads: text-muted #"}},
 		{"muted text on surface-3 alone, which MixMusic adjusts", map[string]string{"text-muted": "#666666"}, nil, nil},
-		{"text on surface-3", map[string]string{"surface-3": "#606060"}, []string{"text #000000 on surface-3 #606060"}, nil},
+		{"text on surface-3", map[string]string{"surface-3": "#606060"}, []string{"text #000000 on surface-3 #606060"}, []string{"reads: surface-3 #"}},
 		{"a ratio just under isn't told as 4.50", map[string]string{"accent": "#0078d7"},
 			[]string{"accent-text #ffffff on accent #0078d7"},
 			[]string{"a contrast of 4.49:1", "accent-text #060606, or accent #0078d6"}},
@@ -57,6 +58,62 @@ func TestCheckContrast(t *testing.T) {
 		for _, h := range c.has {
 			if !strings.Contains(strings.Join(lines, "\n"), h) {
 				t.Errorf("%s: no %q in:\n%s", c.name, h, strings.Join(lines, "\n"))
+			}
+		}
+	}
+}
+
+// unread reads what CheckContrast tells of th: the colours named for each
+// pair, as "tile-text on tile-1".
+func unread(t *testing.T, th Theme) map[string][][2]string {
+	t.Helper()
+	pairs := map[string][][2]string{}
+	err := th.CheckContrast()
+	if err == nil {
+		return pairs
+	}
+	for line := range strings.SplitSeq(err.Error(), "\n") {
+		m := unreadPair.FindStringSubmatch(line)
+		if m == nil {
+			t.Fatalf("a line of another form: %s", line)
+		}
+		var named [][2]string
+		for _, c := range namedColor.FindAllStringSubmatch(m[3], -1) {
+			named = append(named, [2]string{c[1], c[2]})
+		}
+		pairs[m[1]+" on "+m[2]] = named
+	}
+	return pairs
+}
+
+var (
+	unreadPair = regexp.MustCompile(`^([a-z0-9-]+) .+ on ([a-z0-9-]+) .+ has a contrast of [0-9.]+:1, under 4\.5:1; the nearest that reads: (.+)$`)
+	namedColor = regexp.MustCompile(`([a-z0-9-]+) (#[0-9a-f]{6})`)
+)
+
+// TestCheckContrastNames sets each colour the check names, by itself: the
+// pair reads then, translucent inks among them.
+func TestCheckContrastNames(t *testing.T) {
+	for _, set := range []map[string]string{
+		{"text-muted": "#8a8a8a"}, {"surface-3": "#606060"}, {"accent": "#0078d7"}, {"tile-3": "#33cc33"}, {"danger": "#ff8080"},
+		{"accent": "#2a80c8", "accent-text": "rgba(255, 255, 255, 0.8)"}, {"tile-1": "#2a80c8", "tile-text": "rgba(255, 255, 255, 0.96)"},
+	} {
+		th := Theme{Colors: maps.Clone(readableColors)}
+		maps.Copy(th.Colors, set)
+		pairs := unread(t, th)
+		if len(pairs) == 0 {
+			t.Errorf("%v reads", set)
+		}
+		for pair, named := range pairs {
+			if len(named) == 0 {
+				t.Errorf("%v: no colour named for %s", set, pair)
+			}
+			for _, c := range named {
+				fixed := Theme{Colors: maps.Clone(th.Colors)}
+				fixed.Colors[c[0]] = c[1]
+				if _, still := unread(t, fixed)[pair]; still {
+					t.Errorf("%v: %s doesn't read with %s %s, which the check named", set, pair, c[0], c[1])
+				}
 			}
 		}
 	}

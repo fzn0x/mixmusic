@@ -504,14 +504,19 @@ func (s *shell) pageHeaderOf(title string, pivots []string, counts []int, select
 				for i, p := range pivots {
 					p := k.words(p)
 					on := func() bool { return selected.Get() == i }
-					b := s.buttonBase().Key("pivot-"+p).Label(p).Style(style.Cursor(style.CursorPointer), style.TextColor(k.faint(3)),
-						s.hover(style.TextColor(k.text.Alpha(0.7))), style.When(on, style.TextColor(k.text)), s.hoverWhile(on, style.TextColor(k.text)))
+					b := s.buttonBase().Key("pivot-"+p).Label(p).Style(style.Cursor(style.CursorPointer), style.TextColor(k.faint(0.38, 3)),
+						s.hover(style.TextColor(k.faint(0.7, 4.5))), style.When(on, style.TextColor(k.text)), s.hoverWhile(on, style.TextColor(k.text)))
 					asTab(b, on).OnClick(func() { selected.Set(i) })
+					// The count is small, and needs more ink than its title,
+					// until the pointer gives both the same.
+					hovered := ui.NewSignal(false)
+					s.rowHover(b, hovered)
+					faint := func() bool { return !on() && !hovered.Get() }
 					b.Children(func() {
 						ui.Text(p).Style(style.FontSize(k.pivotSize()), style.FontWeight(300), style.Font(k.display), style.LetterSpacing(-0.02*k.pivotSize()), style.SingleLine(true))
 						if i < len(counts) && counts[i] >= 0 {
 							ui.Text(count(counts[i])).Style(style.FontSize(k.captionSize()), style.FontFeatures("tnum"), style.AlignSelf(style.Start), style.Margin(6, 0, 0), style.MarginStart(3),
-								style.When(func() bool { return !on() }, style.TextColor(k.faint(4.5))))
+								style.When(faint, style.TextColor(k.faint(0.38, 4.5))))
 						}
 					})
 				}

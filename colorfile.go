@@ -42,7 +42,7 @@ var (
 )
 
 // keepReadable keeps a colour file's palette readable, as docs/themes.md
-// asks of themes: text, muted text and danger at 4.5:1 on the ground, the
+// tells of those files: text, muted text and danger at 4.5:1 on the ground, the
 // accent, success and the marks at 3:1, and the ink on the accent and on
 // every tile at 4.5:1. With white tiles, as Mix's option has them, the
 // ink stays white and the tiles darken under it.

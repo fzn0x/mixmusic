@@ -352,7 +352,8 @@ in settings.json, `""` for System.
 
 - **Explore › Charts** shows that country's charts, as their own menu of
   countries on YouTube Music's website does. A country without charts of
-  its own gets the global ones.
+  its own gets the global ones. The same list is over the charts, to
+  change the country there.
 - **Home** takes part of its suggestions from it, as its trending songs.
 - **Explore › New and Moods & genres** stay those of the country you
   connect from: YouTube Music answers them by your network, whatever

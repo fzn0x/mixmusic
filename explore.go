@@ -34,8 +34,12 @@ func (s *shell) explorePage(r *ui.Route) {
 		s.pageHeader(locales.ExploreTitle(), exploreTabLabels(), pick)
 		s.sectionView(r, func(tab string) {
 			follow(tab)
+			name := exploreTabs[max(slices.Index(exploreTabs, tab), 0)]
+			if name == "charts" {
+				s.chartsCountry()
+			}
 			s.island(func() {
-				switch exploreTabs[max(slices.Index(exploreTabs, tab), 0)] {
+				switch name {
 				case "new":
 					s.shelvesOf("explore", "what is new", s.svc.Catalog.Explore)
 				case "charts":

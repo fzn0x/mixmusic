@@ -165,7 +165,9 @@ on FCast receivers.
   minutes, though told not to, and asked for the rest of the first file in
   the second. A renderer goes on by itself to the song it was handed
   ahead, and only tells that the one before ended: the load that follows
-  keeps that song's file (`castOut.went`). A request from another address
+  keeps that song's file (`castOut.went`), and its address too when that
+  names the Audio language of the settings, as the track wasn't found yet,
+  and the load the very track (`castSame`). A request from another address
   is turned away, and the log tells it once: which speaker of a group
   fetches the audio is to be checked on a real group, where the one that
   leads it is taken to. A renderer or a receiver fetches the addresses handed to

@@ -11,6 +11,9 @@ const (
 	// YouTube Music Premium's, of about 256 kbit/s, while AudioAsAccount
 	// asks as a Premium account.
 	DownloadBest DownloadQuality = "best"
+	// DownloadNormal asks for the best YouTube Music gives everyone, of about
+	// 130 kbit/s (#1618).
+	DownloadNormal DownloadQuality = "normal"
 	// DownloadSaver asks for data saver's smaller audio.
 	DownloadSaver DownloadQuality = "saver"
 )
@@ -18,7 +21,7 @@ const (
 // clean is q, or DownloadFollow in place of a quality it doesn't know.
 func (q DownloadQuality) clean() DownloadQuality {
 	switch q {
-	case DownloadBest, DownloadSaver:
+	case DownloadBest, DownloadNormal, DownloadSaver:
 		return q
 	}
 	return DownloadFollow
@@ -30,6 +33,8 @@ func (s Settings) DownloadsIn() Quality {
 	switch s.DownloadQuality {
 	case DownloadBest:
 		return QualityBest
+	case DownloadNormal:
+		return QualityNormal
 	case DownloadSaver:
 		return QualitySaver
 	}

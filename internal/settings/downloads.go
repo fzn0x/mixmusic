@@ -14,8 +14,8 @@ type Downloads struct {
 	// a phone's hotspot: they wait without it.
 	DownloadOnMetered bool `json:"downloadOnMetered"`
 	// DownloadQuality is the quality the downloads are asked in: as
-	// playback streams, at first, or always the best, or data saver's
-	// (#550). Each download keeps the quality it was asked in.
+	// playback streams, at first, or always the best, Normal's or data
+	// saver's (#550, #1618). Each download keeps the quality it was asked in.
 	DownloadQuality DownloadQuality `json:"downloadQuality"`
 	// DownloadAdded downloads the tracks added to a playlist, an album, a
 	// mix or the liked songs downloaded: a song liked, or added to a mix,

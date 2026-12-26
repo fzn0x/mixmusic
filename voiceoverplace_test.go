@@ -87,12 +87,19 @@ func songAt(t *testing.T, s *shell, tt *ui.Tester, pos time.Duration) {
 // element again with each change, is told once at most (#1668).
 func TestIPhoneReaderKeepsItsPlace(t *testing.T) {
 	steadily(t, true)
+	// What the page still loads as the song plays changes it too, but once: what
+	// the song changes, it changes each time.
 	once := func(where string, s *shell, tt *ui.Tester) {
 		t.Helper()
-		settle(tt)
-		if got := playsOn(s, tt); len(got) > 1 {
-			t.Errorf("%s: ten seconds of a song changed what VoiceOver reads %d times: %q", where, len(got), got[:min(len(got), 4)])
+		var got []string
+		for range 4 {
+			drain(s)
+			settle(tt)
+			if got = playsOn(s, tt); len(got) <= 1 {
+				return
+			}
 		}
+		t.Errorf("%s: ten seconds of a song changed what VoiceOver reads %d times: %q", where, len(got), got[:min(len(got), 4)])
 	}
 	for _, w := range []int{390, 820, 1180} {
 		s := accessShell(t)

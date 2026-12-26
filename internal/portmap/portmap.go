@@ -150,7 +150,8 @@ func (e *RefusedError) Error() string {
 // Map asks the routers to forward the TCP port of their internet address
 // port, or another they choose, to the port of this computer, for
 // lifetime: by PCP, then NAT-PMP, then UPnP IGD, until one does. A refusal
-// is a *RefusedError, and no answer at all ErrNoRouter.
+// is a *RefusedError, and no answer at all ErrNoRouter. When ctx ends as a
+// router is asked, a forward it still tells of is returned, to be deleted.
 func (c *Client) Map(ctx context.Context, port uint16, lifetime time.Duration) (*Mapping, error) {
 	v4, _ := c.gateways()
 	var refused error
@@ -268,6 +269,33 @@ func Unicast(addr netip.Addr) bool {
 	return true
 }
 
+// linger is how long a router still has to answer a request for a forward
+// once whoever asked stopped: it may have made the forward, and only its
+// answer tells which to delete.
+const linger = time.Second
+
+// lingering is the context of such a request: it ends linger after ctx, or
+// with ctx where that ended before the request was sent.
+func lingering(ctx context.Context) (context.Context, context.CancelFunc) {
+	if ctx.Err() != nil {
+		return context.WithCancel(ctx)
+	}
+	out, cancel := context.WithCancel(context.WithoutCancel(ctx))
+	stop := context.AfterFunc(ctx, func() {
+		t := time.NewTimer(linger)
+		defer t.Stop()
+		select {
+		case <-t.C:
+			cancel()
+		case <-out.Done():
+		}
+	})
+	return out, func() {
+		stop()
+		cancel()
+	}
+}
+
 // ask sends req to server from local, when valid, or the address the
 // system picks, and returns the first answer ok takes: it sends req again
 // after c.retry(), then twice as long, 4 times in all. No answer, or a
@@ -290,10 +318,14 @@ func (c *Client) ask(ctx context.Context, local netip.Addr, server netip.AddrPor
 	buf := make([]byte, 1100)
 	wait := c.retry()
 	for range 4 {
+		// Before ctx is looked at: one that ends after has the last word.
+		conn.SetReadDeadline(time.Now().Add(wait))
+		if ctx.Err() != nil {
+			return nil, me, ctx.Err()
+		}
 		if _, err := conn.Write(packet); err != nil {
 			return nil, me, fmt.Errorf("%w: %v", errSilent, err)
 		}
-		conn.SetReadDeadline(time.Now().Add(wait))
 		for {
 			n, err := conn.Read(buf)
 			if err != nil {

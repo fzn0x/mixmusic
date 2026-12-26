@@ -25,6 +25,10 @@ type Keeper struct {
 	IPv6 func() []netip.Addr
 	// Changed is told, from the keeper's goroutine, as Reach changes.
 	Changed func()
+	// After, when set, is the Done of the keeper before this one, which
+	// asks the routers nothing until it closes: some take the same port
+	// for the same forward, which the one before would remove.
+	After <-chan struct{}
 
 	mu     sync.Mutex
 	reach  Reach
@@ -115,6 +119,10 @@ func (k *Keeper) Stop() {
 	<-k.done
 }
 
+// Done is closed once the keeper, started, stopped and had the routers
+// remove what they were asked.
+func (k *Keeper) Done() <-chan struct{} { return k.done }
+
 // Reach returns what the keeper set up.
 func (k *Keeper) Reach() Reach {
 	k.mu.Lock()
@@ -124,6 +132,9 @@ func (k *Keeper) Reach() Reach {
 
 func (k *Keeper) run() {
 	defer close(k.done)
+	if k.After != nil {
+		<-k.After
+	}
 	for {
 		next := k.ask()
 		t := time.NewTimer(next)
@@ -161,12 +172,12 @@ func (k *Keeper) ask() time.Duration {
 	if err == nil && !Unicast(m4.External.Addr()) {
 		// A router that tells no address of the internet: what it says
 		// can't go in a link.
-		_ = c.Delete(ctx, m4)
+		k.delete(m4)
 		err, m4 = &RefusedError{Method: m4.Method, Reason: "it told " + m4.External.Addr().String() + " as its internet address, which isn't one"}, nil
 	}
 	if err == nil && Shared(m4.External.Addr()) {
 		// A forward that the internet doesn't reach helps no one.
-		_ = c.Delete(ctx, m4)
+		k.delete(m4)
 		err, m4 = &SharedError{Addr: m4.External.Addr()}, nil
 	}
 	var v6 netip.Addr
@@ -218,17 +229,25 @@ func orKept(m, kept *Mapping) *Mapping {
 
 // remove asks the routers to remove what they keep, a moment at most.
 func (k *Keeper) remove() {
-	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
-	defer cancel()
 	k.mu.Lock()
 	m4, m6 := k.v4, k.v6
 	k.v4, k.v6 = nil, nil
 	k.mu.Unlock()
-	for _, m := range []*Mapping{m4, m6} {
+	k.delete(m4, m6)
+}
+
+// delete asks the routers to remove those of ms that aren't nil, all at
+// once, a moment at most, though the keeper stopped: a router that doesn't
+// answer takes no time from another. A forward the router doesn't remove
+// goes at the end of its lifetime.
+func (k *Keeper) delete(ms ...*Mapping) {
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	var wg sync.WaitGroup
+	for _, m := range ms {
 		if m != nil {
-			// A forward the router doesn't remove goes at the end of its
-			// lifetime.
-			_ = k.Client.Delete(ctx, m)
+			wg.Go(func() { _ = k.Client.Delete(ctx, m) })
 		}
 	}
+	wg.Wait()
 }

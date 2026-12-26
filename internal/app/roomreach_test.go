@@ -3,6 +3,7 @@ package app
 import (
 	"net"
 	"net/netip"
+	"slices"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -95,6 +96,50 @@ func TestRoomReachedThroughTheRouter(t *testing.T) {
 	if got := desk.settings.Get().RoomAnywhere; !got {
 		t.Fatal("the switch wasn't kept")
 	}
+}
+
+// TestRoomReachTurnedOffAndOn turns the switch off as the router is asked,
+// and on again before it answered: it forwards the port in the end, where
+// the first keeper, stopped late, would have it removed.
+func TestRoomReachTurnedOffAndOn(t *testing.T) {
+	desk := newRoomApp(t, roomtest.New(), "Desk")
+	router := fakeRouter(t, desk, "203.0.113.7")
+	// The first question waits for its answer, however slow the test is.
+	desk.opts.Room.Router.Retry = 5 * time.Second
+	made, answer := make(chan struct{}, 1), make(chan struct{})
+	router.Set(func(r *portmaptest.Router) {
+		// By NAT-PMP, a forward is its port's alone, whoever asked.
+		r.PCP, r.UPnP = false, false
+		r.Made = func() {
+			select {
+			case made <- struct{}{}:
+			default:
+			}
+			<-answer
+		}
+	})
+	setRooms(t, desk.App, func(s *settings.Settings) { s.RoomAnywhere = true })
+	if err := desk.Rooms().Start(); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-made:
+	case <-time.After(10 * time.Second):
+		t.Fatal("the router was never asked")
+	}
+	desk.Rooms().SetAnywhere(false)
+	desk.Rooms().SetAnywhere(true)
+	// Time for the second keeper to ask, were it not to wait.
+	time.Sleep(50 * time.Millisecond)
+	close(answer)
+	untilReach(t, desk.App, "the forward", func(v RoomReach) bool { return v.On && !v.Asking && len(v.Addrs) > 0 })
+	want := []string{"NAT-PMP address", "NAT-PMP map", "NAT-PMP delete", "NAT-PMP address", "NAT-PMP map"}
+	// A question sent again, as its answer took long, counts once.
+	if f, asked := router.Forwards(), slices.Compact(router.Asked()); len(f) != 1 || !slices.Equal(asked, want) {
+		t.Errorf("the router keeps %+v; asked %v, want %v", f, asked, want)
+	}
+	desk.Rooms().End()
+	untilReached(t, "the forward gone as the room ended", func() bool { return len(router.Forwards()) == 0 })
 }
 
 // untilReached polls cond until it holds, for up to 10 s.

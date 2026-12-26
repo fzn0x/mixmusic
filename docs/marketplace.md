@@ -119,9 +119,9 @@ own code keeps to documented routes too.
 
 - When the marketplace has a newer version of an add-on you have, its card
   says **update to** and the version.
-- **remove**, on a card, removes the add-on. If it was your theme,
-  [Mix](look-and-feel.md#the-built-in-themes) takes its place; a plugin
-  stops first.
+- **remove**, on a card, removes the add-on. If it was your theme, the default
+  takes its place: [Mix](look-and-feel.md#the-built-in-themes), or Daylight
+  for light mode. A plugin stops first.
 - In Settings › Plugins, the trash button beside a plugin removes it, after
   asking.
   The plugin and its files are deleted; what it stored stays.

@@ -1074,6 +1074,69 @@
     "description": "Option of Long titles on hover: show the full name in a floating tooltip while hovering."
   },
   "appearanceOpenThemesFolder": "open themes folder",
+  "appearanceSaveLook": "Save as a theme",
+  "@appearanceSaveLook": {
+    "description": "A row of Settings › Appearance › Colour and type, and the title of the dialog it opens: saves how the app looks now as a theme."
+  },
+  "appearanceSaveLookAbout": "The new theme is worn at once. What you set over the old one, such as your accent, becomes part of it, and goes back to the theme's. If a cover gives the accent now, Follow the artwork turns off, to keep it. Effects, such as textures, stay with the old theme.",
+  "@appearanceSaveLookAbout": {
+    "description": "In the dialog of appearanceSaveLook, over the theme's name. Follow the artwork is appearanceFollowArtwork; the accent is Accent colour, in Settings › Appearance."
+  },
+  "appearanceSaveLookCorrected": "Saved the theme {name}. Some of its colours changed, for its text to read easily.",
+  "@appearanceSaveLookCorrected": {
+    "description": "A toast, as the look was saved as the theme {name}, some of whose colours had too little contrast.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "appearanceSaveLookDark": "dark",
+  "@appearanceSaveLookDark": {
+    "description": "A choice of appearanceSaveLookScheme."
+  },
+  "appearanceSaveLookDelete": "The theme and its file are deleted for good.",
+  "@appearanceSaveLookDelete": {
+    "description": "Under the question libraryTagsDeleteTitle, before a theme saved with appearanceSaveLook is deleted."
+  },
+  "appearanceSaveLookDescription": "Keeps the look you see now, with its colours, typefaces and corners, as a theme of your own.",
+  "@appearanceSaveLookDescription": {
+    "description": "Under appearanceSaveLook."
+  },
+  "appearanceSaveLookFailed": "Couldn't save the theme: {error}",
+  "@appearanceSaveLookFailed": {
+    "description": "A toast, as the theme's file couldn't be written. {error} is why.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "appearanceSaveLookLight": "light",
+  "@appearanceSaveLookLight": {
+    "description": "A choice of appearanceSaveLookScheme."
+  },
+  "appearanceSaveLookMode": "The theme is worn only in the mode the system is in now, light or dark. What becomes part of it leaves the other mode too.",
+  "@appearanceSaveLookMode": {
+    "description": "After appearanceSaveLookAbout, while the app follows the system's light or dark mode."
+  },
+  "appearanceSaveLookSaved": "Saved the theme {name}",
+  "@appearanceSaveLookSaved": {
+    "description": "A toast, as the look was saved as the theme {name}.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "appearanceSaveLookScheme": "Light or dark",
+  "@appearanceSaveLookScheme": {
+    "description": "In the dialog of appearanceSaveLook, the name screen readers give the choice between light and dark: which of them the new theme is."
+  },
+  "appearanceSaveLookTaken": "A theme has this name already",
+  "@appearanceSaveLookTaken": {
+    "description": "In the dialog of appearanceSaveLook, under the name typed."
+  },
   "appearanceTextSize": "Text size",
   "appearanceThemeBuiltIn": "built in",
   "appearanceThemeBy": "by {author}",
@@ -1104,6 +1167,10 @@
         "type": "String"
       }
     }
+  },
+  "appearanceThemeSaved": "a saved look",
+  "@appearanceThemeSaved": {
+    "description": "On the card of a theme, in place of who made it, as built in or by {author}: a theme saved with appearanceSaveLook."
   },
   "appearanceThemeTitle": "Theme",
   "appearanceTypeface": "Typeface",
@@ -9667,7 +9734,7 @@
   },
   "libraryDeleteItem": "Delete",
   "@libraryDeleteItem": {
-    "description": "Menu item that deletes a mix or playlist."
+    "description": "Menu item that deletes a mix, a playlist, or a theme saved with appearanceSaveLook."
   },
   "libraryDeleted": "Deleted {title}",
   "@libraryDeleted": {
@@ -10114,7 +10181,7 @@
   },
   "libraryTagsDeleteTitle": "Delete {name}?",
   "@libraryTagsDeleteTitle": {
-    "description": "Title of the question Delete tag (libraryTagsDelete) asks. {name} is the tag's name.",
+    "description": "Title of the question Delete tag (libraryTagsDelete) asks, and that of deleting a theme saved with appearanceSaveLook. {name} is the name of the tag or the theme, and no word tells which.",
     "placeholders": {
       "name": {
         "type": "String"

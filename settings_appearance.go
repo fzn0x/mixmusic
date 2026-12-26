@@ -241,9 +241,26 @@ func (s *shell) themeSelect(key, label string, id *string) {
 	})
 }
 
-// themeCard shows a theme in its own ground and ink, with its four tiles;
-// the current one wears an accent outline.
+// themeCard shows a theme as themeFace does, a look saved with its menu, which
+// has a button on a phone and on a TV: a remote has no other way to it.
 func (s *shell) themeCard(t addons.Theme, current bool) {
+	if t.Author != addons.SavedAuthor {
+		s.themeFace(t, current)
+		return
+	}
+	menu := func(m *ui.Menu) { s.savedLookMenu(m, t) }
+	ui.Box().Key("saved-" + t.ID).Children(func() {
+		s.contextMenu(s.themeFace(t, current), menu)
+		if onPhone {
+			s.menuOn(s.iconButton("theme-more-"+t.ID, "more", locales.TracksMoreFor(t.Name), false, 18), menu).
+				Style(style.Position(style.Absolute), style.Bottom(6), style.InsetEnd(6), style.TextColor(s.cardLook(t.ID).muted))
+		}
+	})
+}
+
+// themeFace shows a theme in its own ground and ink, with its four tiles;
+// the current one wears an accent outline.
+func (s *shell) themeFace(t addons.Theme, current bool) ui.Element {
 	k := &s.lk
 	id, name := t.ID, t.Name
 	tk := s.cardLook(id)
@@ -265,12 +282,17 @@ func (s *shell) themeCard(t addons.Theme, current bool) {
 		})
 		ui.Text(themeBy(t)).Style(style.FontSize(k.captionSize()), style.TextColor(tk.muted), style.SingleLine(true))
 	})
+	return card
 }
 
-// themeBy tells who made a theme: "built in", or "by" its author.
+// themeBy tells who made a theme: "built in", "a saved look" for one MixMusic
+// wrote of the look worn (savelook.go), or "by" its author.
 func themeBy(t addons.Theme) string {
 	if t.Builtin {
 		return locales.AppearanceThemeBuiltIn()
+	}
+	if t.Author == addons.SavedAuthor {
+		return locales.AppearanceThemeSaved()
 	}
 	return locales.AppearanceThemeBy(t.Author)
 }

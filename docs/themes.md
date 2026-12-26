@@ -5,12 +5,17 @@ A theme sets the colors, the typefaces and the corners of MixMusic, which
 draws everything with them. A theme is a folder:
 
 ```
-my-theme/
+your-theme/
 ├── theme.json   the manifest: colors, fonts, radius
 └── preview.png  optional: an image for the marketplace
 ```
 
 ## Make one
+
+The quickest start is the look you wear:
+[save it as a theme](look-and-feel.md#save-your-look-as-a-theme), and change
+the `theme.json` MixMusic writes, whose `id` starts with `my-`. Or start from
+another theme:
 
 1. In Settings › Appearance, choose **open themes folder**.
 2. Copy a theme there, for example
@@ -28,8 +33,8 @@ Every change to `theme.json` shows after a reload.
 
 ```json
 {
-  "id": "my-theme",
-  "name": "My Theme",
+  "id": "your-theme",
+  "name": "Your Theme",
   "version": "1.0.0",
   "author": "Your Name",
   "description": "What it looks like, in one sentence.",
@@ -65,7 +70,8 @@ Every change to `theme.json` shows after a reload.
 
 | Field | |
 |---|---|
-| `id` | lowercase letters, digits and dashes; the folder's name |
+| `id` | lowercase letters, digits and dashes; the folder's name. One that starts with `my-` is a look somebody saved: the marketplace takes none |
+| `name` | up to 60 characters |
 | `version` | a semantic version, as `1.2.0`; raise it with every change you publish |
 | `scheme` | `dark` or `light`: the controls MixMusic draws, such as switches and sliders, follow it |
 | `colors` | every color below, as `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()`, `hsl()`, `oklch()` or `transparent` |
@@ -340,4 +346,6 @@ all but the primary: then it falls between the first two.
 
 Themes in [community/themes](../community/themes) can be installed by everyone
 from the [marketplace](marketplace.md#install-a-theme).
-[community/README.md](../community/README.md) tells how to add yours.
+[community/README.md](../community/README.md) tells how to add yours. A look
+you saved needs an `id` without the `my-`, an `author` and a `description`
+first.

@@ -4500,6 +4500,212 @@ func (msgs Messages) AppearanceOpenThemesFolder() string {
 	return Catalog.Format(msgs.locale, "appearanceOpenThemesFolder", nil)
 }
 
+// AppearanceSaveLook says "Save as a theme"
+// in the language the app shows.
+//
+// A row of Settings › Appearance › Colour and type, and the title of
+// the dialog it opens: saves how the app looks now as a theme.
+func AppearanceSaveLook() string {
+	return Catalog.Say("appearanceSaveLook", nil)
+}
+
+// AppearanceSaveLook says "Save as a theme"
+// in the language of msgs.
+//
+// A row of Settings › Appearance › Colour and type, and the title of
+// the dialog it opens: saves how the app looks now as a theme.
+func (msgs Messages) AppearanceSaveLook() string {
+	return Catalog.Format(msgs.locale, "appearanceSaveLook", nil)
+}
+
+// AppearanceSaveLookAbout says "The new theme is worn at once. What you set over the old one, such as your accent, becomes part of it, and goes back …"
+// in the language the app shows.
+//
+// In the dialog of appearanceSaveLook, over the theme's name. Follow the
+// artwork is appearanceFollowArtwork; the accent is Accent colour, in
+// Settings › Appearance.
+func AppearanceSaveLookAbout() string {
+	return Catalog.Say("appearanceSaveLookAbout", nil)
+}
+
+// AppearanceSaveLookAbout says "The new theme is worn at once. What you set over the old one, such as your accent, becomes part of it, and goes back …"
+// in the language of msgs.
+//
+// In the dialog of appearanceSaveLook, over the theme's name. Follow the
+// artwork is appearanceFollowArtwork; the accent is Accent colour, in
+// Settings › Appearance.
+func (msgs Messages) AppearanceSaveLookAbout() string {
+	return Catalog.Format(msgs.locale, "appearanceSaveLookAbout", nil)
+}
+
+// AppearanceSaveLookCorrected says "Saved the theme {name}. Some of its colours changed, for its text to read easily."
+// in the language the app shows.
+//
+// A toast, as the look was saved as the theme {name}, some of whose colours
+// had too little contrast.
+func AppearanceSaveLookCorrected(name string) string {
+	return Catalog.Say("appearanceSaveLookCorrected", map[string]any{"name": name})
+}
+
+// AppearanceSaveLookCorrected says "Saved the theme {name}. Some of its colours changed, for its text to read easily."
+// in the language of msgs.
+//
+// A toast, as the look was saved as the theme {name}, some of whose colours
+// had too little contrast.
+func (msgs Messages) AppearanceSaveLookCorrected(name string) string {
+	return Catalog.Format(msgs.locale, "appearanceSaveLookCorrected", map[string]any{"name": name})
+}
+
+// AppearanceSaveLookDark says "dark"
+// in the language the app shows.
+//
+// A choice of appearanceSaveLookScheme.
+func AppearanceSaveLookDark() string {
+	return Catalog.Say("appearanceSaveLookDark", nil)
+}
+
+// AppearanceSaveLookDark says "dark"
+// in the language of msgs.
+//
+// A choice of appearanceSaveLookScheme.
+func (msgs Messages) AppearanceSaveLookDark() string {
+	return Catalog.Format(msgs.locale, "appearanceSaveLookDark", nil)
+}
+
+// AppearanceSaveLookDelete says "The theme and its file are deleted for good."
+// in the language the app shows.
+//
+// Under the question libraryTagsDeleteTitle, before a theme saved with
+// appearanceSaveLook is deleted.
+func AppearanceSaveLookDelete() string {
+	return Catalog.Say("appearanceSaveLookDelete", nil)
+}
+
+// AppearanceSaveLookDelete says "The theme and its file are deleted for good."
+// in the language of msgs.
+//
+// Under the question libraryTagsDeleteTitle, before a theme saved with
+// appearanceSaveLook is deleted.
+func (msgs Messages) AppearanceSaveLookDelete() string {
+	return Catalog.Format(msgs.locale, "appearanceSaveLookDelete", nil)
+}
+
+// AppearanceSaveLookDescription says "Keeps the look you see now, with its colours, typefaces and corners, as a theme of your own."
+// in the language the app shows.
+//
+// Under appearanceSaveLook.
+func AppearanceSaveLookDescription() string {
+	return Catalog.Say("appearanceSaveLookDescription", nil)
+}
+
+// AppearanceSaveLookDescription says "Keeps the look you see now, with its colours, typefaces and corners, as a theme of your own."
+// in the language of msgs.
+//
+// Under appearanceSaveLook.
+func (msgs Messages) AppearanceSaveLookDescription() string {
+	return Catalog.Format(msgs.locale, "appearanceSaveLookDescription", nil)
+}
+
+// AppearanceSaveLookFailed says "Couldn't save the theme: {error}"
+// in the language the app shows.
+//
+// A toast, as the theme's file couldn't be written. {error} is why.
+func AppearanceSaveLookFailed(error string) string {
+	return Catalog.Say("appearanceSaveLookFailed", map[string]any{"error": error})
+}
+
+// AppearanceSaveLookFailed says "Couldn't save the theme: {error}"
+// in the language of msgs.
+//
+// A toast, as the theme's file couldn't be written. {error} is why.
+func (msgs Messages) AppearanceSaveLookFailed(error string) string {
+	return Catalog.Format(msgs.locale, "appearanceSaveLookFailed", map[string]any{"error": error})
+}
+
+// AppearanceSaveLookLight says "light"
+// in the language the app shows.
+//
+// A choice of appearanceSaveLookScheme.
+func AppearanceSaveLookLight() string {
+	return Catalog.Say("appearanceSaveLookLight", nil)
+}
+
+// AppearanceSaveLookLight says "light"
+// in the language of msgs.
+//
+// A choice of appearanceSaveLookScheme.
+func (msgs Messages) AppearanceSaveLookLight() string {
+	return Catalog.Format(msgs.locale, "appearanceSaveLookLight", nil)
+}
+
+// AppearanceSaveLookMode says "The theme is worn only in the mode the system is in now, light or dark. What becomes part of it leaves the other mode…"
+// in the language the app shows.
+//
+// After appearanceSaveLookAbout, while the app follows the system's light
+// or dark mode.
+func AppearanceSaveLookMode() string {
+	return Catalog.Say("appearanceSaveLookMode", nil)
+}
+
+// AppearanceSaveLookMode says "The theme is worn only in the mode the system is in now, light or dark. What becomes part of it leaves the other mode…"
+// in the language of msgs.
+//
+// After appearanceSaveLookAbout, while the app follows the system's light
+// or dark mode.
+func (msgs Messages) AppearanceSaveLookMode() string {
+	return Catalog.Format(msgs.locale, "appearanceSaveLookMode", nil)
+}
+
+// AppearanceSaveLookSaved says "Saved the theme {name}"
+// in the language the app shows.
+//
+// A toast, as the look was saved as the theme {name}.
+func AppearanceSaveLookSaved(name string) string {
+	return Catalog.Say("appearanceSaveLookSaved", map[string]any{"name": name})
+}
+
+// AppearanceSaveLookSaved says "Saved the theme {name}"
+// in the language of msgs.
+//
+// A toast, as the look was saved as the theme {name}.
+func (msgs Messages) AppearanceSaveLookSaved(name string) string {
+	return Catalog.Format(msgs.locale, "appearanceSaveLookSaved", map[string]any{"name": name})
+}
+
+// AppearanceSaveLookScheme says "Light or dark"
+// in the language the app shows.
+//
+// In the dialog of appearanceSaveLook, the name screen readers give the
+// choice between light and dark: which of them the new theme is.
+func AppearanceSaveLookScheme() string {
+	return Catalog.Say("appearanceSaveLookScheme", nil)
+}
+
+// AppearanceSaveLookScheme says "Light or dark"
+// in the language of msgs.
+//
+// In the dialog of appearanceSaveLook, the name screen readers give the
+// choice between light and dark: which of them the new theme is.
+func (msgs Messages) AppearanceSaveLookScheme() string {
+	return Catalog.Format(msgs.locale, "appearanceSaveLookScheme", nil)
+}
+
+// AppearanceSaveLookTaken says "A theme has this name already"
+// in the language the app shows.
+//
+// In the dialog of appearanceSaveLook, under the name typed.
+func AppearanceSaveLookTaken() string {
+	return Catalog.Say("appearanceSaveLookTaken", nil)
+}
+
+// AppearanceSaveLookTaken says "A theme has this name already"
+// in the language of msgs.
+//
+// In the dialog of appearanceSaveLook, under the name typed.
+func (msgs Messages) AppearanceSaveLookTaken() string {
+	return Catalog.Format(msgs.locale, "appearanceSaveLookTaken", nil)
+}
+
 // AppearanceTextSize says "Text size"
 // in the language the app shows.
 func AppearanceTextSize() string {
@@ -4582,6 +4788,24 @@ func AppearanceThemeOptions(name string) string {
 // in the language of msgs.
 func (msgs Messages) AppearanceThemeOptions(name string) string {
 	return Catalog.Format(msgs.locale, "appearanceThemeOptions", map[string]any{"name": name})
+}
+
+// AppearanceThemeSaved says "a saved look"
+// in the language the app shows.
+//
+// On the card of a theme, in place of who made it, as built in or by
+// {author}: a theme saved with appearanceSaveLook.
+func AppearanceThemeSaved() string {
+	return Catalog.Say("appearanceThemeSaved", nil)
+}
+
+// AppearanceThemeSaved says "a saved look"
+// in the language of msgs.
+//
+// On the card of a theme, in place of who made it, as built in or by
+// {author}: a theme saved with appearanceSaveLook.
+func (msgs Messages) AppearanceThemeSaved() string {
+	return Catalog.Format(msgs.locale, "appearanceThemeSaved", nil)
 }
 
 // AppearanceThemeTitle says "Theme"
@@ -33387,7 +33611,8 @@ func (msgs Messages) LibraryDelete() string {
 // LibraryDeleteItem says "Delete"
 // in the language the app shows.
 //
-// Menu item that deletes a mix or playlist.
+// Menu item that deletes a mix, a playlist, or a theme saved with
+// appearanceSaveLook.
 func LibraryDeleteItem() string {
 	return Catalog.Say("libraryDeleteItem", nil)
 }
@@ -33395,7 +33620,8 @@ func LibraryDeleteItem() string {
 // LibraryDeleteItem says "Delete"
 // in the language of msgs.
 //
-// Menu item that deletes a mix or playlist.
+// Menu item that deletes a mix, a playlist, or a theme saved with
+// appearanceSaveLook.
 func (msgs Messages) LibraryDeleteItem() string {
 	return Catalog.Format(msgs.locale, "libraryDeleteItem", nil)
 }
@@ -34933,8 +35159,9 @@ func (msgs Messages) LibraryTagsDeleteButton() string {
 // LibraryTagsDeleteTitle says "Delete {name}?"
 // in the language the app shows.
 //
-// Title of the question Delete tag (libraryTagsDelete) asks. {name} is the
-// tag's name.
+// Title of the question Delete tag (libraryTagsDelete) asks, and that of
+// deleting a theme saved with appearanceSaveLook. {name} is the name of the
+// tag or the theme, and no word tells which.
 func LibraryTagsDeleteTitle(name string) string {
 	return Catalog.Say("libraryTagsDeleteTitle", map[string]any{"name": name})
 }
@@ -34942,8 +35169,9 @@ func LibraryTagsDeleteTitle(name string) string {
 // LibraryTagsDeleteTitle says "Delete {name}?"
 // in the language of msgs.
 //
-// Title of the question Delete tag (libraryTagsDelete) asks. {name} is the
-// tag's name.
+// Title of the question Delete tag (libraryTagsDelete) asks, and that of
+// deleting a theme saved with appearanceSaveLook. {name} is the name of the
+// tag or the theme, and no word tells which.
 func (msgs Messages) LibraryTagsDeleteTitle(name string) string {
 	return Catalog.Format(msgs.locale, "libraryTagsDeleteTitle", map[string]any{"name": name})
 }

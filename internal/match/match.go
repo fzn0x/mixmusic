@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"unicode"
@@ -14,6 +15,7 @@ import (
 	"golang.org/x/text/unicode/norm"
 
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/romanize"
 	"github.com/fzn0x/mixmusic/internal/store"
 	"github.com/fzn0x/mixmusic/internal/youtube"
 )
@@ -179,13 +181,13 @@ func (m *Matcher) Matched(t media.Track) (media.Track, bool) {
 	return m.known(t)
 }
 
-// known returns the match remembered of t, unless it is another song of the
-// artist's, which MixMusic up to 0.5.15 took for it (#1576).
+// known returns the match remembered of t, unless it is another song, or
+// another artist's, which MixMusic up to 0.5.15 took for it (#1576, #1751).
 func (m *Matcher) known(t media.Track) (media.Track, bool) {
 	if m.Known == nil {
 		return media.Track{}, false
 	}
-	if found, ok := m.Known.Get()[t.ID]; ok && !anotherSong(t, found) {
+	if found, ok := m.Known.Get()[t.ID]; ok && !another(t, found) {
 		return found, true
 	}
 	m.mu.Lock()
@@ -233,13 +235,13 @@ func (m *Matcher) search(ctx context.Context, t media.Track) (match media.Track,
 }
 
 // Best returns the candidate closest to t, if one is close enough: of two
-// alike, the one marked explicit, or clean, as t is (Score). Another song of
-// the artist's is none (anotherSong).
+// alike, the one marked explicit, or clean, as t is (Score). Another song, or
+// another artist's, is none (another).
 func Best(t media.Track, candidates []media.Item) (media.Track, bool) {
 	var best media.Track
 	bestScore := 0.0
 	for _, c := range candidates {
-		if c.Kind != media.ItemTrack || anotherSong(t, *c.Track) {
+		if c.Kind != media.ItemTrack || another(t, *c.Track) {
 			continue
 		}
 		if s := Score(t, *c.Track); s > bestScore {
@@ -249,15 +251,139 @@ func Best(t media.Track, candidates []media.Item) (media.Track, bool) {
 	return best, bestScore >= threshold
 }
 
-// anotherSong tells that found shares just half the words of t's title, and
-// not its length: the artist's "Blind in Love" for "Love Line", which its
-// artist alone would have pass for it (#1576).
+// another tells that found is another recording than t, however close they
+// score.
+func another(t, found media.Track) bool { return anotherSong(t, found) || anotherArtist(t, found) }
+
+// anotherSong tells that found shares less than half the words of t's
+// title, or just half of them, and not its length: the artist's "Blind in
+// Love" for "Love Line", which its artist alone would have pass for it
+// (#1576). Score, which takes "Don't" for "don" and "t", has "Can't Give
+// Your Heart Away" share half of "Don't Give Up" (#1751).
 func anotherSong(t, found media.Track) bool {
-	if t.DurationMs == 0 || found.DurationMs == 0 || max(t.DurationMs-found.DurationMs, found.DurationMs-t.DurationMs) <= 5000 {
+	a, b := titleParts(t.Title), titleParts(found.Title)
+	if strings.Join(a, "") == strings.Join(b, "") {
 		return false
 	}
-	a, b := titleParts(t.Title), titleParts(found.Title)
-	return similarity(a, b) == 0.5 && strings.Join(a, "") != strings.Join(b, "")
+	switch shared := similarity(a, b); {
+	case shared < 0.5:
+		// A title translated shares no word, not even for Score. The
+		// artist's own of the same length is "Italiano" for "L'Italiano".
+		return similarity(words(CleanTitle(t.Title)), words(CleanTitle(found.Title))) >= 0.5 && !(credits(t, found) && apart(t, found) <= 2000)
+	case shared == 0.5:
+		return apart(t, found) > 5000
+	}
+	return false
+}
+
+// anotherArtist tells that found is by none of t's artists: a cover, or
+// another song (#1751). Where the artists may be the same under other names,
+// it isn't told (otherName), nor where the title and the length are t's, as
+// an album's artists are credited in more ways than one; but Chinese
+// singers cover a song on its own backing track, and their names compare.
+// A video's artist is whoever uploaded it, but an official one's.
+func anotherArtist(t, found media.Track) bool {
+	if len(t.Artists) == 0 || len(found.Artists) == 0 {
+		return false
+	}
+	if found.Video && (found.VideoType != media.VideoOfficial || artistScore(t.Artists, found) == 1) {
+		return false
+	}
+	same := strings.Join(titleParts(t.Title), "") == strings.Join(titleParts(found.Title), "") && apart(t, found) <= 2000
+	for _, a := range t.Artists {
+		for _, b := range found.Artists {
+			if !otherName(a.Name, b.Name) || same && (hanOf(a.Name) == "" || hanOf(b.Name) == "") {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// credits tells that one of found's artists has the name of one of t's.
+func credits(t, found media.Track) bool {
+	return slices.ContainsFunc(t.Artists, func(a media.Ref) bool {
+		return slices.ContainsFunc(found.Artists, func(b media.Ref) bool { return sameName(a.Name, b.Name) })
+	})
+}
+
+// apart is how far apart the durations of a and b are, in milliseconds: 0
+// when one is unknown.
+func apart(a, b media.Track) int {
+	if a.DurationMs == 0 || b.DurationMs == 0 {
+		return 0
+	}
+	return max(a.DurationMs-b.DurationMs, b.DurationMs-a.DurationMs)
+}
+
+// sameName tells that a and b name one artist: they share more than half
+// their words, "the" and "and" aside, or differ only in their spaces and
+// marks, as AC/DC and ACDC.
+func sameName(a, b string) bool {
+	x, y := nameWords(a), nameWords(b)
+	return similarity(x, y) > 0.5 || len(x) > 0 && strings.Join(x, "") == strings.Join(y, "")
+}
+
+// nameWords are the words of an artist's name, without the "the" and "and"
+// that many have, unless it has no others.
+func nameWords(name string) []string {
+	ws := words(name)
+	if own := slices.DeleteFunc(slices.Clone(ws), func(w string) bool { return w == "the" || w == "and" }); len(own) > 0 {
+		return own
+	}
+	return ws
+}
+
+// otherName tells that a and b name two artists: they aren't alike
+// (sameName), and are written in the same script, as the name of one artist
+// may be 楊丞琳 or Rainie Yang. Chinese names compare by how they're read,
+// which is the same in simplified characters and in traditional ones, 刘 and
+// 劉; 群星 are various artists.
+func otherName(a, b string) bool {
+	if sameName(a, b) {
+		return false
+	}
+	if x, y := hanOf(a), hanOf(b); x != "" && y != "" {
+		return !strings.Contains(x+" "+y, "群星") && similarity(words(romanize.Line(x, "zh")), words(romanize.Line(y, "zh"))) <= 0.5
+	}
+	script := scriptOf(a)
+	return script != nil && script == scriptOf(b)
+}
+
+// hanOf returns the Chinese characters of a name, "" for a Japanese or a
+// Korean one, which has kana or Hangul too: they read theirs otherwise.
+func hanOf(name string) string {
+	if strings.ContainsFunc(name, func(r rune) bool { return unicode.In(r, unicode.Hiragana, unicode.Katakana, unicode.Hangul) }) {
+		return ""
+	}
+	return strings.Map(func(r rune) rune {
+		if unicode.Is(unicode.Han, r) {
+			return r
+		}
+		return -1
+	}, name)
+}
+
+// scriptOf returns the script all the letters of a name are of, nil when it
+// has several, or one names aren't compared in.
+func scriptOf(name string) *unicode.RangeTable {
+	var script *unicode.RangeTable
+	for _, r := range name {
+		if !unicode.IsLetter(r) {
+			continue
+		}
+		var of *unicode.RangeTable
+		for _, s := range []*unicode.RangeTable{unicode.Latin, unicode.Hangul, unicode.Cyrillic} {
+			if unicode.Is(s, r) {
+				of = s
+			}
+		}
+		if of == nil || script != nil && script != of {
+			return nil
+		}
+		script = of
+	}
+	return script
 }
 
 // titleParts are the words of a title, "Don't" one of them, not "don" and

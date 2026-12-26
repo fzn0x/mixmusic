@@ -117,25 +117,38 @@ const (
 	pitchSliderStep = 0.5
 )
 
-// pitchSlider is a slider of the pitch of songs, labeled label. A drag
-// and the arrows move it by pitchSliderStep. It is dimmed while locked.
-// around is stepSlider's.
-func (s *shell) pitchSlider(key, label string, locked bool, around ...style.Attr) ui.Element {
+// slidPitch is the pitch of songs as its slider has it, which sets it as it
+// goes: the settings save it once it rests, and a finger lifts. It follows
+// s.set's at any change of them.
+func (s *shell) slidPitch() *ui.Signal[float64] {
+	pitch := ui.NewSignal(0.0)
+	ui.WatchFunc(func() float64 {
+		s.prefs.Get()
+		return s.set.Pitch
+	}, func(p, _ float64) { pitch.Set(p) }, nil)
+	return pitch
+}
+
+// pitchSlider is a slider of the pitch of songs, labeled label, which sets
+// pitch as it goes (slidPitch). A drag and the arrows move it by
+// pitchSliderStep. It is dimmed while locked. around is stepSlider's.
+func (s *shell) pitchSlider(key, label string, pitch *ui.Signal[float64], locked bool, around ...style.Attr) ui.Element {
 	clamp := func(v float64) float64 { return min(max(v, pitchSliderMin), pitchSliderMax) }
-	u := ui.NewSignal(clamp(s.set.Pitch))
+	u := ui.NewSignal(clamp(pitch.Peek()))
 	// The slider follows the pitch the steps and the presets set.
-	ui.Watch(func() float64 { return clamp(s.prefs.Get().Pitch) }, func(p, _ float64) {
+	ui.Watch(func() float64 { return clamp(pitch.Get()) }, func(p, _ float64) {
 		if u.Peek() != p {
 			u.Set(p)
 		}
 	})
 	slider := s.stepSlider(u, pitchSliderMin, pitchSliderMax, pitchSliderStep, around...).Key(key).Label(label).Disabled(locked)
-	slider.Value(func() string { return pitchWords(s.prefs.Get().Pitch) })
+	slider.Value(func() string { return pitchWords(pitch.Get()) })
 	slider.OnPress(s.slideHold()).OnChange(func() {
 		if !locked && u.Peek() != clamp(s.set.Pitch) {
 			// The save waits for the slider to rest, which makes the page of
 			// the settings again.
 			s.set.Pitch = settings.CleanPitch(u.Peek())
+			pitch.Set(s.set.Pitch)
 			s.saveSoon("pitch")
 		}
 	})
@@ -150,6 +163,7 @@ func (s *shell) pitchRows() {
 	k := &s.lk
 	why := s.pitchLocked()
 	locked := why != ""
+	pitch := s.slidPitch()
 	ui.Box().Style(style.Height(1), style.Margin(4, 6), style.Background(k.border))
 	ui.Text(k.words(locales.PitchOfSongs())).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.SingleLine(true), style.Padding(4, 10, 6))
 	tip := ui.Column().Key("pitch-tip").Style(style.Gap(2))
@@ -159,14 +173,14 @@ func (s *shell) pitchRows() {
 	tip.Children(func() {
 		ui.Row().Style(style.Gap(4), style.Align(style.Center), style.Padding(0, 4)).Children(func() {
 			s.pitchStep("pitch-menu-down", -1, locked)
-			s.pitchSlider("pitch-slider", locales.PitchOfSongs(), locked, style.Grow(1)).KeepFocus().Style(style.Grow(1), style.MinWidth(0))
+			s.pitchSlider("pitch-slider", locales.PitchOfSongs(), pitch, locked, style.Grow(1)).KeepFocus().Style(style.Grow(1), style.MinWidth(0))
 			s.pitchStep("pitch-menu-up", 1, locked)
-			ui.Text(func() string { return pitchNumber(s.prefs.Get().Pitch) }).Style(style.FontSize(k.smallSize()), style.FontFeatures("tnum"), style.TextColor(k.muted), style.Width(40), style.TextAlign(style.End), style.SingleLine(true))
+			ui.Text(func() string { return pitchNumber(pitch.Get()) }).Style(style.FontSize(k.smallSize()), style.FontFeatures("tnum"), style.TextColor(k.muted), style.Width(40), style.TextAlign(style.End), style.SingleLine(true))
 		})
 		ui.Row().Style(style.Gap(2), style.Padding(2, 6, 4)).Children(func() {
 			for _, p := range pitchPresets {
 				label := pitchNumber(p)
-				on := func() bool { return p == s.prefs.Get().Pitch }
+				on := func() bool { return p == pitch.Get() }
 				b := s.buttonBase().Key("pitch-preset-"+strconv.FormatFloat(p, 'f', -1, 64)).Style(style.Height(26), style.Grow(1), style.MinWidth(0), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer)).
 					Label(pitchWords(p)).Role(ui.RoleMenuItemRadio).Checked(on).Disabled(locked)
 				if !locked {

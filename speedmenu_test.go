@@ -120,6 +120,7 @@ func TestSpeedMenuSlider(t *testing.T) {
 		from, to float64
 	}{{r.X + r.W - 1, 3, 3}, {r.X + 1, 0.2, 0.2}, {r.X + 0.4*r.W, 1.2, 1.45}} {
 		tt.ClickAt(pt(c.x, r.Y+r.H/2))
+		tt.Advance(slideSaveAfter)
 		drain(s)
 		tt.Frame()
 		got = s.svc.Preferences.Get().SongSpeed
@@ -185,6 +186,7 @@ func TestSpeedMenuStaysPut(t *testing.T) {
 	var button ui.Rect
 	for _, x := range []float32{r.X + r.W - 1, r.X + 1, r.X + 0.45*r.W, r.X + 0.2*r.W} {
 		tt.ClickAt(pt(x, r.Y+r.H/2))
+		tt.Advance(slideSaveAfter)
 		drain(s)
 		tt.Frame()
 		tt.Advance(200 * time.Millisecond)
@@ -200,6 +202,100 @@ func TestSpeedMenuStaysPut(t *testing.T) {
 		if !sameRect(got, r) || !sameRect(b, button) {
 			t.Errorf("at %v, the menu's slider moved from %v to %v, the button from %v to %v", speed, r, got, button, b)
 		}
+	}
+}
+
+// TestSpeedMenuDragSavesOnce drags the slider of the speed button's menu
+// with a finger on a phone: the numbers beside it and on the button follow
+// it, and the settings save once it lifts. They saved at each step it
+// passed, which held the window still until all of them were done (#1749).
+func TestSpeedMenuDragSavesOnce(t *testing.T) {
+	asDevice(t, "android", 393, 873)
+	s := newTestShell(t)
+	s.p.PlayTracks(testTracks, 0)
+	s.settle(t, func(st player.State) bool { return st.Playing })
+	tt := testerOf(t, s, 393, 873)
+	s.openNowSheet()
+	tt.Frame()
+	tt.Advance(time.Second)
+	openSpeedMenu(t, s, tt, 1, "speed of songs")
+	r, ok := tt.Find("Speed of songs")
+	if !ok {
+		t.Fatalf("no slider in the speed's menu: %q", tt.Texts())
+	}
+	x, y := r.X+0.3*r.W, r.Y+r.H/2
+	tt.FingerDown(pt(x, y))
+	last := 0.0
+	for i := range 6 {
+		tt.FingerMove(pt(x+float32(i+1)*8, y+float32(i)*3))
+		// Past what the save waits for, as a finger that rests does.
+		tt.Advance(slideSaveAfter + 50*time.Millisecond)
+		drain(s)
+		now := s.set.SongSpeed
+		if now <= last {
+			t.Errorf("move %d of the finger takes the speed from %v to %v", i, last, now)
+		}
+		last = now
+		// In the menu, by the slider, and on the button.
+		if textCount(tt, speedLabel(now)) < 2 {
+			t.Errorf("at %v, the menu and the button show %q", now, tt.Texts())
+		}
+		if got := s.svc.Preferences.Get().SongSpeed; got != 1 {
+			t.Errorf("at %v, under the finger, %v is saved", now, got)
+		}
+	}
+	tt.FingerUp(pt(x+48, y+15))
+	settle(tt)
+	drain(s)
+	if got := s.svc.Preferences.Get().SongSpeed; got != last {
+		t.Errorf("let go at %v, %v is saved", last, got)
+	}
+}
+
+// TestSpeedMenuKeepsSlid has the settings read again, as when the power
+// changes, while a finger holds the slider of the speed button's menu still:
+// the speed stays where the finger has it, with an edit of the settings made
+// meanwhile, and is saved as it lifts.
+func TestSpeedMenuKeepsSlid(t *testing.T) {
+	asDevice(t, "android", 393, 873)
+	s := newTestShell(t)
+	s.p.PlayTracks(testTracks, 0)
+	s.settle(t, func(st player.State) bool { return st.Playing })
+	tt := testerOf(t, s, 393, 873)
+	s.openNowSheet()
+	tt.Frame()
+	tt.Advance(time.Second)
+	openSpeedMenu(t, s, tt, 1, "speed of songs")
+	r, ok := tt.Find("Speed of songs")
+	if !ok {
+		t.Fatalf("no slider in the speed's menu: %q", tt.Texts())
+	}
+	x, y := r.X+0.3*r.W, r.Y+r.H/2
+	tt.FingerDown(pt(x, y))
+	tt.FingerMove(pt(x+20, y))
+	tt.FingerMove(pt(x+40, y))
+	tt.Advance(slideSaveAfter + 50*time.Millisecond)
+	slid := s.set.SongSpeed
+	if slid <= 1 {
+		t.Fatalf("the finger took the speed to %v", slid)
+	}
+	if _, err := s.svc.Preferences.Update(func(st *settings.Settings) { st.PodcastSpeed = 1.5 }); err != nil {
+		t.Fatal(err)
+	}
+	s.refresh()
+	tt.Frame()
+	if s.set.SongSpeed != slid || s.set.PodcastSpeed != 1.5 {
+		t.Errorf("read again, songs play at %v and podcasts at %v, want %v and 1.5", s.set.SongSpeed, s.set.PodcastSpeed, slid)
+	}
+	// In the menu, by the slider, and on the button.
+	if textCount(tt, speedLabel(slid)) < 2 {
+		t.Errorf("at %v, the menu and the button show %q", slid, tt.Texts())
+	}
+	tt.FingerUp(pt(x+40, y))
+	settle(tt)
+	drain(s)
+	if got := s.svc.Preferences.Get(); got.SongSpeed != slid || got.PodcastSpeed != 1.5 {
+		t.Errorf("let go at %v, songs play at %v and podcasts at %v", slid, got.SongSpeed, got.PodcastSpeed)
 	}
 }
 

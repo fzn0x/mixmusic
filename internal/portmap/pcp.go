@@ -61,6 +61,11 @@ func (c *Client) mapPCP(ctx context.Context, server netip.AddrPort, local netip.
 	} else if _, err := rand.Read(n[:]); err != nil {
 		return nil, err
 	}
+	if lifetime > 0 {
+		var done context.CancelFunc
+		ctx, done = lingering(ctx)
+		defer done()
+	}
 	secs := uint32(lifetime / time.Second)
 	request := func(me netip.Addr) []byte {
 		b := []byte{pcpVersion, pcpMap, 0, 0}

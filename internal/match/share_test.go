@@ -308,3 +308,107 @@ func TestMatchDropsAnotherSong(t *testing.T) {
 		t.Errorf("matched = %q, %v", got.Title, ok)
 	}
 }
+
+// TestBestApostrophes passes over a song of the same length whose title
+// shares but the pieces an apostrophe leaves, the "t" of "Don't" and
+// "Can't", and one word more, and which names the artist (#1751).
+func TestBestApostrophes(t *testing.T) {
+	want := media.Track{ID: "sp:give", Source: media.SourceSpotify, Title: "Don't Give Up", Artists: []media.Ref{{Name: "TWICE"}}, DurationMs: 168000}
+	wrong := track("Can't Give Your Heart Away Twice", "Union Suit Rally", 168000, false)
+	if got, ok := Best(want, items(wrong)); ok {
+		t.Errorf("matched %q", got.Title)
+	}
+	right := track("Don’t Give Up", "TWICE", 179000, false)
+	if got, ok := Best(want, items(wrong, right)); !ok || got.ID != right.ID {
+		t.Errorf("beside the song: %q, %v", got.Title, ok)
+	}
+	// Without an apostrophe too, a title that has the artist's name is by
+	// another.
+	want.Title = "Say Something"
+	if got, ok := Best(want, items(track("Say It Twice", "Some Band", 168000, false))); ok {
+		t.Errorf("matched %q", got.Title)
+	}
+	// The artist's own, of the same length, without its article.
+	want.Title = "L'Italiano"
+	if got, ok := Best(want, items(track("Italiano", "TWICE", 168000, false))); !ok {
+		t.Errorf("Italiano for L'Italiano: %q, %v", got.Title, ok)
+	}
+	// The same words, whatever their apostrophes are written with.
+	for title, found := range map[string]string{"L'amour": "L' amour", "Rock 'n' Roll": "Rock ’n’ Roll", "Can't Stop": "Can`t Stop"} {
+		want.Title = title
+		if got, ok := Best(want, items(track(found, "TWICE", 180000, false))); !ok {
+			t.Errorf("%q for %q: %q, %v", found, title, got.Title, ok)
+		}
+	}
+}
+
+// TestBestCover passes over a song none of the track's artists sings, whose
+// title or length isn't the track's either, and keeps one whose artist may
+// be the same under another name (#1751).
+func TestBestCover(t *testing.T) {
+	const title = "多想留在你身边"
+	stay := func(artist string) media.Track {
+		return media.Track{ID: "sp:stay", Source: media.SourceSpotify, Title: title, Artists: []media.Ref{{Name: artist}}, DurationMs: 214000}
+	}
+	for _, tc := range []struct {
+		name, artist, title, by string
+		ms                      int
+		video, same             bool
+	}{
+		{"a cover of the same length", "刘增瞳", title + " (R&B)", "孟浩严", 214000, false, false},
+		{"a cover of another length", "刘增瞳", title, "季彦霖", 208000, false, false},
+		{"by an artist of the same family name", "刘增瞳", title, "刘欢", 208000, false, false},
+		{"in traditional characters", "刘增瞳", title, "劉增瞳", 208000, false, true},
+		{"a name no character of which is the same", "张杰", title, "張傑", 208000, false, true},
+		{"in Latin letters", "刘增瞳", title, "Liu Zengtong", 208000, false, true},
+		{"in Latin letters and Chinese", "Gloria Tang", title, "G.E.M. 鄧紫棋", 208000, false, true},
+		{"a cover on the same backing track", "刘增瞳", title, "孟浩严", 214000, false, false},
+		{"a cover by a DJ", "刘增瞳", title + " (R&B)", "DJ阿卓", 214000, false, false},
+		{"various artists", "刘增瞳", title, "群星", 213000, false, true},
+		{"a Japanese name", "浜崎あゆみ", title, "濱崎あゆみ", 208000, false, true},
+		{"spaced otherwise", "NewJeans", title, "New Jeans", 211000, false, true},
+		{"with other marks", "AC/DC", title, "ACDC", 211000, false, true},
+		{"in Cyrillic letters, with other marks", "Би-2", title, "Би2", 211000, false, true},
+		{"in Hangul, spaced otherwise", "버스커 버스커", title + " (Live)", "버스커버스커", 211000, false, true},
+		{"another article", "The Weeknd", title, "The Karaoke Channel", 274000, false, false},
+		{"one of its names", "Prince & The Revolution", title, "Prince", 208000, false, true},
+		{"a family name", "John Williams", title, "Robbie Williams", 208000, false, false},
+		{"credited otherwise, the same title and length", "Hamilton Cast", title, "Leslie Odom Jr.", 214000, false, true},
+		{"a video, of whoever uploaded it", "刘增瞳", title + " 歌词", "爱音乐", 213000, true, false},
+	} {
+		found := track(tc.title, tc.by, tc.ms, tc.video)
+		if got := !anotherArtist(stay(tc.artist), found); got != (tc.same || tc.video) {
+			t.Errorf("%s: the artist's = %v", tc.name, got)
+		}
+	}
+
+	// An official video is its artist's, or whose its title names.
+	official := track(title, "孟浩严", 214000, true)
+	official.VideoType = media.VideoOfficial
+	if !anotherArtist(stay("刘增瞳"), official) {
+		t.Error("the official video of the cover is taken for the singer's")
+	}
+	official.Title = "刘增瞳 - " + title
+	if anotherArtist(stay("刘增瞳"), official) {
+		t.Error("an official video that names the singer is taken for another's")
+	}
+
+	// The cover first among the songs, the singer's own among the videos.
+	cover := track(title+" (R&B)", "孟浩严", 214000, false)
+	own := track("刘增瞳 - "+title+" - 歌词版", "爱音乐", 213000, true)
+	yt := &fakeSearch{songs: items(cover), videos: items(own)}
+	known := matches(t)
+	if err := known.Set(map[string]media.Track{"sp:stay": cover}); err != nil {
+		t.Fatal(err)
+	}
+	m := New(yt, known)
+	if got, ok := m.Matched(stay("刘增瞳")); ok {
+		t.Errorf("still matched to %q by %s", got.Title, got.ArtistNames())
+	}
+	if got, err := m.Match(context.Background(), stay("刘增瞳")); err != nil || got.ID != own.ID {
+		t.Errorf("match = %q, %v", got.Title, err)
+	}
+	if got, ok := m.Matched(stay("刘增瞳")); !ok || got.ID != own.ID {
+		t.Errorf("matched = %q, %v", got.Title, ok)
+	}
+}

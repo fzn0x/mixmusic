@@ -71,7 +71,13 @@ How the match is made:
      explicit and clean versions, the track gets its own.
 3. **The choice.** The best result plays when it scores 0.6 or more. One
    that shares only half of the title's words, and whose length is more
-   than 5 seconds off, is another song and never plays. When no result
+   than 5 seconds off, is another song and never plays, nor does one that
+   shares fewer, "Don't" being a word of its own that "Can't" isn't. Nor
+   does a song, or an official video, by another artist, whose title or
+   length isn't the track's either. Names in two scripts, as 楊丞琳 and
+   Rainie Yang, may be one artist's, and don't count as another's; two
+   Chinese names do, even when the title and the length are the same, as
+   covers share a song's backing track. When no result
    plays, YouTube Music has no recording close enough, and the track can't
    play this way.
 4. **The memory.** MixMusic keeps each match in `matches.json` in its

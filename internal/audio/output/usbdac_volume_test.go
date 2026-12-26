@@ -53,10 +53,12 @@ type fakeUnit struct {
 	// set again; real, where not 0, is the step it works in, rounded down
 	// from what it's told, where not res. It goes back to 0 dB again, back
 	// URBs after the driver read each level it set, where not 0: backs
-	// times, where not 0.
+	// times, where not 0. With seen, it goes back as the driver looks the
+	// next time, however late, rather than after URBs.
 	hides, hidden       bool
 	real                int
 	back, backIn, backs int
+	seen                bool
 	// tooLong is how long the DAC played louder than most, where most is
 	// set, of full scale, in URBs.
 	most    float64
@@ -135,6 +137,10 @@ func (v *fakeUnit) control(d *fakeDAC, requestType, request uint8, value uint16,
 			v.lags--
 			return word(v.old[ch])
 		}
+		if v.seen && v.backIn > 0 && v.readBack() {
+			v.backIn = 0
+			clear(v.levels)
+		}
 		v.unread[ch] = false
 		return word(v.levels[ch])
 	case in && v.noRange:
@@ -185,7 +191,7 @@ func (v *fakeUnit) hear(t *usbfs.Transfer, ch int) {
 			clear(v.levels)
 		}
 	}
-	if v.backIn > 0 && v.readBack() {
+	if !v.seen && v.backIn > 0 && v.readBack() {
 		if v.backIn--; v.backIn == 0 {
 			clear(v.levels)
 			if v.backs--; v.backs == 0 {
@@ -1116,7 +1122,8 @@ func TestPhoneStreamOwnVolumePutsBack(t *testing.T) {
 
 // TestDACVolumeLooksSoon looks at a DAC's level soon after the volume moved,
 // and soon after the DAC turned itself up each time, though the looks had
-// grown rare.
+// grown rare. The DAC is up by each look, whenever that comes: one that
+// went up after URBs could do so past the only look within a minute.
 func TestDACVolumeLooksSoon(t *testing.T) {
 	eachKind(t, func(t *testing.T, k dacKind) {
 		fastVolume(t)
@@ -1127,7 +1134,7 @@ func TestDACVolumeLooksSoon(t *testing.T) {
 		defer v.stream.close()
 		time.Sleep(50 * time.Millisecond)
 		d.mu.Lock()
-		d.volume.back = 2
+		d.volume.back, d.volume.seen = 1, true
 		d.mu.Unlock()
 		v.ask(0.2)
 		waitUntil(t, "the volume to fail, once the DAC went up too often", v.failing.Load)

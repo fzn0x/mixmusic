@@ -48,6 +48,9 @@ type Router struct {
 	// Refuse has every protocol refuse the forward, as a router that
 	// takes none from this computer.
 	Refuse bool
+	// Made, when set, is called once a forward was made or renewed, before
+	// the router answers that it was, which waits for it.
+	Made func()
 
 	v4, v6 *net.UDPConn
 	ssdp   *net.UDPConn
@@ -144,6 +147,16 @@ func (r *Router) Set(fn func(r *Router)) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	fn(r)
+}
+
+// made calls Made.
+func (r *Router) made() {
+	r.mu.Lock()
+	fn := r.Made
+	r.mu.Unlock()
+	if fn != nil {
+		fn()
+	}
 }
 
 // key names a forward by its external port.
@@ -249,6 +262,9 @@ func (r *Router) natpmp(req []byte, from netip.AddrPort, external netip.Addr, re
 			r.note("NAT-PMP map")
 		}
 		ext := r.place("NAT-PMP", from.Addr().Unmap(), internal, suggested, time.Duration(life)*time.Second, taken)
+		if life > 0 {
+			r.made()
+		}
 		b := head(0)
 		b = binary.BigEndian.AppendUint16(b, internal)
 		b = binary.BigEndian.AppendUint16(b, ext)
@@ -296,6 +312,9 @@ func (r *Router) pcp(req []byte, from netip.AddrPort, external netip.Addr, refus
 		// IPv6 isn't translated: the router lets the port of the address
 		// in, as itself.
 		r.place("PCP", client, internal, internal, time.Duration(life)*time.Second, nil)
+	}
+	if life > 0 {
+		r.made()
 	}
 	out := pcpAnswer(req, 0, life, r.epoch())
 	out = append(out, req[24:36]...) // the nonce
@@ -452,6 +471,7 @@ func (r *Router) control(w http.ResponseWriter, req *http.Request) {
 		}
 		r.forwards[key(uint16(ext))] = Forward{Method: "UPnP", External: uint16(ext), Internal: uint16(in), Client: client, Lifetime: time.Duration(lease) * time.Second}
 		r.mu.Unlock()
+		r.made()
 		reply(w, name, "")
 	case "DeletePortMapping":
 		ext, _ := strconv.Atoi(args["NewExternalPort"])

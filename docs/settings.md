@@ -118,6 +118,7 @@ Under them, how to hear Spotify in [lossless](spotify-playback.md#lossless), whi
 
 - **[Streaming](playing-music.md#audio-quality)** (Data saver, Normal, or High, which is on computers only, at first; the best a phone has, Normal, on phones and tablets).
 - **[On a metered connection](playing-music.md#audio-quality)**, or **On mobile data** on a phone or a tablet (Same as streaming at first, or one of the same choices).
+- **[Format](playing-music.md#audio-quality)** (Automatic at first, which is Opus, or AAC).
 - **[Play audio as your account](playing-music.md#play-audio-as-your-account)** (Off at first, Only when YouTube asks to sign in, for the tracks only signed-in viewers can play, or Every track, for High, YouTube Music Premium's higher bitrate).
 
 #### Sound

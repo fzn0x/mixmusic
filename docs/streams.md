@@ -240,6 +240,11 @@ Streaming's, unless Download quality says otherwise.
 | 5.1 surround, while it's on | the track's 5.1 mix, 384 kbit/s | the same | stereo, unless the offline cache holds the mix |
 | The picture of music videos | Auto: at least 1.5 times its frame at the zoom, at most 1080 lines; or the height chosen | the same | the smallest picture |
 
+With Format on AAC, songs and videos take the second row in High and
+Normal, format 141 or 140, where YouTube has it, and the first where it
+hasn't. YouTube has no AAC-LC smaller than format 140, so data saver
+stays in Opus.
+
 Of a video's audio, MixMusic picks:
 
 - **The original audio track**, before a dub, and audio descriptions last,

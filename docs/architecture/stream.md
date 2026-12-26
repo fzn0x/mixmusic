@@ -3,7 +3,8 @@
 - **`internal/stream`** finds the audio of a YouTube video through YouTube's
   player API, asked signed out as YouTube's visionOS app (`Direct`), else
   with yt-dlp: its Opus stream, else, of a video YouTube has only in AAC,
-  its AAC-LC one (itag 140), never HE-AAC (itag 139). It keeps the stream
+  its AAC-LC one (itag 140), never HE-AAC (itag 139), or AAC-LC first where
+  the settings ask for it (`Resolver.SetFormat`, #1622). It keeps the stream
   until its URL expires, and opens it for the audio engine
   (`Proxy.Open`): chunked fetches from YouTube in the background, a
   new URL when YouTube refuses the old one, found past the way that found
@@ -247,6 +248,11 @@
   copy is chosen while it's waited for (`Proxy.tryBetter`), on when the song
   started with it, and while `Proxy.Upgrades` says no, as over a metered
   connection. `Proxy.Copy` tells Track info which of the two plays.
+  While AAC is asked for (`Proxy.SetFormat`), a copy in AAC stands before one
+  in Opus of any quality (`Cache.standing`), so that one in Opus is low too,
+  until the resolver finds that YouTube has no AAC of the track. Each search
+  carries its format in its context (`inFormat`), so that every way it tries
+  asks for the same.
 - **`internal/tools`** finds yt-dlp and a JavaScript runtime, and installs
   yt-dlp from its releases, checked against their published checksums. It
   downloads from the latest release's address, `releases/latest/download/`,

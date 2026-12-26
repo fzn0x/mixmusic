@@ -569,11 +569,11 @@ func (s *shell) palette() {
 		}
 		ui.OnCleanup(quiet)
 		c := ui.Current()
-		var field ui.Element
+		in := s.keyboardIn(ui.TextInputBase(query), fieldFind)
 		typed := func() {
 			at.Set(0)
 			reads.Set(false)
-			field.ActiveDescendant(ui.Element{})
+			in.ActiveDescendant(ui.Element{})
 			quiet()
 			if strings.TrimSpace(query.Peek()) != "" {
 				tells = c.After(tellAfter, func() {
@@ -586,7 +586,7 @@ func (s *shell) palette() {
 				})
 			}
 		}
-		field = s.keyboard(ui.TextInputBase(query), fieldFind).Placeholder(k.sentence(locales.CmdPalettePlaceholder())).
+		in.Placeholder(k.sentence(locales.CmdPalettePlaceholder())).
 			OnChange(typed).
 			OnSubmit(func() {
 				if f := found.Peek(); len(f) > 0 {
@@ -597,6 +597,10 @@ func (s *shell) palette() {
 			OnShortcut(0, ui.KeyDown, func() { step(1) }).
 			OnShortcut(0, ui.KeyUp, func() { step(-1) }).
 			Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.TextColor(k.accent), style.Padding(8, 0), style.NoShrink(true))
+		if k.strong {
+			in.Style(style.Padding(8, 12)) // clear of its border
+			k.fieldEdge(in.Element, in.Focused, k.radiusSm)
+		}
 		rows := func() []paletteRow {
 			f := found.Get()
 			out := make([]paletteRow, len(f))
@@ -623,7 +627,7 @@ func (s *shell) palette() {
 						Role(ui.RoleOption).Checked(on)
 					ui.Effect(func() {
 						if reads.Get() && on() {
-							field.ActiveDescendant(row)
+							in.ActiveDescendant(row)
 						}
 					})
 					ui.Watch(on, func(now, _ bool) {
@@ -635,13 +639,13 @@ func (s *shell) palette() {
 					cmd := r.cmd
 					row.OnClick(func() { run(cmd) })
 					row.Children(func() {
-						ui.Text(cmd.group).Style(style.FontSize(k.captionSize()), style.TextColor(func() style.Color { return ink().Alpha(0.6) }), style.Width(72), style.NoShrink(true), style.SingleLine(true))
+						ui.Text(cmd.group).Style(style.FontSize(k.captionSize()), style.TextColor(func() style.Color { return ink().Alpha(k.quiet(0.6)) }), style.Width(72), style.NoShrink(true), style.SingleLine(true))
 						ui.Text(cmd.title).Style(style.FontSize(k.bodySize()), style.TextColor(ink), style.SingleLine(true), style.Grow(1), style.MinWidth(0))
 						if keys {
 							if mods, key, ok := parseShortcut(s.shortcutOf(cmd)); ok {
 								row.KeyShortcuts(mods, key)
 							}
-							ui.Text(shortcutLabel(s.shortcutOf(cmd))).Style(style.FontSize(k.captionSize()), style.TextColor(func() style.Color { return ink().Alpha(0.7) }))
+							ui.Text(shortcutLabel(s.shortcutOf(cmd))).Style(style.FontSize(k.captionSize()), style.TextColor(func() style.Color { return ink().Alpha(k.quiet(0.7)) }))
 						}
 					})
 				})

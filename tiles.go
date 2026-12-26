@@ -95,7 +95,7 @@ func (s *shell) flatTile(key string, tone int, span tileSpan, columns int, title
 	}
 	t.Style(style.Padding(16), style.Align(style.Start), style.Justify(style.SpaceBetween), style.Direction(style.Vertical), style.Background(k.tile(tone)))
 	t.Children(func() {
-		if len(art) > 0 {
+		if len(art) > 0 && !k.strong {
 			ui.Image(s.tileArt(t, art, 600)).Fit(ui.Cover).Grayscale(true).Style(style.Position(style.Absolute), style.Top(0), style.Right(0), style.Bottom(0), style.Left(0), style.Opacity(0.22))
 		}
 		if texture, ink := k.fx.texture, k.tileText; texture != "" {
@@ -183,6 +183,7 @@ func (s *shell) cardRow(t ui.Element, tone int, large bool, title, caption strin
 		side, size = 56, 20*k.scale
 	}
 	t.Style(style.Background(k.surface), s.hover(style.Background(k.surface2)), style.Direction(style.Horizontal), style.Align(style.Center), style.Justify(style.Start), style.Gap(12), style.Padding(12))
+	k.outlined(t)
 	t.Children(func() {
 		if len(art) > 0 {
 			side = 72

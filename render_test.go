@@ -31,6 +31,7 @@ import (
 
 func TestMain(m *testing.M) {
 	isDark = func() bool { return true }
+	systemContrast = func() bool { return false }
 	setAppearance = func(mygo.ThemeSource) {}
 	copyText = func(string) {}
 	webViewProblem = func(*shell) string { return "" }

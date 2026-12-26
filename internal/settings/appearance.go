@@ -17,6 +17,20 @@ const (
 	DensityCompact     Density = "compact"
 )
 
+// Contrast chooses whether the theme takes its high contrast form (#1615).
+type Contrast string
+
+const (
+	// ContrastSystem follows the system: Windows' contrast themes, and
+	// Increase contrast on the others.
+	ContrastSystem Contrast = "system"
+	ContrastHigh   Contrast = "high"
+	ContrastNormal Contrast = "normal"
+)
+
+// Contrasts are the choices of Contrast, in the order the settings list them.
+var Contrasts = []Contrast{ContrastSystem, ContrastHigh, ContrastNormal}
+
 // Layout chooses the layout design of the interface: its shapes, its
 // density, its covers, its player bar, its headings and its motion. The
 // theme sets its colours and faces.
@@ -189,6 +203,8 @@ type Appearance struct {
 	// visualizer and plugin drawings take at most 15 frames a second. It is
 	// on at first.
 	LighterOnBattery bool `json:"lighterOnBattery"`
+	// Contrast is whether the theme takes its high contrast form.
+	Contrast Contrast `json:"contrast"`
 	// Panel is the side panel beside the pages: "queue", "lyrics",
 	// "comments" or "none". Settings from before it show the queue.
 	Panel string `json:"panel"`
@@ -204,6 +220,7 @@ func defaultAppearance() Appearance {
 	a.DynamicAccent = true
 	a.LongTitles = LongTitlesTooltip
 	a.LighterOnBattery = true
+	a.Contrast = ContrastSystem
 	a.Density = DensityComfortable
 	a.Layout = LayoutBlend
 	a.GlassGround = GroundMoving
@@ -253,6 +270,9 @@ func (a Appearance) clean(d Appearance) Appearance {
 	case LongTitlesScroll, LongTitlesTooltip, LongTitlesOff:
 	default:
 		a.LongTitles = d.LongTitles
+	}
+	if !slices.Contains(Contrasts, a.Contrast) {
+		a.Contrast = d.Contrast
 	}
 	if !slices.Contains(Layouts, a.Layout) {
 		a.Layout = d.Layout

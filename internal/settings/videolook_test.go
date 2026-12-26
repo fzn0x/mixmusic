@@ -113,3 +113,24 @@ func TestSongVideos(t *testing.T) {
 		}
 	}
 }
+
+// TestContrast has the look follow the system until the user says otherwise,
+// and again for a choice this version doesn't know.
+func TestContrast(t *testing.T) {
+	for file, want := range map[string]Contrast{
+		`{}`:                    ContrastSystem,
+		`{"contrast":""}`:       ContrastSystem,
+		`{"contrast":"system"}`: ContrastSystem,
+		`{"contrast":"high"}`:   ContrastHigh,
+		`{"contrast":"normal"}`: ContrastNormal,
+		`{"contrast":"neon"}`:   ContrastSystem,
+	} {
+		s, err := Decode([]byte(file))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if s = s.Clean(); s.Contrast != want {
+			t.Errorf("%s: contrast %q, not %q", file, s.Contrast, want)
+		}
+	}
+}

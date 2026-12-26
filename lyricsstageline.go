@@ -277,20 +277,24 @@ func (s *shell) stageLineView(v stageLineView) ui.Element {
 				s.breakDots(*v.rest, v.shift, 0.3*size, stageInk, v.side, 0).Style(mygostyle.Padding(0, 0, 0.2*size, 0))
 			}
 			rise(s.stageLineText(v, size), stageInk, stageInk.Alpha(st.later))
+			dim := stageDim
+			if st.strong {
+				dim = stageInk // under a line that rests, fainter itself
+			}
 			if v.vocal != nil {
-				ink := stageDim
+				ink := dim
 				if v.active && len(v.vocal.words) > 0 {
 					ink = st.vocalsLater()
 				}
-				rise(s.vocalRow(v.vocal, size, v.active, stageInk, ink, st.family, v.shift, v.side), stageDim, ink)
+				rise(s.vocalRow(v.vocal, size, v.active, stageInk, ink, st.family, v.shift, v.side), dim, ink)
 			}
 			if v.roman != "" {
-				roman := textAlign(ui.Text(v.roman).Style(mygostyle.Font(st.family), mygostyle.FontSize(0.55*size), mygostyle.FontWeight(400), mygostyle.TextColor(stageDim)), v.roman, v.side)
-				rise(roman, stageDim, stageDim)
+				roman := textAlign(ui.Text(v.roman).Style(mygostyle.Font(st.family), mygostyle.FontSize(0.55*size), mygostyle.FontWeight(400), mygostyle.TextColor(dim)), v.roman, v.side)
+				rise(roman, dim, dim)
 			}
 			if v.meaning != "" {
-				meaning := textAlign(ui.Text(v.meaning).Style(mygostyle.Font(st.family), mygostyle.FontSize(0.5*size), mygostyle.FontWeight(400), mygostyle.TextColor(stageDim)), v.meaning, v.side)
-				rise(meaning, stageDim, stageDim)
+				meaning := textAlign(ui.Text(v.meaning).Style(mygostyle.Font(st.family), mygostyle.FontSize(0.5*size), mygostyle.FontWeight(400), mygostyle.TextColor(dim)), v.meaning, v.side)
+				rise(meaning, dim, dim)
 			}
 			if v.rest != nil && !above {
 				s.breakDots(*v.rest, v.shift, 0.3*size, stageInk, v.side, 0).Style(mygostyle.Padding(0.2*size, 0, 0, 0))

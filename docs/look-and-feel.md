@@ -131,6 +131,29 @@ While Follow the computer is on, clicking a theme card, or "use it" in the
 [marketplace](marketplace.md#install-a-theme), sets the theme of the mode
 the computer is in now.
 
+### High contrast
+
+While your system asks for more contrast, every theme takes a high contrast
+form. That is a contrast theme in Windows' accessibility settings, Increase
+contrast on a Mac, an iPhone or an iPad, High contrast on a Linux desktop, or
+Colour contrast at its highest on Android 14 and later. A computer's window
+follows it at once, and a phone or a tablet as MixMusic starts. The form keeps
+the theme's own colours, made stronger:
+
+- The grounds are solid. No cover, light, pattern or picture lies behind the
+  words, on the now playing page and behind the
+  [full-screen lyrics](lyrics.md#full-screen-lyrics) too.
+- Text has a contrast of 7:1 or more, and the muted text is as strong as the
+  rest.
+- Panels, cards, buttons and text fields have borders 2 pixels wide.
+- A wide ring in the text's colour marks what has the focus.
+- The panes of the [Glass layout](#the-glass-layout) are solid, and its
+  player bar stands under the page rather than over it.
+
+**High contrast** in Settings › Appearance › Theme chooses it by hand: **On**
+shows it whatever the system asks for, and **Off** never. It starts on
+**Follow the computer**.
+
 ## The accent and the artwork
 
 Two rows of Settings › Appearance › Colour and type set the accent, the

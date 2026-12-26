@@ -44,8 +44,9 @@ func (s *shell) playerBar() {
 			style.Background(func() style.Color { return s.panelFill(k.surface2) }),
 			style.Shadow(style.BoxShadow{X: 0, Y: 6, Blur: 20, Spread: -6, Color: style.RGBA(0, 0, 0, float32(shade))}))
 		around = 9 + floatEnd + 2*gap
+		k.outlined(bar)
 	default:
-		bar.Style(style.Background(func() style.Color { return s.panelFill(k.surface) }), style.BorderWidth(1, 0, 0, 0), style.BorderColor(k.border))
+		bar.Style(style.Background(func() style.Color { return s.panelFill(k.surface) }), style.BorderWidth(k.line, 0, 0, 0), style.BorderColor(k.border))
 	}
 	size := bar.Size()
 	parts := func() float32 { return size.Get().Width - around }

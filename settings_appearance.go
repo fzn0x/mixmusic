@@ -79,6 +79,7 @@ func (s *shell) themeSettings() {
 			s.row(locales.AppearanceInLightMode(), "", func() { s.themeSelect("light-theme", locales.AppearanceThemeInLightMode(), &s.set.LightTheme) })
 			s.row(locales.AppearanceInDarkMode(), "", func() { s.themeSelect("dark-theme", locales.AppearanceThemeInDarkMode(), &s.set.DarkTheme) })
 		}
+		s.contrastRow()
 		if !s.wornColors().Empty() {
 			s.hint(locales.AppearanceColourFileSetsColours())
 		}
@@ -247,7 +248,7 @@ func (s *shell) themeCard(t addons.Theme, current bool) {
 	k := &s.lk
 	id, name := t.ID, t.Name
 	tk := s.cardLook(id)
-	card := s.buttonBase().Key("theme-"+id).Style(style.Width(200), style.Height(124), style.Direction(style.Vertical), style.Align(style.Start), style.Justify(style.SpaceBetween), style.Padding(14), style.Background(tk.bg), style.BorderWidth(1), style.BorderColor(tk.border), style.Cursor(style.CursorPointer)).Label(name)
+	card := s.buttonBase().Key("theme-"+id).Style(style.Width(200), style.Height(124), style.Direction(style.Vertical), style.Align(style.Start), style.Justify(style.SpaceBetween), style.Padding(14), style.Background(tk.bg), style.BorderWidth(k.line), style.BorderColor(tk.border), style.Cursor(style.CursorPointer)).Label(name)
 	if k.cards {
 		card.Style(style.Radius(k.radiusSm))
 	}
@@ -278,17 +279,17 @@ func themeBy(t addons.Theme) string {
 // cardLook is the look of theme id's card, made once for the themes
 // installed: a look lists the system's fonts, which takes a while, and the
 // cards show every theme in every frame. A card's look is the theme's own,
-// in the layout design chosen, whatever the other settings and the
+// in the layout design and the contrast chosen, whatever the other settings and the
 // computer's light or dark.
 func (s *shell) cardLook(id string) *look {
 	themes := s.inv.Themes
 	if s.cardLooks == nil || len(themes) != len(s.cardThemes) || len(themes) > 0 && &themes[0] != &s.cardThemes[0] ||
-		s.cardLayout != s.set.Layout {
-		s.cardLooks, s.cardThemes, s.cardLayout = map[string]*look{}, themes, s.set.Layout
+		s.cardLayout != s.set.Layout || s.cardStrong != s.lk.strong {
+		s.cardLooks, s.cardThemes, s.cardLayout, s.cardStrong = map[string]*look{}, themes, s.set.Layout, s.lk.strong
 	}
 	tk, ok := s.cardLooks[id]
 	if !ok {
-		l := newLook(settings.Settings{Appearance: settings.Appearance{Theme: id, FontScale: 1, Layout: s.set.Layout}}, themes, false, "", colorfile.Colors{})
+		l := newLook(settings.Settings{Appearance: settings.Appearance{Theme: id, FontScale: 1, Layout: s.set.Layout, Contrast: s.worn().Contrast}}, themes, false, "", colorfile.Colors{})
 		tk = &l
 		s.cardLooks[id] = tk
 	}

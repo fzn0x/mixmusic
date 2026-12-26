@@ -290,12 +290,18 @@ func stageKeys(s *shell) {
 
 // TestGlassLyricsInks draws the words to come as faint as the style Glass has
 // them, and the next line as faint as those, so that its words don't change
-// as it becomes the one sung: less faint while the computer asks for more
-// contrast, which the stage follows while it shows, as no other style does.
+// as it becomes the one sung: less faint in the high contrast form, which the
+// stage follows while it shows, in every style.
 func TestGlassLyricsInks(t *testing.T) {
 	for _, st := range lyricStyles {
-		if glass := st.id == settings.LyricStyleGlass; (st.in(true) != st) != glass {
-			t.Errorf("%q asked for more contrast is %+v, and %+v else", st.id, st.in(true), st)
+		if st.in(false) != st {
+			t.Errorf("%q without more contrast is %+v, and not %+v", st.id, st.in(false), st)
+		}
+		strong := st.in(true)
+		for _, a := range []float32{strong.dim * strong.depthAt(1, false).opacity / strong.dim, strong.later} {
+			if c := contrast(over(nrgba(stageInk.Alpha(a)), black), black); c < strongText {
+				t.Errorf("%q: an ink of %.2f reads at %.2f:1", st.id, a, c)
+			}
 		}
 	}
 	s, tt := stageOn(t, stageSong, 15200*time.Millisecond, false)
@@ -329,8 +335,8 @@ func TestGlassLyricsInks(t *testing.T) {
 	for _, c := range []struct {
 		contrast bool
 		want     float64
-	}{{false, 0.3}, {true, 0.46}, {false, 0.3}} {
-		tt.SetPreferences(ui.Preferences{HighContrast: c.contrast})
+	}{{false, 0.3}, {true, 0.66}, {false, 0.3}} {
+		moreContrast(t, s, c.contrast)
 		drain(s)
 		tt.Frame()
 		tt.Advance(time.Second)
@@ -360,12 +366,12 @@ func TestLyricInksAsTheSongGoesOn(t *testing.T) {
 	song[4].Background = []lyrics.Vocal{{Text: vocal, Words: []lyrics.Word{word("(oh,", 22000, 22500), word("so", 22500, 23000), word("slow)", 23000, 23500)}}}
 	for _, st := range lyricStyles {
 		for _, more := range []bool{false, true} {
-			if more && st.strong == (lyricInks{}) {
+			if more && st.id != settings.LyricStyleGlass && st.id != settings.LyricStyleGlow {
 				continue
 			}
 			s, tt := stageOn(t, song, 15200*time.Millisecond, false)
 			s.setPref(func(set *settings.Settings) { set.LyricsStyle, set.LyricsBall = st.id, false })
-			tt.SetPreferences(ui.Preferences{HighContrast: more})
+			moreContrast(t, s, more)
 			drain(s)
 			tt.Frame()
 			tt.Advance(2 * time.Second)
@@ -614,7 +620,7 @@ func TestGlassLyricsPreviewContrast(t *testing.T) {
 	last := previewLines[len(previewLines)-1]
 	tt.Frame()
 	faint := brightest(t, tt, last)
-	tt.SetPreferences(ui.Preferences{HighContrast: true})
+	moreContrast(t, s, true)
 	drain(s)
 	tt.Frame()
 	if strong := brightest(t, tt, last); strong < faint+60 {

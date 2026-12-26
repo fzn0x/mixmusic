@@ -411,19 +411,23 @@ var notesToasts func(s *shell)
 // changes all the same: every other colour of theirs follows it.
 func tokenAccent(k *look) {
 	k.accentRaw, k.accentTextRaw = k.accent, k.accentText
-	if k.theme.Accent != k.accent || k.theme.AccentText != k.accentText || k.rule != k.accent.Alpha(0.45) {
+	rule, sub := float32(0.45), float32(0.78)
+	if k.strong {
+		rule, sub = 1, 1
+	}
+	if k.theme.Accent != k.accent || k.theme.AccentText != k.accentText || k.rule != k.accent.Alpha(rule) {
 		return
 	}
 	switch {
-	case k.selected == k.accent && k.selectedText == k.accentText && k.selectedSub == k.accentText.Alpha(0.78):
-		k.selected, k.selectedText, k.selectedSub = style.Palette.Accent, style.Palette.AccentText, style.Palette.AccentText.Alpha(0.78)
+	case k.selected == k.accent && k.selectedText == k.accentText && k.selectedSub == k.accentText.Alpha(sub):
+		k.selected, k.selectedText, k.selectedSub = style.Palette.Accent, style.Palette.AccentText, style.Palette.AccentText.Alpha(sub)
 	case k.tonal && k.selectedText == k.theme.Warning:
 		k.selectedText = style.Palette.Warning
 	default:
 		return
 	}
 	k.accent, k.accentText = style.Palette.Accent, style.Palette.AccentText
-	k.rule = style.Palette.Accent.Alpha(0.45)
+	k.rule = style.Palette.Accent.Alpha(rule)
 }
 
 // sameLayout reports whether a and b show alike but for the theme, which

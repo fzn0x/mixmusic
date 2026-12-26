@@ -327,9 +327,9 @@ func (s *shell) miniPanel(w, room float32) {
 	ui.Box().Key("mini-panel").Style(style.Width(w), style.Height(room), style.NoShrink(true), style.Overflow(style.Clip)).Children(func() {
 		panel := withRole(ui.Column().Key("mini-panel-"+m.shown), ui.RoleRegion).Style(style.Position(style.Absolute), style.Left(0), style.Top(top), style.Width(w), style.Height(high), style.Background(k.surface), style.BorderColor(k.border)).Label(s.miniTitle(m.shown))
 		if m.below {
-			panel.Style(style.BorderWidth(1, 0, 0, 0))
+			panel.Style(style.BorderWidth(s.lk.line, 0, 0, 0))
 		} else {
-			panel.Style(style.BorderWidth(0, 0, 1, 0))
+			panel.Style(style.BorderWidth(0, 0, s.lk.line, 0))
 		}
 		panel.Children(func() {
 			s.miniHead()
@@ -680,7 +680,7 @@ func (s *shell) miniChoice(key, label, detail string, on, disabled bool, chosen 
 		name += ", " + detail
 	}
 	b := s.buttonBase().Key(key).Style(style.Justify(style.Start), style.Gap(8), style.Padding(5, 8), style.MinHeight(34), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer),
-		s.hover(style.Background(k.hover)), style.Disabled(style.Opacity(0.25))).Role(ui.RoleRadio).Checked(on).Label(name).Disabled(disabled)
+		s.hover(style.Background(k.hover)), k.dim(0.25)).Role(ui.RoleRadio).Checked(on).Label(name).Disabled(disabled)
 	b.Children(func() {
 		ui.Box().Style(style.Width(16), style.Height(16), style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
 			if on {

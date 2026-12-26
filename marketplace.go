@@ -113,7 +113,7 @@ func (s *shell) marketCard(kind addons.Kind, e addons.Entry, baseURL string) {
 	k := &s.lk
 	version, builtin, has := s.installed(kind, e.ID)
 	outdated := has && !builtin && version != e.Version
-	ui.Column().Key(string(kind)+"-"+e.ID).Style(style.Width(300), style.BorderWidth(1), style.BorderColor(k.border), style.Radius(k.radius), style.Overflow(style.Clip)).Children(func() {
+	ui.Column().Key(string(kind)+"-"+e.ID).Style(style.Width(300), style.BorderWidth(k.line), style.BorderColor(k.border), style.Radius(k.radius), style.Overflow(style.Clip)).Children(func() {
 		preview := ui.Box().Key("preview").Style(style.Height(120), style.Width(style.Fill), style.Align(style.Center), style.Justify(style.Center))
 		shows := preview.InView(ui.InViewOptions{})
 		if kind == addons.KindTheme {

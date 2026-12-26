@@ -366,7 +366,7 @@ func (s *shell) barChart(key string, bars []chartBar, tip *dayTip, label, keys s
 	ui.Text(locales.FormatMinutes(int(math.Round(top)))).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
 	// The chart reads left to right in every language, as it draws, and
 	// so do its labels under it.
-	plot := ui.Box().Key(key).Direction(ui.LeftToRight).Style(style.Height(160), style.Width(style.Fill), style.BorderColor(k.border), style.BorderWidth(0, 0, 1, 0), style.Margin(4, 0, 0)).
+	plot := ui.Box().Key(key).Direction(ui.LeftToRight).Style(style.Height(160), style.Width(style.Fill), style.BorderColor(k.border), style.BorderWidth(0, 0, k.line, 0), style.Margin(4, 0, 0)).
 		Label(label).Description(keys).Focusable().
 		Draw(func(p *ui.Painter, r ui.Rect) {
 			w := r.W / float32(n)

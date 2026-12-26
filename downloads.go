@@ -635,11 +635,11 @@ func (s *shell) drawOfflineMark(key string, t media.Track, now *player.Source, o
 		})
 	case sharedDone:
 		box.Children(func() {
-			ui.Icon(icon("download")).Style(style.FontSize(13), style.TextColor(ink.Alpha(0.8)))
+			ui.Icon(icon("download")).Style(style.FontSize(13), style.TextColor(ink.Alpha(s.lk.quiet(0.8))))
 		})
 	case cachedDone:
 		box.Children(func() {
-			ui.Icon(icon("cached")).Style(style.FontSize(13), style.TextColor(ink.Alpha(0.8)))
+			ui.Icon(icon("cached")).Style(style.FontSize(13), style.TextColor(ink.Alpha(s.lk.quiet(0.8))))
 		})
 	}
 	return box

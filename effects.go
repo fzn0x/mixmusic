@@ -255,6 +255,9 @@ func (s *shell) groundPaintOf(mini bool) func(p *ui.Painter, r ui.Rect) {
 // own, while it shows, is the ground of every theme.
 func (s *shell) wholeGround(mini bool) func(p *ui.Painter, r ui.Rect) {
 	k := &s.lk
+	if k.strong {
+		return nil // nothing lies under the words
+	}
 	if ui.Untrack(s.router.Path) == "/now-playing" || s.full.open {
 		if paint := s.nowGroundPaint(); paint != nil {
 			if !mini && !s.full.open && s.glassGround() {

@@ -169,9 +169,9 @@ func (s *shell) show(build func()) {
 	s.findHead()
 	f.inGroup++
 	f.found++
-	item := ui.Column().Dividers(style.Rule{Width: 1, Color: s.lk.border})
+	item := ui.Column().Dividers(style.Rule{Width: s.lk.line, Color: s.lk.border})
 	if f.inGroup > 1 {
-		item.Style(style.BorderWidth(1, 0, 0, 0), style.BorderColor(s.lk.border))
+		item.Style(style.BorderWidth(s.lk.line, 0, 0, 0), style.BorderColor(s.lk.border))
 	}
 	item.Children(func() {
 		f.inside = true

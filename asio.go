@@ -237,7 +237,7 @@ func (s *shell) asioSettings(drivers []output.ASIODriver) {
 		ui.Column().Style(style.Gap(4), style.Grow(1), style.Shrink(1), style.MinWidth(0), style.MaxWidth(620)).Children(func() {
 			ui.Text(locales.AsioNote()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			for _, d := range asioNotes(drivers) {
-				ui.Text(asioUnavailable(d.Name, d.Unavailable)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Opacity(asideOpacity))
+				ui.Text(asioUnavailable(d.Name, d.Unavailable)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Opacity(k.quiet(asideOpacity)))
 			}
 			ui.Text(locales.AsioTrademark()).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted))
 		})

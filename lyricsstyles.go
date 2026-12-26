@@ -34,9 +34,9 @@ type lyricStyle struct {
 	dim, blur float32
 	// later is how strong the ink of the words to come is, in the line sung.
 	later float32
-	// strong are the inks of a style whose own are fainter than the others',
-	// while the computer asks for more contrast (in); zero for the same.
-	strong lyricInks
+	// strong is set in the high contrast form (in): the lines are as strong as
+	// one another but the one sung, none blurs, and no cover is under them.
+	strong bool
 	// glow is the blur of the glow behind the words sung, in DIPs; 0 for
 	// none.
 	glow float32
@@ -49,9 +49,6 @@ type lyricStyle struct {
 	// are too light for the ink (inks), and the buttons lie on glass.
 	clear bool
 }
-
-// lyricInks are a style's dim and later.
-type lyricInks struct{ dim, later float32 }
 
 // lyricStyles are the styles, in the order of settings.LyricStyles: a test
 // keeps the two the same.
@@ -92,7 +89,7 @@ var lyricStyles = []lyricStyle{
 		// sung. The lines lie about twice their size apart.
 		id:     settings.LyricStyleGlass,
 		family: faceInter, weight: 700, size: 3, leading: 1.1, room: 0.4,
-		dim: 0.34, later: 0.3, strong: lyricInks{dim: 0.52, later: 0.46}, blur: 6, cover: 14, scrim: 0.08, clear: true,
+		dim: 0.34, later: 0.3, blur: 6, cover: 14, scrim: 0.08, clear: true,
 	},
 }
 
@@ -143,11 +140,11 @@ func lyricStyleOf(id settings.LyricStyle) lyricStyle {
 	return lyricStyles[0]
 }
 
-// in is st as it shows while the computer asks for more contrast, for a
-// contrast that is set.
-func (st lyricStyle) in(contrast bool) lyricStyle {
-	if contrast && st.strong != (lyricInks{}) {
-		st.dim, st.later = st.strong.dim, st.strong.later
+// in is st as it shows in the high contrast form (strongcontrast.go), for a
+// strong that is set: its fainter inks read at strongText on black.
+func (st lyricStyle) in(strong bool) lyricStyle {
+	if strong {
+		st.strong, st.dim, st.later, st.blur, st.glow = true, 0.66, 0.66, 0, 0
 	}
 	return st
 }
@@ -156,7 +153,7 @@ func (st lyricStyle) in(contrast bool) lyricStyle {
 // the stage's quieter one, or that of the words to come in a style that
 // keeps those fainter than the others do.
 func (st lyricStyle) vocalsLater() mygostyle.Color {
-	if st.strong != (lyricInks{}) {
+	if st.clear || st.strong {
 		return stageInk.Alpha(st.later)
 	}
 	return stageDim
@@ -170,6 +167,9 @@ func (st lyricStyle) depthAt(dist int, flat bool) lineFade {
 		return lineFade{opacity: 1, scale: 1}
 	}
 	opacity, blur := ripple.Depth(dist)
+	if st.strong {
+		opacity = 1
+	}
 	if flat {
 		blur = 0
 	}

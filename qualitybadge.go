@@ -106,7 +106,7 @@ func (s *shell) qualityOutlines(marks []qualityMark, ink func() style.Color) {
 	size := s.lk.captionSize()
 	for _, m := range marks {
 		ui.Row().Style(style.Gap(4), style.MinWidth(0), style.Height(size+8), style.Padding(0, 7), style.Radius(6), style.Align(style.Center),
-			style.BorderWidth(1), style.BorderColor(func() style.Color { return ink().Alpha(0.32) })).Children(func() {
+			style.BorderWidth(s.lk.line), style.BorderColor(func() style.Color { return ink().Alpha(s.lk.quiet(0.32)) })).Children(func() {
 			if m.icon != "" {
 				high := size + 1
 				switch m.icon {

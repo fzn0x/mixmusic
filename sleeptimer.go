@@ -235,7 +235,7 @@ func (s *shell) sleepItem(key, label string, on func() bool) ui.Element {
 // min. The caller gives it what a click does.
 func (s *shell) sleepChip(key, label string) ui.Element {
 	k := &s.lk
-	b := s.buttonBase().Key(key).Style(style.Height(28), style.Padding(0, 10, 0, 10), style.Radius(k.round(28)), style.BorderWidth(1), style.BorderColor(k.border), style.Cursor(style.CursorPointer),
+	b := s.buttonBase().Key(key).Style(style.Height(28), style.Padding(0, 10, 0, 10), style.Radius(k.round(28)), style.BorderWidth(k.line), style.BorderColor(k.border), style.Cursor(style.CursorPointer),
 		style.Pressed(style.Background(k.press)), s.hover(style.Background(k.hover))).Label(label)
 	b.Children(func() {
 		ui.Text(label).Style(style.FontSize(k.smallSize()), style.FontFeatures("tnum"), style.SingleLine(true), style.NoShrink(true))
@@ -245,7 +245,7 @@ func (s *shell) sleepChip(key, label string) ui.Element {
 
 // sleepDivider parts the sleep timer's menu.
 func (s *shell) sleepDivider() {
-	ui.Box().Style(style.Height(1), style.Margin(4, 6), style.Background(s.lk.border))
+	ui.Box().Style(style.Height(s.lk.line), style.Margin(4, 6), style.Background(s.lk.border))
 }
 
 // sleepField takes a length of any whole number of minutes, from 1 to

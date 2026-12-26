@@ -132,6 +132,7 @@ func (s *shell) searchField() {
 	})
 	k.rimmed(box)
 	focused := func() bool { return s.searchBox.Valid() && s.searchBox.Focused() }
+	k.fieldEdge(box, focused, k.round(36))
 	box.Style(style.Background(func() style.Color {
 		s.prefs.Get()
 		if k.tonal {
@@ -157,7 +158,7 @@ func (s *shell) searchField() {
 			return k.muted
 		}))
 		cb := ui.ComboboxBase(text)
-		cb.Input = s.keyboard(cb.Input, fieldFind).Placeholder(k.words(locales.TopbarSearchPlaceholder()))
+		cb.Input = s.keyboardIn(cb.Input, fieldFind).Placeholder(k.words(locales.TopbarSearchPlaceholder()))
 		cb.Input.Key("search")
 		s.sameField("search", cb.Input.Element)
 		s.searchCombo, s.searchIn = cb, cb.Input

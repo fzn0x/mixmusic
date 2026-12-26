@@ -462,7 +462,7 @@ func (s *shell) pinRow(key string) (ui.Element, *pin) {
 	// is under it doesn't move down as it pins.
 	row := ui.Row().Key(key).Style(style.Position(style.Sticky), style.Top(top), style.Padding(pinPad, k.gutter), style.MarginTop(-pinPad), style.MarginBottom(16-pinPad-1),
 		style.MarginLeft(func() float32 { return -pg.inset.Get().left }), style.MarginRight(func() float32 { return -pg.inset.Get().right }),
-		style.BorderWidth(0, 0, 1, 0), style.BorderColor(func() style.Color {
+		style.BorderWidth(0, 0, s.lk.line, 0), style.BorderColor(func() style.Color {
 			if p.pinned.Get() {
 				return k.border
 			}

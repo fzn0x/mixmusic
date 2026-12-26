@@ -203,10 +203,21 @@ type lineLook struct {
 	// stands out by its size as it always did (rankAt).
 	way                   settings.LyricOthers
 	still, reading, sheet bool
+	// strong is set in the high contrast form, whose lines are neither faded nor
+	// blurred: their size and their ink tell them from the one sung.
+	strong bool
 }
 
 // draw returns how line i is drawn.
 func (l lineLook) draw(i int) lineDraw {
+	d := l.drawn(i)
+	if l.strong {
+		d.opacity, d.blur = 1, 0
+	}
+	return d
+}
+
+func (l lineLook) drawn(i int) lineDraw {
 	if !l.on {
 		return asItIs
 	}
@@ -355,11 +366,20 @@ func (s *shell) sungNow(at func() int) *ui.Memo[sungNow] {
 
 // lyricsDimInk returns the subordinate ink for unsung words and upcoming
 // synced lines, keeping them softer than lyricsLitInk (#1245).
-func (k *look) lyricsDimInk() style.Color { return k.text.Alpha(0.38) }
+func (k *look) lyricsDimInk() style.Color { return k.lyricsFaint(0.38) }
 
 // lyricsPastInk returns the subordinate ink for past and resting synced
 // lines, balanced with lyricsDimInk under restOpacity on phones and tablets (#1245).
-func (k *look) lyricsPastInk() style.Color { return k.text.Alpha(0.32) }
+func (k *look) lyricsPastInk() style.Color { return k.lyricsFaint(0.32) }
+
+// lyricsFaint is the text's ink at a, or, in the high contrast form, as strong
+// as it takes to read, still fainter than the words sung.
+func (k *look) lyricsFaint(a float64) style.Color {
+	if k.strong {
+		return k.faint(a, strongText)
+	}
+	return k.text.Alpha(float32(a))
+}
 
 // lyricsTextWith is lyricsText for the options o: the words given, of the
 // line sung now, light up as they are sung, from the side its rows line

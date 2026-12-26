@@ -318,8 +318,9 @@ func (s *shell) phonePlayerBar() {
 		}
 		bar.Style(mygostyle.Margin(0, 8, 8), mygostyle.Radius(k.radiusSm), mygostyle.Background(col(over(nrgba(k.surface2), nrgba(k.bg)))),
 			mygostyle.Shadow(mygostyle.BoxShadow{X: 0, Y: 6, Blur: 20, Spread: -6, Color: mygostyle.RGBA(0, 0, 0, float32(shade))}))
+		k.outlined(bar)
 	} else {
-		bar.Style(mygostyle.Background(k.surface), mygostyle.BorderWidth(1, 0, 0, 0), mygostyle.BorderColor(k.border))
+		bar.Style(mygostyle.Background(k.surface), mygostyle.BorderWidth(k.line, 0, 0, 0), mygostyle.BorderColor(k.border))
 	}
 	playing := ui.NewMemo(func() bool { _, ok := s.play.Get().Current(); return ok })
 	busy := s.busyOpacity()

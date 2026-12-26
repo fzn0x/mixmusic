@@ -224,7 +224,7 @@ func (s *shell) speedChoices(open *ui.Signal[bool], speed *ui.Signal[float64], t
 			}
 		})
 	}
-	ui.Box().Style(style.Height(1), style.Margin(4, 6), style.Background(k.border))
+	ui.Box().Style(style.Height(k.line), style.Margin(4, 6), style.Background(k.border))
 	ui.Row().Style(style.Gap(10), style.Align(style.Center), style.Padding(4, 10)).Children(func() {
 		// The window's arrows keep seeking and setting the volume.
 		s.stepSlider(speed, settings.MinSpeed, settings.MaxSpeed, settings.SpeedStep, style.Grow(1)).Key("speed-slider").KeepFocus().Disabled(locked).

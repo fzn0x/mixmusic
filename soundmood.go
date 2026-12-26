@@ -99,7 +99,7 @@ func (s *shell) moodWhy(m settings.Mood) string {
 // why, as does one that plays only part of itself.
 func (s *shell) moodRows(open *ui.Signal[bool]) {
 	k := &s.lk
-	ui.Box().Style(style.Height(1), style.Margin(4, 6), style.Background(k.border))
+	ui.Box().Style(style.Height(k.line), style.Margin(4, 6), style.Background(k.border))
 	ui.Text(k.words(locales.MoodTitle())).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.SingleLine(true), style.Padding(4, 10, 6))
 	for _, m := range settings.Moods {
 		on := func() bool {

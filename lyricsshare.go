@@ -148,8 +148,11 @@ func (s *shell) pickLine(p ui.Element, i int, text string) {
 		_, ok := pick.lines[i]
 		return ok
 	}
-	p.Style(style.Cursor(style.CursorPointer), style.When(chosen, style.Background(k.accent.Alpha(0.2)), style.Radius(k.radiusSm)))
+	p.Style(style.Cursor(style.CursorPointer), style.When(chosen, style.Background(k.tint(0.2)), style.Radius(k.radiusSm)))
 	p.Focusable().Role(ui.RoleToggleButton).Checked(chosen)
+	if k.strong {
+		p.FocusRingOffset(-k.theme.FocusRingWidth) // the list would cut it at its sides
+	}
 	p.OnClick(func() {
 		pick.toggle(i, text)
 	})

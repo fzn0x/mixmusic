@@ -38,6 +38,7 @@ See [layouts](look-and-feel.md#layouts).
 See [themes](look-and-feel.md#themes).
 
 - **Follow the computer**, with **In light mode** and **In dark mode**.
+- **[High contrast](look-and-feel.md#high-contrast)**: follow the computer, on or off.
 - A card for each theme.
 - **get more themes**, which opens the marketplace.
 - **open themes folder**.

@@ -149,7 +149,7 @@ func (f blurFade) shown(now time.Time) float32 {
 func (s *shell) nowGroundPaint() func(p *ui.Painter, r ui.Rect) {
 	cur, ok := s.st.Current()
 	ground := *s.set.LayoutGround()
-	if ground == settings.GroundTheme || !ok {
+	if ground == settings.GroundTheme || !ok || s.lk.strong {
 		return nil
 	}
 	k := &s.lk

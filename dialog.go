@@ -76,7 +76,7 @@ func (s *shell) dialogFrame(open *ui.Signal[bool], o dialogOptions, fn func(pane
 		s.frosted(panel).Style(
 			style.MaxWidth(func() float32 { return max(room().Width-2*dialogMargin, 0) }),
 			style.MaxHeight(func() float32 { return max(room().Height-2*dialogMargin, 0) }),
-			style.Radius(radius), style.BorderWidth(1), style.BorderColor(k.border),
+			style.Radius(radius), style.BorderWidth(k.line), style.BorderColor(k.border),
 			style.Shadow(style.BoxShadow{X: 0, Y: 10, Blur: 30, Spread: 0, Color: style.RGBA(0, 0, 0, 0.3)}), style.Overflow(style.Clip)).Label(o.title)
 		if o.alert {
 			withRole(panel, ui.RoleAlertDialog).Description(o.message)
@@ -166,7 +166,7 @@ func (s *shell) dialog(open *ui.Signal[bool], o dialogOptions, body, actions fun
 		ui.DynamicOn(pinned.Get, func(pinned bool) {
 			top := float32(32)
 			if pinned {
-				ui.Column().Style(style.NoShrink(true), style.BorderColor(hairline(func() bool { return over() && sc.Y() > 0.5 })), style.BorderWidth(0, 0, 1, 0), style.Padding(32, 32, 15)).Children(title)
+				ui.Column().Style(style.NoShrink(true), style.BorderColor(hairline(func() bool { return over() && sc.Y() > 0.5 })), style.BorderWidth(0, 0, s.lk.line, 0), style.Padding(32, 32, 15)).Children(title)
 				top = 0
 			}
 			// The body keeps room for the focus ring, drawn outside it, which
@@ -206,7 +206,7 @@ func (s *shell) dialog(open *ui.Signal[bool], o dialogOptions, body, actions fun
 				return
 			}
 			foot := ui.Row().Key(o.key+"-foot").Style(style.NoShrink(true), style.Gap(8), style.Justify(style.End), style.Wrap(true),
-				style.BorderColor(hairline(func() bool { return over() && sc.Y() < sc.MaxY()-0.5 })), style.BorderWidth(1, 0, 0, 0), style.Padding(15, 32, 32)).
+				style.BorderColor(hairline(func() bool { return over() && sc.Y() < sc.MaxY()-0.5 })), style.BorderWidth(s.lk.line, 0, 0, 0), style.Padding(15, 32, 32)).
 				Children(actions)
 			measure(foot, footH)
 		})

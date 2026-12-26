@@ -53,6 +53,10 @@ type look struct {
 	body, display string
 	scale         float32
 	compact       bool
+	// strong is set in the high contrast form (strongcontrast.go), and line is
+	// how wide its borders are, in DIPs.
+	strong bool
+	line   float32
 	// phone is set while the main window takes the phone's layout, whose
 	// measures layoutOf gives (#889).
 	phone bool
@@ -106,7 +110,8 @@ var fallbackTheme = map[string]string{
 // for themes that follow it, and artwork is the colour of the artwork
 // playing, "" for none. While the settings take the colours from a file,
 // file's colours replace the theme's, which keeps its type, corners and
-// effects.
+// effects. A contrast of ContrastHigh gives it its high contrast form: whether
+// the system asks for one is the caller's to tell.
 func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork string, file colorfile.Colors) look {
 	design := designOf(s.Layout)
 	id := s.ActiveTheme(dark)
@@ -132,6 +137,10 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 	}
 	if onPhone {
 		fx = phoneEffects(fx)
+	}
+	strong := s.Contrast == settings.ContrastHigh
+	if strong {
+		fx = strongEffects(fx)
 	}
 	// The accent: the artwork's, the user's, or the theme's.
 	pick := s.Accent
@@ -186,11 +195,14 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 		panes lens
 		worst color.NRGBA
 	)
-	if design.glass {
+	switch {
+	case strong:
+		worst = p.strengthen(whiteTiles)
+	case design.glass:
 		panes, worst = p.glassSurfaces(luminance(p.bg) < luminance(p.text))
 	}
 	bg, text := p.bg, p.text
-	k := look{dark: mode == "dark", systemDark: dark, scale: float32(s.FontScale), compact: s.Density == settings.DensityCompact}
+	k := look{dark: mode == "dark", systemDark: dark, line: 1, scale: float32(s.FontScale), compact: s.Density == settings.DensityCompact}
 	if fromFile != nil {
 		k.dark = fileDark
 	}
@@ -201,20 +213,23 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 	// contrast with it.
 	surface := over(p.surface, bg)
 	if a, ok := parseColor(pick); ok && pick != "" && mat == nil {
-		if design.tonal {
+		switch {
+		case strong:
+			a = readableAt(a, worst, strongText)
+		case design.tonal:
 			a = readableAt(a, surface, 4.5)
-		} else {
+		default:
 			a = readableOn(a, bg)
 		}
 		p.accent, p.accentText = a, inkOn(a)
-	} else if design.tonal && mat == nil {
+	} else if design.tonal && mat == nil && !strong {
 		// The theme's own accent too, or the colour file's, chosen for
 		// the ground.
 		if a := readableAt(p.accent, surface, 4.5); a != p.accent {
 			p.accent, p.accentText = a, inkOn(a)
 		}
 	}
-	if design.glass {
+	if design.glass && !strong {
 		// The accent's words lie on the cover's colours.
 		if a := readableAt(p.accent, worst, 4.5); a != p.accent {
 			p.accent, p.accentText = a, inkOn(a)
@@ -240,6 +255,10 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 	k.scrim = col(alpha(bg, 0.72))
 	k.raised = col(over(p.surface2, bg))
 	k.pane = col(glassTint(over(p.surface2, bg), over(text, bg), over(p.muted, bg)))
+	if strong {
+		k.hover, k.press, k.rule, k.outline = col(alpha(text, 0.1)), col(alpha(text, 0.17)), k.accent, k.text
+		k.scrim = k.bg
+	}
 	if k.lens = panes; !design.glass {
 		// The dialogs of the Glass Dark theme are panes in every layout.
 		k.lens = lensOf(over(text, bg), over(p.muted, bg), k.dark)
@@ -256,9 +275,15 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 	}
 	k.lyrics = chosenFace(s.LyricsFont)
 	k.layoutOf(design)
+	if strong {
+		k.strengthenLayout()
+	}
 	k.selected, k.selectedText, k.selectedSub = k.accent, k.accentText, k.accentText.Alpha(0.78)
 	k.tonalFill, k.tonalInk = col(over(p.surface3, bg)), k.text
 	switch {
+	case strong:
+		// What is chosen is a block of the accent in every layout.
+		k.selectedSub = k.accentText
 	case k.glass:
 		onDark := luminance(bg) < luminance(text)
 		k.tonalFill = col(p.glassTonal(onDark))
@@ -308,6 +333,12 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 	t.Radius = k.radiusSm
 	t.FontSize = k.size(0.9375)
 	t.Font = k.body
+	if strong {
+		// The text's own ink, wherever the focus is.
+		t.Focus, t.FocusRingWidth, t.FocusRingOffset, t.Scrollbar = k.text, strongRing, 2, k.text
+		t.BorderStrong = k.border
+		t.DisabledOpacity = strongDisabled
+	}
 	if television() {
 		// The focus a remote moves shows from across the room (#1014).
 		t.FocusRingWidth, t.FocusRingOffset = tvFocusRing, tvFocusRing/2
@@ -321,11 +352,19 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 // titles not chosen, which are large and need 3:1, and their counts, which
 // need 4.5:1.
 func (k *look) faint(a, ratio float64) style.Color {
-	bg, text := nrgba(k.bg), nrgba(k.text)
-	for a < 1 && contrast(over(alpha(text, a), bg), bg) < ratio {
-		a += 0.02
+	grounds := []style.Color{k.bg}
+	if k.strong {
+		// A panel and a card are apart from the page then, and hold such text too.
+		ratio, grounds = strongText, append(grounds, k.surface, k.surface2, k.surface3)
 	}
-	return col(alpha(text, a))
+	text := nrgba(k.text)
+	for _, g := range grounds {
+		bg := nrgba(g)
+		for a < 1 && contrast(over(alpha(text, a), bg), bg) < ratio {
+			a += 0.02
+		}
+	}
+	return col(alpha(text, min(a, 1)))
 }
 
 // size is rem rem of text, scaled by the text size.

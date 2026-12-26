@@ -76,13 +76,13 @@ func (s *shell) messages() {
 		ui.Column().Style(style.Grow(1), style.Gap(2)).Children(func() {
 			ui.Text(t.Title).Style(style.FontWeight(style.Medium))
 			if t.Description != "" {
-				ui.Text(t.Description).Style(style.Opacity(0.75))
+				ui.Text(t.Description).Style(style.Opacity(s.lk.quiet(0.75)))
 			}
 		})
 		if t.Action == "" {
 			return
 		}
-		b := s.pointerKeys(t.ActionButton()).Style(style.Padding(6, 14), style.Radius(s.lk.radiusSm), style.NoShrink(true), style.BorderWidth(1),
+		b := s.pointerKeys(t.ActionButton()).Style(style.Padding(6, 14), style.Radius(s.lk.radiusSm), style.NoShrink(true), style.BorderWidth(s.lk.line),
 			style.Background(style.RGBA(255, 255, 255, 0.15)), style.BorderColor(style.RGBA(255, 255, 255, 0.3)), style.TextColor(style.Palette.InverseText),
 			s.hover(style.Background(style.RGBA(255, 255, 255, 0.25))), style.Pressed(style.Background(style.RGBA(255, 255, 255, 0.3))))
 		b.Children(func() { ui.Text(t.Action).Style(style.SingleLine(true)) })

@@ -486,7 +486,7 @@ func (s *shell) suggestedRow(cb *ui.ComboboxParts, value string, it media.Item, 
 	item.OnClick(func() { s.chooseSearch(value) })
 	ink, mark := s.suggestInk(cb, value)
 	item.Children(func() {
-		s.coverNow("suggested-art"+key, art, 32, it.Artist != nil)
+		s.cover("suggested-art"+key, art, 32, it.Artist != nil)
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
 			ui.Text(title).Style(style.FontSize(k.bodySize()), style.TextColor(ink), style.SingleLine(true), style.MinWidth(0))
 			ui.Text(line).Style(style.FontSize(k.captionSize()), style.TextColor(mark), style.SingleLine(true), style.MinWidth(0))

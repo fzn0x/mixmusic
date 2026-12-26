@@ -2,12 +2,12 @@ package app
 
 // The country of YouTube Music (#650): Settings › Accounts › YouTube Music
 // chooses the country whose charts, releases and home it shows, signed in
-// or out, which every request sends as gl, and the charts as the country
-// of their own menu (youtube.Client.SetRegion). The language stays
-// English, whose words the parsers read. At first, and while the setting
-// is "", the country is the computer's region, where YouTube has content
-// of it, else the United States: it follows the region as the user
-// changes it.
+// or out, which every request sends as gl, but the searches for a song to play
+// (youtube.Here), and the charts as the country of their own menu
+// (youtube.Client.SetRegion). The language stays English, whose words the
+// parsers read. At first, and while the setting is "", the country is the
+// computer's region, where YouTube has content of it, else the United States:
+// it follows the region as the user changes it.
 
 import (
 	"sync"

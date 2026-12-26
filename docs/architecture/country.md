@@ -7,10 +7,15 @@ chooses the country whose content YouTube Music shows, signed in or out.
   are YouTube's content regions, the 109 codes the YouTube Data API's
   i18nRegions list gives, kept in the app: MixMusic asks that API nothing.
   `RegionOf` reads the region of a locale of the computer's formats.
-- **The requests** (`internal/youtube/client.go`). Every request of the
-  catalog's client sends the country as `gl`, a field of YouTube Music's
+- **The requests** (`internal/youtube/client.go`). The requests of the
+  catalog's client send the country as `gl`, a field of YouTube Music's
   own website that YouTube doesn't document; `Client.SetRegion` changes it
-  from the next request on. The charts take it as the form of their own
+  from the next request on. The searches for what is to play send none
+  (`youtube.Here`, #1760): the matcher's, an import's and those for a
+  song's video. A search with `gl` leaves out what isn't offered in that
+  country, and what plays goes by the country the network is in. They ask
+  again with `gl` where YouTube Music isn't: after an empty answer, or
+  status 400, its answer to a `gl` it doesn't have, as CN. The charts take it as the form of their own
   menu of countries too (`formData.selectedValues`, `Client.Charts`),
   which the website sends as one is picked: with `gl` alone they stay
   those of the network's country, as Explore's new releases and its moods

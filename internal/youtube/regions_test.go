@@ -82,6 +82,55 @@ func TestSetRegion(t *testing.T) {
 	}
 }
 
+// TestSearchHere names no region as it looks for what is to play, and the one
+// chosen where YouTube Music isn't (#1760). A search that fails stays failed.
+func TestSearchHere(t *testing.T) {
+	recorded, err := os.ReadFile(filepath.Join("testdata", "search-songs.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	type answer struct {
+		status int
+		body   string
+	}
+	found, none := answer{200, string(recorded)}, answer{200, "{}"}
+	for _, c := range []struct {
+		what          string
+		answers       []answer
+		want          []any // the gl of each request, nil for none
+		items, failed bool
+	}{
+		{"found where the user is", []answer{found}, []any{nil}, true, false},
+		{"nothing where the user is", []answer{none, found}, []any{nil, "JP"}, true, false},
+		{"no YouTube Music where the user is", []answer{{400, "{}"}, found}, []any{nil, "JP"}, true, false},
+		{"nothing in either", []answer{none, none}, []any{nil, "JP"}, false, false},
+		{"refused", []answer{{403, "{}"}, found}, []any{nil}, false, true},
+		{"down", []answer{{503, "{}"}, found}, []any{nil}, false, true},
+	} {
+		var asked []any
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			var body struct {
+				Context struct{ Client map[string]any }
+			}
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+				t.Error(err)
+			}
+			a := c.answers[min(len(asked), len(c.answers)-1)]
+			asked = append(asked, body.Context.Client["gl"])
+			w.WriteHeader(a.status)
+			w.Write([]byte(a.body))
+		}))
+		yt := New()
+		yt.BaseURL = srv.URL
+		yt.SetRegion("JP")
+		items, err := Here{yt}.Search(context.Background(), "a song", FilterSongs)
+		if err != nil != c.failed || len(items) > 0 != c.items || !slices.Equal(asked, c.want) {
+			t.Errorf("%s: %d items, %v, asking for %v, not %v", c.what, len(items), err, asked, c.want)
+		}
+		srv.Close()
+	}
+}
+
 // TestShelfThatFailsIsLeftOut leaves out of a page the shelf that fails
 // to read, and keeps the others.
 func TestShelfThatFailsIsLeftOut(t *testing.T) {

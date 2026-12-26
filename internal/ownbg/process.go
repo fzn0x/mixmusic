@@ -6,6 +6,8 @@ import (
 	"math"
 
 	xdraw "golang.org/x/image/draw"
+
+	"github.com/fzn0x/mixmusic/internal/colors"
 )
 
 // scaled is the part sr of src drawn into a picture of w by h.
@@ -192,7 +194,7 @@ func (e *extremes) see(img *image.RGBA) {
 			continue
 		}
 		c := color.NRGBA{R: uint8(int(t.Pix[i]) * 255 / a), G: uint8(int(t.Pix[i+1]) * 255 / a), B: uint8(int(t.Pix[i+2]) * 255 / a), A: 255}
-		l := luminance(c)
+		l := colors.Luminance(c)
 		if !e.seen || l > e.brightLum {
 			e.bright, e.brightLum = c, l
 		}
@@ -201,18 +203,6 @@ func (e *extremes) see(img *image.RGBA) {
 		}
 		e.seen = true
 	}
-}
-
-// luminance is c's relative luminance, as WCAG defines it.
-func luminance(c color.NRGBA) float64 {
-	lin := func(v uint8) float64 {
-		f := float64(v) / 255
-		if f <= 0.03928 {
-			return f / 12.92
-		}
-		return math.Pow((f+0.055)/1.055, 2.4)
-	}
-	return 0.2126*lin(c.R) + 0.7152*lin(c.G) + 0.0722*lin(c.B)
 }
 
 // sqrtRatio is the square root of a over b, the factor that takes a

@@ -3,9 +3,12 @@ package main
 import (
 	"fmt"
 	"image/color"
+	"math"
 	"testing"
+	"time"
 
 	"github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/colorfile"
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -171,6 +174,75 @@ func TestScrollbarsShow(t *testing.T) {
 					}
 				}
 			}
+		}
+	}
+}
+
+// TestFaintTitlesContrast checks that the page titles not chosen read as
+// large text needs, and their counts as small text does, in every built-in
+// theme, and that they stay fainter than the title chosen: in the dark
+// themes, which read at 38%, as they were.
+func TestFaintTitlesContrast(t *testing.T) {
+	s := newTestShell(t)
+	for _, th := range s.inv.Themes {
+		k := contrastLook(s, th.ID, settings.LayoutTiles, "")
+		bg := nrgba(k.bg)
+		on := func(c style.Color) style.Color { return col(over(nrgba(c), bg)) }
+		title, tally := k.faint(0.38, 3), k.faint(0.38, 4.5)
+		checkContrast(t, th.ID, []contrastRole{
+			{"a title not chosen", on(title), k.bg, 3},
+			{"its count", on(tally), k.bg, 4.5},
+		})
+		if own, chosen := contrast(nrgba(on(title)), bg), contrast(nrgba(k.text), bg); chosen < 2*own {
+			t.Errorf("%s: a title not chosen reads at %.2f:1, too near the chosen one's %.2f:1", th.ID, own, chosen)
+		}
+		if k.dark && title != k.text.Alpha(0.38) {
+			t.Errorf("%s: a title not chosen is %+v, not 38%% of the text", th.ID, title)
+		}
+	}
+}
+
+// TestFaintTitlesDrawn reads the titles not chosen, and their counts, off
+// the Library drawn in the Tiles layout, in the theme with the palest text
+// and in a dark one: the chosen title has more ink, and the pointer gives a
+// title and its count the same.
+func TestFaintTitlesDrawn(t *testing.T) {
+	registerFonts()
+	for _, id := range []string{"mochi", "mix"} {
+		s := newTestShell(t)
+		s.setPref(func(st *settings.Settings) { st.Layout, st.DynamicAccent = settings.LayoutTiles, false })
+		tt := testerOf(t, s, 1100, 760)
+		tt.SetScale(4) // for the strokes to be wider than a pixel
+		wear(s, id, map[string]string{"sparkles": "off"})
+		show(s, tt, "/library")
+		// drawn is the contrast of a title and of its count with the ground.
+		drawn := func(title string) (name, tally float64) {
+			t.Helper()
+			r, ok := tt.Find(title)
+			if !ok {
+				t.Fatalf("%s: no %s", id, title)
+			}
+			img := tt.Image()
+			px := func(x0, x1 float32) float64 {
+				return peakContrast(img, ui.Rect{X: 4 * x0, Y: 4 * r.Y, W: 4 * (x1 - x0), H: 4 * r.H})
+			}
+			// The count is the last 9 DIPs or so, a digit.
+			return px(r.X, r.X+r.W-10), px(r.X+r.W-8, r.X+r.W)
+		}
+		chosen, _ := drawn("liked")
+		title, tally := drawn("artists")
+		if title < 3 || title > chosen/1.5 {
+			t.Errorf("%s: a title not chosen reads at %.2f:1, the chosen one at %.2f:1", id, title, chosen)
+		}
+		if tally < 4.5 || tally > chosen/1.5 {
+			t.Errorf("%s: its count reads at %.2f:1", id, tally)
+		}
+		if err := tt.Hover("artists"); err != nil {
+			t.Fatal(err)
+		}
+		tt.Advance(time.Second)
+		if name, n := drawn("artists"); math.Abs(name-n) > 0.3 || name < tally {
+			t.Errorf("%s: under the pointer the title reads at %.2f:1, its count at %.2f:1", id, name, n)
 		}
 	}
 }

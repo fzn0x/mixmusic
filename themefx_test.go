@@ -14,6 +14,7 @@ import (
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/colors"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -125,7 +126,7 @@ func TestToned(t *testing.T) {
 		{color.NRGBA{180, 120, 110, 255}, 0.68, 0.82, 0.55, false, false},
 		{color.NRGBA{128, 128, 128, 255}, 0.68, 0.82, 0.55, true, true},
 	} {
-		_, s, l := rgbToHSL(toned(c.in, c.lo, c.hi, c.sat))
+		_, s, l := colors.RGBToHSL(toned(c.in, c.lo, c.hi, c.sat))
 		if l < c.lo-0.01 || l > c.hi+0.01 {
 			t.Errorf("%v: lightness %.2f, not within %.2f to %.2f", c.in, l, c.lo, c.hi)
 		}

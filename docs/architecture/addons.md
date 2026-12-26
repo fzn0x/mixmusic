@@ -2,7 +2,11 @@
 
 - **`internal/addons`** validates theme and plugin manifests, lists the
   built-in and installed add-ons, and installs add-ons from the community
-  registry.
+  registry. `Theme.CheckContrast` measures the colours a theme's words are
+  read in, for `tools/registry` and the built-in themes' test.
+- **`internal/colors`** reads colours as themes write them, and measures
+  how they read on one another, as WCAG does: for that check, and for the
+  interface, whose short names for it are in the main package's `color.go`.
 - **`internal/colorfile`** reads the colours of pywal's `colors.json`,
   matugen's JSON, MixMusic's matugen template and a `theme.json`, telling
   them apart by what they hold; `internal/app/colorfile.go` follows the

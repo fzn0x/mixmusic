@@ -87,16 +87,30 @@ Every change to `theme.json` shows after a reload.
 | `youtube`, `spotify` | the marks telling where a track comes from |
 | `tile-1` … `tile-4`, `tile-text` | the flat tiles of the home page and the stats, and ink on them |
 
-Keep text readable: `text-muted` on `bg`, `accent-text` on `accent` and
-`tile-text` on every tile need a contrast of at least 4.5:1. When the user
-picks an accent of their own, or lets it follow the artwork, MixMusic picks
-the accent's ink itself, and keeps the accent readable on your `bg`.
+Keep text readable. These pairs need a contrast of at least 4.5:1, and
+the marketplace takes a theme only once they all have it:
 
-The Blend, Expressive and Crate layouts fill what is chosen, as the
-current page, and their secondary buttons with `surface-3`: `text` on it
-needs 4.5:1 as well. They set the accent as small text on the panels, so
-there MixMusic darkens or lightens yours until it reads at 4.5:1 on
-`surface`.
+| Ink | On |
+|---|---|
+| `text` | `bg`, `surface`, `surface-2` and `surface-3` |
+| `text-muted` | `bg`, `surface` and `surface-2` |
+| `danger`, `success` | `bg` |
+| `accent-text` | `accent` |
+| `tile-text` | each of the four tiles |
+
+A translucent color counts as it shows over `bg`. When your theme is in a
+copy of this repository, `go run ./tools/registry` measures them, and tells
+of each pair that falls short its contrast and the nearest color that
+reads. A theme only you use may look as you like: MixMusic loads it all the
+same.
+
+When the user picks an accent of their own, or lets it follow the artwork,
+MixMusic picks the accent's ink itself, and keeps the accent readable on
+your `bg`. The Blend, Expressive and Crate layouts fill what is chosen, as
+the current page, and their secondary buttons with `surface-3`, where
+MixMusic adjusts the muted text itself. They set the accent as small text
+on the panels, so there MixMusic darkens or lightens yours until it reads
+at 4.5:1 on `surface`.
 
 ### Fonts
 

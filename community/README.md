@@ -47,9 +47,10 @@ marketplace.
 - The manifest is valid and its `id` is new, lowercase letters, digits and
   dashes; `tools/registry -check` passes.
 - The `description` says what it is in one sentence, and `author` is you.
-- Themes: every color reads on its ground (text on `bg`, `accent-text` on
-  `accent`, `tile-text` on each tile: 4.5:1 at least), and each font list
-  ends with a family every system has.
+- Themes: each font list ends with a family every system has.
+  `tools/registry -check` measures the colors: it refuses
+  [a pair that doesn't read](../docs/themes.md#colors), and names the
+  nearest color that does.
 - Plugins: the code is readable (no minified or obfuscated code), loads
   nothing from other servers unless its `permissions` say `network` and the
   description says why, and cleans up after itself. Plugins can use the

@@ -964,24 +964,44 @@ func TestPhoneBarsFollowTheTheme(t *testing.T) {
 }
 
 // TestFootTabsTakeKeys: a keyboard's Tab reaches the tabs at a phone's foot,
-// and Enter opens the page of the one that has the focus.
+// and Enter opens the page of the one that has the focus. In a computer's
+// narrow window they are one stop of Tab, which the arrows move along, as
+// every row of tabs there is (#1598).
 func TestFootTabsTakeKeys(t *testing.T) {
-	s := libraryShell(t)
-	tt := testerOf(t, s, 390, 844)
-	show(s, tt, "/")
-	want := s.lk.words(phoneTabs[1].label())
-	on := func() bool { return focusedName(tt) == want }
-	for i := 0; i < 200 && !on(); i++ {
-		tt.Key(0, ui.KeyTab)
+	defer func(was bool) { onPhone = was }(onPhone)
+	for _, phone := range []bool{false, true} {
+		onPhone = phone
+		s := libraryShell(t)
+		tt := testerOf(t, s, 390, 844)
+		show(s, tt, "/")
+		name := func(i int) string { return s.lk.words(phoneTabs[i].label()) }
+		press := func(mods ui.Modifiers, k ui.Key) string {
+			tt.Key(mods, k)
+			tt.Frame()
+			return focusedName(tt)
+		}
+		for i := 0; i < 200 && focusedName(tt) != name(0); i++ {
+			press(0, ui.KeyTab)
+		}
+		if got := focusedName(tt); got != name(0) {
+			t.Fatalf("on a phone %v: Tab never reaches %q, but %q", phone, name(0), got)
+		}
+		next := ui.KeyRight
+		if phone {
+			next = ui.KeyTab
+		} else if got := press(0, ui.KeyTab); slices.ContainsFunc(phoneTabs, func(p phoneTab) bool { return s.lk.words(p.label()) == got }) {
+			t.Errorf("Tab stops at %q too", got)
+		} else if got := press(ui.Shift, ui.KeyTab); got != name(0) {
+			t.Errorf("Shift+Tab goes back to %q, not %q", got, name(0))
+		}
+		if got := press(0, next); got != name(1) {
+			t.Errorf("on a phone %v: past %q comes %q, not %q", phone, name(0), got, name(1))
+		}
+		tt.Key(0, ui.KeyEnter)
+		drain(s)
 		tt.Frame()
-	}
-	if !on() {
-		t.Fatalf("Tab never reaches %q", want)
-	}
-	tt.Key(0, ui.KeyEnter)
-	drain(s)
-	tt.Frame()
-	if got := s.router.Path(); got != phoneTabs[1].path {
-		t.Errorf("Enter on %q shows %q, not %q", want, got, phoneTabs[1].path)
+		if got := s.router.Path(); got != phoneTabs[1].path {
+			t.Errorf("on a phone %v: Enter on %q shows %q, not %q", phone, name(1), got, phoneTabs[1].path)
+		}
 	}
 }

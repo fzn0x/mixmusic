@@ -236,7 +236,7 @@ func (s *shell) footTabs(chosen *ui.Signal[int]) ui.Element {
 	safe := ui.Current().SafeArea()
 	bar := ui.Row().BaseStyle(mygostyle.Direction(mygostyle.Horizontal), mygostyle.Width(mygostyle.Fill), mygostyle.Background(mygostyle.Palette.Surface), mygostyle.NoShrink(true))
 	if !onPhone {
-		bar.Role(ui.RoleTabList)
+		s.oneStop(bar.Role(ui.RoleTabList), ui.Horizontal)
 	}
 	// The keyboard covers it: more at the bottom than the system's own bars.
 	bar.Hidden(func() bool { return safe.Get().Bottom > 120 })

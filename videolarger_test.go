@@ -3,6 +3,7 @@ package main
 import (
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/egoist/mygo/ui"
 
@@ -315,5 +316,116 @@ func TestVideoStepsDown(t *testing.T) {
 	s.videoTold(videoStatus{Src: low.Src, Failed: "the picture's data doesn't decode"})
 	if !s.video.broken[track.ID] {
 		t.Error("a second failure doesn't keep the cover")
+	}
+}
+
+// TestPictureFollowsTheConnection plays the height of the connection there is
+// once it loaded, however long that takes, and the one before until then (#1620).
+func TestPictureFollowsTheConnection(t *testing.T) {
+	s, tt, src, track := qualityShell(t, []int{720, 360, 144}, false)
+	holdLoads(t)
+	s.setMeteredVideoQuality(720)
+	drain(s)
+	key := videoKey(track.ID, 720, 0, 0)
+	load := func() *loaded[app.VideoSource] {
+		l, _ := s.loads[key].(*loaded[app.VideoSource])
+		return l
+	}
+	// told has the page told again of what plays, as it is a few times a
+	// second, and returns the height it plays.
+	told := func() int {
+		t.Helper()
+		s.video.sent.at = time.Now().Add(-time.Minute)
+		s.pos.Set(s.pos.Peek() + time.Second)
+		drain(s)
+		tt.Frame()
+		if s.video.want.src == nil {
+			t.Fatal("no picture shows")
+		}
+		return s.video.want.src.Lines
+	}
+	if told(); load() != nil {
+		t.Fatal("the metered height was asked for off such a connection")
+	}
+	s.metered.Set(true)
+	if got := told(); got != 360 || load() == nil || load().done {
+		t.Fatalf("while 720p loads, %dp plays; the load is %+v", got, load())
+	}
+	// It fails, as the network goes with the connection, and loads again once
+	// the network answers.
+	failed := load()
+	failed.done, failed.err = true, player.ErrOffline
+	failed.changed()
+	if got := told(); got != 360 || load() != failed {
+		t.Fatalf("after 720p failed to load, %dp plays", got)
+	}
+	s.followNetwork(true)
+	if got := told(); got != 360 || load() == failed || load() == nil {
+		t.Fatalf("the network is back: %dp plays, and 720p isn't asked for again", got)
+	}
+	larger := *src
+	larger.Lines, larger.Src = 720, src.Src+"&larger"
+	l := load()
+	l.done, l.value = true, larger
+	l.changed()
+	if got := told(); got != 720 {
+		t.Errorf("720p loaded, and %dp plays", got)
+	}
+	s.followNetwork(true)
+	if load() != l {
+		t.Error("what loaded is asked for again as the network is back")
+	}
+}
+
+// TestPictureBreaksWhileAnotherLoads steps down from the height a picture played
+// at, not from the one that loads to take its place (#1620).
+func TestPictureBreaksWhileAnotherLoads(t *testing.T) {
+	s, tt, src, track := qualityShell(t, []int{720, 360, 144}, false)
+	holdLoads(t)
+	s.setMeteredVideoQuality(720)
+	s.metered.Set(true)
+	s.video.sent.at = time.Now().Add(-time.Minute)
+	s.pos.Set(s.pos.Peek() + time.Second)
+	drain(s)
+	tt.Frame()
+	s.videoTold(videoStatus{Src: src.Src, Failed: "the picture's data doesn't decode"})
+	if ask := s.videoAskOf(track, false); ask.lines != 720 {
+		t.Errorf("on the metered connection, it asks for %dp", ask.lines)
+	}
+	s.metered.Set(false)
+	if ask := s.videoAskOf(track, false); ask.lines != 144 {
+		t.Errorf("off it, it asks for %dp", ask.lines)
+	}
+}
+
+// fakeConnection is a connection a test has turn metered.
+type fakeConnection struct {
+	metered bool
+	told    func()
+}
+
+func (c *fakeConnection) Metered() bool { return c.metered }
+func (c *fakeConnection) OnMetered(fn func()) func() {
+	c.told = fn
+	return func() { c.told = nil }
+}
+
+// TestFollowMetered has the window know that the connection is metered from its
+// start, and as it changes, until it closes (#1620).
+func TestFollowMetered(t *testing.T) {
+	s := newTestShell(t)
+	c := &fakeConnection{metered: true}
+	stop := s.followMetered(c)
+	if !s.metered.Peek() {
+		t.Error("it started metered, and the window doesn't know")
+	}
+	c.metered = false
+	c.told()
+	drain(s)
+	if s.metered.Peek() {
+		t.Error("it is metered no longer, and the window doesn't know")
+	}
+	if stop(); c.told != nil {
+		t.Error("a window closed follows the connection still")
 	}
 }

@@ -249,10 +249,13 @@ func (s *shell) cacheChanged() {
 }
 
 // followMetered shows what follows from the connection as it turns metered, or
-// no longer is.
-func (s *shell) followMetered() func() {
-	read := func() { s.metered.Set(s.a.Metered()) }
-	stop := s.a.OnMetered(func() { s.update(read) })
+// no longer is, as of, the app, tells.
+func (s *shell) followMetered(of interface {
+	Metered() bool
+	OnMetered(fn func()) (cancel func())
+}) func() {
+	read := func() { s.metered.Set(of.Metered()) }
+	stop := of.OnMetered(func() { s.update(read) })
 	read()
 	return stop
 }

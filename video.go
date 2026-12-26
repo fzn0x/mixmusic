@@ -638,7 +638,7 @@ func (s *shell) videoSleeveOf(t, rec media.Track, boxW, boxH float32, larger boo
 	// is made again once it shows.
 	seen := s.inSight()
 	if asked {
-		res = s.videoSource(rec, ask, seen)
+		res, ask = s.videoSource(rec, ask, seen)
 	}
 	if res != nil && res.done && res.err == nil {
 		src = &res.value
@@ -752,21 +752,22 @@ func (s *shell) videoAskOf(rec media.Track, larger bool) videoAsk {
 }
 
 // videoSource returns the stream of the picture of rec for the page, as
-// ask says, once the page told the codecs it plays and a frame the
+// ask says, and what it was picked for: ask, or, for the picture that plays on
+// while that loads, what that one was. It comes once the page told the codecs it plays and a frame the
 // window's pixels: nil until then. On Auto, it is chosen for the view's
 // largest frame, so that a window resized keeps it; another view, or
 // another height, fetches it again.
-func (s *shell) videoSource(rec media.Track, ask videoAsk, seen func() bool) *loaded[app.VideoSource] {
+func (s *shell) videoSource(rec media.Track, ask videoAsk, seen func() bool) (*loaded[app.VideoSource], videoAsk) {
 	v := &s.video
 	if v.view == nil || len(v.families) == 0 || s.pixelScale <= 0 {
-		return nil
+		return nil, ask
 	}
 	pw, ph := s.videoPixels(rec, ask)
 	// A stream of the size wanted, or larger, goes on, as on a display of
 	// fewer pixels than the one it was asked for: another would stop the
 	// picture while it loads.
 	if l := v.lastSrc; l != nil && v.lastTrack == rec.ID && v.lastAsk == ask && !l.Loop && l.Width >= pw && l.Height >= ph {
-		return &loaded[app.VideoSource]{done: true, value: *l}
+		return &loaded[app.VideoSource]{done: true, value: *l}, ask
 	}
 	families := v.families
 	key := videoKey(rec.ID, ask.lines, pw, ph)
@@ -775,7 +776,7 @@ func (s *shell) videoSource(rec media.Track, ask videoAsk, seen func() bool) *lo
 	}
 	if s.loads[key] == nil {
 		if !seen() {
-			return nil
+			return nil, ask
 		}
 		if !v.shown {
 			// The web view waits for this stream as long as for any.
@@ -792,9 +793,19 @@ func (s *shell) videoSource(rec media.Track, ask videoAsk, seen func() bool) *lo
 	// On a display of another scale, the picture that plays goes on while
 	// the stream for the new size loads, and if it can't (#764).
 	if (!l.done || l.err != nil) && v.lastSrc != nil && v.lastTrack == rec.ID {
-		return &loaded[app.VideoSource]{done: true, value: *v.lastSrc}
+		return &loaded[app.VideoSource]{done: true, value: *v.lastSrc}, v.lastAsk
 	}
-	return l
+	return l, ask
+}
+
+// askVideosAgain has the pictures that didn't load, as the connection changed or
+// went, load again, once the network answers.
+func (s *shell) askVideosAgain() {
+	for key, l := range s.loads {
+		if l, ok := l.(*loaded[app.VideoSource]); ok && (!l.done || l.err != nil) {
+			s.forget(key)
+		}
+	}
 }
 
 // videoKey is the key of the stream of the picture of the recording id,

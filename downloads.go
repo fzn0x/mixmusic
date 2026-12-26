@@ -1113,8 +1113,12 @@ func (k keptArt) Image(ctx context.Context, rawURL string) (image.Image, error) 
 }
 
 // followNetwork tells once the network goes, while the downloads hold
-// something, that they still play.
+// something, that they still play, and asks for the pictures again as it is
+// back.
 func (s *shell) followNetwork(online bool) {
+	if online {
+		s.askVideosAgain()
+	}
 	if online || s.svc.Downloads.Snapshot().Status().Tracks == 0 {
 		return
 	}

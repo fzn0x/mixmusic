@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "instalatu {name}",
   "marketplaceInstalled": "{name} instalatu da",
   "marketplaceInstalling": "instalatzen…",
+  "marketplaceNoPlugin": "Dendak ez du plugin hau",
+  "marketplaceNoTheme": "Dendak ez du gai hau",
   "marketplaceNothingHere": "Ez dago ezer hemen oraindik: izan zaitez lehena bat partekatzen.",
   "marketplaceOlder": "MixMusic zaharrago baterako egina",
   "marketplacePlugins": "pluginak",

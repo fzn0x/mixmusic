@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "ติดตั้ง {name}",
   "marketplaceInstalled": "ติดตั้ง {name} แล้ว",
   "marketplaceInstalling": "กำลังติดตั้ง…",
+  "marketplaceNoPlugin": "มาร์เก็ตเพลสไม่มีปลั๊กอินนี้",
+  "marketplaceNoTheme": "มาร์เก็ตเพลสไม่มีธีมนี้",
   "marketplaceNothingHere": "ยังไม่มีอะไรที่นี่: เป็นคนแรกที่แชร์สักชิ้น",
   "marketplaceOlder": "สร้างสำหรับ MixMusic รุ่นเก่ากว่า",
   "marketplacePlugins": "ปลั๊กอิน",

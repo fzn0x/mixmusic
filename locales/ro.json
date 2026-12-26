@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "instalează {name}",
   "marketplaceInstalled": "{name} a fost instalat",
   "marketplaceInstalling": "se instalează…",
+  "marketplaceNoPlugin": "Piața nu are acest plugin",
+  "marketplaceNoTheme": "Piața nu are această temă",
   "marketplaceNothingHere": "Încă nimic aici: fii primul care distribuie unul.",
   "marketplaceOlder": "făcut pentru un MixMusic mai vechi",
   "marketplacePlugins": "pluginuri",

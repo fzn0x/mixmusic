@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "{name}をインストール",
   "marketplaceInstalled": "{name}をインストールしました",
   "marketplaceInstalling": "インストール中…",
+  "marketplaceNoPlugin": "このプラグインはマーケットプレイスにありません",
+  "marketplaceNoTheme": "このテーマはマーケットプレイスにありません",
   "marketplaceNothingHere": "まだ何もありません。最初に共有してみませんか。",
   "marketplaceOlder": "古いバージョンのMixMusic向け",
   "marketplacePlugins": "プラグイン",

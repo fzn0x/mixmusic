@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "asenna {name}",
   "marketplaceInstalled": "{name} asennettu",
   "marketplaceInstalling": "asennetaan…",
+  "marketplaceNoPlugin": "Kaupassa ei ole tätä laajennusta",
+  "marketplaceNoTheme": "Kaupassa ei ole tätä teemaa",
   "marketplaceNothingHere": "Täällä ei ole vielä mitään: ole ensimmäinen, joka jakaa jotain.",
   "marketplaceOlder": "tehty vanhemmalle MixMusicille",
   "marketplacePlugins": "laajennukset",

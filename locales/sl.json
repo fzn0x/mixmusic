@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "namesti {name}",
   "marketplaceInstalled": "{name} je nameščen",
   "marketplaceInstalling": "nameščanje …",
+  "marketplaceNoPlugin": "Tržnica nima tega vtičnika",
+  "marketplaceNoTheme": "Tržnica nima te teme",
   "marketplaceNothingHere": "Tu še ni ničesar: bodite prvi, ki ga deli.",
   "marketplaceOlder": "narejeno za starejši MixMusic",
   "marketplacePlugins": "vtičniki",

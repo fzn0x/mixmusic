@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "ដំឡើង {name}",
   "marketplaceInstalled": "បានដំឡើង {name}",
   "marketplaceInstalling": "កំពុងដំឡើង…",
+  "marketplaceNoPlugin": "ទីផ្សារមិនមានកម្មវិធីជំនួយនេះទេ",
+  "marketplaceNoTheme": "ទីផ្សារមិនមានរចនាប័ទ្មនេះទេ",
   "marketplaceNothingHere": "មិនទាន់មានអ្វីនៅទីនេះទេ៖ ក្លាយជាអ្នកដំបូងដែលចែករំលែក។",
   "marketplaceOlder": "បង្កើតសម្រាប់ MixMusic ចាស់ជាង",
   "marketplacePlugins": "កម្មវិធីជំនួយ",

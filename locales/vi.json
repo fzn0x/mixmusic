@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "cài đặt {name}",
   "marketplaceInstalled": "Đã cài đặt {name}",
   "marketplaceInstalling": "đang cài đặt…",
+  "marketplaceNoPlugin": "Kho tiện ích không có plugin này",
+  "marketplaceNoTheme": "Kho tiện ích không có giao diện này",
   "marketplaceNothingHere": "Chưa có gì ở đây: hãy là người đầu tiên chia sẻ.",
   "marketplaceOlder": "được làm cho phiên bản MixMusic cũ hơn",
   "marketplacePlugins": "plugin",

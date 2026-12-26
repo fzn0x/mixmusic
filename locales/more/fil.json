@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "i-install ang {name}",
   "marketplaceInstalled": "Na-install ang {name}",
   "marketplaceInstalling": "ini-install…",
+  "marketplaceNoPlugin": "Wala sa marketplace ang plugin na ito",
+  "marketplaceNoTheme": "Wala sa marketplace ang temang ito",
   "marketplaceNothingHere": "Wala pa rito: ikaw na ang unang magbahagi.",
   "marketplaceOlder": "ginawa para sa mas lumang MixMusic",
   "marketplacePlugins": "mga plugin",

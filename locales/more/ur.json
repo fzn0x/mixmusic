@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "{name} انسٹال کریں",
   "marketplaceInstalled": "{name} انسٹال ہو گیا",
   "marketplaceInstalling": "انسٹال ہو رہا ہے…",
+  "marketplaceNoPlugin": "مارکیٹ پلیس میں یہ پلگ اِن نہیں ہے",
+  "marketplaceNoTheme": "مارکیٹ پلیس میں یہ تھیم نہیں ہے",
   "marketplaceNothingHere": "یہاں ابھی کچھ نہیں: شیئر کرنے والے پہلے فرد بنیں۔",
   "marketplaceOlder": "پرانے MixMusic کے لیے بنا",
   "marketplacePlugins": "پلگ اِنز",

@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "{name} ን ጫን",
   "marketplaceInstalled": "{name} ተጭኗል",
   "marketplaceInstalling": "በመጫን ላይ…",
+  "marketplaceNoPlugin": "ይህ ፕለጊን በገበያው ውስጥ የለም",
+  "marketplaceNoTheme": "ይህ ገጽታ በገበያው ውስጥ የለም",
   "marketplaceNothingHere": "እዚህ ገና ምንም የለም፦ አንዱን ለማጋራት የመጀመሪያው ይሁኑ።",
   "marketplaceOlder": "ለቀድሞ MixMusic የተሠራ",
   "marketplacePlugins": "ፕለጊኖች",

@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "installer {name}",
   "marketplaceInstalled": "Installerte {name}",
   "marketplaceInstalling": "installerer …",
+  "marketplaceNoPlugin": "Markedsplassen har ikke dette programtillegget",
+  "marketplaceNoTheme": "Markedsplassen har ikke dette temaet",
   "marketplaceNothingHere": "Ingenting her ennå: vær den første til å dele ett.",
   "marketplaceOlder": "laget for en eldre MixMusic",
   "marketplacePlugins": "programtillegg",

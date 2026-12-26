@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "oʻrnatish: {name}",
   "marketplaceInstalled": "Oʻrnatildi: {name}",
   "marketplaceInstalling": "oʻrnatilmoqda…",
+  "marketplaceNoPlugin": "Bozorda bu plagin yoʻq",
+  "marketplaceNoTheme": "Bozorda bu mavzu yoʻq",
   "marketplaceNothingHere": "Bu yerda hali hech narsa yoʻq: birinchi boʻlib ulashing.",
   "marketplaceOlder": "MixMusic-ning eskiroq versiyasi uchun yaratilgan",
   "marketplacePlugins": "plaginlar",

@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "{name} ස්ථාපනය කරන්න",
   "marketplaceInstalled": "{name} ස්ථාපනය කරන ලදී",
   "marketplaceInstalling": "ස්ථාපනය කරමින්…",
+  "marketplaceNoPlugin": "වෙළඳපොළේ මෙම ප්ලගිනය නැත",
+  "marketplaceNoTheme": "වෙළඳපොළේ මෙම තේමාව නැත",
   "marketplaceNothingHere": "මෙහි තවම කිසිවක් නැත: එකක් බෙදා ගන්නා පළමු තැනැත්තා වන්න.",
   "marketplaceOlder": "පැරණි MixMusic එකක් සඳහා සාදන ලදී",
   "marketplacePlugins": "ප්ලගින",

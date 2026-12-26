@@ -44214,6 +44214,42 @@ func (msgs Messages) MarketplaceInstalling() string {
 	return Catalog.Format(msgs.locale, "marketplaceInstalling", nil)
 }
 
+// MarketplaceNoPlugin says "The marketplace doesn't have this plugin"
+// in the language the app shows.
+//
+// A toast, as a mixmusic:// link opened the Marketplace at a plugin that it
+// doesn't have.
+func MarketplaceNoPlugin() string {
+	return Catalog.Say("marketplaceNoPlugin", nil)
+}
+
+// MarketplaceNoPlugin says "The marketplace doesn't have this plugin"
+// in the language of msgs.
+//
+// A toast, as a mixmusic:// link opened the Marketplace at a plugin that it
+// doesn't have.
+func (msgs Messages) MarketplaceNoPlugin() string {
+	return Catalog.Format(msgs.locale, "marketplaceNoPlugin", nil)
+}
+
+// MarketplaceNoTheme says "The marketplace doesn't have this theme"
+// in the language the app shows.
+//
+// A toast, as a mixmusic:// link opened the Marketplace at a theme that it
+// doesn't have.
+func MarketplaceNoTheme() string {
+	return Catalog.Say("marketplaceNoTheme", nil)
+}
+
+// MarketplaceNoTheme says "The marketplace doesn't have this theme"
+// in the language of msgs.
+//
+// A toast, as a mixmusic:// link opened the Marketplace at a theme that it
+// doesn't have.
+func (msgs Messages) MarketplaceNoTheme() string {
+	return Catalog.Format(msgs.locale, "marketplaceNoTheme", nil)
+}
+
 // MarketplaceNothingHere says "Nothing here yet: be the first to share one."
 // in the language the app shows.
 func MarketplaceNothingHere() string {

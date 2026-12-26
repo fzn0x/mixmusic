@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "nainstalovat {name}",
   "marketplaceInstalled": "{name} nainstalováno",
   "marketplaceInstalling": "instalace…",
+  "marketplaceNoPlugin": "Tento modul v obchodě není",
+  "marketplaceNoTheme": "Tento motiv v obchodě není",
   "marketplaceNothingHere": "Zatím tu nic není: buďte první, kdo nějaký sdílí.",
   "marketplaceOlder": "vytvořeno pro starší MixMusic",
   "marketplacePlugins": "moduly",

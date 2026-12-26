@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "{name}-ஐ நிறுவு",
   "marketplaceInstalled": "{name} நிறுவப்பட்டது",
   "marketplaceInstalling": "நிறுவுகிறது…",
+  "marketplaceNoPlugin": "சந்தையில் இந்தச் செருகுநிரல் இல்லை",
+  "marketplaceNoTheme": "சந்தையில் இந்தத் தீம் இல்லை",
   "marketplaceNothingHere": "இங்கே இன்னும் எதுவும் இல்லை: முதலில் பகிர்பவர் நீங்களாக இருங்கள்.",
   "marketplaceOlder": "பழைய MixMusic-க்காக உருவாக்கப்பட்டது",
   "marketplacePlugins": "செருகுநிரல்கள்",

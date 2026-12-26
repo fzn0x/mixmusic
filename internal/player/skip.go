@@ -263,6 +263,7 @@ func (p *Player) goTo(m *move, i int) {
 func (p *Player) hold() {
 	p.loadToken++
 	p.stopReadying()
+	p.stopRequality()
 	p.retry = retryState{}
 	p.endWait()
 	p.atEnd = false

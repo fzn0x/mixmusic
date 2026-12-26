@@ -69,6 +69,28 @@ func TestSurroundFoundLater(t *testing.T) {
 	}
 }
 
+// TestSurroundFoundInAQuality takes the 5.1 audio told of a stream whose
+// address tells its quality after its own, as one that goes on in another
+// quality does (#1619).
+func TestSurroundFoundInAQuality(t *testing.T) {
+	h := newHarness(t, Saved{}, func(f *fakeServices) {
+		f.prepare = func(t media.Track) (Source, error) {
+			src := streamOf(t)
+			src.URL += "?quality=best"
+			return src, nil
+		}
+	})
+	h.p.PlayTracks(tracks("a"), 0)
+	h.wait("a playing", playing("a"))
+	h.p.SurroundFound("url:yt:a", "url:yt:a/5.1")
+	h.p.Await()
+	h.on(func(p *Player) {
+		if got := sourceOf(p).SurroundURL; got != "url:yt:a/5.1" {
+			t.Errorf("a's 5.1 audio is %q", got)
+		}
+	})
+}
+
 // TestSurroundFoundWhileItLoads has a track whose stream YouTube told of
 // 5.1 audio of while the app was still preparing it take that audio as it
 // loads: with 5.1 on, it starts in 5.1.

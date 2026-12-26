@@ -249,6 +249,9 @@ func (e *Engine) Load(url string, cue Cue) error {
 		e.decks[e.active] = e.newDeck(url, cue.Start, nil)
 	}
 	d := e.decks[e.active]
+	if cue.LoopTo-cue.LoopFrom >= MinLoop {
+		d.ab.Store(&abSpan{from: cue.LoopFrom, to: cue.LoopTo}) // from its first end on (abloop.go)
+	}
 	d.gain = ramp{value: 1, target: 1}
 	d.album.Store(cue.Album)
 	d.plainly(clampSpeed(cue.Speed))

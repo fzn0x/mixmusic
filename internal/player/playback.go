@@ -169,6 +169,7 @@ func (p *Player) blocksChanged() {
 func (p *Player) halt() {
 	p.loadToken++
 	p.stopReadying()
+	p.stopRequality()
 	p.endWait()
 	p.loaded = false
 	p.stream.Unload()
@@ -450,6 +451,7 @@ func (p *Player) playAt(i int, start time.Duration, autoplay bool) {
 	p.retry = retryState{}
 	p.stereoOnly = false
 	p.stopReadying()
+	p.stopRequality()
 	p.readyURL, p.inSurround = "", false
 	p.endWait()
 	p.atEnd = false
@@ -1046,6 +1048,7 @@ func (p *Player) becomeCurrent(i int, next Item, src Source) {
 	p.retry = retryState{}
 	p.stereoOnly = false
 	p.stopReadying()
+	p.stopRequality()
 	p.readyURL = ""
 	p.endWait()
 	p.markPlayed(next.UID)
@@ -1230,7 +1233,7 @@ func (p *Player) stopAtEnd(ended bool) {
 	}
 	p.s.Playing = false
 	p.s.Position = 0
-	p.atEnd = true
+	p.atEnd, p.paused = true, true
 	// The track ended: the app hears how long it sounded.
 	p.hear()
 	p.tellHeard()

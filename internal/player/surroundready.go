@@ -72,7 +72,8 @@ func (p *Player) playsSurround() bool {
 // stream, that audioOf gives, as cue asks, and keeps which it is. A try
 // again asks for it anew. The engine lets go of the next entry's audio it
 // held, which loads again as the track plays on, armed to follow it, but
-// after a try again, once the stream holds (retryStream).
+// after a try again, once the stream holds (retryStream). The part of the entry
+// that repeats goes on repeating (loopOn).
 func (p *Player) loadAudio(src Source, cue audio.Cue, again bool) {
 	url := p.audioOf(src)
 	p.inSurround = src.SurroundURL != "" && url == src.SurroundURL
@@ -84,6 +85,7 @@ func (p *Player) loadAudio(src Source, cue audio.Cue, again bool) {
 	if !again {
 		p.prefetched = ""
 	}
+	p.loopOn(&cue)
 	_ = p.stream.Load(url, cue)
 }
 

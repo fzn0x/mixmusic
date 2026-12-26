@@ -19,6 +19,10 @@ type Cue struct {
 	// Autoplay has Load play the track at once, rather than hold it at
 	// Start until Play. Crossfade always plays it.
 	Autoplay bool
+	// LoopFrom and LoopTo are the part Load has the track repeat, as SetLoop
+	// does, but from Start, which is in it: none, when it is shorter than
+	// MinLoop.
+	LoopFrom, LoopTo time.Duration
 	// Speed is the speed the track plays at, from MinSpeed to MaxSpeed, at
 	// its own pitch: 1, or 0, is its own speed.
 	Speed float64

@@ -12,8 +12,8 @@ package audio
 // ends within the seam after B, are played as parts are passed over
 // (skip.go) instead: the deck holds still as it reaches B, and the
 // engine's loop seeks it to A, which costs a gap each pass. A seek into
-// the part has the next jump from B do so, and the passes after it go on
-// as above.
+// the part, or a track loaded inside it (Cue.LoopFrom), has the next jump
+// from B do so, and the passes after it go on as above.
 
 import (
 	"sync/atomic"

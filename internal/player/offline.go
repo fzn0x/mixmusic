@@ -67,6 +67,7 @@ func (p *Player) checkOnline(offline, online func()) {
 // meanwhile, and a Spotify device the player left for it pauses: what the
 // device tells of its own track would move this one, or end it.
 func (p *Player) wait(at time.Duration, willPlay bool) {
+	p.clearLoop() // it loads anew then, as another track does
 	p.loaded = false
 	p.stream.Unload()
 	p.connect.stop(true)

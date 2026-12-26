@@ -600,8 +600,9 @@ type Player struct {
 	loaded bool
 	atEnd  bool
 	// paused is set while the engine holds the current track paused, as
-	// the user paused it or it loaded paused: a stream that breaks off then
-	// stays paused once tried again.
+	// the user paused it or it loaded paused, or atEnd: a stream that breaks
+	// off then stays paused once tried again, as does one that loads in other
+	// audio of the track.
 	paused bool
 	// told is the last 5.1 surround audio YouTube told of after its stream
 	// was found, which the stream takes as it loads (surroundtold.go).
@@ -685,6 +686,11 @@ type Player struct {
 	readySeq   int
 	readyURL   string
 	inSurround bool
+	// requality is the search under way of the current entry's audio in
+	// another quality the user chose, and qualitySeq counts those started
+	// (anotherquality.go).
+	requality  requality
+	qualitySeq int
 	// curve is the volume's curve, as the settings ask: a change has the
 	// device play the volume on the new one.
 	curve volume.Curve

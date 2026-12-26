@@ -386,12 +386,13 @@
   refuses it, connecting again from the byte it reached, into a `.part`
   file that a later run goes on from when YouTube sends the same file
   (its itag, length and last change). A track the offline cache holds
-  comes from the cache. Each file is read as the engine reads it, Opus in
-  WebM or AAC-LC in MP4, before it's kept. Downloads wait while paused,
-  while the network is gone, on a metered connection unless the settings
-  allow it, for 15 minutes once YouTube turns one down, and on a full
-  disk; a track YouTube won't send fails with why, and others try again
-  after 30 seconds, 2 minutes and 10. A folder that goes, as on an SD
+  comes from the cache, but a copy in Opus while the settings ask for AAC,
+  or data saver's for a better quality. Each file is read as the engine
+  reads it, Opus in WebM or AAC-LC in MP4, before it's kept. Downloads
+  wait while paused, while the network is gone, on a metered connection
+  unless the settings allow it, for 15 minutes once YouTube turns one
+  down, and on a full disk; a track YouTube won't send fails with why, and
+  others try again after 30 seconds, 2 minutes and 10. A folder that goes, as on an SD
   card ejected or taken out (`SetAway`, `Reach`, in `away.go`, #1440),
   holds them, and the manager forgets what it held without deleting a
   file, closing the files `Serve` has open; once it's back, its index is

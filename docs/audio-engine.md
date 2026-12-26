@@ -20,7 +20,7 @@ own. It uses no FFmpeg and no codec of the system.
 | Format | What YouTube uses it for | Decoder | Written from |
 |---|---|---|---|
 | Opus in WebM | almost every track | `opus`, a port of libopus 1.6.1's decoder | RFC 6716, with the updates of RFC 8251, whose test vectors it decodes as libopus does, bit for bit |
-| AAC-LC in MP4 (format 140) | the few tracks YouTube has only in AAC | `aac`, derived from SharpJaad, the C# port of JAAD | ISO/IEC 14496-3; it decodes YouTube's AAC within about 136 dB of FFmpeg's decoder |
+| AAC-LC in MP4 (format 140, or 141) | the few tracks YouTube has only in AAC, and most tracks with [Format](playing-music.md#audio-quality) on AAC | `aac`, derived from SharpJaad, the C# port of JAAD | ISO/IEC 14496-3; it decodes YouTube's AAC within about 136 dB of FFmpeg's decoder |
 | AAC in HLS packed audio (formats 234 and 233) | live streams | `aac`, after the packed audio's ID3 tags | RFC 8216 |
 | AC-3 and E-AC-3 in MP4 (formats 380 and 328) | the 5.1 surround mix some tracks have | `ac3` | ATSC A/52 and its Annex E, every channel layout and every tool; it matches FFmpeg's decoder to about 110 dB |
 
@@ -225,8 +225,9 @@ next sample, as with Crossfade off. A track of another rate or other
 bits than the output was opened for opens it again for its own: the
 output plays out what it holds, the new track waits silent at its start,
 and it plays from there once the device opened again, after a short gap.
-YouTube's Opus plays at 48 kHz and its AAC (formats 140 and 141) at
-44.1 kHz, unconverted. Without Exclusive mode, everything plays at
+YouTube's Opus plays at 48 kHz and its AAC (formats 140 and 141), which
+[Format](playing-music.md#audio-quality) asks for, at 44.1 kHz,
+unconverted. Without Exclusive mode, everything plays at
 48 kHz, as before.
 
 While it's on, the engine sets aside every stage that changes the

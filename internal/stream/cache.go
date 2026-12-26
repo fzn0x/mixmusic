@@ -86,6 +86,7 @@ type Cache struct {
 	mustExist  bool
 	moving     bool
 	limit      int64
+	format     Format // the one asked for, which stands before the other
 	protected  func(dir, name string) bool
 	indexDirty bool
 	dirGen     uint64
@@ -471,7 +472,7 @@ func (c *Cache) find(videoID string) (string, string, bool) {
 	if dir == "" || c.awayAt(dir) {
 		return "", "", false
 	}
-	for _, n := range namesOf(videoID) {
+	for _, n := range c.searched(videoID) {
 		p := filepath.Join(dir, n.name)
 		if info, err := os.Stat(p); err == nil && !info.IsDir() {
 			return p, n.mime, true
@@ -603,7 +604,7 @@ func (c *Cache) Begin(videoID, mime string, size int64) *capture {
 
 // BeginIn is Begin of the stereo audio of a video, found in the quality q,
 // which the copy's name tells. It takes the place of the copies there are once
-// it came whole, but of a better one.
+// it came whole, but of one that stands before it (standing).
 func (c *Cache) BeginIn(videoID, mime string, size int64, q Quality) *capture {
 	c.mu.Lock()
 	dir, rootDir, mustExist, limit, moving := c.dir, c.rootDir, c.mustExist, c.limit, c.moving
@@ -641,7 +642,7 @@ func (c *Cache) BeginIn(videoID, mime string, size int64, q Quality) *capture {
 	if q != "" {
 		name = videoID + "." + string(q) + ext
 	}
-	return &capture{cache: c, key: videoID, quality: q, f: f, forget: forget, final: filepath.Join(dir, name), size: size}
+	return &capture{cache: c, key: videoID, quality: q, mime: mime, f: f, forget: forget, final: filepath.Join(dir, name), size: size}
 }
 
 // capture writes a stream into the cache as it is served. Its Write never
@@ -650,6 +651,7 @@ type capture struct {
 	cache   *Cache
 	key     string
 	quality Quality
+	mime    string
 	f       *os.File
 	forget  func()
 	final   string
@@ -681,7 +683,7 @@ func (c *capture) Commit() {
 	if err != nil || c.failed || c.written != c.size ||
 		!sameCachePath(c.cache.Folder(), dir) ||
 		c.cache.ownedElsewhere(dir, c.key) ||
-		c.quality != "" && c.cache.QualityOf(c.key).rank() > c.quality.rank() ||
+		c.quality != "" && c.cache.standingOf(c.key) > c.cache.standing(c.quality, c.mime) ||
 		os.Rename(c.f.Name(), c.final) != nil {
 		os.Remove(c.f.Name())
 		return

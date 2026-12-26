@@ -202,10 +202,10 @@ func TestYTDLPPicksTheTrackAskedFor(t *testing.T) {
 		{"en-US", "251-23", "249-23"},
 		{"es", "251-23", "249-23"},
 	} {
-		if got := selectYTDLP(t, formatsFor(QualityBest, c.want), formats); got != c.best {
+		if got := selectYTDLP(t, formatsFor(QualityBest, FormatAuto, c.want), formats); got != c.best {
 			t.Errorf("%q: best picked %s, want %s", c.want, got, c.best)
 		}
-		if got := selectYTDLP(t, formatsFor(QualitySaver, c.want), formats); got != c.saver {
+		if got := selectYTDLP(t, formatsFor(QualitySaver, FormatAuto, c.want), formats); got != c.saver {
 			t.Errorf("%q: data saver picked %s, want %s", c.want, got, c.saver)
 		}
 	}
@@ -215,10 +215,10 @@ func TestYTDLPPicksTheTrackAskedFor(t *testing.T) {
 		{FormatID: "251-1", ACodec: "opus", ABR: 120, AudioChannels: 2, Language: "es-US", LanguagePreference: -1},
 		{FormatID: "251-2", ACodec: "opus", ABR: 110, AudioChannels: 2, Language: "en", LanguagePreference: 10},
 	}
-	if got := selectYTDLP(t, formatsFor(QualityBest, "es"), regions); got != "251-1" {
+	if got := selectYTDLP(t, formatsFor(QualityBest, FormatAuto, "es"), regions); got != "251-1" {
 		t.Errorf("Spanish picked %s, want es-US's 251-1", got)
 	}
-	if got := selectYTDLP(t, formatsFor(QualityBest, "es-US-desc"), regions); got != "251-0" {
+	if got := selectYTDLP(t, formatsFor(QualityBest, FormatAuto, "es-US-desc"), regions); got != "251-0" {
 		t.Errorf("the description picked %s", got)
 	}
 }

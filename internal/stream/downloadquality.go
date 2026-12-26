@@ -4,7 +4,8 @@ package stream
 // in the quality its context carries, which a download asked in another
 // quality than playback streams in gives it, as each download keeps the
 // quality it was added with. Its stream is found apart from playback's,
-// which the resolver keeps for the quality it streams in.
+// which the resolver keeps for the quality it streams in. Its format is the
+// resolver's (SetFormat).
 
 import "context"
 
@@ -37,7 +38,7 @@ func (r *Resolver) resolveIn(ctx context.Context, videoID string) (Stream, error
 	if !ValidKey(videoID) {
 		return Stream{}, ErrBadVideoID
 	}
-	ctx, cancel := context.WithTimeout(ctx, resolveTimeout)
+	ctx, cancel := context.WithTimeout(inFormat(ctx, r.Format()), resolveTimeout)
 	defer cancel()
 	s, err := r.resolve(ctx, videoID, q)
 	// What YouTube's TV app tells of 5.1 audio later is no part of a

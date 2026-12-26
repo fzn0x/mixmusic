@@ -261,12 +261,13 @@ func (a *App) fetchOneAhead(ctx context.Context, next toFetch) error {
 	}
 	// The cache keeps it by the audio key of the track found, which it may
 	// hold already, as a video's original of no track in the language, or in
-	// a quality as good. A copy in the language stays when what is found isn't.
+	// a quality as good and the format asked for. A copy in the language stays
+	// when what is found isn't.
 	at, replaces := key, false
 	begin := func(s stream.Stream) (int64, error) {
 		at = stream.AudioKey(video, s.Track)
 		replaces = a.cache.Has(at)
-		if at != key && a.cache.Has(key) || !a.cache.Gains(at, s.Quality) || replaces && !a.mayReplace(at) {
+		if at != key && a.cache.Has(key) || !a.cache.Gains(at, s.Quality, s.MimeType) || replaces && !a.mayReplace(at) {
 			return 0, errHeldAhead
 		}
 		c := a.cache.BeginIn(at, s.MimeType, s.Size, s.Quality)

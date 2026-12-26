@@ -9,7 +9,8 @@ package app
 // gives at once: its better audio is fetched once it was heard and plays no
 // more (songPlays), so that no file changes under a song. Offline, over a metered
 // connection and on a cast device, which is told a song's type ahead, the copy
-// plays. A lower quality chosen since leaves the cache as it is.
+// plays. A lower quality chosen since leaves the cache as it is. A copy in Opus
+// counts as lower while the settings ask for AAC (#1622).
 
 import (
 	"context"
@@ -41,9 +42,10 @@ type startedLow struct {
 	heard, at time.Duration
 }
 
-// askedFor is what tells the quality streams are asked for in.
+// askedFor is what tells the quality streams are asked for in, and their format.
 type askedFor struct {
 	quality   stream.Quality
+	format    stream.Format
 	asAccount bool
 	metered   bool
 }
@@ -88,7 +90,7 @@ func (p *Player) better(ctx context.Context, until time.Time, track media.Track,
 			return stream.Stream{}, false, false
 		}
 	}
-	if now && !a.cache.Gains(key, stream.QualityNormal) {
+	if now && !a.proxy.GainsAtOnce(key) {
 		s, ok = a.resolver.Known(key)
 	} else {
 		ask, cancel := context.WithDeadline(ctx, until)
@@ -195,10 +197,10 @@ func (a *App) heldLow(t media.Track) bool {
 }
 
 // followQuality has the tracks ahead looked at again once the streams are asked
-// for in another quality, by the settings s, or over another connection: those
-// the cache holds lower are fetched again.
+// for in another quality or format, by the settings s, or over another
+// connection: those the cache holds lower are fetched again.
 func (a *App) followQuality(s settings.Settings) {
-	now := askedFor{a.resolver.Quality(), s.AudioAsAccount, a.metered.Load()}
+	now := askedFor{a.resolver.Quality(), a.resolver.Format(), s.AudioAsAccount, a.metered.Load()}
 	f := &a.keptOffline.ahead
 	f.mu.Lock()
 	defer f.mu.Unlock()

@@ -377,6 +377,29 @@ func TestTakesFromCache(t *testing.T) {
 	}
 }
 
+// TestTakesNoOpusForAAC downloads a track the offline cache holds in Opus once
+// the settings ask for AAC, but at data saver, which has none (#1622).
+func TestTakesNoOpusForAAC(t *testing.T) {
+	for _, tt := range []struct {
+		quality string
+		aac     bool
+		asked   int
+	}{{"best", true, 1}, {"normal", true, 1}, {"saver", true, 0}, {"best", false, 0}} {
+		cached := filepath.Join(t.TempDir(), "iiiiiiiiiii.webm")
+		if err := os.WriteFile(cached, webmAudio, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		f := &fetcher{}
+		m := open(t, t.TempDir(), Options{Fetcher: f, Cache: fakeCache{"iiiiiiiiiii": cached}, AAC: func() bool { return tt.aac }})
+		m.Add([]media.Track{yt("iiiiiiiiiii", "Cached")}, tt.quality)
+		m.Start()
+		until(t, "the download", func() bool { return kind(m, "yt:iiiiiiiiiii") == Done })
+		if got := len(f.asked()); got != tt.asked {
+			t.Errorf("at %s, AAC asked for %v: YouTube was asked %d times, want %d", tt.quality, tt.aac, got, tt.asked)
+		}
+	}
+}
+
 // TestCancelRemovesPart stops a download under way, and drops what came.
 func TestCancelRemovesPart(t *testing.T) {
 	dir := t.TempDir()

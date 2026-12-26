@@ -234,7 +234,7 @@ func (d *Direct) stream(ctx context.Context, key string, q Quality) (Stream, err
 	}
 	formats := ans.StreamingData.AdaptiveFormats
 	length := time.Duration(ans.VideoDetails.LengthSeconds) * time.Second
-	f, err := pickAudio(formats, q, length, want)
+	f, err := pickAudio(formats, q, formatIn(ctx), length, want)
 	if err != nil {
 		return Stream{}, err
 	}
@@ -1018,12 +1018,18 @@ func (f playerFormat) stream() Stream {
 // pickAudio picks the stream of a video in quality q that the engine plays,
 // of the audio track want, a track or a language, asks for, its original
 // for "" (chosenTrack): the best or the smallest Opus stream of the track,
-// else, for a video YouTube has only in AAC, its AAC-LC stream. A video
+// else, for a video YouTube has only in AAC, its AAC-LC stream. In
+// FormatAAC, the AAC-LC stream comes first, where one plays as given. A video
 // whose Opus streams need yt-dlp goes to yt-dlp, which finds them. Asked
 // signed out, YouTube lists none of Premium's, so that the best is
 // QualityNormal's too. length is the video's, 0 when unknown.
-func pickAudio(formats []playerFormat, q Quality, length time.Duration, want string) (playerFormat, error) {
+func pickAudio(formats []playerFormat, q Quality, as Format, length time.Duration, want string) (playerFormat, error) {
 	track := chosenTrack(formats, length, want)
+	if as.in(q) == FormatAAC {
+		if aac, found, _ := pickOf(formats, q, length, track, playerFormat.aacLC); found {
+			return aac, nil
+		}
+	}
 	best, found, ciphered := pickOf(formats, q, length, track, playerFormat.opus)
 	if !found && !ciphered {
 		best, found, ciphered = pickOf(formats, q, length, track, playerFormat.aacLC)

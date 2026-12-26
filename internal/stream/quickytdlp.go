@@ -88,7 +88,7 @@ func quickHelps(direct error) bool {
 // manifests. It asks signed out, as ytdlp does.
 func (r *Resolver) quickYTDLP(ctx context.Context, key string, quality Quality) (Stream, error) {
 	videoID, want := SplitKey(key)
-	args := []string{"-J", "--no-playlist", "-f", formatsFor(quality, want), "--extractor-args", quickArgs}
+	args := []string{"-J", "--no-playlist", "-f", formatsFor(quality, formatIn(ctx), want), "--extractor-args", quickArgs}
 	if r.Tools != nil {
 		args = append(args, withoutJSRuntime(r.Tools.YTDLPArgs(r.CacheDir))...)
 	}

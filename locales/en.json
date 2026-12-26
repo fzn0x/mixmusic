@@ -1851,6 +1851,14 @@
   "@audioAsAccountWhenAsked": {
     "description": "A choice of Play audio as your account (audioAsAccountTitle), in Settings › Playback › Audio quality: MixMusic asks for a track's audio as the user's YouTube Music account only when the track won't play signed out, as YouTube asks to sign in to play it."
   },
+  "audioFormatAbout": "Automatic is Opus, at 48 kHz. AAC is at 44.1 kHz for most songs. A song without AAC plays in Opus, and Data saver stays in Opus.",
+  "@audioFormatAbout": {
+    "description": "In Settings › Playback › Audio quality, under the title Format (trackInfoFormat), whose choices are Automatic (audioFormatAutomatic) and AAC: what they are on YouTube Music. Name Automatic and Data saver as audioFormatAutomatic and audioQualitySaver do. Opus and AAC are audio formats' names: keep them."
+  },
+  "audioFormatAutomatic": "Automatic",
+  "@audioFormatAutomatic": {
+    "description": "In Settings › Playback › Audio quality: a choice of the row Format (trackInfoFormat), as at first: MixMusic picks the format of the songs of YouTube Music, which is Opus. The other choice is AAC."
+  },
   "audioLanguageDescription": "Some videos have several audio tracks: the original, dubs, some made by YouTube itself, and audio descriptions. A video with a track in the language chosen plays it, whatever its region, and one without plays its original. The Audio track button by the player chooses another for the video that plays.",
   "@audioLanguageDescription": {
     "description": "Settings › Playback › Sound: the description of Audio language (audioLanguageTitle). The Audio track button is playerAudioTrack."
@@ -1879,6 +1887,10 @@
   "@audioQualityHighAbout": {
     "description": "In Settings › Playback › Audio quality, under Streaming (audioQualityStreaming) while High is chosen: what it is on YouTube Music. \"Without it\" is a song that has no such audio. Name Normal as audioQualityNormal does. Opus and AAC are audio formats' names: keep them."
   },
+  "audioQualityHighAboutAAC": "AAC at about 256 kbit/s, or Opus. It takes YouTube Music Premium, and a song without it plays in Normal.",
+  "@audioQualityHighAboutAAC": {
+    "description": "As audioQualityHighAbout, while Format is AAC. Name Normal as audioQualityNormal does. Opus and AAC are audio formats' names: keep them."
+  },
   "audioQualityHighWaits": "High plays as Normal until {setting}, below, is on {everyTrack} and you're signed in to YouTube Music with Premium. YouTube may flag an account used this way.",
   "@audioQualityHighWaits": {
     "description": "In Settings › Playback › Audio quality, under Streaming, while High (audioQualityHigh) is chosen and MixMusic doesn't ask for it: what it waits for, and the risk. {setting} is audioAsAccountTitle, the title of a row further down in the same group, and {everyTrack} its choice audioAsAccountEvery. Name High and Normal as audioQualityHigh and audioQualityNormal do.",
@@ -1891,9 +1903,9 @@
       }
     }
   },
-  "audioQualityLossless": "YouTube Music has no lossless audio, and a song's sample rate is its recording's own, so neither is a choice here. Lossless plays from your own files, from a music server at Original, and from Spotify on Spotify Connect where Spotify offers it.",
+  "audioQualityLossless": "YouTube Music has no lossless audio. Lossless plays from your own files, from a music server at Original, and from Spotify on Spotify Connect where Spotify offers it.",
   "@audioQualityLossless": {
-    "description": "In Settings › Playback › Audio quality, at its foot: why there is no choice of lossless audio or of kHz. Name Original, the choice of Server quality, as serverSettingsOriginal does."
+    "description": "In Settings › Playback › Audio quality, at its foot: why there is no choice of lossless audio. Name Original, the choice of Server quality, as serverSettingsOriginal does."
   },
   "audioQualityMetered": "On a metered connection",
   "@audioQualityMetered": {
@@ -1918,6 +1930,10 @@
   "audioQualityNormalAbout": "Opus at about 130 kbit/s, or AAC where a song has no Opus.",
   "@audioQualityNormalAbout": {
     "description": "In Settings › Playback › Audio quality, under Streaming (audioQualityStreaming) while Normal is chosen: what it is on YouTube Music. Opus and AAC are audio formats' names: keep them."
+  },
+  "audioQualityNormalAboutAAC": "AAC at about 130 kbit/s, or Opus where a song has no AAC.",
+  "@audioQualityNormalAboutAAC": {
+    "description": "As audioQualityNormalAbout, while Format is AAC. Opus and AAC are audio formats' names: keep them."
   },
   "audioQualitySame": "Same as streaming",
   "@audioQualitySame": {

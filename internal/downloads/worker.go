@@ -213,13 +213,13 @@ func (m *Manager) fetch(j *job) error {
 
 // fromCache takes the audio of video from the offline cache, and reports
 // whether it did: at data saver whatever it holds, at Normal and High only
-// what isn't data saver's.
+// what isn't data saver's, and in AAC only that while the settings ask for it.
 func (m *Manager) fromCache(j *job, dir, video string) bool {
 	if m.opts.Cache == nil {
 		return false
 	}
-	path, _, ok := m.opts.Cache.Find(video)
-	if !ok {
+	path, mime, ok := m.opts.Cache.Find(video)
+	if !ok || j.quality != "saver" && mime != "audio/mp4" && m.opts.AAC != nil && m.opts.AAC() {
 		return false
 	}
 	a, err := inspect(path, -1)

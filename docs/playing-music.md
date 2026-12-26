@@ -615,8 +615,9 @@ Settings › Playback › Audio quality chooses how many bits songs of YouTube M
 - **High** takes YouTube Music Premium, and [Play audio as your account](#play-audio-as-your-account) on Every track, as YouTube gives that audio only to a Premium member's own requests. Until then, High plays as Normal, and a line under Streaming says what it waits for. It never turns that setting on by itself. A song that has no such audio plays in Normal too.
 - **On mobile data**, on a phone or a tablet, chooses the quality over mobile data, or a metered Wi-Fi. On a computer it's **On a metered connection**: one your system counts as metered, such as a phone's hotspot. At first it's **Same as streaming**. MixMusic changes from one quality to the other as the connection does, from the next song. Data saver on mobile data, the switch before 0.5.17, stays on as this row's Data saver.
 - **Phones and tablets have no High,** as they [can't ask for audio as your account](streams.md#as-your-account). Nor has a computer with YouTube Music off.
-- [Downloads](library.md#how-they-download) follow Streaming, unless Download quality says otherwise.
-- Songs played before, and kept in the [offline cache](library.md#the-offline-cache), follow a better quality you choose: they play in it as their turn comes, and it takes the place of the copy kept. Offline, over mobile data or a metered connection, on a cast device, or while YouTube is slow to answer, the copy plays. A lower quality leaves the copies as they are.
+- **Format** chooses between **Automatic**, which is Opus, at 48 kHz, as at first, and **AAC**, which is at 44.1 kHz for most songs, for a DAC of that rate in [Exclusive mode](#exclusive-mode), or if you prefer it. In AAC, Normal is about 130 kbit/s and High about 256. A song YouTube Music has no AAC of plays in Opus, and so does Data saver, whose small files are Opus alone. The badge below says which one plays.
+- [Downloads](library.md#how-they-download) follow Streaming, unless Download quality says otherwise, and Format. What's downloaded already stays as it is.
+- Songs played before, and kept in the [offline cache](library.md#the-offline-cache), follow a better quality you choose: they play in it as their turn comes, and it takes the place of the copy kept. Offline, over mobile data or a metered connection, on a cast device, or while YouTube is slow to answer, the copy plays. A lower quality leaves the copies as they are. With Format on AAC, a copy in Opus gives way to AAC in the same way, and back on Automatic the copies in AAC play on.
 
 **The quality of the song that plays** shows in a small badge, such as Opus or Lossless, under the artist on the now playing page and in a phone's now playing sheet. Click it, or choose **Audio quality** in the command palette, for the sheet that tells more and changes it:
 
@@ -627,7 +628,7 @@ Settings › Playback › Audio quality chooses how many bits songs of YouTube M
 
 The player bar can show the badge too: turn on **Audio quality** in [Settings › Appearance › Player bar and sidebar](look-and-feel.md#arrange-the-window). It's off at first.
 
-There's no choice of lossless audio, nor of kHz: YouTube Music has no lossless audio, and a stream's sample rate comes with its format, 48 kHz in Opus and 44.1 kHz in AAC as a rule. Lossless audio plays from [your own files](local-music.md), from [your music server](music-server.md#playing) at Original, and from Spotify [on Spotify Connect](spotify-playback.md#lossless), where Spotify offers it. In [Exclusive mode](#exclusive-mode), each track plays at its own sample rate.
+There's no choice of lossless audio, as YouTube Music has none, and a stream's sample rate comes with its Format. Lossless audio plays from [your own files](local-music.md), from [your music server](music-server.md#playing) at Original, and from Spotify [on Spotify Connect](spotify-playback.md#lossless), where Spotify offers it. In [Exclusive mode](#exclusive-mode), each track plays at its own sample rate.
 
 ### Data saver
 

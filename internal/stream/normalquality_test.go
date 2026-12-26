@@ -40,7 +40,7 @@ func TestNormalPassesOverPremium(t *testing.T) {
 		{FormatID: "774-1", ACodec: "opus", ABR: 256, AudioChannels: 2, Language: "en", LanguagePreference: 10},
 	}
 	for want, id := range map[string]string{"": "251-1", "es": "251-0"} {
-		if got := selectYTDLP(t, formatsFor(QualityNormal, want), tracks); got != id {
+		if got := selectYTDLP(t, formatsFor(QualityNormal, FormatAuto, want), tracks); got != id {
 			t.Errorf("track %q: Normal is %s, want %s", want, got, id)
 		}
 	}

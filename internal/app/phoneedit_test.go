@@ -57,6 +57,11 @@ func (f *fakeEdits) Replace(_ context.Context, path, from string) error {
 // with the leave edits, nil for a phone without the module.
 func phoneEditApp(t *testing.T, edits MediaEdits) (*LocalFiles, string) {
 	t.Helper()
+	// The copies of an edit go to a folder of the test's own: another run of
+	// the tests on this computer has its own in the system's.
+	for _, name := range []string{"TMPDIR", "TMP", "TEMP"} {
+		t.Setenv(name, t.TempDir())
+	}
 	dir := t.TempDir()
 	music := filepath.Join(dir, "Music")
 	tagged(t, music, map[string]tagwrite.Tags{

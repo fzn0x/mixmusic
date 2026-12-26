@@ -85,6 +85,7 @@
   "quality": "best",
   "qualityOnMetered": "",
   "saverOnMetered": false,
+  "streamFormat": "",
   "audioAsAccount": false,
   "audioAsAccountWhenAsked": false,
   "audioAsAccountOffered": false,

@@ -42,6 +42,17 @@ const (
 	QualitySaver Quality = "saver"
 )
 
+// Format chooses the codec of the streams of YouTube Music.
+type Format string
+
+const (
+	// FormatAuto is Automatic: Opus, else AAC for a song without it.
+	FormatAuto Format = ""
+	// FormatAAC is AAC, else Opus for a song without it, and with data
+	// saver, whose quality YouTube Music has in Opus alone.
+	FormatAAC Format = "aac"
+)
+
 // Playback is how MixMusic plays: the Spotify tracks, the sound, the speed,
 // the music videos and the equalizer of Settings › Playback, and the
 // volume.
@@ -63,6 +74,9 @@ type Playback struct {
 	// MixMusic streams so too. OnMetered reads it of a file that holds no
 	// QualityOnMetered, as an older MixMusic writes one.
 	SaverOnMetered bool `json:"saverOnMetered"`
+	// StreamFormat is the codec of the streams of YouTube Music: Format, of
+	// Audio quality (#1622), at first FormatAuto.
+	StreamFormat Format `json:"streamFormat"`
 	// AudioAsAccount asks for the audio of YouTube Music's tracks as the
 	// user's account, while they're signed in to YouTube Music, for
 	// Premium's higher bitrate (#471): Every track, of Play audio as your
@@ -335,6 +349,9 @@ func (p Playback) clean(d Playback) Playback {
 		p.Quality = QualityBest
 	}
 	p.SetOnMetered(p.OnMetered())
+	if p.StreamFormat != FormatAAC {
+		p.StreamFormat = FormatAuto
+	}
 	if !audioLanguageRe.MatchString(p.AudioLanguage) {
 		p.AudioLanguage = ""
 	}

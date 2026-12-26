@@ -163,6 +163,7 @@
   "quality": "saver",
   "qualityOnMetered": "saver",
   "saverOnMetered": true,
+  "streamFormat": "aac",
   "audioAsAccount": true,
   "audioAsAccountWhenAsked": true,
   "audioAsAccountOffered": true,

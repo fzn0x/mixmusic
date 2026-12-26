@@ -31,6 +31,25 @@ func TestStreamsIn(t *testing.T) {
 	}
 }
 
+// TestStreamFormat keeps the format chosen, Automatic at first and for one it
+// doesn't know (#1622).
+func TestStreamFormat(t *testing.T) {
+	for file, want := range map[string]Format{
+		`{}`:                       FormatAuto,
+		`{"streamFormat": ""}`:     FormatAuto,
+		`{"streamFormat": "aac"}`:  FormatAAC,
+		`{"streamFormat": "flac"}`: FormatAuto,
+	} {
+		s, err := Decode([]byte(file))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := s.Clean().StreamFormat; got != want {
+			t.Errorf("%s: %q, want %q", file, got, want)
+		}
+	}
+}
+
 // TestQualityOfOlderFiles reads the settings of a MixMusic of before the
 // quality over a metered connection, and writes them so that one reads
 // data saver there still.

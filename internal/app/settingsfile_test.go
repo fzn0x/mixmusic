@@ -80,7 +80,7 @@ func TestReloadSettingsApplies(t *testing.T) {
 	a := fileApp(t, `{"theme": "mix"}`)
 	n := told(t, a)
 	prefs := &Preferences{a}
-	writeSettings(t, a.settings.Path(), `{"theme": "aurora", "spotifyClientId": "abc", "crosfade": 6, "fontScale": 2}`)
+	writeSettings(t, a.settings.Path(), `{"theme": "aurora", "spotifyClientId": "abc", "crosfade": 6, "fontScale": 5}`)
 	a.ReloadSettings()
 	if got := prefs.Get(); got.Theme != "aurora" || got.SpotifyClientID != "abc" {
 		t.Errorf("Get = %q, %q", got.Theme, got.SpotifyClientID)

@@ -417,7 +417,9 @@ func (s *shell) dragged(on bool) { s.draggedSig().Set(on) }
 
 // topBarHeight is how high the top bar is: as the window's own bar, where
 // it lies over the content, or 48.
-func (s *shell) topBarHeight() float32 { return max(ui.Current().TitleBar().Get().Height, 48) }
+func (s *shell) topBarHeight() float32 {
+	return max(ui.Current().TitleBar().Get().Height, s.lk.topTall())
+}
 
 // clearBars has page, a page's scroll container, start under the top bar and
 // end above the player bar, and its scroll bar run between them.

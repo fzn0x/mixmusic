@@ -845,8 +845,8 @@ func (s *shell) downloadQueue(st downloads.Status) {
 		if st.Waiting > 0 {
 			total := st.BatchDone + st.Waiting
 			ui.Row().Style(style.Gap(12), style.Align(style.Center), style.Margin(0, 0, 12)).Children(func() {
-				ui.ProgressBar(float64(st.BatchDone) / float64(total)).Style(style.Width(240)).Label(locales.DownloadsProgressLabel())
-				ui.Text(locales.DownloadsBatchCount(st.BatchDone, total)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
+				ui.ProgressBar(float64(st.BatchDone)/float64(total)).Style(style.Width(240), style.Shrink(1), style.MinWidth(0)).Label(locales.DownloadsProgressLabel())
+				ui.Text(locales.DownloadsBatchCount(st.BatchDone, total)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.NoShrink(true))
 			})
 		}
 		if st.Hold != "" {
@@ -886,17 +886,32 @@ func (s *shell) jobRow(j downloads.Job) {
 		}
 		return locales.DownloadsStatusWaiting()
 	}
-	ui.Row().Key("job-"+t.ID).Style(style.Height(56), style.Padding(0, 8), style.Gap(12), style.Align(style.Center)).Children(func() {
+	// Large text on a phone leaves the title no room beside the status, which
+	// goes under it, whole.
+	under := s.phone.on && k.large()
+	ink := k.muted
+	if failed {
+		ink = k.danger
+	}
+	told := func() ui.Element {
+		return ui.Text(func() string { return k.sentence(status()) }).Style(style.FontSize(k.smallSize()), style.TextColor(ink))
+	}
+	row := ui.Row().Key("job-"+t.ID).Style(style.Height(k.tall(56, k.bodySize(), k.smallSize())), style.Padding(0, 8), style.Gap(12), style.Align(style.Center))
+	if under {
+		row.Style(style.Height(style.Auto), style.Padding(6, 8))
+	}
+	row.Children(func() {
 		s.cover("job-cover-"+t.ID, t.Artwork, 40, false)
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
-			ui.Text(t.Title).Style(style.FontSize(k.bodySize()), style.SingleLine(true))
+			ui.Text(t.Title).Style(style.FontSize(k.bodySize()), k.rowName())
 			ui.Text(names(t.Artists)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
+			if under {
+				told()
+			}
 		})
-		ink := k.muted
-		if failed {
-			ink = k.danger
+		if !under {
+			told().Style(style.MaxWidth(360), style.MaxLines(2), style.Shrink(1))
 		}
-		ui.Text(func() string { return k.sentence(status()) }).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.MaxWidth(360), style.MaxLines(2), style.Shrink(1))
 		if failed {
 			s.link("job-retry-"+t.ID, locales.DownloadsRetry(), func() {
 				s.svc.Downloads.Retry(t.ID)

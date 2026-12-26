@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "chú giải",
   "appearanceOpenThemesFolder": "mở thư mục giao diện",
   "appearanceTextSize": "Cỡ chữ",
+  "appearanceTextSizeOfSystem": "{own} cỡ chữ của hệ thống, hiện là {system}",
   "appearanceThemeBuiltIn": "có sẵn",
   "appearanceThemeBy": "bởi {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {sáng} dark {tối} other {{scheme}}})",

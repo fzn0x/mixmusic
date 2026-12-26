@@ -113,8 +113,8 @@ func (s *shell) importTile() {
 	t := s.buttonBase().Key("import-tile").Style(style.Width(k.tileWidth()), style.NoShrink(true), style.Direction(style.Vertical), style.Align(style.Start), style.Cursor(style.CursorPointer)).
 		Label(locales.PlaylistImportTitle()).OnClick(s.openImport)
 	if !k.cards {
-		t.Style(style.Height(k.tileWidth()), style.Justify(style.SpaceBetween), style.Padding(16), style.Background(k.tile(3)), style.Radius(k.radius)).Children(func() {
-			ui.Text(k.words(locales.PlaylistImportTitle())).Style(style.FontSize(k.size(1.5)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.TextColor(k.tileText))
+		t.Style(style.MinHeight(k.tileWidth()), style.Justify(style.SpaceBetween), style.Padding(16), style.Background(k.tile(3)), style.Radius(k.radius)).Children(func() {
+			ui.Text(k.words(locales.PlaylistImportTitle())).Style(style.FontSize(24*k.heads()), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.TextColor(k.tileText))
 			ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.tileText))
 		})
 		return
@@ -126,8 +126,8 @@ func (s *shell) importTile() {
 			ui.Icon(icon("download")).Style(style.FontSize(k.cover/4), style.TextColor(k.tileText))
 		})
 		ui.Column().Style(style.Width(k.cover), style.Gap(2)).Children(func() {
-			ui.Text(locales.PlaylistImportTitle()).Style(style.FontSize(k.bodySize()), style.SingleLine(true), k.labelAttr())
-			ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
+			ui.Text(locales.PlaylistImportTitle()).Style(style.FontSize(k.bodySize()), k.shortLine(), k.labelAttr())
+			ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), k.wholeLines(1))
 		})
 	})
 }
@@ -300,7 +300,7 @@ func (s *shell) importColumns(iv *importView, t *playlistio.Table) {
 	ui.Row().Style(style.Gap(16), style.Wrap(true)).Children(func() {
 		for col, field := range iv.fields {
 			ui.Column().Style(style.Gap(6), style.Width(180)).Children(func() {
-				s.selectOf(field, labels).Key("import-column-" + count(col)).Style(style.Width(180)).
+				s.selectOf(field, labels).Key("import-column-" + count(col)).Style(s.lk.wideField(180)).
 					Label(locales.PlaylistImportColumn(col + 1))
 				for r := range min(5, len(t.Rows)) {
 					cell := ""

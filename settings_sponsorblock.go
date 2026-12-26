@@ -118,7 +118,7 @@ func (s *shell) partServerRow() {
 			s.set.SkipParts.Server = server
 			s.save()
 		})
-		in.Placeholder(sponsorblock.ServerURL).Style(style.Width(260)).Label(
+		in.Placeholder(sponsorblock.ServerURL).Style(s.lk.wideField(260)).Label(
 			locales.SkipPartsServerLabel())
 	}, "sponsorblock mirror address")
 }

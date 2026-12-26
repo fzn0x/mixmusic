@@ -69,7 +69,7 @@ func TestDecode(t *testing.T) {
 // TestDecodeCleans reads a file as MixMusic does at start: missing keys
 // take their defaults, and values out of range go back in range.
 func TestDecodeCleans(t *testing.T) {
-	s, err := Decode([]byte(`{"fontScale": 2, "crossfade": 60, "volume": 0.5, "shortcuts": {"player.next": "Mod+N"}}`))
+	s, err := Decode([]byte(`{"fontScale": 5, "crossfade": 60, "volume": 0.5, "shortcuts": {"player.next": "Mod+N"}}`))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -175,7 +175,7 @@ func TestInspect(t *testing.T) {
 		{"the key of up to 0.5.15, beside the one of now", `{"discordMemberLine": "name", "discordMemberShows": "first"}`, false, []string{"discordMemberLine"}, nil},
 		{"the channel of before #684", `{"youtubeChannel": "42"}`, false, nil, nil},
 		{"keys in another case", `{"Theme": "aurora", "FONTSCALE": 1.1}`, false, nil, nil},
-		{"out of range", `{"fontScale": 2, "crossfade": 60, "theme": "Not A Theme"}`, false, nil, []string{"crossfade", "fontScale", "theme"}},
+		{"out of range", `{"fontScale": 5, "crossfade": 60, "theme": "Not A Theme"}`, false, nil, []string{"crossfade", "fontScale", "theme"}},
 		{"nulls", `{"theme": null, "equalizer": null}`, false, nil, nil},
 		{"part of the equalizer", `{"equalizer": {"enabled": true}}`, false, nil, nil},
 		{"a gain out of range", `{"equalizer": {"gains": [20, 0, 0, 0, 0, 0, 0, 0, 0, 0]}}`, false, nil, []string{"equalizer.gains"}},

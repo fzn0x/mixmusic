@@ -254,7 +254,7 @@ func fullPad(w float32) float32 { return min(max(0.03*w, 24), 64) }
 
 // fullControlsRoom is the height the names and the controls take under the
 // cover, a title of two lines and the badges of the quality among them.
-func (s *shell) fullControlsRoom() float32 { return 2.6*s.lk.size(1.75) + 184 }
+func (s *shell) fullControlsRoom() float32 { return 2.6*s.lk.headSize(1.75) + 184 }
 
 // fullKey is what the full-screen player's parts are made of, and made
 // again as it changes: the window's size, what its column shows, the song
@@ -467,7 +467,7 @@ func (s *shell) fullControls(t media.Track, width float32, fade func() float32) 
 	ctl := ui.Column().Key("full-controls").Style(style.Width(width), style.Gap(12), style.Align(style.Center), style.Opacity(fade))
 	s.fullHold(ctl)
 	ctl.Children(func() {
-		heading(ui.Text(t.Title).Style(style.FontSize(k.size(1.75)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.TextAlign(style.Center), style.MaxLines(2)), 1)
+		heading(ui.Text(t.Title).Style(style.FontSize(k.headSize(1.75)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.TextAlign(style.Center), style.MaxLines(2)), 1)
 		ui.Row().Style(style.Gap(8), style.Wrap(true), style.Justify(style.Center), style.Align(style.Center)).Children(func() {
 			s.sourceMark(t.Source, false)
 			s.artistLinks("full-artists", t.Artists, k.text)

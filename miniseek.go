@@ -165,16 +165,16 @@ func (s *shell) miniSeek(w float32) {
 			}
 			t = time.Duration(float64(f) * float64(d))
 		}
-		tw := float32(52)
+		tw := k.wide(52)
 		label := clock(t)
 		// Over a part the player passes over, its kind too.
 		if mark, ok := s.markAt(float64(t)/float64(max(d, 1)), d, float64(6/max(w, 1))); ok {
-			label, tw = mark, max(min(220, w-4), tw)
+			label, tw = mark, max(min(k.wide(220), w-4), tw)
 		}
 		return miniTip{label, tw, min(max(x-tw/2, 2), w-tw-2)}
 	})
 	ui.Show(func() bool { return held.Get() || over.Get() && !loading.Get() }, func() {
-		ui.Box().Key("mini-seek-time").Style(style.Position(style.Absolute), style.Left(func() float32 { return tip.Get().x }), style.Bottom(miniSeekRoom+2), style.Width(func() float32 { return tip.Get().w }), style.Height(20), style.Radius(k.radiusSm), style.Background(k.raised), style.BorderWidth(k.line), style.BorderColor(k.border), style.Align(style.Center), style.Justify(style.Center)).PassThrough(true).AccessHidden(true).Children(func() {
+		ui.Box().Key("mini-seek-time").Style(style.Position(style.Absolute), style.Left(func() float32 { return tip.Get().x }), style.Bottom(miniSeekRoom+2), style.Width(func() float32 { return tip.Get().w }), style.Height(k.tall(20, k.captionSize())), style.Radius(k.radiusSm), style.Background(k.raised), style.BorderWidth(k.line), style.BorderColor(k.border), style.Align(style.Center), style.Justify(style.Center)).PassThrough(true).AccessHidden(true).Children(func() {
 			ui.Text(func() string { return tip.Get().label }).Style(style.FontSize(k.captionSize()), style.FontFeatures("tnum"), style.TextColor(k.text), style.SingleLine(true))
 		})
 	})

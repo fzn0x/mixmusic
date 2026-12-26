@@ -363,7 +363,7 @@ func (s *shell) mixes() {
 func (s *shell) sideSearch() {
 	k := &s.lk
 	query := s.sideText()
-	box := ui.Row().Style(style.Height(32), style.NoShrink(true), style.Gap(8), style.Padding(0, 10, 0, 10), style.Radius(k.round(32)), style.Cursor(style.CursorText), style.Margin(0, 0, 6))
+	box := ui.Row().Style(k.oneLine(32), style.NoShrink(true), style.Gap(8), style.Padding(0, 10, 0, 10), style.Cursor(style.CursorText), style.Margin(0, 0, 6))
 	var in *ui.TextInputElement
 	box.Children(func() {
 		ui.Icon(icon("search")).Style(style.FontSize(14), style.TextColor(k.muted))

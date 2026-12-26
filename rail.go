@@ -299,7 +299,7 @@ func (s *shell) brand(collapsed bool, inner func() float32) float32 {
 	insets := ui.Untrack(func() [2]float32 { start, end, _, _ := s.windowInsets(); return [2]float32{start, end} })
 	start, end := insets[0], insets[1]
 	room := func() float32 { return inner() - end }
-	tall := max(bar.Height, 48)
+	tall := max(bar.Height, s.lk.topTall())
 	band := func(children func()) {
 		row := ui.Row().Style(style.Height(tall), style.NoShrink(true), style.PaddingStart(start), style.PaddingEnd(end), style.Gap(12))
 		if bar.Height > 0 {
@@ -329,7 +329,7 @@ func (s *shell) brand(collapsed bool, inner func() float32) float32 {
 		if collapsed && beside {
 			return
 		}
-		ui.Row().Style(style.Height(40), style.NoShrink(true), style.Gap(12)).Children(func() {
+		ui.Row().Style(style.Height(s.lk.tall(40, s.lk.bodySize())), style.NoShrink(true), style.Gap(12)).Children(func() {
 			if !collapsed {
 				s.logo(func() float32 {
 					r := room() - 26 - 12

@@ -3,7 +3,6 @@ package main
 import (
 	"slices"
 
-	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -71,7 +70,7 @@ func (s *shell) videoQualityRow(disabled bool) {
 	}
 	chosen := ui.NewSignal(first)
 	s.row(locales.VideosQuality(), locales.VideosQualityDesc(), func() {
-		s.selectOf(chosen, labels).Key("video-quality").Style(style.Width(160)).Label(locales.VideosQuality()).Disabled(disabled).OnChange(func() {
+		s.selectOf(chosen, labels).Key("video-quality").Style(s.lk.wideField(160)).Label(locales.VideosQuality()).Disabled(disabled).OnChange(func() {
 			lines := 0
 			if i := slices.Index(labels, chosen.Peek()); i > 0 {
 				lines = settings.VideoQualities[i-1]
@@ -111,7 +110,7 @@ func (s *shell) meteredVideoQualityRow() {
 	}
 	chosen := ui.NewSignal(labels[slices.Index(lines, s.set.MusicVideoQualityOnMetered)])
 	s.row(title, about, func() {
-		s.selectOf(chosen, labels).Key("video-quality-metered").Style(style.Width(260)).Label(title).Disabled(s.videoProblem() != "").OnChange(func() {
+		s.selectOf(chosen, labels).Key("video-quality-metered").Style(s.lk.wideField(260)).Label(title).Disabled(s.videoProblem() != "").OnChange(func() {
 			s.setMeteredVideoQuality(lines[slices.Index(labels, chosen.Peek())])
 		})
 	}, "cellular", "metered", "hotspot", "resolution")

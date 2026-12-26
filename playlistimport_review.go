@@ -24,8 +24,13 @@ import (
 	"github.com/fzn0x/mixmusic/locales"
 )
 
-// importRowHeight is the height of a song's row in the review.
+// importRowHeight is the height of a song's row in the review, at the usual
+// size of the text, and importRowTall at the user's.
 const importRowHeight = 60
+
+func (s *shell) importRowTall() float32 {
+	return s.lk.tall(importRowHeight, s.lk.bodySize(), s.lk.smallSize())
+}
 
 // The songs the review shows, as its segments choose them.
 const (
@@ -156,7 +161,7 @@ func (s *shell) importReview(iv *importView) {
 	shown := ui.NewMemoFunc(func() []importItem { return importShown(lists.Get(), iv.show.Get()) }, slices.Equal[[]importItem])
 	ui.List(shown, func(it importItem) importPlace { return it.importPlace }, func(it importItem, _ ui.ListRow) {
 		s.importRow(lists, it.importPlace, len(picked) > 1)
-	}).RowHeight(importRowHeight).MadeWhileShown(func(importItem) bool { return true }).Key("import-rows").Label(locales.PlaylistImportPasteLabel())
+	}).RowHeight(s.importRowTall()).MadeWhileShown(func(importItem) bool { return true }).Key("import-rows").Label(locales.PlaylistImportPasteLabel())
 }
 
 // importShown are the songs of the lists picked the segment show shows.
@@ -215,9 +220,9 @@ func (s *shell) importWhere(iv *importView, picked []app.ImportList) {
 	ui.DynamicOn(iv.where.Get, func(where int) {
 		switch {
 		case where == importToNew && len(picked) == 1:
-			s.keyboard(ui.TextInput(iv.name), fieldName).Key("import-name").Label(locales.RailName()).Style(style.Width(360))
+			s.keyboard(ui.TextInput(iv.name), fieldName).Key("import-name").Label(locales.RailName()).Style(s.lk.wideField(360))
 		case where == importToMix && len(mixes) > 0:
-			s.selectOf(iv.mix, titles).Key("import-mix").Style(style.Width(360)).Label(locales.PlaylistImportMix())
+			s.selectOf(iv.mix, titles).Key("import-mix").Style(s.lk.wideField(360)).Label(locales.PlaylistImportMix())
 		}
 	})
 }
@@ -266,7 +271,7 @@ func (s *shell) importRow(lists *ui.Memo[[]app.ImportList], p importPlace, sever
 	l, r := p.of(lists.Peek())
 	key := "import-row-" + count(p.list) + "-" + count(p.row)
 	named := importEntryLine(r)
-	ui.Row().Key(key).Style(style.Height(importRowHeight), style.Gap(12), style.Padding(0, 8), style.Align(style.Center), style.Radius(k.radiusSm), s.hover(style.Background(k.hover))).Children(func() {
+	ui.Row().Key(key).Style(style.Height(s.importRowTall()), style.Gap(12), style.Padding(0, 8), style.Align(style.Center), style.Radius(k.radiusSm), s.hover(style.Background(k.hover))).Children(func() {
 		// The tick follows the import's, which the review's buttons change too.
 		on := ui.NewSignal(r.Ticked)
 		ui.Watch(func() bool {

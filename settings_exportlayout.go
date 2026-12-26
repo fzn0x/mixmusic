@@ -3,7 +3,6 @@ package main
 import (
 	"slices"
 
-	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -43,7 +42,7 @@ func (s *shell) exportLayoutRow() {
 			labels[i] = exportLayoutLabel(l)
 		}
 		chosen := ui.NewSignal(exportLayoutLabel(s.set.ExportLayout))
-		s.selectOf(chosen, labels).Style(style.Width(200)).Key("export-layout").Label(locales.ExportLayoutTitle()).OnChange(func() {
+		s.selectOf(chosen, labels).Style(s.lk.wideField(200)).Key("export-layout").Label(locales.ExportLayoutTitle()).OnChange(func() {
 			if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 				s.set.ExportLayout = settings.ExportLayouts[i]
 				s.save()

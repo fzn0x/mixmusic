@@ -78,7 +78,7 @@ func (s *shell) phoneSettings() {
 		}
 		s.row(locales.PhoneRemoteNetwork(), locales.PhoneRemoteNetworkAbout(), func() {
 			picked := ui.NewSignal(pick)
-			s.selectOf(picked, labels).Key("phone-network").Style(style.Width(240)).Label(locales.PhoneRemoteNetwork()).OnChange(func() {
+			s.selectOf(picked, labels).Key("phone-network").Style(s.lk.wideField(240)).Label(locales.PhoneRemoteNetwork()).OnChange(func() {
 				addr, _, _ := strings.Cut(picked.Peek(), " ")
 				s.phoneSet(func() error { return rc.SetPhoneNetwork(addr) })
 			})
@@ -90,7 +90,7 @@ func (s *shell) phoneSettings() {
 	s.row(locales.PhoneRemotePort(), locales.PhoneRemotePortAbout(), func() {
 		in := s.keyboard(ui.TextInput(v.port), fieldDigits)
 		in.OnSubmit(func() { s.setPhonePort(v.port.Peek()) })
-		in.Key("phone-port").Style(style.Width(100)).Label(locales.PhoneRemotePort()).OnFocus(func(on bool) {
+		in.Key("phone-port").Style(s.lk.wideField(100)).Label(locales.PhoneRemotePort()).OnFocus(func(on bool) {
 			if !on {
 				s.setPhonePort(v.port.Peek())
 			}

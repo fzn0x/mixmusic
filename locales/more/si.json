@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "ඉඟිය",
   "appearanceOpenThemesFolder": "තේමා ෆෝල්ඩරය විවෘත කරන්න",
   "appearanceTextSize": "පාඨ ප්‍රමාණය",
+  "appearanceTextSizeOfSystem": "පද්ධතියේ පෙළ ප්‍රමාණයෙන් {own}, එය {system} කි",
   "appearanceThemeBuiltIn": "තුළට ගොඩනංවා ඇත",
   "appearanceThemeBy": "{author} විසින්",
   "appearanceThemeChoice": "{name} ({scheme, select, light {ආලෝක} dark {අඳුරු} other {{scheme}}})",

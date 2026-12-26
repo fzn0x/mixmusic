@@ -52,6 +52,7 @@ type look struct {
 
 	body, display string
 	scale         float32
+	leading       float32 // how many times its size a line is tall (lineOf)
 	compact       bool
 	// strong is set in the high contrast form (strongcontrast.go), and line is
 	// how wide its borders are, in DIPs.
@@ -370,13 +371,20 @@ func (k *look) faint(a, ratio float64) style.Color {
 // size is rem rem of text, scaled by the text size.
 func (k *look) size(rem float32) float32 { return rem * 16 * k.scale }
 
+// heads is the scale of headings, which are large already: over 130% they grow
+// less than the text, as a phone's own do, so that their words fit.
+func (k *look) heads() float32 { return min(k.scale, 1.3+0.4*(k.scale-1.3)) }
+
+// headSize is size of what is large already, as a heading (heads).
+func (k *look) headSize(rem float32) float32 { return k.size(rem) * k.heads() / k.scale }
+
 // The type scale.
 func (k *look) bodySize() float32     { return k.size(0.9375) }
 func (k *look) smallSize() float32    { return k.size(0.8125) }
 func (k *look) captionSize() float32  { return k.size(0.75) }
-func (k *look) subtitleSize() float32 { return k.size(1.375) }
-func (k *look) titleSize() float32    { return k.size(2.125) }
-func (k *look) pivotSize() float32    { return k.size(1.75) }
+func (k *look) subtitleSize() float32 { return 1.375 * 16 * k.heads() }
+func (k *look) titleSize() float32    { return 2.125 * 16 * k.heads() }
+func (k *look) pivotSize() float32    { return 1.75 * 16 * k.heads() }
 
 // tile is the colour of the tile of tone i, which rotate.
 func (k *look) tile(i int) style.Color { return k.tiles[((i%4)+4)%4] }

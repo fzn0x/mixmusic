@@ -212,7 +212,7 @@ func (s *shell) radioPage() {
 func (s *shell) radioField(key, label string, value *ui.Signal[string], kind fieldKind, width float32) *ui.TextInputElement {
 	k := &s.lk
 	var in *ui.TextInputElement
-	box := ui.Row().Style(style.Height(36), style.Width(width), style.Shrink(1), style.MinWidth(120), style.Padding(0, 12, 0, 12), style.Radius(k.round(36)), style.Cursor(style.CursorText))
+	box := ui.Row().Style(style.Height(k.tall(36, k.bodySize())), style.Width(width), style.Shrink(1), style.MinWidth(120), style.Padding(0, 12, 0, 12), style.Radius(k.round(k.tall(36, k.bodySize()))), style.Cursor(style.CursorText))
 	box.Children(func() {
 		in = s.keyboardIn(ui.TextInputBase(value), kind).Placeholder(k.sentence(label))
 		in.Key(key).Style(style.Grow(1), style.MinWidth(0), style.FontSize(k.bodySize())).Label(label)
@@ -404,8 +404,8 @@ func (s *shell) radioTile() {
 		s.navigate(radioPagePath)
 	})
 	if !k.cards {
-		t.Style(style.Height(k.tileWidth()), style.Justify(style.SpaceBetween), style.Padding(16), style.Background(k.tile(1)), style.Radius(k.radius)).Children(func() {
-			ui.Text(k.words(locales.RadioTitle())).Style(style.FontSize(k.size(1.5)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.TextColor(k.tileText))
+		t.Style(style.MinHeight(k.tileWidth()), style.Justify(style.SpaceBetween), style.Padding(16), style.Background(k.tile(1)), style.Radius(k.radius)).Children(func() {
+			ui.Text(k.words(locales.RadioTitle())).Style(style.FontSize(24*k.heads()), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.TextColor(k.tileText))
 		})
 		return
 	}
@@ -416,7 +416,7 @@ func (s *shell) radioTile() {
 			ui.Icon(icon("radio")).Style(style.FontSize(k.cover/4), style.TextColor(k.tileText))
 		})
 		ui.Column().Style(style.Width(k.cover), style.Gap(2)).Children(func() {
-			k.labelWeight(ui.Text(locales.RadioTitle()).Style(style.FontSize(k.bodySize()), style.SingleLine(true)))
+			k.labelWeight(ui.Text(locales.RadioTitle()).Style(style.FontSize(k.bodySize()), k.shortLine()))
 		})
 	})
 }

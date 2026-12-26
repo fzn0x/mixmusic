@@ -68,7 +68,7 @@ func (s *shell) lyricStyleSettings() {
 			}
 			chosen := ui.NewSignal(first)
 			s.row(locales.LyricStyleSettingsBallMotion(), ballMotionOf(s.set.LyricsBallMotion).about(), func() {
-				s.selectOf(chosen, labels).Key("lyric-ball-motion").Style(style.Width(200)).Label(locales.LyricStyleSettingsBallMotionLabel()).OnChange(func() {
+				s.selectOf(chosen, labels).Key("lyric-ball-motion").Style(s.lk.wideField(200)).Label(locales.LyricStyleSettingsBallMotionLabel()).OnChange(func() {
 					if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 						s.set.LyricsBallMotion = ballMotions[i].id
 						s.save()

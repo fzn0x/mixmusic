@@ -159,7 +159,7 @@ func (s *shell) recapList(title string, rows []recapRow) {
 		}
 		for i, row := range rows {
 			ui.Row().Style(style.Gap(12), style.Align(style.Start)).Children(func() {
-				ui.Text(strconv.Itoa(i+1)).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(20))
+				ui.Text(strconv.Itoa(i+1)).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(k.wide(20)))
 				ui.Column().Style(style.Grow(1), style.Basis(0), style.MinWidth(0)).Children(func() {
 					ui.Text(row.name).Style(style.FontSize(k.bodySize()), style.SingleLine(true))
 					detail := locales.RecapPlays(row.plays)

@@ -90,7 +90,7 @@ func (s *shell) episodeTools(key string, v *episodeView) {
 	k := &s.lk
 	ui.Row().Key(key+"-tools").Style(style.Gap(12), style.Wrap(true), style.Align(style.Center), style.Margin(0, 0, 16)).Children(func() {
 		s.filterBox(key+"-search", locales.PodcastsSearchEpisodes(), locales.PodcastsSearchEpisodes(), v.query, false, func() { v.query.Set("") })
-		b := s.buttonBase().Key(key+"-order").Style(style.Height(36), style.Padding(0, 12, 0, 12), style.Gap(6), style.Radius(k.round(36)), style.Cursor(style.CursorPointer),
+		b := s.buttonBase().Key(key+"-order").Style(k.oneLine(36), style.Padding(0, 12, 0, 12), style.Gap(6), style.Cursor(style.CursorPointer),
 			s.hover(style.Background(k.hover))).Label(func() string {
 			if v.oldest.Get() {
 				return locales.LibrarySortOldest()

@@ -80,10 +80,11 @@ func (s *shell) roomReactions() {
 		return
 	}
 	k := &s.lk
+	across := k.tall(36, k.size(1.25))
 	ui.Row().Style(style.Gap(4), style.Wrap(true)).Children(func() {
 		for i, emoji := range room.Reactions {
 			label := locales.RoomChatReactWith(emoji)
-			b := s.buttonBase().Key("room-react-"+strconv.Itoa(i)).Style(style.Width(36), style.Height(36), style.Radius(18), style.Cursor(style.CursorPointer),
+			b := s.buttonBase().Key("room-react-"+strconv.Itoa(i)).Style(style.Width(across), style.Height(across), style.Radius(across/2), style.Cursor(style.CursorPointer),
 				style.Pressed(style.Background(k.press)), s.hover(style.Background(k.hover)), s.pressLook(0.85, 0)).Label(label).Tooltip(label).
 				Disabled(ch.Muted || ch.Away)
 			b.Children(func() {

@@ -11,6 +11,7 @@ package main
 
 import (
 	"math"
+	"slices"
 	"time"
 
 	"github.com/egoist/mygo/i18n"
@@ -256,6 +257,7 @@ func describeDay(d library.DayPlays) string {
 type chartBar struct {
 	minutes   int
 	tip, axis string
+	today     bool
 }
 
 // dayChart draws the minutes listened each day of the span, or each month
@@ -267,29 +269,7 @@ func (s *shell) dayChart(st library.Stats) {
 	if n == 0 {
 		return
 	}
-	today := recapClock().Format(time.DateOnly)
-	wide := s.paneWidth() >= 600
-	bars := make([]chartBar, n)
-	for i, d := range days {
-		b := chartBar{minutes: d.Minutes, tip: describeDay(d)}
-		t, err := time.ParseInLocation(time.DateOnly, d.Date, time.Local)
-		switch {
-		case err != nil:
-		case st.Months:
-			b.tip = locales.StatsDayTip(monthLabel(d.Date), d.Minutes, d.Plays)
-			if wide || i%3 == 0 {
-				b.axis = dateIn(t, "MMM")
-			}
-		case d.Date == today:
-			b.axis = locales.StatsToday()
-		case n <= 7:
-			b.axis = weekdayName(t)
-		case (n-1-i)%7 == 0 && (st.Days > 0 || st.From.IsZero()), st.Days == 0 && !st.From.IsZero() && i%7 == 0:
-			// The last days count back from today; a month, from its first.
-			b.axis = locales.FormatDayMonth(t)
-		}
-		bars[i] = b
-	}
+	bars := dayBars(st, s.paneWidth() >= 600)
 	title, caption, label, unit := locales.StatsDayByDay(), locales.StatsMinutesEachDay(), locales.StatsMinutesLabel(), locales.StatsColDay()
 	if st.Months {
 		title, caption, label, unit = locales.StatsMonthByMonth(), locales.StatsMinutesEachMonth(), locales.StatsMinutesEachMonth(), locales.StatsColMonth()
@@ -311,14 +291,14 @@ func (s *shell) dayChart(st library.Stats) {
 		})
 		table.Panel(func(panel ui.Element) {
 			panel.Style(style.Padding(t.Space(1), 0), style.PaddingStart(t.Space(5.5)), style.Gap(t.Space(2)))
-			columns := []ui.TableColumn{{Title: unit}, {Title: locales.StatsColMinutes(), Width: 110, Align: style.End}, {Title: locales.StatsColPlays(), Width: 90, Align: style.End}}
+			columns := []ui.TableColumn{{Title: unit}, {Title: locales.StatsColMinutes(), Width: k.column(110), Align: style.End}, {Title: locales.StatsColPlays(), Width: k.column(90), Align: style.End}}
 			// Ten rows show at once, under the header.
-			row := k.theme.Space(8)
+			row := k.tableRow()
 			order := make([]int, n)
 			for i := range order {
 				order[i] = i
 			}
-			ui.Table(order, func(i int) int { return i }, columns, func(i, col int) {
+			table := ui.Table(order, func(i int) int { return i }, columns, func(i, col int) {
 				d := days[n-1-i]
 				switch col {
 				case 0:
@@ -332,8 +312,59 @@ func (s *shell) dayChart(st library.Stats) {
 				case 2:
 					ui.Text(numeral(d.Plays)).Style(style.FontFeatures("tnum"))
 				}
-			}).Style(style.Height(row*float32(min(n, 10)+1)+1), style.MaxWidth(520), style.Margin(8, 0, 0))
+			})
+			table.Style(style.Height(row*float32(min(n, 10))+k.theme.Space(8)+1), style.MaxWidth(520), style.Margin(8, 0, 0))
+			tableRows(k, table)
 		})
+	})
+}
+
+// dayBars are the columns of the days or the months of st, whose months all
+// tell their name where the page is wide.
+func dayBars(st library.Stats, wide bool) []chartBar {
+	n := len(st.Daily)
+	today := recapClock().Format(time.DateOnly)
+	bars := make([]chartBar, n)
+	for i, d := range st.Daily {
+		b := chartBar{minutes: d.Minutes, tip: describeDay(d)}
+		t, err := time.ParseInLocation(time.DateOnly, d.Date, time.Local)
+		switch {
+		case err != nil:
+		case st.Months:
+			b.tip = locales.StatsDayTip(monthLabel(d.Date), d.Minutes, d.Plays)
+			if wide || i%3 == 0 {
+				b.axis = dateIn(t, "MMM")
+			}
+		case d.Date == today:
+			b.axis, b.today = locales.StatsToday(), true
+		case n <= 7:
+			b.axis = weekdayName(t)
+		case (n-1-i)%7 == 0 && (st.Days > 0 || st.From.IsZero()), st.Days == 0 && !st.From.IsZero() && i%7 == 0:
+			// The last days count back from today; a month, from its first.
+			b.axis = locales.FormatDayMonth(t)
+		}
+		bars[i] = b
+	}
+	return bars
+}
+
+// tableRow is the height of a row of a table, as MyGo's own, or more for larger
+// text.
+func (k *look) tableRow() float32 { return max(k.theme.Space(8), k.leading*k.bodySize()) }
+
+// column is w, the width of a table's column of figures, for larger text: its
+// title, which needs it, grows less (tableRows).
+func (k *look) column(w float32) float32 { return w * max(min(k.scale, 1.5), 1) }
+
+// tableRows gives table rows as high as larger text needs, and keeps the titles
+// of its columns, whose height is MyGo's, small enough for it.
+func tableRows[K comparable](k *look, table *ui.TableElement[K, K]) {
+	if k.tableRow() == k.theme.Space(8) {
+		return
+	}
+	table.RowHeight(k.tableRow())
+	table.HeaderCell(func(cell ui.Element, _ int) {
+		cell.Style(style.FontSize(min(k.bodySize(), k.theme.Space(8)/k.leading)))
 	})
 }
 
@@ -364,11 +395,16 @@ func (s *shell) barChart(key string, bars []chartBar, tip *dayTip, label, keys s
 	}
 	top := niceCeil(float64(most))
 	ui.Text(locales.FormatMinutes(int(math.Round(top)))).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
+	// How wide the chart is, which its first frame tells.
+	wide := ui.NewSignal(ui.Untrack(s.paneWidth) - 2*k.gutter)
 	// The chart reads left to right in every language, as it draws, and
 	// so do its labels under it.
 	plot := ui.Box().Key(key).Direction(ui.LeftToRight).Style(style.Height(160), style.Width(style.Fill), style.BorderColor(k.border), style.BorderWidth(0, 0, k.line, 0), style.Margin(4, 0, 0)).
 		Label(label).Description(keys).Focusable().
 		Draw(func(p *ui.Painter, r ui.Rect) {
+			if r.W != wide.Peek() {
+				c.Post(func() { wide.Set(r.W) })
+			}
 			w := r.W / float32(n)
 			on, day := shownS.Peek(), min(dayS.Peek(), n-1)
 			for i, b := range bars {
@@ -384,7 +420,8 @@ func (s *shell) barChart(key string, bars []chartBar, tip *dayTip, label, keys s
 					p.Fill(ui.Rect{X: r.X + float32(i)*w + max(1, w*0.15), Y: r.Y + r.H - h, W: max(1, w*0.7), H: h}, fill, 0)
 				}
 				if i == peak && b.minutes > 0 {
-					p.Text(p.ShapeText(locales.FormatMinutes(b.minutes), style.Of(style.FontSize(k.captionSize())), 0), r.X+float32(i)*w, r.Y+r.H-h-16, k.text)
+					most := p.ShapeText(locales.FormatMinutes(b.minutes), style.Of(style.FontSize(k.captionSize())), 0)
+					p.Text(most, min(r.X+float32(i)*w, r.X+r.W-most.Width), r.Y+r.H-h-k.tall(16, k.captionSize()), k.text)
 				}
 			}
 		})
@@ -462,11 +499,47 @@ func (s *shell) barChart(key string, bars []chartBar, tip *dayTip, label, keys s
 			})
 		})
 	})
-	ui.Row().Direction(ui.LeftToRight).Style(style.Width(style.Fill), style.Margin(4, 0, 12)).Children(func() {
-		for _, b := range bars {
-			ui.Text(b.axis).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.Grow(1), style.Basis(0), style.MinWidth(0), style.NoWrap(true))
-		}
+	// The dates, or what else is under the columns.
+	text := style.Of(style.Font(k.body), style.FontSize(k.captionSize()))
+	shape := func(s string) *ui.TextLayout { return ui.ShapeText(s, text, 0) }
+	ui.Box().Direction(ui.LeftToRight).Style(style.Width(style.Fill), style.Height(shape(locales.StatsToday()).Height), style.Margin(4, 0, 12)).Children(func() {
+		ui.DynamicOn(wide.Get, func(w float32) {
+			// The last may go on into the page's margin.
+			for _, d := range chartDates(bars, w, k.gutter-8, shape) {
+				ui.Text(d.bar.axis).Style(text, style.TextColor(k.muted), style.NoWrap(true), style.Position(style.Absolute), style.Top(0), style.Left(d.from))
+			}
+		})
 	})
+}
+
+// chartDate is what shows under the column bar of a chart: where it starts and
+// ends, from the chart's start.
+type chartDate struct {
+	bar      chartBar
+	from, to float32
+}
+
+// chartDates are those under the columns of a chart w wide that show, as shape
+// lays them out: each from the start of its column, or from before it where it
+// would go more than past the chart's end. Of two that run into each other,
+// today's shows, or else the later.
+func chartDates(bars []chartBar, w, past float32, shape func(string) *ui.TextLayout) []chartDate {
+	const apart = 3
+	var shown []chartDate
+	for _, today := range []bool{true, false} {
+		for i, b := range slices.Backward(bars) {
+			if b.axis == "" || b.today != today {
+				continue
+			}
+			wide := shape(b.axis).Width
+			from := max(min(float32(i)*w/float32(len(bars)), w+past-wide), 0)
+			d := chartDate{b, from, from + wide}
+			if !slices.ContainsFunc(shown, func(o chartDate) bool { return d.from < o.to+apart && o.from < d.to+apart }) {
+				shown = append(shown, d)
+			}
+		}
+	}
+	return shown
 }
 
 // disclosure draws the arrow of a disclosure as MyGo's Collapsible draws

@@ -105,7 +105,7 @@ func (s *shell) songTiming(ly lyrics.Lyrics, where string) {
 	// Reset goes under the rest where there's no room beside it.
 	ui.Row().Style(style.GapX(4), style.GapY(8), style.Wrap(true), style.Align(style.Center), style.MinWidth(0)).Children(func() {
 		s.timingStep("lyrics-earlier-"+where, "back", locales.LyricsTimingEarlier(), s.hintFor(locales.LyricsTimingEarlierTip, locales.LyricsTimingEarlierTipTouch, locales.LyricsTimingEarlierTipRemote), d, 1, set)
-		s.timingField("lyrics-timing-"+where, locales.LyricsTimingField(), now, set).Style(style.Width(100), style.FontSize(s.lk.smallSize()))
+		s.timingField("lyrics-timing-"+where, locales.LyricsTimingField(), now, set).Style(s.lk.wideField(100), style.FontSize(s.lk.smallSize()))
 		s.timingStep("lyrics-later-"+where, "forward", locales.LyricsTimingLater(), s.hintFor(locales.LyricsTimingLaterTip, locales.LyricsTimingLaterTipTouch, locales.LyricsTimingLaterTipRemote), d, -1, set)
 		if d != 0 {
 			s.link("lyrics-timing-reset-"+where, locales.LyricsTimingReset(), func() { set(0) })
@@ -268,7 +268,7 @@ func (s *shell) lyricsTimingRow() {
 							f.text.Set(k.sentence(timingWords(v)))
 						}
 					})
-					s.timingField("lyrics-offset-ms", locales.LyricsTimingEveryField(), d, set).Style(style.Width(132), style.NoShrink(true))
+					s.timingField("lyrics-offset-ms", locales.LyricsTimingEveryField(), d, set).Style(s.lk.wideField(132), style.NoShrink(true))
 				})
 				if narrow {
 					reset()

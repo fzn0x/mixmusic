@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "راهنما",
   "appearanceOpenThemesFolder": "باز کردن پوشهٔ تم‌ها",
   "appearanceTextSize": "اندازهٔ متن",
+  "appearanceTextSizeOfSystem": "{own} از اندازهٔ متن سیستم، که {system} است",
   "appearanceThemeBuiltIn": "داخلی",
   "appearanceThemeBy": "از {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {روشن} dark {تاریک} other {{scheme}}})",

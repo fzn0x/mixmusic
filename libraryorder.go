@@ -248,7 +248,7 @@ func (s *shell) sortTools(key, placeholder, label string, query *ui.Signal[strin
 	ui.Row().Key(key+"-tools").Style(style.Gap(12), style.Wrap(true), style.Align(style.Center)).Style(style.Margin(0, 0, 24)).Children(func() {
 		s.filterBox(key+"-search", placeholder, label, query, false, func() { query.Set("") })
 		chosen := ui.NewSignal(labels[max(slices.Index(sorts, *sort), 0)])
-		s.selectOf(chosen, labels).Key(key + "-sort").Style(style.Width(200)).Label(locales.TrackToolsSortBy()).OnChange(func() {
+		s.selectOf(chosen, labels).Key(key + "-sort").Style(s.lk.wideField(200)).Label(locales.TrackToolsSortBy()).OnChange(func() {
 			if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 				*sort, *descending = sorts[i], naturalDescending(sorts[i])
 				s.save()
@@ -261,7 +261,7 @@ func (s *shell) sortTools(key, placeholder, label string, query *ui.Signal[strin
 			if *descending {
 				glyph = "sort-down"
 			}
-			b := s.buttonBase().Key(key+"-way").Style(style.Height(36), style.Padding(0, 12, 0, 12), style.Gap(6), style.Radius(k.round(36)), style.Cursor(style.CursorPointer),
+			b := s.buttonBase().Key(key+"-way").Style(k.oneLine(36), style.Padding(0, 12, 0, 12), style.Gap(6), style.Cursor(style.CursorPointer),
 				s.hover(style.Background(k.hover))).Label(way)
 			b.OnClick(func() {
 				*descending = !*descending
@@ -513,7 +513,8 @@ func (s *shell) hiddenSection(key string, source media.Source) {
 				if title == "" {
 					title = kind
 				}
-				ui.Row().Key("hidden-"+m.ID).Style(style.Height(56), style.PaddingStart(16), style.PaddingEnd(8), style.Gap(12), style.Radius(k.radiusSm), style.Background(k.surface2)).Children(func() {
+				ui.Row().Key("hidden-"+m.ID).Style(style.Height(k.tall(56, k.bodySize(), k.smallSize())), style.PaddingStart(16), style.PaddingEnd(8), style.Gap(12), style.Radius(k.radiusSm), style.Background(k.surface2),
+					s.stacked(8), style.When(s.crowded, style.Height(style.Auto), style.PaddingTop(8), style.PaddingBottom(8))).Children(func() {
 					ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
 						ui.Text(title).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.MinWidth(0))
 						ui.Text(kind).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))

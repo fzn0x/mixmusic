@@ -349,8 +349,8 @@ func (s *shell) rowOf(title, description string, control func()) {
 // that don't fit side by side shrink, or wrap where they wrap, rather than
 // run past the screen's edge (#1104).
 func (s *shell) settingRow(text func(ui.Element), control func()) {
-	size := ui.Current().Size()
-	narrow := func() bool { return size.Get().Width < phoneWidth }
+	k, size := &s.lk, ui.Current().Size()
+	narrow := func() bool { return size.Get().Width < phoneWidth || s.crowded() || k.large() && s.crowdedIn(520) }
 	row := ui.Row().Style(style.Gap(24), style.Padding(14, 0), style.When(narrow, style.GapY(10), style.Wrap(true)))
 	if s.asideWhy != "" {
 		row.Style(style.Opacity(s.lk.aside()))

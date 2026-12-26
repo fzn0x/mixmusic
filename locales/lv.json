@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "padoms",
   "appearanceOpenThemesFolder": "atvērt motīvu mapi",
   "appearanceTextSize": "Teksta izmērs",
+  "appearanceTextSizeOfSystem": "{own} no sistēmas teksta izmēra, kas ir {system}",
   "appearanceThemeBuiltIn": "iebūvēts",
   "appearanceThemeBy": "autors: {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {gaišs} dark {tumšs} other {{scheme}}})",

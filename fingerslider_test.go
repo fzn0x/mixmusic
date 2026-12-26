@@ -34,7 +34,7 @@ func TestFingerKeepsSlider(t *testing.T) {
 			func(st settings.Settings) float64 { return float64(st.Background.Brightness) },
 			settings.BackgroundLevelMax - settings.BackgroundLevelMin, 1},
 		{"text size", "/settings/appearance", locales.AppearanceTextSize(), false, false, nil,
-			func(st settings.Settings) float64 { return st.FontScale }, 1.3 - 0.85, 0.05},
+			func(st settings.Settings) float64 { return st.FontScale }, settings.MaxFontScale - settings.MinFontScale, settings.FontScaleStep},
 		{"pitch", "/settings/playback", locales.PitchOfSongs(), false, false, nil,
 			func(st settings.Settings) float64 { return st.Pitch }, pitchSliderMax - pitchSliderMin, pitchSliderStep},
 		{"pitch, right to left", "/settings/playback", locales.PitchOfSongs(), false, true, nil,

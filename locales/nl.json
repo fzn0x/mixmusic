@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "tooltip",
   "appearanceOpenThemesFolder": "themamap openen",
   "appearanceTextSize": "Tekstgrootte",
+  "appearanceTextSizeOfSystem": "{own} van de tekstgrootte van het systeem, die {system} is",
   "appearanceThemeBuiltIn": "ingebouwd",
   "appearanceThemeBy": "door {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {licht} dark {donker} other {{scheme}}})",

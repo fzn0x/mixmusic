@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "குறிப்பு",
   "appearanceOpenThemesFolder": "தீம்கள் கோப்புறையைத் திற",
   "appearanceTextSize": "உரை அளவு",
+  "appearanceTextSizeOfSystem": "சாதனத்தின் உரை அளவான {system} இல் {own}",
   "appearanceThemeBuiltIn": "உள்ளமைந்தது",
   "appearanceThemeBy": "உருவாக்கியவர்: {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {ஒளி} dark {இருள்} other {{scheme}}})",

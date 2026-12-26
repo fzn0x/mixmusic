@@ -247,8 +247,8 @@ func (s *shell) newMixTile(onClick func()) {
 	t := s.buttonBase().Key("new-mix-tile").Style(style.Width(k.tileWidth()), style.NoShrink(true), style.Direction(style.Vertical), style.Align(style.Start), style.Cursor(style.CursorPointer)).Label(locales.RailNewMix())
 	t.OnClick(onClick)
 	if !k.cards {
-		t.Style(style.Height(k.tileWidth()), style.Justify(style.SpaceBetween), style.Padding(16), style.Background(k.tile(2)), style.Radius(k.radius)).Children(func() {
-			ui.Text(k.words(locales.RailNewMix())).Style(style.FontSize(k.size(1.5)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.TextColor(k.tileText))
+		t.Style(style.MinHeight(k.tileWidth()), style.Justify(style.SpaceBetween), style.Padding(16), style.Background(k.tile(2)), style.Radius(k.radius)).Children(func() {
+			ui.Text(k.words(locales.RailNewMix())).Style(style.FontSize(24*k.heads()), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.TextColor(k.tileText))
 			ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.tileText))
 		})
 		return
@@ -260,8 +260,8 @@ func (s *shell) newMixTile(onClick func()) {
 			ui.Icon(icon("plus")).Style(style.FontSize(k.cover/4), style.TextColor(k.tileText))
 		})
 		ui.Column().Style(style.Width(k.cover), style.Gap(2)).Children(func() {
-			k.labelWeight(ui.Text(locales.RailNewMix()).Style(style.FontSize(k.bodySize()), style.SingleLine(true)))
-			ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
+			k.labelWeight(ui.Text(locales.RailNewMix()).Style(style.FontSize(k.bodySize()), k.shortLine()))
+			ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), k.wholeLines(1))
 		})
 	})
 }

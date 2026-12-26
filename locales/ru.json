@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "подсказка",
   "appearanceOpenThemesFolder": "открыть папку тем",
   "appearanceTextSize": "Размер текста",
+  "appearanceTextSizeOfSystem": "{own} от размера текста в системе, который равен {system}",
   "appearanceThemeBuiltIn": "встроенная",
   "appearanceThemeBy": "автор: {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {светлая} dark {тёмная} other {{scheme}}})",

@@ -43,6 +43,9 @@ func (s *shell) nowPlayingPage() {
 			grid := ui.Row().Style(style.Gap(48), style.Align(style.Start))
 			if stack {
 				grid.Style(style.Direction(style.Vertical))
+				if s.crowded() {
+					grid.Style(style.Align(style.Stretch))
+				}
 			}
 			if larger {
 				grid.Style(style.Gap(24), style.Align(style.Stretch))
@@ -66,7 +69,7 @@ func (s *shell) nowPlayingPage() {
 							if t.Album.ID == "" {
 								ui.Text(t.Album.Name).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 							} else {
-								link := s.buttonBase().Key("now-album").Label(t.Album.Name).Style(style.Cursor(style.CursorPointer))
+								link := s.buttonBase().Key("now-album").Label(t.Album.Name).Style(style.Cursor(style.CursorPointer), style.When(s.crowded, style.Shrink(1), style.MinWidth(0)))
 								link.OnClick(func() {
 									s.navigate(albumPath(t.Album.ID))
 								})
@@ -83,7 +86,7 @@ func (s *shell) nowPlayingPage() {
 					// As near the names as under them on a phone.
 					s.qualityButtonSlot("now-quality").Style(style.MarginTop(4 - 24))
 					s.progress()
-					ui.Row().Style(style.Gap(12)).Children(func() {
+					ui.Row().Style(style.Gap(12), style.When(s.crowded, style.Wrap(true))).Children(func() {
 						// Play and next read left to right in every language.
 						ui.Row().Direction(ui.LeftToRight).Style(style.Gap(12)).Children(func() {
 							s.roundButtonLive("now-toggle",

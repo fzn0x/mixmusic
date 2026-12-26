@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "облачић",
   "appearanceOpenThemesFolder": "отвори фасциклу са темама",
   "appearanceTextSize": "Величина текста",
+  "appearanceTextSizeOfSystem": "{own} величине текста у систему, која је {system}",
   "appearanceThemeBuiltIn": "уграђена",
   "appearanceThemeBy": "аутор: {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {светла} dark {тамна} other {{scheme}}})",

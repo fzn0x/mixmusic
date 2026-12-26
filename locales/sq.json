@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "këshillë",
   "appearanceOpenThemesFolder": "hap dosjen e temave",
   "appearanceTextSize": "Madhësia e tekstit",
+  "appearanceTextSizeOfSystem": "{own} e madhësisë së tekstit të sistemit, që është {system}",
   "appearanceThemeBuiltIn": "e integruar",
   "appearanceThemeBy": "nga {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {e çelët} dark {e errët} other {{scheme}}})",

@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "ព័ត៌មានជំនួយ",
   "appearanceOpenThemesFolder": "បើកថតរចនាប័ទ្ម",
   "appearanceTextSize": "ទំហំអក្សរ",
+  "appearanceTextSizeOfSystem": "{own} នៃទំហំអក្សររបស់ប្រព័ន្ធ ដែលគឺ {system}",
   "appearanceThemeBuiltIn": "មានស្រាប់",
   "appearanceThemeBy": "ដោយ {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {ភ្លឺ} dark {ងងឹត} other {{scheme}}})",

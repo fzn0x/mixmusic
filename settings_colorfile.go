@@ -56,7 +56,7 @@ func (s *shell) colorFileSettings() {
 	}
 	chosen := ui.NewSignal(current)
 	s.row(locales.ColorFileSourceTitle(), locales.ColorFileSourceDescription(), func() {
-		s.selectOf(chosen, labels).Style(style.Width(200)).Key("color-source").Label(locales.ColorFileSourceTitle()).OnChange(func() {
+		s.selectOf(chosen, labels).Style(s.lk.wideField(200)).Key("color-source").Label(locales.ColorFileSourceTitle()).OnChange(func() {
 			if i := slices.Index(labels, chosen.Peek()); i >= 0 && sources[i].source != s.set.ColorSource {
 				s.set.ColorSource = sources[i].source
 				s.save()
@@ -122,7 +122,7 @@ func (s *shell) colorFileRow(source settings.ColorSource, shown, note string, ba
 		})
 		// As narrow as a phone, the path gives up width to Choose beside
 		// it, which would run past the row's end (#1104).
-		in.Placeholder(k.sentence(locales.ColorFilePathPlaceholder())).Style(style.Width(260), style.MinWidth(120)).Label(locales.ColorFileTitle())
+		in.Placeholder(k.sentence(locales.ColorFilePathPlaceholder())).Style(s.lk.wideField(260), style.MinWidth(120)).Label(locales.ColorFileTitle())
 		s.button("choose-color-file", locales.ColorFileChoose(), false).Label(locales.ColorFileChooseTitle()).OnClick(func() {
 			s.chooseColorFile()
 		})

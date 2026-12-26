@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "descripció emergent",
   "appearanceOpenThemesFolder": "obre la carpeta de temes",
   "appearanceTextSize": "Mida del text",
+  "appearanceTextSizeOfSystem": "{own} de la mida del text del sistema, que és {system}",
   "appearanceThemeBuiltIn": "integrat",
   "appearanceThemeBy": "de {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {clar} dark {fosc} other {{scheme}}})",

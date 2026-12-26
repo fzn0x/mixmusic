@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "kohtspikker",
   "appearanceOpenThemesFolder": "ava teemade kaust",
   "appearanceTextSize": "Teksti suurus",
+  "appearanceTextSizeOfSystem": "{own} süsteemi teksti suurusest, mis on {system}",
   "appearanceThemeBuiltIn": "sisseehitatud",
   "appearanceThemeBy": "autor {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {hele} dark {tume} other {{scheme}}})",

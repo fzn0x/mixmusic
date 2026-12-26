@@ -51,7 +51,7 @@ func (s *shell) overlayRows() {
 			s.set.OverlayPort = n
 			s.save()
 		})
-		in.MaxLength(5).Style(style.Width(90)).Label(locales.OverlayPortTitle())
+		in.MaxLength(5).Style(s.lk.wideField(90)).Label(locales.OverlayPortTitle())
 	}, overlayWords)
 	st := s.svc.System.OverlayStatus()
 	if st.Err != "" {

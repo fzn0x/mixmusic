@@ -367,7 +367,7 @@ func (s *shell) miniHead() {
 	m := &s.mini
 	title := s.miniTitle(m.shown)
 	queue := m.shown == settings.MiniQueue
-	ui.Row().Style(style.NoShrink(true), style.Padding(6, 6, 2), style.PaddingStart(12), style.Gap(8), style.Align(style.Center)).Children(func() {
+	ui.Row().Style(style.NoShrink(true), style.Padding(6, 6, 2), style.PaddingStart(12), style.Gap(8), style.Align(style.Center), style.Wrap(k.large())).Children(func() {
 		ui.Text(k.words(title)).Style(style.FontSize(k.bodySize()), style.FontWeight(style.Weight(k.titleWeight())), style.SingleLine(true), style.MinWidth(0), style.Shrink(1))
 		if queue {
 			// The queue's name, once the player keeps more than one.
@@ -471,7 +471,7 @@ func (s *shell) miniQueueEntry(line ui.Element, e miniEntry) ui.Element {
 	t := it.Track
 	current := func() bool { return s.curUID.Get() == e.uid }
 	s.nameRow(line, t, current, func() string { return rowSays(t.Title, s.queueUnder(it, current()), rowLength(t)) }, "")
-	row := s.buttonBase().Key("mq-"+it.UID).Style(style.Height(miniQueueRow), style.Padding(0, 8), style.Gap(10), style.Justify(style.Start), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer),
+	row := s.buttonBase().Key("mq-"+it.UID).Style(style.Height(k.tall(miniQueueRow, k.smallSize(), k.captionSize())), style.Padding(0, 8), style.Gap(10), style.Justify(style.Start), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer),
 		style.TextColor(func() style.Color {
 			if it.Skip != "" && !current() {
 				return k.muted

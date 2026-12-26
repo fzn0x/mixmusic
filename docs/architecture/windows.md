@@ -17,6 +17,14 @@ belongs to its main thread: what finishes elsewhere comes back through
   MyGo tells screen readers a button alone, never what it holds, so they
   can't be inside it. The box takes the hover, the menu and the drag of a
   tile that moves.
+- **Rows** (`rowname.go`). A screen reader reads a row of songs, episodes or
+  the queue once: `nameRow` names MyGo's item of the list with the words the
+  row shows and those its colours and marks tell (`rowState`), and what the
+  row shows of them is hidden (`AccessHidden`), but for its buttons and
+  links. What is added to a row goes in its name too, or stays an element
+  with a name of its own. On phones and tablets the artists' links are
+  hidden as well, and no stop of Tab (`linksInRows`), as a screen reader
+  there meets each part of a row after the row itself (egoist/mygo#4578).
 - **Messages** (`messages.go`). MixMusic draws the toasts itself, in MyGo's
   look, to keep their buttons (`messageButtons`): Go to the last message
   gives the focus to the newest, the lowest on the window.

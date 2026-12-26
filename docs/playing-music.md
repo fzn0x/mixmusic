@@ -670,6 +670,7 @@ The community's Sleep Timer plugin, in the [marketplace](marketplace.md#install-
 
 For people who listen with a screen reader, as NVDA, VoiceOver or TalkBack. It speaks in its own voice, at its own speed.
 
+- **Lists of songs** have a name, as "Tracks of Late Nights", and each song in one is read once: its title, artists and length, then only what is true of it, as playing or paused, liked or disliked, and downloaded, and its service. After it come its buttons, each named with the song: play, the heart, and **More** for its menu. On a phone or a tablet, **Go to** the artist and the album are in that menu. Up next, search results, episodes and downloads read the same way.
 - **Say what's playing** says the title, the artists and where the song is in its length, as "1:23 of 3:45".
 - **Say this line of the lyrics** says the line being sung, or why there is none: the lyrics have no times, or nobody sings right now.
 - **Where they are:** both are in the [command palette](settings.md#the-command-palette) and in [Settings › Shortcuts](settings.md#change-a-shortcut), with no keys at first. They can be [global shortcuts](desktop.md#global-shortcuts) too: pressed in another app, they answer with a notification, which screen readers read, with Notifications off too. Phones, tablets and TVs have both only with a keyboard attached.

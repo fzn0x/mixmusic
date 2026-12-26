@@ -1,6 +1,8 @@
 package main
 
 import (
+	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"testing"
@@ -53,9 +55,14 @@ func TestPhoneBackupToThePicker(t *testing.T) {
 	if len(b.Manifest.Parts) == 0 {
 		t.Error("the backup holds no part")
 	}
-	if _, err := os.Stat(temp); err == nil {
-		t.Error("the temporary backup stays")
-	}
+	// It goes just after the notice comes.
+	until(t, s, tt, "the temporary backup to go", func() bool { return gone(temp) })
+}
+
+// gone reports whether no file is at path.
+func gone(path string) bool {
+	_, err := os.Stat(path)
+	return errors.Is(err, fs.ErrNotExist)
 }
 
 // TestPhoneRestoreFromThePicker restores on a phone: the picker's copy of
@@ -71,9 +78,8 @@ func TestPhoneRestoreFromThePicker(t *testing.T) {
 	show(s, tt, settingsPath("about", ""))
 	click(t, s, tt, "Restore…")
 	until(t, s, tt, "the restore's dialog", func() bool { return tt.HasText("Restore a backup") })
-	if _, err := os.Stat(file); err == nil {
-		t.Error("the picker's copy stays")
-	}
+	// It goes just after the dialog opens.
+	until(t, s, tt, "the picker's copy to go", func() bool { return gone(file) })
 	clickRole(t, s, tt, ui.RoleButton, locales.BackupRestoreGoDevice())
 	until(t, s, tt, "the notice", func() bool { return tt.HasText(locales.BackupPhoneRestart()) })
 	if *restarts != 0 {

@@ -2,12 +2,19 @@ package app
 
 import (
 	"context"
+	"io"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/stream"
+	"github.com/fzn0x/mixmusic/internal/upnp"
 )
 
 // inFormat is Normal, signed out, in the format f.
@@ -81,19 +88,103 @@ func TestFetchAheadFollowsTheFormat(t *testing.T) {
 	}
 }
 
-// TestDownloadsAskForTheFormat has the downloads told of the format from the
-// start, and as it changes.
+// TestDownloadsAskForTheFormat downloads a song the cache keeps in Opus in
+// AAC, once Format is AAC, and from the cache in Automatic.
 func TestDownloadsAskForTheFormat(t *testing.T) {
-	n := newRaisedApp(t, "", inFormat(settings.FormatAAC))
-	if !n.asksForAAC() {
-		t.Error("with Format on AAC, the downloads take Opus")
+	aac, err := os.ReadFile(filepath.Join("..", "..", "mp4", "testdata", "faststart.m4a"))
+	if err != nil {
+		t.Fatal(err)
 	}
-	n.aac.Store(true)
-	if s, err := n.resolver.Resolve(context.Background(), raisedSong); err != nil || s.Codec != "mp4a.40.2" {
-		t.Errorf("the stream found is in %s: %v", s.Codec, err)
+	for f, want := range map[settings.Format]string{settings.FormatAAC: "audio/mp4", settings.FormatAuto: "audio/webm"} {
+		n := newRaisedApp(t, "", inFormat(f))
+		n.files["aac"] = aac
+		n.aac.Store(true)
+		n.keeps(raisedSong, webmOf(t), stream.QualityNormal)
+		n.downloads.Start()
+		if (&Downloads{n.App}).Add([]media.Track{ytTrack(raisedSong)}) != 1 {
+			t.Fatal("the song wasn't added")
+		}
+		eventually(t, "the download", func() bool { return n.downloads.Snapshot().HasVideo(raisedSong) })
+		rec := httptest.NewRecorder()
+		n.downloads.Serve(rec, httptest.NewRequest(http.MethodGet, stream.Path(raisedSong), nil), raisedSong)
+		if got := rec.Header().Get("Content-Type"); got != want {
+			t.Errorf("in %q the download is in %s", f, got)
+		}
+		if fetched := n.runs.Load() > 0; fetched != (f == settings.FormatAAC) {
+			t.Errorf("in %q it is fetched: %v", f, fetched)
+		}
 	}
-	n.choose(t, inFormat(settings.FormatAuto))
-	if n.asksForAAC() {
-		t.Error("with Format on Automatic, the downloads pass over Opus")
+}
+
+// TestCastTellsTheFormat tells a cast device the type of what it then gets: of
+// a song handed ahead, before its stream is found, whether YouTube has it in
+// AAC or not, and of the stream a song starts with signed out.
+func TestCastTellsTheFormat(t *testing.T) {
+	loop := net.IPv4(127, 0, 0, 1)
+	rig := func(t *testing.T, fn func(*settings.Settings), aac bool) (*raisedApp, *castServer) {
+		n := newRaisedApp(t, "", fn)
+		n.aac.Store(aac)
+		server, err := serveCast(loop, loop, n.proxy, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(server.close)
+		return n, server
 	}
+	gets := func(t *testing.T, server *castServer, path string) (mime, body string) {
+		t.Helper()
+		res, err := http.Get(server.url(path))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer res.Body.Close()
+		b, err := io.ReadAll(res.Body)
+		if err != nil || res.StatusCode != http.StatusOK || len(b) == 0 {
+			t.Fatalf("%s answers %s with %d bytes: %v", path, res.Status, len(b), err)
+		}
+		return res.Header.Get("Content-Type"), string(b[:1])
+	}
+	both := upnp.Sink{"http-get:*:audio/webm:*", "http-get:*:audio/x-m4a:*"}
+	for _, tt := range []struct {
+		name             string
+		fn               func(*settings.Settings)
+		aac              bool
+		told, mime, body string
+	}{
+		{"in Automatic", inFormat(settings.FormatAuto), true, "audio/webm", "audio/webm", "n"},
+		{"in AAC", inFormat(settings.FormatAAC), true, "audio/x-m4a", "audio/x-m4a", "a"},
+		{"in AAC, of a song without", inFormat(settings.FormatAAC), false, "audio/x-m4a", "audio/webm", "n"},
+		{"in AAC, at data saver", func(s *settings.Settings) {
+			quality(settings.QualitySaver, false)(s)
+			s.StreamFormat = settings.FormatAAC
+		}, true, "audio/webm", "audio/webm", "s"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			n, server := rig(t, tt.fn, tt.aac)
+			path, told, err := n.rendererSource(both, server, "Kitchen TV")(streamURL(raisedSong))
+			if err != nil || told != tt.told {
+				t.Fatalf("the device is told %q: %v", told, err)
+			}
+			if mime, body := gets(t, server, path); mime != tt.mime || body != tt.body {
+				t.Errorf("it gets %q as %q", body, mime)
+			}
+		})
+	}
+	t.Run("signed out, before the account's", func(t *testing.T) {
+		n, server := rig(t, func(s *settings.Settings) {
+			quality(settings.QualityBest, true)(s)
+			s.StreamFormat = settings.FormatAAC
+		}, true)
+		n.keeps(raisedSong, []byte("saver"), stream.QualitySaver)
+		if s, signedOut, err := n.resolver.ResolveFirst(context.Background(), raisedSong); err != nil || !signedOut {
+			t.Fatalf("it starts with %+v, signed out %v: %v", s, signedOut, err)
+		}
+		path, told, err := n.googleSource(server, "Kitchen TV")(signedOutURL(raisedSong))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if mime, body := gets(t, server, path); baseType(mime) != told || body != "a" {
+			t.Errorf("told %q, the device gets %q as %q", told, body, mime)
+		}
+	})
 }

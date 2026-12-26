@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/fzn0x/mixmusic/internal/artwork"
 	"github.com/fzn0x/mixmusic/internal/audio"
-	"github.com/fzn0x/mixmusic/internal/downloads"
 	"github.com/fzn0x/mixmusic/internal/library"
 	"github.com/fzn0x/mixmusic/internal/match"
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -44,6 +44,8 @@ type raisedApp struct {
 	lost      atomic.Bool // the network
 	refuses   atomic.Bool // YouTube, any audio
 	aac       atomic.Bool // YouTube has "a" of a song in AAC, signed out
+	// files are what YouTube gives, by "saver", "normal", "best" and "aac".
+	files map[string][]byte
 }
 
 // halfWriter answers with the first half of what it's given, and with the other
@@ -70,7 +72,7 @@ func newRaisedApp(t *testing.T, held stream.Quality, fn func(*settings.Settings)
 	t.Helper()
 	files := map[string][]byte{"saver": bytes.Repeat([]byte("s"), 4000), "normal": bytes.Repeat([]byte("n"), 5000), "best": bytes.Repeat([]byte("B"), 6000), "aac": bytes.Repeat([]byte("a"), 5500)}
 	released := make(chan struct{})
-	n := &raisedApp{let: sync.OnceFunc(func() { close(released) })}
+	n := &raisedApp{let: sync.OnceFunc(func() { close(released) }), files: files}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if n.refuses.Load() {
 			w.WriteHeader(http.StatusForbidden)
@@ -127,13 +129,16 @@ func newRaisedApp(t *testing.T, held stream.Quality, fn func(*settings.Settings)
 		}
 		return nil
 	})
-	a.downloads = downloads.Open(filepath.Join(t.TempDir(), "downloads"), downloads.Options{Fetcher: a.proxy})
+	a.opts.DataDir, a.opts.DownloadsDir = dir, filepath.Join(t.TempDir(), "downloads")
+	a.artStore = artwork.NewStore(filepath.Join(dir, "artwork"), 1<<20)
+	a.openDownloads("")
 	saved := aheadGap
 	aheadGap = 0
 	t.Cleanup(func() {
 		n.let()
 		n.settled(t)
 		a.downloads.Close()
+		a.artStore.Close()
 		a.cache.Close()
 		aheadGap = saved
 	})

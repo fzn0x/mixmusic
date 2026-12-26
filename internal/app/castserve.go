@@ -257,7 +257,7 @@ func (s *castServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("contentFeatures.dlna.org", upnp.Features)
 	}
 	if handed {
-		w = &typedWriter{ResponseWriter: w, contentType: c.contentType}
+		w = &typedWriter{ResponseWriter: w, contentType: c.contentType, stream: c.file == ""}
 		if c.file != "" {
 			serveCastFile(w, r, c.file)
 			return
@@ -301,16 +301,25 @@ func serveCastFile(w http.ResponseWriter, r *http.Request, file string) {
 }
 
 // typedWriter answers with the content type the device was told of, in
-// place of the proxy's, which names the codecs too.
+// place of the proxy's, which names the codecs too. A stream found since
+// may be of the other format, though, as a song YouTube has no AAC of while
+// the settings ask for it (#1622): it goes by its own.
 type typedWriter struct {
 	http.ResponseWriter
 	contentType string
+	stream      bool
 	wrote       bool
 }
 
 func (w *typedWriter) WriteHeader(code int) {
 	if !w.wrote && code < 300 {
-		w.Header().Set("Content-Type", w.contentType)
+		t := w.contentType
+		if w.stream {
+			if own := baseType(w.Header().Get("Content-Type")); slices.Contains(formatWebM.types, own) != slices.Contains(formatWebM.types, t) {
+				t = own
+			}
+		}
+		w.Header().Set("Content-Type", t)
 	}
 	w.wrote = true
 	w.ResponseWriter.WriteHeader(code)
@@ -351,7 +360,8 @@ func (a *App) castArt(server *castServer) func(t media.Track, of string) string 
 // castContentType returns the MIME type of the audio of a video the cast
 // device fetches, as far as MixMusic knows it without fetching it: of its
 // download, its cached audio, or its stream found, else the type of most
-// of YouTube's audio. A device picks its player by it.
+// of YouTube's audio in the format the settings ask for. A device picks its
+// player by it.
 func (a *App) castContentType(videoID string, surround bool) string {
 	if surround {
 		return "audio/mp4" // AC-3 or E-AC-3 in MP4
@@ -373,6 +383,9 @@ func (a *App) castContentType(videoID string, surround bool) string {
 		if s, err := a.resolver.Resolve(ctx, videoID); err == nil && s.MimeType != "" {
 			return baseType(s.MimeType)
 		}
+	}
+	if a.asksForAAC() && a.resolver.Quality() != stream.QualitySaver {
+		return "audio/mp4"
 	}
 	return "audio/webm"
 }

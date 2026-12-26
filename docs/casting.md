@@ -125,9 +125,11 @@ another app took a Google Cast device over. The device's name stands where
 A renderer plays what it says it plays: MixMusic asks it, and sends
 YouTube Music tracks as Opus in WebM only to one that lists that. Others
 get the track's AAC audio, from YouTube, even when your download or the
-offline cache holds the track as WebM. When a renderer plays neither, the
-track doesn't play, and MixMusic names the format it would need, as
-"Living Room TV doesn't play AAC audio".
+offline cache holds the track as WebM. While
+[Format](playing-music.md#audio-quality) is AAC, every renderer gets AAC,
+but at data saver, or of a track YouTube has only in Opus. When a renderer
+plays neither, the track doesn't play, and MixMusic names the format it
+would need, as "Living Room TV doesn't play AAC audio".
 
 - **Its screen** shows the cover, title, artist, album and length.
 - **The next track** goes to the renderer ahead, as the one before plays,
@@ -154,8 +156,8 @@ sender gives them. MixMusic finds them on your network by mDNS.
   one it announced on the network: when they differ, MixMusic doesn't
   connect, and says why. It never falls back to an unencrypted older
   version with such a receiver. An older receiver gets FCast's version 3.
-- **Formats.** A receiver that lists Opus in WebM gets that; others get
-  the track's AAC audio, as renderers do.
+- **Formats.** A receiver that lists Opus in WebM gets that, unless
+  **Format** is AAC; others get the track's AAC audio, as renderers do.
 - **The queue.** A receiver of version 4 or later holds the tracks after
   the one that plays in a queue of its own, as a Google Cast device does,
   and goes on to each by itself. An older receiver plays one track at a

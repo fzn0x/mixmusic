@@ -158,7 +158,8 @@ func castFile(native, rawURL string, server *castServer, name string, plays func
 // googleSource is how a Google Cast device's audio is picked: a song on
 // this computer in its own format, as the default media receiver plays
 // every kind the library plays, within its bounds (googleBeyond); a stream
-// as it comes (castContentType).
+// as it comes (castContentType), the one it started with signed out as that
+// was found.
 func (a *App) googleSource(server *castServer, name string) func(string) (string, string, error) {
 	return func(rawURL string) (string, string, error) {
 		u, err := url.Parse(rawURL)
@@ -172,6 +173,11 @@ func (a *App) googleSource(server *castServer, name string) func(string) (string
 		videoID, surround, err := videoOf(rawURL)
 		if err != nil {
 			return "", "", err
+		}
+		if strings.HasSuffix(u.Path, stream.SignedOutSuffix) {
+			if s, ok := a.resolver.KnownSignedOut(videoID); ok && s.MimeType != "" {
+				return u.Path, baseType(s.MimeType), nil
+			}
 		}
 		return u.Path, a.castContentType(videoID, surround), nil
 	}

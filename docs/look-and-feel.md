@@ -75,10 +75,10 @@ In `settings.json`, the layout is `"layout"`: `"blend"`, `"expressive"`,
 ## Themes
 
 Settings › Appearance › Theme shows a card for every theme you have, drawn
-in its own colours, with its name, its four tile colours, and "built in" or
-the name of who made it. Click a card to wear its theme; the theme you wear
-has an outline in the accent. The
-[command palette](settings.md#the-command-palette)
+in its own colours, with its name, its four tile colours, and "built in",
+"a saved look" for [one of yours](#save-your-look-as-a-theme), or the name of
+who made it. Click a card to wear its theme; the theme you wear has an outline
+in the accent. The [command palette](settings.md#the-command-palette)
 (<kbd>Ctrl</kbd> <kbd>K</kbd>, <kbd>⌘</kbd> <kbd>K</kbd> on macOS) lists
 every theme too, as "Theme: Aurora" and so on.
 
@@ -334,6 +334,33 @@ the default in its place. The full-screen lyrics' styles keep their faces.
 [Lyrics typeface](lyrics.md#how-lyrics-look), in Settings › Playback ›
 Lyrics, chooses another for the lyrics alone, those included.
 
+## Save your look as a theme
+
+**Save as a theme**, in Settings › Appearance › Colour and type, keeps the look
+you wear, to wear again after you try others. Choose **save**, give it a name,
+say whether it's a dark theme or a light one, and MixMusic wears it at once. It
+holds:
+
+- The colours as you see them: the theme's, with your accent, the colours
+  [from a file](#colours-from-a-file), and those of the cover that plays while
+  [Follow the artwork](#the-accent-and-the-artwork) is on.
+- The theme's corners.
+- The [typefaces](#typeface) of the text and the titles, by name. A computer
+  without one shows the theme's own face in its place.
+
+The settings it holds go back to the theme's, so that they don't cover it.
+The layout, the text size, the [background picture](#a-picture-of-your-own)
+and a built-in theme's effects, as Aurora's lights, aren't part of a theme.
+Words too faint to read on their colour are saved in a shade that reads, and
+MixMusic says so.
+
+A look you saved is a card among the others, marked "a saved look". Right-click
+the card, or press and hold it on a phone, to show its file in its folder, or
+share it from a phone, and to **delete** it. Where you wear the one deleted,
+the default theme comes back: Mix, or Daylight for the light mode of
+[Follow the computer](#follow-the-computers-light-or-dark-mode). The file is a
+[theme.json](themes.md), to edit or to start a theme of your own from.
+
 ## Density, text size and zoom
 
 The other rows of Settings › Appearance › Colour and type:
@@ -527,10 +554,10 @@ Appearance › Theme. A theme you install joins the theme cards; "use it",
 on its card in the marketplace or in the toast after the install, wears
 it. [Marketplace](marketplace.md) tells more.
 
-To make a theme of your own, start from [Themes](themes.md): it lists
-every colour, font and corner a theme sets, and shows a complete one. Put
-its folder in the themes folder ("open themes folder" in Settings ›
-Appearance › Theme), and run
+To make a theme of your own, start from [your look](#save-your-look-as-a-theme)
+or from [Themes](themes.md), which lists every colour, font and corner a theme
+sets, and shows a complete one. Put its folder in the themes folder ("open
+themes folder" in Settings › Appearance › Theme), and run
 **[Reload add-ons](marketplace.md#reload-add-ons)** from the command
 palette. A theme that fails to load is listed under the theme cards, with
 the reason.

@@ -55,8 +55,8 @@ func (s *shell) showMessage(t ui.Toast) {
 }
 
 // messages places the window's messages, and makes them: near the window's
-// foot, and on a phone or a tablet at its top while a menu shows, which they
-// would cover.
+// foot, clear of the system's navigation bar and the keyboard, and on a phone or
+// a tablet at its top while a menu shows, which they would cover.
 func (s *shell) messages() {
 	safe, pm := ui.Current().SafeArea(), s.phoneMenu()
 	ui.ToastViewportBase(func(v ui.Element) {
@@ -64,7 +64,7 @@ func (s *shell) messages() {
 			if pm.open.Get() {
 				return style.Margin(safe.Get().Top+16, 16, 0, 16)
 			}
-			return style.Margin(style.AutoMargin, 16, 16, 16)
+			return style.Margin(style.AutoMargin, 16, safe.Get().Bottom+16, 16)
 		}))
 	}, func(t ui.ToastParts) {
 		t.Root.Style(style.Direction(style.Horizontal), style.Align(style.Center), style.Gap(12), style.Padding(8, 14), style.Radius(8), style.MaxWidth(480),

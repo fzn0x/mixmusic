@@ -42,7 +42,8 @@ in capture mode, then again as a desktop does, and checks it from outside:
 its window, its tray icon, the media keys, MPRIS, the zoom keys, and
 settings.json and colour files edited while it runs. The Linux app
 workflow runs it on the Nix build and on the release's archive, and keeps
-the frames, the logs and the D-Bus answers. On a Linux machine with Xvfb,
+the frames, the logs and the D-Bus answers. When MixMusic hangs, its log
+there ends with where each goroutine was. On a Linux machine with Xvfb,
 xdotool, ffmpeg, PulseAudio and PyGObject:
 
 ```sh

@@ -803,12 +803,15 @@ track, from a browser or another app:
 | `mixmusic://search?q=lofi+piano` | searches for "lofi piano" |
 | `mixmusic://album/<id>`, `mixmusic://artist/<id>`, `mixmusic://playlist/<id>` | opens an album, an artist or a playlist |
 | `mixmusic://library`, `mixmusic://explore`, `mixmusic://stats`, `mixmusic://marketplace`, `mixmusic://settings` | opens that page |
+| `mixmusic://marketplace/themes?theme=<id>`, `mixmusic://marketplace/plugins?plugin=<id>` | opens the [marketplace](marketplace.md) at that theme or plugin; it installs nothing |
 | `mixmusic://play/<track id>` | plays a track |
 | `mixmusic://toggle`, `mixmusic://play`, `mixmusic://pause` | plays or pauses, plays, pauses, with no window coming forward |
 | `mixmusic://next`, `mixmusic://previous` | skips to the next track, goes back, with no window coming forward |
 | `mixmusic://volume-up`, `mixmusic://volume-down`, `mixmusic://mute` | turns the volume up or down by 5%, mutes or unmutes, with no window coming forward |
 | `mixmusic://shuffle`, `mixmusic://repeat` | turns shuffle on or off, goes to the next repeat, with no window coming forward |
 
-An ID is MixMusic's own: the service's ID after `yt:` for YouTube Music or
-`sp:` for Spotify. Opening MixMusic a second time, or a link while it runs,
+The ID of music is MixMusic's own: the service's ID after `yt:` for YouTube
+Music or `sp:` for Spotify. A theme's or a plugin's is the name of its folder
+in the [community's add-ons](https://github.com/fzn0x/mixmusic/tree/main/community),
+as `paper-mint`. Opening MixMusic a second time, or a link while it runs,
 opens the page in the window that's there.

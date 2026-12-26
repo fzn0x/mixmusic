@@ -42,6 +42,10 @@ type Accounts struct {
 	// server stream at, as a transcode: 320, 192 or 128; 0, the default,
 	// streams their files as the server keeps them (#641).
 	ServerQuality int `json:"serverQuality"`
+	// ServerQualityOnMetered is ServerQuality over a metered connection, as
+	// a phone's mobile data (#1620): 320, 192 or 128; 0, Same as Server
+	// quality, at first, takes ServerQuality's. ServerQualityIn reads it.
+	ServerQualityOnMetered int `json:"serverQualityOnMetered"`
 	// Scrobbling sends what plays to Last.fm, once the user connected it.
 	Scrobbling bool `json:"scrobbling"`
 	// LastfmNowPlaying sends what plays to Last.fm as its now-playing
@@ -94,6 +98,15 @@ func defaultAccounts() Accounts {
 	return a
 }
 
+// ServerQualityIn returns the quality of the tracks of the user's music
+// server over a metered connection, or another.
+func (a Accounts) ServerQualityIn(metered bool) int {
+	if metered && a.ServerQualityOnMetered > 0 {
+		return a.ServerQualityOnMetered
+	}
+	return a.ServerQuality
+}
+
 // clean is a without the spaces around its IDs, with a quality of the
 // music server it offers, and a country of two letters, in upper case, or
 // none.
@@ -101,6 +114,9 @@ func (a Accounts) clean() Accounts {
 	a.SpotifyClientID = strings.TrimSpace(a.SpotifyClientID)
 	if !slices.Contains(ServerQualities, a.ServerQuality) {
 		a.ServerQuality = 0
+	}
+	if !slices.Contains(ServerQualities, a.ServerQualityOnMetered) {
+		a.ServerQualityOnMetered = 0
 	}
 	if a.YouTubeCountry = strings.ToUpper(strings.TrimSpace(a.YouTubeCountry)); !countryRe.MatchString(a.YouTubeCountry) {
 		a.YouTubeCountry = ""

@@ -86,7 +86,7 @@ func (s *shell) sleepButton(room *outputSlot) {
 	ui.Show(shown, func() {
 		label := func() string {
 			if d, on := left(); on {
-				return locales.SleepTimerLeft(player.SleepClock(d))
+				return locales.SleepTimerLeft(player.SleepClock(steadyLeft(d)))
 			}
 			return locales.SleepTimerTitle()
 		}
@@ -146,6 +146,12 @@ func (s *shell) sleepMenu(anchor ui.Element, open *ui.Signal[bool], m *sleepMenu
 		ticks.Get()
 		return s.play.Get().SleepLine(time.Now())
 	}
+	told := func() string {
+		ticks.Get()
+		st, now := s.play.Get(), time.Now()
+		left, _ := st.SleepLeft(now)
+		return st.SleepLine(now.Add(left - steadyLeft(left)))
+	}
 	ui.PopoverBase(anchor, open, func(panel ui.Element) {
 		panel.Style(style.MarginY(8), style.Width(260), style.Padding(6), style.Gap(2),
 			style.Shadow(style.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: -8, Color: style.RGBA(0, 0, 0, 0.55)}),
@@ -158,7 +164,7 @@ func (s *shell) sleepMenu(anchor ui.Element, open *ui.Signal[bool], m *sleepMenu
 			// player bar.
 			ui.ScrollView().Key("sleep-rows").Style(style.Shrink(1), style.MinHeight(0), style.Gap(2)).Children(func() {
 				ui.Show(func() bool { return line() != "" }, func() {
-					ui.Text(line).Style(style.FontSize(k.bodySize()), style.FontFeatures("tnum"), style.TextColor(k.accent), style.Padding(2, 10, 6))
+					ui.Text(line).Label(told).Style(style.FontSize(k.bodySize()), style.FontFeatures("tnum"), style.TextColor(k.accent), style.Padding(2, 10, 6))
 					ui.Row().Style(style.Gap(6), style.Wrap(true), style.Padding(0, 6, 4)).Children(func() {
 						for _, add := range player.SleepAdds {
 							s.sleepChip("sleep-add-"+strconv.Itoa(add), locales.SleepAdd(add)).OnClick(func() {

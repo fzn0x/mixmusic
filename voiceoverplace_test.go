@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/player"
@@ -33,8 +34,8 @@ func layoutChange(old, now []ui.AccessInfo) string {
 		switch {
 		case a.ID != b.ID:
 			return fmt.Sprintf("%q took the place of %q", b.Name, a.Name)
-		case a.Name != b.Name || a.Value != b.Value:
-			return fmt.Sprintf("%q, %q became %q, %q", a.Name, a.Value, b.Name, b.Value)
+		case a.Name != b.Name || a.Value != b.Value || a.Description != b.Description:
+			return fmt.Sprintf("%q, %q, %q became %q, %q, %q", a.Name, a.Value, a.Description, b.Name, b.Value, b.Description)
 		case a.Now != b.Now || a.Min != b.Min || a.Max != b.Max:
 			return fmt.Sprintf("%q went from %v to %v", b.Name, a.Now, b.Now)
 		case a.UnclippedBounds != b.UnclippedBounds:
@@ -62,16 +63,23 @@ func layoutChanges(tt *ui.Tester, n int, step func(i int)) (out []string) {
 }
 
 // playsOn are the changes of what tt reads in ten seconds of the song s plays,
-// a tenth of a second at a time.
+// told four times a second as the player's own engine does (followPlayer).
 func playsOn(s *shell, tt *ui.Tester) []string {
-	// A bar just made takes the song's time as it next goes on.
-	from := s.pos.Peek() + 100*time.Millisecond
-	s.pos.Set(from)
-	tt.Advance(100 * time.Millisecond)
-	return layoutChanges(tt, 100, func(i int) {
-		s.pos.Set(from + time.Duration(i+1)*100*time.Millisecond)
-		tt.Advance(100 * time.Millisecond)
+	from := s.pos.Peek()
+	return layoutChanges(tt, 40, func(i int) {
+		s.st.Position = from + time.Duration(i+1)*250*time.Millisecond
+		s.pos.Set(s.st.Position)
+		tt.Advance(250 * time.Millisecond)
 	})
+}
+
+// songAt has the engine tell that the song s plays is at pos, and shows it.
+func songAt(t *testing.T, s *shell, tt *ui.Tester, pos time.Duration) {
+	t.Helper()
+	s.p.Time(pos, 180*time.Second)
+	s.settle(t, func(st player.State) bool { return st.Position == pos })
+	drain(s)
+	tt.Advance(250 * time.Millisecond)
 }
 
 // TestIPhoneReaderKeepsItsPlace plays ten seconds of a song on each page of an
@@ -104,67 +112,144 @@ func TestIPhoneReaderKeepsItsPlace(t *testing.T) {
 	// The measure sees the bar move where nothing holds its words back.
 	steadyReader = false
 	s, tt = sheetShell(t)
-	if got := playsOn(s, tt); len(got) < 90 {
-		t.Errorf("an Android phone's bar changed %d times in ten seconds, want each tenth of one", len(got))
+	if got := playsOn(s, tt); len(got) < 35 {
+		t.Errorf("an Android phone's bar changed %d times in ten seconds, want four a second", len(got))
 	}
 }
 
 // TestIPhoneSeekBarTellsAtOnce has the seek bar tell VoiceOver its place as
-// the user steps it or seeks, as the song pauses and as another plays, and not
-// ten seconds later.
+// the user steps it or seeks, as the song pauses and as another plays, each
+// time a few seconds past the last ten it told, and not ten seconds later. A
+// device's reports that put the time back by part of a second are no seeks.
 func TestIPhoneSeekBarTellsAtOnce(t *testing.T) {
 	steadily(t, true)
 	s := accessShell(t)
 	tt := partTester(t, s, func() { s.seekProgress() }, 390, 60)
-	says := func(after, want string) {
+	at := func(d time.Duration) string { return seekWords(d.Seconds(), 180*time.Second) }
+	says := func(after string, want time.Duration) {
 		t.Helper()
-		drain(s)
-		tt.Frame()
 		a, ok := tt.AccessByRole(ui.RoleSlider, locales.PlayerSeek())
-		if !ok || a.Value != want {
-			t.Errorf("after %s, the seek bar says %q, not %q", after, a.Value, want)
+		if !ok || a.Value != at(want) {
+			t.Errorf("after %s, the seek bar says %q, not %q", after, a.Value, at(want))
 		}
 	}
-	at := func(d time.Duration) string { return seekWords(d.Seconds(), 211*time.Second) }
-	plays := func(d time.Duration) {
-		for range d / time.Second {
-			s.pos.Set(s.pos.Peek() + time.Second)
-			tt.Frame()
+	// The song is told at each of these times, in seconds.
+	tells := func(times ...float64) {
+		t.Helper()
+		for _, v := range times {
+			songAt(t, s, tt, time.Duration(v*float64(time.Second)))
 		}
 	}
-	s.pos.Set(20 * time.Second)
-	says("a seek", at(20*time.Second))
-	plays(9 * time.Second)
-	says("9 seconds", at(20*time.Second))
-	plays(time.Second)
-	says("10 seconds", at(30*time.Second))
-	plays(3 * time.Second)
-	says("3 more", at(30*time.Second))
-	s.pos.Set(32 * time.Second)
-	says("a seek back", at(32*time.Second))
-	plays(7 * time.Second)
-	says("7 more", at(32*time.Second))
-	plays(time.Second)
-	says("the next ten", at(40*time.Second))
+	tells(20)
+	says("a seek", 20*time.Second)
+	tells(21, 22, 23, 24, 25, 26, 27, 28, 29)
+	says("9 seconds", 20*time.Second)
+	tells(30.1)
+	says("10 seconds", 30100*time.Millisecond)
+	if got := layoutChanges(tt, 8, func(i int) { tells([]float64{29.9, 30.9, 31.9, 31.7, 32.7, 33.7, 33.5, 34.5}[i]) }); len(got) != 0 {
+		t.Errorf("a device's reports, each a little back, tell the place again: %q", got)
+	}
+	tells(32)
+	says("a seek back", 32*time.Second)
+
+	tells(33, 34, 35)
 	s.p.Toggle()
 	s.settle(t, func(st player.State) bool { return !st.Playing })
-	paused := s.pos.Peek()
-	says("a pause", at(paused))
+	drain(s)
+	tt.Frame()
+	says("a pause", 35*time.Second)
+	s.p.Toggle()
+	s.settle(t, func(st player.State) bool { return st.Playing })
+	tells(36, 37)
 
-	// VoiceOver's swipe up steps the bar as the arrow does.
+	// A swipe of VoiceOver up steps the bar as the arrow does, by less than a
+	// jump in a song of three minutes.
 	tt.Key(0, ui.KeyTab)
 	tt.Key(0, ui.KeyRight)
 	stepped := s.seekSig().Peek()
-	if stepped == paused.Seconds() {
-		t.Fatal("the arrow didn't step the bar")
+	if stepped <= 37 || stepped-37 > steadyJump {
+		t.Fatalf("the arrow stepped the bar from 37 s to %v", stepped)
 	}
-	if a, _ := tt.AccessByRole(ui.RoleSlider, locales.PlayerSeek()); a.Value != seekWords(stepped, 211*time.Second) {
-		t.Errorf("stepped to %v s, the seek bar says %q", stepped, a.Value)
+	says("a step", time.Duration(stepped*float64(time.Second)))
+}
+
+// TestIPhoneSeekBarTellsTheNextSong plays another song from where this one is:
+// the seek bar tells its place.
+func TestIPhoneSeekBarTellsTheNextSong(t *testing.T) {
+	steadily(t, true)
+	s := accessShell(t)
+	at := ui.NewSignal(3.0)
+	tt := partTester(t, s, func() {
+		s.tellsPlace(ui.Slider(at, 0, 180).Label("Seek"), at, func() float64 { return 180 }, func(at float64) string { return seekWords(at, 180*time.Second) })
+	}, 390, 60)
+	at.Set(4)
+	tt.Frame()
+	if a, _ := tt.AccessByRole(ui.RoleSlider, "Seek"); a.Value != seekWords(3, 180*time.Second) {
+		t.Fatalf("a second on, the bar says %q", a.Value)
+	}
+	s.curUID.Set("another")
+	tt.Frame()
+	if a, _ := tt.AccessByRole(ui.RoleSlider, "Seek"); a.Value != seekWords(4, 180*time.Second) {
+		t.Errorf("as another song plays, the bar says %q", a.Value)
+	}
+}
+
+// TestIPhoneSleepTimerTellsMinutes runs a sleep timer on the now playing sheet,
+// and has its menu open: VoiceOver hears its whole minutes, and not each second
+// of what it shows.
+func TestIPhoneSleepTimerTellsMinutes(t *testing.T) {
+	steadily(t, true)
+	s, tt := sheetShell(t)
+	s.p.StartSleep(player.SleepTimer{Mode: player.SleepTracks, N: 1})
+	s.settle(t, func(st player.State) bool { return st.Sleep != nil })
+	songAt(t, s, tt, 61*time.Second)
+	name := locales.SleepTimerLeft("2:00")
+	if !tt.HasText("1:59") {
+		t.Fatalf("the timer shows no time left: %q", tt.Texts())
+	}
+	if _, ok := tt.AccessNamed(name); !ok {
+		t.Fatalf("the sleep button isn't named %q", name)
+	}
+	if got := layoutChanges(tt, 10, func(i int) { songAt(t, s, tt, time.Duration(62+i)*time.Second) }); len(got) > 1 {
+		t.Errorf("ten seconds of a sleep timer changed what VoiceOver reads %d times: %q", len(got), got[:min(len(got), 4)])
 	}
 
-	s.p.PlayAt(1)
-	s.settle(t, func(st player.State) bool { return st.Playing && st.Index == 1 })
-	says("the next song", at(s.pos.Peek()))
+	m := partTester(t, s, func() {
+		open := ui.NewSignal(true)
+		s.sleepMenu(ui.Box().Style(style.Width(20), style.Height(20)), open, &sleepMenuState{tracks: ui.NewSignal(2), minutes: ui.NewSignal(""), bad: ui.NewSignal(false)})
+	}, 390, 600)
+	s.p.StartSleep(player.SleepTimer{Mode: player.SleepMinutes, N: 30})
+	s.settle(t, func(st player.State) bool { return st.Sleep != nil && !st.Sleep.Ending() })
+	drain(s)
+	time.Sleep(1100 * time.Millisecond) // the timer's own clock
+	m.Advance(time.Second)
+	if want := locales.SleepStopsIn("30:00"); !m.HasText(want) {
+		t.Errorf("a second on, the menu doesn't say %q: %q", want, m.Texts())
+	}
+}
+
+// TestIPhoneStageJumpsForAReader is TestIPhoneLyricsJumpForAReader of the
+// full-screen lyrics.
+func TestIPhoneStageJumpsForAReader(t *testing.T) {
+	steadily(t, true)
+	s, tt := stageOn(t, stageSong, 4500*time.Millisecond, false)
+	sing := func(at time.Duration) []string {
+		tt.Advance(2 * time.Second)
+		return layoutChanges(tt, 60, func(i int) {
+			if i == 0 {
+				s.p.Time(at, 200*time.Second)
+				s.settle(t, func(st player.State) bool { return st.Position == at })
+			}
+			tt.Advance(16 * time.Millisecond)
+		})
+	}
+	if got := sing(9200 * time.Millisecond); len(got) < 5 {
+		t.Errorf("without a screen reader, the next line glides in %d changes: %q", len(got), got)
+	}
+	s.readerOn().Set(true)
+	if got := sing(19200 * time.Millisecond); len(got) > 2 {
+		t.Errorf("with one, the next line changed what it reads %d times: %q", len(got), got[:min(len(got), 4)])
+	}
 }
 
 // TestIPhoneLyricsJumpForAReader sings on to the next line of the lyrics on an
@@ -181,6 +266,17 @@ func TestIPhoneLyricsJumpForAReader(t *testing.T) {
 	tt := testerOf(t, s, 390, 844)
 	show(s, tt, "/")
 	tapBarSong(t, s, tt)
+
+	// The line under the cover goes on with the song: its button says no line.
+	songAt(t, s, tt, 20*time.Second)
+	settle(tt)
+	if !tt.HasText(song[6].Text) {
+		t.Fatalf("no line of the lyrics shows under the cover: %q", tt.Texts())
+	}
+	if got := playsOn(s, tt); len(got) > 1 {
+		t.Errorf("ten seconds of the lyrics under the cover changed what VoiceOver reads %d times: %q", len(got), got[:min(len(got), 4)])
+	}
+
 	s.phone.pages.Set(sheetLyrics)
 	redraw(s)
 	sing := func(at time.Duration) {

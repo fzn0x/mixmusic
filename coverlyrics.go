@@ -163,8 +163,11 @@ func (s *shell) coverLyrics(t media.Track) {
 			credit := ui.NewMemo(func() bool { return miniCreditFor-s.pos.Get() > 0 && ly.Source != "" })
 			line := s.sungNow(func() int { return s.sungAt(t, ly) })
 			b := s.buttonBase().Key("cover-lyrics").Style(style.Width(style.Fill), style.Grow(1), style.MinHeight(0), style.Overflow(style.Clip)).
-				Label(s.lyricsTitle()).Description(func() string { return notchLine(lines, latin, how, line.Get().at) }).
-				OnClick(func() { s.phone.pageSig().Set(sheetLyrics) })
+				Label(s.lyricsTitle()).OnClick(func() { s.phone.pageSig().Set(sheetLyrics) })
+			if !steadyReader {
+				// VoiceOver would get the whole sheet again at each line (tellsPlace).
+				b.Description(func() string { return notchLine(lines, latin, how, line.Get().at) })
+			}
 			b.Children(func() {
 				ui.Column().Style(style.Width(style.Fill), style.Grow(1), style.Gap(4), style.Justify(style.Center)).Children(func() {
 					ui.DynamicOn(line.Get, func(now sungNow) {

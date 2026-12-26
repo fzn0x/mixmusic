@@ -83,7 +83,7 @@ func (s *shell) stageLine(a stageLine) {
 		c.Post(func() { mv.fresh = false })
 	}
 	var from *lineFade
-	if mv.fresh && mv.was != a.active {
+	if mv.fresh && mv.was != a.active && !s.steadyLyrics() {
 		was := a.fadeAt(mv.was, reading)
 		from = &was
 	}

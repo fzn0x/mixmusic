@@ -183,15 +183,19 @@ func (a *App) recordBeside(name string, t media.Track) {
 }
 
 // cachedKey is the name the offline cache keeps the audio of t, a track of
-// the user's music server, by, at the quality the settings stream it at:
-// "" while signed out.
+// the user's music server, by: of the copy that plays it, or else at the quality
+// the settings stream it at. It is "" while signed out.
 func (a *App) cachedKey(t media.Track) string {
 	c := a.serverConnection()
 	_, native, err := media.ParseID(t.ID)
 	if c == nil || err != nil {
 		return ""
 	}
-	return serverCacheKey(c, native, a.serverQuality())
+	q := a.serverQuality()
+	if _, key, ok := a.serverCached(c, native, q, a.serverAnyCopy(c)); ok {
+		return key
+	}
+	return serverCacheKey(c, native, q)
 }
 
 // cachedTrack is a track of the cache, and when it last played.
@@ -203,7 +207,8 @@ type cachedTrack struct {
 // cachedTracks returns the tracks the offline cache holds, apart from
 // those the downloads hold, the last played first, as their records tell
 // them: a track cached before MixMusic kept records shows once it played
-// again. The records of audio the cache no longer holds go.
+// again, and one kept in several qualities, as a music server's, shows once. The
+// records of audio the cache no longer holds go.
 func (a *App) cachedTracks() []media.Track {
 	dir := a.recordsDir()
 	if dir == "" || a.cache == nil {
@@ -247,9 +252,12 @@ func (a *App) cachedTracks() []media.Track {
 		found = append(found, cachedTrack{r.Track, played})
 	}
 	slices.SortStableFunc(found, func(x, y cachedTrack) int { return y.played.Compare(x.played) })
-	tracks := make([]media.Track, len(found))
-	for i, f := range found {
-		tracks[i] = f.track
+	tracks, listed := make([]media.Track, 0, len(found)), map[string]bool{}
+	for _, f := range found {
+		if !listed[f.track.ID] {
+			listed[f.track.ID] = true
+			tracks = append(tracks, f.track)
+		}
 	}
 	return tracks
 }

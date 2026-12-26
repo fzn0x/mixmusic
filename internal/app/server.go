@@ -127,6 +127,32 @@ type serverConn struct {
 
 	mu      sync.Mutex
 	streams map[string]sources.Stream
+	opened  map[string]openedAs
+}
+
+// openedAs is what the engine opened last of a track: a stream at quality, or
+// copy, the file of the offline cache.
+type openedAs struct {
+	quality sources.Quality
+	copy    string
+}
+
+// opens keeps o as what the engine opened of the track native, for Track info.
+func (c *serverConn) opens(native string, o openedAs) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.opened == nil || len(c.opened) >= maxStreamsKept {
+		c.opened = map[string]openedAs{}
+	}
+	c.opened[native] = o
+}
+
+// openedAs returns what the engine opened last of the track native.
+func (c *serverConn) openedAs(native string) (openedAs, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	o, ok := c.opened[native]
+	return o, ok
 }
 
 // maxStreamsKept bounds the streams a connection keeps for Track info.

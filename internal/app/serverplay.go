@@ -20,6 +20,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/audio"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/sources"
 	"github.com/fzn0x/mixmusic/internal/store"
 	"github.com/fzn0x/mixmusic/internal/stream"
@@ -53,12 +54,32 @@ func sourcedOf(path string) (media.Source, string, bool) {
 	return media.Source(source), string(native), true
 }
 
-// serverQuality is the quality the settings stream the server's tracks at.
+// serverQuality is the quality the settings stream the server's tracks at,
+// over the connection there is.
 func (a *App) serverQuality() sources.Quality {
 	if a.settings == nil {
 		return sources.Original
 	}
-	return sources.Quality(a.settings.Get().ServerQuality)
+	return a.serverQualityOf(a.settings.Get())
+}
+
+// serverQualityOf is serverQuality under the settings set.
+func (a *App) serverQualityOf(set settings.Settings) sources.Quality {
+	return sources.Quality(set.ServerQualityIn(a.metered.Load()))
+}
+
+// serverAnyCopy reports whether a copy the offline cache keeps of a track of
+// c's server plays at any quality: while the server doesn't answer, and as
+// meteredCopies tells.
+func (a *App) serverAnyCopy(c *serverConn) bool {
+	return a.offline() || c.isDown() || a.settings != nil && a.meteredCopies(a.settings.Get())
+}
+
+// meteredCopies reports whether a copy of any quality spares the metered
+// connection there is, once a quality was chosen for it in the settings set
+// (#1620).
+func (a *App) meteredCopies(set settings.Settings) bool {
+	return a.metered.Load() && set.ServerQualityOnMetered != 0
 }
 
 // serverCacheKey is the name the offline cache keeps the audio of the
@@ -67,25 +88,28 @@ func serverCacheKey(c *serverConn, native string, q sources.Quality) string {
 	return stream.TrackKey("srv", c.creds.identity()+"\x00"+native+"\x00"+strconv.Itoa(int(q)))
 }
 
+// serverQualities are the qualities the cache may keep a track of a server at,
+// the best first.
+var serverQualities = []sources.Quality{sources.Original, sources.High, sources.Medium, sources.Low}
+
 // serverCached returns the file the offline cache holds of the track
-// native: of quality q, or, when any is, of another, as one played while
-// the settings asked for it.
-func (a *App) serverCached(c *serverConn, native string, q sources.Quality, any bool) (string, bool) {
+// native, and its key there: of quality q, or, when any is, of another, as one
+// played while the settings asked for it.
+func (a *App) serverCached(c *serverConn, native string, q sources.Quality, any bool) (path, key string, ok bool) {
 	if a.cache == nil {
-		return "", false
+		return "", "", false
 	}
-	if path, _, ok := a.cache.Find(serverCacheKey(c, native, q)); ok {
-		return path, true
+	key = serverCacheKey(c, native, q)
+	if path, _, ok = a.cache.Find(key); ok || !any {
+		return path, key, ok
 	}
-	if !any {
-		return "", false
-	}
-	for _, other := range []sources.Quality{sources.Original, sources.High, sources.Medium, sources.Low} {
-		if path, _, ok := a.cache.Find(serverCacheKey(c, native, other)); ok && other != q {
-			return path, true
+	for _, other := range serverQualities {
+		key = serverCacheKey(c, native, other)
+		if path, _, ok = a.cache.Find(key); ok {
+			return path, key, true
 		}
 	}
-	return "", false
+	return "", "", false
 }
 
 // sourcedOffline reports whether a track of a source reached by its API
@@ -99,7 +123,7 @@ func (a *App) sourcedOffline(t media.Track) bool {
 	if t.Source != media.SourceServer || c == nil || err != nil {
 		return false
 	}
-	_, ok := a.serverCached(c, native, a.serverQuality(), true)
+	_, _, ok := a.serverCached(c, native, a.serverQuality(), true)
 	return ok
 }
 
@@ -133,8 +157,7 @@ func (a *App) prepareSourced(ctx context.Context, track media.Track) (PlaybackSo
 	}
 	q := a.serverQuality()
 	src := PlaybackSource{Mode: PlaybackStream, URL: sourcedURL(track.Source, native), Track: track}
-	unanswered := a.offline() || c.isDown()
-	if _, ok := a.serverCached(c, native, q, unanswered); ok {
+	if _, _, ok := a.serverCached(c, native, q, a.serverAnyCopy(c)); ok {
 		src.Cached = true
 		return src, nil
 	}
@@ -172,10 +195,11 @@ func (a *App) openSourced(ctx context.Context, source media.Source, native strin
 		return nil, a.signedOutOf(source)
 	}
 	q := a.serverQuality()
-	if path, ok := a.serverCached(c, native, q, a.offline() || c.isDown()); ok {
+	if path, _, ok := a.serverCached(c, native, q, a.serverAnyCopy(c)); ok {
 		if f, err := store.OpenShared(path); err == nil {
 			now := time.Now()
 			os.Chtimes(path, now, now) // played again: the last to go
+			c.opens(native, openedAs{q, path})
 			return newFileSource(f), nil
 		}
 	}
@@ -206,6 +230,7 @@ func (a *App) openSourced(ctx context.Context, source media.Source, native strin
 		}
 		return nil, a.sourceErr(source, err)
 	}
+	c.opens(native, openedAs{quality: q})
 	return r, nil
 }
 
@@ -227,7 +252,8 @@ type TrackServer struct {
 
 // sourcedTrackInfo is Track info of a track of the user's music server: the
 // server, the stream found last of it, and the offline cache's copy,
-// which plays it, if any.
+// which plays it, if any: of what plays, as the engine opened it, over
+// another connection than the one there is maybe.
 func (a *App) sourcedTrackInfo(t media.Track, now *player.Source, info TrackInfo, read fileReader) TrackInfo {
 	c := a.serverConnection()
 	_, native, err := media.ParseID(t.ID)
@@ -235,12 +261,16 @@ func (a *App) sourcedTrackInfo(t media.Track, now *player.Source, info TrackInfo
 		return info
 	}
 	q := a.serverQuality()
+	path, _, cached := a.serverCached(c, native, q, a.serverAnyCopy(c))
+	if o, ok := c.openedAs(native); ok && now != nil {
+		q, path, cached = o.quality, o.copy, o.copy != ""
+	}
 	info.Server = &TrackServer{Name: c.creds.Name, Host: c.creds.host()}
 	if s, ok := c.stream(serverStreamKey(native, q)); ok {
 		info.Server.Found, info.Server.Original, info.Server.Format = true, s.Original, s.Format
 		info.Server.Bitrate, info.Server.SampleRate = s.Bitrate, s.SampleRate
 	}
-	if path, ok := a.serverCached(c, native, q, a.offline() || c.isDown()); ok {
+	if cached {
 		info.File = read(FileCache, path, false)
 	}
 	info.engine(a, now)

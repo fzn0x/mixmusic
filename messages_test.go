@@ -74,6 +74,27 @@ func TestGoToLastMessage(t *testing.T) {
 	}
 }
 
+// TestMessageClearOfNavigationBar shows a message above a phone's navigation
+// bar and above its keyboard, and goes with them as they change (#1781).
+func TestMessageClearOfNavigationBar(t *testing.T) {
+	was := onPhone
+	t.Cleanup(func() { onPhone = was })
+	onPhone = true
+	s := newTestShell(t)
+	tt := testerOf(t, s, 412, 892)
+	s.tellKeyed(ui.Toast{ID: "sleep", Title: "Sleep timer on", Timeout: -1})
+	drain(s)
+	tt.Frame()
+	for _, bar := range []float32{0, 24, 48, 300, 48} {
+		tt.SetInsets(24, 0, bar, 0)
+		tt.Advance(time.Second)
+		b, ok := tt.Find("Sleep timer on")
+		if foot := 892 - bar; !ok || b.Y+b.H > foot-16 || b.Y+b.H < foot-40 {
+			t.Errorf("with %v of the foot covered, the message is at %v", bar, b)
+		}
+	}
+}
+
 // TestGoToLastOfManyMessages gives the focus to the newest message while more
 // wait than the window has room for, and those come back as it goes (#1616).
 func TestGoToLastOfManyMessages(t *testing.T) {

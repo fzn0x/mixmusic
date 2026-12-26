@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/stream"
 )
 
 // TestTrackStartsSignedOutWhileTheAccountsIsFound starts a track found as
@@ -79,14 +80,14 @@ func TestTrackStartsSignedOutWhileTheAccountsIsFound(t *testing.T) {
 
 	release()
 	ahead, err := p.PrepareStream(ctx, tr)
-	if err != nil || ahead.URL != streamURL("ddddddddddd") {
+	if err != nil || ahead.URL != streamIn("ddddddddddd", stream.QualityBest, "audio/webm") {
 		t.Errorf("found ahead: %+v, %v", ahead, err)
 	}
 	if s, ok := a.resolver.Known("ddddddddddd"); !ok || !s.AsAccount {
 		t.Errorf("the account's: %+v, %v", s, ok)
 	}
 	next, err := p.PrepareStream(player.PlayingNow(ctx), tr)
-	if err != nil || next.URL != streamURL("ddddddddddd") {
+	if err != nil || next.URL != streamIn("ddddddddddd", stream.QualityBest, "audio/webm") {
 		t.Errorf("played again: %+v, %v", next, err)
 	}
 	// The play that started signed out still tells of its own stream.

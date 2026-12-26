@@ -538,7 +538,7 @@ func TestLowerCopyInTheLanguage(t *testing.T) {
 	dub := stream.AudioKey(raisedSong, "es")
 	n.keeps(dub, []byte("spanish"), stream.QualitySaver)
 	for range 2 { // the second once the original is known
-		if src := n.prepares(t, false); src.URL != streamURL(dub) || !src.Cached || n.plays(t, src) != "s" {
+		if src := n.prepares(t, false); src.URL != streamIn(dub, stream.QualitySaver, "audio/webm") || !src.Cached || n.plays(t, src) != "s" {
 			t.Errorf("it is prepared as %+v", src)
 		}
 	}

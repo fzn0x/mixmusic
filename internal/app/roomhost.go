@@ -186,6 +186,13 @@ func (rs *Rooms) Hosted() (HostedRoom, bool) {
 		Activity: shownActivity(h.server.Activity()), Waiting: h.server.Waiting()}, true
 }
 
+// Listening reports whether guests listen in the room this computer hosts, who
+// ready each track it loads before it plays (roomStream).
+func (rs *Rooms) Listening() bool {
+	h := rs.a.hostedRoom()
+	return h != nil && h.server.Listeners() > 0
+}
+
 // NewCode gives the room this computer hosts a new code and invite link:
 // the old ones let no one in from then on, a computer removed or blocked
 // that comes back under another key too. The guests stay.

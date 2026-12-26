@@ -3385,7 +3385,7 @@
   "playlistGapCantPlay": "{n, plural, one {এই {noun, select, mix {মিক্সের} playlist {প্লেলিস্টের} other {তালিকার}} #টি আইটেম এখানে বাজানো যায় না: {kinds}।} other {এই {noun, select, mix {মিক্সের} playlist {প্লেলিস্টের} other {তালিকার}} #টি আইটেম এখানে বাজানো যায় না: {kinds}।}}",
   "playlistGapEpisodes": "{count, plural, one {#টি এপিসোড} other {#টি এপিসোড}}",
   "playlistGapGone": "{count, plural, one {#টি সরানো বা অনুপলব্ধ আইটেম} other {#টি সরানো বা অনুপলব্ধ আইটেম}}",
-  "playlistGapHidden": "{count, plural, one {#টি এক্সপ্লিসিট গান} other {#টি এক্সপ্লিসিট গান}} আপনার সেটিংস অনুযায়ী লুকানো।",
+  "playlistGapHiddenBy": "সেটিংসের “{setting}” অনুযায়ী লুকানো: {count}টি।",
   "playlistGapLocalFiles": "{count, plural, one {#টি লোকাল ফাইল} other {#টি লোকাল ফাইল}}",
   "playlistGapShort": "এই {noun, select, mix {মিক্সের} playlist {প্লেলিস্টের} other {তালিকার}} {count, plural, one {#টি গানের} other {#টি গানের}} মধ্যে শুধু {n}টি YouTube Music থেকে এসেছে।",
   "playlistImportAskMessage": "চলমান ইমপোর্ট থেমে যাবে, আর এটি যা পেয়েছে তা বাদ যাবে।",

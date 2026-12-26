@@ -3386,7 +3386,7 @@
   "playlistGapCantPlay": "{n, plural, one {# مورد از موارد این {noun, select, mix {میکس} playlist {فهرست پخش} other {فهرست}} اینجا پخش نمی‌شود: {kinds}.} other {# مورد از موارد این {noun, select, mix {میکس} playlist {فهرست پخش} other {فهرست}} اینجا پخش نمی‌شود: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# قسمت} other {# قسمت}}",
   "playlistGapGone": "{count, plural, one {# مورد حذف‌شده یا ناموجود} other {# مورد حذف‌شده یا ناموجود}}",
-  "playlistGapHidden": "{count, plural, one {# آهنگ صریح} other {# آهنگ صریح}} با تنظیمات شما پنهان شده است.",
+  "playlistGapHiddenBy": "پنهان‌شده با «{setting}» در تنظیمات: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# فایل محلی} other {# فایل محلی}}",
   "playlistGapShort": "فقط {n} آهنگ از {count, plural, one {# آهنگ} other {# آهنگ}} این {noun, select, mix {میکس} playlist {فهرست پخش} other {فهرست}} از YouTube Music آمد.",
   "playlistImportAskMessage": "درون‌ریزی در جریان متوقف می‌شود و آنچه یافته کنار گذاشته می‌شود.",

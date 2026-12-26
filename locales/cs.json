@@ -3386,7 +3386,7 @@
   "playlistGapCantPlay": "{n, plural, one {# položku tohoto {noun, select, mix {mixu} playlist {playlistu} other {seznamu}} tu nelze přehrát: {kinds}.} few {# položky tohoto {noun, select, mix {mixu} playlist {playlistu} other {seznamu}} tu nelze přehrát: {kinds}.} many {# položky tohoto {noun, select, mix {mixu} playlist {playlistu} other {seznamu}} tu nelze přehrát: {kinds}.} other {# položek tohoto {noun, select, mix {mixu} playlist {playlistu} other {seznamu}} tu nelze přehrát: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# epizoda} few {# epizody} many {# epizody} other {# epizod}}",
   "playlistGapGone": "{count, plural, one {# odebraná nebo nedostupná položka} few {# odebrané nebo nedostupné položky} many {# odebrané nebo nedostupné položky} other {# odebraných nebo nedostupných položek}}",
-  "playlistGapHidden": "{count, plural, one {# explicitní skladba je skryta} few {# explicitní skladby jsou skryty} many {# explicitní skladby je skryto} other {# explicitních skladeb je skryto}} vaším nastavením.",
+  "playlistGapHiddenBy": "Skryto volbou „{setting}“ v nastavení: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# místní soubor} few {# místní soubory} many {# místního souboru} other {# místních souborů}}",
   "playlistGapShort": "Z YouTube Music pochází jen {n} z {count, plural, one {# skladby} few {# skladeb} many {# skladby} other {# skladeb}} tohoto {noun, select, mix {mixu} playlist {playlistu} other {seznamu}}.",
   "playlistImportAskMessage": "Probíhající import se zastaví a to, co našel, se zahodí.",

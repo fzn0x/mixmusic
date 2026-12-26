@@ -3385,7 +3385,7 @@
   "playlistGapCantPlay": "{n, plural, one {ಈ {noun, select, mix {ಮಿಕ್ಸ್‌ನ} playlist {ಪ್ಲೇಲಿಸ್ಟ್‌ನ} other {ಪಟ್ಟಿಯ}} # ಐಟಂ ಇಲ್ಲಿ ಪ್ಲೇ ಆಗುವುದಿಲ್ಲ: {kinds}.} other {ಈ {noun, select, mix {ಮಿಕ್ಸ್‌ನ} playlist {ಪ್ಲೇಲಿಸ್ಟ್‌ನ} other {ಪಟ್ಟಿಯ}} # ಐಟಂಗಳು ಇಲ್ಲಿ ಪ್ಲೇ ಆಗುವುದಿಲ್ಲ: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# ಸಂಚಿಕೆ} other {# ಸಂಚಿಕೆಗಳು}}",
   "playlistGapGone": "{count, plural, one {ತೆಗೆದುಹಾಕಿದ ಅಥವಾ ಲಭ್ಯವಿಲ್ಲದ # ಐಟಂ} other {ತೆಗೆದುಹಾಕಿದ ಅಥವಾ ಲಭ್ಯವಿಲ್ಲದ # ಐಟಂಗಳು}}",
-  "playlistGapHidden": "{count, plural, one {# ಅಶ್ಲೀಲ ಹಾಡನ್ನು} other {# ಅಶ್ಲೀಲ ಹಾಡುಗಳನ್ನು}} ನಿಮ್ಮ ಸೆಟ್ಟಿಂಗ್‌ಗಳಿಂದ ಮರೆಮಾಡಲಾಗಿದೆ.",
+  "playlistGapHiddenBy": "ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿನ “{setting}” ನಿಂದ ಮರೆಮಾಡಲಾಗಿದೆ: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# ಸ್ಥಳೀಯ ಫೈಲ್} other {# ಸ್ಥಳೀಯ ಫೈಲ್‌ಗಳು}}",
   "playlistGapShort": "ಈ {noun, select, mix {ಮಿಕ್ಸ್‌ನ} playlist {ಪ್ಲೇಲಿಸ್ಟ್‌ನ} other {ಪಟ್ಟಿಯ}} {count, plural, one {# ಹಾಡಿನಲ್ಲಿ} other {# ಹಾಡುಗಳಲ್ಲಿ}} {n} ಮಾತ್ರ YouTube Music ನಿಂದ ಬಂದಿವೆ.",
   "playlistImportAskMessage": "ನಡೆಯುತ್ತಿರುವ ಆಮದು ನಿಲ್ಲುತ್ತದೆ, ಮತ್ತು ಅದು ಕಂಡುಕೊಂಡದ್ದು ಹೋಗುತ್ತದೆ.",

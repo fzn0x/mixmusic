@@ -3386,7 +3386,7 @@
   "playlistGapCantPlay": "{n, plural, one {# šio {noun, select, mix {mišinio} playlist {grojaraščio} other {sąrašo}} elemento čia groti negalima: {kinds}.} few {# šio {noun, select, mix {mišinio} playlist {grojaraščio} other {sąrašo}} elementų čia groti negalima: {kinds}.} many {# šio {noun, select, mix {mišinio} playlist {grojaraščio} other {sąrašo}} elemento čia groti negalima: {kinds}.} other {# šio {noun, select, mix {mišinio} playlist {grojaraščio} other {sąrašo}} elementų čia groti negalima: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# epizodas} few {# epizodai} many {# epizodo} other {# epizodų}}",
   "playlistGapGone": "{count, plural, one {# pašalintas arba nepasiekiamas elementas} few {# pašalinti arba nepasiekiami elementai} many {# pašalinto arba nepasiekiamo elemento} other {# pašalintų arba nepasiekiamų elementų}}",
-  "playlistGapHidden": "{count, plural, one {# necenzūrinė daina paslėpta} few {# necenzūrinės dainos paslėptos} many {# necenzūrinės dainos paslėptos} other {# necenzūrinių dainų paslėpta}} pagal jūsų nustatymus.",
+  "playlistGapHiddenBy": "Paslėpta pagal nustatymą „{setting}“: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# vietinis failas} few {# vietiniai failai} many {# vietinio failo} other {# vietinių failų}}",
   "playlistGapShort": "Tik {n} iš šio {noun, select, mix {mišinio} playlist {grojaraščio} other {sąrašo}} {count, plural, one {# takelio} few {# takelių} many {# takelio} other {# takelių}} atkeliavo iš YouTube Music.",
   "playlistImportAskMessage": "Vykstantis importas sustabdomas, o tai, ką jis rado, prarandama.",

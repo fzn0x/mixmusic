@@ -3386,7 +3386,7 @@
   "playlistGapCantPlay": "{n, plural, one {Из элементов этого {noun, select, mix {микса} playlist {плейлиста} other {списка}} здесь нельзя воспроизвести #: {kinds}.} few {Из элементов этого {noun, select, mix {микса} playlist {плейлиста} other {списка}} здесь нельзя воспроизвести #: {kinds}.} many {Из элементов этого {noun, select, mix {микса} playlist {плейлиста} other {списка}} здесь нельзя воспроизвести #: {kinds}.} other {Из элементов этого {noun, select, mix {микса} playlist {плейлиста} other {списка}} здесь нельзя воспроизвести #: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# выпуск} few {# выпуска} many {# выпусков} other {# выпуска}}",
   "playlistGapGone": "{count, plural, one {# удалённый или недоступный элемент} few {# удалённых или недоступных элемента} many {# удалённых или недоступных элементов} other {# удалённого или недоступного элемента}}",
-  "playlistGapHidden": "{count, plural, one {# песня с ненормативной лексикой скрыта} few {# песни с ненормативной лексикой скрыты} many {# песен с ненормативной лексикой скрыты} other {# песни с ненормативной лексикой скрыты}} вашими настройками.",
+  "playlistGapHiddenBy": "Скрыто настройкой «{setting}»: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# локальный файл} few {# локальных файла} many {# локальных файлов} other {# локального файла}}",
   "playlistGapShort": "Из {count, plural, one {# трека} few {# треков} many {# треков} other {# трека}} этого {noun, select, mix {микса} playlist {плейлиста} other {списка}} из YouTube Music пришли только {n}.",
   "playlistImportAskMessage": "Текущий импорт остановится, а то, что он нашёл, пропадёт.",

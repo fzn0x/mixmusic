@@ -3386,7 +3386,7 @@
   "playlistGapCantPlay": "{n, plural, one {# af elementerne i {noun, select, mix {dette mix} playlist {denne afspilningsliste} other {denne liste}} kan ikke afspilles her: {kinds}.} other {# af elementerne i {noun, select, mix {dette mix} playlist {denne afspilningsliste} other {denne liste}} kan ikke afspilles her: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# afsnit} other {# afsnit}}",
   "playlistGapGone": "{count, plural, one {# fjernet eller utilgængeligt element} other {# fjernede eller utilgængelige elementer}}",
-  "playlistGapHidden": "{count, plural, one {# eksplicit sang er} other {# eksplicitte sange er}} skjult af dine indstillinger.",
+  "playlistGapHiddenBy": "Skjult af “{setting}” i indstillingerne: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# lokal fil} other {# lokale filer}}",
   "playlistGapShort": "Kun {n} af de {count, plural, one {# nummer} other {# numre}} i {noun, select, mix {dette mix} playlist {denne afspilningsliste} other {denne liste}} kom fra YouTube Music.",
   "playlistImportAskMessage": "Den igangværende import stopper, og det, den har fundet, forkastes.",

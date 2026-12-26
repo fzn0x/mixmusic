@@ -3386,7 +3386,7 @@
   "playlistGapCantPlay": "{n, plural, one {Bu {noun, select, mix {mix} playlist {çalma listesi} other {liste}} içindeki öğelerden # tanesi burada çalınamıyor: {kinds}.} other {Bu {noun, select, mix {mix} playlist {çalma listesi} other {liste}} içindeki öğelerden # tanesi burada çalınamıyor: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# bölüm} other {# bölüm}}",
   "playlistGapGone": "{count, plural, one {# kaldırılmış veya kullanılamayan öğe} other {# kaldırılmış veya kullanılamayan öğe}}",
-  "playlistGapHidden": "{count, plural, one {# müstehcen şarkı} other {# müstehcen şarkı}} ayarlarınızca gizli.",
+  "playlistGapHiddenBy": "Ayarlardaki “{setting}” ile gizlenen: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# yerel dosya} other {# yerel dosya}}",
   "playlistGapShort": "Bu {noun, select, mix {mix} playlist {çalma listesi} other {liste}} içindeki {count, plural, one {# parçadan} other {# parçadan}} yalnızca {n} tanesi YouTube Music'ten geldi.",
   "playlistImportAskMessage": "Süren içe aktarma durur ve bulduğu şeyler silinir.",

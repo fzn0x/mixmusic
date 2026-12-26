@@ -16,10 +16,47 @@ import (
 	"github.com/fzn0x/mixmusic/locales"
 )
 
+// hiddenBy is how many tracks of a playlist a setting hides, by its title.
+type hiddenBy struct {
+	setting string
+	count   int
+}
+
+// hiddenBy counts the tracks that shownPlaylist leaves out of the playlist of
+// key, by the setting that hides them: the first where more than one does
+// (media.Filter.Why). They are counted once, as their list is made: a blocked
+// artist takes a look at every name.
+func (s *shell) hiddenBy(key string) (out []hiddenBy) {
+	m, _ := s.loads[key+" shown"].(*shownList)
+	if m == nil {
+		return nil
+	}
+	if m.why == nil {
+		m.why = map[string]int{}
+		for _, t := range m.of {
+			m.why[m.filter.Why(t)]++
+		}
+	}
+	for _, r := range []struct {
+		reason  string
+		setting func() string
+	}{
+		{media.HideExplicit.Name, locales.ExplicitHideTitle},
+		{media.HideMusicVideos.Name, locales.VideosHideTitle},
+		{media.HideBlockedArtists, locales.BlockedTitle},
+		{media.MadeWithAIName, locales.SkipAITitle},
+	} {
+		if n := m.why[r.reason]; n > 0 {
+			out = append(out, hiddenBy{r.setting(), n})
+		}
+	}
+	return out
+}
+
 // gapText says what the playlist leaves out of its count: the items of
-// left, which can't play here, and hidden songs, which the settings hide.
-// It's "" when nothing is left out.
-func gapText(noun string, left media.Unplayable, hidden int) string {
+// left, which can't play here, and those each setting of hidden hides, which it
+// names, for the user to find. It's "" when nothing is left out.
+func gapText(noun string, left media.Unplayable, hidden []hiddenBy) string {
 	var parts []string
 	if n := left.Total(); n > 0 {
 		var kinds []string
@@ -34,20 +71,24 @@ func gapText(noun string, left media.Unplayable, hidden int) string {
 		}
 		parts = append(parts, locales.PlaylistGapCantPlay(n, noun, and(kinds)))
 	}
-	if hidden > 0 {
-		parts = append(parts, locales.PlaylistGapHidden(hidden))
+	for _, h := range hidden {
+		parts = append(parts, locales.PlaylistGapHiddenBy(h.count, h.setting))
 	}
 	return strings.Join(parts, " ")
 }
 
-// gapLine shows gapText under the header of the playlist r reads, once all
-// of it is read: not while it loads, nor after it failed or was cut, which
-// the line of readLine tells. shown are the tracks the page lists.
-func (s *shell) gapLine(r *playlistRead, shown []media.Track, noun string) {
+// gapLine shows gapText under the header of the playlist of key, which r reads,
+// once all of it is read: not while it loads, nor after it failed or was cut,
+// which the line of readLine tells. shown are the tracks the page lists.
+func (s *shell) gapLine(key string, r *playlistRead, shown []media.Track, noun string) {
 	if r.reading || r.err != nil || r.p.Cut {
 		return
 	}
-	text := gapText(noun, r.p.Unplayable, len(r.p.Tracks)-len(shown))
+	var hidden []hiddenBy
+	if len(shown) < len(r.p.Tracks) { // but not in the user's own, which list them
+		hidden = s.hiddenBy(key)
+	}
+	text := gapText(noun, r.p.Unplayable, hidden)
 	if text == "" {
 		return
 	}

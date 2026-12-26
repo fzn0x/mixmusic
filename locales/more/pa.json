@@ -3385,7 +3385,7 @@
   "playlistGapCantPlay": "{n, plural, one {ਇਸ {noun, select, mix {ਮਿਕਸ} playlist {ਪਲੇਲਿਸਟ} other {ਸੂਚੀ}} ਦੀ # ਆਈਟਮ ਇੱਥੇ ਨਹੀਂ ਚੱਲ ਸਕਦੀ: {kinds}।} other {ਇਸ {noun, select, mix {ਮਿਕਸ} playlist {ਪਲੇਲਿਸਟ} other {ਸੂਚੀ}} ਦੀਆਂ # ਆਈਟਮਾਂ ਇੱਥੇ ਨਹੀਂ ਚੱਲ ਸਕਦੀਆਂ: {kinds}।}}",
   "playlistGapEpisodes": "{count, plural, one {# ਐਪੀਸੋਡ} other {# ਐਪੀਸੋਡ}}",
   "playlistGapGone": "{count, plural, one {# ਹਟਾਈ ਜਾਂ ਅਣਉਪਲਬਧ ਆਈਟਮ} other {# ਹਟਾਈਆਂ ਜਾਂ ਅਣਉਪਲਬਧ ਆਈਟਮਾਂ}}",
-  "playlistGapHidden": "{count, plural, one {# ਅਸ਼ਲੀਲ ਗੀਤ ਤੁਹਾਡੀਆਂ ਸੈਟਿੰਗਾਂ ਵੱਲੋਂ ਲੁਕਾਇਆ ਗਿਆ ਹੈ।} other {# ਅਸ਼ਲੀਲ ਗੀਤ ਤੁਹਾਡੀਆਂ ਸੈਟਿੰਗਾਂ ਵੱਲੋਂ ਲੁਕਾਏ ਗਏ ਹਨ।}}",
+  "playlistGapHiddenBy": "ਸੈਟਿੰਗਾਂ ਵਿੱਚ “{setting}” ਵੱਲੋਂ ਲੁਕਾਏ: {count}।",
   "playlistGapLocalFiles": "{count, plural, one {# ਲੋਕਲ ਫ਼ਾਈਲ} other {# ਲੋਕਲ ਫ਼ਾਈਲਾਂ}}",
   "playlistGapShort": "ਇਸ {noun, select, mix {ਮਿਕਸ} playlist {ਪਲੇਲਿਸਟ} other {ਸੂਚੀ}} ਦੇ {count, plural, one {# ਗੀਤ} other {# ਗੀਤਾਂ}} ਵਿੱਚੋਂ ਸਿਰਫ਼ {n} YouTube Music ਤੋਂ ਆਏ।",
   "playlistImportAskMessage": "ਚੱਲ ਰਿਹਾ ਇੰਪੋਰਟ ਰੁਕ ਜਾਂਦਾ ਹੈ, ਅਤੇ ਜੋ ਇਸਨੂੰ ਮਿਲਿਆ ਉਹ ਚਲਾ ਜਾਂਦਾ ਹੈ।",

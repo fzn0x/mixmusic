@@ -3386,7 +3386,7 @@
   "playlistGapCantPlay": "{n, plural, one {פריט אחד {noun, select, mix {במיקס הזה} playlist {ברשימת ההשמעה הזו} other {ברשימה הזו}} לא ניתן להשמעה כאן: {kinds}.} two {# מהפריטים {noun, select, mix {במיקס הזה} playlist {ברשימת ההשמעה הזו} other {ברשימה הזו}} לא ניתנים להשמעה כאן: {kinds}.} other {# מהפריטים {noun, select, mix {במיקס הזה} playlist {ברשימת ההשמעה הזו} other {ברשימה הזו}} לא ניתנים להשמעה כאן: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {פרק אחד} two {# פרקים} other {# פרקים}}",
   "playlistGapGone": "{count, plural, one {פריט אחד שהוסר או אינו זמין} two {# פריטים שהוסרו או אינם זמינים} other {# פריטים שהוסרו או אינם זמינים}}",
-  "playlistGapHidden": "{count, plural, one {שיר מפורש אחד מוסתר} two {# שירים מפורשים מוסתרים} other {# שירים מפורשים מוסתרים}} לפי ההגדרות שלך.",
+  "playlistGapHiddenBy": "מוסתרים לפי \"{setting}\" בהגדרות: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {קובץ מקומי אחד} two {# קבצים מקומיים} other {# קבצים מקומיים}}",
   "playlistGapShort": "רק {n} מתוך {count, plural, one {רצועה אחת} two {# הרצועות} other {# הרצועות}} {noun, select, mix {במיקס הזה} playlist {ברשימת ההשמעה הזו} other {ברשימה הזו}} הגיעו מ-YouTube Music.",
   "playlistImportAskMessage": "הייבוא שמתבצע ייעצר, ומה שהוא מצא יימחק.",

@@ -3386,7 +3386,7 @@
   "playlistGapCantPlay": "{n, plural, one {# av objekten i den här {noun, select, mix {mixen} playlist {spellistan} other {listan}} kan inte spelas här: {kinds}.} other {# av objekten i den här {noun, select, mix {mixen} playlist {spellistan} other {listan}} kan inte spelas här: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# avsnitt} other {# avsnitt}}",
   "playlistGapGone": "{count, plural, one {# borttaget eller otillgängligt objekt} other {# borttagna eller otillgängliga objekt}}",
-  "playlistGapHidden": "{count, plural, one {# explicit låt är dold} other {# explicita låtar är dolda}} av dina inställningar.",
+  "playlistGapHiddenBy": "Dolda av ”{setting}” i inställningarna: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# lokal fil} other {# lokala filer}}",
   "playlistGapShort": "Bara {n} av {count, plural, one {# låt} other {de # låtarna}} i den här {noun, select, mix {mixen} playlist {spellistan} other {listan}} kom från YouTube Music.",
   "playlistImportAskMessage": "Importen som pågår stoppas, och det den hittat försvinner.",

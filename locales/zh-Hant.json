@@ -3386,7 +3386,7 @@
   "playlistGapCantPlay": "{n, plural, other {這個{noun, select, mix {混合清單} playlist {播放清單} other {清單}}中有 # 個項目無法在這裡播放：{kinds}。}}",
   "playlistGapEpisodes": "{count, plural, other {# 集}}",
   "playlistGapGone": "{count, plural, other {# 個已移除或無法使用的項目}}",
-  "playlistGapHidden": "{count, plural, other {# 首限制級歌曲}}已被你的設定隱藏。",
+  "playlistGapHiddenBy": "已被設定中的「{setting}」隱藏：{count} 項。",
   "playlistGapLocalFiles": "{count, plural, other {# 個本機檔案}}",
   "playlistGapShort": "這個{noun, select, mix {混合清單} playlist {播放清單} other {清單}}的 {count, plural, other {# 首曲目}}中，只有 {n} 首來自 YouTube Music。",
   "playlistImportAskMessage": "進行中的匯入會停止，已找到的內容會被捨棄。",

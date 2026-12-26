@@ -3386,7 +3386,7 @@
   "playlistGapCantPlay": "{n, plural, one {# element din {noun, select, mix {acest mix} playlist {acest playlist} other {această listă}} nu poate fi redat aici: {kinds}.} few {# elemente din {noun, select, mix {acest mix} playlist {acest playlist} other {această listă}} nu pot fi redate aici: {kinds}.} other {# de elemente din {noun, select, mix {acest mix} playlist {acest playlist} other {această listă}} nu pot fi redate aici: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# episod} few {# episoade} other {# de episoade}}",
   "playlistGapGone": "{count, plural, one {# element eliminat sau indisponibil} few {# elemente eliminate sau indisponibile} other {# de elemente eliminate sau indisponibile}}",
-  "playlistGapHidden": "{count, plural, one {# melodie explicită este ascunsă} few {# melodii explicite sunt ascunse} other {# de melodii explicite sunt ascunse}} de setările tale.",
+  "playlistGapHiddenBy": "Ascunse de „{setting}” din setări: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# fișier local} few {# fișiere locale} other {# de fișiere locale}}",
   "playlistGapShort": "Doar {n} din {count, plural, one {# piesă} few {cele # piese} other {cele # de piese}} ale {noun, select, mix {acestui mix} playlist {acestui playlist} other {acestei liste}} au venit din YouTube Music.",
   "playlistImportAskMessage": "Importul în curs se oprește, iar ce a găsit se pierde.",

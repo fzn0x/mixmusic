@@ -10,8 +10,8 @@
   what takes all of it, as a download or a plugin. A service that leaves
   items out of a page, as Spotify's local files, tells how many by kind
   in `Playlist.Unplayable` (`ReadOnCounting` adds the pages up), and
-  `playlistgap.go` shows them under the header with the explicit songs
-  the settings hide, for a playlist of any service.
+  `playlistgap.go` shows them under the header with how many each setting
+  hides, by its name, for a playlist of any service.
 - **All of an artist's songs** (#543). YouTube Music lists them in a
   playlist, which the title of an artist's Top songs and its Show all
   open as a `VL…` browse ID of a playlist page (`songsList`):

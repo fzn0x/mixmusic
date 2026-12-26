@@ -3385,7 +3385,7 @@
   "playlistGapCantPlay": "{n, plural, one {Bu {noun, select, mix {miksin} playlist {pleylistin} other {siyahının}} # elementi burada oxuna bilmir: {kinds}.} other {Bu {noun, select, mix {miksin} playlist {pleylistin} other {siyahının}} # elementi burada oxuna bilmir: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# epizod} other {# epizod}}",
   "playlistGapGone": "{count, plural, one {# silinmiş və ya əlçatmaz element} other {# silinmiş və ya əlçatmaz element}}",
-  "playlistGapHidden": "{count, plural, one {# açıq-saçıq mahnı} other {# açıq-saçıq mahnı}} ayarlarınızla gizlədilib.",
+  "playlistGapHiddenBy": "Ayarlardakı “{setting}” ilə gizlədilib: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# yerli fayl} other {# yerli fayl}}",
   "playlistGapShort": "Bu {noun, select, mix {miksin} playlist {pleylistin} other {siyahının}} {count, plural, one {# mahnısından} other {# mahnısından}} yalnız {n} YouTube Music'dən gəldi.",
   "playlistImportAskMessage": "Davam edən idxal dayanır və tapdıqları atılır.",

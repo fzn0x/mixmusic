@@ -3385,7 +3385,7 @@
   "playlistGapCantPlay": "{n, plural, one {اس {noun, select, mix {مکس} playlist {پلے لسٹ} other {فہرست}} کی # چیز یہاں نہیں چل سکتی: {kinds}۔} other {اس {noun, select, mix {مکس} playlist {پلے لسٹ} other {فہرست}} کی # چیزیں یہاں نہیں چل سکتیں: {kinds}۔}}",
   "playlistGapEpisodes": "{count, plural, one {# قسط} other {# اقساط}}",
   "playlistGapGone": "{count, plural, one {# ہٹائی گئی یا غیر دستیاب چیز} other {# ہٹائی گئی یا غیر دستیاب چیزیں}}",
-  "playlistGapHidden": "{count, plural, one {# ایکسپلیسٹ گانا آپ کی ترتیبات نے چھپایا ہے} other {# ایکسپلیسٹ گانے آپ کی ترتیبات نے چھپائے ہیں}}۔",
+  "playlistGapHiddenBy": "ترتیبات میں “{setting}” نے چھپائے: {count}۔",
   "playlistGapLocalFiles": "{count, plural, one {# مقامی فائل} other {# مقامی فائلیں}}",
   "playlistGapShort": "اس {noun, select, mix {مکس} playlist {پلے لسٹ} other {فہرست}} کے {count, plural, one {# ٹریک} other {# ٹریکس}} میں سے صرف {n} YouTube Music سے آئے۔",
   "playlistImportAskMessage": "جاری امپورٹ رک جاتا ہے، اور اسے جو ملا وہ ضائع ہو جاتا ہے۔",

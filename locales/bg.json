@@ -3386,7 +3386,7 @@
   "playlistGapCantPlay": "{n, plural, one {# от елементите на този {noun, select, mix {микс} playlist {плейлист} other {списък}} не може да се пуска тук: {kinds}.} other {# от елементите на този {noun, select, mix {микс} playlist {плейлист} other {списък}} не могат да се пускат тук: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# епизод} other {# епизода}}",
   "playlistGapGone": "{count, plural, one {# премахнат или недостъпен елемент} other {# премахнати или недостъпни елемента}}",
-  "playlistGapHidden": "{count, plural, one {# нецензурна песен е скрита} other {# нецензурни песни са скрити}} от настройките Ви.",
+  "playlistGapHiddenBy": "Скрити от „{setting}“ в настройките: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# локален файл} other {# локални файла}}",
   "playlistGapShort": "Само {n} от {count, plural, one {# песен} other {# песни}} на този {noun, select, mix {микс} playlist {плейлист} other {списък}} дойдоха от YouTube Music.",
   "playlistImportAskMessage": "Текущото импортиране спира и намереното от него се отхвърля.",

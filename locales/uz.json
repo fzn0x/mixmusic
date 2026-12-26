@@ -3386,7 +3386,7 @@
   "playlistGapCantPlay": "{n, plural, one {Bu {noun, select, mix {miks} playlist {pleylist} other {roʻyxat}} elementlaridan # tasini bu yerda ijro etib boʻlmaydi: {kinds}.} other {Bu {noun, select, mix {miks} playlist {pleylist} other {roʻyxat}} elementlaridan # tasini bu yerda ijro etib boʻlmaydi: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# epizod} other {# epizod}}",
   "playlistGapGone": "{count, plural, one {# olib tashlangan yoki mavjud boʻlmagan element} other {# olib tashlangan yoki mavjud boʻlmagan element}}",
-  "playlistGapHidden": "{count, plural, one {# eksplisit qoʻshiq} other {# eksplisit qoʻshiq}} sozlamalaringiz bilan yashirilgan.",
+  "playlistGapHiddenBy": "Sozlamalardagi “{setting}” bilan yashirilgan: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# mahalliy fayl} other {# mahalliy fayl}}",
   "playlistGapShort": "Bu {noun, select, mix {miksdagi} playlist {pleylistdagi} other {roʻyxatdagi}} {count, plural, one {# trekdan} other {# trekdan}} faqat {n} tasi YouTube Music-dan keldi.",
   "playlistImportAskMessage": "Davom etayotgan import toʻxtaydi va u topgan narsalar yoʻqoladi.",

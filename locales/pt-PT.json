@@ -3386,7 +3386,7 @@
   "playlistGapCantPlay": "{n, plural, one {Não é possível reproduzir aqui # dos itens {noun, select, mix {deste mix} playlist {desta lista de reprodução} other {desta lista}}: {kinds}.} many {Não é possível reproduzir aqui # dos itens {noun, select, mix {deste mix} playlist {desta lista de reprodução} other {desta lista}}: {kinds}.} other {Não é possível reproduzir aqui # dos itens {noun, select, mix {deste mix} playlist {desta lista de reprodução} other {desta lista}}: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# episódio} many {# episódios} other {# episódios}}",
   "playlistGapGone": "{count, plural, one {# item removido ou indisponível} many {# itens removidos ou indisponíveis} other {# itens removidos ou indisponíveis}}",
-  "playlistGapHidden": "{count, plural, one {# música explícita está oculta} many {# músicas explícitas estão ocultas} other {# músicas explícitas estão ocultas}} pelas suas definições.",
+  "playlistGapHiddenBy": "Ocultos por “{setting}” nas definições: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# ficheiro local} many {# ficheiros locais} other {# ficheiros locais}}",
   "playlistGapShort": "Apenas {n} {count, plural, one {da # faixa} many {das # faixas} other {das # faixas}} {noun, select, mix {deste mix} playlist {desta lista de reprodução} other {desta lista}} vieram do YouTube Music.",
   "playlistImportAskMessage": "A importação em curso para, e o que encontrou é descartado.",

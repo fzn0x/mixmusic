@@ -3386,7 +3386,7 @@
   "playlistGapCantPlay": "{n, plural, one {Ennek a {noun, select, mix {mixnek} playlist {lejátszási listának} other {listának}} # eleme nem játszható le itt: {kinds}.} other {Ennek a {noun, select, mix {mixnek} playlist {lejátszási listának} other {listának}} # eleme nem játszható le itt: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# epizód} other {# epizód}}",
   "playlistGapGone": "{count, plural, one {# eltávolított vagy elérhetetlen elem} other {# eltávolított vagy elérhetetlen elem}}",
-  "playlistGapHidden": "{count, plural, one {# explicit dal} other {# explicit dal}} a beállításai miatt rejtve van.",
+  "playlistGapHiddenBy": "A beállítások „{setting}” pontja miatt rejtve: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# helyi fájl} other {# helyi fájl}}",
   "playlistGapShort": "Ennek a {noun, select, mix {mixnek} playlist {lejátszási listának} other {listának}} {count, plural, one {# számából} other {# számából}} csak {n} jött a YouTube Music-ról.",
   "playlistImportAskMessage": "A folyamatban lévő importálás leáll, és amit talált, elvész.",

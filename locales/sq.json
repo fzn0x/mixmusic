@@ -3386,7 +3386,7 @@
   "playlistGapCantPlay": "{n, plural, one {Në këtë {noun, select, mix {miks} playlist {listë dëgjimi} other {listë}}, # artikull nuk luhet këtu: {kinds}.} other {Në këtë {noun, select, mix {miks} playlist {listë dëgjimi} other {listë}}, # artikuj nuk luhen këtu: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# episod} other {# episode}}",
   "playlistGapGone": "{count, plural, one {# artikull i hequr ose i padisponueshëm} other {# artikuj të hequr ose të padisponueshëm}}",
-  "playlistGapHidden": "{count, plural, one {# këngë e papërshtatshme është fshehur} other {# këngë të papërshtatshme janë fshehur}} nga cilësimet tuaja.",
+  "playlistGapHiddenBy": "Fshehur nga “{setting}” te cilësimet: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# skedar lokal} other {# skedarë lokalë}}",
   "playlistGapShort": "Në këtë {noun, select, mix {miks} playlist {listë dëgjimi} other {listë}}, vetëm {n} nga {count, plural, one {# këngë} other {# këngë}} erdhën nga YouTube Music.",
   "playlistImportAskMessage": "Importi në vazhdim ndalet dhe ajo që ka gjetur hidhet.",

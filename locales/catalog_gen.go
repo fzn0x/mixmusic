@@ -52796,16 +52796,26 @@ func (msgs Messages) PlaylistGapGone(count int) string {
 	return Catalog.Format(msgs.locale, "playlistGapGone", map[string]any{"count": count})
 }
 
-// PlaylistGapHidden says "{count, plural, one {# explicit song is} other {# explicit songs are}} hidden by your settings."
+// PlaylistGapHiddenBy says "{count} hidden by “{setting}” in Settings."
 // in the language the app shows.
-func PlaylistGapHidden(count int) string {
-	return Catalog.Say("playlistGapHidden", map[string]any{"count": count})
+//
+// Under the head of a playlist that isn't the user's own: how many of its
+// songs or videos one setting leaves out of it. {setting} is that setting's
+// title, as explicitHideTitle, videosHideTitle, blockedTitle or
+// skipAITitle. As the count may be of songs or of videos, name neither.
+func PlaylistGapHiddenBy(count int, setting string) string {
+	return Catalog.Say("playlistGapHiddenBy", map[string]any{"count": count, "setting": setting})
 }
 
-// PlaylistGapHidden says "{count, plural, one {# explicit song is} other {# explicit songs are}} hidden by your settings."
+// PlaylistGapHiddenBy says "{count} hidden by “{setting}” in Settings."
 // in the language of msgs.
-func (msgs Messages) PlaylistGapHidden(count int) string {
-	return Catalog.Format(msgs.locale, "playlistGapHidden", map[string]any{"count": count})
+//
+// Under the head of a playlist that isn't the user's own: how many of its
+// songs or videos one setting leaves out of it. {setting} is that setting's
+// title, as explicitHideTitle, videosHideTitle, blockedTitle or
+// skipAITitle. As the count may be of songs or of videos, name neither.
+func (msgs Messages) PlaylistGapHiddenBy(count int, setting string) string {
+	return Catalog.Format(msgs.locale, "playlistGapHiddenBy", map[string]any{"count": count, "setting": setting})
 }
 
 // PlaylistGapLocalFiles says "{count, plural, one {# local file} other {# local files}}"

@@ -3386,7 +3386,7 @@
   "playlistGapCantPlay": "{n, plural, zero {{noun, select, mix {Šī miksa} playlist {Šī atskaņošanas saraksta} other {Šī saraksta}} vienumus (#) šeit nevar atskaņot: {kinds}.} one {{noun, select, mix {Šī miksa} playlist {Šī atskaņošanas saraksta} other {Šī saraksta}} vienumu (#) šeit nevar atskaņot: {kinds}.} other {{noun, select, mix {Šī miksa} playlist {Šī atskaņošanas saraksta} other {Šī saraksta}} vienumus (#) šeit nevar atskaņot: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, zero {# epizožu} one {# epizode} other {# epizodes}}",
   "playlistGapGone": "{count, plural, zero {# noņemtu vai nepieejamu vienumu} one {# noņemts vai nepieejams vienums} other {# noņemti vai nepieejami vienumi}}",
-  "playlistGapHidden": "{count, plural, zero {# vulgāru dziesmu paslēptas ar taviem iestatījumiem.} one {# vulgāra dziesma paslēpta ar taviem iestatījumiem.} other {# vulgāras dziesmas paslēptas ar taviem iestatījumiem.}}",
+  "playlistGapHiddenBy": "Paslēpts ar iestatījumu „{setting}”: {count}.",
   "playlistGapLocalFiles": "{count, plural, zero {# vietējo failu} one {# vietējais fails} other {# vietējie faili}}",
   "playlistGapShort": "{noun, select, mix {Šī miksa} playlist {Šī atskaņošanas saraksta} other {Šī saraksta}} {count, plural, zero {# dziesmu} one {# dziesmas} other {# dziesmu}} vidū tikai {n} nāca no YouTube Music.",
   "playlistImportAskMessage": "Notiekošā importēšana apstājas, un tas, ko tā atrada, zūd.",

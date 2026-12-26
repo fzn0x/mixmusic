@@ -3386,7 +3386,7 @@
   "playlistGapCantPlay": "{n, plural, one {Selle {noun, select, mix {segu} playlist {esitusloendi} other {loendi}} # elementi ei saa siin mängida: {kinds}.} other {Selle {noun, select, mix {segu} playlist {esitusloendi} other {loendi}} # elementi ei saa siin mängida: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# episood} other {# episoodi}}",
   "playlistGapGone": "{count, plural, one {# eemaldatud või kättesaamatu element} other {# eemaldatud või kättesaamatut elementi}}",
-  "playlistGapHidden": "{count, plural, one {# vulgaarne laul on} other {# vulgaarset laulu on}} sinu seadete tõttu peidetud.",
+  "playlistGapHiddenBy": "Peidetud seade „{setting}” tõttu: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# kohalik fail} other {# kohalikku faili}}",
   "playlistGapShort": "Selle {noun, select, mix {segu} playlist {esitusloendi} other {loendi}} {count, plural, one {# loost} other {# loost}} pärines YouTube Music-ist ainult {n}.",
   "playlistImportAskMessage": "Pooleli olev import peatub ja see, mis leiti, visatakse ära.",

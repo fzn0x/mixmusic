@@ -3385,7 +3385,7 @@
   "playlistGapCantPlay": "{n, plural, one {ഈ {noun, select, mix {മിക്സിലെ} playlist {പ്ലേലിസ്റ്റിലെ} other {ലിസ്റ്റിലെ}} # ഇനം ഇവിടെ പ്ലേ ചെയ്യാനാകില്ല: {kinds}.} other {ഈ {noun, select, mix {മിക്സിലെ} playlist {പ്ലേലിസ്റ്റിലെ} other {ലിസ്റ്റിലെ}} # ഇനങ്ങൾ ഇവിടെ പ്ലേ ചെയ്യാനാകില്ല: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# എപ്പിസോഡ്} other {# എപ്പിസോഡുകൾ}}",
   "playlistGapGone": "{count, plural, one {നീക്കം ചെയ്തതോ ലഭ്യമല്ലാത്തതോ ആയ # ഇനം} other {നീക്കം ചെയ്തതോ ലഭ്യമല്ലാത്തതോ ആയ # ഇനങ്ങൾ}}",
-  "playlistGapHidden": "{count, plural, one {# എക്സ്പ്ലിസിറ്റ് പാട്ട്} other {# എക്സ്പ്ലിസിറ്റ് പാട്ടുകൾ}} നിങ്ങളുടെ ക്രമീകരണങ്ങൾ മറച്ചിരിക്കുന്നു.",
+  "playlistGapHiddenBy": "ക്രമീകരണങ്ങളിലെ “{setting}” മറച്ചത്: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# ലോക്കൽ ഫയൽ} other {# ലോക്കൽ ഫയലുകൾ}}",
   "playlistGapShort": "ഈ {noun, select, mix {മിക്സിലെ} playlist {പ്ലേലിസ്റ്റിലെ} other {ലിസ്റ്റിലെ}} {count, plural, one {# പാട്ടിൽ} other {# പാട്ടുകളിൽ}} {n} എണ്ണം മാത്രമേ YouTube Music-ൽ നിന്ന് വന്നുള്ളൂ.",
   "playlistImportAskMessage": "നടന്നുകൊണ്ടിരിക്കുന്ന ഇമ്പോർട്ട് നിലയ്ക്കും, അത് കണ്ടെത്തിയവ നഷ്ടമാകും.",

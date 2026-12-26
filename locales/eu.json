@@ -3386,7 +3386,7 @@
   "playlistGapCantPlay": "{n, plural, one {{noun, select, mix {Mix honetako} playlist {Erreprodukzio-zerrenda honetako} other {Zerrenda honetako}} # elementu ezin da hemen erreproduzitu: {kinds}.} other {{noun, select, mix {Mix honetako} playlist {Erreprodukzio-zerrenda honetako} other {Zerrenda honetako}} # elementu ezin dira hemen erreproduzitu: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# atal} other {# atal}}",
   "playlistGapGone": "{count, plural, one {kendutako edo eskuragarri ez dagoen # elementu} other {kendutako edo eskuragarri ez dauden # elementu}}",
-  "playlistGapHidden": "{count, plural, one {# abesti esplizitu ezkutatuta dago} other {# abesti esplizitu ezkutatuta daude}} zure ezarpenengatik.",
+  "playlistGapHiddenBy": "Ezarpenetako “{setting}” aukerak ezkutatuta: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# fitxategi lokal} other {# fitxategi lokal}}",
   "playlistGapShort": "{noun, select, mix {Mix honetako} playlist {Erreprodukzio-zerrenda honetako} other {Zerrenda honetako}} {count, plural, one {# pistatik} other {# pistetatik}} {n} bakarrik etorri dira YouTube Music-etik.",
   "playlistImportAskMessage": "Martxan dagoen inportazioa gelditu egingo da, eta aurkitutakoa baztertu.",

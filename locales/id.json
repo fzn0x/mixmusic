@@ -3386,7 +3386,7 @@
   "playlistGapCantPlay": "{n, plural, other {# item dari {noun, select, mix {mix} playlist {playlist} other {daftar}} ini tidak bisa diputar di sini: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, other {# episode}}",
   "playlistGapGone": "{count, plural, other {# item yang dihapus atau tidak tersedia}}",
-  "playlistGapHidden": "{count, plural, other {# lagu eksplisit}} disembunyikan oleh pengaturan Anda.",
+  "playlistGapHiddenBy": "Disembunyikan oleh “{setting}” di pengaturan: {count}.",
   "playlistGapLocalFiles": "{count, plural, other {# file lokal}}",
   "playlistGapShort": "Hanya {n} dari {count, plural, other {# lagu}} {noun, select, mix {mix} playlist {playlist} other {daftar}} ini yang berasal dari YouTube Music.",
   "playlistImportAskMessage": "Impor yang sedang berjalan akan berhenti, dan yang sudah ditemukannya dibuang.",

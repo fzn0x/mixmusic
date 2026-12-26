@@ -3386,7 +3386,7 @@
   "playlistGapCantPlay": "{n, plural, one {{noun, select, mix {ამ მიქსის} playlist {ამ დასაკრავი სიის} other {ამ სიის}} # ელემენტი აქ ვერ დაიკვრება: {kinds}.} other {{noun, select, mix {ამ მიქსის} playlist {ამ დასაკრავი სიის} other {ამ სიის}} # ელემენტი აქ ვერ დაიკვრება: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# ეპიზოდი} other {# ეპიზოდი}}",
   "playlistGapGone": "{count, plural, one {# წაშლილი ან მიუწვდომელი ელემენტი} other {# წაშლილი ან მიუწვდომელი ელემენტი}}",
-  "playlistGapHidden": "{count, plural, one {# უხამსი სიმღერა დამალულია} other {# უხამსი სიმღერა დამალულია}} თქვენი პარამეტრებით.",
+  "playlistGapHiddenBy": "დამალულია პარამეტრით „{setting}“: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# ლოკალური ფაილი} other {# ლოკალური ფაილი}}",
   "playlistGapShort": "{noun, select, mix {ამ მიქსის} playlist {ამ დასაკრავი სიის} other {ამ სიის}} {count, plural, one {# ტრეკიდან} other {# ტრეკიდან}} YouTube Music-იდან მხოლოდ {n} მოვიდა.",
   "playlistImportAskMessage": "მიმდინარე იმპორტი შეწყდება და რაც იპოვა, დაიკარგება.",

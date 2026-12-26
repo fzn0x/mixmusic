@@ -3386,7 +3386,7 @@
   "playlistGapCantPlay": "{n, plural, one {# tämän {noun, select, mix {mixin} playlist {soittolistan} other {listan}} kohteesta ei voi toistaa täällä: {kinds}.} other {# tämän {noun, select, mix {mixin} playlist {soittolistan} other {listan}} kohteesta ei voi toistaa täällä: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# jakso} other {# jaksoa}}",
   "playlistGapGone": "{count, plural, one {# poistettu tai ei-saatavilla oleva kohde} other {# poistettua tai ei-saatavilla olevaa kohdetta}}",
-  "playlistGapHidden": "{count, plural, one {# eksplisiittinen kappale on} other {# eksplisiittistä kappaletta on}} piilotettu asetustesi mukaan.",
+  "playlistGapHiddenBy": "Piilotettu asetuksella ”{setting}”: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# paikallinen tiedosto} other {# paikallista tiedostoa}}",
   "playlistGapShort": "Vain {n} tämän {noun, select, mix {mixin} playlist {soittolistan} other {listan}} {count, plural, one {# kappaleesta} other {# kappaleesta}} tuli YouTube Musicista.",
   "playlistImportAskMessage": "Käynnissä oleva tuonti pysähtyy, ja sen löydöt hylätään.",

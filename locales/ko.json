@@ -3386,7 +3386,7 @@
   "playlistGapCantPlay": "{n, plural, other {이 {noun, select, mix {믹스} playlist {재생목록} other {목록}}의 항목 #개를 여기서 재생할 수 없습니다: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, other {에피소드 #개}}",
   "playlistGapGone": "{count, plural, other {삭제되었거나 사용할 수 없는 항목 #개}}",
-  "playlistGapHidden": "{count, plural, other {19금 곡 #개}}가 설정에 따라 숨겨졌습니다.",
+  "playlistGapHiddenBy": "설정의 “{setting}”에 따라 숨김: {count}개.",
   "playlistGapLocalFiles": "{count, plural, other {로컬 파일 #개}}",
   "playlistGapShort": "이 {noun, select, mix {믹스} playlist {재생목록} other {목록}}의 {count, plural, other {#곡}} 중 {n}곡만 YouTube Music에서 가져왔습니다.",
   "playlistImportAskMessage": "진행 중인 가져오기가 중지되고, 찾은 항목은 사라집니다.",

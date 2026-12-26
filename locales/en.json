@@ -14943,11 +14943,15 @@
       }
     }
   },
-  "playlistGapHidden": "{count, plural, one {# explicit song is} other {# explicit songs are}} hidden by your settings.",
-  "@playlistGapHidden": {
+  "playlistGapHiddenBy": "{count} hidden by “{setting}” in Settings.",
+  "@playlistGapHiddenBy": {
+    "description": "Under the head of a playlist that isn't the user's own: how many of its songs or videos one setting leaves out of it. {setting} is that setting's title, as explicitHideTitle, videosHideTitle, blockedTitle or skipAITitle. As the count may be of songs or of videos, name neither.",
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "setting": {
+        "type": "String"
       }
     }
   },

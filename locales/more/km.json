@@ -3385,7 +3385,7 @@
   "playlistGapCantPlay": "{n, plural, other {ធាតុ # នៃ{noun, select, mix {ចម្រុះ} playlist {បញ្ជីចាក់} other {បញ្ជី}}នេះមិនអាចចាក់នៅទីនេះបានទេ៖ {kinds}។}}",
   "playlistGapEpisodes": "{count, plural, other {វគ្គ #}}",
   "playlistGapGone": "{count, plural, other {ធាតុ # ដែលបានដកចេញ ឬមិនមាន}}",
-  "playlistGapHidden": "{count, plural, other {បទចម្រៀងមិនសមរម្យ #}} ត្រូវបានលាក់ដោយការកំណត់របស់អ្នក។",
+  "playlistGapHiddenBy": "លាក់ដោយ “{setting}” ក្នុងការកំណត់៖ {count}។",
   "playlistGapLocalFiles": "{count, plural, other {ឯកសារមូលដ្ឋាន #}}",
   "playlistGapShort": "មានតែ {n} ក្នុងចំណោម {count, plural, other {# បទ}}នៃ{noun, select, mix {ចម្រុះ} playlist {បញ្ជីចាក់} other {បញ្ជី}}នេះប៉ុណ្ណោះដែលមកពី YouTube Music។",
   "playlistImportAskMessage": "ការនាំចូលដែលកំពុងដំណើរការនឹងឈប់ ហើយអ្វីដែលវារកឃើញនឹងបាត់។",

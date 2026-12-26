@@ -176,6 +176,7 @@ func TestCastTellsTheFormat(t *testing.T) {
 			s.StreamFormat = settings.FormatAAC
 		}, true)
 		n.keeps(raisedSong, []byte("saver"), stream.QualitySaver)
+		n.hold = "best" // the account's, or either may come first
 		if s, signedOut, err := n.resolver.ResolveFirst(context.Background(), raisedSong); err != nil || !signedOut {
 			t.Fatalf("it starts with %+v, signed out %v: %v", s, signedOut, err)
 		}

@@ -1029,6 +1029,34 @@ a page tell their state in words, as their value (`tellsOn`, `tellsOpen`,
 open (egoist/mygo#4576). Make a switch with `switchOf`, a check box with
 `checkboxOf`, and one the app draws itself with `checkboxBase`, which do it.
 
+TalkBack gets every element of the window as one flat list, in which nothing
+scrolls (egoist/mygo#4575): a swipe past the last row in view went on to the
+player bar. A view that says it scrolls doesn't help, as TalkBack scrolls it
+only past the last element of all, the tabs at the foot. So the window goes
+along with TalkBack (`readalong.go`, #1665): `internal/phoneaccess`, a native
+module in Kotlin, hears on the parent of MyGo's view which element TalkBack
+goes to, and `readerWent` scrolls once that is in the first or the last 30% of
+what scrolls it, as far as the other side of the middle, so that the next ones
+show before the user swipes on. While a finger explores the screen nothing
+moves until it lifts, and a row pinned under the top bar never scrolls the page.
+TalkBack's own gestures to scroll, Switch Access and Voice Access scroll by the
+view's two actions (`readerTurns`), and TalkBack then goes to the first row that
+came into view, or the last, which the module points at with a hover, as a
+finger that explores there: else it goes to the first or the last element of the
+window. The module also tells the system that elements changed with each change
+of the view, or TalkBack goes by where they were and skips some.
+
+What scrolls tells it where it's made, with `readsIn`, `readsAcross` for what
+goes sideways, as a shelf, `readsInner` for a list that scrolls inside of what
+scrolls, as a room's chat, or `readsOver` in a dialog or a menu, under which
+nothing scrolls: do so for each `ui.ScrollView`, and each `ui.List`
+that scrolls by itself. `TestReaderGoesThroughPages` and those beside it swipe
+through pages, a shelf, a dialog and the queue as TalkBack does, and fail for
+what a swipe can't reach. A row's place in its list, "3 of 40", is its value on
+phones (`placeRow`), as MyGo gives `PositionInSet` to computers alone. A TV's
+remote moves the focus itself, and none of this runs there. Once MyGo's lists
+scroll for TalkBack, the module goes.
+
 ## Configuration
 
 The `ios` and `android` sections of `mygo.config.ts` hold what phones need

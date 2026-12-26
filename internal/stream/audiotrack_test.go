@@ -324,7 +324,7 @@ func TestProxyServesAndCachesATrack(t *testing.T) {
 	if rec.Code != 200 || rec.Body.Len() == 0 {
 		t.Fatalf("%d, %d bytes", rec.Code, rec.Body.Len())
 	}
-	if _, err := os.Stat(filepath.Join(dir, dubbedID+".hi.webm")); err != nil || p.Cache.Has(dubbedID) {
+	if _, err := os.Stat(filepath.Join(dir, dubbedID+".hi.normal.webm")); err != nil || p.Cache.Has(dubbedID) {
 		t.Fatalf("the Hindi dub isn't kept apart: %v", err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, dubbedID+".es-US.5.1.m4a"), []byte("x"), 0o644); err != nil {

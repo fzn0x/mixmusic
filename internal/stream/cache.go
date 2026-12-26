@@ -383,11 +383,13 @@ func (c *Cache) SetProtected(fn func(dir, name string) bool) {
 	c.mu.Unlock()
 }
 
-func (c *Cache) isProtected(dir, name string) bool {
+// ownedElsewhere reports whether a file of the audio of key in dir is owned
+// externally (SetProtected).
+func (c *Cache) ownedElsewhere(dir, key string) bool {
 	c.mu.Lock()
 	fn := c.protected
 	c.mu.Unlock()
-	return fn != nil && fn(dir, name)
+	return fn != nil && slices.ContainsFunc(namesOf(key), func(n keptAs) bool { return fn(dir, n.name) })
 }
 
 // BeginExternalMove marks the cache as moving under an external coordinator
@@ -462,16 +464,17 @@ func (c *Cache) limitBytes() int64 {
 	return c.limit
 }
 
-// find returns the cached file of a video, if there is one.
+// find returns the cached file of a video, if there is one: the best of
+// them, while more than one is there.
 func (c *Cache) find(videoID string) (string, string, bool) {
 	dir := c.Folder()
 	if dir == "" || c.awayAt(dir) {
 		return "", "", false
 	}
-	for mime, ext := range extensions {
-		p := filepath.Join(dir, videoID+ext)
+	for _, n := range namesOf(videoID) {
+		p := filepath.Join(dir, n.name)
 		if info, err := os.Stat(p); err == nil && !info.IsDir() {
-			return p, mime, true
+			return p, n.mime, true
 		}
 	}
 	return "", "", false
@@ -595,6 +598,13 @@ func (c *Cache) Serve(w http.ResponseWriter, r *http.Request, videoID string) bo
 // no long audio (Long), as a podcast's episode of hours, which would fill
 // the share of many songs: a download keeps it.
 func (c *Cache) Begin(videoID, mime string, size int64) *capture {
+	return c.BeginIn(videoID, mime, size, "")
+}
+
+// BeginIn is Begin of the stereo audio of a video, found in the quality q,
+// which the copy's name tells. It takes the place of the copies there are once
+// it came whole, but of a better one.
+func (c *Cache) BeginIn(videoID, mime string, size int64, q Quality) *capture {
 	c.mu.Lock()
 	dir, rootDir, mustExist, limit, moving := c.dir, c.rootDir, c.mustExist, c.limit, c.moving
 	c.mu.Unlock()
@@ -627,7 +637,11 @@ func (c *Cache) Begin(videoID, mime string, size int64) *capture {
 		os.Remove(f.Name())
 		return nil
 	}
-	return &capture{cache: c, key: videoID, f: f, forget: forget, final: filepath.Join(dir, videoID+ext), size: size}
+	name := videoID + ext
+	if q != "" {
+		name = videoID + "." + string(q) + ext
+	}
+	return &capture{cache: c, key: videoID, quality: q, f: f, forget: forget, final: filepath.Join(dir, name), size: size}
 }
 
 // capture writes a stream into the cache as it is served. Its Write never
@@ -635,6 +649,7 @@ func (c *Cache) Begin(videoID, mime string, size int64) *capture {
 type capture struct {
 	cache   *Cache
 	key     string
+	quality Quality
 	f       *os.File
 	forget  func()
 	final   string
@@ -665,10 +680,17 @@ func (c *capture) Commit() {
 	dir := filepath.Dir(c.final)
 	if err != nil || c.failed || c.written != c.size ||
 		!sameCachePath(c.cache.Folder(), dir) ||
-		c.cache.isProtected(dir, filepath.Base(c.final)) ||
+		c.cache.ownedElsewhere(dir, c.key) ||
+		c.quality != "" && c.cache.QualityOf(c.key).rank() > c.quality.rank() ||
 		os.Rename(c.f.Name(), c.final) != nil {
 		os.Remove(c.f.Name())
 		return
+	}
+	// The copies it takes the place of go: one that plays stays open.
+	for _, n := range namesOf(c.key) {
+		if p := filepath.Join(dir, n.name); p != c.final {
+			os.Remove(p)
+		}
 	}
 	changed := false
 	if validCacheKey(c.key) {
@@ -719,13 +741,16 @@ func (c *Cache) Put(key, mime string, data []byte) bool {
 	return c.Has(key)
 }
 
-// Usage returns the bytes and the number of tracks the cache holds.
+// Usage returns the bytes and the number of tracks the cache holds: a track
+// counts once, while a copy a better one took the place of can't go yet.
 func (c *Cache) Usage() (bytes int64, tracks int) {
+	keys := map[string]bool{}
 	for _, f := range c.files() {
 		bytes += f.size
-		tracks++
+		key, _ := cacheKey(filepath.Base(f.path))
+		keys[key] = true
 	}
-	return bytes, tracks
+	return bytes, len(keys)
 }
 
 // Clear removes every cached track.
@@ -754,12 +779,11 @@ func (c *Cache) Remove(key string) {
 		return
 	}
 	removed := false
-	for _, ext := range extensions {
-		name := key + ext
-		if protected != nil && protected(dir, name) {
+	for _, n := range namesOf(key) {
+		if protected != nil && protected(dir, n.name) {
 			continue
 		}
-		if os.Remove(filepath.Join(dir, name)) == nil {
+		if os.Remove(filepath.Join(dir, n.name)) == nil {
 			removed = true
 		}
 	}
@@ -790,11 +814,12 @@ func validCacheKey(key string) bool {
 }
 
 // cacheKey strips a known audio file extension from name and returns its exact
-// cache key (preserving any audio track, .5.1, or .aac suffix) when valid.
+// cache key (preserving any audio track, .5.1, or .aac suffix) when valid,
+// without the quality it tells.
 func cacheKey(name string) (string, bool) {
 	for _, ext := range extensions {
 		if stem, ok := strings.CutSuffix(name, ext); ok {
-			if validCacheKey(stem) {
+			if stem, _ = cutQuality(stem); validCacheKey(stem) {
 				return stem, true
 			}
 			return "", false
@@ -805,7 +830,8 @@ func cacheKey(name string) (string, bool) {
 
 // isCacheFile reports whether name has a cached audio file name: a valid
 // audio key, a video's ID or that and an audio track's (optionally
-// followed by .5.1 or .aac), or a TrackKey, and a known audio extension.
+// followed by .5.1, .aac or a quality), or a TrackKey, and a known audio
+// extension.
 func isCacheFile(name string) bool {
 	_, ok := cacheKey(name)
 	return ok

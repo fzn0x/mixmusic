@@ -27,10 +27,13 @@ func (s *shell) playerBar() {
 		gap, end, floatEnd, infoLeast, midLeast, sideLeast, midGrow = 12, 12, 12, 0, 200, 0, 1
 	}
 	bar := ui.Row().Style(style.Height(k.player), style.NoShrink(true), style.PaddingStart(16), style.PaddingEnd(end), style.Gap(gap))
+	// What the parts of the bar don't get of it.
+	around := 16 + end + 2*gap
 	switch {
 	case k.glass:
 		// As far from the pane's end as the cover is from its top.
 		bar.Style(style.PaddingStart((k.player-barArt)/2), style.PaddingEnd(floatEnd+4))
+		around = (k.player-barArt)/2 + floatEnd + 4 + 2*gap
 		s.glassBar(bar)
 	case k.floating:
 		shade := 0.16
@@ -40,9 +43,31 @@ func (s *shell) playerBar() {
 		bar.Style(style.Margin(0, floatMargin, floatMargin), style.PaddingStart(9), style.PaddingEnd(floatEnd), style.Radius(k.radius),
 			style.Background(func() style.Color { return s.panelFill(k.surface2) }),
 			style.Shadow(style.BoxShadow{X: 0, Y: 6, Blur: 20, Spread: -6, Color: style.RGBA(0, 0, 0, float32(shade))}))
+		around = 9 + floatEnd + 2*gap
 	default:
 		bar.Style(style.Background(func() style.Color { return s.panelFill(k.surface) }), style.BorderWidth(1, 0, 0, 0), style.BorderColor(k.border))
 	}
+	size := bar.Size()
+	parts := func() float32 { return size.Get().Width - around }
+	// The least of the buttons at the end: with those that come beside the
+	// others, at the volume's least width, which the seek bar gives up.
+	sideMin := func() float32 {
+		if n := s.barExtras(); n > 0 {
+			return sideLeast + 20 + 36*float32(n)
+		}
+		return sideLeast
+	}
+	// What they have of the bar without the quality's badge, which comes on top
+	// of it: it takes its room from what plays and the seek bar, and none from
+	// the buttons that share the rest (outputSlot).
+	sideRoom := func() float32 { return max(sideMin(), parts()/(2+midGrow)) }
+	badge := s.newBarBadge(func() float32 {
+		if s.twoPanes {
+			// What plays keeps its cover, its like and a little of its title.
+			return parts() - 190 - midLeast - s.sideInTwoPanes()
+		}
+		return parts() - infoLeast - midLeast - sideRoom()
+	})
 	s.groundUnderBar(bar)
 	landmark(bar, ui.RoleRegion, locales.ArrangePlayerBar())
 	bar.Children(func() {
@@ -62,16 +87,14 @@ func (s *shell) playerBar() {
 			side.Style(style.NoShrink(true))
 		} else {
 			side.Style(style.Grow(1), style.Basis(0), style.MinWidth(func() float32 {
-				if n := s.barExtras(); n > 0 {
-					// Room for the buttons that come beside the others, at the
-					// volume's least width, which the seek bar gives up.
-					return sideLeast + 20 + 36*float32(n)
+				if takes := badge.takes(); takes > 0 {
+					return sideRoom() + takes
 				}
-				return sideLeast
+				return sideMin()
 			}))
 		}
 		s.contextMenu(side, s.arrangeMenu)
-		side.Children(func() { s.playerSide() })
+		side.Children(func() { s.playerSide(badge) })
 	})
 }
 
@@ -91,6 +114,29 @@ func (s *shell) barExtras() int {
 		}
 	}
 	return n
+}
+
+// sideInTwoPanes is the most the buttons at the end of the bar take in two
+// panes, but the quality's badge, as a binding follows it: the lyrics, the
+// queue, the sound and the mini player, those that come beside them, and the
+// room of an episode's skip buttons, which what plays gives up too.
+func (s *shell) sideInTwoPanes() float32 {
+	room := 36 * float32(4+s.barExtras())
+	if p := s.prefs.Get().Private; p.CoversPlays() || p.CoversSearches() {
+		room += 36
+	}
+	// The cast devices found, as the network tells (followCast).
+	if s.viewVer.Get(); !onPhone && s.castShown() {
+		room += 36
+	}
+	if s.play.Get().Sleep != nil {
+		// The moon with the time left, as "1:29:59".
+		room += 92
+	}
+	if s.skipsNow() {
+		room += 32
+	}
+	return room
 }
 
 // skipsNow is skipsShow as a binding follows it: whether an episode's skip
@@ -810,10 +856,10 @@ const touchSlop = 8
 
 // playerSide is the buttons at the end of the player bar, in the order the
 // user put them in (barShown), but for the private session's mark, which
-// stays first. The device button's room is measured first, whichever
+// stays first. badge is the room of the quality's. The device button's room is measured first, whichever
 // buttons it sits among (outputRoom). Right-clicking them offers to
 // arrange them (windowedit.go).
-func (s *shell) playerSide() {
+func (s *shell) playerSide(badge *barBadge) {
 	// Made again as the arrangement of the buttons changes, not as the
 	// settings are told of anything else.
 	ui.DynamicOn(func() string {
@@ -828,6 +874,7 @@ func (s *shell) playerSide() {
 		return key
 	}, func(string) {
 		room := s.outputRoom()
+		room.badge = badge
 		room.off = hides(s.set.PlayerBar, barOutput)
 		// A private session's mark (privatesession.go).
 		s.privateMark(18)
@@ -846,6 +893,8 @@ func (s *shell) playerSide() {
 // shows where its own conditions say.
 func (s *shell) barButton(key string, room *outputSlot) {
 	switch key {
+	case barQuality:
+		s.barQualityButton(room.badge)
 	case barSurround:
 		ui.Show(func() bool { return hasSurround(s.play.Get()) }, s.surroundButton)
 	case barAudio:

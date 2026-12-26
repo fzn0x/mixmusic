@@ -211,6 +211,9 @@ type outputSlot struct {
 	// the device button too, and commentsWait that it waits for room: the
 	// moon gives way to it (comments.go).
 	comments, commentsWait bool
+	// badge is the room of the quality's badge (qualitybadge.go), which isn't
+	// this one: the badge has what the seek bar and what plays give up.
+	badge *barBadge
 	// off tells that the user hid the device button (#588), which then
 	// keeps the moon from giving way to it.
 	off bool

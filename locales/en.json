@@ -1316,6 +1316,10 @@
   "@arrangeWhenOutput": {
     "description": "Under the Output device row of Settings › Appearance › Player bar and sidebar: when the button shows."
   },
+  "arrangeWhenQuality": "Shows when there is room and the quality of what plays is known",
+  "@arrangeWhenQuality": {
+    "description": "Under the Audio quality row of Settings › Appearance › Player bar and sidebar: when the button, a small badge as Opus or Lossless, shows."
+  },
   "arrangeWhenSleep": "Shows when there is room, or while a timer runs",
   "@arrangeWhenSleep": {
     "description": "Under the Sleep timer row of Settings › Appearance › Player bar and sidebar: when the button shows."
@@ -16045,12 +16049,32 @@
   "pullRefreshPull": "pull to refresh",
   "pullRefreshRefreshing": "refreshing",
   "pullRefreshRelease": "release to refresh",
+  "qualityBadgeLabel": "Audio quality: {quality}",
+  "@qualityBadgeLabel": {
+    "description": "What a screen reader reads of the small badge of the quality of the song that plays, a button that opens the Audio quality sheet. {quality} is as Opus, 131 kbit/s, 48 kHz, stereo.",
+    "placeholders": {
+      "quality": {
+        "type": "String",
+        "example": "FLAC, 24-bit, 96 kHz"
+      }
+    }
+  },
   "qualityDeviceChooses": "{device} chooses the quality",
   "@qualityDeviceChooses": {
     "description": "The quality of what plays, told in full, while a cast device plays it: MixMusic doesn't know what the device makes of it. {device} is its name, as Living room TV.",
     "placeholders": {
       "device": {
         "type": "String"
+      }
+    }
+  },
+  "qualityFromCache": "{source}, from the offline cache",
+  "@qualityFromCache": {
+    "description": "The Source row of the Audio quality sheet: the song plays from the copy MixMusic kept as it played before. {source} is the service, as trackInfoDownloaded has it.",
+    "placeholders": {
+      "source": {
+        "type": "String",
+        "example": "YouTube Music"
       }
     }
   },
@@ -16074,6 +16098,54 @@
         "type": "String"
       }
     }
+  },
+  "qualityOutputEffects": "with MixMusic's effects",
+  "@qualityOutputEffects": {
+    "description": "A piece of a list after qualityOutputShared, of what changes the sound before it reaches the output device: the equalizer or another effect, an even loudness, a sound mood, or another speed or pitch is on. Lowercase."
+  },
+  "qualityOutputShared": "{device}, shared with other apps",
+  "@qualityOutputShared": {
+    "description": "The Output device part of the Audio quality sheet, while other apps can play on the device too. What changes the sound may follow after a comma, as converted to 48 kHz. {device} is its name or System default.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "Speakers"
+      }
+    }
+  },
+  "qualitySheetConnect": "Spotify chooses it. To change it, open the settings of the Spotify app on the device that plays.",
+  "@qualitySheetConnect": {
+    "description": "The Quality part of the Audio quality sheet, while a device of Spotify Connect plays the song."
+  },
+  "qualitySheetFile": "Your own files play as they are, so there is nothing to choose.",
+  "@qualitySheetFile": {
+    "description": "The Quality part of the Audio quality sheet, while a file of the user's plays."
+  },
+  "qualitySheetHighWaits": "High plays as Normal until {setting}, in Settings › Playback, is on {everyTrack} and you're signed in to YouTube Music with Premium. YouTube may flag an account used this way.",
+  "@qualitySheetHighWaits": {
+    "description": "In the Audio quality sheet, under the choices, while High (audioQualityHigh) is chosen but plays as Normal: as audioQualityHighWaits says it in the settings. {setting} is audioAsAccountTitle and {everyTrack} is audioAsAccountEvery.",
+    "placeholders": {
+      "setting": {
+        "type": "String",
+        "example": "Play audio as your account"
+      },
+      "everyTrack": {
+        "type": "String",
+        "example": "Every track"
+      }
+    }
+  },
+  "qualitySheetKept": "This song plays from a copy kept on this device, in the quality it was saved in.",
+  "@qualitySheetKept": {
+    "description": "In the Audio quality sheet, under the choices, while the song plays from its download or from the offline cache: a new choice doesn't change this song."
+  },
+  "qualitySheetNext": "A new choice starts with the next song that loads.",
+  "@qualitySheetNext": {
+    "description": "In the Audio quality sheet, under the choices of quality: the song that plays goes on as it is."
+  },
+  "qualitySheetSource": "It plays as its source sends it, so there is nothing to choose.",
+  "@qualitySheetSource": {
+    "description": "The Quality part of the Audio quality sheet, while a radio station plays, or a song of a source a plugin adds."
   },
   "qualitySmaller": "a smaller copy from your server",
   "@qualitySmaller": {

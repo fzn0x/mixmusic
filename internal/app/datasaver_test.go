@@ -170,3 +170,23 @@ func TestVideoSaverOnMetered(t *testing.T) {
 		}
 	}
 }
+
+// TestOnMetered tells who follows the connection as it turns metered, once, and
+// no more once they stop.
+func TestOnMetered(t *testing.T) {
+	a := newQuietApp(t, nil)
+	told := 0
+	stop := a.OnMetered(func() { told++ })
+	for i, c := range []struct {
+		metered bool
+		told    int
+	}{{false, 0}, {true, 1}, {true, 1}, {false, 2}} {
+		if a.setMetered(c.metered); told != c.told || a.Metered() != c.metered {
+			t.Errorf("%d: told %d times, not %d, metered %v", i, told, c.told, a.Metered())
+		}
+	}
+	stop()
+	if a.setMetered(true); told != 2 {
+		t.Errorf("told %d times after it stopped", told)
+	}
+}

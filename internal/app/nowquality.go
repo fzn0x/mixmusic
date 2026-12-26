@@ -178,6 +178,22 @@ func (p *Player) NowQuality() (AudioQuality, string) {
 	return n.q, n.plays.track
 }
 
+// NowPlays is the part of TrackInfo that tells how the engine plays what
+// plays, and on what output: no Engine while it opens it, or while Spotify's
+// player, a cast device or nothing plays. It reads no file, so that a view may
+// follow it.
+func (p *Player) NowPlays() TrackInfo {
+	info := TrackInfo{Plays: PlaysEngine, Playing: true}
+	pl := p.a.goPlayer.Load()
+	if pl == nil {
+		return info
+	}
+	if as, _, src := p.a.playsNow(pl); as.ready {
+		info.engine(p.a, src)
+	}
+	return info
+}
+
 // WatchQuality has fn told, from any goroutine, when the quality of what
 // plays changes, until cancel: a call under way as cancel returns may still
 // come. fn must return quickly.

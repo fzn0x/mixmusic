@@ -19,6 +19,11 @@ type statePlayer struct {
 	commentsN *ui.Signal[int]
 	// trackInfoID backs trackInfoSubject.
 	trackInfoID *ui.Signal[string]
+	// qualityOpenSig backs qualityOpen.
+	qualityOpenSig *ui.Signal[bool]
+	// qualityFrom is the badge that opened it, which has the focus back as it
+	// closes (qualitybadge.go).
+	qualityFrom badgeFrom
 	// failureID backs failureSubject.
 	failureID *ui.Signal[int]
 	// identifyOpenSig and identifyCardSig back identifyOpen and identifyCard.
@@ -62,6 +67,14 @@ func (s *shell) trackInfoSubject() *ui.Signal[string] {
 		s.trackInfoID = ui.NewSignal("")
 	}
 	return s.trackInfoID
+}
+
+// qualityOpen is whether the Audio quality sheet shows (qualitysheet.go).
+func (s *shell) qualityOpen() *ui.Signal[bool] {
+	if s.qualityOpenSig == nil {
+		s.qualityOpenSig = ui.NewSignal(false)
+	}
+	return s.qualityOpenSig
 }
 
 // failureSubject is the ID of the failure whose details show, 0 for none

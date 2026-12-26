@@ -167,11 +167,16 @@ func TestCoverLyricsFit(t *testing.T) {
 	const tall, side = 76, 300
 	for _, shape := range []float32{1, 9.0 / 16} {
 		for room := float32(150); room <= 420; room += 0.7 {
-			r := coverLyricsRoom{}.fit(room, side, shape, tall)
+			// Nothing measured before it.
+			r := coverLyricsRoom{bare: -1}.fit(room, side, shape, tall)
 			// What the cover would have to give up.
 			short := (tall + shape*side - room) / shape
-			if r.show != (short <= coverLyricsCut) || r.show && (r.cut < short || r.cut > max(short, 0)+4) {
+			if r.show != (short <= coverLyricsCut+qualitySlotTall/shape) || r.show && (r.cut < short || r.cut > max(short, 0)+4) {
 				t.Fatalf("a room of %v, shape %v: %+v, %v short", room, shape, r, short)
+			}
+			// With no lyrics, it gives up no more than the badge's row takes.
+			if alone, badge := side-room/shape, qualitySlotTall/shape; r.bare < min(alone, badge) || r.bare > max(min(alone+4, badge), 0) {
+				t.Fatalf("a room of %v, shape %v: %+v, %v short with no lyrics", room, shape, r, alone)
 			}
 			for _, rounded := range []float32{-0.5, 0, 0.5} {
 				if again := r.fit(room+rounded, side, shape, tall); r.show && again != r {
@@ -187,6 +192,38 @@ func TestCoverLyricsFit(t *testing.T) {
 	}
 	if r := (coverLyricsRoom{}).fit(150, 130, 1, 40); r.show {
 		t.Errorf("a cover of 130 gives up %v", r.cut)
+	}
+}
+
+// TestCoverLyricsSettle has what the cover gives up settle, in a page of every
+// height, for a cover and for lower pictures, as each layout measures the last
+// one's sizes in whole pixels: the picture's shape too, which that rounds.
+func TestCoverLyricsSettle(t *testing.T) {
+	const side = 300
+	round := func(v float32) float32 { return float32(math.Round(float64(v))) }
+	for _, shape := range []float32{1, 3.0 / 4, 9.0 / 16, 0.42} {
+		for _, tall := range []float32{0, 68, 76.4} {
+			for room := float32(60); room <= 480; room += 0.25 {
+				for _, start := range []coverLyricsRoom{{show: true}, {}, {show: true, cut: 56, bare: 36}} {
+					r, seen := start, []coverLyricsRoom{}
+					for range 16 {
+						cut := r.bare
+						if r.show {
+							cut = r.cut
+						}
+						long := max(side-cut, coverLyricsLeast)
+						high := round(long * shape)
+						// The room around it is rounded as well, by where it ends.
+						around := room + (round(high/3) - high/3)
+						r = r.fit(around, side, high/long, tall)
+						seen = append(seen, r)
+					}
+					if a, b := seen[14], seen[15]; a != b {
+						t.Fatalf("a room of %v, shape %v, lyrics %v high, from %+v: it goes on between %+v and %+v", room, shape, tall, start, a, b)
+					}
+				}
+			}
+		}
 	}
 }
 

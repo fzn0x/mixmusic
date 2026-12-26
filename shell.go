@@ -102,6 +102,7 @@ func (s *shell) windowDialogs() {
 	s.questionDialog()
 	s.detailsDialog()
 	s.trackInfoDialog()
+	s.qualitySheet()
 	s.identifyDialogs()
 	s.tagDialog()
 	s.moveDialog()

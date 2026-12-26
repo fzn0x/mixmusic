@@ -80,6 +80,8 @@ func (s *shell) nowPlayingPage() {
 							ui.Text(k.sentence(locales.NowPlayingWaiting())).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 						})
 					})
+					// As near the names as under them on a phone.
+					s.qualityButtonSlot("now-quality").Style(style.MarginTop(4 - 24))
 					s.progress()
 					ui.Row().Style(style.Gap(12)).Children(func() {
 						// Play and next read left to right in every language.

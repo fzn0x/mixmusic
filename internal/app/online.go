@@ -7,6 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
+	"sync"
 	"time"
 
 	"github.com/egoist/mygo"
@@ -74,9 +76,51 @@ func (a *App) suspended() {
 	}
 }
 
+// Metered reports whether the system tells the connection is metered, as a
+// phone's mobile data: the streams take the quality chosen for it then
+// (settings.Playback.StreamsIn).
+func (a *App) Metered() bool { return a.metered.Load() }
+
+// OnMetered has fn told, from any goroutine, as the connection turns metered
+// or no longer is, until cancel: a call under way as cancel returns may still
+// come. fn must return quickly.
+func (a *App) OnMetered(fn func()) (cancel func()) { return a.meteredWatch.add(fn) }
+
+// watchList is who is told of a change.
+type watchList struct {
+	mu  sync.Mutex
+	fns []*func()
+}
+
+// add has fn told of each change until cancel.
+func (l *watchList) add(fn func()) (cancel func()) {
+	f := &fn
+	l.mu.Lock()
+	l.fns = append(slices.Clone(l.fns), f)
+	l.mu.Unlock()
+	return func() {
+		l.mu.Lock()
+		l.fns = slices.DeleteFunc(slices.Clone(l.fns), func(g *func()) bool { return g == f })
+		l.mu.Unlock()
+	}
+}
+
+// tell tells them of a change.
+func (l *watchList) tell() {
+	l.mu.Lock()
+	fns := l.fns
+	l.mu.Unlock()
+	for _, fn := range fns {
+		(*fn)()
+	}
+}
+
 // setMetered takes in whether the connection is metered.
 func (a *App) setMetered(metered bool) {
-	a.metered.Store(metered)
+	if a.metered.Swap(metered) != metered {
+		// Once the streams take the quality of the connection.
+		defer a.meteredWatch.tell()
+	}
 	s := a.settings.Get()
 	a.downloads.SetMetered(metered, s.DownloadOnMetered)
 	a.applyQuality(s)

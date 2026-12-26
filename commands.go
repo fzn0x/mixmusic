@@ -79,6 +79,7 @@ func (s *shell) commands() []command {
 		{"view.comments", locales.CmdViewComments(), "", locales.CmdGroupView(), func() { s.togglePanel(panelComments) }},
 		// Its keys are the full-screen player's now (fullscreen.go).
 		{"view.lyricsStage", locales.CmdViewLyricsStage(), "", locales.CmdGroupView(), s.toggleStage},
+		{"view.audioQuality", locales.AudioQualityTitle(), "", locales.CmdGroupView(), func() { s.qualityOpen().Set(true) }},
 		{"view.lyricsFind", locales.LyricsFind(), "", locales.CmdGroupView(), s.findInLyrics},
 		{"view.palette", locales.CmdViewPalette(), "Mod+K", locales.CmdGroupView(), func() { s.paletteOpen.Set(!s.paletteOpen.Peek()) }},
 		{"view.mini", locales.CmdViewMini(), miniKeys(), locales.CmdGroupView(), s.showMini},

@@ -117,6 +117,16 @@ func (p *EqualizerPreset) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// Shapes reports whether the equalizer or a stage after it changes how tracks
+// sound: those SetAside sets aside of q, as the engine plays them. Sound effects
+// off leaves the balance, mono and the correction of headphones alone.
+func (q Equalizer) Shapes() bool {
+	if q.Balance != 0 || q.Mono || q.Headphones.On() {
+		return true
+	}
+	return q.Effects && (q.Enabled || q.Crossfeed != 0 || q.Width != 100 || q.Reverb.On || q.Echo.On)
+}
+
 // defaultEqualizer is the equalizer of a new install: off, and flat, with
 // Auto headroom and Sound effects on, and nothing else shaping the sound:
 // the reverb and the echo are off too.

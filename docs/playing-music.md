@@ -617,6 +617,15 @@ Settings › Playback › Audio quality chooses how many bits songs of YouTube M
 - [Downloads](library.md#how-they-download) follow Streaming, unless Download quality says otherwise.
 - Songs played before, and kept in the [offline cache](library.md#the-offline-cache), play in the quality they were kept in.
 
+**The quality of the song that plays** shows in a small badge, such as Opus or Lossless, under the artist on the now playing page and in a phone's now playing sheet. Click it, or choose **Audio quality** in the command palette, for the sheet that tells more and changes it:
+
+- **Now playing:** the format, the bitrate, the sample rate, the bits, and where the sound comes from: YouTube Music, a download, the offline cache, your file, your server or Spotify.
+- **Output device:** the device, and what changes the sound on its way, such as the volume or MixMusic's effects. In [Exclusive mode](#exclusive-mode), it tells the device's format too, and whether it's bit-perfect.
+- **Quality:** the choices the song's source has. For YouTube Music they set Streaming, or the metered connection's row while you're on one, and the sheet names which. For [your music server](music-server.md#playing) they set Server quality. The song that plays goes on as it is, and a new choice starts with the next one that loads. Your own files, radio stations and songs that Spotify plays have no choice there, and a line says why. A song with [5.1 surround](audio-engine.md#surround-sound) has its switch too.
+- **Links** to [Track info](#track-info) and to these settings.
+
+The player bar can show the badge too: turn on **Audio quality** in [Settings › Appearance › Player bar and sidebar](look-and-feel.md#arrange-the-window). It's off at first.
+
 There's no choice of lossless audio, nor of kHz: YouTube Music has no lossless audio, and a stream's sample rate comes with its format, 48 kHz in Opus and 44.1 kHz in AAC as a rule. Lossless audio plays from [your own files](local-music.md), from [your music server](music-server.md#playing) at Original, and from Spotify [on Spotify Connect](spotify-playback.md#lossless), where Spotify offers it. In [Exclusive mode](#exclusive-mode), each track plays at its own sample rate.
 
 ### Data saver

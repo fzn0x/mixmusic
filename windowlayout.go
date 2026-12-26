@@ -19,9 +19,10 @@ import (
 // name after the key before it in defaults, or first: a part a later
 // version adds shows beside its default neighbour, wherever the user put
 // that, where a shelf of Home that layout doesn't name shows last
-// (arranged). Keys of layout that defaults hasn't, as those of a plugin
+// (arranged). Those of off are hidden until the user shows them. Keys of layout
+// that defaults hasn't, as those of a plugin
 // gone or of a later version, stay where they are.
-func arrangedInDefault(layout []settings.Arranged, defaults []string) []settings.Arranged {
+func arrangedInDefault(layout []settings.Arranged, defaults, off []string) []settings.Arranged {
 	out := slices.Clone(layout)
 	at := func(key string) int { return shelfAt(out, key) }
 	for i, key := range defaults {
@@ -32,7 +33,7 @@ func arrangedInDefault(layout []settings.Arranged, defaults []string) []settings
 		if i > 0 {
 			after = at(defaults[i-1]) + 1
 		}
-		out = slices.Insert(out, after, settings.Arranged{Key: key})
+		out = slices.Insert(out, after, settings.Arranged{Key: key, Hidden: slices.Contains(off, key)})
 	}
 	return out
 }
@@ -41,11 +42,12 @@ func arrangedInDefault(layout []settings.Arranged, defaults []string) []settings
 // player bar or a page of the sidebar: its key, its title, and what the
 // editor tells under it, as when it shows and how else to reach it. A
 // fixed part keeps its place and can only be hidden; a kept part is
-// always shown.
+// always shown; and one that is off is hidden until the user shows it.
 type windowPart struct {
 	key, title  string
 	about       []string
 	fixed, keep bool
+	off         bool
 }
 
 // windowDefaults are the keys of parts in their own order, the movable
@@ -54,6 +56,17 @@ func windowDefaults(parts []windowPart) []string {
 	keys := make([]string, len(parts))
 	for i, p := range parts {
 		keys[i] = p.key
+	}
+	return keys
+}
+
+// windowOff are the keys of the parts that are hidden as they come.
+func windowOff(parts []windowPart) []string {
+	var keys []string
+	for _, p := range parts {
+		if p.off {
+			keys = append(keys, p.key)
+		}
 	}
 	return keys
 }
@@ -69,7 +82,7 @@ func windowFull(layout []settings.Arranged, parts []windowPart) []settings.Arran
 		byKey[p.key] = p
 	}
 	out := make([]settings.Arranged, 0, len(parts))
-	for _, e := range arrangedInDefault(layout, windowDefaults(parts)) {
+	for _, e := range arrangedInDefault(layout, windowDefaults(parts), windowOff(parts)) {
 		p, ok := byKey[e.Key]
 		if !ok {
 			continue

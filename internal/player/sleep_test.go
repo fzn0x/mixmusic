@@ -62,21 +62,22 @@ func heldAt(id string) func(*Player) bool {
 // last length is kept.
 func TestSleepMinutes(t *testing.T) {
 	quickSleep(t)
+	sleepSecond = 4 * time.Millisecond // a busy computer comes to the fade over 40 ms late
 	var kept []int
 	var mu sync.Mutex
 	h := newHarnessWith(t, Saved{}, func(f *fakeServices) Services { return keeper{f, &mu, &kept} }, func(f *fakeServices) {
-		f.settings.SleepTimer.Fade = 10
+		f.settings.SleepTimer.Fade = 40
 	})
 	h.p.PlayTracks(tracks("a", "b"), 0)
 	h.wait("a playing", playing("a"))
 	start := time.Now()
 	h.p.StartSleep(SleepTimer{Mode: SleepMinutes, N: 1})
 	h.wait("the timer on", func(p *Player) bool { return p.s.Sleep != nil })
-	if st := h.p.State(); st.Sleep.Mode != SleepMinutes || st.Sleep.Ends.Sub(start) < 59*time.Millisecond {
+	if st := h.p.State(); st.Sleep.Mode != SleepMinutes || st.Sleep.Ends.Sub(start) < 59*sleepSecond {
 		t.Errorf("the timer is %+v", st.Sleep)
 	}
 	h.wait("a paused", func(p *Player) bool { return !p.s.Playing && noSleep(p) })
-	if took := time.Since(start); took < 60*time.Millisecond {
+	if took := time.Since(start); took < 60*sleepSecond {
 		t.Errorf("paused after %v", took)
 	}
 	h.wait("the fade back", func(*Player) bool { return h.stream.has("fade back 0s") })
@@ -368,7 +369,7 @@ func TestSleepAddAndCancel(t *testing.T) {
 func TestSleepOnDevice(t *testing.T) {
 	quickDevice(t)
 	h := sleepHarness(t, 30, false, func(f *fakeServices) { f.prepare = onDevice })
-	sleepSecond = 4 * time.Millisecond
+	sleepSecond = 16 * time.Millisecond // a busy computer comes to the fade over 100 ms late
 	h.p.SetVolume(0.5)
 	h.p.PlayTracks([]media.Track{spotifyTrack("1")}, 0)
 	h.wait("the device playing", func(p *Player) bool { return p.connect.active() && p.s.Playing })
@@ -393,7 +394,7 @@ func TestSleepOnDevice(t *testing.T) {
 			steps = append(steps, c)
 		}
 	}
-	// A fade of 120 ms in steps of 4 ms at most, and its last step silent.
+	// A fade of 480 ms in steps of 16 ms at most, and its last step silent.
 	if len(steps) < 3 || len(steps) > 40 || steps[len(steps)-1] != "volume 0" {
 		t.Errorf("the device did %q", calls)
 	}

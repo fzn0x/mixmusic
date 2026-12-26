@@ -4,6 +4,9 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/internal/store"
 )
 
 // stateSettings is the shell's state of Settings and the accounts, which the files of that
@@ -94,6 +97,19 @@ func (s *shell) saveSlid() {
 		s.slideCap = nil
 	}
 	s.save()
+}
+
+// keepSlid keeps in s.set, over the settings refresh just read, what a
+// slider changed and that isn't saved yet: old is what s.set was, made of
+// was. The slider would go back under a finger that holds it still, and
+// what was read be saved as it lifts.
+func (s *shell) keepSlid(was, old settings.Settings) {
+	if len(s.slideSaves) == 0 && !s.slideDue {
+		return
+	}
+	if kept, err := store.Merge(was, s.set, old.Clean()); err == nil {
+		s.set = kept
+	}
 }
 
 // capSlide has what waits for a held slider, the save or the rows, come

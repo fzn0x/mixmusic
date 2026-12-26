@@ -727,7 +727,10 @@ func (s *shell) refresh() {
 	s.set = s.svc.Preferences.Get()
 	// A copy of its own, as the controls change s.set's maps and slices.
 	s.base = s.set.Clean()
-	s.prefs.Set(s.set.Clean())
+	if !first {
+		s.keepSlid(was, old)
+	}
+	s.prefs.Set(s.base.Clean())
 	s.saves.Set(s.savesNow())
 	// Settings changed elsewhere than by the window's controls, which
 	// saved what they changed (save): settings.json edited, another window.

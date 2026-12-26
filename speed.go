@@ -54,6 +54,21 @@ func (s *shell) speedOf() (speed float64, podcasts bool) {
 	return set.SongSpeed, false
 }
 
+// slidSpeed is the speed of the kind of track that plays, as the slider of
+// the speed button's menu has it, which sets it as it goes: the settings
+// save it once it rests, and a finger lifts. It follows s.set's at any
+// change of them.
+func (s *shell) slidSpeed() *ui.Signal[float64] {
+	speed := ui.NewSignal(1.0)
+	ui.WatchFunc(func() float64 {
+		s.prefs.Get()
+		s.play.Get()
+		v, _ := s.playingSpeed()
+		return *v
+	}, func(v, _ float64) { speed.Set(v) }, nil)
+	return speed
+}
+
 // speedLocked tells why the speed of what plays can't change, or "" when
 // it can: Spotify's players, in MixMusic or on Spotify Connect, play its
 // tracks and episodes at their own speed, as a live stream plays as it's
@@ -89,7 +104,7 @@ func (s *shell) speedLocked() string {
 // dims the speed alone.
 func (s *shell) speedButton() {
 	k := &s.lk
-	speed := ui.NewMemo(func() float64 { v, _ := s.speedOf(); return v })
+	speed := s.slidSpeed()
 	why := ui.NewMemo(s.speedLocked)
 	locked := func() bool { return why.Get() != "" && !s.play.Get().Live }
 	dimmed := func() bool { return why.Get() != "" }
@@ -151,8 +166,8 @@ func (s *shell) speedButton() {
 // and a slider for the speeds between and past them; then the pitch of
 // songs (pitch.go). While the speed can't change, as of a live stream,
 // its steps and slider are dimmed, and their tip tells why. speed and why
-// follow the speed and what locks it.
-func (s *shell) speedMenu(anchor ui.Element, open *ui.Signal[bool], speed *ui.Memo[float64], why *ui.Memo[string]) {
+// follow the speed and what locks it, and speed the slider as it goes.
+func (s *shell) speedMenu(anchor ui.Element, open *ui.Signal[bool], speed *ui.Signal[float64], why *ui.Memo[string]) {
 	k := &s.lk
 	title := func() string { _, podcasts := s.speedOf(); return speedTitle(podcasts) }
 	ui.PopoverBase(anchor, open, func(panel ui.Element) {
@@ -182,7 +197,7 @@ func (s *shell) speedMenu(anchor ui.Element, open *ui.Signal[bool], speed *ui.Me
 
 // speedChoices are the speed's part of the speed button's menu: a row for
 // each of speedSteps, and the slider. While locked, they're dimmed.
-func (s *shell) speedChoices(open *ui.Signal[bool], speed *ui.Memo[float64], title func() string, locked func() bool) {
+func (s *shell) speedChoices(open *ui.Signal[bool], speed *ui.Signal[float64], title func() string, locked func() bool) {
 	k := &s.lk
 	for _, step := range speedSteps {
 		on := func() bool { return speed.Get() == step }
@@ -211,16 +226,18 @@ func (s *shell) speedChoices(open *ui.Signal[bool], speed *ui.Memo[float64], tit
 	ui.Box().Style(style.Height(1), style.Margin(4, 6), style.Background(k.border))
 	ui.Row().Style(style.Gap(10), style.Align(style.Center), style.Padding(4, 10)).Children(func() {
 		// The window's arrows keep seeking and setting the volume.
-		x := ui.NewSignal(speed.Peek())
-		ui.Watch(speed.Get, func(v, _ float64) { x.Set(v) })
-		s.stepSlider(x, settings.MinSpeed, settings.MaxSpeed, settings.SpeedStep, style.Grow(1)).Key("speed-slider").KeepFocus().Disabled(locked).
+		s.stepSlider(speed, settings.MinSpeed, settings.MaxSpeed, settings.SpeedStep, style.Grow(1)).Key("speed-slider").KeepFocus().Disabled(locked).
 			Style(style.Grow(1), style.MinWidth(0)).Label(title).OnChange(func() {
+			set, _ := s.playingSpeed()
 			if locked() {
 				// Locked while a finger drags it: back to the speed set.
-				x.Set(speed.Peek())
+				speed.Set(*set)
 				return
 			}
-			s.setSpeed(x.Peek())
+			// Saved once it rests: a phone's window stood still for the
+			// saves of each step it passed (#1749).
+			*set = settings.CleanSpeed(speed.Peek())
+			s.saveSoon("speed")
 		})
 		ui.Text(func() string { return speedLabel(speed.Get()) }).Style(style.FontSize(k.smallSize()), style.FontFeatures("tnum"), style.TextColor(k.muted), style.Width(40), style.TextAlign(style.End), style.SingleLine(true))
 	})

@@ -151,7 +151,7 @@ func TestFingerSliderLocks(t *testing.T) {
 	s := newTestShell(t)
 	locked := ui.NewSignal(false)
 	tt := newTester(t, s, func() {
-		speed := ui.NewMemo(func() float64 { return s.prefs.Get().SongSpeed })
+		speed := ui.NewSignal(s.prefs.Peek().SongSpeed)
 		s.speedChoices(ui.NewSignal(true), speed, locales.SpeedOfSongs, locked.Get)
 	}, 393, 600)
 	tt.Frame()

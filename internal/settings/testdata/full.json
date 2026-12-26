@@ -480,7 +480,7 @@
   "showOnDiscord": false,
   "discordAppId": "123456789012345678",
   "discordActivity": "competing",
-  "discordMemberLine": "second",
+  "discordMemberShows": "first",
   "discordName": "{title} · {artist}",
   "discordFirstLine": "{artist} · {title}",
   "discordSecondLine": "on {album}",

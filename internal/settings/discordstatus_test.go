@@ -1,6 +1,7 @@
 package settings
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 )
@@ -75,16 +76,57 @@ func TestLastfmNowPlayingStartsOn(t *testing.T) {
 	}
 }
 
-// TestDiscordChoices shows the status as it was before its activity, member
-// line, pictures, hover texts and buttons could be chosen, in settings that
-// lack their keys, and keeps what the user chose that Discord takes (#682).
+// TestDiscordMemberLine shows the second line, the artist, in the member
+// list of a new install, and of one that never chose what it shows, whose
+// file up to 0.5.15 says the application's name all the same. What the user
+// chose stays: a line, a name of their own, and since, the name (#1697).
+func TestDiscordMemberLine(t *testing.T) {
+	if got := Default().DiscordMemberLine; got != DiscordMemberSecond {
+		t.Errorf("a new install shows %q", got)
+	}
+	for file, want := range map[string]string{
+		`{}`:                           DiscordMemberSecond,
+		`{"discordMemberLine":"name"}`: DiscordMemberSecond,
+		`{"discordMemberLine":"name","discordName":" "}`:             DiscordMemberSecond,
+		`{"discordMemberLine":"name","discordName":"{title}"}`:       DiscordMemberName,
+		`{"discordName":"{title}"}`:                                  DiscordMemberName,
+		`{"discordMemberLine":"first"}`:                              DiscordMemberFirst,
+		`{"discordMemberLine":"first","discordName":"{title}"}`:      DiscordMemberFirst,
+		`{"discordMemberLine":"second","discordName":"{title}"}`:     DiscordMemberSecond,
+		`{"discordMemberLine":"third"}`:                              DiscordMemberSecond,
+		`{"discordMemberLine":2,"showOnDiscord":true}`:               DiscordMemberSecond,
+		`{"discordMemberShows":"name"}`:                              DiscordMemberName,
+		`{"discordMemberShows":"name","discordMemberLine":"second"}`: DiscordMemberName,
+		`{"discordMemberShows":"second","discordName":"{title}"}`:    DiscordMemberSecond,
+	} {
+		s, err := Decode([]byte(file))
+		if err != nil {
+			t.Fatalf("%s: %v", file, err)
+		}
+		if s.DiscordMemberLine != want {
+			t.Errorf("%s shows %q, want %q", file, s.DiscordMemberLine, want)
+		}
+		// Saved, it stays as it is.
+		data, err := json.Marshal(s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if again, err := Decode(data); err != nil || again.DiscordMemberLine != want {
+			t.Errorf("%s, saved, shows %q, %v, want %q", file, again.DiscordMemberLine, err, want)
+		}
+	}
+}
+
+// TestDiscordChoices shows the status as it was before its activity,
+// pictures, hover texts and buttons could be chosen, in settings that lack
+// their keys, and keeps what the user chose that Discord takes (#682).
 func TestDiscordChoices(t *testing.T) {
 	s, err := Decode([]byte(`{"discordCover":false,"discordServiceBadge":true,"discordListenButton":true}`))
 	if err != nil {
 		t.Fatal(err)
 	}
 	d := s.Desktop
-	if d.DiscordActivity != DiscordListening || d.DiscordMemberLine != DiscordMemberName {
+	if d.DiscordActivity != DiscordListening || d.DiscordMemberLine != DiscordMemberSecond {
 		t.Errorf("activity %q, member line %q", d.DiscordActivity, d.DiscordMemberLine)
 	}
 	// The earlier switches say what the pictures show until they are chosen.
@@ -98,7 +140,7 @@ func TestDiscordChoices(t *testing.T) {
 		t.Errorf("buttons %+v, second on %v", d.DiscordButtons, d.DiscordButton2)
 	}
 
-	s, err = Decode([]byte(`{"discordActivity":"streaming","discordMemberLine":"first","discordLargeImage":"artist","discordSmallImage":"gif",` +
+	s, err = Decode([]byte(`{"discordActivity":"streaming","discordMemberShows":"first","discordLargeImage":"artist","discordSmallImage":"gif",` +
 		`"discordLargeUrl":"http://example.com/a.png","discordSmallUrl":"https://example.com/b.png","discordSmallText":"",` +
 		`"discordButtons":[{"label":"` + strings.Repeat("a", 40) + `","link":"nowhere","url":" https://example.com "},{"link":"album"}]}`))
 	if err != nil {

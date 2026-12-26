@@ -12,6 +12,7 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"runtime"
 	"strings"
 	"time"
 
@@ -154,6 +155,16 @@ func (a *App) ReleaseVideoPage(page *mygo.Page) { a.videoPage.CompareAndSwap(pag
 // replace it.
 var callerPage = mygo.CallerPage
 
+// videoPageOrigin is the origin of the page of the picture, a file of the
+// app's frontend.
+var videoPageOrigin = videoPageOriginOn(runtime.GOOS)
+
+// videoPageOriginOn is videoPageOrigin on goos: MyGo serves the frontend
+// by its own scheme, as schemeURLOn has it.
+func videoPageOriginOn(goos string) string {
+	return strings.TrimSuffix(schemeURLOn(goos, "mygo"), "/")
+}
+
 // videoHandler serves the picture of music videos to their page, and to no
 // other: Google's sign-in, or the page of MixMusic's own Spotify device,
 // could otherwise make MixMusic find streams, and fetch them.
@@ -162,6 +173,14 @@ func (a *App) videoHandler() http.Handler {
 		if page := a.videoPage.Load(); page == nil || callerPage(r.Context()) != page {
 			http.Error(w, "forbidden", http.StatusForbidden)
 			return
+		}
+		// The page is of another origin than this scheme, and a web view
+		// keeps the answer from it unless the answer allows that origin.
+		// MyGo allows the app's pages, but on Android it doesn't take
+		// https://mygo.localhost for one, and no picture played (#1784).
+		const allow = "Access-Control-Allow-Origin"
+		if h := w.Header(); h.Get(allow) == "" {
+			h.Set(allow, videoPageOrigin)
 		}
 		if strings.HasPrefix(r.URL.Path, clipPath) {
 			a.serveClip(w, r)

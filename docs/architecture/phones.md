@@ -774,7 +774,10 @@ bar or side panel:
   starts (`AutoplayAllow`): phones' web views play nothing a page starts
   by itself otherwise. Android's WebView serves the app's schemes at
   `https://<scheme>.localhost`, where the streams' addresses go there
-  (`schemeURLOn`): the engine reads an address by its path alone.
+  (`schemeURLOn`): the engine reads an address by its path alone. The
+  picture's page, at `https://mygo.localhost` there, fetches from another
+  origin, which MyGo allows the app's pages on every system but Android:
+  `videoHandler` allows it itself (#1784).
 - Along the foot, a bar with Home, Search, Library and More (`footTabs`). It
   looks as MyGo's `mobile.BottomBar`, but its tabs are buttons on a phone:
   MyGo never tells Android which of its own bar's tabs is chosen

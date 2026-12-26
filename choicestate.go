@@ -1,8 +1,6 @@
 package main
 
 import (
-	"slices"
-
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -74,17 +72,5 @@ func (s *shell) asChoices(group ui.Element, label string, o ui.Orientation) ui.E
 // asChoice has screen readers read b, which chooses one of a group's choices
 // (asChoices), as a radio button, chosen while on. click chooses it.
 func (s *shell) asChoice(b ui.Element, on func() bool, click func()) ui.Element {
-	return b.Role(ui.RoleRadio).Checked(on).OnClick(click).OnKey(func(ev ui.KeyEvent) bool {
-		// MyGo gives a radio button's Enter to the window's shortcuts first,
-		// where it gives a button's to the button: a command the user gave
-		// Enter would run in place of what Tab reached (pointerKeys).
-		if ev.Key != ui.KeyEnter || ev.Mods != 0 || !b.FocusVisible() ||
-			!slices.ContainsFunc(s.plainKeys, func(k plainKey) bool { return k.key == ui.KeyEnter }) {
-			return false
-		}
-		if !ev.Repeat {
-			click()
-		}
-		return true
-	})
+	return s.enterClicks(b.Role(ui.RoleRadio).Checked(on), click)
 }

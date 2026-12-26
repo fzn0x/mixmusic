@@ -429,6 +429,17 @@ def app_env(profile, extra=None):
     return env
 
 
+def stop_hung(p):
+    """Ends MixMusic, p, which hangs. At SIGQUIT, Go writes where each
+    goroutine is to p's log, and ends it."""
+    p.send_signal(signal.SIGQUIT)
+    try:
+        p.wait(10)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        p.wait()
+
+
 def windows(pid):
     """The visible windows of pid, the largest first, as (id, x, y, w, h)."""
     found = []
@@ -507,8 +518,8 @@ def capture_run(c, mixmusic, profile, out):
         try:
             code = p.wait(timeout=180)
         except subprocess.TimeoutExpired:
-            p.kill()
-            code = "still running after 180 s"
+            stop_hung(p)
+            code = "still running after 180 s: capture-run.log has its goroutines"
     c.add("Capture mode: MixMusic starts, saves its frames and quits", code == 0, f"exit {code}")
     for name in ["01-home", "02-settings-about", "03-now-playing"]:
         path = os.path.join(shots, name + ".png")
@@ -875,7 +886,7 @@ class Session:
             try:
                 self.app.wait(10)
             except subprocess.TimeoutExpired:
-                self.app.kill()
+                stop_hung(self.app)
         self.log.close()
         for name in ["mixmusic.log", "crash.log"]:
             path = os.path.join(self.profile, "logs", name)

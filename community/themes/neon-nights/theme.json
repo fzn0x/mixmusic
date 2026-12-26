@@ -4,6 +4,8 @@
   "version": "1.1.0",
   "author": "MixMusic community",
   "description": "Electric magenta and violet tiles on deep indigo.",
+  "tags": ["colorful", "neon"],
+  "license": "MIT OR GPL-3.0-only",
   "scheme": "dark",
   "colors": {
     "bg": "#0b0618",

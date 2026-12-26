@@ -4,6 +4,14 @@
   "version": "1.0.0",
   "author": "abuamar142",
   "description": "The classic Dracula palette: violet accent, pink and cyan tiles on a deep charcoal ground.",
+  "tags": ["colorful"],
+  "license": "MIT OR GPL-3.0-only",
+  "basedOn": {
+    "name": "Dracula",
+    "author": "Dracula Theme",
+    "url": "https://github.com/dracula/dracula-theme",
+    "license": "MIT"
+  },
   "scheme": "dark",
   "colors": {
     "bg": "#282a36",

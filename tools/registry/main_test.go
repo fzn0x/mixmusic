@@ -2,8 +2,13 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
+	"maps"
 	"os"
 	"path/filepath"
+	"reflect"
+	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -37,5 +42,115 @@ func TestThemeContrast(t *testing.T) {
 	_, err = collect(filepath.Dir(filepath.Dir(dir)), addons.KindTheme, nil, 0)
 	if err == nil || !strings.Contains(err.Error(), "themes/"+id+": text-muted #95a69e on bg") {
 		t.Errorf("a theme whose muted text doesn't read: %v", err)
+	}
+}
+
+// TestThemesTellOfThemselves has the registry tell what each theme does of
+// itself, its scheme too, and refuses a theme that tells a thing wrong.
+func TestThemesTellOfThemselves(t *testing.T) {
+	community := filepath.Join("..", "..", "community")
+	themes, err := collect(community, addons.KindTheme, nil, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(filepath.Join(community, "registry-2.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var reg addons.Registry
+	if err := json.Unmarshal(data, &reg); err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range themes {
+		listed, _ := reg.Find(addons.KindTheme, e.ID)
+		if !reflect.DeepEqual(listed.Facts, e.Facts) || listed.Scheme != e.Scheme {
+			t.Errorf("%s: the registry tells %q, %+v, and the theme %q, %+v", e.ID, listed.Scheme, listed.Facts, e.Scheme, e.Facts)
+		}
+	}
+
+	const id = "paper-mint"
+	theme, err := os.ReadFile(filepath.Join(community, "themes", id, "theme.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := filepath.Join(t.TempDir(), "themes", id)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct{ from, to, says string }{
+		{`"calm"`, `"serene"`, `tag "serene" is unknown`},
+		{`"tags":`, `"tag":`, `unknown field "tag"`},
+		{`"license":`, `"licence":`, `unknown field "licence"`},
+	} {
+		wrong := bytes.Replace(theme, []byte(c.from), []byte(c.to), 1)
+		if bytes.Equal(wrong, theme) {
+			t.Fatalf("paper-mint has no %s any more: change the test's", c.from)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "theme.json"), wrong, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		_, err = collect(filepath.Dir(filepath.Dir(dir)), addons.KindTheme, nil, 0)
+		if err == nil || !strings.Contains(err.Error(), "themes/"+id+": ") || !strings.Contains(err.Error(), c.says) {
+			t.Errorf("a theme with %s: %v", c.to, err)
+		}
+	}
+}
+
+// TestOlderVersionsInstallThem holds the community's themes to what MixMusic
+// 0.5.0 to 0.5.16 install. They pass over a field they don't know at the top
+// level of theme.json, but refuse a theme with another color than these 18, a
+// color written another way, or an option of another type: a new field goes at
+// the top level, never inside "colors". The rules here are those versions', of
+// colors, typefaces, the radius, the files and the types of options, written
+// out: don't change them with today's.
+func TestOlderVersionsInstallThem(t *testing.T) {
+	keys := []string{"accent", "accent-text", "bg", "border", "danger", "spotify", "success", "surface", "surface-2", "surface-3",
+		"text", "text-muted", "tile-1", "tile-2", "tile-3", "tile-4", "tile-text", "youtube"}
+	color := regexp.MustCompile(`^(#[0-9a-fA-F]{3,8}|(?:rgb|rgba|hsl|hsla|oklch|oklab)\([0-9a-zA-Z.,%/ +-]{1,60}\)|transparent)$`)
+	font := regexp.MustCompile(`^[A-Za-z0-9 ,"'_-]{0,200}$`)
+	radius := regexp.MustCompile(`^(?:\d{1,3}(?:\.\d+)?(?:px|rem|em))?$`)
+	name := regexp.MustCompile(`^[A-Za-z0-9_-][A-Za-z0-9._-]*(?:/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$`)
+	files, err := filepath.Glob(filepath.Join("..", "..", "community", "themes", "*", "theme.json"))
+	if err != nil || len(files) == 0 {
+		t.Fatalf("%d themes: %v", len(files), err)
+	}
+	for _, file := range files {
+		data, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var theme struct {
+			ID, Name, Version, Author, Description, Scheme, Radius, Preview string
+
+			Colors  map[string]string
+			Fonts   struct{ Body, Display string }
+			Options []struct{ Type string }
+			Files   []string
+		}
+		if err := json.Unmarshal(data, &theme); err != nil {
+			t.Errorf("%s: %v", file, err)
+			continue
+		}
+		if got := slices.Sorted(maps.Keys(theme.Colors)); !slices.Equal(got, keys) {
+			t.Errorf("%s: older versions install a theme of the colors %q alone, not %q", theme.ID, keys, got)
+		}
+		for key, c := range theme.Colors {
+			if !color.MatchString(c) {
+				t.Errorf("%s: older versions don't read colors.%s, %q", theme.ID, key, c)
+			}
+		}
+		if !font.MatchString(theme.Fonts.Body) || !font.MatchString(theme.Fonts.Display) || !radius.MatchString(theme.Radius) {
+			t.Errorf("%s: older versions don't read its fonts, %q, or its radius, %q", theme.ID, theme.Fonts, theme.Radius)
+		}
+		for _, f := range theme.Files {
+			if !name.MatchString(f) {
+				t.Errorf("%s: older versions don't install a file named %q", theme.ID, f)
+			}
+		}
+		for _, o := range theme.Options {
+			if !slices.Contains([]string{"toggle", "select", "color", "range"}, o.Type) {
+				t.Errorf("%s: older versions don't know an option of type %q", theme.ID, o.Type)
+			}
+		}
 	}
 }

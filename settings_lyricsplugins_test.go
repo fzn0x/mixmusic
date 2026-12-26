@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"slices"
+	"sync"
 	"testing"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -20,9 +21,23 @@ func TestLyricsSourcesOfPlugins(t *testing.T) {
 	// The window follows the app as the plugin's source comes and goes, and not
 	// as a row drags: the apps of other tests tell it of their changes too, and
 	// one told between the press and the drag made the rows again, which ended it.
+	// Such an app may have read who to tell while this one still followed, and
+	// tell it only later.
 	followed := func(change func()) {
-		defer s.a.Watch(func() { s.update(s.refresh) })()
+		var mu sync.Mutex
+		follows := true
+		stop := s.a.Watch(func() {
+			mu.Lock()
+			defer mu.Unlock()
+			if follows {
+				s.update(s.refresh)
+			}
+		})
 		change()
+		stop()
+		mu.Lock()
+		follows = false
+		mu.Unlock()
 	}
 	add := func() (remove func()) {
 		var gone func()

@@ -1,10 +1,16 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -115,25 +121,90 @@ func TestIPadFolderSaysWhetherOpen(t *testing.T) {
 	}
 }
 
-// TestIPhoneHeadersSayWhetherOpen opens Show as a table on Stats, which an
-// iPhone reads as closed, then as open.
+// TestIPhoneHeadersSayWhetherOpen opens Show as a table and Show as a list
+// on Stats, which an iPhone reads as buttons, closed, then open.
 func TestIPhoneHeadersSayWhetherOpen(t *testing.T) {
 	asIPhone(t, true)
-	s, _ := pseudoShell(t)
-	tt := testerOf(t, s, 820, 2400)
-	show(s, tt, "/stats")
-	settle(tt)
-	for _, want := range []string{locales.VoiceOverClosed(), locales.VoiceOverOpen()} {
-		header, ok := tt.AccessByRole(ui.RoleDisclosure, s.lk.words(locales.StatsShowTable()))
-		if !ok || header.Value != want {
-			t.Errorf("the header of Stats' table says %q, not %q (found %v)", header.Value, want, ok)
+	s := tasteShell(t, tastePlays())
+	tt := testerOf(t, s, 820, 2800)
+	showTaste(s, tt)
+	tasteMap(t, s, tt)
+	for _, name := range []string{s.lk.words(locales.StatsShowTable()), s.lk.words(locales.StatsTasteShowList())} {
+		for _, want := range []string{locales.VoiceOverClosed(), locales.VoiceOverOpen()} {
+			if header, ok := tt.AccessByRole(ui.RoleButton, name); !ok || header.Value != want {
+				t.Errorf("the header %q says %q, not %q (a button: %v)", name, header.Value, want, ok)
+			}
+			click(t, s, tt, name)
+			settle(tt)
 		}
-		for _, a := range tt.AccessAll() {
-			if a.Role == ui.RoleDisclosure && a.Value == "" {
-				t.Errorf("the header %q doesn't say whether it's open", a.Name)
+	}
+	for _, a := range tt.AccessAll() {
+		if a.Role == ui.RoleDisclosure {
+			t.Errorf("VoiceOver doesn't hear that the header %q is a button", a.Name)
+		}
+	}
+}
+
+// TestIPhoneDrawnBoxesSayTheirState reads the check boxes the app draws
+// itself, that select songs and entries and that tag, which say On or Off on
+// an iPhone as the others do.
+func TestIPhoneDrawnBoxesSayTheirState(t *testing.T) {
+	asIPhone(t, true)
+	s := newTestShell(t)
+	s.p.PlayTracks(testTracks[:2], 0)
+	s.settle(t, func(st player.State) bool { return st.Playing })
+	queue := s.p.State().Queue
+	s.pickIn("songs")
+	s.pickSet(testTracks[0], true)
+	s.queuePick(queue[1].UID, true)
+	tt := partTester(t, s, func() {
+		for i := range 2 {
+			s.pickBox("songs", i, testTracks[i], testTracks[:2])
+			s.queuePickBox(queue[i].UID, queue[i])
+		}
+		s.checkRow("work", "Work out", "", false, nil, func(bool) {})
+		s.checkRow("run", "Run", "", true, nil, func(bool) {})
+	}, 390, 600)
+	tt.Frame()
+	var says []string
+	for _, a := range tt.AccessAll() {
+		if a.Role == ui.RoleCheckBox {
+			says = append(says, a.Name+", "+a.Value)
+		}
+	}
+	first, second := locales.TrackSelectRow(testTracks[0].Title), locales.TrackSelectRow(testTracks[1].Title)
+	if want := []string{first + ", On", first + ", Off", second + ", Off", second + ", On", "Work out, Off", "Run, On"}; !slices.Equal(says, want) {
+		t.Errorf("the check boxes say\n%q\nwant\n%q", says, want)
+	}
+}
+
+// TestSwitchesAreTold has the app make no switch nor check box without
+// tellsOn.
+func TestSwitchesAreTold(t *testing.T) {
+	made := regexp.MustCompile(`ui\.(Switch|Checkbox)(Base)?\(`)
+	files, err := filepath.Glob("*.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := 0
+	for _, name := range files {
+		if strings.HasSuffix(name, "_test.go") {
+			continue
+		}
+		data, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i, line := range strings.Split(string(data), "\n") {
+			if !made.MatchString(line) {
+				continue
+			}
+			if found++; !strings.Contains(line, "tellsOn(") {
+				t.Errorf("%s:%d makes a control whose state VoiceOver doesn't say: use switchOf, checkboxOf or checkboxBase", name, i+1)
 			}
 		}
-		click(t, s, tt, s.lk.words(locales.StatsShowTable()))
-		settle(tt)
+	}
+	if found != 3 {
+		t.Errorf("%d lines make switches and check boxes, want the 3 of the helpers", found)
 	}
 }

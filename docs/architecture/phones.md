@@ -984,9 +984,9 @@ while it loads (`titleByHead`).
 
 On iPhones and iPads a switch, a check box and the header of what opens in
 a page tell their state in words, as their value (`tellsOn`, `tellsOpen`,
-`voiceover.go`, #1667): MyGo gives VoiceOver plain buttons there
-(egoist/mygo#4576). Make a switch with `switchOf` and a check box with
-`checkboxOf`, which do it.
+`voiceover.go`, #1667): MyGo doesn't tell VoiceOver what is off, nor what is
+open (egoist/mygo#4576). Make a switch with `switchOf`, a check box with
+`checkboxOf`, and one the app draws itself with `checkboxBase`, which do it.
 
 ## Configuration
 

@@ -74584,8 +74584,8 @@ func (msgs Messages) VideosSongsDesc() string {
 // in the language the app shows.
 //
 // VoiceOver, the iPhone's screen reader, says it after the name of a part
-// of a page that opens and closes, as a folder of the library or Show as a
-// table on Stats, while it is closed. A state, not an action.
+// of a page that opens and closes, as a folder of the sidebar's Your mixes
+// or Show as a table on Stats, while it is closed. A state, not an action.
 func VoiceOverClosed() string {
 	return Catalog.Say("voiceOverClosed", nil)
 }
@@ -74594,8 +74594,8 @@ func VoiceOverClosed() string {
 // in the language of msgs.
 //
 // VoiceOver, the iPhone's screen reader, says it after the name of a part
-// of a page that opens and closes, as a folder of the library or Show as a
-// table on Stats, while it is closed. A state, not an action.
+// of a page that opens and closes, as a folder of the sidebar's Your mixes
+// or Show as a table on Stats, while it is closed. A state, not an action.
 func (msgs Messages) VoiceOverClosed() string {
 	return Catalog.Format(msgs.locale, "voiceOverClosed", nil)
 }
@@ -74640,8 +74640,8 @@ func (msgs Messages) VoiceOverOn() string {
 // in the language the app shows.
 //
 // VoiceOver, the iPhone's screen reader, says it after the name of a part
-// of a page that opens and closes, as a folder of the library or Show as a
-// table on Stats, while it is open. A state, not an action.
+// of a page that opens and closes, as a folder of the sidebar's Your mixes
+// or Show as a table on Stats, while it is open. A state, not an action.
 func VoiceOverOpen() string {
 	return Catalog.Say("voiceOverOpen", nil)
 }
@@ -74650,8 +74650,8 @@ func VoiceOverOpen() string {
 // in the language of msgs.
 //
 // VoiceOver, the iPhone's screen reader, says it after the name of a part
-// of a page that opens and closes, as a folder of the library or Show as a
-// table on Stats, while it is open. A state, not an action.
+// of a page that opens and closes, as a folder of the sidebar's Your mixes
+// or Show as a table on Stats, while it is open. A state, not an action.
 func (msgs Messages) VoiceOverOpen() string {
 	return Catalog.Format(msgs.locale, "voiceOverOpen", nil)
 }

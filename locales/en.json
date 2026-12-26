@@ -21943,7 +21943,7 @@
   },
   "voiceOverClosed": "Closed",
   "@voiceOverClosed": {
-    "description": "VoiceOver, the iPhone's screen reader, says it after the name of a part of a page that opens and closes, as a folder of the library or Show as a table on Stats, while it is closed. A state, not an action."
+    "description": "VoiceOver, the iPhone's screen reader, says it after the name of a part of a page that opens and closes, as a folder of the sidebar's Your mixes or Show as a table on Stats, while it is closed. A state, not an action."
   },
   "voiceOverOff": "Off",
   "@voiceOverOff": {
@@ -21955,7 +21955,7 @@
   },
   "voiceOverOpen": "Open",
   "@voiceOverOpen": {
-    "description": "VoiceOver, the iPhone's screen reader, says it after the name of a part of a page that opens and closes, as a folder of the library or Show as a table on Stats, while it is open. A state, not an action."
+    "description": "VoiceOver, the iPhone's screen reader, says it after the name of a part of a page that opens and closes, as a folder of the sidebar's Your mixes or Show as a table on Stats, while it is open. A state, not an action."
   },
   "volumeCurveDescription": "Natural gives the volume slider even steps of loudness: each tenth of it is 6 dB. On Linear, the level grows evenly along the slider, so its middle is half the level, 6 dB down. Spotify tracks play on the same curve.",
   "volumeCurveGroup": "Volume",

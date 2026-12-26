@@ -289,6 +289,21 @@ func TestMatugenTemplate(t *testing.T) {
 	}
 }
 
+// TestThemeFactsDocs has docs/themes.md name each tag a theme may take, and the
+// license. It's here as the checks of a change to the docs alone run this
+// package's tests.
+func TestThemeFactsDocs(t *testing.T) {
+	doc, err := os.ReadFile(filepath.Join("..", "..", "docs", "themes.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, word := range append([]string{addons.License}, addons.Tags...) {
+		if !bytes.Contains(doc, []byte("`"+word+"`")) {
+			t.Errorf("docs/themes.md doesn't name %q", word)
+		}
+	}
+}
+
 // TestMatugenTemplateDocs finds the template in docs/themes.md as
 // MatugenTemplate has it, which Settings copies.
 func TestMatugenTemplateDocs(t *testing.T) {

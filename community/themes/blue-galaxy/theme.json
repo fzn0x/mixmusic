@@ -4,6 +4,8 @@
   "version": "1.0.0",
   "author": "fraxzu",
   "description": "A deep-space dark theme: starlight ink, cyan star accent and cobalt nebula tiles on midnight navy.",
+  "tags": ["cool", "space"],
+  "license": "MIT OR GPL-3.0-only",
   "scheme": "dark",
   "colors": {
     "bg": "#040a2c",

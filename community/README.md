@@ -26,7 +26,10 @@ and stays as it is.
 3. List every file of the folder in the manifest's `files`: for a plugin,
    the JavaScript its TypeScript compiles to (`index.js`), not the
    TypeScript itself. Git leaves the JavaScript out: don't commit it.
-4. Compile the plugins, update the registry, and check it:
+4. For a theme, say what kind it is and where it comes from, with `tags`,
+   `license` and, if you made it from another theme or palette, `basedOn`:
+   [About the theme](../docs/themes.md#about-the-theme).
+5. Compile the plugins, update the registry, and check it:
 
    ```sh
    bun install
@@ -35,7 +38,7 @@ and stays as it is.
    go run ./tools/registry -check
    ```
 
-5. Open a pull request titled `feat(community): add the <name> theme` (or
+6. Open a pull request titled `feat(community): add the <name> theme` (or
    plugin), with a screenshot of it in MixMusic.
 
 To update your add-on, change its files, raise its `version`, run the
@@ -51,6 +54,8 @@ marketplace.
   `tools/registry -check` measures the colors: it refuses
   [a pair that doesn't read](../docs/themes.md#colors), and names the
   nearest color that does.
+- Themes: one made from someone else's theme or palette credits it in
+  `basedOn`, and that one's license allows it.
 - Plugins: the code is readable (no minified or obfuscated code), loads
   nothing from other servers unless its `permissions` say `network` and the
   description says why, and cleans up after itself. Plugins can use the

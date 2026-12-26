@@ -34,6 +34,10 @@ type Entry struct {
 	Files []string `json:"files"`
 	// Preview is an image of the add-on, relative to its folder.
 	Preview string `json:"preview,omitempty"`
+	// Scheme is a theme's, "dark" or "light", and Facts what it tells of
+	// itself.
+	Scheme string `json:"scheme,omitempty"`
+	Facts
 	// Colors are a theme's colors, which the app shows as swatches.
 	Colors map[string]string `json:"colors,omitempty"`
 	// Permissions are those a plugin declares, and API the version of the
@@ -116,7 +120,7 @@ func (m *Manager) FetchRegistry(ctx context.Context, url string) (Registry, erro
 		return Registry{}, fmt.Errorf("addons: fetching the registry: %w", err)
 	}
 	var r Registry
-	if err := json.Unmarshal(data, &r); err != nil {
+	if err := json.Unmarshal(data, &r); err != nil && !inAnEntry(err) {
 		return Registry{}, fmt.Errorf("addons: the registry is not valid JSON: %w", err)
 	}
 	if r.BaseURL == "" {
@@ -133,6 +137,10 @@ func (m *Manager) FetchRegistry(ctx context.Context, url string) (Registry, erro
 		out := []Entry{}
 		for _, e := range in {
 			if e.validate(kind) == nil {
+				if e.Scheme != "dark" && e.Scheme != "light" {
+					e.Scheme = ""
+				}
+				e.Facts = e.Facts.known()
 				out = append(out, e)
 			}
 		}
@@ -140,6 +148,15 @@ func (m *Manager) FetchRegistry(ctx context.Context, url string) (Registry, erro
 	}
 	r.Themes, r.Plugins = keep(KindTheme, r.Themes), keep(KindPlugin, r.Plugins)
 	return r, nil
+}
+
+// inAnEntry reports whether err, of reading a registry, is a field of an
+// add-on's of another type than it has here, as a newer registry may have.
+// json reads the rest, and leaves that field empty: the add-on goes without
+// it, or is left out when it needs it.
+func inAnEntry(err error) bool {
+	var wrong *json.UnmarshalTypeError
+	return errors.As(err, &wrong) && (strings.HasPrefix(wrong.Field, "themes.") || strings.HasPrefix(wrong.Field, "plugins."))
 }
 
 // Install downloads an add-on of the registry into the user's add-ons,

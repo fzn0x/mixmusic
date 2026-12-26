@@ -3,7 +3,14 @@
 - **`internal/addons`** validates theme and plugin manifests, lists the
   built-in and installed add-ons, and installs add-ons from the community
   registry. `Theme.CheckContrast` measures the colours a theme's words are
-  read in, for `tools/registry` and the built-in themes' test.
+  read in, for `tools/registry` and the built-in themes' test. `Facts` is
+  what a theme tells of itself, its tags, license, origin and page
+  (`facts.go`): `tools/registry` checks them (`ParseFacts`) and copies them
+  to the registry, with the theme's `scheme`. The app never refuses a theme
+  for them, and leaves out of the registry's those it doesn't know.
+  A new field of a theme goes at the top level of `theme.json`, never inside
+  `colors`, where older versions refuse a key they don't know
+  (`TestOlderVersionsInstallThem`).
 - **`internal/colors`** reads colours as themes write them, and measures
   how they read on one another, as WCAG does: for that check, and for the
   interface, whose short names for it are in the main package's `color.go`.

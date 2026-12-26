@@ -229,6 +229,19 @@ the network went for a moment (#1590). A TV's remote no longer gets stuck
   or moves with it to another host, no longer stays shown as free to
   write, and the chat's messages keep their order, when the host's word
   comes in as the chat is read.
+- The slider of the speed button's menu moves with your finger on phones.
+  It saved the settings at every step it passed, which held MixMusic still
+  for seconds after a drag (#1749).
+- The number beside the pitch slider of the speed button's menu changes as
+  you drag the slider, not once you let go (#1750).
+- A Spotify track that plays from YouTube Music no longer plays a cover by
+  another singer, or a song that shares only "give" and the end of "Don't"
+  with its title, in its place. A wrong match kept from before is looked up
+  again. If you downloaded a track with the wrong song, choose Find another
+  YouTube Music match in its menu (#1751).
+- When a room of Listen with friends ends just as your router is asked to
+  let friends outside your network in, the router no longer keeps the port
+  forwarded for up to half an hour.
 
 ## [0.5.15] - 2026-12-24
 

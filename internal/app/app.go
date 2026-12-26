@@ -672,6 +672,8 @@ func New(opts Options) (*App, error) {
 	a.colors = newMemo[string](500)
 	a.addons = addons.NewManager(filepath.Join(opts.DataDir, "addons"), opts.Builtin)
 	a.storage = addons.NewStorage(filepath.Join(opts.DataDir, "addons", ".storage"))
+	// The downloads left waiting go on at once, before apply.
+	a.proxy.SetFormat(stream.Format(s.StreamFormat))
 	a.openDownloads(s.DownloadsFolder)
 	a.cache.SetProtected(a.cacheProtected)
 	if err := a.openLocalFiles(); err != nil {

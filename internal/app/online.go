@@ -127,11 +127,12 @@ func (a *App) setMetered(metered bool) {
 	a.followQuality(s)
 }
 
-// applyQuality has the streams found from now on take the quality of the
-// settings s, over the connection there is, and 5.1 surround with it
-// (surroundAside).
+// applyQuality has the streams found from now on take the quality and the
+// format of the settings s, over the connection there is, and 5.1 surround
+// with them (surroundAside).
 func (a *App) applyQuality(s settings.Settings) {
 	a.resolver.SetQuality(stream.Quality(a.streamQuality(s)))
+	a.proxy.SetFormat(stream.Format(s.StreamFormat))
 	// 5.1 takes yt-dlp, which phones don't run: its switch hides there,
 	// and settings brought over from a computer don't turn it on.
 	aside := a.surroundAside(s)
@@ -140,6 +141,9 @@ func (a *App) applyQuality(s settings.Settings) {
 		p.ForgetSurroundFound()
 	}
 }
+
+// asksForAAC reports whether the streams are asked for in AAC (#1622).
+func (a *App) asksForAAC() bool { return a.resolver.Format() == stream.FormatAAC }
 
 // streamQuality is the quality the streams take under the settings s:
 // Quality's, or, over a metered connection, as a phone's mobile data, the

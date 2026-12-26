@@ -86,6 +86,10 @@ type Options struct {
 	// downloads in as it is added (#663): an audio track's language, or ""
 	// for a video's original audio.
 	Language func() string
+	// AAC, when set, tells whether the settings ask for AAC (#1622), as the
+	// Fetcher then gives: a copy in Opus of the Cache's isn't taken, but at
+	// data saver, which has no AAC.
+	AAC func() bool
 }
 
 // These are the times the manager keeps; tests shorten them.

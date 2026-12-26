@@ -35,7 +35,8 @@ func (a *App) openDownloads(folder string) {
 		// What's asked for while an SD card that holds them is out waits
 		// on the device (#1440).
 		Pending: filepath.Join(a.opts.DataDir, "downloads-waiting.json"), Default: a.defaultDownloads(),
-		Hides: a.hidesExplicit, Done: a.downloadDone, Language: a.audioLanguage}
+		Hides: a.hidesExplicit, Done: a.downloadDone, Language: a.audioLanguage,
+		AAC: a.asksForAAC}
 	a.downloads = downloads.Open(folder, o)
 	a.proxy.Kept = a.downloads
 	a.watchDownloads(a.downloads)

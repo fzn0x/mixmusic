@@ -43,6 +43,7 @@ type raisedApp struct {
 	asked     atomic.Int32
 	lost      atomic.Bool // the network
 	refuses   atomic.Bool // YouTube, any audio
+	aac       atomic.Bool // YouTube has "a" of a song in AAC, signed out
 }
 
 // halfWriter answers with the first half of what it's given, and with the other
@@ -67,7 +68,7 @@ const raisedSong = "raisedaaaaa"
 
 func newRaisedApp(t *testing.T, held stream.Quality, fn func(*settings.Settings)) *raisedApp {
 	t.Helper()
-	files := map[string][]byte{"saver": bytes.Repeat([]byte("s"), 4000), "normal": bytes.Repeat([]byte("n"), 5000), "best": bytes.Repeat([]byte("B"), 6000)}
+	files := map[string][]byte{"saver": bytes.Repeat([]byte("s"), 4000), "normal": bytes.Repeat([]byte("n"), 5000), "best": bytes.Repeat([]byte("B"), 6000), "aac": bytes.Repeat([]byte("a"), 5500)}
 	released := make(chan struct{})
 	n := &raisedApp{let: sync.OnceFunc(func() { close(released) })}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -87,12 +88,15 @@ func newRaisedApp(t *testing.T, held stream.Quality, fn func(*settings.Settings)
 		return []*http.Cookie{{Name: "LOGIN_INFO", Value: "made-up-login"}, {Name: "SAPISID", Value: "made-up-sapisid"}}
 	}
 	r.Run = func(ctx context.Context, args ...string) ([]byte, error) {
-		name, ext := "normal", "webm"
+		name, ext, codec := "normal", "webm", "opus"
+		selector := args[slices.Index(args, "-f")+1]
 		switch {
 		case r.Quality() == stream.QualitySaver:
 			name = "saver"
 		case slices.Contains(args, "--cookies"):
 			name, ext = "best", "m4a"
+		case n.aac.Load() && strings.Index(selector, "mp4a.40.2") < strings.Index(selector, "opus"):
+			name, ext, codec = "aac", "m4a", "mp4a.40.2"
 		}
 		n.begun.Add(1)
 		if name != "saver" {
@@ -105,8 +109,8 @@ func newRaisedApp(t *testing.T, held stream.Quality, fn func(*settings.Settings)
 				return nil, ctx.Err()
 			}
 		}
-		return fmt.Appendf(nil, `{"url": "%s/%s?expire=%d", "ext": "%s", "acodec": "opus", "filesize": %d, "available_at": %d}`,
-			srv.URL, name, time.Now().Add(6*time.Hour).Unix(), ext, len(files[name]), time.Now().Add(n.later).Unix()), nil
+		return fmt.Appendf(nil, `{"url": "%s/%s?expire=%d", "ext": "%s", "acodec": %q, "filesize": %d, "available_at": %d}`,
+			srv.URL, name, time.Now().Add(6*time.Hour).Unix(), ext, codec, len(files[name]), time.Now().Add(n.later).Unix()), nil
 	}
 	dir := t.TempDir()
 	lib, err := library.Open(filepath.Join(dir, "library.json"))

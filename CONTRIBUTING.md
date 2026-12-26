@@ -358,6 +358,13 @@ signed with the key whose public half is `updates.publicKey` in
 `MYGO_UPDATER_PRIVATE_KEY` secret, which the workflow signs with. Without it, the
 release has no update files and apps stay on the version they have.
 
+The update files name a patch from each of the releases before, up to three,
+which their copies download in place of the whole app. The build makes them from
+those releases' archives, on Linux and macOS with a `mygo` that
+[tools/mygocli](tools/mygocli) builds, as their files' names aren't MyGo's. When
+a system has no patch from the release before, a dry run fails, and a release
+goes out with a warning on its run's page.
+
 ### The store listing
 
 [fastlane/metadata/android](fastlane/metadata/android) holds what F-Droid's

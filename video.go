@@ -732,19 +732,17 @@ func (s *shell) videoSleeveOf(t, rec media.Track, boxW, boxH float32, larger boo
 	})
 }
 
-// onMetered tells whether the connection is metered, and videoSaver whether data
-// saver has the picture play its smallest. Tests replace them.
-var (
-	onMetered  = (*app.System).Metered
-	videoSaver = (*app.System).VideoSaver
-)
+// videoSaver tells whether data saver has the picture play its smallest. Tests
+// replace it.
+var videoSaver = (*app.System).VideoSaver
 
 // videoAskOf is what the stream of rec's picture is picked for in the
 // view larger tells, or the full-screen player's while it shows: the
 // height the user chose for the connection there is, or, for a picture that
-// didn't play at that, the one it stepped down to.
+// didn't play at that, the one it stepped down to. What shows it is made again
+// as the connection changes.
 func (s *shell) videoAskOf(rec media.Track, larger bool) videoAsk {
-	chosen, _ := s.set.MusicVideoQualityIn(onMetered(s.svc.System))
+	chosen, _ := s.set.MusicVideoQualityIn(s.metered.Get())
 	ask := videoAsk{larger: larger, full: s.full.open, window: s.isMini() && s.mini.video, lines: chosen, chosen: chosen,
 		saver: videoSaver(s.svc.System, s.set)}
 	if n := s.video.stepped[steppedFrom{rec.ID, chosen}]; n > 0 {
@@ -1296,20 +1294,24 @@ func (s *shell) toggleLargerVideo() {
 // a height of its own (#1620), the menu chooses that one, and Same as Video
 // quality takes Auto's place.
 func (s *shell) videoQualityButton() {
-	ui.DynamicOn(s.video.pictured.Get, func(src *app.VideoSource) {
-		if src != nil && !src.Saver && len(src.Heights) > 1 {
-			s.videoQualityMenu(src)
+	type shown struct {
+		src     *app.VideoSource
+		metered bool
+	}
+	ui.DynamicOn(func() shown { return shown{s.video.pictured.Get(), s.metered.Get()} }, func(n shown) {
+		if src := n.src; src != nil && !src.Saver && len(src.Heights) > 1 {
+			s.videoQualityMenu(src, n.metered)
 		}
 	})
 }
 
-// videoQualityMenu is videoQualityButton for the stream src.
-func (s *shell) videoQualityMenu(src *app.VideoSource) {
-	lines, _ := s.set.MusicVideoQualityIn(onMetered(s.svc.System))
+// videoQualityMenu is videoQualityButton for the stream src, over a connection
+// that is metered or not.
+func (s *shell) videoQualityMenu(src *app.VideoSource, metered bool) {
+	lines, _ := s.set.MusicVideoQualityIn(metered)
 	b := s.iconButton("now-video-quality", "quality", locales.VideoQualityOf(heightLabel(src.Lines)), lines > 0, 18)
 	s.menuOn(b, func(m *ui.Menu) {
-		// Of the connection there is as it opens.
-		chosen, metered := s.set.MusicVideoQualityIn(onMetered(s.svc.System))
+		chosen, metered := s.set.MusicVideoQualityIn(metered)
 		first, set := locales.VideoQualityAutoAt(heightLabel(src.Lines)), s.setVideoQuality
 		if metered {
 			first, set = locales.VideosQualitySame(), s.setMeteredVideoQuality

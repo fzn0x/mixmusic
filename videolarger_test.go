@@ -173,19 +173,18 @@ func TestVideoQualityMenu(t *testing.T) {
 // height of its own, that one: the other connections' stays, and Same as Video
 // quality takes Auto's place (#1620).
 func TestVideoQualityMenuOnMetered(t *testing.T) {
-	defer func(was func(*app.System) bool) { onMetered = was }(onMetered)
-	metered := true
-	onMetered = func(*app.System) bool { return metered }
 	s, tt, _, track := qualityShell(t, []int{720, 360, 144}, false)
+	s.metered.Set(true)
 	s.setMeteredVideoQuality(360)
 	drain(s)
 	tt.Frame()
 	if ask := s.videoAskOf(track, false); ask.lines != 360 {
 		t.Errorf("it asks for %dp", ask.lines)
 	}
-	// The connection may change as the video plays: the menu is of the one
-	// there is as it opens.
-	metered = false
+	// The connection may change as the video plays: the picture and the menu
+	// go by the one there is.
+	s.metered.Set(false)
+	tt.Frame()
 	if err := tt.Click("Video quality: 360p"); err != nil {
 		t.Fatalf("no quality button: %v", err)
 	}
@@ -201,8 +200,12 @@ func TestVideoQualityMenuOnMetered(t *testing.T) {
 	}
 	s.setVideoQuality(0)
 	drain(s)
-	metered = true
+	delete(s.loads, videoKey(track.ID, 360, 0, 0))
+	s.metered.Set(true)
 	tt.Frame()
+	if _, asked := s.loads[videoKey(track.ID, 360, 0, 0)]; !asked {
+		t.Errorf("360p wasn't asked for as the connection turned metered: %v", loadKeys(s.loads))
+	}
 	if err := tt.Click("Video quality: 360p"); err != nil {
 		t.Fatalf("no quality button: %v", err)
 	}
@@ -216,7 +219,7 @@ func TestVideoQualityMenuOnMetered(t *testing.T) {
 	if set := s.svc.Preferences.Get(); set.MusicVideoQualityOnMetered != 720 || set.MusicVideoQuality != 0 {
 		t.Errorf("the settings keep %dp, and %dp on other connections", set.MusicVideoQualityOnMetered, set.MusicVideoQuality)
 	}
-	metered = false
+	s.metered.Set(false)
 	if ask := s.videoAskOf(track, false); ask.lines != 0 {
 		t.Errorf("off the metered connection, it asks for %dp", ask.lines)
 	}
@@ -242,9 +245,6 @@ func TestVideoQualityHides(t *testing.T) {
 // didn't play alone: over a connection with another height chosen, it plays in
 // that one (#1620).
 func TestVideoStepsDownForItsHeight(t *testing.T) {
-	defer func(was func(*app.System) bool) { onMetered = was }(onMetered)
-	metered := false
-	onMetered = func(*app.System) bool { return metered }
 	s, _, src, track := qualityShell(t, []int{720, 480, 360, 144}, false)
 	s.set.MusicVideoQuality, s.set.MusicVideoQualityOnMetered = 720, 360
 	asks := func() int { return s.videoAskOf(track, false).lines }
@@ -252,15 +252,16 @@ func TestVideoStepsDownForItsHeight(t *testing.T) {
 		metered              bool
 		chosen, steps, other int
 	}{{false, 720, 480, 360}, {true, 360, 144, 720}} {
-		metered, s.video.stepped, src.Lines = tt.metered, nil, tt.chosen
+		s.metered.Set(tt.metered)
+		s.video.stepped, src.Lines = nil, tt.chosen
 		s.video.lastSrc, s.video.lastTrack, s.video.lastAsk = src, track.ID, s.videoAskOf(track, false)
 		s.videoTold(videoStatus{Src: src.Src, Failed: "the picture's data doesn't decode"})
 		if got := asks(); got != tt.steps {
-			t.Errorf("metered %v: %dp steps down to %dp", metered, tt.chosen, got)
+			t.Errorf("metered %v: %dp steps down to %dp", tt.metered, tt.chosen, got)
 		}
-		metered = !metered
+		s.metered.Set(!tt.metered)
 		if got := asks(); got != tt.other {
-			t.Errorf("then, metered %v: it asks for %dp", metered, got)
+			t.Errorf("then, metered %v: it asks for %dp", !tt.metered, got)
 		}
 	}
 }
@@ -269,11 +270,9 @@ func TestVideoStepsDownForItsHeight(t *testing.T) {
 // height it was asked for in, which data saver set aside, is chosen for the
 // metered connection too, and back (#1620).
 func TestVideoOfTheSameHeightPastDataSaver(t *testing.T) {
-	defer func(was func(*app.System) bool, saver func(*app.System, settings.Settings) bool) {
-		onMetered, videoSaver = was, saver
-	}(onMetered, videoSaver)
+	defer func(was func(*app.System, settings.Settings) bool) { videoSaver = was }(videoSaver)
 	s, tt, _, track := qualityShell(t, []int{720, 480, 144}, false)
-	onMetered = func(*app.System) bool { return true }
+	s.metered.Set(true)
 	videoSaver = func(_ *app.System, set settings.Settings) bool { return set.MusicVideoQualityOnMetered == 0 }
 	s.setVideoQuality(480)
 	drain(s)

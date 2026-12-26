@@ -6,13 +6,17 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
+
+	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/stream"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // markRoomList is 300 tracks, with the cached song at cachedAt when it's
@@ -332,5 +336,67 @@ func TestMarkColumnWhenSourcesChange(t *testing.T) {
 	s.a.AddMusicSource(seaside)
 	if x := firstAlbumX(t, s, "plugin", list, false); x >= none {
 		t.Errorf("a plugin's source that came left its song's list without the mark column: album at %v, as with none (%v)", x, none)
+	}
+}
+
+// TestMarksFollowTheConnection draws again the marks of the rows shown, and the
+// room they take, as the connection turns metered, over which some copies the
+// cache keeps play that don't elsewhere (#1620). Here a plugin's source, which
+// came with no word to the window, changes which play.
+func TestMarksFollowTheConnection(t *testing.T) {
+	seaside := seasideSource()
+	song := media.ID(seaside.Source(), "t1")
+	s := newTestShellOf(t, func(o *app.Options) {
+		found, err := json.Marshal(map[string]media.Track{song: {ID: "yt:ccccccccccc", Source: media.SourceYouTube, Title: "Cached"}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(o.CacheDir, "matches.json"), found, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	})
+	c := stream.NewCache(t.TempDir(), 1<<20)
+	t.Cleanup(c.Close)
+	c.Put("ccccccccccc", "audio/webm", []byte("audio"))
+	setCache(s, waitLocalCache(t, c, "cached track", func(snap *stream.CacheSnapshot) bool {
+		return snap.Has("ccccccccccc")
+	}))
+	// Its row is near, beside one marked already, and far from the rows shown.
+	theirs := testTrack(song, "Theirs", "Artist", "Their album", seaside.Source())
+	near, far := markRoomList(1), markRoomList(-1)
+	near[2], far[200] = theirs, theirs
+	shows := func(key string, list []media.Track) *ui.Tester {
+		return partTester(t, s, func() { s.trackList(key, list, trackListOptions{album: true}) }, 900, 300)
+	}
+	marks, room := shows("near", near), shows("far", far)
+	// read counts the rows whose name says the mark, to a screen reader.
+	seen := func() (marked, read int, albumX float32) {
+		t.Helper()
+		marks.Frame()
+		room.Frame()
+		for _, text := range marks.Texts() {
+			if text == locales.DownloadsMarkCached() {
+				marked++
+			}
+		}
+		for _, a := range marks.AccessAll() {
+			if a.Role == ui.RoleListItem && strings.Contains(a.Name, locales.DownloadsMarkCached()) {
+				read++
+			}
+		}
+		r, ok := room.Find("First album")
+		if !ok {
+			t.Fatal("the first row's album isn't shown")
+		}
+		return marked, read, r.X
+	}
+	_, _, none := seen()
+	s.a.AddMusicSource(seaside)
+	if n, read, x := seen(); n != 1 || read != 1 || x != none {
+		t.Fatalf("before the connection changed, %d rows are marked, %d read so, and the album is at %v, not %v", n, read, x, none)
+	}
+	s.metered.Set(true)
+	if n, read, x := seen(); n != 2 || read != 2 || x >= none {
+		t.Errorf("%d rows are marked, and %d read so, not 2; the album is at %v, as with no column at %v", n, read, x, none)
 	}
 }

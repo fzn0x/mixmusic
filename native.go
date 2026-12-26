@@ -695,6 +695,7 @@ func (s *shell) follow(stop ...func()) {
 		s.svc.System.WatchCache(func() { s.update(s.cacheChanged) }),
 		s.svc.LocalFiles.Watch(func() { s.update(s.localChanged) }),
 		s.followLibrary(),
+		s.followMetered(),
 		s.svc.Downloads.OnNetwork(func(online bool) { s.update(func() { s.followNetwork(online) }) }),
 		s.followListChecks(),
 		mygo.Theme.OnUpdated(func() { s.update(s.restyle) }),

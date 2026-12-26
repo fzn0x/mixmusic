@@ -33,13 +33,6 @@ const (
 // play none.
 var nowPlays = func(s *shell) app.TrackInfo { return s.svc.Player.NowPlays() }
 
-// meteredNow reports whether the connection is metered, and followMetered has fn
-// told as it changes. They are variables for tests, which have no network.
-var (
-	meteredNow    = func(s *shell) bool { return s.a.Metered() }
-	followMetered = func(s *shell, fn func()) (cancel func()) { return s.a.OnMetered(fn) }
-)
-
 // qualitySheet shows the sheet over the window while qualityOpen is set.
 func (s *shell) qualitySheet() {
 	open := s.qualityOpen()
@@ -284,8 +277,6 @@ func choicesOf(t media.Track, q app.AudioQuality, spotify bool) string {
 // which set the setting of the connection in use, named over them; or why there
 // are none. With nothing to play, they are YouTube Music's.
 func (s *shell) qualityChoices() {
-	metered := ui.NewSignal(meteredNow(s))
-	ui.OnCleanup(followMetered(s, func() { s.update(func() { metered.Set(meteredNow(s)) }) }))
 	kept := func() bool {
 		from := s.qualityPlaying().From
 		return from == app.FromDownload || from == app.FromCache
@@ -300,7 +291,7 @@ func (s *shell) qualityChoices() {
 	s.qualityPart(locales.PlaybackQuality(), func() {
 		ui.DynamicOn(func() shown {
 			st, set := s.play.Get(), s.prefs.Get()
-			n := shown{kind: choicesYouTube, metered: metered.Get(), high: !onPhone && set.YouTubeMusicOn}
+			n := shown{kind: choicesYouTube, metered: s.metered.Get(), high: !onPhone && set.YouTubeMusicOn}
 			cur, ok := st.Current()
 			if !ok {
 				return n
@@ -328,7 +319,7 @@ func (s *shell) qualityChoices() {
 				s.qualityLine(locales.QualitySheetSource())
 				return
 			case choicesServer:
-				s.serverQualityChoices()
+				s.serverQualityChoices(n.metered)
 			default:
 				s.streamQualityChoices(n.metered)
 			}
@@ -337,7 +328,7 @@ func (s *shell) qualityChoices() {
 		})
 	})
 	if !onPhone {
-		ui.Show(func() bool { return hasSurround(s.play.Get()) }, func() { s.qualitySurround(metered.Get) })
+		ui.Show(func() bool { return hasSurround(s.play.Get()) }, func() { s.qualitySurround() })
 	}
 }
 
@@ -372,14 +363,24 @@ func (s *shell) streamQualityChoices(metered bool) {
 	})
 }
 
-// serverQualityChoices are the bitrates of the user's music server, on any
-// connection.
-func (s *shell) serverQualityChoices() {
-	names := serverQualityLabels()
-	s.qualityGroup(locales.ServerSettingsQuality(), func() {
+// serverQualityChoices are the bitrates of the user's music server, over a
+// metered connection or another. The metered one's first is Same as Server
+// quality, as in the settings: it has no Original of its own.
+func (s *shell) serverQualityChoices(metered bool) {
+	title, names := locales.ServerSettingsQuality(), serverQualityLabels()
+	of := func(st *settings.Settings) *int { return &st.ServerQuality }
+	if metered {
+		title, _ = meteredServerQualityWords()
+		names[0] = locales.ServerSettingsQualitySame()
+		of = func(st *settings.Settings) *int { return &st.ServerQualityOnMetered }
+	}
+	s.qualityGroup(title, func() {
 		for i, q := range settings.ServerQualities {
-			s.qualityChoice("server-quality-"+strconv.Itoa(q), names[i], "", func() bool { return s.prefs.Get().ServerQuality == q }, func() {
-				s.set.ServerQuality = q
+			s.qualityChoice("server-quality-"+strconv.Itoa(q), names[i], "", func() bool {
+				set := s.prefs.Get()
+				return *of(&set) == q
+			}, func() {
+				*of(&s.set) = q
 				s.save()
 			})
 		}
@@ -421,7 +422,7 @@ func (s *shell) qualityChoice(key, name, about string, on func() bool, choose fu
 
 // qualitySurround is the switch of 5.1 surround, for a song that has it, and
 // that data saver, chosen for the connection in use, sets it aside.
-func (s *shell) qualitySurround(metered func() bool) {
+func (s *shell) qualitySurround() {
 	ui.Column().Style(style.Gap(8)).Children(func() {
 		ui.Row().Style(style.Gap(16), style.Align(style.Center)).Children(func() {
 			ui.Text(locales.SurroundTitle()).Style(style.FontSize(s.lk.smallSize()), style.Grow(1), style.Shrink(1), style.MinWidth(0))
@@ -429,7 +430,7 @@ func (s *shell) qualitySurround(metered func() bool) {
 		})
 		ui.Show(func() bool {
 			set := s.prefs.Get()
-			return set.Surround && set.StreamsIn(metered()) == settings.QualitySaver
+			return set.Surround && set.StreamsIn(s.metered.Get()) == settings.QualitySaver
 		}, func() { s.qualityLine(locales.SurroundDataSaver()) })
 	})
 }

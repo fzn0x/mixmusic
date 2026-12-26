@@ -365,6 +365,7 @@ func (s *shell) downloadMarkWith(key string, t media.Track, on bool, o offlineMa
 func (s *shell) offlineSays(t media.Track, on bool) string {
 	s.keptNow.Get()
 	s.cacheNow.Get()
+	s.metered.Get()
 	if !s.kept.Any() && !s.cacheSnap.Any() {
 		return ""
 	}
@@ -464,6 +465,7 @@ func (s *shell) downloadMarkRoom(key string, tracks []media.Track, curID string,
 		return false
 	}
 	ids, hasCurRow := trackIDsHash(tracks, curID, hasCur)
+	metered := s.svc.System.Metered()
 	want := markRoom{
 		n:             len(tracks),
 		ids:           ids,
@@ -473,8 +475,8 @@ func (s *shell) downloadMarkRoom(key string, tracks []media.Track, curID string,
 		language:      s.set.AudioLanguage,
 		surround:      s.set.Surround,
 		surroundAside: s.svc.System.SurroundAside(s.set),
-		serverQuality: s.set.ServerQualityIn(onMetered(s.svc.System)),
-		metered:       onMetered(s.svc.System),
+		serverQuality: s.set.ServerQualityIn(metered),
+		metered:       metered,
 	}
 	// The playing track's source is nil until the player knows it, and its
 	// mark may change when it comes.
@@ -500,8 +502,8 @@ func (s *shell) downloadMarkRoom(key string, tracks []media.Track, curID string,
 }
 
 // markRoomNow is downloadMarkRoom as the rows of the list follow it: as the
-// player learns the source of what plays, and as the downloads, the cache
-// and the settings change.
+// player learns the source of what plays, and as the downloads, the cache,
+// the settings and the connection change.
 func (s *shell) markRoomNow(key string, tracks []media.Track) func() bool {
 	pg := s.cur
 	return ui.NewMemo(func() (room bool) {
@@ -509,6 +511,7 @@ func (s *shell) markRoomNow(key string, tracks []media.Track) func() bool {
 		s.keptNow.Get()
 		s.cacheNow.Get()
 		s.prefs.Get()
+		s.metered.Get()
 		s.inPage(pg, func() {
 			cur, playing := s.st.Current()
 			room = s.downloadMarkRoom(key, tracks, cur.Track.ID, playing)
@@ -574,10 +577,11 @@ func (s *shell) offlineMark(t media.Track, now *player.Source) (st downloads.Tra
 // drawOfflineMark draws the mark of t's offline copy, and returns its box: no
 // element where it has none and reserve doesn't keep its room.
 func (s *shell) drawOfflineMark(key string, t media.Track, now *player.Source, on, reserve bool) (box ui.Element) {
-	// The mark follows the downloads and the cache, as the row's binding
-	// that makes it reads them.
+	// The mark follows the downloads, the cache and the connection, as the
+	// row's binding that makes it reads them.
 	s.keptNow.Get()
 	s.cacheNow.Get()
+	s.metered.Get()
 	if !s.kept.Any() && !s.cacheSnap.Any() {
 		return box
 	}

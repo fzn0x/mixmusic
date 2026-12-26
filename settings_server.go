@@ -132,10 +132,7 @@ func (s *shell) serverSignedIn(sv app.ServerAccount) {
 // metered connection, which on a phone is its mobile data (#1620): at first, as
 // Server quality has it.
 func (s *shell) meteredServerQualityRow() {
-	title, about := locales.ServerSettingsQualityMetered(), locales.ServerSettingsQualityMeteredAbout()
-	if onPhone {
-		title, about = locales.ServerSettingsQualityMobile(), locales.ServerSettingsQualityMobileAbout()
-	}
+	title, about := meteredServerQualityWords()
 	labels := serverQualityLabels()
 	labels[0] = locales.ServerSettingsQualitySame()
 	chosen := ui.NewSignal(labels[slices.Index(settings.ServerQualities, s.set.ServerQualityOnMetered)])
@@ -145,6 +142,15 @@ func (s *shell) meteredServerQualityRow() {
 			s.save()
 		})
 	}, "cellular", "metered", "hotspot", "bitrate", "transcode")
+}
+
+// meteredServerQualityWords are the title of meteredServerQualityRow and what it
+// says of it.
+func meteredServerQualityWords() (title, about string) {
+	if onPhone {
+		return locales.ServerSettingsQualityMobile(), locales.ServerSettingsQualityMobileAbout()
+	}
+	return locales.ServerSettingsQualityMetered(), locales.ServerSettingsQualityMeteredAbout()
 }
 
 // serverQualityLabels name the qualities of settings.ServerQualities.

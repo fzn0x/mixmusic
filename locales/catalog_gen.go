@@ -31082,18 +31082,6 @@ func (msgs Messages) HiddenWhyOwn() string {
 	return Catalog.Format(msgs.locale, "hiddenWhyOwn", nil)
 }
 
-// HomeAddSpotify says "Add Spotify"
-// in the language the app shows.
-func HomeAddSpotify() string {
-	return Catalog.Say("homeAddSpotify", nil)
-}
-
-// HomeAddSpotify says "Add Spotify"
-// in the language of msgs.
-func (msgs Messages) HomeAddSpotify() string {
-	return Catalog.Format(msgs.locale, "homeAddSpotify", nil)
-}
-
 // HighContrastDescription says "Solid colours, strong borders and nothing behind the words, in every theme and layout. Text has a contrast of 7:1 or …"
 // in the language the app shows.
 //
@@ -31172,6 +31160,18 @@ func HighContrastTitle() string {
 // systems ask for.
 func (msgs Messages) HighContrastTitle() string {
 	return Catalog.Format(msgs.locale, "highContrastTitle", nil)
+}
+
+// HomeAddSpotify says "Add Spotify"
+// in the language the app shows.
+func HomeAddSpotify() string {
+	return Catalog.Say("homeAddSpotify", nil)
+}
+
+// HomeAddSpotify says "Add Spotify"
+// in the language of msgs.
+func (msgs Messages) HomeAddSpotify() string {
+	return Catalog.Format(msgs.locale, "homeAddSpotify", nil)
 }
 
 // HomeAddSpotifyCaption says "Sign in to search and play your Spotify library here"

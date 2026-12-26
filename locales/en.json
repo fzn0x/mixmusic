@@ -9090,7 +9090,6 @@
   },
   "hiddenWhyOthers": "Spotify shows apps the tracks of the playlists you own or collaborate on only: open this one on Spotify to play it.",
   "hiddenWhyOwn": "Spotify shows apps nothing of its own playlists, nor of those deleted or made private: open this one on Spotify to play it.",
-  "homeAddSpotify": "Add Spotify",
   "highContrastDescription": "Solid colours, strong borders and nothing behind the words, in every theme and layout. Text has a contrast of 7:1 or more.",
   "@highContrastDescription": {
     "description": "The description of High contrast, in Settings › Appearance › Theme: what the choice On does, and Follow the computer while the system asks for more contrast. 7:1 is the ratio of WCAG's highest level, AAA."
@@ -9107,6 +9106,7 @@
   "@highContrastTitle": {
     "description": "The label of the three choices, Follow the computer, On and Off, in Settings › Appearance › Theme, of whether the theme takes a form of high contrast, as Windows' contrast themes and Increase contrast on other systems ask for."
   },
+  "homeAddSpotify": "Add Spotify",
   "homeAddSpotifyCaption": "Sign in to search and play your Spotify library here",
   "homeEditAddShelf": "add a shelf",
   "homeEditArtistReleases": "An artist's new releases",

@@ -255,6 +255,9 @@ func (s *shell) themeCard(t addons.Theme, current bool) {
 		card.Style(style.BorderWidth(3), style.BorderColor(k.accent))
 	}
 	card.Description(themeBy(t))
+	if t.Author == addons.SavedAuthor {
+		s.contextMenu(card, func(m *ui.Menu) { s.savedLookMenu(m, t) })
+	}
 	s.asChoice(card, func() bool { return current }, func() { s.chooseTheme(id) })
 	card.Children(func() {
 		ui.Text(name).Style(style.FontSize(k.size(1.5)), style.FontWeight(style.Weight(tk.titleWeight())), style.Font(tk.display), style.TextColor(tk.text), style.SingleLine(true))
@@ -267,10 +270,14 @@ func (s *shell) themeCard(t addons.Theme, current bool) {
 	})
 }
 
-// themeBy tells who made a theme: "built in", or "by" its author.
+// themeBy tells who made a theme: "built in", "a saved look" for one MixMusic
+// wrote of the look worn (savelook.go), or "by" its author.
 func themeBy(t addons.Theme) string {
 	if t.Builtin {
 		return locales.AppearanceThemeBuiltIn()
+	}
+	if t.Author == addons.SavedAuthor {
+		return locales.AppearanceThemeSaved()
 	}
 	return locales.AppearanceThemeBy(t.Author)
 }

@@ -408,6 +408,7 @@ type shell struct {
 	back *backTo
 	// Dialogs, and their subjects; naming asks for a name, as a new mix's.
 	naming                              *ui.Signal[*namePrompt]
+	savingLook                          *ui.Signal[bool]
 	renaming, deleting, clearingHistory bool
 	renameTo, renameID                  string
 	deleteID, deleteTitle               string
@@ -610,6 +611,7 @@ func newShell(a *app.App, p *player.Player) *shell {
 	s.newSignals()
 	s.asking = ui.NewSignal[*question](nil)
 	s.naming = ui.NewSignal[*namePrompt](nil)
+	s.savingLook = ui.NewSignal(false)
 	s.panel = ui.NewSignal("")
 	s.paletteOpen = ui.NewSignal(false)
 	s.recording = ui.NewSignal("")

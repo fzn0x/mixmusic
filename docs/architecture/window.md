@@ -6,7 +6,7 @@ package holds it: `windowlayout.go` what needs no window, `windowparts.go`
 the parts, `windowedit.go` the editor, `windowedge.go` the edges.
 
 - **Parts and keys.** Each button and page has a key that stays the same in
-  every language: `barDefaults` (`surround`, `audio`, `lyrics`, `queue`, `comments`, `cast`,
+  every language: `barDefaults` (`quality`, `surround`, `audio`, `lyrics`, `queue`, `comments`, `cast`,
   `devices`, `speed`, `sleep`, `output`, `volume`, `mini`, then Like and
   Dislike, `like` and `dislike`), the sidebar's page ids (`home`, `search`,
   `explore`, `library`, `stats`, `marketplace`, `settings`), `plugin:` and
@@ -21,6 +21,12 @@ the parts, `windowedit.go` the editor, `windowedge.go` the edges.
   doesn't name last (`arranged`), a part the list doesn't name goes after
   the part before it in the default order, wherever the user put that, or
   first, so that a button a later change adds shows beside its neighbour.
+  The buttons of `barOff`, the quality's badge alone, come hidden, in their
+  place (`windowPart.off`), and `atDefault` counts them so. The badge is as
+  wide as its words, so it measures itself (`barQualityButton`), and the bar's
+  end grows by that over what it has without it (`barBadge`): the title and
+  the seek bar give it up, and no other button does. It shows only where they
+  have it to give, and keeps its room until the next song's quality is known.
   A new button is a constant, a line in `barDefaults` and a case of
   `barButton`; the editor takes its title and what it says under it from
   `barParts`. The device button's room check (`outputRoom`) is still made

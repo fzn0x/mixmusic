@@ -759,7 +759,9 @@ bar or side panel:
   and opens the track's menu. Between the cover and the title, the line
   sung and the next one show (#1236, `coverlyrics.go`): the cover gives up
   to 56 DIPs of its side for them, a screen with less room than that has
-  none, and their room stays while a song's lyrics are on their way. The picture's page may play what MixMusic
+  none, and their room stays while a song's lyrics are on their way. On a
+  short screen it gives up the row of the quality's badge as well (#1607),
+  so that the buttons under the seek bar stay in view. The picture's page may play what MixMusic
   starts (`AutoplayAllow`): phones' web views play nothing a page starts
   by itself otherwise. Android's WebView serves the app's schemes at
   `https://<scheme>.localhost`, where the streams' addresses go there

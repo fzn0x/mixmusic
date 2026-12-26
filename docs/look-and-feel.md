@@ -384,9 +384,11 @@ back as it comes, once you said so, and is off while it already is. Each
 move, hide and reset is read out to screen readers, and each is kept at
 once.
 
-- **The player bar** lists its buttons: 5.1 surround, audio language, lyrics, queue,
+- **The player bar** lists its buttons: audio quality, 5.1 surround, audio language, lyrics, queue,
   comments, cast, Spotify Connect devices, speed, sleep timer, output device, volume (the
-  mute button and the slider together) and the mini player. A button that
+  mute button and the slider together) and the mini player. Audio quality, the
+  [badge of the song's quality](playing-music.md#audio-quality), waits under
+  Hidden at first, and shows where the bar has room for it. A button that
   shows only at times still does, and most rows say when: 5.1 surround for a
   track that has it, the audio language for a video that has several, the
   comments where the window has room, cast once a device or a computer is found, the devices

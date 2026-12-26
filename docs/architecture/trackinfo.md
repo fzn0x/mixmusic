@@ -64,6 +64,15 @@ resolver and the engine hold.
   lyrics and the full-screen player show it in badges (`qualitybadge.go`,
   #1731): `qualityMarks` gives the icons, of `internal/qualityart`, and the
   words, and `qualityCard` the numbers under the pointer, or after a tap.
+- **The Audio quality sheet** (#1607, `qualitysheet.go`) opens from the badge
+  as a button (`qualityButton`), on the now playing page, a phone's sheet and
+  the player bar, and from the palette. It reads no file: `NowQuality` gives
+  the audio, and `Player.NowPlays` what the engine and the output make of it,
+  which `outputLine` words. `choicesOf` tells which choices a source has.
+  They set `Quality`, or `QualityOnMetered` while `App.Metered` says so, which
+  `App.OnMetered` tells of as it changes. What a choice brings, as High's line,
+  shows beside the radio buttons, which are made again only for another source
+  or connection, so that they keep the focus.
 - **The quality of what plays** (`nowquality.go`) is kept as it changes,
   for a view that shows it all the time: `Player.NowQuality` reads it, and
   `Player.WatchQuality` tells of the next. The player's events and the

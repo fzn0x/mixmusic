@@ -96,8 +96,8 @@ func pageAfter(p int, pos, velocity, w float32) int {
 	return p
 }
 
-// pageDrag follows the finger along the pages, or down a sheet
-// (phoneSheet): at is how far it took them from where they rest, and
+// pageDrag follows the finger along the pages, down a sheet (phoneSheet), or
+// along a song's row (phoneRow): at is how far it took them from where they rest, and
 // release tells where it let go, and how fast.
 type pageDrag struct {
 	c        *ui.Context

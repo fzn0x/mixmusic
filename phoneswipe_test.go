@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -76,6 +77,167 @@ func TestPhoneSwipeReorderedRow(t *testing.T) {
 	}
 	if !slices.EqualFunc(p.Tracks, tracks, func(a, b media.Track) bool { return a.ID == b.ID }) {
 		t.Errorf("a swipe moved a track: %v", p.Tracks)
+	}
+}
+
+// asideShell is a playlist's page on a phone, laid out way, and where the
+// words of its third row are.
+func asideShell(t *testing.T, way ui.Direction) (*ui.Tester, ui.Rect) {
+	was := onPhone
+	t.Cleanup(func() { onPhone = was })
+	onPhone = true
+	s := newTestShell(t)
+	var tracks []media.Track
+	for i := range 4 {
+		tracks = append(tracks, testTrack(fmt.Sprintf("yt:c%d", i), fmt.Sprintf("Song %02d", i), "Artist", "Album", media.SourceYouTube))
+	}
+	mix, err := s.svc.Collection.CreatePlaylist("Night drive", "", tracks)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tt := testerOf(t, s, 390, 844)
+	tt.SetDirection(way)
+	show(s, tt, playlistPath(mix.ID))
+	until(t, s, tt, "the mix's tracks", func() bool { return tt.HasText("Song 02") })
+	settle(tt)
+	home, _ := tt.Find("Song 02")
+	return tt, home
+}
+
+// TestPhoneSwipeClosesOnly swipes an open row of a playlist back, faster and
+// faster, in lines that go either way: it closes, and never opens its other
+// side (#1782).
+func TestPhoneSwipeClosesOnly(t *testing.T) {
+	for _, way := range []ui.Direction{ui.LeftToRight, ui.RightToLeft} {
+		tt, home := asideShell(t, way)
+		y := home.Y + home.H/2
+		// Toward the line's end it uncovers one button, toward its start two.
+		right, left := float32(80), float32(-160)
+		if way == ui.RightToLeft {
+			right, left = 160, -80
+		}
+		for _, step := range []float32{4, 12, 30, 60} {
+			for _, open := range []float32{120, -200} {
+				want, dx := right, -step
+				if open < 0 {
+					want, dx = left, step
+				}
+				slowSwipe(tt, 195, y, open, 12)
+				if at, _ := tt.Find("Song 02"); at.X-home.X != want {
+					t.Fatalf("lines going %v: swiped by %v, the row rests at %v, not %v", way, open, at.X-home.X, want)
+				}
+				// Let go as it goes, with no rest at its end.
+				x := float32(195)
+				tt.FingerDown(pt(x, y))
+				for abs32(x-195) < 120 {
+					x += dx
+					tt.FingerMove(pt(x, y))
+				}
+				tt.FingerUp(pt(x, y))
+				settle(tt)
+				if at, _ := tt.Find("Song 02"); at.X != home.X {
+					t.Fatalf("lines going %v: open by %v and swiped back %v at a time, the row rests at %v", way, open, step, at.X-home.X)
+				}
+			}
+		}
+	}
+}
+
+// TestPhoneSwipeLeavesRow swipes a row a little and slowly, looks at its
+// buttons and flicks it back, and has the system take the finger away: the
+// row rests where it was each time, and never over its other side's buttons
+// (#1782).
+func TestPhoneSwipeLeavesRow(t *testing.T) {
+	tt, home := asideShell(t, ui.LeftToRight)
+	y := home.Y + home.H/2
+	rests := func(what string, want float32) {
+		t.Helper()
+		settle(tt)
+		if at, _ := tt.Find("Song 02"); at.X-home.X != want {
+			t.Fatalf("%s: the row rests at %v, not %v", what, at.X-home.X, want)
+		}
+	}
+	drag := func(xs ...float32) {
+		tt.FingerDown(pt(200, y))
+		for _, x := range xs {
+			tt.FingerMove(pt(200+x, y))
+		}
+	}
+	for _, way := range []float32{1, -1} {
+		for _, far := range []float32{18, 22, 30} {
+			// 62 DIPs a second.
+			var xs []float32
+			for x := float32(1); x <= far; x++ {
+				xs = append(xs, way*x)
+			}
+			drag(xs...)
+			tt.FingerUp(pt(200+way*far, y))
+			rests(fmt.Sprintf("%v slowly", way*far), 0)
+		}
+		drag(way*15, way*30, way*45, way*60)
+		tt.Advance(120 * time.Millisecond)
+		for _, x := range []float32{45, 25, 10} {
+			tt.FingerMove(pt(200+way*x, y))
+		}
+		tt.FingerUp(pt(200+way*10, y))
+		rests(fmt.Sprintf("%v, then flicked back", way*60), 0)
+		drag(way*15, way*30)
+		tt.FingerCancel()
+		rests(fmt.Sprintf("%v, then taken away", way*30), 0)
+	}
+	slowSwipe(tt, 195, y, 120, 12)
+	rests("opened", 80)
+	drag(-15, -30, -60)
+	tt.FingerCancel()
+	rests("open, then taken away", 80)
+	// Past its place it goes a third as far: 60 of the 140 are.
+	drag(-15, -80, -140)
+	if at, _ := tt.Find("Song 02"); abs32(at.X-home.X+20) > 1 {
+		t.Errorf("open, held past its place: the row shows at %v, not -20", at.X-home.X)
+	}
+	tt.FingerUp(pt(60, y))
+	rests("open, then swiped past its place", 0)
+	// One move told of the finger, then its lift, as on a slow phone.
+	for _, c := range []struct{ by, want float32 }{{30, 80}, {-30, -160}} {
+		drag(c.by)
+		tt.FingerUp(pt(200+c.by, y))
+		rests(fmt.Sprintf("%v at once", c.by), c.want)
+		slowSwipe(tt, 195, y, -4*c.by, 12)
+		rests("closed again", 0)
+	}
+}
+
+// TestRowAsideByFrames opens a row, and closes it, by touches a phone hands
+// over a frame at a time: it rests where the finger takes it, by the frames
+// of a fast phone and of a slow one (#1782).
+func TestRowAsideByFrames(t *testing.T) {
+	for _, together := range []bool{true, false} {
+		for _, frame := range []float64{8, 16, 32} {
+			for _, c := range []struct{ rest, speed, way, want float32 }{
+				{0, 300, 100, 80}, {0, -300, 120, -160}, {0, 1500, 60, 80}, {0, -1500, 60, -160},
+				{80, -190, 57, 0}, {80, -1500, 120, 0}, {-160, 250, 120, 0}, {-160, 1500, 150, 0},
+			} {
+				var got float32
+				tt := ui.NewTester(func() {
+					r := newRowAside(asideActs{lead: make([]asideAct, 1), trail: make([]asideAct, 2)})
+					r.rest.Set(c.rest)
+					// Down, as androidThrow goes.
+					r.drag.down = true
+					ui.Box().OnClick(func() {
+						androidThrow(r.drag, c.speed, c.way, frame, together)
+						got = r.rest.Peek()
+					}).Label("drag").Style(style.Width(50), style.Height(50))
+				}, 100, 100)
+				if err := tt.Click("drag"); err != nil {
+					t.Fatal(err)
+				}
+				tt.Close()
+				if got != c.want {
+					t.Errorf("from %v by %v at %v a second, by frames of %v ms, moves together %v: the row rests at %v, not %v",
+						c.rest, c.way, c.speed, frame, together, got, c.want)
+				}
+			}
+		}
 	}
 }
 

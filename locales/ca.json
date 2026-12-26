@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Desa l'aspecte que veieu ara, amb els colors, els tipus de lletra i les cantonades, com un tema vostre.",
   "appearanceSaveLookFailed": "No s'ha pogut desar el tema: {error}",
   "appearanceSaveLookLight": "clar",
+  "appearanceSaveLookMode": "El tema només es fa servir en el mode en què és ara el sistema, clar o fosc. El que en passa a formar part també desapareix de l'altre mode.",
   "appearanceSaveLookSaved": "S'ha desat el tema {name}",
   "appearanceSaveLookScheme": "Clar o fosc",
   "appearanceSaveLookTaken": "Ja hi ha un tema amb aquest nom",

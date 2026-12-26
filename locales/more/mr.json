@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "आत्ता दिसणारे रूप, त्याचे रंग, फॉन्ट आणि कोपरे यांसह, तुमची स्वतःची थीम म्हणून जतन करते.",
   "appearanceSaveLookFailed": "थीम जतन करता आली नाही: {error}",
   "appearanceSaveLookLight": "लाइट",
+  "appearanceSaveLookMode": "सिस्टम आत्ता ज्या मोडमध्ये आहे, लाइट किंवा डार्क, फक्त त्यातच थीम वापरली जाते. जे तिचा भाग बनते ते दुसऱ्या मोडमधूनही जाते.",
   "appearanceSaveLookSaved": "{name} थीम जतन केली",
   "appearanceSaveLookScheme": "लाइट की डार्क",
   "appearanceSaveLookTaken": "या नावाची थीम आधीच आहे",

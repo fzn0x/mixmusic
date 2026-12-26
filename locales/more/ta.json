@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "இப்போது காணும் தோற்றத்தை, அதன் நிறங்கள், எழுத்துருக்கள், மூலைகளுடன், உங்கள் சொந்தத் தீமாகச் சேமிக்கிறது.",
   "appearanceSaveLookFailed": "தீமைச் சேமிக்க முடியவில்லை: {error}",
   "appearanceSaveLookLight": "ஒளி",
+  "appearanceSaveLookMode": "கணினி அமைப்பு இப்போது உள்ள பயன்முறையில், ஒளி அல்லது இருள், மட்டுமே தீம் பயன்படும். அதன் பகுதியாகும் எதுவும் மற்ற பயன்முறையிலிருந்தும் நீங்கும்.",
   "appearanceSaveLookSaved": "{name} தீம் சேமிக்கப்பட்டது",
   "appearanceSaveLookScheme": "ஒளியா இருளா",
   "appearanceSaveLookTaken": "இந்தப் பெயரில் ஏற்கனவே ஒரு தீம் உள்ளது",

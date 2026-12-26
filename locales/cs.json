@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Uloží vzhled, který teď vidíte, s barvami, písmy a rohy, jako váš vlastní motiv.",
   "appearanceSaveLookFailed": "Motiv se nepodařilo uložit: {error}",
   "appearanceSaveLookLight": "světlý",
+  "appearanceSaveLookMode": "Motiv se používá jen v režimu, ve kterém je teď systém, světlém nebo tmavém. Co se stane jeho součástí, zmizí i z druhého režimu.",
   "appearanceSaveLookSaved": "Motiv {name} je uložený",
   "appearanceSaveLookScheme": "Světlý nebo tmavý",
   "appearanceSaveLookTaken": "Motiv s tímto názvem už existuje",

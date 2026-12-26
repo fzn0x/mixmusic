@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Huhifadhi mwonekano unaouona sasa, pamoja na rangi, fonti na pembe zake, kama mandhari yako mwenyewe.",
   "appearanceSaveLookFailed": "Imeshindwa kuhifadhi mandhari: {error}",
   "appearanceSaveLookLight": "mwangaza",
+  "appearanceSaveLookMode": "Mandhari hutumika tu katika hali ambayo mfumo upo sasa, angavu au nyeusi. Kinachokuwa sehemu yake huondoka pia katika hali nyingine.",
   "appearanceSaveLookSaved": "Mandhari {name} yamehifadhiwa",
   "appearanceSaveLookScheme": "Mwangaza au giza",
   "appearanceSaveLookTaken": "Tayari kuna mandhari yenye jina hili",

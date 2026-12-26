@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "將現在的外觀，包括顏色、字型和圓角，儲存為你自己的佈景主題。",
   "appearanceSaveLookFailed": "無法儲存佈景主題：{error}",
   "appearanceSaveLookLight": "淺色",
+  "appearanceSaveLookMode": "這個佈景主題只在系統目前的模式（淺色或深色）下使用。成為主題一部分的設定在另一個模式下也不再生效。",
   "appearanceSaveLookSaved": "已儲存佈景主題「{name}」",
   "appearanceSaveLookScheme": "淺色或深色",
   "appearanceSaveLookTaken": "已有同名的佈景主題",

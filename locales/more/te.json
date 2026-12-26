@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "ఇప్పుడు కనిపించే రూపాన్ని, దాని రంగులు, ఫాంట్‌లు, మూలలతో, మీ సొంత థీమ్‌గా సేవ్ చేస్తుంది.",
   "appearanceSaveLookFailed": "థీమ్‌ను సేవ్ చేయలేకపోయాం: {error}",
   "appearanceSaveLookLight": "లైట్",
+  "appearanceSaveLookMode": "సిస్టమ్ ఇప్పుడు ఉన్న మోడ్‌లో, లైట్ లేదా డార్క్, మాత్రమే థీమ్ వాడబడుతుంది. దానిలో భాగమయ్యేవి మరో మోడ్ నుండి కూడా పోతాయి.",
   "appearanceSaveLookSaved": "{name} థీమ్ సేవ్ అయింది",
   "appearanceSaveLookScheme": "లైట్ లేదా డార్క్",
   "appearanceSaveLookTaken": "ఈ పేరుతో ఇప్పటికే ఒక థీమ్ ఉంది",

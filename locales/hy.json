@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Պահում է հիմա երևացող տեսքը՝ իր գույներով, տառատեսակներով և անկյուններով, որպես քո սեփական թեմա։",
   "appearanceSaveLookFailed": "Չհաջողվեց պահել թեման. {error}",
   "appearanceSaveLookLight": "լուսավոր",
+  "appearanceSaveLookMode": "Թեման կիրառվում է միայն այն ռեժիմում, որում համակարգն է հիմա՝ բաց կամ մուգ։ Այն, ինչ դառնում է դրա մաս, անհետանում է նաև մյուս ռեժիմից։",
   "appearanceSaveLookSaved": "{name} թեման պահված է",
   "appearanceSaveLookScheme": "Լուսավոր կամ մուգ",
   "appearanceSaveLookTaken": "Այս անունով թեմա արդեն կա",

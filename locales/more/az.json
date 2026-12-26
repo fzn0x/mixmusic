@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "İndi gördüyünüz görünüşü rəngləri, şriftləri və küncləri ilə öz temanız kimi saxlayır.",
   "appearanceSaveLookFailed": "Temanı saxlamaq olmadı: {error}",
   "appearanceSaveLookLight": "açıq",
+  "appearanceSaveLookMode": "Tema yalnız sistemin indi olduğu rejimdə, açıq və ya tünd rejimdə istifadə olunur. Onun hissəsinə çevrilənlər o biri rejimdən də itir.",
   "appearanceSaveLookSaved": "{name} teması saxlanıldı",
   "appearanceSaveLookScheme": "Açıq, yoxsa tünd",
   "appearanceSaveLookTaken": "Bu adda tema artıq var",

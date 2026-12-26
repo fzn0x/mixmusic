@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Salva l'aspetto che vedi ora, con colori, caratteri e angoli, come un tema tuo.",
   "appearanceSaveLookFailed": "Impossibile salvare il tema: {error}",
   "appearanceSaveLookLight": "chiaro",
+  "appearanceSaveLookMode": "Il tema viene usato solo nella modalità in cui è ora il sistema, chiara o scura. Ciò che ne diventa parte sparisce anche dall'altra modalità.",
   "appearanceSaveLookSaved": "Tema {name} salvato",
   "appearanceSaveLookScheme": "Chiaro o scuro",
   "appearanceSaveLookTaken": "Esiste già un tema con questo nome",

@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Enregistre l’apparence actuelle, avec ses couleurs, ses polices et ses coins, comme un thème à vous.",
   "appearanceSaveLookFailed": "Impossible d’enregistrer le thème : {error}",
   "appearanceSaveLookLight": "clair",
+  "appearanceSaveLookMode": "Le thème n'est utilisé que dans le mode actuel du système, clair ou sombre. Ce qui en devient une partie disparaît aussi de l'autre mode.",
   "appearanceSaveLookSaved": "Thème {name} enregistré",
   "appearanceSaveLookScheme": "Clair ou sombre",
   "appearanceSaveLookTaken": "Un thème porte déjà ce nom",

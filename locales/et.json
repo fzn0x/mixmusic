@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Salvestab praeguse välimuse koos värvide, kirjatüüpide ja nurkadega sinu enda teemana.",
   "appearanceSaveLookFailed": "Teemat ei saanud salvestada: {error}",
   "appearanceSaveLookLight": "hele",
+  "appearanceSaveLookMode": "Teemat kasutatakse ainult režiimis, milles süsteem praegu on, heledas või tumedas. See, mis saab teema osaks, kaob ka teisest režiimist.",
   "appearanceSaveLookSaved": "Teema {name} on salvestatud",
   "appearanceSaveLookScheme": "Hele või tume",
   "appearanceSaveLookTaken": "Selle nimega teema on juba olemas",

@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "ინახავს ახლანდელ იერს, მისი ფერებით, შრიფტებითა და კუთხეებით, თქვენს საკუთარ თემად.",
   "appearanceSaveLookFailed": "თემის შენახვა ვერ მოხერხდა: {error}",
   "appearanceSaveLookLight": "ღია",
+  "appearanceSaveLookMode": "თემა გამოიყენება მხოლოდ იმ რეჟიმში, რომელშიც სისტემა ახლაა, ღიაში ან მუქში. რაც მისი ნაწილი ხდება, მეორე რეჟიმიდანაც ქრება.",
   "appearanceSaveLookSaved": "თემა {name} შენახულია",
   "appearanceSaveLookScheme": "ღია თუ მუქი",
   "appearanceSaveLookTaken": "ამ სახელის თემა უკვე არის",

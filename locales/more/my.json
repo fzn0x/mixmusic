@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "ယခုမြင်ရသော ပုံပန်းကို အရောင်၊ စာလုံးပုံစံနှင့် ထောင့်များနှင့်အတူ သင့်ကိုယ်ပိုင် အပြင်အဆင်အဖြစ် သိမ်းသည်။",
   "appearanceSaveLookFailed": "အပြင်အဆင်ကို သိမ်း၍မရပါ- {error}",
   "appearanceSaveLookLight": "အလင်း",
+  "appearanceSaveLookMode": "အပြင်အဆင်ကို စနစ်၏ လက်ရှိမုဒ်၊ အလင်း သို့မဟုတ် အမှောင်တွင်သာ သုံးသည်။ ၎င်း၏ အစိတ်အပိုင်း ဖြစ်လာသည်များသည် အခြားမုဒ်မှလည်း ပျောက်သွားသည်။",
   "appearanceSaveLookSaved": "အပြင်အဆင် {name} ကို သိမ်းပြီးပါပြီ",
   "appearanceSaveLookScheme": "အလင်း သို့မဟုတ် အမှောင်",
   "appearanceSaveLookTaken": "ဤအမည်ဖြင့် အပြင်အဆင် ရှိပြီးသားဖြစ်သည်",

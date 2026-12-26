@@ -4638,6 +4638,24 @@ func (msgs Messages) AppearanceSaveLookLight() string {
 	return Catalog.Format(msgs.locale, "appearanceSaveLookLight", nil)
 }
 
+// AppearanceSaveLookMode says "The theme is worn only in the mode the system is in now, light or dark. What becomes part of it leaves the other mode…"
+// in the language the app shows.
+//
+// After appearanceSaveLookAbout, while the app follows the system's light
+// or dark mode.
+func AppearanceSaveLookMode() string {
+	return Catalog.Say("appearanceSaveLookMode", nil)
+}
+
+// AppearanceSaveLookMode says "The theme is worn only in the mode the system is in now, light or dark. What becomes part of it leaves the other mode…"
+// in the language of msgs.
+//
+// After appearanceSaveLookAbout, while the app follows the system's light
+// or dark mode.
+func (msgs Messages) AppearanceSaveLookMode() string {
+	return Catalog.Format(msgs.locale, "appearanceSaveLookMode", nil)
+}
+
 // AppearanceSaveLookSaved says "Saved the theme {name}"
 // in the language the app shows.
 //
@@ -35139,8 +35157,9 @@ func (msgs Messages) LibraryTagsDeleteButton() string {
 // LibraryTagsDeleteTitle says "Delete {name}?"
 // in the language the app shows.
 //
-// Title of the question Delete tag (libraryTagsDelete) asks. {name} is the
-// tag's name.
+// Title of the question Delete tag (libraryTagsDelete) asks, and that of
+// deleting a theme saved with appearanceSaveLook. {name} is the name of the
+// tag or the theme, and no word tells which.
 func LibraryTagsDeleteTitle(name string) string {
 	return Catalog.Say("libraryTagsDeleteTitle", map[string]any{"name": name})
 }
@@ -35148,8 +35167,9 @@ func LibraryTagsDeleteTitle(name string) string {
 // LibraryTagsDeleteTitle says "Delete {name}?"
 // in the language of msgs.
 //
-// Title of the question Delete tag (libraryTagsDelete) asks. {name} is the
-// tag's name.
+// Title of the question Delete tag (libraryTagsDelete) asks, and that of
+// deleting a theme saved with appearanceSaveLook. {name} is the name of the
+// tag or the theme, and no word tells which.
 func (msgs Messages) LibraryTagsDeleteTitle(name string) string {
 	return Catalog.Format(msgs.locale, "libraryTagsDeleteTitle", map[string]any{"name": name})
 }

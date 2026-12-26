@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "ابھی نظر آنے والی شکل کو، اس کے رنگوں، فونٹس اور کونوں سمیت، آپ کی اپنی تھیم کے طور پر محفوظ کرتا ہے۔",
   "appearanceSaveLookFailed": "تھیم محفوظ نہیں ہو سکی: {error}",
   "appearanceSaveLookLight": "لائٹ",
+  "appearanceSaveLookMode": "تھیم صرف اسی موڈ میں استعمال ہوتی ہے جس میں سسٹم ابھی ہے، ہلکا یا گہرا۔ جو اس کا حصہ بنتا ہے وہ دوسرے موڈ سے بھی ہٹ جاتا ہے۔",
   "appearanceSaveLookSaved": "{name} تھیم محفوظ ہو گئی",
   "appearanceSaveLookScheme": "لائٹ یا ڈارک",
   "appearanceSaveLookTaken": "اس نام کی تھیم پہلے سے موجود ہے",

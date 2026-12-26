@@ -298,6 +298,7 @@
   "appearanceSaveLookDescription": "将现在的外观，包括颜色、字体和圆角，保存为你自己的主题。",
   "appearanceSaveLookFailed": "无法保存主题：{error}",
   "appearanceSaveLookLight": "浅色",
+  "appearanceSaveLookMode": "该主题只在系统当前的模式（浅色或深色）下使用。成为主题一部分的设置在另一模式下也不再生效。",
   "appearanceSaveLookSaved": "已保存主题“{name}”",
   "appearanceSaveLookScheme": "浅色或深色",
   "appearanceSaveLookTaken": "已有同名主题",

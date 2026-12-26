@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "දැන් පෙනෙන පෙනුම, එහි වර්ණ, අකුරු සහ කොන් සමඟ, ඔබේම තේමාවක් ලෙස සුරකියි.",
   "appearanceSaveLookFailed": "තේමාව සුරැකිය නොහැකි විය: {error}",
   "appearanceSaveLookLight": "ආලෝක",
+  "appearanceSaveLookMode": "තේමාව භාවිත වන්නේ පද්ධතිය දැන් සිටින ප්‍රකාරයේ පමණි, ආලෝකමත් හෝ අඳුරු. එහි කොටසක් වන දේ අනෙක් ප්‍රකාරයෙන් ද ඉවත් වේ.",
   "appearanceSaveLookSaved": "{name} තේමාව සුරැකිණි",
   "appearanceSaveLookScheme": "ආලෝක හෝ අඳුරු",
   "appearanceSaveLookTaken": "මෙම නමින් තේමාවක් දැනටමත් ඇත",

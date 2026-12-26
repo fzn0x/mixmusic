@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "지금 보이는 모습을 색, 글꼴, 모서리까지 나만의 테마로 저장합니다.",
   "appearanceSaveLookFailed": "테마를 저장할 수 없습니다: {error}",
   "appearanceSaveLookLight": "라이트",
+  "appearanceSaveLookMode": "테마는 라이트와 다크 중 시스템의 현재 모드에서만 사용됩니다. 테마에 포함되는 설정은 다른 모드에서도 사라집니다.",
   "appearanceSaveLookSaved": "{name} 테마를 저장했습니다",
   "appearanceSaveLookScheme": "라이트 또는 다크",
   "appearanceSaveLookTaken": "같은 이름의 테마가 이미 있습니다",

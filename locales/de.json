@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Speichert das jetzige Aussehen mit Farben, Schriften und Ecken als eigenes Design.",
   "appearanceSaveLookFailed": "Das Design konnte nicht gespeichert werden: {error}",
   "appearanceSaveLookLight": "hell",
+  "appearanceSaveLookMode": "Das Design wird nur in dem Modus verwendet, in dem das System gerade ist, hell oder dunkel. Was Teil davon wird, verschwindet auch aus dem anderen Modus.",
   "appearanceSaveLookSaved": "Design {name} gespeichert",
   "appearanceSaveLookScheme": "Hell oder dunkel",
   "appearanceSaveLookTaken": "Ein Design hat diesen Namen schon",

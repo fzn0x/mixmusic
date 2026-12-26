@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "ਹੁਣ ਦਿਸਦੀ ਦਿੱਖ ਨੂੰ, ਇਸ ਦੇ ਰੰਗਾਂ, ਫ਼ੌਂਟਾਂ ਅਤੇ ਕੋਨਿਆਂ ਸਮੇਤ, ਤੁਹਾਡੇ ਆਪਣੇ ਥੀਮ ਵਜੋਂ ਸੰਭਾਲਦਾ ਹੈ।",
   "appearanceSaveLookFailed": "ਥੀਮ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ: {error}",
   "appearanceSaveLookLight": "ਹਲਕਾ",
+  "appearanceSaveLookMode": "ਥੀਮ ਸਿਰਫ਼ ਉਸੇ ਮੋਡ ਵਿੱਚ ਵਰਤੀ ਜਾਂਦੀ ਹੈ ਜਿਸ ਵਿੱਚ ਸਿਸਟਮ ਹੁਣ ਹੈ, ਲਾਈਟ ਜਾਂ ਡਾਰਕ। ਜੋ ਇਸ ਦਾ ਹਿੱਸਾ ਬਣਦਾ ਹੈ ਉਹ ਦੂਜੇ ਮੋਡ ਤੋਂ ਵੀ ਹਟ ਜਾਂਦਾ ਹੈ।",
   "appearanceSaveLookSaved": "{name} ਥੀਮ ਸੰਭਾਲਿਆ ਗਿਆ",
   "appearanceSaveLookScheme": "ਹਲਕਾ ਜਾਂ ਗੂੜ੍ਹਾ",
   "appearanceSaveLookTaken": "ਇਸ ਨਾਂ ਦਾ ਥੀਮ ਪਹਿਲਾਂ ਹੀ ਹੈ",

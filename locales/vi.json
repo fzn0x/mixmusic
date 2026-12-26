@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Lưu diện mạo bạn đang thấy, gồm màu, phông chữ và góc, thành giao diện của riêng bạn.",
   "appearanceSaveLookFailed": "Không lưu được giao diện: {error}",
   "appearanceSaveLookLight": "sáng",
+  "appearanceSaveLookMode": "Giao diện chỉ được dùng ở chế độ hiện tại của hệ thống, sáng hoặc tối. Những gì trở thành một phần của nó cũng biến mất khỏi chế độ kia.",
   "appearanceSaveLookSaved": "Đã lưu giao diện {name}",
   "appearanceSaveLookScheme": "Sáng hay tối",
   "appearanceSaveLookTaken": "Đã có giao diện mang tên này",

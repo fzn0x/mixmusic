@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Ruan pamjen që shihni tani, me ngjyrat, shkronjat dhe cepat e saj, si temën tuaj.",
   "appearanceSaveLookFailed": "Tema nuk u ruajt dot: {error}",
   "appearanceSaveLookLight": "e çelët",
+  "appearanceSaveLookMode": "Tema përdoret vetëm në mënyrën ku është tani sistemi, të çelët ose të errët. Ajo që bëhet pjesë e saj zhduket edhe nga mënyra tjetër.",
   "appearanceSaveLookSaved": "Tema {name} u ruajt",
   "appearanceSaveLookScheme": "E çelët apo e errët",
   "appearanceSaveLookTaken": "Ka tashmë një temë me këtë emër",

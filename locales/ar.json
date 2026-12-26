@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "يحفظ الشكل الذي تراه الآن، بألوانه وخطوطه وزواياه، كمظهر خاص بك.",
   "appearanceSaveLookFailed": "تعذّر حفظ المظهر: {error}",
   "appearanceSaveLookLight": "فاتح",
+  "appearanceSaveLookMode": "يُستخدم المظهر فقط في الوضع الحالي للنظام، الفاتح أو الداكن. وما يصبح جزءًا منه يزول من الوضع الآخر أيضًا.",
   "appearanceSaveLookSaved": "تم حفظ المظهر {name}",
   "appearanceSaveLookScheme": "فاتح أو داكن",
   "appearanceSaveLookTaken": "يوجد مظهر بهذا الاسم",

@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Orain ikusten duzun itxura, bere kolore, letra-mota eta ertzekin, zure gai gisa gordetzen du.",
   "appearanceSaveLookFailed": "Ezin izan da gaia gorde: {error}",
   "appearanceSaveLookLight": "argia",
+  "appearanceSaveLookMode": "Gaia sistema orain dagoen moduan bakarrik erabiltzen da, argian edo ilunean. Haren parte bihurtzen dena beste modutik ere desagertzen da.",
   "appearanceSaveLookSaved": "{name} gaia gorde da",
   "appearanceSaveLookScheme": "Argia ala iluna",
   "appearanceSaveLookTaken": "Badago izen hori duen gai bat",

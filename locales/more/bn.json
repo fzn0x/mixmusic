@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "এখনকার চেহারা, তার রঙ, ফন্ট ও কোণসহ, আপনার নিজের থিম হিসেবে সংরক্ষণ করে।",
   "appearanceSaveLookFailed": "থিমটি সংরক্ষণ করা যায়নি: {error}",
   "appearanceSaveLookLight": "লাইট",
+  "appearanceSaveLookMode": "সিস্টেম এখন যে মোডে আছে, হালকা বা গাঢ়, থিমটি শুধু তাতেই ব্যবহার হয়। যা এর অংশ হয়ে যায় তা অন্য মোড থেকেও চলে যায়।",
   "appearanceSaveLookSaved": "{name} থিমটি সংরক্ষিত হয়েছে",
   "appearanceSaveLookScheme": "লাইট না ডার্ক",
   "appearanceSaveLookTaken": "এই নামে একটি থিম আগে থেকেই আছে",

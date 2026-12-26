@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "ഇപ്പോൾ കാണുന്ന രൂപം, അതിന്റെ നിറങ്ങളും അക്ഷരരൂപങ്ങളും കോണുകളും സഹിതം, നിങ്ങളുടെ സ്വന്തം തീമായി സംരക്ഷിക്കുന്നു.",
   "appearanceSaveLookFailed": "തീം സംരക്ഷിക്കാനായില്ല: {error}",
   "appearanceSaveLookLight": "ഇളം",
+  "appearanceSaveLookMode": "സിസ്റ്റം ഇപ്പോഴുള്ള മോഡിൽ, ലൈറ്റോ ഡാർക്കോ, മാത്രമേ തീം ഉപയോഗിക്കൂ. അതിന്റെ ഭാഗമാകുന്നവ മറ്റേ മോഡിൽ നിന്നും പോകും.",
   "appearanceSaveLookSaved": "{name} തീം സംരക്ഷിച്ചു",
   "appearanceSaveLookScheme": "ഇളം അല്ലെങ്കിൽ ഇരുണ്ട",
   "appearanceSaveLookTaken": "ഈ പേരിൽ ഒരു തീം ഇതിനകം ഉണ്ട്",

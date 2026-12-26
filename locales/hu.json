@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "A most látható megjelenést, a színeivel, betűtípusaival és sarkaival, saját témaként menti.",
   "appearanceSaveLookFailed": "Nem sikerült menteni a témát: {error}",
   "appearanceSaveLookLight": "világos",
+  "appearanceSaveLookMode": "A téma csak abban a módban lesz használatban, amelyben a rendszer most van, világosban vagy sötétben. Ami a részévé válik, a másik módból is eltűnik.",
   "appearanceSaveLookSaved": "A(z) {name} téma mentve",
   "appearanceSaveLookScheme": "Világos vagy sötét",
   "appearanceSaveLookTaken": "Már van ilyen nevű téma",

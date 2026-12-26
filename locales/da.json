@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Gemmer det udseende, du ser nu, med farver, skrifttyper og hjørner, som dit eget tema.",
   "appearanceSaveLookFailed": "Temaet kunne ikke gemmes: {error}",
   "appearanceSaveLookLight": "lyst",
+  "appearanceSaveLookMode": "Temaet bruges kun i den tilstand, systemet er i nu, lys eller mørk. Det, der bliver en del af det, forsvinder også fra den anden tilstand.",
   "appearanceSaveLookSaved": "Temaet {name} er gemt",
   "appearanceSaveLookScheme": "Lyst eller mørkt",
   "appearanceSaveLookTaken": "Et tema har allerede dette navn",

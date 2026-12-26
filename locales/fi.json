@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Tallentaa nyt näkyvän ulkoasun väreineen, kirjasimineen ja kulmineen omaksi teemaksi.",
   "appearanceSaveLookFailed": "Teemaa ei voitu tallentaa: {error}",
   "appearanceSaveLookLight": "vaalea",
+  "appearanceSaveLookMode": "Teemaa käytetään vain siinä tilassa, jossa järjestelmä on nyt, vaaleassa tai tummassa. Se, mistä tulee osa teemaa, poistuu myös toisesta tilasta.",
   "appearanceSaveLookSaved": "Teema {name} on tallennettu",
   "appearanceSaveLookScheme": "Vaalea vai tumma",
   "appearanceSaveLookTaken": "Tämänniminen teema on jo olemassa",

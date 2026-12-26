@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Salvează aspectul pe care îl vezi acum, cu culorile, fonturile și colțurile lui, ca temă proprie.",
   "appearanceSaveLookFailed": "Tema nu a putut fi salvată: {error}",
   "appearanceSaveLookLight": "luminoasă",
+  "appearanceSaveLookMode": "Tema se folosește doar în modul în care este acum sistemul, luminos sau întunecat. Ce devine parte din ea dispare și din celălalt mod.",
   "appearanceSaveLookSaved": "Tema {name} a fost salvată",
   "appearanceSaveLookScheme": "Luminoasă sau întunecată",
   "appearanceSaveLookTaken": "Există deja o temă cu acest nume",

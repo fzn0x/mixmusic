@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "บันทึกรูปลักษณ์ที่เห็นตอนนี้ ทั้งสี แบบอักษร และมุม เป็นธีมของคุณเอง",
   "appearanceSaveLookFailed": "บันทึกธีมไม่ได้: {error}",
   "appearanceSaveLookLight": "สว่าง",
+  "appearanceSaveLookMode": "ธีมนี้ใช้เฉพาะในโหมดที่ระบบใช้อยู่ตอนนี้ ไม่ว่าจะสว่างหรือมืด สิ่งที่กลายเป็นส่วนหนึ่งของธีมจะหายไปจากอีกโหมดด้วย",
   "appearanceSaveLookSaved": "บันทึกธีม {name} แล้ว",
   "appearanceSaveLookScheme": "สว่างหรือมืด",
   "appearanceSaveLookTaken": "มีธีมชื่อนี้อยู่แล้ว",

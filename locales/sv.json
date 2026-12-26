@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Sparar utseendet du ser nu, med färger, typsnitt och hörn, som ett eget tema.",
   "appearanceSaveLookFailed": "Det gick inte att spara temat: {error}",
   "appearanceSaveLookLight": "ljust",
+  "appearanceSaveLookMode": "Temat används bara i det läge som systemet är i nu, ljust eller mörkt. Det som blir en del av det försvinner även från det andra läget.",
   "appearanceSaveLookSaved": "Temat {name} har sparats",
   "appearanceSaveLookScheme": "Ljust eller mörkt",
   "appearanceSaveLookTaken": "Ett tema har redan det namnet",

@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "រក្សាទុករូបរាងដែលឃើញឥឡូវ ជាមួយពណ៌ ពុម្ពអក្សរ និងជ្រុង ជារចនាប័ទ្មផ្ទាល់ខ្លួនរបស់អ្នក។",
   "appearanceSaveLookFailed": "មិនអាចរក្សាទុករចនាប័ទ្មបានទេ៖ {error}",
   "appearanceSaveLookLight": "ភ្លឺ",
+  "appearanceSaveLookMode": "រចនាប័ទ្មនេះប្រើតែក្នុងមុខងារដែលប្រព័ន្ធកំពុងប្រើឥឡូវ ភ្លឺ ឬងងឹត។ អ្វីដែលក្លាយជាផ្នែករបស់វា នឹងបាត់ពីមុខងារមួយទៀតដែរ។",
   "appearanceSaveLookSaved": "បានរក្សាទុករចនាប័ទ្ម {name}",
   "appearanceSaveLookScheme": "ភ្លឺ ឬងងឹត",
   "appearanceSaveLookTaken": "មានរចនាប័ទ្មឈ្មោះនេះរួចហើយ",

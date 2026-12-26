@@ -185,7 +185,8 @@ func TestSaveLook(t *testing.T) {
 }
 
 // TestSaveLookOver wears a theme saved in place of what made its colours: a
-// colour file, whose mode chose the theme, and the cover playing.
+// colour file, of one mode, which showed them in the computer's light mode and
+// dark mode alike, and the cover playing.
 func TestSaveLookOver(t *testing.T) {
 	s := newTestShell(t)
 	wasDark := isDark
@@ -200,7 +201,7 @@ func TestSaveLookOver(t *testing.T) {
 		t.Fatal(err)
 	}
 	st := s.svc.Preferences.Get()
-	st.FollowSystem, st.LightTheme, st.DarkTheme, st.DynamicAccent = true, "daylight", "mix", true
+	st.FollowSystem, st.LightTheme, st.DarkTheme, st.DynamicAccent, st.TextFont = true, "daylight", "mix", true, "No Such Face 7"
 	st.ColorSource, st.ColorFile = settings.ColorsFile, good
 	if _, err := s.svc.Preferences.Set(st); err != nil {
 		t.Fatal(err)
@@ -217,15 +218,53 @@ func TestSaveLookOver(t *testing.T) {
 		t.Errorf("saved %v", th.Colors)
 	}
 	now := s.svc.Preferences.Get()
-	if now.LightTheme != th.ID || now.DarkTheme != "mix" {
-		t.Errorf("a light computer wears %q, a dark one %q", now.LightTheme, now.DarkTheme)
+	if now.LightTheme != th.ID || now.DarkTheme != th.ID || now.TextFont != "No Such Face 7" {
+		t.Errorf("a light computer wears %q, a dark one %q, the text in %q", now.LightTheme, now.DarkTheme, now.TextFont)
 	}
 	if now.ColorSource != settings.ColorsTheme || now.ColorFile != good || now.DynamicAccent {
 		t.Errorf("the colours still come from %q, or the accent from the cover: %v", now.ColorSource, now.DynamicAccent)
 	}
-	s.refresh()
-	if got := hexColor(s.lk.bg); got != "#0d1117" {
-		t.Errorf("the ground went to %s", got)
+	for _, dark := range []bool{false, true} {
+		isDark = func() bool { return dark }
+		s.refresh()
+		if got := hexColor(s.lk.bg); got != "#0d1117" || s.oneMode {
+			t.Errorf("on a computer that is dark, %v, the ground went to %s", dark, got)
+		}
+	}
+}
+
+// TestSaveLookDialog starts on the scheme of the look, and tells of the other
+// mode of the computer while MixMusic follows it.
+func TestSaveLookDialog(t *testing.T) {
+	was := isDark
+	isDark = func() bool { return false }
+	t.Cleanup(func() { isDark = was })
+	for _, follows := range []bool{false, true} {
+		s := newTestShell(t)
+		st := s.svc.Preferences.Get()
+		st.Theme, st.FollowSystem = "daylight", follows
+		if _, err := s.svc.Preferences.Set(st); err != nil {
+			t.Fatal(err)
+		}
+		s.refresh()
+		tt := testerOf(t, s, 1100, 760)
+		s.savingLook.Set(true)
+		settle(tt)
+		if on, ok := tt.AccessByRole(ui.RoleRadio, locales.AppearanceSaveLookLight()); !ok || !on.Checked {
+			t.Errorf("a light look isn't light at first: %+v", on)
+		}
+		if tells := tt.HasText(locales.AppearanceSaveLookMode()); tells != follows {
+			t.Errorf("following the computer: %v, the dialog tells of its modes: %v", follows, tells)
+		}
+		tt.Type("Evening")
+		drain(s)
+		tt.Frame()
+		pressKey(s, tt, 0, ui.KeyEnter)
+		settle(tt)
+		th, now := savedTheme(t, s, "Evening"), s.svc.Preferences.Get()
+		if want := map[bool][3]string{false: {th.ID, "daylight", "mix"}, true: {"daylight", th.ID, "mix"}}[follows]; [3]string{now.Theme, now.LightTheme, now.DarkTheme} != want || th.Scheme != "light" {
+			t.Errorf("a %s theme is worn as %q, and with the system as %q and %q", th.Scheme, now.Theme, now.LightTheme, now.DarkTheme)
+		}
 	}
 }
 
@@ -263,15 +302,17 @@ func TestPhoneSaveLook(t *testing.T) {
 	asDevice(t, "android", 400, 800)
 	got := sheets(t)
 	s := newTestShell(t)
-	s.setPref(func(st *settings.Settings) { st.Theme, st.TextFont = "terminal", "Quicksand" })
+	s.setPref(func(st *settings.Settings) {
+		st.Theme, st.TextFont, st.TitleFont = "terminal", "Quicksand", "Roboto Flex"
+	})
 	s.restyle()
 	s.saveLook("Pocket", true)
 	th := savedTheme(t, s, "Pocket")
-	if th.Scheme != "light" || th.Fonts.Body != "'Quicksand', Selawik, system-ui, sans-serif" || th.Fonts.Display != "Selawik, system-ui, sans-serif" {
+	if th.Scheme != "light" || th.Fonts.Body != "'Quicksand', Selawik, system-ui, sans-serif" || th.Fonts.Display != "'Roboto Flex', Selawik, system-ui, sans-serif" {
 		t.Errorf("saved %+v, %s", th.Fonts, th.Scheme)
 	}
-	if now := s.svc.Preferences.Get(); now.TextFont != "Quicksand" || now.Theme != th.ID {
-		t.Errorf("the text's face went to %q, in %q", now.TextFont, now.Theme)
+	if now := s.svc.Preferences.Get(); now.TextFont != "Quicksand" || now.TitleFont != "Roboto Flex" || now.Theme != th.ID {
+		t.Errorf("the faces went to %q and %q, in %q", now.TextFont, now.TitleFont, now.Theme)
 	}
 	if len(s.actionToasts) != 1 || s.actionToasts[0].action != locales.ShareMenu() {
 		t.Fatalf("the window tells %+v", s.actionToasts)
@@ -370,6 +411,45 @@ func TestDeleteSavedLook(t *testing.T) {
 	reveal(tt, name)
 	if err := tt.RightClick(name); err == nil && slices.Contains(tt.Menu(), locales.LibraryDeleteItem()) {
 		t.Error("a built-in theme can be deleted")
+	}
+}
+
+// TestTVDeleteSavedLook deletes a theme saved with a TV's remote, by the button
+// of its card, and shares its file: a remote opens no other menu of the card.
+func TestTVDeleteSavedLook(t *testing.T) {
+	registerFonts()
+	asTV(t)
+	got := sheets(t)
+	s := newTestShell(t)
+	s.saveLook("Mistake", false)
+	th := savedTheme(t, s, "Mistake")
+	s.refresh()
+	tt := testerOf(t, s, 960, 540)
+	show(s, tt, "/settings/appearance")
+	press := func(name string, by ui.Key) {
+		t.Helper()
+		for range 200 {
+			if focusedNow(tt).Name == name {
+				pressKey(s, tt, 0, ui.KeyEnter)
+				settle(tt)
+				return
+			}
+			tt.Key(0, by)
+			tt.Frame()
+		}
+		t.Fatalf("the focus doesn't reach %q", name)
+	}
+	more := locales.TracksMoreFor("Mistake")
+	press(more, ui.KeyTab)
+	press(locales.ShareMenu(), ui.KeyDown)
+	if o := sheet(t, got); len(o.Files) != 1 || filepath.Base(filepath.Dir(o.Files[0])) != th.ID {
+		t.Errorf("shared %+v", o)
+	}
+	press(more, ui.KeyTab)
+	press(locales.LibraryDeleteItem(), ui.KeyDown)
+	press(locales.LibraryDeleteItem(), ui.KeyTab) // the question's
+	if s.refresh(); s.themeNamed("Mistake") || s.svc.Preferences.Get().Theme != "mix" {
+		t.Errorf("the theme stays, or is worn: %q", s.svc.Preferences.Get().Theme)
 	}
 }
 

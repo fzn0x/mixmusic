@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "अहिले देखिएको रूप, यसका रङ, फन्ट र कुनासहित, तपाईंको आफ्नै थिमका रूपमा सुरक्षित गर्छ।",
   "appearanceSaveLookFailed": "थिम सुरक्षित गर्न सकिएन: {error}",
   "appearanceSaveLookLight": "लाइट",
+  "appearanceSaveLookMode": "प्रणाली अहिले जुन मोडमा छ, उज्यालो वा अँध्यारो, थिम त्यसैमा मात्र प्रयोग हुन्छ। यसको भाग बन्ने कुरा अर्को मोडबाट पनि हट्छ।",
   "appearanceSaveLookSaved": "{name} थिम सुरक्षित भयो",
   "appearanceSaveLookScheme": "लाइट वा डार्क",
   "appearanceSaveLookTaken": "यो नामको थिम पहिले नै छ",

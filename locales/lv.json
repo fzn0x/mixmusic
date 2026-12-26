@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Saglabā tagad redzamo izskatu ar tā krāsām, burtveidoliem un stūriem kā jūsu motīvu.",
   "appearanceSaveLookFailed": "Neizdevās saglabāt motīvu: {error}",
   "appearanceSaveLookLight": "gaišs",
+  "appearanceSaveLookMode": "Motīvs tiek lietots tikai režīmā, kurā sistēma ir tagad, gaišajā vai tumšajā. Tas, kas kļūst par tā daļu, pazūd arī no otra režīma.",
   "appearanceSaveLookSaved": "Motīvs {name} saglabāts",
   "appearanceSaveLookScheme": "Gaišs vai tumšs",
   "appearanceSaveLookTaken": "Motīvs ar šādu nosaukumu jau ir",

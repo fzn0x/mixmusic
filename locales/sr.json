@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Чува изглед који сада видите, са бојама, писмима и угловима, као вашу тему.",
   "appearanceSaveLookFailed": "Тема није могла да се сачува: {error}",
   "appearanceSaveLookLight": "светла",
+  "appearanceSaveLookMode": "Тема се користи само у режиму у ком је систем сада, светлом или тамном. Оно што постане њен део нестаје и из другог режима.",
   "appearanceSaveLookSaved": "Тема {name} је сачувана",
   "appearanceSaveLookScheme": "Светла или тамна",
   "appearanceSaveLookTaken": "Већ постоји тема са тим називом",

@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Sprema izgled koji sada vidite, s bojama, pismima i kutovima, kao vašu vlastitu temu.",
   "appearanceSaveLookFailed": "Tema se nije mogla spremiti: {error}",
   "appearanceSaveLookLight": "svijetla",
+  "appearanceSaveLookMode": "Tema se koristi samo u načinu u kojem je sustav sada, svijetlom ili tamnom. Ono što postane njezin dio nestaje i iz drugog načina.",
   "appearanceSaveLookSaved": "Tema {name} je spremljena",
   "appearanceSaveLookScheme": "Svijetla ili tamna",
   "appearanceSaveLookTaken": "Već postoji tema s tim nazivom",

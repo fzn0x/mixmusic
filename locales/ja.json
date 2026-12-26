@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "いまの見た目を、色、書体、角の丸みごと自分のテーマとして保存します。",
   "appearanceSaveLookFailed": "テーマを保存できませんでした: {error}",
   "appearanceSaveLookLight": "ライト",
+  "appearanceSaveLookMode": "このテーマが使われるのは、ライトかダークのうち、いまのシステムのモードだけです。テーマに含まれた設定は、もう一方のモードからもなくなります。",
   "appearanceSaveLookSaved": "テーマ「{name}」を保存しました",
   "appearanceSaveLookScheme": "ライトかダークか",
   "appearanceSaveLookTaken": "同じ名前のテーマがあります",

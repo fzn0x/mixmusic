@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Shrani videz, ki ga vidite zdaj, z barvami, pisavami in vogali, kot vašo temo.",
   "appearanceSaveLookFailed": "Teme ni bilo mogoče shraniti: {error}",
   "appearanceSaveLookLight": "svetla",
+  "appearanceSaveLookMode": "Tema se uporablja samo v načinu, v katerem je sistem zdaj, svetlem ali temnem. Kar postane njen del, izgine tudi iz drugega načina.",
   "appearanceSaveLookSaved": "Tema {name} je shranjena",
   "appearanceSaveLookScheme": "Svetla ali temna",
   "appearanceSaveLookTaken": "Tema s tem imenom že obstaja",

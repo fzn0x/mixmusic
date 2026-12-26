@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Қазір көрініп тұрған түрді түстерімен, қаріптерімен және бұрыштарымен өз тақырыбыңыз ретінде сақтайды.",
   "appearanceSaveLookFailed": "Тақырыпты сақтау мүмкін болмады: {error}",
   "appearanceSaveLookLight": "жарық",
+  "appearanceSaveLookMode": "Тақырып жүйенің қазіргі режимінде ғана, ашық не күңгірт режимде қолданылады. Оның бөлігіне айналғандар басқа режимнен де жойылады.",
   "appearanceSaveLookSaved": "{name} тақырыбы сақталды",
   "appearanceSaveLookScheme": "Жарық па, қараңғы ма",
   "appearanceSaveLookTaken": "Мұндай атаулы тақырып бар",

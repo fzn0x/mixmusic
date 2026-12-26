@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "ظاهری را که اکنون می‌بینید، با رنگ‌ها، قلم‌ها و گوشه‌هایش، به‌عنوان تم خودتان ذخیره می‌کند.",
   "appearanceSaveLookFailed": "تم ذخیره نشد: {error}",
   "appearanceSaveLookLight": "روشن",
+  "appearanceSaveLookMode": "این تم فقط در حالتی به کار می‌رود که سیستم اکنون در آن است، روشن یا تیره. آنچه بخشی از آن می‌شود از حالت دیگر هم برداشته می‌شود.",
   "appearanceSaveLookSaved": "تم {name} ذخیره شد",
   "appearanceSaveLookScheme": "روشن یا تاریک",
   "appearanceSaveLookTaken": "تمی با این نام وجود دارد",

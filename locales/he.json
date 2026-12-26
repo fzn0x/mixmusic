@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "שמירת המראה שמוצג עכשיו, עם הצבעים, הגופנים והפינות, כערכת נושא משלך.",
   "appearanceSaveLookFailed": "לא ניתן לשמור את ערכת הנושא: {error}",
   "appearanceSaveLookLight": "בהירה",
+  "appearanceSaveLookMode": "ערכת הנושא משמשת רק במצב שבו המערכת נמצאת עכשיו, בהיר או כהה. מה שהופך לחלק ממנה נעלם גם מהמצב האחר.",
   "appearanceSaveLookSaved": "ערכת הנושא {name} נשמרה",
   "appearanceSaveLookScheme": "בהירה או כהה",
   "appearanceSaveLookTaken": "כבר יש ערכת נושא בשם הזה",

@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Запазва сегашния вид с цветовете, шрифтовете и ъглите му като ваша собствена тема.",
   "appearanceSaveLookFailed": "Темата не можа да се запази: {error}",
   "appearanceSaveLookLight": "светла",
+  "appearanceSaveLookMode": "Темата се използва само в режима, в който системата е сега – светъл или тъмен. Това, което става част от нея, изчезва и от другия режим.",
   "appearanceSaveLookSaved": "Темата {name} е запазена",
   "appearanceSaveLookScheme": "Светла или тъмна",
   "appearanceSaveLookTaken": "Вече има тема с това име",

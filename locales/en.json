@@ -1116,6 +1116,10 @@
   "@appearanceSaveLookLight": {
     "description": "A choice of appearanceSaveLookScheme."
   },
+  "appearanceSaveLookMode": "The theme is worn only in the mode the system is in now, light or dark. What becomes part of it leaves the other mode too.",
+  "@appearanceSaveLookMode": {
+    "description": "After appearanceSaveLookAbout, while the app follows the system's light or dark mode."
+  },
   "appearanceSaveLookSaved": "Saved the theme {name}",
   "@appearanceSaveLookSaved": {
     "description": "A toast, as the look was saved as the theme {name}.",
@@ -9730,7 +9734,7 @@
   },
   "libraryDeleteItem": "Delete",
   "@libraryDeleteItem": {
-    "description": "Menu item that deletes a mix or playlist."
+    "description": "Menu item that deletes a mix, a playlist, or a theme saved with appearanceSaveLook."
   },
   "libraryDeleted": "Deleted {title}",
   "@libraryDeleted": {
@@ -10177,7 +10181,7 @@
   },
   "libraryTagsDeleteTitle": "Delete {name}?",
   "@libraryTagsDeleteTitle": {
-    "description": "Title of the question Delete tag (libraryTagsDelete) asks. {name} is the tag's name.",
+    "description": "Title of the question Delete tag (libraryTagsDelete) asks, and that of deleting a theme saved with appearanceSaveLook. {name} is the name of the tag or the theme, and no word tells which.",
     "placeholders": {
       "name": {
         "type": "String"

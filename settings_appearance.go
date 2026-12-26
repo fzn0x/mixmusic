@@ -241,9 +241,26 @@ func (s *shell) themeSelect(key, label string, id *string) {
 	})
 }
 
-// themeCard shows a theme in its own ground and ink, with its four tiles;
-// the current one wears an accent outline.
+// themeCard shows a theme as themeFace does, a look saved with its menu, which
+// has a button on a phone and on a TV: a remote has no other way to it.
 func (s *shell) themeCard(t addons.Theme, current bool) {
+	if t.Author != addons.SavedAuthor {
+		s.themeFace(t, current)
+		return
+	}
+	menu := func(m *ui.Menu) { s.savedLookMenu(m, t) }
+	ui.Box().Key("saved-" + t.ID).Children(func() {
+		s.contextMenu(s.themeFace(t, current), menu)
+		if onPhone {
+			s.menuOn(s.iconButton("theme-more-"+t.ID, "more", locales.TracksMoreFor(t.Name), false, 18), menu).
+				Style(style.Position(style.Absolute), style.Bottom(6), style.InsetEnd(6), style.TextColor(s.cardLook(t.ID).muted))
+		}
+	})
+}
+
+// themeFace shows a theme in its own ground and ink, with its four tiles;
+// the current one wears an accent outline.
+func (s *shell) themeFace(t addons.Theme, current bool) ui.Element {
 	k := &s.lk
 	id, name := t.ID, t.Name
 	tk := s.cardLook(id)
@@ -255,9 +272,6 @@ func (s *shell) themeCard(t addons.Theme, current bool) {
 		card.Style(style.BorderWidth(3), style.BorderColor(k.accent))
 	}
 	card.Description(themeBy(t))
-	if t.Author == addons.SavedAuthor {
-		s.contextMenu(card, func(m *ui.Menu) { s.savedLookMenu(m, t) })
-	}
 	s.asChoice(card, func() bool { return current }, func() { s.chooseTheme(id) })
 	card.Children(func() {
 		ui.Text(name).Style(style.FontSize(k.size(1.5)), style.FontWeight(style.Weight(tk.titleWeight())), style.Font(tk.display), style.TextColor(tk.text), style.SingleLine(true))
@@ -268,6 +282,7 @@ func (s *shell) themeCard(t addons.Theme, current bool) {
 		})
 		ui.Text(themeBy(t)).Style(style.FontSize(k.captionSize()), style.TextColor(tk.muted), style.SingleLine(true))
 	})
+	return card
 }
 
 // themeBy tells who made a theme: "built in", "a saved look" for one MixMusic

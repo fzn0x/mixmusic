@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Guarda el aspecto que ves ahora, con sus colores, tipos de letra y esquinas, como un tema tuyo.",
   "appearanceSaveLookFailed": "No se ha podido guardar el tema: {error}",
   "appearanceSaveLookLight": "claro",
+  "appearanceSaveLookMode": "El tema solo se usa en el modo en que está ahora el sistema, claro u oscuro. Lo que pasa a formar parte de él desaparece también del otro modo.",
   "appearanceSaveLookSaved": "Se ha guardado el tema {name}",
   "appearanceSaveLookScheme": "Claro u oscuro",
   "appearanceSaveLookTaken": "Ya hay un tema con este nombre",

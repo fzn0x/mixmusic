@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Slaat het uiterlijk dat je nu ziet, met kleuren, lettertypen en hoeken, op als je eigen thema.",
   "appearanceSaveLookFailed": "Kan het thema niet opslaan: {error}",
   "appearanceSaveLookLight": "licht",
+  "appearanceSaveLookMode": "Het thema wordt alleen gebruikt in de modus waarin het systeem nu is, licht of donker. Wat er deel van wordt, verdwijnt ook uit de andere modus.",
   "appearanceSaveLookSaved": "Thema {name} opgeslagen",
   "appearanceSaveLookScheme": "Licht of donker",
   "appearanceSaveLookTaken": "Er is al een thema met deze naam",

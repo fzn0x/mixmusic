@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Şu anda gördüğünüz görünümü renkleri, yazı tipleri ve köşeleriyle kendi temanız olarak kaydeder.",
   "appearanceSaveLookFailed": "Tema kaydedilemedi: {error}",
   "appearanceSaveLookLight": "açık",
+  "appearanceSaveLookMode": "Tema yalnızca sistemin şu anki modunda, açık ya da koyu modda kullanılır. Temanın parçası olan ayarlar diğer moddan da kalkar.",
   "appearanceSaveLookSaved": "{name} teması kaydedildi",
   "appearanceSaveLookScheme": "Açık mı koyu mu",
   "appearanceSaveLookTaken": "Bu adda bir tema zaten var",

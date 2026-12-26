@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Hozir koʻrinayotgan koʻrinishni ranglari, shriftlari va burchaklari bilan oʻz mavzuingiz sifatida saqlaydi.",
   "appearanceSaveLookFailed": "Mavzuni saqlab boʻlmadi: {error}",
   "appearanceSaveLookLight": "yorugʻ",
+  "appearanceSaveLookMode": "Mavzu faqat tizimning hozirgi rejimida, yorugʻ yoki qorongʻi rejimda ishlatiladi. Uning qismiga aylangan narsalar boshqa rejimdan ham yoʻqoladi.",
   "appearanceSaveLookSaved": "{name} mavzusi saqlandi",
   "appearanceSaveLookScheme": "Yorugʻ yoki qorongʻi",
   "appearanceSaveLookTaken": "Bunday nomli mavzu allaqachon bor",

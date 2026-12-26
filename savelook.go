@@ -34,10 +34,11 @@ func (s *shell) saveLookRow() {
 func (s *shell) saveLookDialog() {
 	dialogOf(s.savingLook, func(_ bool, open *ui.Signal[bool]) {
 		k := &s.lk
-		name, scheme := ui.NewSignal(""), ui.NewSignal(0)
+		at := 0
 		if !k.dark {
-			scheme.Set(1)
+			at = 1
 		}
+		name, scheme := ui.NewSignal(""), ui.NewSignal(at)
 		save := func() {
 			if n := strings.TrimSpace(name.Peek()); n != "" && !s.themeNamed(n) {
 				s.closeDialog(open)
@@ -46,6 +47,9 @@ func (s *shell) saveLookDialog() {
 		}
 		s.dialog(open, dialogOptions{key: "save-look", title: locales.AppearanceSaveLook(), width: 520}, func() {
 			ui.Text(locales.AppearanceSaveLookAbout()).Style(style.FontSize(k.bodySize()))
+			if s.set.FollowSystem && !s.oneMode {
+				ui.Text(locales.AppearanceSaveLookMode()).Style(style.FontSize(k.bodySize()))
+			}
 			s.keyboard(ui.TextInput(name), fieldName).MaxLength(addons.MaxName).OnSubmit(save).Key("save-look-name").AutoFocus().
 				Placeholder(k.sentence(locales.RailName())).Label(locales.RailName()).Style(fieldWidth(360))
 			ui.Show(func() bool { return s.themeNamed(strings.TrimSpace(name.Get())) }, func() {
@@ -147,7 +151,9 @@ func facesOf(family, stack string) (string, bool) {
 // wearSaved wears the theme id, just saved, as it was saved: the settings it
 // holds go back to the theme's, or they would go on over it. text and titles
 // tell whether it holds the faces chosen for them. Follow the artwork stops
-// only where a cover gave the accent saved.
+// only where a cover gave the accent saved. Following the system, the theme is
+// that of the mode it's in, as one chosen is, or of both where a colour file of
+// one mode gave both the look saved.
 func (s *shell) wearSaved(id string, text, titles bool) {
 	set := &s.set
 	if set.DynamicAccent && s.artColor != "" {
@@ -167,22 +173,10 @@ func (s *shell) wearSaved(id string, text, titles bool) {
 	if titles && !onPhone {
 		set.TitleFont = ""
 	}
-	dark := s.lk.systemDark
-	if s.oneMode && set.FollowSystem {
-		// The colour file's mode chose the theme: from now on, the system's
-		// does, which it tells once the window goes by it again (restyle).
-		setAppearance(mygo.ThemeSystem)
-		dark = isDark()
+	if set.FollowSystem && s.oneMode {
+		set.LightTheme, set.DarkTheme = id, id
 	}
-	switch {
-	case !set.FollowSystem:
-		set.Theme = id
-	case dark:
-		set.DarkTheme = id
-	default:
-		set.LightTheme = id
-	}
-	s.save()
+	s.chooseTheme(id)
 }
 
 // showLook shows the theme.json of the theme id in its folder or, on a phone,

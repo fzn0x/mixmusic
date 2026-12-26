@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "ಈಗ ಕಾಣುವ ನೋಟವನ್ನು ಅದರ ಬಣ್ಣಗಳು, ಅಕ್ಷರಶೈಲಿಗಳು ಮತ್ತು ಮೂಲೆಗಳೊಂದಿಗೆ ನಿಮ್ಮದೇ ಥೀಮ್ ಆಗಿ ಉಳಿಸುತ್ತದೆ.",
   "appearanceSaveLookFailed": "ಥೀಮ್ ಉಳಿಸಲಾಗಲಿಲ್ಲ: {error}",
   "appearanceSaveLookLight": "ಲೈಟ್",
+  "appearanceSaveLookMode": "ಸಿಸ್ಟಮ್ ಈಗ ಇರುವ ಮೋಡ್‌ನಲ್ಲಿ, ಲೈಟ್ ಅಥವಾ ಡಾರ್ಕ್, ಮಾತ್ರ ಥೀಮ್ ಬಳಕೆಯಾಗುತ್ತದೆ. ಅದರ ಭಾಗವಾಗುವುದು ಇನ್ನೊಂದು ಮೋಡ್‌ನಿಂದಲೂ ಹೋಗುತ್ತದೆ.",
   "appearanceSaveLookSaved": "{name} ಥೀಮ್ ಉಳಿಸಲಾಗಿದೆ",
   "appearanceSaveLookScheme": "ಲೈಟ್ ಅಥವಾ ಡಾರ್ಕ್",
   "appearanceSaveLookTaken": "ಈ ಹೆಸರಿನ ಥೀಮ್ ಈಗಾಗಲೇ ಇದೆ",

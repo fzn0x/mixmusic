@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Menyimpan tampilan yang kamu lihat sekarang, dengan warna, jenis huruf, dan sudutnya, sebagai tema milikmu.",
   "appearanceSaveLookFailed": "Tema tidak dapat disimpan: {error}",
   "appearanceSaveLookLight": "terang",
+  "appearanceSaveLookMode": "Tema hanya dipakai dalam mode sistem saat ini, terang atau gelap. Yang menjadi bagiannya hilang juga dari mode yang lain.",
   "appearanceSaveLookSaved": "Tema {name} disimpan",
   "appearanceSaveLookScheme": "Terang atau gelap",
   "appearanceSaveLookTaken": "Sudah ada tema dengan nama ini",

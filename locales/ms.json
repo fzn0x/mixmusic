@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Menyimpan rupa yang anda lihat sekarang, dengan warna, jenis huruf dan bucunya, sebagai tema anda sendiri.",
   "appearanceSaveLookFailed": "Tema tidak dapat disimpan: {error}",
   "appearanceSaveLookLight": "cerah",
+  "appearanceSaveLookMode": "Tema hanya digunakan dalam mod sistem sekarang, cerah atau gelap. Apa yang menjadi sebahagian daripadanya hilang juga daripada mod yang satu lagi.",
   "appearanceSaveLookSaved": "Tema {name} disimpan",
   "appearanceSaveLookScheme": "Cerah atau gelap",
   "appearanceSaveLookTaken": "Sudah ada tema dengan nama ini",

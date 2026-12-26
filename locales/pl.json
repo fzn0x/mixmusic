@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Zapisuje obecny wygląd z kolorami, krojami pisma i rogami jako własny motyw.",
   "appearanceSaveLookFailed": "Nie udało się zapisać motywu: {error}",
   "appearanceSaveLookLight": "jasny",
+  "appearanceSaveLookMode": "Motyw jest używany tylko w trybie, w którym system jest teraz, jasnym lub ciemnym. To, co staje się jego częścią, znika też z drugiego trybu.",
   "appearanceSaveLookSaved": "Zapisano motyw {name}",
   "appearanceSaveLookScheme": "Jasny czy ciemny",
   "appearanceSaveLookTaken": "Motyw o tej nazwie już istnieje",

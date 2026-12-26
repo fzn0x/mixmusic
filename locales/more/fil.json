@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Sine-save ang itsurang nakikita mo ngayon, kasama ang mga kulay, uri ng letra, at sulok, bilang sarili mong tema.",
   "appearanceSaveLookFailed": "Hindi ma-save ang tema: {error}",
   "appearanceSaveLookLight": "maliwanag",
+  "appearanceSaveLookMode": "Ginagamit lang ang tema sa mode ng system ngayon, maliwanag man o madilim. Ang nagiging bahagi nito ay nawawala rin sa kabilang mode.",
   "appearanceSaveLookSaved": "Na-save ang temang {name}",
   "appearanceSaveLookScheme": "Maliwanag o madilim",
   "appearanceSaveLookTaken": "May tema nang ganito ang pangalan",

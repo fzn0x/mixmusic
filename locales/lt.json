@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "Įrašo dabar matomą išvaizdą su spalvomis, šriftais ir kampais kaip jūsų temą.",
   "appearanceSaveLookFailed": "Nepavyko įrašyti temos: {error}",
   "appearanceSaveLookLight": "šviesi",
+  "appearanceSaveLookMode": "Tema naudojama tik tuo režimu, kuriuo sistema veikia dabar, šviesiuoju arba tamsiuoju. Kas tampa jos dalimi, dingsta ir iš kito režimo.",
   "appearanceSaveLookSaved": "Tema {name} įrašyta",
   "appearanceSaveLookScheme": "Šviesi ar tamsi",
   "appearanceSaveLookTaken": "Tema tokiu pavadinimu jau yra",

@@ -296,6 +296,7 @@
   "appearanceSaveLookDescription": "હાલ દેખાતો દેખાવ, તેના રંગો, ફૉન્ટ અને ખૂણાઓ સાથે, તમારી પોતાની થીમ તરીકે સાચવે છે.",
   "appearanceSaveLookFailed": "થીમ સાચવી શકાઈ નહીં: {error}",
   "appearanceSaveLookLight": "લાઇટ",
+  "appearanceSaveLookMode": "સિસ્ટમ હમણાં જે મોડમાં છે, લાઇટ કે ડાર્ક, થીમ ફક્ત તેમાં જ વપરાય છે. જે તેનો ભાગ બને છે તે બીજા મોડમાંથી પણ જતું રહે છે.",
   "appearanceSaveLookSaved": "{name} થીમ સાચવી",
   "appearanceSaveLookScheme": "લાઇટ કે ડાર્ક",
   "appearanceSaveLookTaken": "આ નામની થીમ પહેલેથી છે",

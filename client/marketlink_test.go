@@ -4,11 +4,11 @@ import (
 	"errors"
 	"fmt"
 	"testing"
-	"time"
 
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/addons"
+	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -46,7 +46,7 @@ func marketOf() addons.Registry {
 }
 
 // registryAsks has the window's asks for the registry answer with r, and
-// returns how many there were.
+// returns how many there were. While r is the zero value, it can't be read.
 func registryAsks(t *testing.T, s *shell, r *addons.Registry) *int {
 	t.Helper()
 	asks := new(int)
@@ -54,6 +54,15 @@ func registryAsks(t *testing.T, s *shell, r *addons.Registry) *int {
 	startLoad = func(ask func()) {
 		if l, ok := s.loads["registry"].(*loaded[addons.Registry]); ok && l.asking {
 			*asks++
+			if r.Version == 0 { // it can't be read, as fetchAs tells of a refresh
+				ui.Current().Post(func() {
+					l.asking, l.refreshing = false, false
+					s.refreshFailed(errors.New("no network"))
+					l.changed()
+					s.loadsChanged()
+				})
+				return
+			}
 			l.value, l.done, l.asking, l.refreshing = *r, true, false, false
 			l.answers++
 			ui.Current().Post(func() { l.changed(); s.loadsChanged() })
@@ -67,9 +76,23 @@ func registryAsks(t *testing.T, s *shell, r *addons.Registry) *int {
 
 // opens has a link of the system open target, as App.HandleURL does.
 func opens(s *shell, tt *ui.Tester, target string) {
-	s.open(target)
+	s.update(func() { s.open(target) })
 	drain(s)
 	settle(tt)
+}
+
+// toldOf counts the messages the window shows from now on, by their words.
+func toldOf(t *testing.T) map[string]int {
+	told := map[string]int{}
+	was := notesToasts
+	notesToasts = func(s *shell) {
+		for _, n := range s.notes {
+			told[n.Message]++
+		}
+		was(s)
+	}
+	t.Cleanup(func() { notesToasts = was })
+	return told
 }
 
 // TestLinkOpensTheMarketplaceAtACard opens the marketplace at the theme or the
@@ -99,8 +122,14 @@ func TestLinkOpensTheMarketplaceAtACard(t *testing.T) {
 				s.refresh()
 			}
 			s.loads["registry"] = &loaded[addons.Registry]{done: true, value: marketOf()}
+			s.p.PlayTracks(testTracks, 0)
+			s.settle(t, func(st player.State) bool { return st.Playing })
 			tt := testerOf(t, s, c.w, c.h)
 			show(s, tt, "/library")
+			pause, ok := buttonNamed(tt, locales.PlayerPause())
+			if !ok {
+				t.Fatalf("no player bar: %q", tt.Texts())
+			}
 			at := func(path, name string) {
 				t.Helper()
 				if got := s.router.Path(); got != path {
@@ -109,10 +138,9 @@ func TestLinkOpensTheMarketplaceAtACard(t *testing.T) {
 				if got := focusedNow(tt); got.Name != name || got.Role != ui.RoleGroup {
 					t.Errorf("the focus is on %q, a %v, not on %s's card", got.Name, got.Role, name)
 				}
-				// Its install shows whole, over the player bar too.
-				r, ok := tt.Find(name)
-				if card := focusedNow(tt).Bounds; !ok || r.Y < 0 || card.Y < 0 || card.Y+card.H > float32(c.h) {
-					t.Errorf("%s's card is at %+v, out of view", name, card)
+				// It shows whole, its install over the player bar.
+				if card := focusedNow(tt).Bounds; card.Y < 0 || card.Y+card.H > pause.Bounds.Y {
+					t.Errorf("%s's card is at %+v, out of view or under the player bar's %+v", name, card, pause.Bounds)
 				}
 			}
 			opens(s, tt, "/marketplace/themes?theme=theme-13")
@@ -143,15 +171,7 @@ func TestLinkToWhatTheMarketplaceMisses(t *testing.T) {
 	asks := registryAsks(t, s, &now)
 	tt := testerOf(t, s, 1100, 700)
 	show(s, tt, "/library")
-	told := map[string]int{}
-	was := notesToasts
-	notesToasts = func(s *shell) {
-		for _, n := range s.notes {
-			told[n.Message]++
-		}
-		was(s)
-	}
-	t.Cleanup(func() { notesToasts = was })
+	told := toldOf(t)
 
 	// One published since is there.
 	now.Themes = append(now.Themes, addons.Entry{ID: "new", Name: "Brand New", Version: "1.0.0", Author: "A"})
@@ -224,10 +244,111 @@ func TestLinkToTheMarketplaceForgotten(t *testing.T) {
 	if got := focusedNow(tt).Name; got != on || got == "Theme 13" {
 		t.Errorf("made again, the focus went from %q to %q", on, got)
 	}
+	forgotten := func(how string) {
+		t.Helper()
+		drain(s)
+		settle(tt)
+		show(s, tt, "/marketplace/themes")
+		if _, ok := tt.AccessByRole(ui.RoleGroup, "Theme 13"); ok || s.marketAt().Peek().id != "" {
+			t.Errorf("left by %s, the marketplace still shows the link's theme", how)
+		}
+	}
 	show(s, tt, "/library")
-	tt.Advance(time.Second)
+	forgotten("another page")
+	// The router keeps none of the pages a phone's tab leaves, nor one replaced.
+	opens(s, tt, "/marketplace/themes?theme=theme-13")
+	s.update(func() { s.router.Reset("/library") })
+	forgotten("a tab")
+	opens(s, tt, "/marketplace/themes?theme=theme-13")
+	s.update(func() { s.router.Replace("/library") })
+	forgotten("a page in its place")
+}
+
+// TestLinkPastMarketplacesKept opens links over marketplaces the router keeps
+// under the page: only the one that shows asks for the link's add-on, tells of
+// it and goes to it.
+func TestLinkPastMarketplacesKept(t *testing.T) {
+	s := newTestShell(t)
+	now := marketOf()
+	s.loads["registry"] = &loaded[addons.Registry]{done: true, value: now}
+	asks := registryAsks(t, s, &now)
+	told := toldOf(t)
+	tt := testerOf(t, s, 1100, 700)
+	at := func(name string) {
+		t.Helper()
+		if got := focusedNow(tt); got.Name != name || got.Bounds.Y < 0 || got.Bounds.Y > 700 {
+			t.Errorf("the focus is on %q at %+v, not on %s's card", got.Name, got.Bounds, name)
+		}
+	}
 	show(s, tt, "/marketplace/themes")
-	if _, ok := tt.AccessByRole(ui.RoleGroup, "Theme 13"); ok || s.marketAt().Peek().id != "" {
-		t.Error("the marketplace still shows the link's theme")
+	show(s, tt, "/library")
+	now.Themes = append(now.Themes, addons.Entry{ID: "new", Name: "Brand New", Version: "1.0.0", Author: "A"})
+	opens(s, tt, "/marketplace/themes?theme=new")
+	at("Brand New")
+	show(s, tt, "/library")
+	opens(s, tt, "/marketplace/themes?theme=theme-3")
+	at("Theme 3")
+	// In place, twice.
+	for range 2 {
+		opens(s, tt, "/marketplace/themes?theme=theme-13")
+		at("Theme 13")
+		tt.Scroll(pt(550, 350), 0, -9000)
+		settle(tt)
+	}
+	if *asks != 1 || len(told) > 0 {
+		t.Errorf("after %d asks, the window told %v", *asks, told)
+	}
+}
+
+// TestLinkMissesOnceTheRegistryAnswers tells of a missing add-on only once the
+// registry, asked again, answered: not as the page is made again before, nor
+// after it couldn't be read, when the card waits for it to be.
+func TestLinkMissesOnceTheRegistryAnswers(t *testing.T) {
+	s := newTestShell(t)
+	s.loads["registry"] = &loaded[addons.Registry]{done: true, value: marketOf()}
+	var now addons.Registry
+	asks := registryAsks(t, s, &now)
+	told := toldOf(t)
+	tt := testerOf(t, s, 1100, 700)
+	show(s, tt, "/library")
+	// The app tells of a change as the link brings it to the front.
+	s.update(func() { s.open("/marketplace/themes?theme=new") })
+	s.update(s.touch)
+	drain(s)
+	settle(tt)
+	if *asks != 1 || told[locales.MarketplaceNoTheme()] > 0 {
+		t.Errorf("after %d asks nothing answered, the window told %v", *asks, told)
+	}
+	now = marketOf()
+	now.Themes = append(now.Themes, addons.Entry{ID: "new", Name: "Brand New", Version: "1.0.0", Author: "A"})
+	s.update(s.refreshPage)
+	drain(s)
+	settle(tt)
+	if got := focusedNow(tt).Name; got != "Brand New" || told[locales.MarketplaceNoTheme()] > 0 {
+		t.Errorf("once it answered, the focus is on %q, and the window told %v", got, told)
+	}
+}
+
+// TestLinkUnderTheNowPlayingSheet shows the card of a link opened over the
+// marketplace that the now playing sheet, or the full-screen lyrics, cover: no
+// other page shows, for them to close.
+func TestLinkUnderTheNowPlayingSheet(t *testing.T) {
+	asDevice(t, "android", 400, 800)
+	s := newTestShell(t)
+	s.loads["registry"] = &loaded[addons.Registry]{done: true, value: marketOf()}
+	s.p.PlayTracks(testTracks, 0)
+	tt := testerOf(t, s, 400, 800)
+	opens(s, tt, "/marketplace/themes?theme=theme-13")
+	s.openNowSheet()
+	settle(tt)
+	opens(s, tt, "/marketplace/themes?theme=theme-4")
+	if got := focusedNow(tt).Name; got != "Theme 4" || s.phone.sheetSig().Peek() {
+		t.Errorf("under the sheet, open: %v, the focus is on %q", s.phone.sheetSig().Peek(), got)
+	}
+	s.toggleStage()
+	settle(tt)
+	opens(s, tt, "/marketplace/themes?theme=theme-13")
+	if got := focusedNow(tt).Name; got != "Theme 13" || s.stageOpen().Peek() {
+		t.Errorf("under the lyrics, open: %v, the focus is on %q", s.stageOpen().Peek(), got)
 	}
 }

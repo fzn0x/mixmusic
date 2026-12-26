@@ -433,10 +433,11 @@ jobs:
           # On a Mac, `mygo build` makes an app of that Mac's architecture,
           # which asks for update-darwin-macos13-arm64.json or
           # update-darwin-macos13-amd64.json (#33). The universal app runs
-          # on both; its deltas update only the universal app.
+          # on both, and asks for the one of the Mac it runs on too, so each
+          # names the universal app's patches (#1759).
           if [ -f update-darwin-macos13-universal.json ]; then
             for arch in arm64 amd64; do
-              jq 'del(.deltas)' update-darwin-macos13-universal.json > "update-darwin-macos13-$arch.json"
+              cp update-darwin-macos13-universal.json "update-darwin-macos13-$arch.json"
             done
           fi
       - name: Every app finds its update

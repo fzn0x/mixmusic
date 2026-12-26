@@ -12,6 +12,24 @@ import (
 
 // TestThemeContrast reads the community's themes, and refuses one of them
 // once its muted text no longer reads, telling which it is.
+func TestThemeOfASavedLook(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join("..", "..", "community", "themes", "paper-mint", "theme.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const id = "my-mint"
+	dir := filepath.Join(t.TempDir(), "themes", id)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "theme.json"), bytes.Replace(data, []byte(`"paper-mint"`), []byte(`"`+id+`"`), 1), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := collect(filepath.Dir(filepath.Dir(dir)), addons.KindTheme, nil, 0); err == nil || !strings.Contains(err.Error(), "starts with my-") {
+		t.Errorf("the id of a look somebody saved: %v", err)
+	}
+}
+
 func TestThemeContrast(t *testing.T) {
 	community := filepath.Join("..", "..", "community")
 	themes, err := collect(community, addons.KindTheme, nil, 0)

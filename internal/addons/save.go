@@ -22,6 +22,9 @@ import (
 // needs one, and MixMusic doesn't ask the user's name for it.
 const SavedAuthor = "a MixMusic listener"
 
+// SavedPrefix starts the ids of the themes SaveTheme writes, and of no other.
+const SavedPrefix = "my-"
+
 // SaveTheme writes t as a new theme of the user's, a folder with a
 // theme.json, and returns the theme's id. The id is made of t's name, and is
 // one no theme has: nothing is written over. SaveTheme sets the version, the
@@ -34,7 +37,7 @@ func (m *Manager) SaveTheme(t Theme) (id string, err error) {
 	if err != nil {
 		return "", err
 	}
-	if t.ID, err = m.freeID(parent, savedID(t.Name)); err != nil {
+	if t.ID, err = freeID(parent, savedID(t.Name)); err != nil {
 		return "", err
 	}
 	name := manifestName(KindTheme)
@@ -61,8 +64,8 @@ func (m *Manager) SaveTheme(t Theme) (id string, err error) {
 
 // savedID is the id of a theme saved under name: my- and name's letters
 // without their marks and its digits, with a dash for what is between them.
-// The my- keeps it apart from the ids of the marketplace, whose updates
-// replace the theme of their id. A name with no Latin letter or digit gives
+// The my- keeps it apart from the ids of the marketplace, which has none of
+// those (tools/registry), and whose updates replace the theme of their id. A name with no Latin letter or digit gives
 // my-theme.
 func savedID(name string) string {
 	var b strings.Builder
@@ -81,23 +84,23 @@ func savedID(name string) string {
 	switch {
 	case id == "", id == "my":
 		return "my-theme"
-	case strings.HasPrefix(id, "my-"):
+	case strings.HasPrefix(id, SavedPrefix):
 		return id
 	}
-	return "my-" + id
+	return SavedPrefix + id
 }
 
 // freeID is id, or id with the first number after it, from 2, that makes an
-// id neither a theme in the folder parent nor one MixMusic ships with has.
-func (m *Manager) freeID(parent, id string) (string, error) {
+// id no theme in the folder parent has.
+func freeID(parent, id string) (string, error) {
 	free := id
 	for n := 2; ; n++ {
 		_, err := os.Lstat(filepath.Join(parent, free))
-		if err != nil && !errors.Is(err, os.ErrNotExist) {
-			return "", err
-		}
-		if err != nil && !m.isBuiltin(folder(KindTheme), free) {
+		if errors.Is(err, os.ErrNotExist) {
 			return free, nil
+		}
+		if err != nil {
+			return "", err
 		}
 		free = id + "-" + strconv.Itoa(n)
 	}
@@ -146,8 +149,6 @@ func (t Theme) Readable() (Theme, bool) {
 		shown[key] = c
 	}
 	bg := shown["bg"]
-	bg.A = 255 // as in CheckContrast
-	shown["bg"] = bg
 	changed := false
 	t.Colors = maps.Clone(t.Colors)
 	set := func(key string, c color.NRGBA) { shown[key], t.Colors[key], changed = c, Hex(c), true }

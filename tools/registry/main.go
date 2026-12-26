@@ -166,6 +166,8 @@ func collect(community string, kind addons.Kind, builtin map[string]bool, api in
 		case err != nil:
 		case kind == addons.KindTheme && builtin[e.ID]:
 			err = errors.New("a theme MixMusic ships with has this id")
+		case kind == addons.KindTheme && strings.HasPrefix(e.ID, addons.SavedPrefix):
+			err = fmt.Errorf("an id that starts with %s is of a look somebody saved", addons.SavedPrefix)
 		case kind == addons.KindPlugin && max(e.API, 1) != api:
 			err = fmt.Errorf(`plugins here are made for the plugin API %d: "api": %d`, api, api)
 		}

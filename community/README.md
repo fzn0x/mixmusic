@@ -45,7 +45,7 @@ marketplace.
 ## What reviewers check
 
 - The manifest is valid and its `id` is new, lowercase letters, digits and
-  dashes; `tools/registry -check` passes.
+  dashes, not starting with `my-` for a theme, as the looks people save do; `tools/registry -check` passes.
 - The `description` says what it is in one sentence, and `author` is you.
 - Themes: each font list ends with a family every system has.
   `tools/registry -check` measures the colors: it refuses

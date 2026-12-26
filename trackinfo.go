@@ -267,6 +267,9 @@ func trackFacts(t media.Track, info app.TrackInfo) []infoRow {
 		}
 		rows = append(rows, infoRow{locales.PlaybackQuality(), quality, false})
 	}
+	if file := info.File; file != nil && file.Quality != "" {
+		rows = append(rows, infoRow{locales.PlaybackQuality(), qualityWord(file.Quality), false})
+	}
 	// The most the server was asked for is told above.
 	rows = append(rows, audioRows(q)...)
 	if length := lengthOf(t, info, f); length != "" {

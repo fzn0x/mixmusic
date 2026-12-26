@@ -1921,11 +1921,11 @@
   },
   "audioQualitySame": "Same as streaming",
   "@audioQualitySame": {
-    "description": "In Settings › Playback › Audio quality: the first choice of the row On mobile data (audioQualityMobile), or On a metered connection (audioQualityMetered): songs stream there in the quality of the row Streaming (audioQualityStreaming)."
+    "description": "In Settings › Playback › Audio quality: the first choice of the row On mobile data (audioQualityMobile), or On a metered connection (audioQualityMetered): songs stream there in the quality of the row Streaming (audioQualityStreaming). Also the first choice of the row Download quality (downloadQuality): songs download in it."
   },
   "audioQualitySaver": "Data saver",
   "@audioQualitySaver": {
-    "description": "In Settings › Playback › Audio quality: the smallest quality songs stream in, in audioQualityAt. Name it as playbackQualitySaver does, with a capital where a label starts with one."
+    "description": "In Settings › Playback › Audio quality: the smallest quality songs stream in, in audioQualityAt, and the smallest one they download in."
   },
   "audioQualitySaverAbout": "Opus at about 50 kbit/s. Music videos show their smallest picture.",
   "@audioQualitySaverAbout": {
@@ -5470,17 +5470,9 @@
   "@downloadLikedRowTitle": {
     "description": "The label of the switch in Settings › Playback › Downloads that downloads every song the user likes from then on."
   },
-  "downloadQualityAbout": "The quality new downloads are fetched in. Each keeps the quality it was added with. Best takes YouTube Music Premium's audio while Play audio as your account is on.",
+  "downloadQualityAbout": "The quality new downloads come in. A song already downloaded keeps its own until you download it again.",
   "@downloadQualityAbout": {
-    "description": "Under Download quality, in Settings › Playback › Downloads. Best and Play audio as your account are the names of a choice beside it and of a setting of Settings › Playback."
-  },
-  "downloadQualityAboutPhone": "The quality new downloads are fetched in. Each keeps the quality it was added with.",
-  "@downloadQualityAboutPhone": {
-    "description": "On a phone or a tablet, under Download quality, in Settings › Playback › Downloads: downloadQualityAbout without its sentence on Play audio as your account, which phones don't offer."
-  },
-  "downloadQualityFollow": "follow playback",
-  "@downloadQualityFollow": {
-    "description": "The first choice of Download quality, beside best and data saver (playbackQualityBest, playbackQualitySaver): downloads take the quality playback streams in, Settings › Playback › Audio quality › Streaming. Lowercase, as those are."
+    "description": "Under Download quality, in Settings › Playback › Downloads."
   },
   "downloadQualityTitle": "Download quality",
   "@downloadQualityTitle": {
@@ -5578,6 +5570,39 @@
         "type": "String"
       },
       "size": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsAgainAll": "download {count, plural, one {# track} other {# tracks}} again in {quality}",
+  "@downloadsAgainAll": {
+    "description": "A link of Library › Downloads, and the title of the question it asks: downloads every track again that has another quality than the settings now ask for. {quality} is audioQualityHigh, audioQualityNormal or audioQualitySaver. Lowercase, as downloadsConfirmTitle.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "quality": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsAgainIn": "Download again in {quality}",
+  "@downloadsAgainIn": {
+    "description": "Item of the menu of a track downloaded, while the settings ask for another quality than it has. {quality} is audioQualityHigh, audioQualityNormal or audioQualitySaver.",
+    "placeholders": {
+      "quality": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsAgainQuestion": "That's about {size}, in place of {now}. Each plays from the copy it has until the new one is whole, and keeps it if the download fails.",
+  "@downloadsAgainQuestion": {
+    "description": "The question before downloading tracks again in another quality (downloadsAgainAll). {size} is about how much the new files take, and {now} how much the ones they replace do, as \"1.2 GB\". \"Each\" is each track.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "now": {
         "type": "String"
       }
     }
@@ -14446,11 +14471,6 @@
   "playbackOnConnect": "On Spotify Connect",
   "playbackOnConnectDesc": "Your Spotify app, or another Spotify device, plays them, at Spotify's own quality. Needs Spotify Premium and a device with Spotify open.",
   "playbackQuality": "Quality",
-  "playbackQualityBest": "best",
-  "playbackQualitySaver": "data saver",
-  "@playbackQualitySaver": {
-    "description": "The last choice of Download quality (downloadQualityTitle), in Settings › Playback › Downloads: the smallest audio. Lowercase, as playbackQualityBest is. The quality of streams is named with audioQualitySaver."
-  },
   "playbackSignInAgain": "sign in again",
   "playbackSignInAgainBody": "You signed in before MixMusic played Spotify itself, which your sign-in doesn't allow yet. Until you sign in again, Spotify tracks play from YouTube Music.",
   "playbackSignInAgainTitle": "Sign in to Spotify again",
@@ -16123,7 +16143,7 @@
   },
   "qualitySheetHighWaits": "High plays as Normal until {setting}, in Settings › Playback, is on {everyTrack} and you're signed in to YouTube Music with Premium. YouTube may flag an account used this way.",
   "@qualitySheetHighWaits": {
-    "description": "In the Audio quality sheet, under the choices, while High (audioQualityHigh) is chosen but plays as Normal: as audioQualityHighWaits says it in the settings. {setting} is audioAsAccountTitle and {everyTrack} is audioAsAccountEvery.",
+    "description": "In the Audio quality sheet, under the choices, and in Settings › Playback › Downloads, under Download quality, while High (audioQualityHigh) is chosen but plays as Normal: as audioQualityHighWaits says it under Streaming. {setting} is audioAsAccountTitle and {everyTrack} is audioAsAccountEvery.",
     "placeholders": {
       "setting": {
         "type": "String",

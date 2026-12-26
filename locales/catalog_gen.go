@@ -7182,7 +7182,8 @@ func (msgs Messages) AudioQualityNormalAbout() string {
 // In Settings › Playback › Audio quality: the first choice of the row
 // On mobile data (audioQualityMobile), or On a metered connection
 // (audioQualityMetered): songs stream there in the quality of the row
-// Streaming (audioQualityStreaming).
+// Streaming (audioQualityStreaming). Also the first choice of the row
+// Download quality (downloadQuality): songs download in it.
 func AudioQualitySame() string {
 	return Catalog.Say("audioQualitySame", nil)
 }
@@ -7193,7 +7194,8 @@ func AudioQualitySame() string {
 // In Settings › Playback › Audio quality: the first choice of the row
 // On mobile data (audioQualityMobile), or On a metered connection
 // (audioQualityMetered): songs stream there in the quality of the row
-// Streaming (audioQualityStreaming).
+// Streaming (audioQualityStreaming). Also the first choice of the row
+// Download quality (downloadQuality): songs download in it.
 func (msgs Messages) AudioQualitySame() string {
 	return Catalog.Format(msgs.locale, "audioQualitySame", nil)
 }
@@ -7202,8 +7204,7 @@ func (msgs Messages) AudioQualitySame() string {
 // in the language the app shows.
 //
 // In Settings › Playback › Audio quality: the smallest quality songs
-// stream in, in audioQualityAt. Name it as playbackQualitySaver does, with
-// a capital where a label starts with one.
+// stream in, in audioQualityAt, and the smallest one they download in.
 func AudioQualitySaver() string {
 	return Catalog.Say("audioQualitySaver", nil)
 }
@@ -7212,8 +7213,7 @@ func AudioQualitySaver() string {
 // in the language of msgs.
 //
 // In Settings › Playback › Audio quality: the smallest quality songs
-// stream in, in audioQualityAt. Name it as playbackQualitySaver does, with
-// a capital where a label starts with one.
+// stream in, in audioQualityAt, and the smallest one they download in.
 func (msgs Messages) AudioQualitySaver() string {
 	return Catalog.Format(msgs.locale, "audioQualitySaver", nil)
 }
@@ -19808,66 +19808,20 @@ func (msgs Messages) DownloadLikedRowTitle() string {
 	return Catalog.Format(msgs.locale, "downloadLikedRowTitle", nil)
 }
 
-// DownloadQualityAbout says "The quality new downloads are fetched in. Each keeps the quality it was added with. Best takes YouTube Music Premium'…"
+// DownloadQualityAbout says "The quality new downloads come in. A song already downloaded keeps its own until you download it again."
 // in the language the app shows.
 //
-// Under Download quality, in Settings › Playback › Downloads. Best and
-// Play audio as your account are the names of a choice beside it and of a
-// setting of Settings › Playback.
+// Under Download quality, in Settings › Playback › Downloads.
 func DownloadQualityAbout() string {
 	return Catalog.Say("downloadQualityAbout", nil)
 }
 
-// DownloadQualityAbout says "The quality new downloads are fetched in. Each keeps the quality it was added with. Best takes YouTube Music Premium'…"
+// DownloadQualityAbout says "The quality new downloads come in. A song already downloaded keeps its own until you download it again."
 // in the language of msgs.
 //
-// Under Download quality, in Settings › Playback › Downloads. Best and
-// Play audio as your account are the names of a choice beside it and of a
-// setting of Settings › Playback.
+// Under Download quality, in Settings › Playback › Downloads.
 func (msgs Messages) DownloadQualityAbout() string {
 	return Catalog.Format(msgs.locale, "downloadQualityAbout", nil)
-}
-
-// DownloadQualityAboutPhone says "The quality new downloads are fetched in. Each keeps the quality it was added with."
-// in the language the app shows.
-//
-// On a phone or a tablet, under Download quality, in Settings › Playback
-// › Downloads: downloadQualityAbout without its sentence on Play audio as
-// your account, which phones don't offer.
-func DownloadQualityAboutPhone() string {
-	return Catalog.Say("downloadQualityAboutPhone", nil)
-}
-
-// DownloadQualityAboutPhone says "The quality new downloads are fetched in. Each keeps the quality it was added with."
-// in the language of msgs.
-//
-// On a phone or a tablet, under Download quality, in Settings › Playback
-// › Downloads: downloadQualityAbout without its sentence on Play audio as
-// your account, which phones don't offer.
-func (msgs Messages) DownloadQualityAboutPhone() string {
-	return Catalog.Format(msgs.locale, "downloadQualityAboutPhone", nil)
-}
-
-// DownloadQualityFollow says "follow playback"
-// in the language the app shows.
-//
-// The first choice of Download quality, beside best and data saver
-// (playbackQualityBest, playbackQualitySaver): downloads take the quality
-// playback streams in, Settings › Playback › Audio quality ›
-// Streaming. Lowercase, as those are.
-func DownloadQualityFollow() string {
-	return Catalog.Say("downloadQualityFollow", nil)
-}
-
-// DownloadQualityFollow says "follow playback"
-// in the language of msgs.
-//
-// The first choice of Download quality, beside best and data saver
-// (playbackQualityBest, playbackQualitySaver): downloads take the quality
-// playback streams in, Settings › Playback › Audio quality ›
-// Streaming. Lowercase, as those are.
-func (msgs Messages) DownloadQualityFollow() string {
-	return Catalog.Format(msgs.locale, "downloadQualityFollow", nil)
 }
 
 // DownloadQualityTitle says "Download quality"
@@ -20246,6 +20200,70 @@ func DownloadSyncWaiting(count int, title string, size string) string {
 // download on their own.
 func (msgs Messages) DownloadSyncWaiting(count int, title string, size string) string {
 	return Catalog.Format(msgs.locale, "downloadSyncWaiting", map[string]any{"count": count, "title": title, "size": size})
+}
+
+// DownloadsAgainAll says "download {count, plural, one {# track} other {# tracks}} again in {quality}"
+// in the language the app shows.
+//
+// A link of Library › Downloads, and the title of the question it asks:
+// downloads every track again that has another quality than the settings
+// now ask for. {quality} is audioQualityHigh, audioQualityNormal or
+// audioQualitySaver. Lowercase, as downloadsConfirmTitle.
+func DownloadsAgainAll(count int, quality string) string {
+	return Catalog.Say("downloadsAgainAll", map[string]any{"count": count, "quality": quality})
+}
+
+// DownloadsAgainAll says "download {count, plural, one {# track} other {# tracks}} again in {quality}"
+// in the language of msgs.
+//
+// A link of Library › Downloads, and the title of the question it asks:
+// downloads every track again that has another quality than the settings
+// now ask for. {quality} is audioQualityHigh, audioQualityNormal or
+// audioQualitySaver. Lowercase, as downloadsConfirmTitle.
+func (msgs Messages) DownloadsAgainAll(count int, quality string) string {
+	return Catalog.Format(msgs.locale, "downloadsAgainAll", map[string]any{"count": count, "quality": quality})
+}
+
+// DownloadsAgainIn says "Download again in {quality}"
+// in the language the app shows.
+//
+// Item of the menu of a track downloaded, while the settings ask for
+// another quality than it has. {quality} is audioQualityHigh,
+// audioQualityNormal or audioQualitySaver.
+func DownloadsAgainIn(quality string) string {
+	return Catalog.Say("downloadsAgainIn", map[string]any{"quality": quality})
+}
+
+// DownloadsAgainIn says "Download again in {quality}"
+// in the language of msgs.
+//
+// Item of the menu of a track downloaded, while the settings ask for
+// another quality than it has. {quality} is audioQualityHigh,
+// audioQualityNormal or audioQualitySaver.
+func (msgs Messages) DownloadsAgainIn(quality string) string {
+	return Catalog.Format(msgs.locale, "downloadsAgainIn", map[string]any{"quality": quality})
+}
+
+// DownloadsAgainQuestion says "That's about {size}, in place of {now}. Each plays from the copy it has until the new one is whole, and keeps it if t…"
+// in the language the app shows.
+//
+// The question before downloading tracks again in another quality
+// (downloadsAgainAll). {size} is about how much the new files take, and
+// {now} how much the ones they replace do, as "1.2 GB". "Each" is each
+// track.
+func DownloadsAgainQuestion(size string, now string) string {
+	return Catalog.Say("downloadsAgainQuestion", map[string]any{"size": size, "now": now})
+}
+
+// DownloadsAgainQuestion says "That's about {size}, in place of {now}. Each plays from the copy it has until the new one is whole, and keeps it if t…"
+// in the language of msgs.
+//
+// The question before downloading tracks again in another quality
+// (downloadsAgainAll). {size} is about how much the new files take, and
+// {now} how much the ones they replace do, as "1.2 GB". "Each" is each
+// track.
+func (msgs Messages) DownloadsAgainQuestion(size string, now string) string {
+	return Catalog.Format(msgs.locale, "downloadsAgainQuestion", map[string]any{"size": size, "now": now})
 }
 
 // DownloadsAndMore says "and {count} more"
@@ -51194,40 +51212,6 @@ func (msgs Messages) PlaybackQuality() string {
 	return Catalog.Format(msgs.locale, "playbackQuality", nil)
 }
 
-// PlaybackQualityBest says "best"
-// in the language the app shows.
-func PlaybackQualityBest() string {
-	return Catalog.Say("playbackQualityBest", nil)
-}
-
-// PlaybackQualityBest says "best"
-// in the language of msgs.
-func (msgs Messages) PlaybackQualityBest() string {
-	return Catalog.Format(msgs.locale, "playbackQualityBest", nil)
-}
-
-// PlaybackQualitySaver says "data saver"
-// in the language the app shows.
-//
-// The last choice of Download quality (downloadQualityTitle), in Settings
-// › Playback › Downloads: the smallest audio. Lowercase, as
-// playbackQualityBest is. The quality of streams is named with
-// audioQualitySaver.
-func PlaybackQualitySaver() string {
-	return Catalog.Say("playbackQualitySaver", nil)
-}
-
-// PlaybackQualitySaver says "data saver"
-// in the language of msgs.
-//
-// The last choice of Download quality (downloadQualityTitle), in Settings
-// › Playback › Downloads: the smallest audio. Lowercase, as
-// playbackQualityBest is. The quality of streams is named with
-// audioQualitySaver.
-func (msgs Messages) PlaybackQualitySaver() string {
-	return Catalog.Format(msgs.locale, "playbackQualitySaver", nil)
-}
-
 // PlaybackSignInAgain says "sign in again"
 // in the language the app shows.
 func PlaybackSignInAgain() string {
@@ -56231,9 +56215,10 @@ func (msgs Messages) QualitySheetFile() string {
 // QualitySheetHighWaits says "High plays as Normal until {setting}, in Settings › Playback, is on {everyTrack} and you're signed in to YouTube Mu…"
 // in the language the app shows.
 //
-// In the Audio quality sheet, under the choices, while High
+// In the Audio quality sheet, under the choices, and in Settings ›
+// Playback › Downloads, under Download quality, while High
 // (audioQualityHigh) is chosen but plays as Normal: as
-// audioQualityHighWaits says it in the settings. {setting} is
+// audioQualityHighWaits says it under Streaming. {setting} is
 // audioAsAccountTitle and {everyTrack} is audioAsAccountEvery.
 func QualitySheetHighWaits(setting string, everyTrack string) string {
 	return Catalog.Say("qualitySheetHighWaits", map[string]any{"setting": setting, "everyTrack": everyTrack})
@@ -56242,9 +56227,10 @@ func QualitySheetHighWaits(setting string, everyTrack string) string {
 // QualitySheetHighWaits says "High plays as Normal until {setting}, in Settings › Playback, is on {everyTrack} and you're signed in to YouTube Mu…"
 // in the language of msgs.
 //
-// In the Audio quality sheet, under the choices, while High
+// In the Audio quality sheet, under the choices, and in Settings ›
+// Playback › Downloads, under Download quality, while High
 // (audioQualityHigh) is chosen but plays as Normal: as
-// audioQualityHighWaits says it in the settings. {setting} is
+// audioQualityHighWaits says it under Streaming. {setting} is
 // audioAsAccountTitle and {everyTrack} is audioAsAccountEvery.
 func (msgs Messages) QualitySheetHighWaits(setting string, everyTrack string) string {
 	return Catalog.Format(msgs.locale, "qualitySheetHighWaits", map[string]any{"setting": setting, "everyTrack": everyTrack})

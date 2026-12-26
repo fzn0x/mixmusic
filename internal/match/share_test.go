@@ -322,6 +322,17 @@ func TestBestApostrophes(t *testing.T) {
 	if got, ok := Best(want, items(wrong, right)); !ok || got.ID != right.ID {
 		t.Errorf("beside the song: %q, %v", got.Title, ok)
 	}
+	// Without an apostrophe too, a title that has the artist's name is by
+	// another.
+	want.Title = "Say Something"
+	if got, ok := Best(want, items(track("Say It Twice", "Some Band", 168000, false))); ok {
+		t.Errorf("matched %q", got.Title)
+	}
+	// The artist's own, of the same length, without its article.
+	want.Title = "L'Italiano"
+	if got, ok := Best(want, items(track("Italiano", "TWICE", 168000, false))); !ok {
+		t.Errorf("Italiano for L'Italiano: %q, %v", got.Title, ok)
+	}
 	// The same words, whatever their apostrophes are written with.
 	for title, found := range map[string]string{"L'amour": "L' amour", "Rock 'n' Roll": "Rock ’n’ Roll", "Can't Stop": "Can`t Stop"} {
 		want.Title = title
@@ -351,13 +362,35 @@ func TestBestCover(t *testing.T) {
 		{"a name no character of which is the same", "张杰", title, "張傑", 208000, false, true},
 		{"in Latin letters", "刘增瞳", title, "Liu Zengtong", 208000, false, true},
 		{"in Latin letters and Chinese", "Gloria Tang", title, "G.E.M. 鄧紫棋", 208000, false, true},
-		{"the same title and length", "刘增瞳", title, "群星", 213000, false, true},
+		{"a cover on the same backing track", "刘增瞳", title, "孟浩严", 214000, false, false},
+		{"a cover by a DJ", "刘增瞳", title + " (R&B)", "DJ阿卓", 214000, false, false},
+		{"various artists", "刘增瞳", title, "群星", 213000, false, true},
+		{"a Japanese name", "浜崎あゆみ", title, "濱崎あゆみ", 208000, false, true},
+		{"spaced otherwise", "NewJeans", title, "New Jeans", 211000, false, true},
+		{"with other marks", "AC/DC", title, "ACDC", 211000, false, true},
+		{"in Cyrillic letters, with other marks", "Би-2", title, "Би2", 211000, false, true},
+		{"in Hangul, spaced otherwise", "버스커 버스커", title + " (Live)", "버스커버스커", 211000, false, true},
+		{"another article", "The Weeknd", title, "The Karaoke Channel", 274000, false, false},
+		{"one of its names", "Prince & The Revolution", title, "Prince", 208000, false, true},
+		{"a family name", "John Williams", title, "Robbie Williams", 208000, false, false},
+		{"credited otherwise, the same title and length", "Hamilton Cast", title, "Leslie Odom Jr.", 214000, false, true},
 		{"a video, of whoever uploaded it", "刘增瞳", title + " 歌词", "爱音乐", 213000, true, false},
 	} {
 		found := track(tc.title, tc.by, tc.ms, tc.video)
 		if got := !anotherArtist(stay(tc.artist), found); got != (tc.same || tc.video) {
 			t.Errorf("%s: the artist's = %v", tc.name, got)
 		}
+	}
+
+	// An official video is its artist's, or whose its title names.
+	official := track(title, "孟浩严", 214000, true)
+	official.VideoType = media.VideoOfficial
+	if !anotherArtist(stay("刘增瞳"), official) {
+		t.Error("the official video of the cover is taken for the singer's")
+	}
+	official.Title = "刘增瞳 - " + title
+	if anotherArtist(stay("刘增瞳"), official) {
+		t.Error("an official video that names the singer is taken for another's")
 	}
 
 	// The cover first among the songs, the singer's own among the videos.

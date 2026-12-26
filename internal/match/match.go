@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"unicode"
@@ -266,33 +267,44 @@ func anotherSong(t, found media.Track) bool {
 	}
 	switch shared := similarity(a, b); {
 	case shared < 0.5:
-		// A title translated shares no word, not even for Score.
-		return similarity(words(CleanTitle(t.Title)), words(CleanTitle(found.Title))) >= 0.5
+		// A title translated shares no word, not even for Score. The
+		// artist's own of the same length is "Italiano" for "L'Italiano".
+		return similarity(words(CleanTitle(t.Title)), words(CleanTitle(found.Title))) >= 0.5 && !(credits(t, found) && apart(t, found) <= 2000)
 	case shared == 0.5:
 		return apart(t, found) > 5000
 	}
 	return false
 }
 
-// anotherArtist tells that found is a song by none of t's artists, whose
-// title or length isn't t's either: a cover (#1751). A video's artist is
-// whoever uploaded it, and a name in another script may be the same one,
-// 楊丞琳 or Rainie Yang.
+// anotherArtist tells that found is by none of t's artists: a cover, or
+// another song (#1751). Where the artists may be the same under other names,
+// it isn't told (otherName), nor where the title and the length are t's, as
+// an album's artists are credited in more ways than one; but Chinese
+// singers cover a song on its own backing track, and their names compare.
+// A video's artist is whoever uploaded it, but an official one's.
 func anotherArtist(t, found media.Track) bool {
-	if found.Video || len(t.Artists) == 0 || len(found.Artists) == 0 || artistScore(t.Artists, found) > 0 {
+	if len(t.Artists) == 0 || len(found.Artists) == 0 {
 		return false
 	}
-	if strings.Join(titleParts(t.Title), "") == strings.Join(titleParts(found.Title), "") && apart(t, found) <= 2000 {
+	if found.Video && (found.VideoType != media.VideoOfficial || artistScore(t.Artists, found) == 1) {
 		return false
 	}
+	same := strings.Join(titleParts(t.Title), "") == strings.Join(titleParts(found.Title), "") && apart(t, found) <= 2000
 	for _, a := range t.Artists {
 		for _, b := range found.Artists {
-			if !otherName(a.Name, b.Name) {
+			if !otherName(a.Name, b.Name) || same && (hanOf(a.Name) == "" || hanOf(b.Name) == "") {
 				return false
 			}
 		}
 	}
 	return true
+}
+
+// credits tells that one of found's artists has the name of one of t's.
+func credits(t, found media.Track) bool {
+	return slices.ContainsFunc(t.Artists, func(a media.Ref) bool {
+		return slices.ContainsFunc(found.Artists, func(b media.Ref) bool { return sameName(a.Name, b.Name) })
+	})
 }
 
 // apart is how far apart the durations of a and b are, in milliseconds: 0
@@ -304,15 +316,52 @@ func apart(a, b media.Track) int {
 	return max(a.DurationMs-b.DurationMs, b.DurationMs-a.DurationMs)
 }
 
-// otherName tells that a and b, which share no word, name two artists: both
-// are written in the same script, and Chinese ones read otherwise too, as a
-// name in simplified characters and in traditional ones, 刘 and 劉, doesn't.
+// sameName tells that a and b name one artist: they share more than half
+// their words, "the" and "and" aside, or differ only in their spaces and
+// marks, as AC/DC and ACDC.
+func sameName(a, b string) bool {
+	x, y := nameWords(a), nameWords(b)
+	return similarity(x, y) > 0.5 || len(x) > 0 && strings.Join(x, "") == strings.Join(y, "")
+}
+
+// nameWords are the words of an artist's name, without the "the" and "and"
+// that many have, unless it has no others.
+func nameWords(name string) []string {
+	ws := words(name)
+	if own := slices.DeleteFunc(slices.Clone(ws), func(w string) bool { return w == "the" || w == "and" }); len(own) > 0 {
+		return own
+	}
+	return ws
+}
+
+// otherName tells that a and b name two artists: they aren't alike
+// (sameName), and are written in the same script, as the name of one artist
+// may be 楊丞琳 or Rainie Yang. Chinese names compare by how they're read,
+// which is the same in simplified characters and in traditional ones, 刘 and
+// 劉; 群星 are various artists.
 func otherName(a, b string) bool {
-	script := scriptOf(a)
-	if script == nil || script != scriptOf(b) {
+	if sameName(a, b) {
 		return false
 	}
-	return script != unicode.Han || similarity(words(romanize.Line(a, "zh")), words(romanize.Line(b, "zh"))) <= 0.5
+	if x, y := hanOf(a), hanOf(b); x != "" && y != "" {
+		return !strings.Contains(x+" "+y, "群星") && similarity(words(romanize.Line(x, "zh")), words(romanize.Line(y, "zh"))) <= 0.5
+	}
+	script := scriptOf(a)
+	return script != nil && script == scriptOf(b)
+}
+
+// hanOf returns the Chinese characters of a name, "" for a Japanese or a
+// Korean one, which has kana or Hangul too: they read theirs otherwise.
+func hanOf(name string) string {
+	if strings.ContainsFunc(name, func(r rune) bool { return unicode.In(r, unicode.Hiragana, unicode.Katakana, unicode.Hangul) }) {
+		return ""
+	}
+	return strings.Map(func(r rune) rune {
+		if unicode.Is(unicode.Han, r) {
+			return r
+		}
+		return -1
+	}, name)
 }
 
 // scriptOf returns the script all the letters of a name are of, nil when it
@@ -323,8 +372,8 @@ func scriptOf(name string) *unicode.RangeTable {
 		if !unicode.IsLetter(r) {
 			continue
 		}
-		of := (*unicode.RangeTable)(nil)
-		for _, s := range []*unicode.RangeTable{unicode.Latin, unicode.Han, unicode.Hangul, unicode.Cyrillic} {
+		var of *unicode.RangeTable
+		for _, s := range []*unicode.RangeTable{unicode.Latin, unicode.Hangul, unicode.Cyrillic} {
 			if unicode.Is(s, r) {
 				of = s
 			}

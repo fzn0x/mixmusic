@@ -85,7 +85,7 @@ func (s *shell) stageSeek(w float32) {
 			// As wide at both ends, for the longest the track has: "-1:29:59".
 			room := func() float32 { return max(0.66*k.smallSize()*float32(len("-"+clock(b.dur.Get()))), 46) }
 			clockText := func(text func() string, align style.Alignment) {
-				ui.Text(text).Style(style.FontSize(k.smallSize()), style.TextColor(stageDim), style.FontFeatures("tnum"), style.Width(room), style.NoShrink(true), style.TextAlign(align), style.SingleLine(true))
+				besideBar(ui.Text(text).Style(style.FontSize(k.smallSize()), style.TextColor(stageDim), style.FontFeatures("tnum"), style.Width(room), style.NoShrink(true), style.TextAlign(align), style.SingleLine(true)))
 			}
 			clockText(func() string { return clock(time.Duration(b.at.Get() * float64(time.Second))) }, style.Start)
 			s.holdBar(b, func() ui.Element { return s.stageSeekLine(b, pad) })
@@ -99,9 +99,10 @@ func (s *shell) stageSeek(w float32) {
 // stageSeekLine is the slider of b, a line that thickens under the pointer, pad
 // within its box at each end.
 func (s *shell) stageSeekLine(b seekBar, pad float32) ui.Element {
-	sl := ui.SliderBase(b.at, func() float64 { return 0 }, func() float64 { return max(b.dur.Get().Seconds(), 1) }).Key("seek").KeepFocus().
+	most := func() float64 { return max(b.dur.Get().Seconds(), 1) }
+	sl := s.tellsPlace(ui.SliderBase(b.at, func() float64 { return 0 }, most).Key("seek").KeepFocus().
 		Style(style.Height(20), style.Grow(1), style.MinWidth(0), style.Padding(0, pad)).
-		Label(locales.PlayerSeek()).Value(func() string { return seekWords(b.at.Get(), b.dur.Get()) })
+		Label(locales.PlayerSeek()), b.at, most, func(at float64) string { return seekWords(at, b.dur.Get()) })
 	over, held := ui.NewSignal(false), ui.NewSignal(false)
 	sl.OnPress(held.Set)
 	s.markTip(sl, func() time.Duration { return b.dur.Get() }, pad, false, over.Set)

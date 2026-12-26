@@ -246,7 +246,7 @@ func (s *shell) remoteProgress(id string, v app.RemoteView) {
 		}
 	})
 	ui.Row().Direction(ui.LeftToRight).Style(style.Gap(8), style.Width(style.Fill), style.MaxWidth(640)).Children(func() {
-		ui.Text(func() string { return clock(time.Duration(at.Get() * float64(time.Second))) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(44), style.TextAlign(style.End))
+		besideBar(ui.Text(func() string { return clock(time.Duration(at.Get() * float64(time.Second))) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(44), style.TextAlign(style.End)))
 		label := locales.PlayerSeek()
 		if st.Live {
 			label = locales.PlayerNoSeeking()
@@ -271,12 +271,12 @@ func (s *shell) remoteProgress(id string, v app.RemoteView) {
 			tick.Set(tick.Peek() + 1)
 		}
 		seek := s.fingerKeeps(at, slide{hi: most, pad: ui.Untrack(c.Theme).Space(5) / 2, press: press}, func() ui.Element {
-			return s.remoteSeekSlider(at, most, remoteMarks(st)).Style(style.Grow(1), style.MinWidth(0)).KeepFocus().
-				Label(label).Value(func() string {
+			return s.tellsPlace(s.remoteSeekSlider(at, most, remoteMarks(st)).Style(style.Grow(1), style.MinWidth(0)).KeepFocus().
+				Label(label), at, func() float64 { return most }, func(at float64) string {
 				if st.Live {
 					return locales.PlayerLive()
 				}
-				return seekWords(at.Get(), dur)
+				return seekWords(at, dur)
 			}).Disabled(st.Track == nil || st.Live || dur <= 0)
 		}, style.Grow(1))
 		// The keys' steps, on a bar no press holds.

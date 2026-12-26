@@ -67,10 +67,8 @@ func (s *shell) miniSeek(w float32) {
 	}
 	along := []style.Attr{style.Position(style.Absolute), style.Left(0), style.Bottom(0), style.Width(w), style.Height(miniSeekRoom)}
 	seek := s.fingerKeeps(at, slide{most: hi, press: press}, func() ui.Element {
-		return ui.SliderBase(at, 0, hi).Key("mini-seek").Style(along...).Style(style.Cursor(style.CursorPointer)).
-			Label(locales.PlayerSeek()).Value(func() string {
-			return seekWords(at.Get(), dur.Get())
-		}).Disabled(loading.Get)
+		return s.tellsPlace(ui.SliderBase(at, 0, hi).Key("mini-seek").Style(along...).Style(style.Cursor(style.CursorPointer)).
+			Label(locales.PlayerSeek()), at, hi, func(at float64) string { return seekWords(at, dur.Get()) }).Disabled(loading.Get)
 	}, along...)
 	seek.OnPointerMove(func(x, _ float32) { px.Set(x) })
 	seek.OnHover(over.Set)

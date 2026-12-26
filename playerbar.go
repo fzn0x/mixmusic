@@ -602,10 +602,11 @@ func (s *shell) seekProgress() {
 	at, dur := b.at, b.dur
 	ui.Row().Direction(ui.LeftToRight).Style(style.Gap(8), style.Width(style.Fill), style.MaxWidth(640)).Children(func() {
 		s.automixCountdown()
-		ui.Text(func() string { return clock(time.Duration(at.Get() * float64(time.Second))) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(44), style.TextAlign(style.End))
+		besideBar(ui.Text(func() string { return clock(time.Duration(at.Get() * float64(time.Second))) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(44), style.TextAlign(style.End)))
 		s.holdBar(b, func() ui.Element {
-			return s.seekSlider(at, func() float64 { return max(dur.Get().Seconds(), 1) }).Style(style.Grow(1), style.MinWidth(0)).KeepFocus().
-				Label(locales.PlayerSeek()).Value(func() string { return seekWords(at.Get(), dur.Get()) })
+			most := func() float64 { return max(dur.Get().Seconds(), 1) }
+			return s.tellsPlace(s.seekSlider(at, most).Style(style.Grow(1), style.MinWidth(0)).KeepFocus().
+				Label(locales.PlayerSeek()), at, most, func(at float64) string { return seekWords(at, dur.Get()) })
 		})
 		ui.Text(func() string { return clockLength(dur.Get()) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(44))
 	})

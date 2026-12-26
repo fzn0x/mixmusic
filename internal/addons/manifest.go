@@ -16,6 +16,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
 )
@@ -27,6 +28,9 @@ const (
 	KindTheme  Kind = "theme"
 	KindPlugin Kind = "plugin"
 )
+
+// MaxName is how long the name of an add-on may be, in characters.
+const MaxName = 60
 
 // ColorKeys are the colors a theme sets. Every theme sets them all, so
 // that any theme works with any version of the interface.
@@ -138,6 +142,9 @@ var permissions = []string{"network", "localnetwork", "notifications", "storage"
 // transparent.
 func ValidColor(s string) bool { return colorRe.MatchString(s) }
 
+// ValidFonts reports whether s is a font-family list a theme may set.
+func ValidFonts(s string) bool { return fontRe.MatchString(s) }
+
 // ValidFile reports whether name may name a file of an add-on: a relative
 // path inside its folder, without dot directories.
 func ValidFile(name string) bool {
@@ -171,7 +178,7 @@ func (t Theme) Validate() error {
 		}
 	}
 	for name, f := range map[string]string{"body": t.Fonts.Body, "display": t.Fonts.Display} {
-		if f != "" && !fontRe.MatchString(f) {
+		if f != "" && !ValidFonts(f) {
 			errs = append(errs, fmt.Errorf("fonts.%s must be a font-family list", name))
 		}
 	}
@@ -266,8 +273,8 @@ func validateCommon(id, name, version, author string) error {
 	if !settings.ValidID(id) {
 		errs = append(errs, errors.New("id must be lowercase letters, digits and dashes"))
 	}
-	if strings.TrimSpace(name) == "" || len(name) > 60 {
-		errs = append(errs, errors.New("name is required, at most 60 characters"))
+	if strings.TrimSpace(name) == "" || utf8.RuneCountInString(name) > MaxName {
+		errs = append(errs, fmt.Errorf("name is required, at most %d characters", MaxName))
 	}
 	if !versionRe.MatchString(version) {
 		errs = append(errs, errors.New(`version must be a semantic version, as "1.0.0"`))

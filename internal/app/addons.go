@@ -75,6 +75,22 @@ func (s *Addons) Install(ctx context.Context, kind addons.Kind, id string) (addo
 	return s.Reload(), nil
 }
 
+// SaveTheme writes t as a new theme of the user's, and returns its id
+// (addons.Manager.SaveTheme).
+func (s *Addons) SaveTheme(t addons.Theme) (id string, err error) {
+	if id, err = s.a.addons.SaveTheme(t); err != nil {
+		return "", err
+	}
+	s.Reload()
+	return id, nil
+}
+
+// ThemeFile is the path of the theme.json of a theme of the user's.
+func (s *Addons) ThemeFile(id string) (string, error) {
+	dir, err := s.a.addons.FolderOf(addons.KindTheme)
+	return filepath.Join(dir, id, "theme.json"), err
+}
+
 // Uninstall removes an add-on the user installed.
 func (s *Addons) Uninstall(kind addons.Kind, id string) (addons.Inventory, error) {
 	if err := s.a.addons.Uninstall(kind, id); err != nil {

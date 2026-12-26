@@ -62,6 +62,14 @@ var ErrNoOutput = errors.New("no audio output device")
 // on a new output, once asked.
 var ErrInterrupted = errors.New("the system interrupted the audio")
 
+// InterruptEvents are the Events of an engine that hear why it paused of
+// itself, as the player's: Interrupted tells that the output was
+// interrupted (ErrInterrupted), after Playing(false), which a track that
+// ends or fails tells too.
+type InterruptEvents interface {
+	Interrupted()
+}
+
 // Engine plays tracks on two decks, so that one can fade into the next,
 // each at its speed and at an even loudness, through the preamp,
 // equalizer, levelling, volume and analyser of the web player, the API of
@@ -1118,6 +1126,8 @@ func (e *Engine) report() {
 		e.events.Playing(false)
 		if !errors.Is(outFailure, ErrInterrupted) {
 			e.events.Error(ErrNoOutput)
+		} else if i, ok := e.events.(InterruptEvents); ok {
+			i.Interrupted()
 		}
 		return
 	}

@@ -46,6 +46,16 @@ func (e engineEvents) Error(err error)                       { e.to().Error(engi
 func (e engineEvents) Playing(playing bool)                  { e.to().Playing(playing) }
 func (e engineEvents) Buffering(buffering bool)              { e.to().Buffering(buffering) }
 
+// Interrupted passes on that the system interrupted the engine's output, as
+// audio.InterruptEvents.
+func (e engineEvents) Interrupted() {
+	if i, ok := e.to().(audio.InterruptEvents); ok {
+		i.Interrupted()
+	}
+}
+
+var _ audio.InterruptEvents = engineEvents{}
+
 // noEvents are the events of the engine before the player is.
 type noEvents struct{}
 

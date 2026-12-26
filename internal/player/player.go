@@ -600,9 +600,9 @@ type Player struct {
 	loaded bool
 	atEnd  bool
 	// paused is set while the engine holds the current track paused, as
-	// the user paused it or it loaded paused, or atEnd: a stream that breaks
-	// off then stays paused once tried again, as does one that loads in other
-	// audio of the track.
+	// the user paused it, the system interrupted it or it loaded paused, or
+	// atEnd: a stream that breaks off then stays paused once tried again, as
+	// does one that loads in other audio of the track.
 	paused bool
 	// told is the last 5.1 surround audio YouTube told of after its stream
 	// was found, which the stream takes as it loads (surroundtold.go).

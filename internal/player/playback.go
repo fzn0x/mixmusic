@@ -1462,6 +1462,19 @@ func (p *Player) Error(err error) { p.do(func() { p.onStreamError(err) }) }
 // Playing takes in the stream playing or pausing.
 func (p *Player) Playing(playing bool) { p.do(func() { p.onPlaying(playing) }) }
 
+// Interrupted takes in the system interrupting the output, as
+// audio.InterruptEvents: the track is paused, as by the user, so that other
+// audio of it, or its stream tried again, waits for the user to play it.
+func (p *Player) Interrupted() {
+	p.do(func() {
+		if p.loaded {
+			p.paused = true
+		}
+	})
+}
+
+var _ audio.InterruptEvents = (*Player)(nil)
+
 // Buffering takes in the stream waiting for its audio.
 func (p *Player) Buffering(buffering bool) {
 	p.do(func() {

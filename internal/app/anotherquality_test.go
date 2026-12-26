@@ -417,4 +417,13 @@ func TestQualityChosenAsItPlays(t *testing.T) {
 	if asked.Load() != 1 {
 		t.Errorf("the player asked %d times", asked.Load())
 	}
+
+	// The system interrupts the engine, as when a USB DAC is unplugged: the song
+	// waits, whatever it loads.
+	waitPlayer(t, p, "the song in High", func(s player.State) bool { return s.Playing })
+	events := engineEvents{n.App}
+	events.Playing(false)
+	events.Interrupted()
+	n.choose(t, quality(settings.QualitySaver, false))
+	loaded("?quality=saver at 42s, playing false")
 }

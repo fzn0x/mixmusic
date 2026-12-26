@@ -404,6 +404,44 @@ func TestOtherAudioOnceItEnded(t *testing.T) {
 	})
 }
 
+// TestOtherAudioOnceInterrupted has a song the system paused, as a phone does
+// when a USB DAC is unplugged, wait in the other audio of its own that it loads
+// since, and as its stream is tried again: it would play from the speaker.
+func TestOtherAudioOnceInterrupted(t *testing.T) {
+	h, q := newQualityHarness(t, func(_ context.Context, plays Source) (Source, bool, error) {
+		return inQuality(plays, "best"), true, nil
+	})
+	interrupted := func() {
+		h.t.Helper()
+		h.p.Time(42*time.Second, 200*time.Second)
+		h.stream.mu.Lock()
+		h.stream.paused = true // the engine did
+		h.stream.mu.Unlock()
+		h.p.Playing(false)
+		h.p.Interrupted()
+		h.p.Await()
+	}
+	interrupted()
+	h.p.QualityChosen()
+	h.searched(q)
+	h.p.Await()
+	if got := h.stream.lastLoad(); got != "load url:yt:a?quality=best 42s false" || h.p.State().Playing {
+		t.Errorf("it goes on with %q, playing %v", got, h.p.State().Playing)
+	}
+
+	// Played again, it plays on, and so does what it loads since.
+	h.p.Play()
+	h.wait("a playing on", func(p *Player) bool { return p.s.Playing && !p.paused })
+	interrupted()
+	loads := h.stream.count("load")
+	h.p.Error(errors.New("the stream broke off"))
+	h.wait("a again", func(*Player) bool { return h.stream.count("load") == loads+1 })
+	h.p.Await()
+	if got := h.stream.lastLoad(); !strings.HasSuffix(got, " 42s false") || h.p.State().Playing {
+		t.Errorf("tried again, it goes on with %q, playing %v", got, h.p.State().Playing)
+	}
+}
+
 // TestQualityInALoop has the part of the song that repeats repeat on, from where
 // the song is.
 func TestQualityInALoop(t *testing.T) {

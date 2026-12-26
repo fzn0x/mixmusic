@@ -1,3 +1,3 @@
-- VoiceOver on iPhones and iPads says whether a switch or a check box is on
-  or off, and whether a folder or a table on Stats is open or closed
-  (#1667).
+- On iPhones and iPads, VoiceOver says when a switch or a check box is
+  off, and whether a table or a list on Stats, or on an iPad a folder in
+  the sidebar, is open or closed (#1667).

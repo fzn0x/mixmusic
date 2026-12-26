@@ -181,7 +181,7 @@ func TestIPhoneDrawnBoxesSayTheirState(t *testing.T) {
 // TestSwitchesAreTold has the app make no switch nor check box without
 // tellsOn.
 func TestSwitchesAreTold(t *testing.T) {
-	made := regexp.MustCompile(`ui\.(Switch|Checkbox)(Base)?\(`)
+	made := regexp.MustCompile(`(ui|mobile)\.(Switch|Checkbox)(State|Group)?(Base)?\(`)
 	files, err := filepath.Glob("*.go")
 	if err != nil {
 		t.Fatal(err)

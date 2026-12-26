@@ -150,6 +150,11 @@ AppImage or archive copy's.
 - `addons/`: the themes and plugins you installed, and what plugins keep
   in `addons/.storage`.
 - `bin/`: MixMusic's own yt-dlp.
+- `soloist/`, once you install [Spotify Soloist](how-it-works.md#spotify-soloist):
+  the version in use and the one before, and in `data/` what Soloist keeps
+  itself once it runs, its sign-in and its own copy of your key, in a file
+  that MixMusic doesn't encrypt. Removing the key deletes `data/`, and
+  removing Soloist all of it. A backup leaves it out.
 - `autoeq/`: for [Headphones](playing-music.md#headphones): `INDEX.md`,
   AutoEq's list of profiles, `index.json`, its ETag and when it was last
   checked, and `profiles/`, a file for each profile you picked. The list
@@ -221,6 +226,8 @@ AppImage or archive copy's.
 - `romaji/`: the dictionary of the readings of kanji, once you turn on
   romaji (11.7 MB).
 - `yt-dlp/`: what yt-dlp keeps of YouTube's player.
+- `soloist/`: what [Spotify Soloist](how-it-works.md#spotify-soloist)
+  keeps of what it played.
 
 ### The logs folder
 
@@ -244,7 +251,8 @@ AppImage or archive copy's.
 
 Your Spotify sign-in, your Last.fm, ListenBrainz and Libre.fm connections, the sign-in to
 your music server, the key of your YouTube Music session, the key of
-[Identify a song](identify.md)'s service, the password of your
+[Identify a song](identify.md)'s service, your
+[Spotify Soloist](how-it-works.md#spotify-soloist) API key, the password of your
 [proxy](streams.md#a-proxy-of-your-own) and those of your
 [network folders](local-music.md#add-a-network-folder), each under
 `network-share-<ID>` (a guest's SMB share has none), are in the system's credential store, which
@@ -264,12 +272,13 @@ Where the credential store can't keep a secret:
   encrypted for your Windows account with DPAPI, in
   `spotify-token.dpapi`, `lastfm.dpapi`, `listenbrainz.dpapi`,
   `librefm.dpapi`, `music-server.dpapi`, `youtube-session-key.dpapi`,
-  `identify-key.dpapi`, `proxy-password.dpapi` or
+  `identify-key.dpapi`, `soloist-key.dpapi`, `proxy-password.dpapi` or
   `network-share-<ID>.dpapi` in the data folder.
 - **On Linux without a Secret Service**, the secrets are in files only
   your user can read: `spotify-token.json`, `lastfm.json`,
   `listenbrainz.json`, `librefm.json`, `music-server.json`,
-  `youtube-session.json`, `identify-key.json`, `proxy-password.json` and
+  `youtube-session.json`, `identify-key.json`, `soloist-key.json`,
+  `proxy-password.json` and
   `network-share-<ID>.json`.
 - Once the store can keep them, MixMusic moves them into it, and deletes
   the files.
@@ -338,6 +347,8 @@ Where the credential store can't keep a secret:
 | Headphones, when Choose… first opens | GitHub (`raw.githubusercontent.com`, AutoEq's `results` folder) | a request for the list of profiles, checked again with its ETag once 7 days went by; and, as you pick one, a download of its `ParametricEQ.txt`, never fetched again. Nothing else is sent |
 | Checks for updates, unless you turn them off in Settings › About | GitHub | a request for the newest release, and its download when you install it; when GitHub's download address fails, a request to GitHub's API for the newest release and a download from the release's own address |
 | yt-dlp, when you install or update it | GitHub | a request for the version of yt-dlp's latest release, from its page or GitHub's API, and a download of it |
+| [Spotify Soloist](how-it-works.md#spotify-soloist), once you install it | Spotify (`soloist-builds.spotifycdn.com`) | a download of its build for your system, and, while it is installed, a request once a week, or once a day in its last 30 days and after a download that failed, that asks for a newer one. Nothing of you or your account |
+| Spotify Soloist, while it runs | your network, and Spotify | its name there, MixMusic, for Spotify's apps to find it, and what Soloist itself sends Spotify, under Spotify's terms |
 | The marketplace, when you open it | GitHub | a download of the registry, and of the add-ons you install |
 | Knowing whether the network answers | YouTube and Spotify | a request over HTTPS for an empty answer |
 
@@ -442,7 +453,7 @@ there: sign-ins stay in the credential store of the computer they were
 made on. Both must be quit, because a running MixMusic keeps
 `library.json` and most other files in memory and writes over a copied
 one at its next save. The cache folder is safe to leave out, as is `bin/`
-(MixMusic downloads its yt-dlp again). `remote.json` is no use on the
+(MixMusic downloads its yt-dlp again) and `soloist/`. `remote.json` is no use on the
 other computer, as its key stays in the credential store, and `mcp.json`
 is made anew each time the assistants' port turns on.
 
@@ -474,7 +485,7 @@ recent apps and open it again to swap it in.
 - **Never in a backup**: your sign-ins and the files that stand in for
   the credential store, remote control's pairings and key, the AI
   assistants' key, the scrobbles still to send (they would be sent
-  twice), the index of your music, yt-dlp, the cache, the logs and any
+  twice), the index of your music, yt-dlp, Spotify Soloist, the cache, the logs and any
   audio. A backup holds your history: keep it where only you can read it.
 - The file is a zip. Its `manifest.json` tells the version of the format
   and of MixMusic that made it, when, on which system, the folders of

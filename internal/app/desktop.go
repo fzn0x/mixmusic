@@ -45,6 +45,7 @@ func (a *App) Start() {
 	// process before it returns.
 	mygo.App.OnWillQuit(func(*mygo.QuitEvent) { a.flush() })
 	mygo.App.OnQuit(a.flush)
+	mygo.App.OnWillQuit(func(*mygo.QuitEvent) { a.stopSoloist() })
 	// The listener stops hearing Spotify as MixMusic quits: on macOS, its
 	// tap and the device that reads it go.
 	mygo.App.OnWillQuit(func(*mygo.QuitEvent) {
@@ -114,6 +115,7 @@ func (a *App) Start() {
 	a.resumeImport()
 	a.keepMixesInStep()
 	go a.keepYTDLPCurrent()
+	go a.keepSoloistCurrent()
 }
 
 // keepYTDLPCurrent updates the yt-dlp MixMusic installed a minute after

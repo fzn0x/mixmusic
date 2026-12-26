@@ -49,6 +49,7 @@ func (a *App) Close() {
 	a.stopGenres()
 	a.stopDiscovery()
 	a.stopGivenBack()
+	a.stopSoloist()
 	a.flush()
 }
 

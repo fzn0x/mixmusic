@@ -17,7 +17,8 @@ track, a file each, 10,000 at most),
 `spotify-web-session-told` (empty, there once the player told that a web
 session's Spotify tracks play from YouTube Music, gone at the next
 sign-in or sign-out of Spotify, #1513),
-`addons/`, `bin/` (yt-dlp), the YouTube sessions
+`addons/`, `bin/` (yt-dlp), `soloist/` (Spotify Soloist's builds, and its
+own data, `internal/soloist`), the YouTube sessions
 (`youtube-session.bin`, encrypted with a key of the system's credential
 store, which also keeps the Spotify token and the Last.fm connection), the
 scrobbles still to send, and `updater.json`, the update preferences. On
@@ -57,7 +58,8 @@ found for songs (`song-videos.json`), where songs start
 and end past their silence, and their beats and key there
 (`mixpoints.json`, `internal/automix`), the releases of
 the artists followed (`releases.json`), the dictionary of
-the readings of kanji romaji downloads (`romaji/`), and yt-dlp's cache,
+the readings of kanji romaji downloads (`romaji/`), and the caches of
+yt-dlp and of Spotify Soloist (`soloist/`),
 and the logs folder the log and the crash reports. The downloads are in a
 folder of their own, which the user can move in Settings › Playback
 (`downloadsFolder` in `settings.json`): by default

@@ -395,6 +395,9 @@ type App struct {
 	// identify is song recognition's: its key, the take and the songs it
 	// named (identify.go).
 	identify identifyState
+	// soloist is Spotify Soloist's: its builds and the listener's key
+	// (soloist.go).
+	soloist soloistState
 	// network is the proxy's password and Test connection (network.go).
 	network networkState
 	// here is MixMusic's own Spotify device, which the player plays

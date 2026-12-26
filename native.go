@@ -424,6 +424,8 @@ type shell struct {
 	lyricPick lyricsPick
 	// ffmpegGet is a download of ffmpeg (sharevideo.go).
 	ffmpegGet ffmpegGet
+	// soloistWork is what goes on with Spotify Soloist (settings_soloist.go).
+	soloistWork soloistWork
 	// spotifyLiked are the liked songs on Spotify the library shows: the
 	// first page, of answer spotifyLikedAt of spotifyLikedOf, then those
 	// loaded past it, while loadingMore.

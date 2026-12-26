@@ -236,3 +236,37 @@ yt-dlp is found), while Settings › Playback › Tools still offers it.
   install them, or takes the one you choose under JavaScript runtime. You
   update it the way you installed it. The Flatpak brings Node.js, which
   updates with the Flatpak.
+
+### Spotify Soloist
+
+Soloist is Spotify's own player for computers, a program without a window.
+MixMusic gets it for you, and keeps it current. It doesn't play your
+Spotify tracks on it yet: [Spotify playback](spotify-playback.md) tells
+what plays them.
+
+- **You ask for it.** Nothing is downloaded until you press **install
+  Spotify Soloist** in Settings › Playback › Tools. It then comes from
+  Spotify, some 15 MB, under
+  [Spotify's terms](https://developer.spotify.com/personal/documentation/terms),
+  as MixMusic may not pass it on itself. Spotify has it for Windows on
+  x86-64, for macOS on Apple silicon and for Linux, not for phones and
+  tablets.
+- **MixMusic checks that it is Spotify's** before it runs it: on Windows
+  and macOS, by the signature Spotify puts on it. Spotify signs none for
+  Linux, so there it is the encrypted connection to Spotify's own address
+  that vouches for it.
+- **Each version works for 90 days.** MixMusic asks Spotify for a newer one
+  once a week, and once a day in its last 30 days and after a download that
+  failed, and puts it in place by itself. It keeps the one before, and goes back to it should the new one
+  fail to run.
+- **It needs a key of your own**, which takes Spotify Premium. Make one on
+  [Spotify's dashboard](https://developer.spotify.com/dashboard/soloist)
+  and paste it under **Soloist API key**. MixMusic keeps it in your
+  system's [credential store](data-and-privacy.md#sign-ins). Don't share
+  it: it stands for your account.
+- **It shows itself on your network while it runs**, under the name
+  MixMusic, as Spotify made it for the Spotify apps there to find it. Your
+  system's firewall may ask whether it may.
+- **Remove** deletes the program and all it keeps: its sign-in, its own
+  copy of your key and its cache. **Remove** beside the key forgets the
+  key, and Soloist's sign-in and copy with it.

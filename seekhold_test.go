@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"math"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -133,6 +134,65 @@ func TestPhoneSeekHoldsTheFinger(t *testing.T) {
 			sought(s)
 			if got := s.p.State().Position.Seconds(); got < at-1 || got > at+1 || !s.phone.sheet.Peek() {
 				t.Errorf("let go at %.1f s, the track is at %.1f s, the sheet open %v", at, got, s.phone.sheet.Peek())
+			}
+		})
+	}
+}
+
+// TestCancelledSeekGoesBack takes the finger away from a seek bar as the system
+// does, the track paused: nothing seeks on a phone or in an iPad's mini player,
+// and the bar shows where the track is. It showed the track's start, and the
+// arrows went on from there. On a computer's touch screen the bar seeks to where
+// the finger had it, as for each press that ends there, not to the start.
+func TestCancelledSeekGoesBack(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		view func(t *testing.T) (*shell, *ui.Tester)
+		held bool
+	}{
+		{"a phone's sheet", func(t *testing.T) (*shell, *ui.Tester) {
+			s, tt, _ := seekSheet(t, 393, 873, false, testTracks[0])
+			return s, tt
+		}, false},
+		{"an iPad's mini player", func(t *testing.T) (*shell, *ui.Tester) {
+			asDevice(t, "ios", 820, 1180)
+			s := playing(t)
+			tt, _ := miniAt(t, s, 100, 100, 420, 132)
+			return s, tt
+		}, false},
+		{"a computer's touch screen", func(t *testing.T) (*shell, *ui.Tester) {
+			s := playing(t)
+			return s, tester(t, s)
+		}, true},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			s, tt := c.view(t)
+			s.p.Seek(20 * time.Second)
+			s.p.Await()
+			s.p.Pause()
+			s.settle(t, func(st player.State) bool { return !st.Playing })
+			drain(s)
+			settle(tt)
+			a, ok := tt.AccessByRole(ui.RoleSlider, locales.PlayerSeek())
+			if !ok {
+				t.Fatalf("no seek bar: %q", tt.Texts())
+			}
+			was := s.p.State().Position.Seconds()
+			tt.FingerDown(pt(a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2))
+			tt.Advance(100 * time.Millisecond)
+			want := was
+			if at := s.seekSig().Peek(); c.held {
+				want = at
+			} else if math.Abs(at-was) < 5 {
+				t.Fatalf("the finger leaves the bar at %v s", at)
+			}
+			tt.FingerCancel()
+			settle(tt)
+			drain(s)
+			sought(s)
+			drain(s)
+			if bar, at := s.seekSig().Peek(), s.p.State().Position.Seconds(); math.Abs(bar-want) > 1 || math.Abs(at-want) > 1 {
+				t.Errorf("paused at %v s, the bar shows %v s and the track is at %v s, want %v s", was, bar, at, want)
 			}
 		})
 	}

@@ -57,8 +57,12 @@ func (s *shell) miniSeek(w float32) {
 	press := func(down, letGo bool) {
 		held.Set(down)
 		s.seeking = down
-		if letGo {
+		switch {
+		case letGo:
 			s.p.Seek(time.Duration(at.Peek() * float64(time.Second)))
+		case !down:
+			// Back to where the track is: a paused one tells no new position.
+			at.Set(s.pos.Peek().Seconds())
 		}
 	}
 	along := []style.Attr{style.Position(style.Absolute), style.Left(0), style.Bottom(0), style.Width(w), style.Height(miniSeekRoom)}

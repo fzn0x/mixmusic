@@ -93,7 +93,7 @@ func (s *shell) miniVolume() {
 				ui.Watch(func() float64 { return volumeShown(s.play.Get()) }, func(x, _ float64) { v.Set(x) })
 				// A click leaves the focus where it was, as the player bar's
 				// does: the slider closes once the pointer leaves it.
-				slider := ui.Slider(v, 0, 1).Key("mini-volume").Style(style.Width(112)).KeepFocus().Label(locales.VolumeCurveGroup()).Value(func() string { return percentOf(v.Get()) })
+				slider := s.slider(v, 0, 1).Key("mini-volume").Style(style.Width(112)).KeepFocus().Label(locales.VolumeCurveGroup()).Value(func() string { return percentOf(v.Get()) })
 				slider.OnChange(func() {
 					s.p.SetVolume(v.Peek())
 				})

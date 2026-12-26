@@ -405,9 +405,9 @@ func (s *shell) miniLineRow() {
 		case ok && s.st.Live:
 			ui.Text(k.sentence(locales.PlayerLive())).Style(style.FontSize(k.captionSize()), style.TextColor(k.accent), style.NoShrink(true), style.SingleLine(true))
 		case ok:
-			ui.Text(func() string {
+			besideBar(ui.Text(func() string {
 				return clock(s.pos.Get()) + " / " + clockLength(miniDurationOf(s.play.Get()))
-			}).Direction(ui.LeftToRight).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.NoShrink(true), style.SingleLine(true))
+			}).Direction(ui.LeftToRight).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.NoShrink(true), style.SingleLine(true)))
 		}
 		s.miniPanelButtons()
 	})

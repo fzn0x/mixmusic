@@ -311,10 +311,10 @@ var lyricsGlide = stageGlide
 
 // glides tells whether a view of lyrics that last scrolled to line was,
 // and follows the song, glides to line to rather than jumps: from a line
-// near, but not at first.
-func glides(was, to int, reading bool) bool {
+// near, but not at first, nor with still set.
+func glides(was, to int, still bool) bool {
 	d := to - was
-	return to >= 0 && was >= 0 && d != 0 && d >= -4 && d <= 4 && !reading
+	return to >= 0 && was >= 0 && d != 0 && d >= -4 && d <= 4 && !still
 }
 
 // lyricsTextOptions say how lyricsTextWith sets a line of lyrics: the

@@ -975,6 +975,17 @@ system's picker gives into the folder. The index scans the folders as a
 computer's, and inotify watches it on Android. Tests stand in for a phone
 with `Options.PhoneMusic`, and for the shared storage with its `Storage`.
 
+On iPhones and iPads each change of what a screen reader reads has MyGo
+give VoiceOver every element again, and it may lose its place
+(egoist/mygo#4577). So what changes by itself there as a song plays tells it
+seldom (`voiceoverplace.go`, #1668): a seek bar tells its place through
+`tellsPlace`, at every tenth second of the song and at once after a seek, a
+pause or another song, `besideBar` hides the time played beside it, a sleep
+timer tells its whole minutes, and the lyrics go to the line sung at once
+while a screen reader runs, one change for each line.
+`TestIPhoneReaderKeepsItsPlace` plays ten seconds on the pages of
+`accessPaths` and on the now playing sheet, with one change at most.
+
 VoiceOver and TalkBack (#915) read the accessibility tree MyGo gives
 them, which `ui.Tester.AccessAll` reads in tests as they get it.
 `TestPhoneControlsHaveNames` reads a phone's and a tablet's pages, and the

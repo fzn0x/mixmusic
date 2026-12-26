@@ -905,7 +905,7 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 		}
 		was := view.scrolled
 		view.scrolled = active
-		if glides(was, active, false) {
+		if glides(was, active, s.steadyLyrics()) {
 			ui.Current().Post(func() {
 				if rip != nil && rip.to(list.Element, active) {
 					list.ScrollTo(active, mygostyle.Center)
@@ -1083,7 +1083,11 @@ func (s *shell) lyricLineBody(l lyricLineOf) {
 	// the phone's now playing sheet, the line sung stands out by its size
 	// too (#1057) (lyricslook.go).
 	d := look.draw(i)
-	drawLineFrom(p, d, l.was.from(), side, 24)
+	from := l.was.from()
+	if s.steadyLyrics() {
+		from = nil
+	}
+	drawLineFrom(p, d, from, side, 24)
 	l.was.d, l.was.drawn = d, true
 	// A line found shows the accent behind it, the current one more.
 	if finding {

@@ -91,7 +91,7 @@ func (s *shell) soloistButtons(st app.SoloistStatus) {
 			failed = app.ErrorWords(st.Err)
 		}
 		if failed != "" {
-			s.errorAlert(ui.Text(failed), is(failed)).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
+			ui.Text(failed).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger)).Role(ui.RoleAlert)
 		}
 	})
 }
@@ -176,8 +176,7 @@ func (s *shell) soloistKey(st app.SoloistStatus) {
 	s.rowWith(title, func() {
 		inlineMessage(locales.SoloistKeySteps(mark(0, locales.AccountSettingsSpotifyDashboard())), func(text string) { s.linkOf(text, soloist.KeyURL) })
 		if st.KeyErr != nil {
-			why := app.ErrorWords(st.KeyErr)
-			s.errorAlert(ui.Text(why), is(why)).Style(style.TextColor(s.lk.danger))
+			ui.Text(app.ErrorWords(st.KeyErr)).Style(style.TextColor(s.lk.danger)).Role(ui.RoleAlert)
 		}
 	}, func() {
 		ui.Row().Style(style.Gap(8), style.Align(style.Center), style.Wrap(true)).Children(func() {

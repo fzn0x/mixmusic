@@ -310,7 +310,10 @@ func (s *shell) recentSearches() {
 	k := &s.lk
 	searches := s.svc.Collection.Searches()
 	if s.phone.on && (len(searches) > 0 || s.set.YouTubeMusicOn) {
-		ui.Column().Style(style.Padding(12, 0, 0)).Children(func() { s.phoneSearch(searches) })
+		// It shows no title, which only screen readers miss (#1600): the
+		// strip over what it shows is one to them.
+		heading(ui.Box().Style(style.Height(12)), 1).Label(locales.SearchTitle())
+		s.phoneSearch(searches)
 		return
 	}
 	s.pageHeader(locales.SearchTitle(), nil, nil)

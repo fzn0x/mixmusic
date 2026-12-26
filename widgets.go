@@ -174,10 +174,15 @@ func (s *shell) onDot(on func() bool) {
 // on" would tell nothing. A button that opens a menu, or that does something
 // once, is no toggle.
 func (s *shell) asToggle(b ui.Element, on func() bool, click func()) ui.Element {
-	return b.Role(ui.RoleToggleButton).Checked(on).OnClick(click).OnKey(func(ev ui.KeyEvent) bool {
-		// MyGo gives a toggle's Enter to the window's shortcuts first, where
-		// it gives a button's to the button: a command the user gave Enter
-		// would run in place of what Tab reached (pointerKeys).
+	return s.enterClicks(b.Role(ui.RoleToggleButton).Checked(on), click)
+}
+
+// enterClicks has b, a toggle or a radio button, run click at a click and at
+// Enter. MyGo gives their Enter to the window's shortcuts first, where it
+// gives a button's to the button: a command the user gave Enter would run in
+// place of what Tab reached (pointerKeys).
+func (s *shell) enterClicks(b ui.Element, click func()) ui.Element {
+	return b.OnClick(click).OnKey(func(ev ui.KeyEvent) bool {
 		if ev.Key != ui.KeyEnter || ev.Mods != 0 || !b.FocusVisible() ||
 			!slices.ContainsFunc(s.plainKeys, func(k plainKey) bool { return k.key == ui.KeyEnter }) {
 			return false

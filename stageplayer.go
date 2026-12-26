@@ -167,7 +167,7 @@ func (s *shell) stageTransport(t media.Track, w float32, mutes bool) {
 			return
 		}
 		liked := func() bool { return s.likedNow(t.ID) }
-		likeLabel := func() string {
+		tip := func() string {
 			if liked() {
 				return locales.PlayerUnlike()
 			}
@@ -180,6 +180,7 @@ func (s *shell) stageTransport(t media.Track, w float32, mutes bool) {
 			}
 			return icon("heart")
 		}
-		s.stageGlyph("stage-like", heart, likeLabel, 36, 18, false).OnClick(func() { s.setLiked(t, !s.a.IsLiked(t.ID)) })
+		like := s.stageGlyph("stage-like", heart, is(locales.PlayerLike()), 36, 18, false).Tooltip(tip)
+		s.asToggle(like, liked, func() { s.setLiked(t, !s.a.IsLiked(t.ID)) })
 	})
 }

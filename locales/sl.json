@@ -2326,6 +2326,7 @@
   "lyricsInstrumental": "Ta skladba je instrumentalna.",
   "lyricsKanjiDownloading": "Branja kanjijev se prenašajo: do takrat se kanji prikažejo, kot so.",
   "lyricsKanjiUnavailable": "Branj kanjijev ni bilo mogoče prenesti: kanji se prikažejo, kot so.",
+  "lyricsKeys": "Puščični tipki gor in dol gresta od vrstice do vrstice, Enter predvaja skladbo od te vrstice, Backspace se vrne na vrstico, ki se trenutno poje.",
   "lyricsLangAfrikaans": "afrikanščina",
   "lyricsLangAlbanian": "albanščina",
   "lyricsLangAmharic": "amharščina",

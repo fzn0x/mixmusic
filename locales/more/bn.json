@@ -2326,6 +2326,7 @@
   "lyricsInstrumental": "এই গানটি যন্ত্রসংগীত।",
   "lyricsKanjiDownloading": "কাঞ্জির উচ্চারণ ডাউনলোড হচ্ছে: ততক্ষণ কাঞ্জি যেমন আছে তেমনই দেখায়।",
   "lyricsKanjiUnavailable": "কাঞ্জির উচ্চারণ ডাউনলোড করা যায়নি: কাঞ্জি যেমন আছে তেমনই দেখায়।",
+  "lyricsKeys": "উপর ও নিচের তীর কী দিয়ে এক লাইন থেকে আরেক লাইনে যাওয়া যায়, Enter সেই লাইন থেকে গান চালায়, Backspace এখন যে লাইনটি গাওয়া হচ্ছে সেখানে ফেরে।",
   "lyricsLangAfrikaans": "আফ্রিকান্স",
   "lyricsLangAlbanian": "আলবেনীয়",
   "lyricsLangAmharic": "আমহারিক",

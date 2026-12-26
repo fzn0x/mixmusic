@@ -2326,6 +2326,7 @@
   "lyricsInstrumental": "Ez a szám hangszeres.",
   "lyricsKanjiDownloading": "A kandzsik olvasatai töltődnek le: addig a kandzsik úgy jelennek meg, ahogy vannak.",
   "lyricsKanjiUnavailable": "A kandzsik olvasatait nem sikerült letölteni: a kandzsik úgy jelennek meg, ahogy vannak.",
+  "lyricsKeys": "A fel és le nyílbillentyűk sorról sorra lépnek, az Enter az adott sortól játssza le a számot, a Backspace visszalép az éppen énekelt sorra.",
   "lyricsLangAfrikaans": "afrikaans",
   "lyricsLangAlbanian": "albán",
   "lyricsLangAmharic": "amhara",

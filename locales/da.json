@@ -2326,6 +2326,7 @@
   "lyricsInstrumental": "Dette nummer er instrumentalt.",
   "lyricsKanjiDownloading": "Udtalen af kanji downloades: indtil da vises kanji, som de er.",
   "lyricsKanjiUnavailable": "Udtalen af kanji kunne ikke downloades: kanji vises, som de er.",
+  "lyricsKeys": "Pil op og pil ned går fra linje til linje, Enter afspiller fra linjen, Backspace går tilbage til den linje, der synges nu.",
   "lyricsLangAfrikaans": "Afrikaans",
   "lyricsLangAlbanian": "Albansk",
   "lyricsLangAmharic": "Amharisk",

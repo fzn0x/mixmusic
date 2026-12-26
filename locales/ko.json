@@ -2326,6 +2326,7 @@
   "lyricsInstrumental": "이 곡은 연주곡입니다.",
   "lyricsKanjiDownloading": "한자 읽기를 다운로드하는 중입니다. 완료될 때까지 한자는 그대로 표시됩니다.",
   "lyricsKanjiUnavailable": "한자 읽기를 다운로드하지 못했습니다. 한자가 그대로 표시됩니다.",
+  "lyricsKeys": "위쪽 및 아래쪽 화살표 키로 줄 사이를 이동하고, Enter로 해당 줄부터 재생하고, Backspace로 지금 부르는 줄로 돌아갑니다.",
   "lyricsLangAfrikaans": "아프리칸스어",
   "lyricsLangAlbanian": "알바니아어",
   "lyricsLangAmharic": "암하라어",

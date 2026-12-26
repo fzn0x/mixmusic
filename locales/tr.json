@@ -2326,6 +2326,7 @@
   "lyricsInstrumental": "Bu parça enstrümantal.",
   "lyricsKanjiDownloading": "Kanji okunuşları indiriliyor: o zamana kadar kanjiler olduğu gibi görünür.",
   "lyricsKanjiUnavailable": "Kanji okunuşları indirilemedi: kanjiler olduğu gibi görünür.",
+  "lyricsKeys": "Yukarı ve aşağı ok tuşları satırdan satıra gider, Enter şarkıyı o satırdan çalar, Backspace şu anda söylenen satıra döner.",
   "lyricsLangAfrikaans": "Afrikaanca",
   "lyricsLangAlbanian": "Arnavutça",
   "lyricsLangAmharic": "Amharca",

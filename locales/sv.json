@@ -2326,6 +2326,7 @@
   "lyricsInstrumental": "Den här låten är instrumental.",
   "lyricsKanjiDownloading": "Uttalen av kanji laddas ner: kanji visas som de är tills dess.",
   "lyricsKanjiUnavailable": "Uttalen av kanji kunde inte laddas ner: kanji visas som de är.",
+  "lyricsKeys": "Uppåtpil och nedåtpil går från rad till rad, Retur spelar låten från raden, Backsteg går tillbaka till raden som sjungs just nu.",
   "lyricsLangAfrikaans": "Afrikaans",
   "lyricsLangAlbanian": "Albanska",
   "lyricsLangAmharic": "Amhariska",

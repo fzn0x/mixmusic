@@ -2326,6 +2326,7 @@
   "lyricsInstrumental": "這首曲目是純音樂。",
   "lyricsKanjiDownloading": "正在下載漢字的讀音：在此之前漢字會照原樣顯示。",
   "lyricsKanjiUnavailable": "無法下載漢字的讀音：漢字會照原樣顯示。",
+  "lyricsKeys": "上下方向鍵可逐行移動，Enter 從該行開始播放，Backspace 返回正在演唱的那一行。",
   "lyricsLangAfrikaans": "南非荷蘭文",
   "lyricsLangAlbanian": "阿爾巴尼亞文",
   "lyricsLangAmharic": "阿姆哈拉文",

@@ -575,6 +575,10 @@ type lyricsScroll struct {
 	reading  *ui.Signal[bool]
 	stopRead func()
 	find     lyricsFind
+	// keys is where the keyboard is in them, nil for none (lyricskeys.go), and
+	// rest what has the focus in a full-screen view while nothing of it does.
+	keys *lyricsKeys
+	rest ui.Element
 }
 
 // read tells that the user scrolled view now, to read in it: it stops
@@ -588,8 +592,14 @@ func (view *lyricsScroll) read() {
 	}
 	view.stopRead = ui.Current().After(lyricsPause(), func() {
 		view.stopRead = nil
-		view.reading.Set(false)
+		view.reading.Set(view.keysAway())
 	})
+}
+
+// stopReading has view follow the song again at once.
+func (view *lyricsScroll) stopReading() {
+	view.userAt = time.Time{}
+	view.reading.Set(false)
 }
 
 // lyricsNow is the clock of the user's scrolling of lyrics; tests set the
@@ -608,10 +618,10 @@ func lyricsPause() time.Duration {
 	return 4 * time.Second
 }
 
-// readingLyrics tells whether the user scrolled view to read in it, and
-// it doesn't follow the song yet.
+// readingLyrics tells whether the user scrolled view to read in it, or went
+// to a line of it by a key, and it doesn't follow the song yet.
 func readingLyrics(view *lyricsScroll) bool {
-	return lyricsNow().Sub(view.userAt) <= lyricsPause()
+	return view.keysAway() || lyricsNow().Sub(view.userAt) <= lyricsPause()
 }
 
 // In the phone's now playing sheet, the lines of synced lyrics other than
@@ -691,6 +701,7 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 	case o.large:
 		view, where = &ls.page, "page"
 	}
+	view.remakeKeys(s.visitMade())
 	cur, ok := s.st.Current()
 	if !ok {
 		s.lyricsEmpty(o, locales.LyricsPlayToSee())
@@ -737,6 +748,13 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 	if ls.track != lyricsTrackKey(t) {
 		ls.track, ls.panel.scrolled, ls.page.scrolled, ls.stage.scrolled = lyricsTrackKey(t), -1, -1, -1
 		ls.full.scrolled = -1
+	}
+	picking := s.lyricPick.picking(t.ID)
+	var keys *lyricsKeys
+	if picking {
+		view.dropKeys(nil)
+	} else {
+		keys = s.makeKeys(view, ly, ls.track)
 	}
 	synced := ly.Synced && !s.set.LyricsPlain
 	quiet := o.stage != nil || o.full
@@ -791,7 +809,6 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 		sub = size / 2
 	}
 	padY := 4 * s.lyricsSpacing()
-	picking := s.lyricPick.picking(t.ID)
 	// The ball, and the room each line keeps for it, are for synced lyrics with
 	// words timed: the others have no ball to keep room for.
 	ball := o.stage != nil && s.set.LyricsBall && synced && slices.ContainsFunc(ly.Lines, func(l lyrics.Line) bool { return len(l.Words) > 0 })
@@ -816,7 +833,14 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 	var list *ui.ListElement[lyricLine, int]
 	column := ui.Column().Style(mygostyle.Grow(1), mygostyle.MinHeight(0)).OnScroll(scrolled)
 	column.Children(func() {
-		list = ui.List(lines, func(l lyricLine) int { return l.i }, func(l lyricLine, _ ui.ListRow) {
+		list = ui.List(lines, func(l lyricLine) int { return l.i }, func(l lyricLine, r ui.ListRow) {
+			if !picking {
+				var sung func() bool
+				if synced {
+					sung = func() bool { return state.Get().active == l.i }
+				}
+				s.lyricsKeysRow(keys, r.Element(), l.i, o.stage != nil, sung)
+			}
 			row := ui.Column().OnScroll(scrolled)
 			if rip != nil {
 				rip.add(l.i, row)
@@ -885,6 +909,19 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 	type follow struct {
 		active, found int
 		finding       bool
+	}
+	if !picking {
+		s.lyricsKeys(view, keys, list, lyricsKeysIn{ly: ly, synced: synced, shift: shift,
+			active: func() int { return state.Get().active },
+			holds:  func() bool { return state.Get().finding },
+			found: func() int {
+				// As another of the lines found is the current one.
+				state.Get()
+				if line, ok := f.current(); ok {
+					return line
+				}
+				return -1
+			}})
 	}
 	ui.Watch(func() follow {
 		st := state.Get()

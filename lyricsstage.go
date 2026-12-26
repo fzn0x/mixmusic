@@ -259,7 +259,7 @@ func (s *shell) lyricStage() {
 		// its keys, doesn't press the close button, which would have the
 		// focus. Not the panel: DialogBase makes it clickable, and a click
 		// takes Space, which plays and pauses.
-		ui.Box().Key("stage-focus").Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Left(0), mygostyle.Width(1), mygostyle.Height(1)).Label(locales.LyricsFullScreen()).Focusable().AutoFocus().FocusRing(false)
+		s.lyricsView.stage.rest = ui.Box().Key("stage-focus").Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Left(0), mygostyle.Width(1), mygostyle.Height(1)).Label(locales.LyricsFullScreen()).Focusable().AutoFocus().FocusRing(false)
 		s.stageKeys()
 		remoteArrows()
 		// Its lyrics refresh with the page, as the side panel's do.

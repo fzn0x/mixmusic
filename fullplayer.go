@@ -287,6 +287,7 @@ func (s *shell) fullPlayer() {
 	size := c.Size()
 	root := ui.Box().Key("full-player").Style(style.Width(func() float32 { return size.Get().Width }), style.Height(func() float32 { return size.Get().Height }), style.NoShrink(true)).
 		Label(locales.FullPlayerTitle()).Focusable().FocusRing(false).AutoFocus()
+	s.lyricsView.full.rest = root
 	// The pointer moving over it, a press or a key wake the controls, which
 	// fade once nothing woke them for fullIdle while music plays, unless a
 	// control the keys moved to has the keyboard's focus.

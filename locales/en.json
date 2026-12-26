@@ -11244,6 +11244,10 @@
   "lyricsInstrumental": "This track is instrumental.",
   "lyricsKanjiDownloading": "The readings of kanji are downloading: kanji show as they are until then.",
   "lyricsKanjiUnavailable": "The readings of kanji couldn't be downloaded: kanji show as they are.",
+  "lyricsKeys": "The up and down arrows go from line to line, Enter plays from the line, Backspace goes back to the line being sung.",
+  "@lyricsKeys": {
+    "description": "What a screen reader says of the keys of the lyrics, after their name, as the keyboard's focus reaches them."
+  },
   "lyricsLangAfrikaans": "Afrikaans",
   "lyricsLangAlbanian": "Albanian",
   "@lyricsLangAlbanian": {

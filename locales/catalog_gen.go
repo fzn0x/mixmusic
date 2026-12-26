@@ -38672,6 +38672,24 @@ func (msgs Messages) LyricsKanjiUnavailable() string {
 	return Catalog.Format(msgs.locale, "lyricsKanjiUnavailable", nil)
 }
 
+// LyricsKeys says "The up and down arrows go from line to line, Enter plays from the line, Backspace goes back to the line being sung."
+// in the language the app shows.
+//
+// What a screen reader says of the keys of the lyrics, after their name, as
+// the keyboard's focus reaches them.
+func LyricsKeys() string {
+	return Catalog.Say("lyricsKeys", nil)
+}
+
+// LyricsKeys says "The up and down arrows go from line to line, Enter plays from the line, Backspace goes back to the line being sung."
+// in the language of msgs.
+//
+// What a screen reader says of the keys of the lyrics, after their name, as
+// the keyboard's focus reaches them.
+func (msgs Messages) LyricsKeys() string {
+	return Catalog.Format(msgs.locale, "lyricsKeys", nil)
+}
+
 // LyricsLangAfrikaans says "Afrikaans"
 // in the language the app shows.
 func LyricsLangAfrikaans() string {

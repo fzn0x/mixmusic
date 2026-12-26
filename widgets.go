@@ -308,18 +308,22 @@ func (s *shell) pointerKeys(e ui.Element) ui.Element {
 	})
 }
 
-// buttonBase, switchOf, selectOf, linkOf and colorWellOf are MyGo's
-// controls, whose focus after a click leaves Space to play or pause
-// (pointerKeys).
+// buttonBase, switchOf, checkboxOf, selectOf, linkOf and colorWellOf are
+// MyGo's controls, whose focus after a click leaves Space to play or pause
+// (pointerKeys). A switch and a check box tell VoiceOver their state too
+// (tellsOn).
 func (s *shell) buttonBase() ui.Element { return s.pointerKeys(ui.ButtonBase()) }
 func (s *shell) switchOf(on *ui.Signal[bool], label string) ui.Element {
 	// MyGo's draws the label it is given beside it, which the app's rows
 	// show already: this one only names it.
-	sw := s.pointerKeys(ui.Switch(on, "")).Label(label)
+	sw := tellsOn(s.pointerKeys(ui.Switch(on, "")).Label(label), on)
 	if s.rowAbout != "" {
 		sw.Description(s.rowAbout)
 	}
 	return sw
+}
+func (s *shell) checkboxOf(on *ui.Signal[bool], label string) ui.Element {
+	return tellsOn(s.pointerKeys(ui.Checkbox(on, label)), on)
 }
 func (s *shell) selectOf(chosen *ui.Signal[string], options []string) ui.Element {
 	return remoteLeaves(unhovered(s.pointerKeys(ui.Select(chosen, options))), false)

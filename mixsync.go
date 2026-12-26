@@ -242,7 +242,7 @@ func (s *shell) mixDeleteDialog() {
 		}
 		s.dialog(open, dialogOptions{key: "delete-mix", title: locales.CollectionDeleteMix(), width: 480, alert: true, message: message}, func() {
 			ui.Text(message).Style(style.FontSize(s.lk.bodySize()))
-			s.pointerKeys(ui.Checkbox(also, locales.MixSyncDeleteToo()).Key("delete-mix-playlist"))
+			s.checkboxOf(also, locales.MixSyncDeleteToo()).Key("delete-mix-playlist")
 		}, func() {
 			s.dialogButton("delete-mix-cancel", locales.ShortcutsCancel(), false).OnClick(func() {
 				s.closeDialog(open)

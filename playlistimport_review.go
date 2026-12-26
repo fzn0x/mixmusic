@@ -273,7 +273,7 @@ func (s *shell) importRow(lists *ui.Memo[[]app.ImportList], p importPlace, sever
 			_, r := p.of(lists.Get())
 			return r.Ticked
 		}, func(ticked, _ bool) { on.Set(ticked) })
-		s.pointerKeys(ui.Checkbox(on, "").Key(key + "-tick")).Label(locales.PlaylistImportTick(named)).Disabled(r.Track == nil).OnChange(func() {
+		s.checkboxOf(on, "").Key(key + "-tick").Label(locales.PlaylistImportTick(named)).Disabled(r.Track == nil).OnChange(func() {
 			s.importsOf().SetTicked(p.list, p.row, on.Peek())
 		})
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {

@@ -53,7 +53,7 @@ func (s *shell) privateSettings() {
 // labelled label, which saves the settings as the user ticks it.
 func (s *shell) privateCheck(key, label string, field func(*settings.Settings) *bool) {
 	on := ui.NewSignal(*field(&s.set))
-	s.pointerKeys(ui.Checkbox(on, "").Key(key)).Label(label).OnChange(func() {
+	s.checkboxOf(on, "").Key(key).Label(label).OnChange(func() {
 		*field(&s.set) = on.Peek()
 		s.save()
 	})

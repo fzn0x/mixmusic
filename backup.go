@@ -338,7 +338,7 @@ func partAbout(p backup.Part) string {
 func (s *shell) partBox(key, title, about string, on *ui.Signal[bool], more func()) {
 	k := &s.lk
 	ui.Column().Style(style.Gap(4)).Children(func() {
-		s.pointerKeys(ui.Checkbox(on, title).Key(key))
+		s.checkboxOf(on, title).Key(key)
 		ui.Column().Style(style.Margin(0, 0, 0, 28), style.Gap(8), style.MaxWidth(500)).Children(func() {
 			if about != "" {
 				ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))

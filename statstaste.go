@@ -516,6 +516,7 @@ func (s *shell) tasteListing(m *taste.Map) {
 		list := ui.CollapsibleBase(open)
 		trigger := s.pointerKeys(list.Trigger).Style(style.AlignSelf(style.Start), style.Align(style.Center), style.Gap(t.Space(1)), style.Padding(t.Space(1), 0), style.PaddingStart(t.Space(0.5)), style.PaddingEnd(t.Space(2)), style.Radius(t.Radius),
 			s.hover(style.Background(t.SurfaceHover)))
+		tellsOpen(trigger, open)
 		trigger.Children(func() {
 			disclosure(open.Get, t.TextMuted)
 			ui.Text(k.words(locales.StatsTasteShowList())).Style(style.SingleLine(true))

@@ -108,7 +108,7 @@ func (s *shell) chooseGroup(ch *playlistChoice, key, title string, lists func() 
 				return found
 			}, func(p media.Playlist) string { return p.ID }, func(p media.Playlist) {
 				on := ui.NewSignal(ch.ticked[p.ID])
-				s.pointerKeys(ui.Checkbox(on, playlistLabel(p)).Key("save-choose-" + p.ID)).OnChange(func() { ch.tick(p, on.Peek()) })
+				s.checkboxOf(on, playlistLabel(p)).Key("save-choose-" + p.ID).OnChange(func() { ch.tick(p, on.Peek()) })
 			})
 		}, func() {
 			ui.Text(locales.ExploreLoadingPlaylists()).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))

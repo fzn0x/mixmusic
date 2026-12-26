@@ -441,6 +441,7 @@ type markRoom struct {
 	surround      bool
 	surroundAside bool
 	serverQuality int
+	metered       bool
 	room          bool
 }
 
@@ -472,7 +473,8 @@ func (s *shell) downloadMarkRoom(key string, tracks []media.Track, curID string,
 		language:      s.set.AudioLanguage,
 		surround:      s.set.Surround,
 		surroundAside: s.svc.System.SurroundAside(s.set),
-		serverQuality: s.set.ServerQuality,
+		serverQuality: s.set.ServerQualityIn(onMetered(s.svc.System)),
+		metered:       onMetered(s.svc.System),
 	}
 	// The playing track's source is nil until the player knows it, and its
 	// mark may change when it comes.

@@ -7,6 +7,7 @@ package main
 
 import (
 	"context"
+	"slices"
 	"strings"
 
 	"github.com/egoist/mygo/style"
@@ -121,9 +122,29 @@ func (s *shell) serverSignedIn(sv app.ServerAccount) {
 			s.save()
 		}, serverQualityLabels()...)
 	}, "bitrate", "transcode", "kbit/s", "opus", "mp3")
+	s.meteredServerQualityRow()
 	if sv.Waiting > 0 {
 		s.hint(waitingText(sv.Waiting, "play", sv.Name))
 	}
+}
+
+// meteredServerQualityRow chooses the quality of the server's tracks over a
+// metered connection, which on a phone is its mobile data (#1620): at first, as
+// Server quality has it.
+func (s *shell) meteredServerQualityRow() {
+	title, about := locales.ServerSettingsQualityMetered(), locales.ServerSettingsQualityMeteredAbout()
+	if onPhone {
+		title, about = locales.ServerSettingsQualityMobile(), locales.ServerSettingsQualityMobileAbout()
+	}
+	labels := serverQualityLabels()
+	labels[0] = locales.ServerSettingsQualitySame()
+	chosen := ui.NewSignal(labels[slices.Index(settings.ServerQualities, s.set.ServerQualityOnMetered)])
+	s.row(title, about, func() {
+		s.selectOf(chosen, labels).Key("server-quality-metered").Style(style.Width(260)).Label(title).OnChange(func() {
+			s.set.ServerQualityOnMetered = settings.ServerQualities[slices.Index(labels, chosen.Peek())]
+			s.save()
+		})
+	}, "cellular", "metered", "hotspot", "bitrate", "transcode")
 }
 
 // serverQualityLabels name the qualities of settings.ServerQualities.

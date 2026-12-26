@@ -18996,6 +18996,26 @@
   "@serverSettingsQualityHint": {
     "description": "Settings › Accounts › Music server, under Server quality."
   },
+  "serverSettingsQualityMetered": "Server quality on a metered connection",
+  "@serverSettingsQualityMetered": {
+    "description": "Settings › Accounts › Music server, on a computer, the title of the row under Server quality (serverSettingsQuality) that chooses the quality the server's songs stream at over a connection the system counts as metered, whose data costs money or is limited."
+  },
+  "serverSettingsQualityMeteredAbout": "Over a connection your system counts as metered, such as a phone's hotspot, your server's songs stream at this quality. One the offline cache keeps plays from there.",
+  "@serverSettingsQualityMeteredAbout": {
+    "description": "Settings › Accounts › Music server, under Server quality on a metered connection (serverSettingsQualityMetered). Name the offline cache as cacheSettingsGroup, its group in Settings, does."
+  },
+  "serverSettingsQualityMobile": "Server quality on mobile data",
+  "@serverSettingsQualityMobile": {
+    "description": "Settings › Accounts › Music server, on a phone or a tablet, the title of the row under Server quality (serverSettingsQuality) that chooses the quality the server's songs stream at over mobile data."
+  },
+  "serverSettingsQualityMobileAbout": "Over mobile data, or a metered Wi-Fi, your server's songs stream at this quality. One the offline cache keeps plays from there.",
+  "@serverSettingsQualityMobileAbout": {
+    "description": "Settings › Accounts › Music server, under Server quality on mobile data (serverSettingsQualityMobile). Name the offline cache as cacheSettingsGroup, its group in Settings, does."
+  },
+  "serverSettingsQualitySame": "Same as Server quality",
+  "@serverSettingsQualitySame": {
+    "description": "Settings › Accounts › Music server: the first choice of Server quality on mobile data (serverSettingsQualityMobile) and of Server quality on a metered connection (serverSettingsQualityMetered): the quality the row Server quality (serverSettingsQuality) has. Name that row as it does."
+  },
   "serverSettingsSignIn": "sign in",
   "@serverSettingsSignIn": {
     "description": "Settings › Accounts › Music server, the button that signs in. Lowercase."
@@ -22038,6 +22058,30 @@
   "videosQualityDesc": "Auto picks the height of each picture for its frame on screen, up to 1080p. A height you choose stays for later videos, and a video without it plays the nearest lower one. Data saver plays the smallest.",
   "@videosQualityDesc": {
     "description": "Under Video quality in Settings › Playback › Music videos."
+  },
+  "videosQualityMetered": "Video quality on a metered connection",
+  "@videosQualityMetered": {
+    "description": "A row of Settings › Playback › Music videos, on a computer, under Video quality (videosQuality): the height of the pictures of music videos over a connection the system counts as metered, whose data costs money or is limited."
+  },
+  "videosQualityMeteredAbout": "Over a connection your system counts as metered, such as a phone's hotspot, music videos play at this height, also with Data saver.",
+  "@videosQualityMeteredAbout": {
+    "description": "Under Video quality on a metered connection (videosQualityMetered), in Settings › Playback › Music videos: with a height chosen here, the quality of the audio, Data saver, doesn't lower the picture there. Name Data saver as audioQualitySaver does."
+  },
+  "videosQualityMobile": "Video quality on mobile data",
+  "@videosQualityMobile": {
+    "description": "A row of Settings › Playback › Music videos, on a phone or a tablet, under Video quality (videosQuality): the height of the pictures of music videos over mobile data."
+  },
+  "videosQualityMobileAbout": "Over mobile data, or a metered Wi-Fi, music videos play at this height, also with Data saver.",
+  "@videosQualityMobileAbout": {
+    "description": "Under Video quality on mobile data (videosQualityMobile), in Settings › Playback › Music videos: with a height chosen here, the quality of the audio, Data saver, doesn't lower the picture there. Name Data saver as audioQualitySaver does."
+  },
+  "videosQualitySame": "Same as Video quality",
+  "@videosQualitySame": {
+    "description": "The first choice of Video quality on mobile data (videosQualityMobile) and of Video quality on a metered connection (videosQualityMetered), and the first item of the menu of the video quality button there: the height the row Video quality (videosQuality) has. Name that row as it does."
+  },
+  "videosQualitySmallest": "Smallest",
+  "@videosQualitySmallest": {
+    "description": "The last choice of Video quality on mobile data (videosQualityMobile) and of Video quality on a metered connection (videosQualityMetered), after 720p, 480p and 360p: the smallest picture a video has."
   },
   "videosShow": "Show the video of music videos",
   "videosSongs": "Show the music video of songs",

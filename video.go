@@ -343,9 +343,9 @@ type videoView struct {
 	lift float32
 	// keep closes the web view once no picture showed for videoKeep.
 	keep *time.Timer
-	// stepped holds, by track, the height a picture that didn't play
-	// stepped down to, once (#602).
-	stepped map[string]int
+	// stepped holds the heights pictures that didn't play stepped down to,
+	// once each (#602).
+	stepped map[steppedFrom]int
 	// display is the work area of the main window's display, in DIPs, as
 	// read at the scale of displayAt, which the larger view's largest
 	// frame is of.
@@ -440,12 +440,24 @@ func (s *shell) followPicture() {
 
 // videoAsk is what the stream of a picture is picked for: the view, the
 // larger or the full-screen player's (#605) or the mini player's video
-// window's (#685), and the height the user chose, or 0 for Auto.
+// window's (#685), and the height, or 0 for Auto.
 type videoAsk struct {
 	larger bool
 	full   bool
 	window bool
 	lines  int
+	// chosen is the height the user chose, or 0 for Auto, which lines is but
+	// for a picture that stepped down from it.
+	chosen int
+	// saver has data saver play the smallest, whatever was chosen.
+	saver bool
+}
+
+// steppedFrom is the picture of a recording at the height the user chose, or 0
+// for Auto, which didn't play.
+type steppedFrom struct {
+	id     string
+	chosen int
 }
 
 // videoDisplay gives the size of the work area of the display the main
@@ -720,16 +732,25 @@ func (s *shell) videoSleeveOf(t, rec media.Track, boxW, boxH float32, larger boo
 	})
 }
 
+// onMetered tells whether the connection is metered, and videoSaver whether data
+// saver has the picture play its smallest. Tests replace them.
+var (
+	onMetered  = (*app.System).Metered
+	videoSaver = (*app.System).VideoSaver
+)
+
 // videoAskOf is what the stream of rec's picture is picked for in the
 // view larger tells, or the full-screen player's while it shows: the
-// height the user chose, or, for a picture that didn't play at another,
-// the one it stepped down to.
+// height the user chose for the connection there is, or, for a picture that
+// didn't play at that, the one it stepped down to.
 func (s *shell) videoAskOf(rec media.Track, larger bool) videoAsk {
-	lines := s.set.MusicVideoQuality
-	if n := s.video.stepped[rec.ID]; n > 0 {
-		lines = n
+	chosen, _ := s.set.MusicVideoQualityIn(onMetered(s.svc.System))
+	ask := videoAsk{larger: larger, full: s.full.open, window: s.isMini() && s.mini.video, lines: chosen, chosen: chosen,
+		saver: videoSaver(s.svc.System, s.set)}
+	if n := s.video.stepped[steppedFrom{rec.ID, chosen}]; n > 0 {
+		ask.lines = n
 	}
-	return videoAsk{larger: larger, full: s.full.open, window: s.isMini() && s.mini.video, lines: lines}
+	return ask
 }
 
 // videoSource returns the stream of the picture of rec for the page, as
@@ -751,6 +772,9 @@ func (s *shell) videoSource(rec media.Track, ask videoAsk, seen func() bool) *lo
 	}
 	families := v.families
 	key := videoKey(rec.ID, ask.lines, pw, ph)
+	if ask.saver {
+		key += ":saver"
+	}
 	if s.loads[key] == nil {
 		if !seen() {
 			return nil
@@ -1060,14 +1084,15 @@ func (s *shell) videoBroke(rec media.Track, src app.VideoSource, why string) {
 			lower = n
 		}
 	}
-	if lower == 0 || src.Saver || v.stepped[rec.ID] > 0 {
+	from := steppedFrom{rec.ID, v.lastAsk.chosen}
+	if lower == 0 || src.Saver || v.stepped[from] > 0 {
 		s.videoFailed(rec, why)
 		return
 	}
 	if v.stepped == nil {
-		v.stepped = map[string]int{}
+		v.stepped = map[steppedFrom]int{}
 	}
-	v.stepped[rec.ID] = lower
+	v.stepped[from] = lower
 	v.changed()
 	// The picture that broke doesn't stand in while the lower one loads.
 	v.lastSrc = nil
@@ -1267,7 +1292,9 @@ func (s *shell) toggleLargerVideo() {
 // videoQualityButton opens the menu of the heights of the picture that
 // shows: Auto, which names the height it plays, and each height the video
 // comes in, in a codec the page plays. It hides while the video comes in
-// one height, or data saver plays its smallest.
+// one height, or data saver plays its smallest. Over a metered connection with
+// a height of its own (#1620), the menu chooses that one, and Same as Video
+// quality takes Auto's place.
 func (s *shell) videoQualityButton() {
 	ui.DynamicOn(s.video.pictured.Get, func(src *app.VideoSource) {
 		if src != nil && !src.Saver && len(src.Heights) > 1 {
@@ -1278,17 +1305,18 @@ func (s *shell) videoQualityButton() {
 
 // videoQualityMenu is videoQualityButton for the stream src.
 func (s *shell) videoQualityMenu(src *app.VideoSource) {
-	chosen := s.set.MusicVideoQuality
-	label := locales.VideoQualityOf(heightLabel(src.Lines))
-	b := s.iconButton("now-video-quality", "quality", label, chosen > 0, 18)
+	lines, _ := s.set.MusicVideoQualityIn(onMetered(s.svc.System))
+	b := s.iconButton("now-video-quality", "quality", locales.VideoQualityOf(heightLabel(src.Lines)), lines > 0, 18)
 	s.menuOn(b, func(m *ui.Menu) {
-		m.Item(locales.VideoQualityAutoAt(heightLabel(src.Lines))).Radio(chosen == 0).OnClick(func() {
-			s.setVideoQuality(0)
-		})
+		// Of the connection there is as it opens.
+		chosen, metered := s.set.MusicVideoQualityIn(onMetered(s.svc.System))
+		first, set := locales.VideoQualityAutoAt(heightLabel(src.Lines)), s.setVideoQuality
+		if metered {
+			first, set = locales.VideosQualitySame(), s.setMeteredVideoQuality
+		}
+		m.Item(first).Radio(chosen == 0).OnClick(func() { set(0) })
 		for _, n := range src.Heights {
-			m.Item(heightLabel(n)).Radio(chosen == n).OnClick(func() {
-				s.setVideoQuality(n)
-			})
+			m.Item(heightLabel(n)).Radio(chosen == n).OnClick(func() { set(n) })
 		}
 	})
 }
@@ -1298,6 +1326,14 @@ func (s *shell) videoQualityMenu(src *app.VideoSource) {
 // heights pictures stepped down to are forgotten.
 func (s *shell) setVideoQuality(lines int) {
 	s.set.MusicVideoQuality = lines
+	s.video.stepped = nil
+	s.save()
+}
+
+// setMeteredVideoQuality is setVideoQuality of the height over a metered
+// connection, or 0 for Video quality's.
+func (s *shell) setMeteredVideoQuality(lines int) {
+	s.set.MusicVideoQualityOnMetered = lines
 	s.video.stepped = nil
 	s.save()
 }

@@ -15,6 +15,7 @@ import (
 
 	"github.com/egoist/mygo"
 
+	"github.com/fzn0x/mixmusic/internal/clips"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/store"
@@ -179,6 +180,64 @@ func TestVideoHandlerServesItsPageOnly(t *testing.T) {
 		caller = c.caller
 		if got := ask(c.path); got != c.want {
 			t.Errorf("%s: %d, want %d", c.name, got, c.want)
+		}
+	}
+}
+
+// TestVideoHandlerLetsItsPageRead allows the page of the picture, whose
+// origin isn't the stream scheme's, to read what the scheme serves it, a
+// refusal's status too: MyGo allows the app's pages itself, but on Android
+// it doesn't know theirs, and the web view kept the picture from the page
+// (#1784). Another page is allowed nothing.
+func TestVideoHandlerLetsItsPageRead(t *testing.T) {
+	const allow = "Access-Control-Allow-Origin"
+	a := videoApp(t, settings.Default())
+	a.clips = clips.NewStore(t.TempDir(), 1<<20)
+	page, other := new(mygo.Page), new(mygo.Page)
+	caller := page
+	saved := callerPage
+	callerPage = func(context.Context) *mygo.Page { return caller }
+	t.Cleanup(func() { callerPage = saved })
+	a.SetVideoPage(page)
+	h := a.videoHandler()
+	ask := func(path, allowed string) string {
+		rec := httptest.NewRecorder()
+		if allowed != "" {
+			rec.Header().Set(allow, allowed) // as MyGo sets it before the handler
+		}
+		h.ServeHTTP(rec, httptest.NewRequest("GET", "http://stream.localhost"+path, nil))
+		return rec.Header().Get(allow)
+	}
+	part := "/video/" + musicVideoID + "?itag=243&range=0-99"
+	for name, path := range map[string]string{
+		"a part of the picture": part,
+		"a clip":                clipPath + "none.mp4",
+		"no such path":          "/yt/" + musicVideoID,
+	} {
+		if got := ask(path, ""); got != videoPageOrigin {
+			t.Errorf("%s: allowed to %q, want %q", name, got, videoPageOrigin)
+		}
+	}
+	if got := ask(part, "http://localhost:5173"); got != "http://localhost:5173" {
+		t.Errorf("the origin MyGo allowed became %q", got)
+	}
+	caller = other
+	if got := ask(part, ""); got != "" {
+		t.Errorf("another page is allowed to read it, from %q", got)
+	}
+}
+
+// TestVideoPageOrigin is the origin a web view gives the picture's page.
+func TestVideoPageOrigin(t *testing.T) {
+	for goos, want := range map[string]string{
+		"android": "https://mygo.localhost",
+		"windows": "http://mygo.localhost",
+		"darwin":  "mygo://localhost",
+		"ios":     "mygo://localhost",
+		"linux":   "mygo://localhost",
+	} {
+		if got := videoPageOriginOn(goos); got != want {
+			t.Errorf("on %s, the page's origin = %q, want %q", goos, got, want)
 		}
 	}
 }

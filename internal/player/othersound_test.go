@@ -108,10 +108,15 @@ func (h *harness) paused() bool {
 // ding, tells why, and plays again after the quiet with the switch on.
 func TestOtherPausesAfterASecond(t *testing.T) {
 	h, f := otherHarness(t, func(o *settings.OtherApps) { o.Resume = true })
-	// A ding: gone before the wait ends.
-	f.hear(Heard{Sound: true})
-	time.Sleep(15 * time.Millisecond)
-	f.hear(Heard{})
+	// A ding: gone before the wait ends, in one turn of the player's, as on a
+	// busy computer a pause of the test between the two outlasts the wait.
+	h.on(func(p *Player) {
+		p.otherHeard(p.other.run, Heard{Sound: true})
+		if p.other.armed != otherLoud {
+			t.Error("the ding starts no wait")
+		}
+		p.otherHeard(p.other.run, Heard{})
+	})
 	time.Sleep(80 * time.Millisecond)
 	if h.paused() {
 		t.Fatal("a ding paused the music")

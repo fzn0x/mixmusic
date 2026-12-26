@@ -86,7 +86,7 @@ func (s *shell) qualityBadges(key string, ink style.Color, side style.Alignment)
 		// One picture to a screen reader, which reads all of the card.
 		row := ui.Row().Key(key).Role(ui.RoleImage).Label(qualityRead(q)).OnHover(over.Set).Style(style.Gap(6), style.NoShrink(true), style.Align(style.Center), style.AlignSelf(side))
 		row.Children(func() { s.qualityOutlines(marks, ink) })
-		place, card := qualityCardPlace, func(panel ui.Element) { s.qualityCard(panel, q) }
+		place, card := qualityCardPlace, func(panel ui.Element) { s.qualityCard(wordRole(panel, ui.RolePopup), q) }
 		if onPhone {
 			// No pointer rests there: a tap brings up the card, and one beside
 			// it takes it away, and does no more, as on a line of the lyrics,

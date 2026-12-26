@@ -68,13 +68,13 @@ func (s *shell) phoneMenu() *phoneMenus {
 // a swipe from b scrolls.
 func (s *shell) menuOn(b ui.Element, fill func(m *ui.Menu)) ui.Element {
 	if !s.sheetMenus() {
-		return b.Menu(fill)
+		return wordRole(b.Menu(fill), ui.RoleMenuButton)
 	}
 	pm := s.phoneMenu()
 	pm.made++
 	id := pm.made
 	b.OnClick(func() { s.openMenu(id, fill) })
-	return b.Role(ui.RoleMenuButton).Expanded(func() bool { return pm.open.Get() && pm.from.Get() == id })
+	return withRole(b, ui.RoleMenuButton).Expanded(func() bool { return pm.open.Get() && pm.from.Get() == id })
 }
 
 // contextMenu gives e the menu fill fills, for the pointer's other button,

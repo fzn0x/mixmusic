@@ -59904,6 +59904,228 @@ func (msgs Messages) ReverbTitle() string {
 	return Catalog.Format(msgs.locale, "reverbTitle", nil)
 }
 
+// RoleAlert says "alert"
+// in the language the app shows.
+//
+// What Windows' screen readers, as Narrator and NVDA, call this kind of
+// thing, after its name: a problem just met, read out at once. A noun, as
+// the system's own screen readers say it.
+func RoleAlert() string {
+	return Catalog.Say("roleAlert", nil)
+}
+
+// RoleAlert says "alert"
+// in the language of msgs.
+//
+// What Windows' screen readers, as Narrator and NVDA, call this kind of
+// thing, after its name: a problem just met, read out at once. A noun, as
+// the system's own screen readers say it.
+func (msgs Messages) RoleAlert() string {
+	return Catalog.Format(msgs.locale, "roleAlert", nil)
+}
+
+// RoleAlertDialog says "alert dialog"
+// in the language the app shows.
+//
+// What Windows' screen readers, as Narrator and NVDA, call this kind of
+// thing, after its name: a dialog that asks before something is done or
+// lost. A noun, as the system's own screen readers say it.
+func RoleAlertDialog() string {
+	return Catalog.Say("roleAlertDialog", nil)
+}
+
+// RoleAlertDialog says "alert dialog"
+// in the language of msgs.
+//
+// What Windows' screen readers, as Narrator and NVDA, call this kind of
+// thing, after its name: a dialog that asks before something is done or
+// lost. A noun, as the system's own screen readers say it.
+func (msgs Messages) RoleAlertDialog() string {
+	return Catalog.Format(msgs.locale, "roleAlertDialog", nil)
+}
+
+// RoleComplementary says "complementary"
+// in the language the app shows.
+//
+// What Windows' screen readers, as Narrator and NVDA, call this kind of
+// thing, after its name: a panel beside the page, as Up next or Lyrics. A
+// noun, as the system's own screen readers say it.
+func RoleComplementary() string {
+	return Catalog.Say("roleComplementary", nil)
+}
+
+// RoleComplementary says "complementary"
+// in the language of msgs.
+//
+// What Windows' screen readers, as Narrator and NVDA, call this kind of
+// thing, after its name: a panel beside the page, as Up next or Lyrics. A
+// noun, as the system's own screen readers say it.
+func (msgs Messages) RoleComplementary() string {
+	return Catalog.Format(msgs.locale, "roleComplementary", nil)
+}
+
+// RoleDialog says "dialog"
+// in the language the app shows.
+//
+// What Windows' screen readers, as Narrator and NVDA, call this kind of
+// thing, after its name: a dialog. A noun, as the system's own screen
+// readers say it.
+func RoleDialog() string {
+	return Catalog.Say("roleDialog", nil)
+}
+
+// RoleDialog says "dialog"
+// in the language of msgs.
+//
+// What Windows' screen readers, as Narrator and NVDA, call this kind of
+// thing, after its name: a dialog. A noun, as the system's own screen
+// readers say it.
+func (msgs Messages) RoleDialog() string {
+	return Catalog.Format(msgs.locale, "roleDialog", nil)
+}
+
+// RoleHeading says "heading"
+// in the language the app shows.
+//
+// What Windows' screen readers, as Narrator and NVDA, call this kind of
+// thing, after its name: the title of a page or of a part of it. A noun, as
+// the system's own screen readers say it.
+func RoleHeading() string {
+	return Catalog.Say("roleHeading", nil)
+}
+
+// RoleHeading says "heading"
+// in the language of msgs.
+//
+// What Windows' screen readers, as Narrator and NVDA, call this kind of
+// thing, after its name: the title of a page or of a part of it. A noun, as
+// the system's own screen readers say it.
+func (msgs Messages) RoleHeading() string {
+	return Catalog.Format(msgs.locale, "roleHeading", nil)
+}
+
+// RoleMain says "main"
+// in the language the app shows.
+//
+// What Windows' screen readers, as Narrator and NVDA, call this kind of
+// thing, after its name: the page itself, a landmark to jump to. A noun, as
+// the system's own screen readers say it.
+func RoleMain() string {
+	return Catalog.Say("roleMain", nil)
+}
+
+// RoleMain says "main"
+// in the language of msgs.
+//
+// What Windows' screen readers, as Narrator and NVDA, call this kind of
+// thing, after its name: the page itself, a landmark to jump to. A noun, as
+// the system's own screen readers say it.
+func (msgs Messages) RoleMain() string {
+	return Catalog.Format(msgs.locale, "roleMain", nil)
+}
+
+// RoleMenuButton says "menu button"
+// in the language the app shows.
+//
+// What Windows' screen readers, as Narrator and NVDA, call this kind of
+// thing, after its name: a button that opens a menu. A noun, as the
+// system's own screen readers say it.
+func RoleMenuButton() string {
+	return Catalog.Say("roleMenuButton", nil)
+}
+
+// RoleMenuButton says "menu button"
+// in the language of msgs.
+//
+// What Windows' screen readers, as Narrator and NVDA, call this kind of
+// thing, after its name: a button that opens a menu. A noun, as the
+// system's own screen readers say it.
+func (msgs Messages) RoleMenuButton() string {
+	return Catalog.Format(msgs.locale, "roleMenuButton", nil)
+}
+
+// RolePopup says "popup"
+// in the language the app shows.
+//
+// What Windows' screen readers, as Narrator and NVDA, call this kind of
+// thing, after its name: a small panel that opens beside a button, as the
+// speed's or the sleep timer's. A noun, as the system's own screen readers
+// say it.
+func RolePopup() string {
+	return Catalog.Say("rolePopup", nil)
+}
+
+// RolePopup says "popup"
+// in the language of msgs.
+//
+// What Windows' screen readers, as Narrator and NVDA, call this kind of
+// thing, after its name: a small panel that opens beside a button, as the
+// speed's or the sleep timer's. A noun, as the system's own screen readers
+// say it.
+func (msgs Messages) RolePopup() string {
+	return Catalog.Format(msgs.locale, "rolePopup", nil)
+}
+
+// RoleRadioGroup says "radio group"
+// in the language the app shows.
+//
+// What Windows' screen readers, as Narrator and NVDA, call this kind of
+// thing, after its name: choices of which one is on, as the theme's. A
+// noun, as the system's own screen readers say it.
+func RoleRadioGroup() string {
+	return Catalog.Say("roleRadioGroup", nil)
+}
+
+// RoleRadioGroup says "radio group"
+// in the language of msgs.
+//
+// What Windows' screen readers, as Narrator and NVDA, call this kind of
+// thing, after its name: choices of which one is on, as the theme's. A
+// noun, as the system's own screen readers say it.
+func (msgs Messages) RoleRadioGroup() string {
+	return Catalog.Format(msgs.locale, "roleRadioGroup", nil)
+}
+
+// RoleRegion says "region"
+// in the language the app shows.
+//
+// What Windows' screen readers, as Narrator and NVDA, call this kind of
+// thing, after its name: a named part of the window to jump to, as the
+// player bar. A noun, as the system's own screen readers say it.
+func RoleRegion() string {
+	return Catalog.Say("roleRegion", nil)
+}
+
+// RoleRegion says "region"
+// in the language of msgs.
+//
+// What Windows' screen readers, as Narrator and NVDA, call this kind of
+// thing, after its name: a named part of the window to jump to, as the
+// player bar. A noun, as the system's own screen readers say it.
+func (msgs Messages) RoleRegion() string {
+	return Catalog.Format(msgs.locale, "roleRegion", nil)
+}
+
+// RoleSwitch says "toggle switch"
+// in the language the app shows.
+//
+// What Windows' screen readers, as Narrator and NVDA, call this kind of
+// thing, after its name: a switch that is on or off. A noun, as the
+// system's own screen readers say it.
+func RoleSwitch() string {
+	return Catalog.Say("roleSwitch", nil)
+}
+
+// RoleSwitch says "toggle switch"
+// in the language of msgs.
+//
+// What Windows' screen readers, as Narrator and NVDA, call this kind of
+// thing, after its name: a switch that is on or off. A noun, as the
+// system's own screen readers say it.
+func (msgs Messages) RoleSwitch() string {
+	return Catalog.Format(msgs.locale, "roleSwitch", nil)
+}
+
 // RoomChatEmpty says "No messages yet: say hello to the room."
 // in the language the app shows.
 //

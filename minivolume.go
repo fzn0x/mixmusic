@@ -80,6 +80,7 @@ func (s *shell) miniVolume() {
 		}
 	})
 	ui.PopoverBase(b, open, func(panel ui.Element) {
+		wordRole(panel, ui.RolePopup)
 		panel.Style(style.MarginY(4), style.Padding(4, 10),
 			style.Shadow(style.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: -8, Color: style.RGBA(0, 0, 0, 0.45)}))
 		s.menuFace(panel)

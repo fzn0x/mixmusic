@@ -56,6 +56,12 @@ func each(ask func(a ui.AccessInfo) string) func([]ui.AccessInfo) []string {
 // accessRules are the rules of every window. An issue that makes one true
 // empties its waits, and every page, dialog and window is held to it.
 var accessRules = []accessRule{
+	{name: "each role has its word on Windows", broken: each(func(a ui.AccessInfo) string {
+		if want := roleWord(a.Role); wordsRoles && a.RoleDescription != want && (want != "" || englishRole(a)) {
+			return fmt.Sprintf("%q, of role %d, is called %q, not %q", a.Name, a.Role, a.RoleDescription, want)
+		}
+		return ""
+	})},
 	{name: "each control has a name", broken: each(func(a ui.AccessInfo) string {
 		if a.Name == "" && (controlRoles[a.Role] || a.Focusable || a.Focused) {
 			return fmt.Sprintf("a control of role %d at %v has no name", a.Role, a.UnclippedBounds)
@@ -149,7 +155,14 @@ func accessiblePage(t *testing.T, where string, tt *ui.Tester) {
 // keeps it, those that wait for their issue too.
 func TestAccessRules(t *testing.T) {
 	slider := func() ui.Element { return ui.Slider(ui.NewSignal(0.5), 0, 1).Label("Volume") }
+	was := wordsRoles
+	wordsRoles = true
+	defer func() { wordsRoles = was }()
 	for name, v := range map[string]struct{ bad, good func() }{
+		"each role has its word on Windows": {
+			func() { ui.Text("Library").Role(ui.RoleHeading) },
+			func() { withRole(ui.Text("Library"), ui.RoleHeading) },
+		},
 		"each control has a name": {
 			func() { ui.ButtonBase().Style(style.Width(20), style.Height(20)) },
 			func() { ui.ButtonBase().Style(style.Width(20), style.Height(20)).Label("Play") },

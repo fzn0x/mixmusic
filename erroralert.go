@@ -16,7 +16,7 @@ func (s *shell) alertText(text string) ui.Element {
 // it's announced too (#1664), while the page it's in shows. Once a MyGo release
 // reads alerts on phones, the role alone does.
 func (s *shell) errorAlert(t ui.Element, words func() string) ui.Element {
-	t.Role(ui.RoleAlert)
+	withRole(t, ui.RoleAlert)
 	if !onPhone {
 		return t
 	}

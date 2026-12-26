@@ -90,8 +90,8 @@ func phoneSheet(open *ui.Signal[bool], o mobile.SheetOptions, content func()) {
 					return style.Of(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Bottom(0), style.Height(style.Percent(height()*100)),
 						style.Background(o.Background), style.Radius(radius), style.Shadow(style.BoxShadow{Y: -2, Blur: 16, Color: style.RGBA(0, 0, 0, 0.18)}),
 						style.Y(d.at.Get()), style.TranslatePercent(0, rest), style.Scale(1), ui.Animate(moves()))
-				})).Role(ui.RoleDialog).Label(o.Label).OnClick(func() {}) // clicks in it stay in it
-				d.landsOn(panel)
+				})).Label(o.Label).OnClick(func() {}) // clicks in it stay in it
+				d.landsOn(withRole(panel, ui.RoleDialog))
 				panel.DragAxis(style.Vertical).OnPointer(func(ev ui.PointerEvent) {
 					// A finger that comes down on it as it goes holds nothing:
 					// it leaves the window before the finger lifts.

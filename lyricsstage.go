@@ -246,6 +246,7 @@ func (s *shell) lyricStage() {
 		}
 	})
 	ui.DialogBase(open, func(_, panel ui.Element) {
+		wordRole(panel, ui.RoleDialog)
 		s.underMenu(panel)
 		size, safe, bar := c.Size(), c.SafeArea(), c.TitleBar()
 		// The panel fills the window, so that no click falls on the backdrop,

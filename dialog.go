@@ -46,6 +46,7 @@ func (s *shell) dialogFrame(open *ui.Signal[bool], o dialogOptions, fn func(pane
 		return ui.Size{Width: max(w.Width-in.Left-in.Right, 0), Height: max(w.Height-in.Top-in.Bottom, 0)}
 	}
 	ui.DialogBase(open, func(back, panel ui.Element) {
+		wordRole(panel, ui.RoleDialog)
 		s.underMenu(back)
 		remoteArrows()
 		back.Style(style.Background(style.RGBA(0, 0, 0, 0.4)), style.Padding(func() style.Edges {
@@ -78,7 +79,7 @@ func (s *shell) dialogFrame(open *ui.Signal[bool], o dialogOptions, fn func(pane
 			style.Radius(radius), style.BorderWidth(1), style.BorderColor(k.border),
 			style.Shadow(style.BoxShadow{X: 0, Y: 10, Blur: 30, Spread: 0, Color: style.RGBA(0, 0, 0, 0.3)}), style.Overflow(style.Clip)).Label(o.title)
 		if o.alert {
-			panel.Role(ui.RoleAlertDialog).Description(o.message)
+			withRole(panel, ui.RoleAlertDialog).Description(o.message)
 		}
 		fn(panel)
 		if dialogShown != nil {

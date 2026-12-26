@@ -66,9 +66,11 @@ type castOut struct {
 	// the formats the device plays, in contentType's place (castformats.go);
 	// castable returns the address of the stream of a track the device
 	// queues ahead of its turn, as the player would play it, unless it
-	// can't cast yet (castahead.go).
+	// can't cast yet, and same reports whether the stream the player loads
+	// is the one castable gave the address handed of (castahead.go).
 	source   func(rawURL string) (path, contentType string, err error)
 	castable func(t media.Track) (rawURL string, ok bool)
+	same     func(handed, rawURL string) bool
 	// art, when set, serves the cover of a song on this computer, whose
 	// stream is of, and returns its address; keep has the server serve
 	// the files of the streams of alone (castServer.keep), and anew has it
@@ -223,8 +225,14 @@ func (o *castOut) Load(rawURL string, cue audio.Cue) error {
 	// Another stream of the same video, as the signed-out one, or its 5.1
 	// audio, is what the renderer plays too: both are served from one path.
 	o.mu.Lock()
-	went := castKey(o.went) != "" && castKey(o.went) == castKey(rawURL)
+	handed := o.went
 	o.mu.Unlock()
+	went := castKey(handed) != "" && castKey(handed) == castKey(rawURL)
+	if !went && o.same != nil && o.same(handed, rawURL) {
+		// The very track found of the song, handed ahead by the language
+		// asked for: it keeps the address the renderer has (#1747).
+		rawURL, went = handed, true
+	}
 	if o.anew != nil && !went {
 		o.anew(rawURL)
 	}

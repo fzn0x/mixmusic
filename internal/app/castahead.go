@@ -89,6 +89,24 @@ func (a *App) castAhead(out *castOut) func(t media.Track) (string, bool) {
 	}
 }
 
+// castSame reports whether the stream at rawURL, as the player plays it, is
+// the one castAhead gave as handed, by the settings' Audio language, when its
+// track wasn't found yet: one in the language, of a region of it, as es-419,
+// or the original of a video with none. The stream found signed out, which a
+// track starts with while the account's is still looked for, is one as well.
+func (a *App) castSame(handed, rawURL string) bool {
+	videoID, want := stream.SplitKey(castKey(handed))
+	if want == "" {
+		return false
+	}
+	if strings.HasSuffix(streamKey(rawURL), stream.SignedOutSuffix) {
+		s, ok := a.resolver.KnownSignedOut(castKey(handed))
+		return ok && stream.AudioKey(videoID, s.Track) == castKey(rawURL)
+	}
+	key, ok := a.heldKey(videoID, want)
+	return ok && key == castKey(rawURL)
+}
+
 // knownSurround reports whether MixMusic knows, without the network, that
 // YouTube has 5.1 audio of the video to play: it holds some, or found its
 // stream, fresh, with some, which data saver sets aside.

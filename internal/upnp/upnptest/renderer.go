@@ -373,6 +373,15 @@ func (r *Renderer) Finish() {
 	r.pos, r.state = 0, "STOPPED"
 }
 
+// FinishFetching is Finish of a renderer that fetches the media queued only
+// as its turn comes.
+func (r *Renderer) FinishFetching() {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.uri, r.next, r.pos, r.state = r.next, "", 0, "TRANSITIONING"
+	go r.fetch(r.uri)
+}
+
 // TakeOver has the renderer play uri, as another app has it.
 func (r *Renderer) TakeOver(uri string) {
 	r.mu.Lock()

@@ -318,6 +318,37 @@ func TestSession(t *testing.T) {
 	}
 }
 
+// TestSessionLoadsWhatStopped loads the next media again when the renderer
+// moved on to it but couldn't fetch it: taken in as what plays, it would leave
+// the renderer silent.
+func TestSessionLoadsWhatStopped(t *testing.T) {
+	fake := upnptest.New(t, upnptest.Options{})
+	srv, away := media(t), media(t)
+	away.Close()
+	h := newHeard()
+	s := openOn(t, fake, h)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if _, err := s.Load(ctx, cast.Media{URL: srv.URL + "/a", ContentType: "audio/mp4", Duration: time.Minute, Autoplay: true}); err != nil {
+		t.Fatal(err)
+	}
+	next := cast.Media{URL: away.URL + "/b", ContentType: "audio/mp4", Autoplay: true}
+	if err := s.Next(ctx, next); err != nil {
+		t.Fatal(err)
+	}
+	fake.FinishFetching()
+	h.wait(t, "the next failed", func(st cast.MediaStatus) bool {
+		return st.Session == 2 && st.State == cast.Idle && st.IdleReason == cast.Failed
+	})
+	// It can't be fetched still, which the load tells, rather than nothing.
+	if st, err := s.Load(ctx, next); err == nil {
+		t.Errorf("loaded the next that failed: %+v", st)
+	}
+	if got := fake.Wait(t, "SetAVTransportURI", 2).Args["CurrentURI"]; got != next.URL {
+		t.Errorf("loaded %q, not the next again", got)
+	}
+}
+
 // TestSessionStops tells the media ended when the renderer stops near its
 // end, and otherwise that it stopped.
 func TestSessionStops(t *testing.T) {

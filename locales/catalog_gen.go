@@ -40966,6 +40966,68 @@ func (msgs Messages) LyricsLookOthersSame() string {
 	return Catalog.Format(msgs.locale, "lyricsLookOthersSame", nil)
 }
 
+// LyricsLookQuality says "Audio quality badge"
+// in the language the app shows.
+//
+// The title of a row of Settings › Playback › Lyrics, and the label of
+// its switch, on at first: a small badge with the quality of the song that
+// plays, such as Opus or Lossless. Audio quality is as audioQualityTitle.
+func LyricsLookQuality() string {
+	return Catalog.Say("lyricsLookQuality", nil)
+}
+
+// LyricsLookQuality says "Audio quality badge"
+// in the language of msgs.
+//
+// The title of a row of Settings › Playback › Lyrics, and the label of
+// its switch, on at first: a small badge with the quality of the song that
+// plays, such as Opus or Lossless. Audio quality is as audioQualityTitle.
+func (msgs Messages) LyricsLookQuality() string {
+	return Catalog.Format(msgs.locale, "lyricsLookQuality", nil)
+}
+
+// LyricsLookQualityDesc says "The full-screen lyrics and the floating lyrics show the quality of the song that plays, such as Opus or Lossless, in …"
+// in the language the app shows.
+//
+// Under lyricsLookQuality, on a computer. Audio quality is
+// audioQualityTitle, the name of the sheet the badge opens; the full-screen
+// lyrics are as lyricsFullScreen and the floating lyrics as
+// floatingLyricsTitle. Opus and Lossless are words of the badge: Lossless
+// is qualityLossless.
+func LyricsLookQualityDesc() string {
+	return Catalog.Say("lyricsLookQualityDesc", nil)
+}
+
+// LyricsLookQualityDesc says "The full-screen lyrics and the floating lyrics show the quality of the song that plays, such as Opus or Lossless, in …"
+// in the language of msgs.
+//
+// Under lyricsLookQuality, on a computer. Audio quality is
+// audioQualityTitle, the name of the sheet the badge opens; the full-screen
+// lyrics are as lyricsFullScreen and the floating lyrics as
+// floatingLyricsTitle. Opus and Lossless are words of the badge: Lossless
+// is qualityLossless.
+func (msgs Messages) LyricsLookQualityDesc() string {
+	return Catalog.Format(msgs.locale, "lyricsLookQualityDesc", nil)
+}
+
+// LyricsLookQualityDescDevice says "The full-screen lyrics show the quality of the song that plays, such as Opus or Lossless, in a small badge that opens…"
+// in the language the app shows.
+//
+// Under lyricsLookQuality, on a phone, a tablet or a TV, which have no
+// floating lyrics: lyricsLookQualityDesc without them.
+func LyricsLookQualityDescDevice() string {
+	return Catalog.Say("lyricsLookQualityDescDevice", nil)
+}
+
+// LyricsLookQualityDescDevice says "The full-screen lyrics show the quality of the song that plays, such as Opus or Lossless, in a small badge that opens…"
+// in the language of msgs.
+//
+// Under lyricsLookQuality, on a phone, a tablet or a TV, which have no
+// floating lyrics: lyricsLookQualityDesc without them.
+func (msgs Messages) LyricsLookQualityDescDevice() string {
+	return Catalog.Format(msgs.locale, "lyricsLookQualityDescDevice", nil)
+}
+
 // LyricsLookSize says "Lyrics size"
 // in the language the app shows.
 //

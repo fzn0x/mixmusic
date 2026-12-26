@@ -1052,6 +1052,11 @@ func (s *shell) open(target string) {
 		s.openFullPlayer()
 		return
 	}
+	// The floating lyrics' badge (#1608).
+	if target == app.AudioQualityPath {
+		s.qualityOpen().Set(true)
+		return
+	}
 	if s.openIdentified(target) {
 		return
 	}

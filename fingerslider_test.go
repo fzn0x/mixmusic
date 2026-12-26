@@ -4,11 +4,13 @@ import (
 	"context"
 	"image/color"
 	"math"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -115,6 +117,180 @@ func TestFingerKeepsSlider(t *testing.T) {
 			drain(s)
 			if got := c.value(s.svc.Preferences.Get()); got != held {
 				t.Errorf("let go at %v, %v is saved", held, got)
+			}
+		})
+	}
+}
+
+// TestCancelledSliderStays takes the finger away from a slider it holds, as a
+// second finger, a call or a gesture of the system does: the slider stays
+// where the finger had it, and that is saved. It went to its end, the
+// equalizer's to +12 dB.
+func TestCancelledSliderStays(t *testing.T) {
+	size := func(st settings.Settings) float64 { return st.FontScale }
+	pitch := func(st settings.Settings) float64 { return st.Pitch }
+	gain := func(st settings.Settings) float64 { return st.Equalizer.Gains[5] }
+	balance := func(st settings.Settings) float64 { return float64(st.Equalizer.Balance) }
+	along := [][2]float32{{12, 1}, {24, 2}, {30, 2}}
+	// The box around the slider takes a finger that turns back so soon, on a
+	// page that scrolls.
+	box := [][2]float32{{6, 0}, {10, 1}, {14, 2}, {10, 5}, {4, 9}, {-10, 11}, {-30, 12}}
+	for _, c := range []struct {
+		name, path, label string
+		up, rtl, computer bool
+		// from is how far from the slider's middle the finger lands, and drag
+		// where it goes from there, along the slider and off it.
+		from  float32
+		drag  [][2]float32
+		value func(st settings.Settings) float64
+	}{
+		{name: "only pressed", path: "/settings/appearance", label: locales.AppearanceTextSize(), value: size},
+		{name: "dragged", path: "/settings/appearance", label: locales.AppearanceTextSize(), drag: along, value: size},
+		{name: "in the box", path: "/settings/playback", label: locales.PitchOfSongs(), drag: box, value: pitch},
+		{name: "right to left", path: "/settings/playback", label: locales.PitchOfSongs(), rtl: true, drag: along, value: pitch},
+		{name: "equalizer", path: "/settings/playback", label: locales.EqualizerBandDB("1k"), up: true, drag: along, value: gain},
+		{name: "equalizer, in the box", path: "/settings/playback", label: locales.EqualizerBandDB("1k"), up: true, drag: box, value: gain},
+		// Within its detent, where a jump away and back rests at the centre.
+		{name: "balance", path: "/settings/playback", label: locales.EqualizerBalance(), from: 3, value: balance},
+		{name: "a computer's touch screen", path: "/settings/appearance", label: locales.AppearanceTextSize(), computer: true, drag: along, value: size},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			if !c.computer {
+				asDevice(t, "android", 393, 873)
+			}
+			s := newTestShell(t)
+			s.setPref(func(st *settings.Settings) { st.Equalizer.Enabled, st.Equalizer.Simple = true, false })
+			tt := testerOf(t, s, 393, 873)
+			if c.rtl {
+				tt.SetDirection(ui.RightToLeft)
+			}
+			show(s, tt, c.path)
+			settle(tt)
+			reveal(tt, c.label)
+			settle(tt)
+			a, ok := tt.AccessByRole(ui.RoleSlider, c.label)
+			if !ok {
+				t.Fatalf("no slider: %q", tt.Texts())
+			}
+			at := func(along, off float32) ui.Point {
+				x, y := a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2
+				if c.up {
+					return pt(x+off, y-c.from-along)
+				}
+				return pt(x+c.from+along, y+off)
+			}
+			before := c.value(s.set)
+			tt.FingerDown(at(0, 0))
+			tt.Advance(120 * time.Millisecond)
+			for _, p := range c.drag {
+				tt.FingerMove(at(p[0], p[1]))
+				tt.Advance(30 * time.Millisecond)
+			}
+			held := c.value(s.set)
+			if held == before {
+				t.Fatalf("the finger leaves the slider at %v", before)
+			}
+			tt.FingerCancel()
+			settle(tt)
+			tt.Advance(time.Second)
+			drain(s)
+			if got, saved := c.value(s.set), c.value(s.svc.Preferences.Get()); got != held || saved != held || s.slideHolds != 0 {
+				t.Errorf("held at %v, the slider is at %v, and %v is saved, still held by %d", held, got, saved, s.slideHolds)
+			}
+		})
+	}
+}
+
+// TestSliderHeldPastTheCorner drags a slider by the mouse to the window's very
+// corner, where MyGo has a press that the system took, and lets go of it there:
+// the slider is at its end, and that is saved.
+func TestSliderHeldPastTheCorner(t *testing.T) {
+	s := newTestShell(t)
+	tt := testerOf(t, s, 1200, 800)
+	show(s, tt, "/settings/appearance")
+	settle(tt)
+	reveal(tt, locales.AppearanceTextSize())
+	settle(tt)
+	a, ok := tt.AccessByRole(ui.RoleSlider, locales.AppearanceTextSize())
+	if !ok {
+		t.Fatalf("no slider: %q", tt.Texts())
+	}
+	tt.Press(pt(a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2), 0)
+	tt.MoveTo(pt(0, 0))
+	tt.Release(pt(0, 0))
+	settle(tt)
+	tt.Advance(time.Second)
+	drain(s)
+	if got, saved := s.set.FontScale, s.svc.Preferences.Get().FontScale; got != 0.85 || saved != 0.85 {
+		t.Errorf("let go of at the corner, the text size is %v, and %v is saved, want 0.85", got, saved)
+	}
+}
+
+// TestCancelledVolumeStays takes the finger away from the volume of a tablet's
+// player, and of an iPad's mini player: neither goes through another volume,
+// as a volume of 0 is silence.
+func TestCancelledVolumeStays(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		goos string
+		view func(t *testing.T, s *shell) *ui.Tester
+	}{
+		{"a tablet's player", "android", func(t *testing.T, s *shell) *ui.Tester { return testerOf(t, s, 1280, 820) }},
+		{"an iPad's mini player", "ios", func(t *testing.T, s *shell) *ui.Tester {
+			mini := newTester(t, s, s.miniView, miniWidth, miniHeight)
+			mini.Frame()
+			// A finger on the button shows the slider.
+			b, ok := mini.Find("Mute")
+			if !ok {
+				t.Fatalf("no mute button: %q", mini.Texts())
+			}
+			mini.FingerDown(pt(b.X+b.W/2, b.Y+b.H/2))
+			mini.Advance(50 * time.Millisecond)
+			mini.FingerUp(pt(b.X+b.W/2, b.Y+b.H/2))
+			mini.Advance(100 * time.Millisecond)
+			return mini
+		}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			asDevice(t, c.goos, 1280, 820)
+			s := newTestShell(t)
+			s.p.PlayTracks(testTracks, 0)
+			s.p.SetVolume(0.5)
+			s.settle(t, func(st player.State) bool { return st.Playing && st.Volume == 0.5 })
+			tt := c.view(t, s)
+			var bar ui.Rect
+			for _, name := range []string{locales.PlayerVolume(), locales.VolumeCurveGroup()} {
+				if a, ok := tt.AccessByRole(ui.RoleSlider, name); ok {
+					bar = a.Bounds
+				}
+			}
+			if bar.W == 0 {
+				t.Fatalf("no volume slider: %q", tt.Texts())
+			}
+			tt.FingerDown(pt(bar.X+bar.W*0.7, bar.Y+bar.H/2))
+			tt.Advance(100 * time.Millisecond)
+			s.p.Await()
+			held := s.p.State().Volume
+			if held <= 0.5 {
+				t.Fatalf("the finger leaves the volume at %v", held)
+			}
+			var mu sync.Mutex
+			var heard []float64
+			stop := s.p.Subscribe(func(player.Event) {
+				mu.Lock()
+				defer mu.Unlock()
+				if v := s.p.State().Volume; v != held {
+					heard = append(heard, v)
+				}
+			})
+			defer stop()
+			tt.FingerCancel()
+			settle(tt)
+			s.p.Await()
+			mu.Lock()
+			defer mu.Unlock()
+			if got := s.p.State().Volume; got != held || len(heard) > 0 {
+				t.Errorf("held at %v, the volume is %v, by way of %v", held, got, heard)
 			}
 		})
 	}

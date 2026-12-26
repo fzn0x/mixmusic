@@ -544,6 +544,7 @@ func (f *floating) backdropSlider() {
 	slider := ui.Slider(v, 0, 100).Key("floating-backdrop").Style(style.Width(80), style.NoShrink(true)).Label(locales.FloatingLyricsBackdrop()).
 		Value(func() string { return percentOf(v.Get() / 100) })
 	slider.OnPress(f.held.Set)
+	staysAsTaken(slider, v, slide{hi: 100, pad: sliderPad}, lineWay() == ui.RightToLeft)
 	step := float64(settings.FloatingLyricsOpacityStep)
 	slider.OnChange(func() {
 		if n := int(math.Round(v.Peek()/step) * step); n != s.set.FloatingLyricsBackdrop {

@@ -729,6 +729,7 @@ func (s *shell) holdSeek(sl, around ui.Element, h *seekHold, held, gone *ui.Sign
 			}
 		})
 	}
+	staysAsTaken(sl, at, slide{most: func() float64 { return max(dur.Peek().Seconds(), 1) }, pad: ui.Untrack(c.Theme).Space(5) / 2}, false)
 	sl.OnChange(func() {
 		switch {
 		case h.down:
@@ -747,13 +748,15 @@ func (s *shell) holdSeek(sl, around ui.Element, h *seekHold, held, gone *ui.Sign
 // took the release, or the track the press began on went, nor on a phone or
 // a tablet when the sheet or the page took the finger, which went up or
 // down from the bar at first (#1222): the bar went to where the finger
-// landed, and isn't let go (letGo). Let go there while the track loads, the
-// bar holds where it was let go until the track sounds (seekFrame): the
+// landed, and goes back to where the track is (letGo): a paused one tells no
+// new position that would bring it there. Let go there while the track loads,
+// the bar holds where it was let go until the track sounds (seekFrame): the
 // player moves no track that loads.
 func (s *shell) letGoSeek(cur player.Item, ok, ended, letGo bool) {
 	s.seekBy, s.seeking = nil, false
 	switch {
 	case ended || !ok || onPhone && !letGo:
+		s.seekSig().Set(s.pos.Peek().Seconds())
 	case onPhone && s.st.Loading:
 		s.seeking, s.seekLoad, s.seekAt = true, cur.UID, s.st.Position
 	default:

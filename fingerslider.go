@@ -38,6 +38,22 @@ func (o slide) at(along, long float32) float64 {
 	return min(v, o.hi)
 }
 
+// under is the value of slider sl, which goes as o says, where ev is; rtl has
+// it fill from the right.
+func (o slide) under(sl ui.Element, ev ui.PointerEvent, rtl bool) float64 {
+	if o.most != nil {
+		o.hi = o.most()
+	}
+	b := sl.LayoutBounds()
+	switch {
+	case o.up:
+		return o.at(b.H-ev.Y, b.H)
+	case rtl:
+		return o.at(b.W-ev.X, b.W)
+	}
+	return o.at(ev.X, b.W)
+}
+
 // sliderPad is the pad of ui.Slider and ui.StepSlider: half their knob.
 const sliderPad = 10
 
@@ -63,11 +79,13 @@ func (s *shell) stepSlider(v *ui.Signal[float64], lo, hi, step float64, around .
 // slider does, as the player's seek bar has it (holdSeek). A finger that
 // goes down the page at first scrolls it as before.
 func (s *shell) fingerKeeps(v *ui.Signal[float64], o slide, build func() ui.Element, around ...style.Attr) ui.Element {
+	rtl := !o.up && lineWay() == ui.RightToLeft
 	if !onPhone {
 		sl := s.keepsClear(build())
 		if o.press != nil {
 			s.tellPress(sl, o.press)
 		}
+		staysAsTaken(sl, v, o, rtl)
 		return sl
 	}
 	c := ui.Current()
@@ -75,7 +93,6 @@ func (s *shell) fingerKeeps(v *ui.Signal[float64], o slide, build func() ui.Elem
 	if o.up {
 		along, across = across, along
 	}
-	rtl := !o.up && lineWay() == ui.RightToLeft
 	var sl ui.Element
 	box := ui.Row().Style(style.MinWidth(0)).Style(around...)
 	box.Children(func() { sl = remoteLeaves(build(), o.up) })
@@ -135,6 +152,9 @@ func (s *shell) fingerKeeps(v *ui.Signal[float64], o slide, build func() ui.Elem
 				saves(true)
 			}
 		case ui.PointerMove:
+			if fingerAway(ev) {
+				return
+			}
 			s.slideMoved()
 			x, y := ev.Window.X-from.X, ev.Window.Y-from.Y
 			if o.up {
@@ -162,19 +182,11 @@ func (s *shell) fingerKeeps(v *ui.Signal[float64], o slide, build func() ui.Elem
 		case ui.PointerPress:
 			passing = false
 		case ui.PointerMove:
+			if fingerAway(ev) {
+				return
+			}
 			s.slideMoved()
-			b := sl.LayoutBounds()
-			if o.most != nil {
-				o.hi = o.most()
-			}
-			to := o.at(ev.X, b.W)
-			switch {
-			case o.up:
-				to = o.at(b.H-ev.Y, b.H)
-			case rtl:
-				to = o.at(b.W-ev.X, b.W)
-			}
-			if v.Peek() != to {
+			if to := o.under(sl, ev, rtl); v.Peek() != to {
 				v.Set(to)
 				sl.SetChanged()
 			}
@@ -184,7 +196,45 @@ func (s *shell) fingerKeeps(v *ui.Signal[float64], o slide, build func() ui.Elem
 			passed()
 		}
 	})
+	staysAsTaken(sl, v, o, rtl)
 	return sl
+}
+
+// staysAsTaken has slider sl of v, which goes as o says, stay where the finger
+// had it as the system takes the finger away (fingerAway). It goes last of what
+// hears sl's pointer, and so hears it first.
+//
+// The slider follows that move to its end. Its value is there already, so it
+// tells no change, which a volume or a detent would act on, and it goes back as
+// the cancel comes. Where no cancel comes, a real pointer was at the corner,
+// and the change counts.
+func staysAsTaken(sl ui.Element, v *ui.Signal[float64], o slide, rtl bool) {
+	away, kept := false, 0.0
+	sl.OnPointer(func(ev ui.PointerEvent) {
+		switch {
+		case ev.Kind == ui.PointerMove && ev.Button == 0 && fingerAway(ev):
+			if !away {
+				away, kept = true, v.Peek()
+			}
+			v.Set(o.under(sl, ev, rtl))
+		case !away:
+		case ev.Kind == ui.PointerRelease:
+			away = false
+			if v.Peek() != kept {
+				sl.SetChanged()
+			}
+		default:
+			away = false
+			v.Set(kept)
+		}
+	})
+}
+
+// fingerAway reports whether move ev is no finger's, but the one MyGo makes as
+// the system takes the finger away, for a second one, a call or a gesture of
+// its own: to the window's corner, right before the cancel.
+func fingerAway(ev ui.PointerEvent) bool {
+	return ev.Window == ui.Point{}
 }
 
 // tellPress tells press of the presses of the pointer on slider sl, on a

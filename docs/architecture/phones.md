@@ -298,7 +298,10 @@ the next starts list as found. The computers keep the port they listen on
 in `remote.json`, and Settings shows their addresses. Android's phones
 often drop multicast to save the battery: `internal/phonenet`, a native
 module in Kotlin, holds Wi-Fi's multicast lock while MixMusic looks for
-computers (`withMulticast`). On iOS, raw multicast, as Go's mDNS sends,
+computers (`withMulticast`). In the background, a phone's MixMusic looks
+for no computers, cast devices or rooms, whose lists nobody sees there, and
+looks at once as it is seen again (`lookEvery`, `sight.go`, #1776). A guest
+that dropped off a room looks for its host itself (`comeBack`). On iOS, raw multicast, as Go's mDNS sends,
 needs Apple's multicast entitlement, which a paid team asks Apple for: so
 there remote control finds the computers by the system's own Bonjour
 (#982), `bonjourDiscovery`, whose `phonenet.Bonjour` is Network's
@@ -949,6 +952,17 @@ passes on what the controls ask, and what the audio session tells:
   playing. Paused or stopped, `PlaybackService.onTaskRemoved` ends the
   session, the notification and the process, as the app saved its state
   as it went to the background: the next start is a fresh one (#1242).
+  Swiped away while music plays, and paused later, MixMusic ends the same
+  way ten minutes after it left the foreground (`STAY_LEFT`), unless music
+  plays again or its screen opens: Android 11 and older let it run on
+  otherwise, for as long as they have the memory (#1776). The ten minutes
+  count the phone's sleep, but it looks whether they are over once a minute
+  of the time awake (`LEFT_LOOK`), so that it wakes no phone for that.
+  Newer Androids freeze it meanwhile, which costs no battery, and a press
+  on Play thaws it: a look that comes late waits another minute
+  (`endsLeft`). The notification is detached from the service, as Android 8
+  and later end a service of an app in the background within minutes, and
+  would take it away with it.
 
 The phone shows the track only as what it shows changes: it moves the
 position on by itself. MixMusic's own notification of each track stays

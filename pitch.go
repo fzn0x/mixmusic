@@ -118,8 +118,8 @@ const (
 )
 
 // slidPitch is the pitch of songs as its slider has it, which sets it as it
-// goes: the settings save it once it rests. Any change of them brings it
-// back to s.set's, which may have lost one not saved yet (refresh).
+// goes: the settings save it once it rests, and a finger lifts. It follows
+// s.set's at any change of them.
 func (s *shell) slidPitch() *ui.Signal[float64] {
 	pitch := ui.NewSignal(0.0)
 	ui.WatchFunc(func() float64 {

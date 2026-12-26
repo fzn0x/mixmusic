@@ -297,11 +297,11 @@ func TestPitchMenuDrag(t *testing.T) {
 			t.Errorf("at %v, the slider reads %q", now, got)
 		}
 	}
-	// The settings read again lose what isn't saved yet: so does the number.
+	// The slider reads the pitch set once the settings are read again too.
 	s.refresh()
 	tt.Frame()
 	if got := slider().Value; got != pitchWords(s.set.Pitch) {
-		t.Errorf("at %v again, the slider reads %q", s.set.Pitch, got)
+		t.Errorf("at %v, the slider reads %q", s.set.Pitch, got)
 	}
 	tt.FingerMove(pt(x+30, y+12))
 	tt.Advance(50 * time.Millisecond)

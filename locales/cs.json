@@ -2326,6 +2326,7 @@
   "lyricsInstrumental": "Tato skladba je instrumentální.",
   "lyricsKanjiDownloading": "Čtení kanji se stahují: do té doby se kanji zobrazují tak, jak jsou.",
   "lyricsKanjiUnavailable": "Čtení kanji se nepodařilo stáhnout: kanji se zobrazují tak, jak jsou.",
+  "lyricsKeys": "Šipky nahoru a dolů přecházejí z řádku na řádek, Enter přehraje skladbu od daného řádku, Backspace se vrátí na právě zpívaný řádek.",
   "lyricsLangAfrikaans": "afrikánština",
   "lyricsLangAlbanian": "albánština",
   "lyricsLangAmharic": "amharština",

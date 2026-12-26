@@ -2326,6 +2326,7 @@
   "lyricsInstrumental": "เพลงนี้เป็นเพลงบรรเลง",
   "lyricsKanjiDownloading": "กำลังดาวน์โหลดคำอ่านของคันจิ: คันจิจะแสดงตามเดิมจนกว่าจะเสร็จ",
   "lyricsKanjiUnavailable": "ดาวน์โหลดคำอ่านของคันจิไม่ได้: คันจิจะแสดงตามเดิม",
+  "lyricsKeys": "ปุ่มลูกศรขึ้นและลงเลื่อนไปทีละบรรทัด กด Enter เพื่อเล่นเพลงตั้งแต่บรรทัดนั้น กด Backspace เพื่อกลับไปยังบรรทัดที่กำลังร้องอยู่",
   "lyricsLangAfrikaans": "แอฟริคานส์",
   "lyricsLangAlbanian": "แอลเบเนีย",
   "lyricsLangAmharic": "อัมฮารา",

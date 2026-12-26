@@ -2326,6 +2326,7 @@
   "lyricsInstrumental": "यह गाना वाद्य संगीत है।",
   "lyricsKanjiDownloading": "कांजी के उच्चारण डाउनलोड हो रहे हैं: तब तक कांजी जैसे हैं वैसे दिखते हैं।",
   "lyricsKanjiUnavailable": "कांजी के उच्चारण डाउनलोड नहीं हो सके: कांजी जैसे हैं वैसे दिखते हैं।",
+  "lyricsKeys": "ऊपर और नीचे की तीर कुंजियाँ एक पंक्ति से दूसरी पंक्ति पर जाती हैं, Enter उस पंक्ति से गाना चलाता है, Backspace अभी गाई जा रही पंक्ति पर लौटता है।",
   "lyricsLangAfrikaans": "अफ़्रीकांस",
   "lyricsLangAlbanian": "अल्बानियाई",
   "lyricsLangAmharic": "अम्हेरी",

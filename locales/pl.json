@@ -2326,6 +2326,7 @@
   "lyricsInstrumental": "Ten utwór jest instrumentalny.",
   "lyricsKanjiDownloading": "Odczyty kanji się pobierają: do tego czasu kanji pokazują się bez zmian.",
   "lyricsKanjiUnavailable": "Nie udało się pobrać odczytów kanji: kanji pokazują się bez zmian.",
+  "lyricsKeys": "Klawisze strzałek w górę i w dół przenoszą z wiersza do wiersza, Enter odtwarza utwór od tego wiersza, Backspace wraca do wiersza, który jest teraz śpiewany.",
   "lyricsLangAfrikaans": "afrykanerski",
   "lyricsLangAlbanian": "albański",
   "lyricsLangAmharic": "amharski",

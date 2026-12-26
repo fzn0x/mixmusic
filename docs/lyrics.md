@@ -298,6 +298,18 @@ Right-click a line, or hold a finger on it on a phone or a tablet, wherever the 
 
 You get the words as the lines show them: in Latin letters or translated, where these take the line's place, and with the background vocals. What shows small under a line isn't copied. Lyrics whose source asks to be credited, as Unison and Better Lyrics do, end with where they come from and its address, and Unison's with who submitted them.
 
+## By keyboard
+
+The lyrics are one stop of <kbd>Tab</kbd>, in the lyrics panel, on the now playing page, in the full-screen lyrics and in the full-screen player. The focus shows on the line sung now.
+
+- **<kbd>↑</kbd> and <kbd>↓</kbd>** go from line to line, **<kbd>Page Up</kbd> and <kbd>Page Down</kbd>** by as many as show, and **<kbd>Home</kbd> and <kbd>End</kbd>** to the first line and the end.
+- **<kbd>Enter</kbd>** plays the song from the line, as a click on it does.
+- **<kbd>Backspace</kbd>** goes back to the line sung now.
+
+Once a key went to another line, the lyrics stay there however long you read: they follow the song again after <kbd>Enter</kbd> or <kbd>Backspace</kbd>, or as <kbd>Tab</kbd> leaves them. In plain lyrics, which have no times to play from, <kbd>Enter</kbd> and <kbd>Backspace</kbd> do nothing. While [Find in the lyrics](#find-in-the-lyrics) holds words, the keys start from the line found, and the lyrics go back to it as <kbd>Tab</kbd> leaves them. After a click on a line, the arrows still seek and turn the volume.
+
+A screen reader reads each line as you reach it, its Latin letters and its translation after it, and the line sung now as the current one, or on a phone or a tablet as the selected one. It says nothing by itself as the song goes on: **Read the lyrics as they're sung**, in Settings › Playback, does that. On a TV, the remote's up and down go through the lyrics, and left and right leave them. [Copying a line](#copy-the-lyrics) takes a pointer or a finger.
+
 ## Find in the lyrics
 
 Find a line by its words, and play the song from it.

@@ -2326,6 +2326,7 @@
   "lyricsInstrumental": "Tämä kappale on instrumentaali.",
   "lyricsKanjiDownloading": "Kanjien lukutapoja ladataan: kanjit näkyvät sellaisinaan siihen asti.",
   "lyricsKanjiUnavailable": "Kanjien lukutapoja ei voitu ladata: kanjit näkyvät sellaisinaan.",
+  "lyricsKeys": "Ylä- ja alanuolinäppäimet siirtyvät riviltä toiselle, Enter toistaa kappaletta riviltä alkaen ja Askelpalautin palaa riville, jota parhaillaan lauletaan.",
   "lyricsLangAfrikaans": "afrikaans",
   "lyricsLangAlbanian": "albania",
   "lyricsLangAmharic": "amhara",

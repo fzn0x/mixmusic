@@ -2326,6 +2326,7 @@
   "lyricsInstrumental": "هذه الأغنية موسيقية بلا غناء.",
   "lyricsKanjiDownloading": "تُنزَّل قراءات الكانجي: وتظهر حروف الكانجي كما هي إلى حينها.",
   "lyricsKanjiUnavailable": "تعذّر تنزيل قراءات الكانجي: تظهر حروف الكانجي كما هي.",
+  "lyricsKeys": "مفتاحا السهمين لأعلى ولأسفل ينتقلان من سطر إلى سطر، وEnter يشغّل الأغنية بدءًا من السطر، وBackspace يعود إلى السطر الذي يُغنّى الآن.",
   "lyricsLangAfrikaans": "الأفريكانية",
   "lyricsLangAlbanian": "الألبانية",
   "lyricsLangAmharic": "الأمهرية",

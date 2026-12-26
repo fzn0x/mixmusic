@@ -2326,6 +2326,7 @@
   "lyricsInstrumental": "Ova je skladba instrumentalna.",
   "lyricsKanjiDownloading": "Čitanja kanjija se preuzimaju: do tada se kanji prikazuju onakvi kakvi jesu.",
   "lyricsKanjiUnavailable": "Čitanja kanjija nije bilo moguće preuzeti: kanji se prikazuju onakvi kakvi jesu.",
+  "lyricsKeys": "Tipke sa strelicama gore i dolje idu od retka do retka, Enter reproducira skladbu od tog retka, Backspace se vraća na redak koji se upravo pjeva.",
   "lyricsLangAfrikaans": "Afrikaans",
   "lyricsLangAlbanian": "Albanski",
   "lyricsLangAmharic": "Amharski",

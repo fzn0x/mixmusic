@@ -2326,6 +2326,7 @@
   "lyricsInstrumental": "Dieser Titel ist instrumental.",
   "lyricsKanjiDownloading": "Die Lesungen der Kanji werden heruntergeladen: Bis dahin erscheinen die Kanji, wie sie sind.",
   "lyricsKanjiUnavailable": "Die Lesungen der Kanji konnten nicht heruntergeladen werden: Die Kanji erscheinen, wie sie sind.",
+  "lyricsKeys": "Die Pfeiltasten nach oben und unten springen von Zeile zu Zeile, Enter spielt ab der Zeile, die Rücktaste springt zurück zur Zeile, die gerade gesungen wird.",
   "lyricsLangAfrikaans": "Afrikaans",
   "lyricsLangAlbanian": "Albanisch",
   "lyricsLangAmharic": "Amharisch",

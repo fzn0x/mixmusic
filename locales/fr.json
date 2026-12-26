@@ -2326,6 +2326,7 @@
   "lyricsInstrumental": "Ce titre est instrumental.",
   "lyricsKanjiDownloading": "Les lectures des kanjis se téléchargent : les kanjis s’affichent tels quels en attendant.",
   "lyricsKanjiUnavailable": "Les lectures des kanjis n’ont pas pu être téléchargées : les kanjis s’affichent tels quels.",
+  "lyricsKeys": "Les touches fléchées haut et bas vont de ligne en ligne, Enter lance la lecture à partir de la ligne, Retour arrière revient à la ligne en train d’être chantée.",
   "lyricsLangAfrikaans": "Afrikaans",
   "lyricsLangAlbanian": "Albanais",
   "lyricsLangAmharic": "Amharique",

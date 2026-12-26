@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "įdiegti {name}",
   "marketplaceInstalled": "Įdiegta {name}",
   "marketplaceInstalling": "diegiama…",
+  "marketplaceNoPlugin": "Šio papildinio turguje nėra",
+  "marketplaceNoTheme": "Šios temos turguje nėra",
   "marketplaceNothingHere": "Čia dar nieko nėra: būkite pirmas, kuris pasidalins.",
   "marketplaceOlder": "sukurta senesnei MixMusic",
   "marketplacePlugins": "papildiniai",

@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "shigar da {name}",
   "marketplaceInstalled": "An shigar da {name}",
   "marketplaceInstalling": "ana shigarwa…",
+  "marketplaceNoPlugin": "Kasuwar ba ta da wannan plugin",
+  "marketplaceNoTheme": "Kasuwar ba ta da wannan jigo",
   "marketplaceNothingHere": "Babu komai a nan tukuna: zama na farko da zai raba ɗaya.",
   "marketplaceOlder": "an yi don tsohon MixMusic",
   "marketplacePlugins": "plugin",

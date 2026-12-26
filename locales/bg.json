@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "инсталиране на {name}",
   "marketplaceInstalled": "Инсталирано: {name}",
   "marketplaceInstalling": "инсталира се…",
+  "marketplaceNoPlugin": "Тази приставка я няма в магазина",
+  "marketplaceNoTheme": "Тази тема я няма в магазина",
   "marketplaceNothingHere": "Още нищо тук: бъдете първият, който ще сподели.",
   "marketplaceOlder": "направена за по-стар MixMusic",
   "marketplacePlugins": "приставки",

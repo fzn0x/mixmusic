@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "{name} installeren",
   "marketplaceInstalled": "{name} geïnstalleerd",
   "marketplaceInstalling": "installeren…",
+  "marketplaceNoPlugin": "De marketplace heeft deze plug-in niet",
+  "marketplaceNoTheme": "De marketplace heeft dit thema niet",
   "marketplaceNothingHere": "Hier staat nog niets: wees de eerste die er een deelt.",
   "marketplaceOlder": "gemaakt voor een oudere MixMusic",
   "marketplacePlugins": "plug-ins",

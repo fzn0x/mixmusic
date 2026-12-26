@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "nainštalovať {name}",
   "marketplaceInstalled": "{name} bol nainštalovaný",
   "marketplaceInstalling": "inštaluje sa…",
+  "marketplaceNoPlugin": "Tento plugin v katalógu nie je",
+  "marketplaceNoTheme": "Tento motív v katalógu nie je",
   "marketplaceNothingHere": "Zatiaľ tu nič nie je: buďte prvý, kto nejaký zdieľa.",
   "marketplaceOlder": "vytvorené pre staršiu verziu MixMusic",
   "marketplacePlugins": "pluginy",

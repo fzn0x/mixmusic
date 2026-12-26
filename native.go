@@ -563,6 +563,9 @@ type shell struct {
 	installingAddon  string
 	pluginToInstall  addons.Entry
 	confirmingPlugin bool
+	// The add-on a link opened the marketplace at (marketlink.go).
+	marketSig  *ui.Signal[marketLink]
+	marketFind marketFind
 	// The downloads: what the pages miss of their collections, the
 	// collection the downloads page shows, the tracks it lists, and the
 	// move of their folder under way, which moveDone of moveTotal bytes
@@ -1069,6 +1072,10 @@ func (s *shell) open(target string) {
 	}
 	if u, err := url.Parse(target); err == nil && u.Path == "/search" {
 		s.query = u.Query().Get("q")
+	}
+	if l, ok := marketLinkOf(target); ok {
+		s.openMarketAt(l)
+		return
 	}
 	s.navigate(target)
 }

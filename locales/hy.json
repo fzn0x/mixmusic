@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "տեղադրել {name}",
   "marketplaceInstalled": "Տեղադրվեց {name}",
   "marketplaceInstalling": "տեղադրվում է…",
+  "marketplaceNoPlugin": "Այս պլագինը շուկայում չկա",
+  "marketplaceNoTheme": "Այս թեման շուկայում չկա",
   "marketplaceNothingHere": "Այստեղ դեռ ոչինչ չկա. եղեք առաջինը, ով կկիսվի։",
   "marketplaceOlder": "ստեղծված է MixMusic-ի ավելի հին տարբերակի համար",
   "marketplacePlugins": "պլագիններ",

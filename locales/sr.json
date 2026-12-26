@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "инсталирај {name}",
   "marketplaceInstalled": "Инсталирано: {name}",
   "marketplaceInstalling": "инсталирање…",
+  "marketplaceNoPlugin": "Продавница нема овај плагин",
+  "marketplaceNoTheme": "Продавница нема ову тему",
   "marketplaceNothingHere": "Овде још нема ничега: будите први који ће нешто поделити.",
   "marketplaceOlder": "направљено за старији MixMusic",
   "marketplacePlugins": "плагини",

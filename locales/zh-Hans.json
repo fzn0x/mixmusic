@@ -2658,6 +2658,8 @@
   "marketplaceInstallTitle": "安装 {name}",
   "marketplaceInstalled": "已安装 {name}",
   "marketplaceInstalling": "正在安装…",
+  "marketplaceNoPlugin": "市场中没有此插件",
+  "marketplaceNoTheme": "市场中没有此主题",
   "marketplaceNothingHere": "这里还没有内容：快来分享第一个吧。",
   "marketplaceOlder": "为旧版 MixMusic 制作",
   "marketplacePlugins": "插件",

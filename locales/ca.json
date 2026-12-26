@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "instal·la {name}",
   "marketplaceInstalled": "S’ha instal·lat {name}",
   "marketplaceInstalling": "instal·lant…",
+  "marketplaceNoPlugin": "El mercat no té aquest connector",
+  "marketplaceNoTheme": "El mercat no té aquest tema",
   "marketplaceNothingHere": "Encara no hi ha res: sigues el primer a compartir-ne un.",
   "marketplaceOlder": "fet per a un MixMusic més antic",
   "marketplacePlugins": "connectors",

@@ -46,6 +46,7 @@ func (s *shell) visited(ev ui.NavigationEvent) bool {
 	if u, err := url.Parse(ev.To); err == nil {
 		path = u.Path
 	}
+	s.leaveMarket(path)
 	next := &visit{path: path}
 	if was := sp.visits[sp.at]; was.path == path {
 		next = was

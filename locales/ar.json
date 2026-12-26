@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "تثبيت {name}",
   "marketplaceInstalled": "تم تثبيت {name}",
   "marketplaceInstalling": "جارٍ التثبيت…",
+  "marketplaceNoPlugin": "لا يضم المتجر هذا المكوّن الإضافي",
+  "marketplaceNoTheme": "لا يضم المتجر هذا المظهر",
   "marketplaceNothingHere": "لا شيء هنا بعد: كن أول من يشارك.",
   "marketplaceOlder": "صُنع لإصدار أقدم من MixMusic",
   "marketplacePlugins": "المكوّنات الإضافية",

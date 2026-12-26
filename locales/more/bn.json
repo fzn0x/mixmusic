@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "{name} ইনস্টল করুন",
   "marketplaceInstalled": "{name} ইনস্টল হয়েছে",
   "marketplaceInstalling": "ইনস্টল হচ্ছে…",
+  "marketplaceNoPlugin": "মার্কেটপ্লেসে এই প্লাগইনটি নেই",
+  "marketplaceNoTheme": "মার্কেটপ্লেসে এই থিমটি নেই",
   "marketplaceNothingHere": "এখানে এখনও কিছু নেই: প্রথম শেয়ারকারী আপনিই হোন।",
   "marketplaceOlder": "পুরনো MixMusic-এর জন্য তৈরি",
   "marketplacePlugins": "প্লাগইন",

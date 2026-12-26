@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "quraşdır: {name}",
   "marketplaceInstalled": "Quraşdırıldı: {name}",
   "marketplaceInstalling": "quraşdırılır…",
+  "marketplaceNoPlugin": "Mağazada bu plagin yoxdur",
+  "marketplaceNoTheme": "Mağazada bu tema yoxdur",
   "marketplaceNothingHere": "Hələ burada heç nə yoxdur: birincisini siz paylaşın.",
   "marketplaceOlder": "köhnə MixMusic üçün hazırlanıb",
   "marketplacePlugins": "plaginlər",

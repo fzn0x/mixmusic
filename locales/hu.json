@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "{name} telepítése",
   "marketplaceInstalled": "A(z) {name} telepítve",
   "marketplaceInstalling": "telepítés…",
+  "marketplaceNoPlugin": "Ez a beépülő nincs meg a piactéren",
+  "marketplaceNoTheme": "Ez a téma nincs meg a piactéren",
   "marketplaceNothingHere": "Itt még nincs semmi: legyen Ön az első, aki megoszt egyet.",
   "marketplaceOlder": "régebbi MixMusichoz készült",
   "marketplacePlugins": "beépülők",

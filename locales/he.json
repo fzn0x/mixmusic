@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "התקנת {name}",
   "marketplaceInstalled": "{name} הותקן",
   "marketplaceInstalling": "מתקין…",
+  "marketplaceNoPlugin": "הפלאגין הזה לא נמצא בחנות",
+  "marketplaceNoTheme": "ערכת הנושא הזאת לא נמצאת בחנות",
   "marketplaceNothingHere": "עדיין אין כאן כלום: אפשר להיות הראשונים לשתף.",
   "marketplaceOlder": "נוצר עבור MixMusic ישנה יותר",
   "marketplacePlugins": "פלאגינים",

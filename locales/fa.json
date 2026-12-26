@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "نصب {name}",
   "marketplaceInstalled": "{name} نصب شد",
   "marketplaceInstalling": "در حال نصب…",
+  "marketplaceNoPlugin": "بازارچه این پلاگین را ندارد",
+  "marketplaceNoTheme": "بازارچه این تم را ندارد",
   "marketplaceNothingHere": "هنوز چیزی اینجا نیست: اولین نفری باشید که یکی را به اشتراک می‌گذارد.",
   "marketplaceOlder": "برای MixMusic قدیمی‌تر ساخته شده",
   "marketplacePlugins": "پلاگین‌ها",

@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "εγκατάσταση του {name}",
   "marketplaceInstalled": "Το {name} εγκαταστάθηκε",
   "marketplaceInstalling": "εγκατάσταση…",
+  "marketplaceNoPlugin": "Η αγορά δεν έχει αυτή την προσθήκη",
+  "marketplaceNoTheme": "Η αγορά δεν έχει αυτό το θέμα",
   "marketplaceNothingHere": "Τίποτα εδώ ακόμη: γίνετε ο πρώτος που θα μοιραστεί ένα.",
   "marketplaceOlder": "φτιαγμένο για παλαιότερο MixMusic",
   "marketplacePlugins": "προσθήκες",

@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "установить {name}",
   "marketplaceInstalled": "{name} установлен",
   "marketplaceInstalling": "установка…",
+  "marketplaceNoPlugin": "Этого плагина нет в маркетплейсе",
+  "marketplaceNoTheme": "Этой темы нет в маркетплейсе",
   "marketplaceNothingHere": "Здесь пока ничего нет: поделитесь первым.",
   "marketplaceOlder": "сделан для более старого MixMusic",
   "marketplacePlugins": "плагины",

@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "zainstaluj {name}",
   "marketplaceInstalled": "Zainstalowano {name}",
   "marketplaceInstalling": "instalowanie…",
+  "marketplaceNoPlugin": "W sklepie nie ma tej wtyczki",
+  "marketplaceNoTheme": "W sklepie nie ma tego motywu",
   "marketplaceNothingHere": "Jeszcze nic tu nie ma: udostępnij coś jako pierwszy.",
   "marketplaceOlder": "stworzony dla starszego MixMusic",
   "marketplacePlugins": "wtyczki",

@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "{name} yükle",
   "marketplaceInstalled": "{name} yüklendi",
   "marketplaceInstalling": "yükleniyor…",
+  "marketplaceNoPlugin": "Pazar yerinde bu eklenti yok",
+  "marketplaceNoTheme": "Pazar yerinde bu tema yok",
   "marketplaceNothingHere": "Burada henüz bir şey yok: ilk paylaşan siz olun.",
   "marketplaceOlder": "daha eski bir MixMusic için yapılmış",
   "marketplacePlugins": "eklentiler",

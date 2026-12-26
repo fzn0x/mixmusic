@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "安裝 {name}",
   "marketplaceInstalled": "已安裝 {name}",
   "marketplaceInstalling": "正在安裝…",
+  "marketplaceNoPlugin": "市集中沒有此外掛程式",
+  "marketplaceNoTheme": "市集中沒有此佈景主題",
   "marketplaceNothingHere": "這裡還沒有內容：成為第一個分享的人。",
   "marketplaceOlder": "為較舊版本的 MixMusic 製作",
   "marketplacePlugins": "外掛程式",

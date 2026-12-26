@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "paigalda {name}",
   "marketplaceInstalled": "{name} paigaldatud",
   "marketplaceInstalling": "paigaldan…",
+  "marketplaceNoPlugin": "Seda pluginat turul ei ole",
+  "marketplaceNoTheme": "Seda teemat turul ei ole",
   "marketplaceNothingHere": "Siin pole veel midagi: ole esimene, kes jagab.",
   "marketplaceOlder": "tehtud MixMusicu vanemale versioonile",
   "marketplacePlugins": "pluginad",

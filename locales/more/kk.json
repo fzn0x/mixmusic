@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "орнату: {name}",
   "marketplaceInstalled": "Орнатылды: {name}",
   "marketplaceInstalling": "орнатылуда…",
+  "marketplaceNoPlugin": "Маркетплейсте бұл плагин жоқ",
+  "marketplaceNoTheme": "Маркетплейсте бұл тақырып жоқ",
   "marketplaceNothingHere": "Мұнда әзірге ештеңе жоқ: бірінші болып бөлісіңіз.",
   "marketplaceOlder": "MixMusic-тің ескі нұсқасына арналған",
   "marketplacePlugins": "плагиндер",

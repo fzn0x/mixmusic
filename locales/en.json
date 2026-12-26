@@ -12465,6 +12465,14 @@
     }
   },
   "marketplaceInstalling": "installing…",
+  "marketplaceNoPlugin": "The marketplace doesn't have this plugin",
+  "@marketplaceNoPlugin": {
+    "description": "A toast, as a mixmusic:// link opened the Marketplace at a plugin that it doesn't have."
+  },
+  "marketplaceNoTheme": "The marketplace doesn't have this theme",
+  "@marketplaceNoTheme": {
+    "description": "A toast, as a mixmusic:// link opened the Marketplace at a theme that it doesn't have."
+  },
   "marketplaceNothingHere": "Nothing here yet: be the first to share one.",
   "marketplaceOlder": "made for an older MixMusic",
   "marketplacePlugins": "plugins",

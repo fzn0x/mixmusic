@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "{name} ကို ထည့်သွင်းရန်",
   "marketplaceInstalled": "{name} ကို ထည့်သွင်းပြီးပါပြီ",
   "marketplaceInstalling": "ထည့်သွင်းနေသည်…",
+  "marketplaceNoPlugin": "ဤပလပ်အင်သည် စျေးကွက်တွင် မရှိပါ",
+  "marketplaceNoTheme": "ဤအပြင်အဆင်သည် စျေးကွက်တွင် မရှိပါ",
   "marketplaceNothingHere": "ဤနေရာတွင် ဘာမှမရှိသေးပါ - ပထမဆုံး မျှဝေသူ ဖြစ်လိုက်ပါ။",
   "marketplaceOlder": "MixMusic ဗားရှင်းဟောင်းအတွက် ပြုလုပ်ထားသည်",
   "marketplacePlugins": "ပလပ်အင်များ",

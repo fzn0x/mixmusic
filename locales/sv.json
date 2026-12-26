@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "installera {name}",
   "marketplaceInstalled": "Installerade {name}",
   "marketplaceInstalling": "installerar…",
+  "marketplaceNoPlugin": "Marknadsplatsen har inte det här pluginet",
+  "marketplaceNoTheme": "Marknadsplatsen har inte det här temat",
   "marketplaceNothingHere": "Inget här än: bli först med att dela ett.",
   "marketplaceOlder": "gjort för en äldre version av MixMusic",
   "marketplacePlugins": "plugin",

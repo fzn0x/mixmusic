@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "pasang {name}",
   "marketplaceInstalled": "{name} dipasang",
   "marketplaceInstalling": "memasang…",
+  "marketplaceNoPlugin": "Pasaran tidak mempunyai pemalam ini",
+  "marketplaceNoTheme": "Pasaran tidak mempunyai tema ini",
   "marketplaceNothingHere": "Belum ada apa-apa di sini: jadilah orang pertama yang berkongsi.",
   "marketplaceOlder": "dibuat untuk MixMusic yang lebih lama",
   "marketplacePlugins": "pemalam",

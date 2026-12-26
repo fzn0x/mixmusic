@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "ინსტალაცია: {name}",
   "marketplaceInstalled": "დაინსტალირდა: {name}",
   "marketplaceInstalling": "ინსტალირდება…",
+  "marketplaceNoPlugin": "ეს პლაგინი მაღაზიაში არ არის",
+  "marketplaceNoTheme": "ეს თემა მაღაზიაში არ არის",
   "marketplaceNothingHere": "აქ ჯერ არაფერია: იყავით პირველი, ვინც გააზიარებს.",
   "marketplaceOlder": "შექმნილია MixMusic-ის ძველი ვერსიისთვის",
   "marketplacePlugins": "პლაგინები",

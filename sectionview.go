@@ -106,7 +106,9 @@ func (s *shell) sectionView(r *ui.Route, section func(tab string)) {
 		}
 		s.placeSection(in, pg, v, first, func() (float32, bool) { return start, measured })
 		s.alsoAt(pg, path)
-		s.inPage(s.sectionOf(page, path), func() {
+		sec := s.sectionOf(page, path)
+		sec.active = in.Active
+		s.inPage(sec, func() {
 			if tab := strings.TrimPrefix(in.Path(), "/"); oneSection(tab) {
 				section(tab)
 			} else {

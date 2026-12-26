@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "sakinisha {name}",
   "marketplaceInstalled": "Umesakinisha {name}",
   "marketplaceInstalling": "inasakinisha…",
+  "marketplaceNoPlugin": "Soko halina programu-jalizi hii",
+  "marketplaceNoTheme": "Soko halina mandhari hii",
   "marketplaceNothingHere": "Bado hakuna kitu hapa: kuwa wa kwanza kushiriki.",
   "marketplaceOlder": "imetengenezwa kwa MixMusic ya zamani",
   "marketplacePlugins": "programu-jalizi",

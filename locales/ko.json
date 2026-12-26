@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "{name} 설치",
   "marketplaceInstalled": "{name}을(를) 설치했습니다",
   "marketplaceInstalling": "설치 중…",
+  "marketplaceNoPlugin": "마켓플레이스에 이 플러그인이 없습니다",
+  "marketplaceNoTheme": "마켓플레이스에 이 테마가 없습니다",
   "marketplaceNothingHere": "아직 아무것도 없습니다. 가장 먼저 공유해 보세요.",
   "marketplaceOlder": "이전 버전의 MixMusic용",
   "marketplacePlugins": "플러그인",

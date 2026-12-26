@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "instalo {name}",
   "marketplaceInstalled": "U instalua {name}",
   "marketplaceInstalling": "po instalohet…",
+  "marketplaceNoPlugin": "Tregu nuk e ka këtë shtojcë",
+  "marketplaceNoTheme": "Tregu nuk e ka këtë temë",
   "marketplaceNothingHere": "Ende asgjë këtu: bëhuni i pari që ndan një.",
   "marketplaceOlder": "bërë për një MixMusic më të vjetër",
   "marketplacePlugins": "shtojca",

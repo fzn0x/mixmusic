@@ -2656,6 +2656,8 @@
   "marketplaceInstallTitle": "instalēt {name}",
   "marketplaceInstalled": "{name} instalēts",
   "marketplaceInstalling": "instalē…",
+  "marketplaceNoPlugin": "Šī spraudņa tirgū nav",
+  "marketplaceNoTheme": "Šī motīva tirgū nav",
   "marketplaceNothingHere": "Šeit vēl nekā nav: esi pirmais, kas kaut ko kopīgo.",
   "marketplaceOlder": "veidots vecākai MixMusic versijai",
   "marketplacePlugins": "spraudņi",

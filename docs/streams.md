@@ -429,7 +429,7 @@ MixMusic keeps audio on disk two ways:
 | What | tracks you played, once their whole audio came, but not audio of 96 MiB or more, as a long episode | tracks, albums, playlists, mixes and liked songs you download |
 | How long | until it is full: the tracks played least recently go first | until you remove them |
 | Where | `audio` in the cache folder | the downloads folder, which Settings › Playback › Downloads can move |
-| Quality | the quality they played in | Download quality's, as each download was added |
+| Quality | the best they played in, or were fetched ahead in: a better one takes the place of a lower one | Download quality's, as each download was added |
 | 5.1 | kept beside the stereo audio, while 5.1 is on | stereo only |
 | Audio track | the one that played, apart from the others | Audio language's, as each download was added |
 | Clearing | Settings › Playback › Offline cache › Clear tracks | Remove download in its menu, or remove all downloads in Library › Downloads |
@@ -447,10 +447,10 @@ MixMusic keeps audio on disk two ways:
 - **What they hold.** The downloads folder holds each track's audio,
   `audio/<video id>.webm`, or `.m4a` for a track in AAC, or
   `audio/<video id>.<language>.webm` in an Audio language other than
-  Original, as the cache keeps a video's other audio tracks, its lyrics
-  beside it, `audio/<video id>.lyrics.json`, its cover in
-  `art/`, and an `index.json` of what it holds. Its paths are relative, so
-  the folder moves whole.
+  Original, its lyrics beside it, `audio/<video id>.lyrics.json`, its cover
+  in `art/`, and an `index.json` of what it holds. Its paths are relative,
+  so the folder moves whole. The cache's file names tell the quality too, as
+  `<video id>.normal.webm`.
 - **Spotify tracks** download as their recording on YouTube Music. A live
   stream doesn't download.
 

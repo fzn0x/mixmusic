@@ -438,6 +438,12 @@ func (w *sourceWriter) started() (Stream, bool) {
 	return w.s.oneFile.started()
 }
 
+func (w *sourceWriter) startedHere() bool {
+	w.s.mu.Lock()
+	defer w.s.mu.Unlock()
+	return w.s.oneFile.startedHere()
+}
+
 func (w *sourceWriter) goesOn(s Stream) bool {
 	w.s.mu.Lock()
 	defer w.s.mu.Unlock()

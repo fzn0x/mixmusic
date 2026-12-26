@@ -27,13 +27,13 @@ func (c *Cache) FindTrack(videoID, want string) (string, bool) {
 	f.Close()
 	best, rank := "", 0
 	for _, name := range names {
-		rest, ok := strings.CutPrefix(name, videoID+".")
-		if !ok || !isCacheFile(name) {
+		key, ok := cacheKey(name)
+		if !ok {
 			continue
 		}
-		track := rest
-		for _, ext := range extensions {
-			track = strings.TrimSuffix(track, ext)
+		track, ok := strings.CutPrefix(key, videoID+".")
+		if !ok {
+			continue
 		}
 		// The 5.1 audio and the AAC of a track, "es.5.1" and "es.aac", are
 		// of no track's ID.

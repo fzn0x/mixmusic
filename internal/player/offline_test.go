@@ -477,6 +477,60 @@ func TestStallWaits(t *testing.T) {
 	h.wait("a playing on", func(p *Player) bool { return h.stream.lastLoad() == "load url:yt:a 42s true" && playing("a")(p) })
 }
 
+// TestStallOfAKeptTrack plays a track that stalls as the network goes on from
+// where it was, from the copy kept of it, rather than have it wait: at once
+// when it played, or once the user plays it on when it was paused, and in
+// stereo where its 5.1 audio streamed. What isn't kept waits.
+func TestStallOfAKeptTrack(t *testing.T) {
+	check := stallCheck
+	stallCheck = 20 * time.Millisecond
+	t.Cleanup(func() { stallCheck = check })
+	for _, tt := range []struct {
+		name                       string
+		paused, surround, uncached bool
+	}{
+		{name: "plays"},
+		{name: "paused", paused: true},
+		{name: "in 5.1", surround: true},
+		{name: "in an audio track that isn't kept", uncached: true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			net := newNet(true)
+			h := newKeptHarness(t, net, "a")
+			h.svc.with(func(f *fakeServices) {
+				f.prepare = func(t media.Track) (Source, error) {
+					src := streamOf(t)
+					src.Cached = !tt.uncached
+					return src, nil
+				}
+			})
+			h.setSurround(tt.surround)
+			h.p.PlayTracks(tracks("a", "b"), 0)
+			h.wait("a playing", playing("a"))
+			if tt.surround {
+				h.p.SurroundFound("url:yt:a", "url:yt:a/5.1")
+				h.wait("its 5.1 audio", func(*Player) bool { return strings.Contains(h.stream.lastLoad(), "/5.1") })
+			}
+			h.p.Time(42*time.Second, 200*time.Second)
+			if tt.paused {
+				h.p.Toggle()
+				h.wait("a paused", func(p *Player) bool { return !p.State().Playing })
+			}
+			net.set(false)
+			h.p.Buffering(true)
+			if tt.uncached {
+				h.wait("a waiting", waiting("a", true))
+				return
+			}
+			want := fmt.Sprintf("load url:yt:a 42s %v", !tt.paused)
+			h.wait("a loaded again", func(p *Player) bool { return h.stream.lastLoad() == want && p.State().Playing != tt.paused })
+			if h.p.State().Waiting {
+				t.Error("it waits for the network")
+			}
+		})
+	}
+}
+
 // keptServices are netServices where the tracks of kept play without the
 // network, as downloads do.
 type keptServices struct {

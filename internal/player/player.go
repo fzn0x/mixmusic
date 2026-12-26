@@ -69,6 +69,9 @@ type Source struct {
 	// File is set when it is a file of this computer that plays in place
 	// of the track's stream (#680).
 	File bool
+	// Cached is set when the audio plays without the network, as a download or
+	// the offline cache's copy.
+	Cached bool
 }
 
 // audio returns the URL of the audio of a stream to play: its 5.1

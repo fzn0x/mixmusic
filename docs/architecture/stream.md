@@ -234,6 +234,19 @@
   as `<id>.es.5.1` and `<id>.es.aac`; a failure is the video's, of any of
   its keys. `Cache.FindTrack` finds a track the cache holds by the
   language asked for.
+  The cache's file of a stereo track tells its quality after that key, as
+  `<id>.normal.webm` (cachequality.go, #1606): what the stream was asked for
+  in, and best only as the account, so that the best YouTube has of a track
+  isn't fetched again. A file kept before tells none, and its bitrate does.
+  The key stays the same in any quality, so whoever asks the cache for a
+  track finds it, and it counts once. A copy lower than what is asked for now
+  (`Proxy.Low`) steps aside for the better stream the resolver holds when
+  whoever readied the song chose that (`Proxy.PlayBetter`), and the stream's
+  file takes its place as it is committed, never the other way. The copy plays
+  at once when that stream fails, or doesn't start within `copyAfter`, or the
+  copy is chosen while it's waited for (`Proxy.tryBetter`), on when the song
+  started with it, and while `Proxy.Upgrades` says no, as over a metered
+  connection. `Proxy.Copy` tells Track info which of the two plays.
 - **`internal/tools`** finds yt-dlp and a JavaScript runtime, and installs
   yt-dlp from its releases, checked against their published checksums. It
   downloads from the latest release's address, `releases/latest/download/`,

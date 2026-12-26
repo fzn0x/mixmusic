@@ -124,6 +124,7 @@ func (a *App) setMetered(metered bool) {
 	s := a.settings.Get()
 	a.downloads.SetMetered(metered, s.DownloadOnMetered)
 	a.applyQuality(s)
+	a.followQuality(s)
 }
 
 // applyQuality has the streams found from now on take the quality of the

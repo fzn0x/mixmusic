@@ -130,7 +130,7 @@ func (r *Resolver) signedOutFirst(ctx context.Context, videoID string, quality Q
 		return Stream{}, err
 	}
 	s.Surround, s.later = nil, nil
-	return s, nil
+	return quality.found(s), nil
 }
 
 // asksAsAccount reports whether Resolve would ask for the stream of a video

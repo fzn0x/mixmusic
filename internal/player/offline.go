@@ -164,7 +164,8 @@ func (p *Player) endWait() {
 
 // watchStall asks whether the network answers once the stream buffered
 // for stallCheck, and has the track wait for it when it doesn't: a
-// download that stalled may sit for minutes before it fails.
+// download that stalled may sit for minutes before it fails. A track that
+// plays without the network goes on from what is kept of it (playKept).
 func (p *Player) watchStall(buffering bool) {
 	p.stalls++
 	if _, ok := p.network(); !ok || !buffering || !p.loaded {
@@ -175,10 +176,36 @@ func (p *Player) watchStall(buffering bool) {
 	p.after(stallCheck, func() {
 		if stalled() {
 			p.checkOnline(func() {
-				if stalled() {
+				switch {
+				case !stalled():
+				case p.playsOffline():
+					p.playKept(stalled)
+				default:
 					p.wait(p.s.Position, !p.paused)
 				}
 			}, func() {})
+		}
+	})
+}
+
+// playKept loads the current track again, whose stream stalled as the network
+// went, to go on from the audio kept of it, as a copy of a lower quality than
+// it streamed in: unless it plays on meanwhile, as stalled tells. It waits for
+// the network when what it would play isn't kept, as one of its audio tracks.
+func (p *Player) playKept(stalled func() bool) {
+	cur, ok := p.s.Current()
+	if !ok {
+		return
+	}
+	chosen := p.chosenFor(cur.UID)
+	await(p, func(ctx context.Context) (Source, error) { return p.svc.Prepare(chosen(PlayingNow(ctx)), cur.Track) }, func(src Source, err error) {
+		switch {
+		case !stalled():
+		case err == nil && src.Mode == ModeStream && src.Cached:
+			p.told = toldSurround{} // its 5.1 audio would stream
+			p.playAt(p.s.Index, p.s.Position, !p.paused)
+		default:
+			p.wait(p.s.Position, !p.paused)
 		}
 	})
 }

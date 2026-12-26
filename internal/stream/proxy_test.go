@@ -322,7 +322,7 @@ func TestProxyServesAndCachesAAC(t *testing.T) {
 	if rec := get(""); rec.Code != 200 || rec.Body.Len() != 3244833 || rec.Header().Get("Content-Type") != `audio/mp4; codecs="mp4a.40.2"` {
 		t.Fatalf("%d, %d bytes of %q", rec.Code, rec.Body.Len(), rec.Header().Get("Content-Type"))
 	}
-	if _, err := os.Stat(filepath.Join(dir, songID+".m4a")); err != nil || !p.Cache.Has(songID) {
+	if _, err := os.Stat(filepath.Join(dir, songID+".normal.m4a")); err != nil || !p.Cache.Has(songID) {
 		t.Fatalf("not cached as .m4a: %v", err)
 	}
 	f.srv.Close() // from now on only the cache can answer

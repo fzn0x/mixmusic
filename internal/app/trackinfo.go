@@ -277,7 +277,7 @@ func (a *App) trackInfo(ctx context.Context, t media.Track, now *player.Source, 
 	signedOut := now != nil && strings.HasSuffix(now.URL, stream.SignedOutSuffix)
 	if path, ok := a.downloads.Snapshot().VideoFile(plays); ok && !info.Surround && !signedOut {
 		info.File = read(FileDownload, path, false)
-	} else if path, _, ok := a.cache.Find(key); ok && !signedOut {
+	} else if path, ok := a.copyOf(key, info.Surround); ok && !signedOut {
 		info.File = read(FileCache, path, false)
 	} else {
 		known := a.resolver.Known

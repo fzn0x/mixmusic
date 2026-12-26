@@ -57,6 +57,13 @@ type Proxy struct {
 	// Kept, if set, holds audio kept apart from the cache, as downloads,
 	// which the proxy serves first.
 	Kept Store
+	// Upgrades, if set, reports whether a better stream may play in place of a
+	// copy of the cache's (PlayBetter), and take its place there: not over a
+	// metered connection, say. Unset, any copy plays.
+	Upgrades func() bool
+	// Closed, if set, is called once audio Open opened closes, as of a song
+	// that played.
+	Closed func()
 	// Seen, if set, is called when YouTube answers with audio, which tells
 	// that the network answers.
 	Seen func()
@@ -65,6 +72,9 @@ type Proxy struct {
 	failures map[string]error // why the last request of a video failed
 	// sources are the Sources open, by their path, for Downloaded.
 	sources map[string]*Source
+	// better are the audio keys that play in a better quality than the
+	// cache's copy (PlayBetter).
+	better map[string]betterChosen
 	// media sends the requests of streams, to their other servers too.
 	media mediaServers
 	// stall, reconnect and backoff are stallTimeout, reconnectTimeout and
@@ -171,8 +181,39 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case aac:
 		key = AACKey(videoID)
 	}
-	if p.Cache != nil && !signedOut && src.fromHere(func() bool { return p.Cache.Serve(w, r, key) }) {
+	// A copy of a lower quality steps aside for the better stream chosen,
+	// unless the song started with it, and plays at once when that stream
+	// fails (cachequality.go).
+	better := !surround && !aac && !signedOut && !src.startedHere() && p.outdone(videoID)
+	if !signedOut && !better && p.serveCopy(src, w, r, key) {
 		return
+	}
+	ctx, came := r.Context(), func() bool { return true }
+	if better && !holds {
+		try, inTime, done := p.tryBetter(ctx, videoID)
+		defer done()
+		ctx, came = try, inTime
+	}
+	copyPlays := func(err error) bool {
+		if !better || r.Context().Err() != nil || !p.serveCopy(src, w, r, key) {
+			return false
+		}
+		if ctx.Err() != nil {
+			err = context.Cause(ctx)
+		}
+		log.Printf("mixmusic: the better audio of %s failed (%v); its copy in the offline cache played", videoID, loggable(err))
+		return true
+	}
+	fail := func(err error) {
+		switch {
+		case copyPlays(err):
+		case ctx.Err() != nil && r.Context().Err() == nil:
+			// Given up for a copy that's gone meanwhile: it plays as any song.
+			p.PlayBetter(videoID, false)
+			p.ServeHTTP(w, r)
+		default:
+			p.fail(w, videoID, err)
+		}
 	}
 	find := func() (Stream, error) {
 		switch {
@@ -180,18 +221,18 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			holds = false // refused, it's found again
 			return held, nil
 		case surround:
-			return p.resolveSurround(r.Context(), videoID)
+			return p.resolveSurround(ctx, videoID)
 		case aac:
-			return p.resolveAAC(r.Context(), videoID)
+			return p.resolveAAC(ctx, videoID)
 		case signedOut:
-			return p.resolveSignedOut(r.Context(), videoID)
+			return p.resolveSignedOut(ctx, videoID)
 		}
-		return p.resolve(r.Context(), videoID)
+		return p.resolve(ctx, videoID)
 	}
 	resolve := func() (Stream, error) {
 		s, err := find()
 		if err == nil && s.Size == 0 {
-			s.Size, err = p.probeSize(r.Context(), s)
+			s.Size, err = p.probeSize(ctx, s)
 		}
 		if err == nil && !src.goesOn(s) {
 			err = errChanged
@@ -200,7 +241,7 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	s, err := resolve()
 	if err != nil {
-		p.fail(w, videoID, err)
+		fail(err)
 		return
 	}
 	outside := func() {
@@ -215,7 +256,7 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	// Fetch the first chunk before answering, so that an expired URL can
 	// still be resolved again and a failure reported as an error.
-	first, err := p.fetch(r.Context(), s, start, min(start+chunkSize-1, end))
+	first, err := p.fetch(ctx, s, start, min(start+chunkSize-1, end))
 	if errors.Is(err, errExpired) {
 		// Found again, past the way that found the stream refused
 		// (refusedways.go): the same way finds one of the same kind.
@@ -227,13 +268,16 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		} else {
 			p.Resolver.Forget(videoID)
 		}
+		if copyPlays(err) {
+			return
+		}
 		if s, err = resolve(); err == nil {
 			// The way it's found now may give another file, of another size.
 			if start, end, partial, ok = parseRange(r.Header.Get("Range"), s.Size); !ok {
 				outside()
 				return
 			}
-			first, err = p.fetch(r.Context(), s, start, min(start+chunkSize-1, end))
+			first, err = p.fetch(ctx, s, start, min(start+chunkSize-1, end))
 			if errors.Is(err, errExpired) {
 				// Refused again: the next request, as the player's, finds
 				// it anew, rather than be given the URL known to be refused.
@@ -248,8 +292,13 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
+	if err == nil && !came() {
+		first.Close()
+		<-ctx.Done()
+		err = context.Cause(ctx)
+	}
 	if err != nil {
-		p.fail(w, videoID, err)
+		fail(err)
 		return
 	}
 	defer first.Close()
@@ -276,7 +325,11 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var out io.Writer = w
 	var capture *capture
 	if p.Cache != nil && !signedOut && start == 0 && end == s.Size-1 {
-		if capture = p.Cache.Begin(key, s.MimeType, s.Size); capture != nil {
+		quality := s.Quality
+		if surround || aac {
+			quality = "" // each is of one quality
+		}
+		if capture = p.Cache.BeginIn(key, s.MimeType, s.Size, quality); capture != nil {
 			out = io.MultiWriter(w, capture)
 			defer capture.Abort() // a no-op once committed
 		}
@@ -293,7 +346,8 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			flusher.Flush()
 		}
 	}
-	if capture != nil {
+	// What plays from a copy meanwhile, as on a cast device, keeps it.
+	if capture != nil && (!better || p.upgrades()) {
 		capture.Commit()
 	}
 }

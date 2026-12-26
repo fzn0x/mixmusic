@@ -158,7 +158,16 @@ sending `AUTOMIX_SETTING_NORMAL` (`youtube.TunerValue`).
   through `Proxy.Download` into `Cache.Begin`'s capture, which it commits
   once the audio came whole, skipping those that play offline already,
   live streams, and those the settings pass over or hide; one that fails
-  isn't tried again while it's wanted, and loads at its turn.
+  isn't tried again while it's wanted, and loads at its turn. One the cache
+  holds at a lower quality than Streaming asks for is fetched again
+  (`betteraudio.go`, #1606), after a raise too (`followQuality`). As such a
+  track is readied, `Player.better` waits up to `surroundWait` for the better
+  stream, and tells the proxy which of the two plays (`Proxy.PlayBetter`). One
+  asked to play now takes what is found signed out, or starts from a Normal
+  copy at once: its better audio is fetched, after the tracks ahead, once 10
+  seconds of it were heard and it closed (`songPlays`). No copy is replaced
+  while it plays, over a metered connection, or while songs play on a cast
+  device, which is told their types ahead (`mayReplace`).
 - **An album's loudness** (`albumloudness.go`, #923): while the settings
   keep albums' dynamics, the cue of an entry whose neighbour in the queue
   is the next or the one before of its album, neither the radio's, asks

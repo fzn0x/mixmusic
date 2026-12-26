@@ -76,9 +76,13 @@ func (p *Proxy) opened(s *Source) {
 // closed forgets s, as it closes.
 func (p *Proxy) closed(s *Source) {
 	p.mu.Lock()
-	defer p.mu.Unlock()
-	if p.sources[s.path] == s {
+	open := p.sources[s.path] == s
+	if open {
 		delete(p.sources, s.path)
+	}
+	p.mu.Unlock()
+	if open && p.Closed != nil {
+		p.Closed()
 	}
 }
 

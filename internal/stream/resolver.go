@@ -186,6 +186,9 @@ type Stream struct {
 	// it, and yt-dlp doesn't.
 	Loudness float64
 	Measured bool
+	// Quality is the quality the stereo stream was found in, which the cache
+	// keeps it by (Quality.found): "" for the streams beside it.
+	Quality Quality
 	// AsAccount is set for a stream yt-dlp found as the user's YouTube
 	// Music account (Resolver.SetAsAccount), and false for one asked for
 	// signed out, as every stream was before.
@@ -597,16 +600,16 @@ func (r *Resolver) resolve(ctx context.Context, videoID string, quality Quality)
 	once := r.takeOnce(videoID)
 	s, first := r.accountStream(ctx, videoID, quality, asking{once: once})
 	if first.took() {
-		return s, nil
+		return quality.found(s), nil
 	}
 	s, err := r.signedOutWays(ctx, videoID, quality)
 	if err == nil {
 		s.pastMark = first.skip == accountMarked
-		return s, nil
+		return quality.found(s), nil
 	}
 	s, again := r.againAsAccount(ctx, videoID, quality, err, once)
 	if again.took() {
-		return s, nil
+		return quality.found(s), nil
 	}
 	r.markAsked(videoID, quality, err, first, again)
 	return Stream{}, r.asAccountFailure(videoID, quality, err, first, again)

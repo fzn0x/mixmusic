@@ -433,10 +433,11 @@ jobs:
           # On a Mac, `mygo build` makes an app of that Mac's architecture,
           # which asks for update-darwin-macos13-arm64.json or
           # update-darwin-macos13-amd64.json (#33). The universal app runs
-          # on both; its deltas update only the universal app.
+          # on both, and asks for the one of the Mac it runs on too, so each
+          # names the universal app's patches (#1759).
           if [ -f update-darwin-macos13-universal.json ]; then
             for arch in arm64 amd64; do
-              jq 'del(.deltas)' update-darwin-macos13-universal.json > "update-darwin-macos13-$arch.json"
+              cp update-darwin-macos13-universal.json "update-darwin-macos13-$arch.json"
             done
           fi
       - name: Every app finds its update
@@ -484,6 +485,60 @@ jobs:
             done
           done
           ls update-*.json
+      # A copy of the release before downloads a patch, what changed, or the
+      # whole app where the release has none (#1759). mygo build only says in
+      # its log which patch it couldn't make, or which was no smaller than the
+      # app. Without one from the release before, a dry run fails here, and a
+      # release goes out and says so.
+      - name: An update from the release before is a patch
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          v="${TAG#v}"
+          manifests=(update-*.json)
+          if [ "${#manifests[@]}" -eq 0 ]; then
+            echo "No update files: the build was not signed"
+            exit 0
+          fi
+          say() {
+            if [ "$DRY_RUN" = true ]; then
+              echo "::error::$1"
+              exit 1
+            fi
+            echo "::warning::$1"
+            exit 0
+          }
+          # The latest release's tag, then the names of its files.
+          if ! before="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName,assets --jq '.tagName, .assets[].name')"; then
+            say "Couldn't read the release before, to look for patches from it"
+          fi
+          from="$(head -n 1 <<<"$before")"
+          from="${from#v}"
+          if [ "$from" = "$v" ] || [ "$(printf '%s\n' "$from" "$v" | sort -V | tail -n 1)" != "$v" ]; then
+            echo "::notice::The latest release is $from: MixMusic $v isn't the one after it, and needs no patch from it"
+            exit 0
+          fi
+          with="" without=""
+          for m in "${manifests[@]}"; do
+            # A file of a new name, as a system's that the release before
+            # lacked, has no patch from it.
+            if ! grep -qxF -- "$m" <<<"$before"; then
+              echo "::notice::$from had no $m: an update there downloads the whole app"
+              continue
+            fi
+            if jq -e --arg from "$from" 'any(.deltas[]?; .from == $from)' "$m" > /dev/null; then
+              with="$with $m"
+            else
+              without="$without $m"
+            fi
+          done
+          if [ -n "$without" ]; then
+            say "No patch from $from in$without: an update there downloads the whole app. The build's log tells why, at \"delta update\""
+          fi
+          echo "A patch from $from is in$with"
       - name: Release notes
         env:
           # With these secrets, the builds sign or fail.

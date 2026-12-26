@@ -228,11 +228,31 @@ jobs:
           umask 077
           echo "$WINDOWS_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/code-signing.pfx"
           echo "WINDOWS_CERTIFICATE_FILE=$RUNNER_TEMP/code-signing.pfx" >> "$GITHUB_ENV"
+      # mygo build makes an update's patches from the release before, whose
+      # update file it looks for by MyGo's name of it. The Linux and macOS
+      # files have names of their own (Name the downloads, below), so MyGo's
+      # command that looks for those builds these apps (#1759). A test build
+      # builds with it too, which shows that it builds the apps, but makes no
+      # patches: those a dry run of the release shows.
+      - name: MyGo's command, which finds the release before
+        if: matrix.name != 'Windows'
+        run: |
+          # A tag from before the tool, built again, builds with mygo-cli's.
+          if [ ! -d tools/mygocli ]; then
+            exit 0
+          fi
+          nix develop --command bash .github/scripts/retry.sh 10 go run ./tools/mygocli -o "$RUNNER_TEMP/mygo"
+          "$RUNNER_TEMP/mygo" version
+          echo "MYGO_CLI_BINARY=$RUNNER_TEMP/mygo" >> "$GITHUB_ENV"
       - name: Build
         env:
           # Signs the update files; without it the build skips them, as a
           # test build's, whose caller hands over no such key.
           MYGO_UPDATER_PRIVATE_KEY: ${{ secrets.MYGO_UPDATER_PRIVATE_KEY }}
+          # Reads the list of releases, where mygo build looks for the one
+          # before when the latest has no update file of the system: GitHub
+          # refuses a busy runner that asks without a token (#1759).
+          GH_TOKEN: ${{ github.token }}
           # MixMusic's Discord application, linked in (discordapp.sh).
           DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}
           # Opens the code signing certificate, when it has a password.

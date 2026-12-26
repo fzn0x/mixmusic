@@ -34,8 +34,9 @@ func (f *oneFile) started() (Stream, bool) {
 	return Stream{}, false
 }
 
-// startedHere reports whether the song started with audio on this computer.
-func (f *oneFile) startedHere() bool { return f.stream == nil && f.size >= 0 }
+// startedHere reports whether the song started with audio on this computer, and
+// of what size.
+func (f *oneFile) startedHere() (size int64, ok bool) { return f.size, f.stream == nil && f.size >= 0 }
 
 // goesOn reports whether s holds the same bytes as the audio the song started
 // with, if any. The player starts the song again where it was once this one
@@ -79,7 +80,7 @@ func sizeTold(status int, h http.Header) (int64, bool) {
 // has serve answer from audio on this computer, unless that is another file.
 type client interface {
 	started() (Stream, bool)
-	startedHere() bool
+	startedHere() (size int64, ok bool)
 	goesOn(s Stream) bool
 	start(s Stream) bool
 	fromHere(serve func() bool) bool
@@ -96,7 +97,7 @@ func clientOf(w http.ResponseWriter) client {
 type anyClient struct{}
 
 func (anyClient) started() (Stream, bool)         { return Stream{}, false }
-func (anyClient) startedHere() bool               { return false }
+func (anyClient) startedHere() (int64, bool)      { return 0, false }
 func (anyClient) goesOn(Stream) bool              { return true }
 func (anyClient) start(Stream) bool               { return true }
 func (anyClient) fromHere(serve func() bool) bool { return serve() }
@@ -144,7 +145,7 @@ func (w *heldWriter) started() (Stream, bool) {
 	return s, ok
 }
 
-func (w *heldWriter) startedHere() bool {
+func (w *heldWriter) startedHere() (int64, bool) {
 	w.h.mu.Lock()
 	defer w.h.mu.Unlock()
 	return w.h.file.startedHere()

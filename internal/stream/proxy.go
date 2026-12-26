@@ -171,7 +171,7 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// plays in stereo instead.
 	// The stream a track started with signed out plays to its end from
 	// YouTube (ResolveFirst): neither what is kept nor the cache holds it.
-	if !surround && !aac && !signedOut && p.Kept != nil && src.fromHere(func() bool { return p.Kept.Serve(w, r, videoID) }) {
+	if !surround && !aac && !signedOut && p.serveKept(src, w, r, videoID) {
 		return
 	}
 	key := videoID
@@ -184,7 +184,8 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// A copy of a lower quality steps aside for the better stream chosen,
 	// unless the song started with it, and plays at once when that stream
 	// fails (cachequality.go).
-	better := !surround && !aac && !signedOut && !src.startedHere() && p.outdone(videoID)
+	_, here := src.startedHere()
+	better := !surround && !aac && !signedOut && !here && p.outdone(videoID)
 	if !signedOut && !better && p.serveCopy(src, w, r, key) {
 		return
 	}

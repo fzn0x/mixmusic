@@ -20,6 +20,17 @@ func (q *qualities) part(t *testing.T, h *Held, from int) *http.Response {
 	return rec.Result()
 }
 
+// againStore is a store of downloads made again, which has the files before
+// them too.
+type againStore struct {
+	keptStore
+	before keptStore
+}
+
+func (k againStore) ServeReplaced(w http.ResponseWriter, r *http.Request, videoID string, size int64) bool {
+	return int64(len(k.before[videoID])) == size && k.before.Serve(w, r, videoID)
+}
+
 // TestHeldKeepsItsFile has each part a cast device asks for come from the file
 // its first came from, though the quality changed or a download was made
 // meanwhile, and fail once that file is gone, rather than give parts of two
@@ -73,6 +84,25 @@ func TestHeldKeepsItsFile(t *testing.T) {
 		if res := q.part(t, h, 1000); res.StatusCode != http.StatusBadGateway {
 			t.Errorf("a file of another size goes on: %d", res.StatusCode)
 		}
+	})
+	t.Run("a download made again", func(t *testing.T) {
+		q, kept, h := twoQualities(t), againStore{keptStore{}, keptStore{}}, NewHeld()
+		streams := NewHeld()
+		q.Kept = kept
+		want(t, q.part(t, streams, 0), q.best, 0)
+		kept.keptStore[testID] = string(q.saver)
+		want(t, q.part(t, h, 0), q.saver, 0)
+		// The new one is of the size of neither's file.
+		again := q.best[:len(q.best)-1000]
+		kept.before[testID], kept.keptStore[testID] = string(q.saver), string(again)
+		want(t, q.part(t, h, farAhead), q.saver, farAhead)
+		want(t, q.part(t, NewHeld(), farAhead), again, farAhead)
+		want(t, q.part(t, streams, farAhead), q.best, farAhead)
+		// With the new one removed, a song that starts then isn't given the
+		// one before.
+		delete(kept.keptStore, testID)
+		want(t, q.part(t, NewHeld(), 0), q.best, 0)
+		want(t, q.part(t, h, farAhead), q.saver, farAhead)
 	})
 	t.Run("its stream refused, another file found", func(t *testing.T) {
 		q, h := twoQualities(t), NewHeld()

@@ -6,19 +6,15 @@ package downloads
 // with the audio. Options.Done tells the app of each download done, to
 // look them up.
 
-import (
-	"path"
-	"path/filepath"
-	"strings"
-)
+import "path/filepath"
 
 // lyricsExt ends the name of the file of a video's lyrics, in place of
 // its audio's extension.
 const lyricsExt = ".lyrics.json"
 
-// lyricsOf is the path in the folder of the lyrics of the audio at p, a
-// path in the folder too, as "audio/<video ID>.webm".
-func lyricsOf(p string) string { return strings.TrimSuffix(p, path.Ext(p)) + lyricsExt }
+// lyricsOf is the path in the folder of the lyrics of a video's audio,
+// whichever file that is in (again.go).
+func lyricsOf(video string) string { return "audio/" + video + lyricsExt }
 
 // LyricsFile returns the file that keeps the lyrics of a video downloaded,
 // beside its audio, whether it's there or not, and whether the downloads
@@ -28,7 +24,7 @@ func (s *Snapshot) LyricsFile(video string) (string, bool) {
 	if !ok {
 		return "", false
 	}
-	return strings.TrimSuffix(p, filepath.Ext(p)) + lyricsExt, true
+	return filepath.Join(filepath.Dir(p), video+lyricsExt), true
 }
 
 // WriteLyrics writes data, the lyrics of a video, beside its audio, as

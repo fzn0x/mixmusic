@@ -42,7 +42,7 @@ func (s *shell) pitchRow() {
 				s.link("pitch-normal", locales.PitchNormal(), func() { s.setPitch(0); s.touch() })
 			})
 			s.pitchStep("pitch-down", -1, why != "")
-			s.pitchSlider("pitch", locales.PitchOfSongs(), why != "").Style(style.Width(200))
+			s.pitchSlider("pitch", locales.PitchOfSongs(), s.slidPitch(), why != "").Style(style.Width(200))
 			s.pitchStep("pitch-up", 1, why != "")
 		})
 	}, "pitch key transpose semitone semitones tone tune higher lower", locales.PitchOfSongs())

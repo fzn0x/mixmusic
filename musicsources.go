@@ -58,7 +58,7 @@ func (s *shell) musicSourceSection(src app.PluginMusicSource, q, pivot string) {
 		}
 		title()
 		ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
-			s.trackList(id+"-results", tracks, trackListOptions{art: true, album: true})
+			s.trackList(id+"-results", tracks, trackListOptions{art: true, album: true, name: src.Name})
 		})
 	}
 	if (pivot == "all" || pivot == "albums") && len(found.Albums) > 0 {

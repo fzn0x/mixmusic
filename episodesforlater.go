@@ -46,7 +46,7 @@ func (s *shell) episodesForLater() {
 	}
 	s.sectionTitle(locales.PodcastsEpisodesForLater())
 	ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
-		s.episodeList("episodes-for-later", list, episodeListOptions{show: true})
+		s.episodeList("episodes-for-later", list, episodeListOptions{show: true, name: locales.PodcastsEpisodesForLater()})
 	})
 }
 

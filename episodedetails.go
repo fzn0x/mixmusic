@@ -114,7 +114,7 @@ func (s *shell) episodeDetails(t media.Track, large bool) {
 				s.descriptionLine(lines[i-1], ink, limit)
 			}
 		})
-		list.Key("details-list-"+where).
+		list.Key("details-list-"+where).Label(locales.EpisodeDetails()).
 			Style(style.Grow(1), style.MinHeight(0))
 		s.innerScroller(box, list.Element)
 	})

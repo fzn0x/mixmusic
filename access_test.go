@@ -88,7 +88,7 @@ var accessRules = []accessRule{
 		}
 		return ""
 	})},
-	{name: "each list has a name", waits: "#1602", broken: each(func(a ui.AccessInfo) string {
+	{name: "each list has a name", broken: each(func(a ui.AccessInfo) string {
 		if a.Role == ui.RoleList && a.Name == "" {
 			return fmt.Sprintf("a list at %v has no name", a.UnclippedBounds)
 		}
@@ -99,9 +99,14 @@ var accessRules = []accessRule{
 // toggleNames are the names of the buttons that turn something on and off,
 // which only their colour told.
 func toggleNames() []string {
-	return []string{locales.PlayerShuffle(), locales.PlayerRepeatOff(), locales.PlayerRepeatAll(), locales.PlayerRepeatOne(),
+	names := []string{locales.PlayerShuffle(), locales.PlayerRepeatOff(), locales.PlayerRepeatAll(), locales.PlayerRepeatOne(),
 		locales.PlayerQueue(), locales.PanelUpNext(), locales.EpisodeLyrics(), locales.EpisodeDetails(), locales.CommentsTitle(),
 		locales.TrackInfoSurround(), locales.PlayerLike(), locales.PlayerDislike()}
+	// A row's like and dislike are named with its song.
+	for _, t := range testTracks {
+		names = append(names, locales.TracksLike(t.Title), locales.TracksDislike(t.Title))
+	}
+	return names
 }
 
 // inPalette reports whether a, of what a window shows, is a row of the

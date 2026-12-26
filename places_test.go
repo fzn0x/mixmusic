@@ -60,7 +60,11 @@ func TestUpNextGapsAroundPlaying(t *testing.T) {
 	tt := testerOf(t, s, 1280, 820)
 	y := func(i int) float32 {
 		t.Helper()
-		r, ok := tt.Find(locales.PanelPlayTrack(testTracks[i].Title))
+		name := locales.PanelPlayTrack(testTracks[i].Title)
+		if i == 1 {
+			name = locales.TracksPause(testTracks[i].Title) // the one playing
+		}
+		r, ok := tt.Find(name)
 		if !ok {
 			t.Fatalf("no entry of %q: %q", testTracks[i].Title, tt.Texts())
 		}

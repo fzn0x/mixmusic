@@ -132,7 +132,7 @@ func (s *shell) playlistSuggestions(key string, p media.Playlist) {
 			ui.Row().Key("suggested-"+t.ID).Style(style.Gap(16), style.Align(style.Center)).Children(func() {
 				// A list of one: playing a suggestion plays it alone.
 				ui.Column().Style(style.Grow(1), style.Basis(0), style.MinWidth(0)).Children(func() {
-					s.trackList("suggestion-"+count(i), []media.Track{t}, trackListOptions{art: true, album: true})
+					s.trackList("suggestion-"+count(i), []media.Track{t}, trackListOptions{art: true, album: true, name: locales.SuggestionsTitle()})
 				})
 				add := s.button("suggestion-add-"+t.ID, locales.SuggestionsAdd(), false).Label(locales.SuggestionsAddLabel(t.Title, p.Title)).
 					Style(style.AlignSelf(style.Center)).Disabled(st.adding[t.ID])

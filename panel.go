@@ -214,11 +214,16 @@ func (s *shell) queueEntries() {
 		return 24
 	}
 	list := ui.List(lines, queueKey, func(l queueLine, r ui.ListRow) {
+		if l.uid == "" {
+			// A heading, or the words of an empty queue, is no item of the
+			// list to screen readers, which read it as what it is.
+			r.Element().Role(ui.RoleNone)
+		}
 		switch l.kind {
 		case qlPlayedHead:
-			ui.Text(k.words(locales.PanelPlayed())).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(k.muted), mygostyle.Padding(0, 8, 6))
+			heading(ui.Text(k.words(locales.PanelPlayed())).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(k.muted), mygostyle.Padding(0, 8, 6)), 3)
 		case qlNowHead:
-			ui.Text(k.words(locales.NowPlayingTitle())).Key("queue-now").Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(k.accent), mygostyle.Padding(0, 8, 6))
+			heading(ui.Text(k.words(locales.NowPlayingTitle())).Key("queue-now").Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(k.accent), mygostyle.Padding(0, 8, 6)), 3)
 		case qlEmpty:
 			text := locales.PanelQueueEmpty()
 			if s.play.Peek().Index < 0 {
@@ -231,13 +236,17 @@ func (s *shell) queueEntries() {
 			if i < 0 {
 				return
 			}
+			ui.Effect(func() {
+				at, of := entryPlace(l.kind, r.Index(), s.play.Get())
+				r.Element().PositionInSet(at, of)
+			})
 			if !l.gap {
-				s.queueRow(q[i], l.kind)
+				s.queueRow(r.Element(), q[i], l.kind)
 				return
 			}
-			ui.Column().Style(mygostyle.Padding(0, 0, 12)).Children(func() { s.queueRow(q[i], l.kind) })
+			ui.Column().Style(mygostyle.Padding(0, 0, 12)).Children(func() { s.queueRow(r.Element(), q[i], l.kind) })
 		}
-	}).EstimatedRowHeight(queueRowHeight).Style(mygostyle.Grow(1), mygostyle.MinHeight(0), mygostyle.Padding(func() mygostyle.Edges { return mygostyle.Pad(0, 12, foot(), 12) }))
+	}).EstimatedRowHeight(queueRowHeight).Style(mygostyle.Grow(1), mygostyle.MinHeight(0), mygostyle.Padding(func() mygostyle.Edges { return mygostyle.Pad(0, 12, foot(), 12) })).Label(locales.PanelUpNext())
 	// The entry Now playing is at the top, as the queue opens and as the next
 	// entry plays.
 	ui.Watch(s.curUID.Get, func(uid, _ string) {
@@ -251,6 +260,17 @@ func (s *shell) queueEntries() {
 		at := slices.IndexFunc(ls, func(l queueLine) bool { return l.kind == qlNowHead })
 		ui.Current().Post(func() { list.ScrollTo(at, mygostyle.Start) })
 	})
+}
+
+// entryPlace is the place in the queue of st, from 1, of the entry of the
+// line kind at index of queueLines, and how many entries the queue has: the
+// headings above it are none.
+func entryPlace(kind, index int, st player.State) (at, of int) {
+	at = index
+	if kind != qlPlayed && st.Index > 0 {
+		at-- // the heading of the played ones, above Now playing's
+	}
+	return at, len(st.Queue)
 }
 
 // queueDrag is an entry of the queue dragged, by its UID: what plays may
@@ -294,7 +314,8 @@ const queueRowHeight = 56
 // qlUpcoming; the current one floods with the accent, and one the queue
 // passes over, or one played, is muted. A played entry plays again and has
 // its menu, but doesn't drag, swipe or select: the queue moved on from it.
-func (s *shell) queueRow(it player.Item, kind int) {
+// Its line in the list, line, is named by all it shows (nameRow).
+func (s *shell) queueRow(line ui.Element, it player.Item, kind int) {
 	k := &s.lk
 	t := it.Track
 	uid := it.UID
@@ -303,6 +324,8 @@ func (s *shell) queueRow(it player.Item, kind int) {
 	// The place of the entry in the queue, as it is now: the queue moves
 	// entries.
 	at := func() int { return slices.IndexFunc(s.st.Queue, func(x player.Item) bool { return x.UID == uid }) }
+	under := s.queueUnder(it, current)
+	s.nameRow(line, t, func() bool { return current }, rowSays(t.Title, under, rowLength(t)), "")
 	hov := ui.NewSignal(false)
 	row := ui.Row().Key(rowKey).Style(mygostyle.Height(queueRowHeight), mygostyle.Padding(0, 8), mygostyle.Gap(10), mygostyle.Radius(k.radiusSm), mygostyle.Cursor(mygostyle.CursorDefault))
 	s.rowHover(row, hov)
@@ -350,7 +373,12 @@ func (s *shell) queueRow(it player.Item, kind int) {
 		if !played {
 			s.queuePickBox(uid, it)
 		}
-		art := s.buttonBase().Key("q-art-"+uid).Style(mygostyle.Width(40), mygostyle.Height(40), mygostyle.NoShrink(true), mygostyle.Cursor(mygostyle.CursorPointer)).Label(locales.PanelPlayTrack(t.Title))
+		art := s.buttonBase().Key("q-art-"+uid).Style(mygostyle.Width(40), mygostyle.Height(40), mygostyle.NoShrink(true), mygostyle.Cursor(mygostyle.CursorPointer)).Label(func() string {
+			if current && s.playing.Get() {
+				return locales.TracksPause(t.Title)
+			}
+			return locales.PanelPlayTrack(t.Title)
+		})
 		art.OnClick(func() {
 			if current {
 				s.p.Toggle()
@@ -374,35 +402,11 @@ func (s *shell) queueRow(it player.Item, kind int) {
 			ui.Row().Style(mygostyle.Gap(6), mygostyle.MinWidth(0)).Children(func() {
 				s.sourceMark(t.Source, current)
 				ui.Dynamic(func() { s.downloadMark("q-dl-"+uid, t, current) })
-				line := names(t.Artists)
-				if it.Radio {
-					line = locales.PanelRadioLine(line)
-				}
-				switch {
-				case missing && s.svc.LocalFiles.ShareProblem(t.ID) != "":
-					// Plain http's words start as a toast's, in lowercase.
-					line = k.sentence(s.svc.LocalFiles.ShareProblem(t.ID))
-				case missing:
-					line = locales.PanelFileNotFound()
-				case skipped && it.Skip == player.SkipMadeWithAI:
-					// A click still plays it.
-					line = locales.PanelMadeWithAI(line)
-				case skipped && it.Skip == player.SkipExplicit:
-					line = locales.PanelHiddenNote(line)
-				case skipped && it.Skip == player.SkipBlocked:
-					// A click still plays it.
-					line = locales.PanelBlockedArtist(line)
-				case skipped && it.Skip == player.SkipMusicVideo:
-					// The settings hide music videos: a click still plays it.
-					line = locales.PanelMusicVideo(line)
-				case skipped:
-					line = locales.PanelSkipped(line)
-				}
-				s.hoverScrollText(rowKey+"-sub", line, k.smallSize(), 0, sub, hov.Get)
+				s.hoverScrollText(rowKey+"-sub", under, k.smallSize(), 0, sub, hov.Get)
 			})
 		}, func() {
-			if t.DurationMs > 0 {
-				ui.Text(clockLength(ms(t.DurationMs))).Style(mygostyle.FontSize(k.captionSize()), mygostyle.TextColor(sub), mygostyle.FontFeatures("tnum"))
+			if length := rowLength(t); length != "" {
+				ui.Text(length).Style(mygostyle.FontSize(k.captionSize()), mygostyle.TextColor(sub), mygostyle.FontFeatures("tnum")).AccessHidden(true)
 			}
 		})
 		if !current && !played {
@@ -421,8 +425,42 @@ func (s *shell) queueRow(it player.Item, kind int) {
 	})
 }
 
+// queueUnder is what the entry it says under its title: its artists, that a
+// radio added it, and why the queue passes over it, if it does.
+func (s *shell) queueUnder(it player.Item, current bool) string {
+	line := names(it.Track.Artists)
+	if it.Radio {
+		line = locales.PanelRadioLine(line)
+	}
+	if s.missingFile(it.Track) {
+		if problem := s.svc.LocalFiles.ShareProblem(it.Track.ID); problem != "" {
+			// Plain http's words start as a toast's, in lowercase.
+			return s.lk.sentence(problem)
+		}
+		return locales.PanelFileNotFound()
+	}
+	if it.Skip == "" || current {
+		return line
+	}
+	switch it.Skip {
+	case player.SkipMadeWithAI:
+		// A click still plays it.
+		return locales.PanelMadeWithAI(line)
+	case player.SkipExplicit:
+		return locales.PanelHiddenNote(line)
+	case player.SkipBlocked:
+		// A click still plays it.
+		return locales.PanelBlockedArtist(line)
+	case player.SkipMusicVideo:
+		// The settings hide music videos: a click still plays it.
+		return locales.PanelMusicVideo(line)
+	}
+	return locales.PanelSkipped(line)
+}
+
 // queueWords is an entry's words, its title and artists as lines fills
-// them and its length as tail does. On a phone or a tablet they are an
+// them and its length as tail does, which screen readers read in its line's
+// name. On a phone or a tablet they are an
 // upcoming entry's face (#1253): a button a tap plays the entry with, or
 // selects it while entries are selected. The row drags at once under a
 // finger, so a swipe from it couldn't scroll the list; from its face it
@@ -430,7 +468,7 @@ func (s *shell) queueRow(it player.Item, kind int) {
 // the row to reorder it, as Android's lists do.
 func (s *shell) queueWords(at func() int, it player.Item, current bool, lines, tail func()) {
 	words := func() {
-		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(2)).Children(lines)
+		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(2)).AccessHidden(true).Children(lines)
 		tail()
 	}
 	if !onPhone || current {
@@ -438,6 +476,8 @@ func (s *shell) queueWords(at func() int, it player.Item, current bool, lines, t
 		return
 	}
 	face := s.buttonBase().Key("q-face-"+it.UID).Style(mygostyle.Grow(1), mygostyle.Shrink(1), mygostyle.MinWidth(0), mygostyle.AlignSelf(mygostyle.Stretch), mygostyle.Justify(mygostyle.Start), mygostyle.Gap(10)).Label(it.Track.Title)
+	// The cover's button does the same, and is read.
+	face.AccessHidden(true).TabStop(false)
 	face.OnClick(func() {
 		if s.queuePicking() {
 			s.queuePickClick(at(), it.UID, ui.Current().Modifiers())
@@ -800,7 +840,7 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 		})
 		list.Style(mygostyle.Grow(1), mygostyle.MinHeight(0))
 	})
-	list.Key("lyrics-" + where + "-" + t.ID)
+	list.Key("lyrics-" + where + "-" + t.ID).Label(locales.EpisodeLyrics())
 	view.list = list
 	s.innerScroller(column, list.Element)
 	// A list made anew scrolls to the line sung, wherever the one before

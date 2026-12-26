@@ -587,7 +587,8 @@ func TestDownloadMarksGo(t *testing.T) {
 	marks := func() int {
 		n := 0
 		for _, a := range tt.AccessAll() {
-			if a.Name == locales.DownloadsMarkDone() {
+			// A row's name tells its mark, among all it shows (nameRow).
+			if strings.Contains(a.Name, locales.DownloadsMarkDone()) {
 				n++
 			}
 		}

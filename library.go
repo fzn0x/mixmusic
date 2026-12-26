@@ -202,7 +202,7 @@ func (s *shell) likedSongs() {
 	}
 	s.likedHead(liked)
 	view := s.trackTools("liked", "list", liked)
-	s.trackList("liked", view.tracks, trackListOptions{art: true, album: true,
+	s.trackList("liked", view.tracks, trackListOptions{art: true, album: true, name: locales.RailLikedSongs(),
 		empty: locales.LibraryNoLikedMatch(s.searching("liked"))})
 }
 
@@ -232,7 +232,7 @@ func (s *shell) likedHead(liked []media.Track) {
 // dislike back.
 func (s *shell) dislikedSongs(disliked []media.Track) {
 	view := s.trackTools("disliked", "list", disliked)
-	s.trackList("disliked", view.tracks, trackListOptions{art: true, album: true,
+	s.trackList("disliked", view.tracks, trackListOptions{art: true, album: true, name: locales.LibraryDisliked(),
 		empty: locales.LibraryNoDislikedMatch(s.searching("disliked"))})
 }
 
@@ -283,7 +283,7 @@ func (s *shell) history() {
 		})
 	})
 	// Each play's menu takes it out of the history (privatesession.go).
-	s.trackList("history", tracks, trackListOptions{art: true, album: true,
+	s.trackList("history", tracks, trackListOptions{art: true, album: true, name: locales.LibraryHistory(),
 		menu: func(m *ui.Menu, i int, t media.Track) { s.removeFromHistoryItem(m, plays[i], t) }})
 }
 
@@ -425,7 +425,7 @@ func (s *shell) spotifyLibrary() {
 				s.spotifyLiked, s.spotifyLikedOf, s.spotifyLikedAt = slices.Clip(first.value.Tracks), first, first.answers
 			}
 			tracks := s.spotifyLiked
-			s.trackList("spotify-liked", tracks, trackListOptions{art: true, album: true, empty: locales.LibraryNoSpotifyLiked()})
+			s.trackList("spotify-liked", tracks, trackListOptions{art: true, album: true, name: locales.LibraryLikedOnSpotify(), empty: locales.LibraryNoSpotifyLiked()})
 			if len(tracks) < first.value.Total {
 				label := locales.LibraryLoadMore(len(tracks), first.value.Total)
 				s.button("spotify-more", label, false).Disabled(s.loadingMoreOf().Get).OnClick(func() {
@@ -473,7 +473,7 @@ func (s *shell) youtubeLibrary() {
 				r := s.readOn("youtube:liked", liked)
 				s.readLine(r, "list")
 				if len(r.p.Tracks) > 0 || !r.reading {
-					s.trackList("youtube-liked", r.p.Tracks, trackListOptions{art: true, album: true, empty: locales.LibraryNoLikedOnYouTube()})
+					s.trackList("youtube-liked", r.p.Tracks, trackListOptions{art: true, album: true, name: locales.LibraryLikedOnYouTube(), empty: locales.LibraryNoLikedOnYouTube()})
 				}
 			}
 		})

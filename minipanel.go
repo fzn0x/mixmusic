@@ -440,15 +440,16 @@ func (s *shell) miniQueue() {
 	ui.Show(func() bool { return len(entries.Get()) == 0 }, func() {
 		ui.Text(locales.MiniPanelEmptyQueue()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Padding(8, 12))
 	}, func() {
-		ui.List(entries.Get, func(e miniEntry) string { return e.uid }, func(e miniEntry, _ ui.ListRow) {
-			s.miniQueueEntry(e)
+		ui.List(entries.Get, func(e miniEntry) string { return e.uid }, func(e miniEntry, r ui.ListRow) {
+			s.miniQueueEntry(r.Element(), e)
 		}).Key("mini-queue").Style(style.Grow(1), style.MinHeight(0), style.Padding(0, 4, 6)).Label(locales.RailUpNext())
 	})
 }
 
 // miniQueueEntry is the entry e of the queue, the current one flooded
-// with the accent: its cover, title and artists, and its length.
-func (s *shell) miniQueueEntry(e miniEntry) {
+// with the accent: its cover, title and artists, and its length. Its line in
+// the list, line, is named by them (nameRow).
+func (s *shell) miniQueueEntry(line ui.Element, e miniEntry) {
 	k := &s.lk
 	// The place of the entry in the queue, as it is now.
 	at := func() int { return slices.IndexFunc(s.st.Queue, func(x player.Item) bool { return x.UID == e.uid }) }
@@ -458,6 +459,7 @@ func (s *shell) miniQueueEntry(e miniEntry) {
 	}
 	t := it.Track
 	current := func() bool { return s.curUID.Get() == e.uid }
+	s.nameRow(line, t, current, rowSays(t.Title, names(t.Artists), rowLength(t)), "")
 	row := s.buttonBase().Key("mq-"+it.UID).Style(style.Height(miniQueueRow), style.Padding(0, 8), style.Gap(10), style.Justify(style.Start), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer),
 		style.TextColor(func() style.Color {
 			if it.Skip != "" && !current() {

@@ -1,6 +1,8 @@
 package main
 
 import (
+	"cmp"
+
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/mobile"
@@ -18,6 +20,9 @@ type trackListOptions struct {
 	// plays shows how many times each track played, where its service
 	// says: in a search, to tell the original from the covers.
 	plays bool
+	// name is the list's for screen readers, as its page or its heading
+	// names it.
+	name string
 	// move, if set, moves the track at from to to, as the user drags it
 	// onto another, presses Alt+Up or Alt+Down on it (movable) or chooses it
 	// in its menu (shiftIn), and reports whether it did.
@@ -71,9 +76,14 @@ func (s *shell) trackList(key string, tracks []media.Track, o trackListOptions) 
 	// another, each of which shows all of its rows.
 	for from := 0; from < len(items); from += listChunk {
 		part := items[from:min(from+listChunk, len(items))]
-		list := ui.List(part, func(it trackItem) string { return it.key }, func(it trackItem, _ ui.ListRow) {
+		list := ui.List(part, func(it trackItem) string { return it.key }, func(it trackItem, r ui.ListRow) {
+			s.nameTrackRow(r.Element(), it.t, o)
+			if len(items) > listChunk {
+				// Its place among them all, not in the part of them.
+				r.Element().PositionInSet(it.i+1, len(items))
+			}
 			s.trackRow(key, it.i, it.t, tracks, o)
-		}).RowHeight(k.row).MadeWhileShown(func(trackItem) bool { return true })
+		}).RowHeight(k.row).MadeWhileShown(func(trackItem) bool { return true }).Label(cmp.Or(o.name, locales.DownloadsTracks()))
 		list.Style(s.pickList(key, tracks))
 		if to := s.moves.index - from; s.moves.focus != rowNone && s.moves.list == o.at && to >= 0 && to < len(part) {
 			// The row of a track just moved out of view is made there, to take
@@ -290,21 +300,23 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 		})
 		// While the list is ordered by hand, its rows drag: on a phone the
 		// words take the tap, so that a swipe from them scrolls (#1257).
+		// Screen readers read them in the row's name (nameTrackRow), and meet
+		// the artists' links alone here.
 		words := func() {
-			ui.Column().Style(style.Grow(2), style.Basis(0), style.MinWidth(0), style.Gap(2)).Children(func() {
-				ui.Row().Style(style.Gap(6), style.MinWidth(0)).Children(func() {
+			ui.Column().Style(style.Grow(2), style.Basis(0), style.MinWidth(0), style.Gap(2)).AccessHidden(!linksInRows()).Children(func() {
+				ui.Row().Style(style.Gap(6), style.MinWidth(0)).AccessHidden(true).Children(func() {
 					ui.Text(t.Title).Style(style.FontSize(k.bodySize()), style.TextColor(ink), style.SingleLine(true), style.MinWidth(0))
 					s.explicitMarkLive(t, sub)
 				})
 				switch {
 				case missing:
-					ui.Text(locales.TracksFileNotFound()).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.SingleLine(true))
+					ui.Text(locales.TracksFileNotFound()).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.SingleLine(true)).AccessHidden(true)
 				case playsAfter != "":
 					// The artists give way; the plays keep their width.
 					ui.Row().Style(style.MinWidth(0), style.Gap(k.smallSize()/4)).Children(func() {
 						s.artistLineLive(key+"-artists-"+count(i), t, sub)
-						ui.Text("·").Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.NoShrink(true))
-						ui.Text(playsAfter).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.FontFeatures("tnum"), style.SingleLine(true), style.NoShrink(true))
+						ui.Text("·").Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.NoShrink(true)).AccessHidden(true)
+						ui.Text(playsAfter).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.FontFeatures("tnum"), style.SingleLine(true), style.NoShrink(true)).AccessHidden(true)
 					})
 				default:
 					s.artistLineLive(key+"-artists-"+count(i), t, sub)
@@ -315,7 +327,8 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 			words()
 		} else {
 			s.dragFace(key+"-face-"+count(i), t.Title, func(face ui.Element) {
-				face.Style(style.Grow(2), style.Basis(0))
+				// The play button does the same, and is read.
+				face.Style(style.Grow(2), style.Basis(0)).AccessHidden(true).TabStop(false)
 			}, func() {
 				if swiped() {
 					return
@@ -330,7 +343,7 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 		if where != "" && !s.phone.on {
 			// Where the track is kept, in a column of its own, as the
 			// album's.
-			ui.Text(where).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.SingleLine(true), style.Grow(1), style.Basis(0), style.MinWidth(0))
+			ui.Text(where).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.SingleLine(true), style.Grow(1), style.Basis(0), style.MinWidth(0)).AccessHidden(true)
 		}
 		if album {
 			ui.Row().Style(style.Grow(1), style.Basis(0), style.MinWidth(0)).Children(func() {
@@ -354,9 +367,9 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 		if plays {
 			// Its column stays where none is said, to keep the others in
 			// line.
-			ui.Text(playsLabel(t)).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.FontFeatures("tnum"), style.Width(88), style.TextAlign(style.End), style.NoShrink(true))
+			ui.Text(playsLabel(t)).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.FontFeatures("tnum"), style.Width(88), style.TextAlign(style.End), style.NoShrink(true)).AccessHidden(true)
 		}
-		ui.Dynamic(func() { s.sourceMark(t.Source, current()) })
+		ui.Dynamic(func() { s.sourceMark(t.Source, current()).AccessHidden(true) })
 		ui.Dynamic(func() {
 			s.downloadMarkWith(key+"-dl-"+count(i), t, current(), offlineMarkOptions{reserve: o.markRoom})
 		})
@@ -365,28 +378,24 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 		// swipe (#912), and the title needs the room.
 		switch {
 		case disliked:
-			s.dislikeButton(key+"-dislike-"+count(i), t, 16)
+			s.dislikeButtonNamed(key+"-dislike-"+count(i), locales.TracksDislike(t.Title), t, 16)
 		case !s.phone.on:
 			ui.Show(func() bool { s.viewVer.Get(); return hov.Get() || s.a.IsLiked(t.ID) }, func() {
-				s.likeButton(key+"-like-"+count(i), t, 16)
+				s.likeButtonNamed(key+"-like-"+count(i), locales.TracksLike(t.Title), t, 16)
 			}, func() {
 				ui.Box().Style(style.Width(32), style.Height(32), style.NoShrink(true))
 			})
 		default:
 			ui.Show(func() bool { s.viewVer.Get(); return hov.Get() || s.a.IsLiked(t.ID) }, func() {
-				s.likeButton(key+"-like-"+count(i), t, 16)
+				s.likeButtonNamed(key+"-like-"+count(i), locales.TracksLike(t.Title), t, 16)
 			})
-		}
-		duration := ""
-		if t.DurationMs > 0 {
-			duration = clockLength(ms(t.DurationMs))
 		}
 		// Under the pointer, the queue's button takes the length's place
 		// (queuebutton.go).
 		ui.Show(func() bool { return s.queueButtonShows(key, hov.Get()) }, func() {
 			s.rowQueueButton(key+"-queue-"+count(i), t, 48, k.row)
 		}, func() {
-			ui.Text(duration).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.FontFeatures("tnum"), style.Width(48), style.TextAlign(style.End))
+			ui.Text(rowLength(t)).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.FontFeatures("tnum"), style.Width(48), style.TextAlign(style.End)).AccessHidden(true)
 		})
 		// The menu, without a right click: shown on the row the pointer is
 		// on, or while its focus shows a ring, as Tab's does, and kept in
@@ -408,12 +417,14 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 
 // artistLinks writes artists, each a link to its page when it has one.
 func (s *shell) artistLinks(key string, artists []media.Ref, ink style.Color) {
-	s.artistLinksLive(key, artists, func() style.Color { return ink })
+	s.artistLinksLive(key, artists, func() style.Color { return ink }, false)
 }
 
 // artistLinksLive is artistLinks for ink that changes, as the playing
-// row's.
-func (s *shell) artistLinksLive(key string, artists []media.Ref, ink func() style.Color) {
+// row's. In a row the names that link nowhere are hidden from screen
+// readers, as the row's name tells them (nameTrackRow), and the others are
+// no stop of Tab where they are hidden too (linksInRows).
+func (s *shell) artistLinksLive(key string, artists []media.Ref, ink func() style.Color, inRow bool) {
 	k := &s.lk
 	// A text drops the space it ends with: the gap spaces the names.
 	ui.Row().Style(style.MinWidth(0), style.Gap(k.smallSize()/4), style.Overflow(style.Clip)).Children(func() {
@@ -423,10 +434,13 @@ func (s *shell) artistLinksLive(key string, artists []media.Ref, ink func() styl
 				name += ","
 			}
 			if a.ID == "" {
-				ui.Text(name).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true), style.NoShrink(true))
+				ui.Text(name).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true), style.NoShrink(true)).AccessHidden(inRow)
 				continue
 			}
 			link := s.buttonBase().Key(key+"-"+count(j)).Style(style.NoShrink(true), style.Cursor(style.CursorPointer)).Label(a.Name)
+			if inRow && !linksInRows() {
+				link.TabStop(false)
+			}
 			link.OnClick(func() {
 				s.navigate(artistPath(a.ID))
 			})

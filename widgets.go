@@ -708,7 +708,7 @@ const sourceMarkSize = 15
 // sourceMark tells where a track comes from: the icon of Spotify or of YouTube
 // Music (serviceicons.go), a ring and its hole for the music on this computer,
 // two rings for MixMusic's own mixes.
-func (s *shell) sourceMark(source media.Source, on bool) {
+func (s *shell) sourceMark(source media.Source, on bool) ui.Element {
 	const size = sourceMarkSize
 	k := &s.lk
 	ink, name := k.muted, ""
@@ -725,10 +725,9 @@ func (s *shell) sourceMark(source media.Source, on bool) {
 		ink = k.accentText
 	}
 	if name != "" {
-		ui.Icon(serviceIcons[name]).Style(style.FontSize(size), style.TextColor(ink), style.NoShrink(true)).Label(sourceName(source))
-		return
+		return ui.Icon(serviceIcons[name]).Style(style.FontSize(size), style.TextColor(ink), style.NoShrink(true)).Label(sourceName(source))
 	}
-	ui.Box().Style(style.Width(size), style.Height(size), style.NoShrink(true)).Label(sourceName(source)).Draw(func(p *ui.Painter, r ui.Rect) {
+	return ui.Box().Style(style.Width(size), style.Height(size), style.NoShrink(true)).Label(sourceName(source)).Draw(func(p *ui.Painter, r ui.Rect) {
 		if source == media.SourceFile {
 			// A disc of a record, with its hole, for the music on the
 			// computer.

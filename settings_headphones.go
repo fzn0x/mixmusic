@@ -258,7 +258,7 @@ func (s *shell) headphonesDialog() {
 				return it.entry.Path
 			}, func(it headphonesItem, _ ui.ListRow) {
 				s.headphonesItemRow(it)
-			}).RowHeight(headphonesRowHeight).Key("headphones-list")
+			}).RowHeight(headphonesRowHeight).Key("headphones-list").Label(locales.EqualizerHeadphones())
 		})
 		s.linkedText(func() {
 			inlineMessage(locales.EqualizerHeadphonesCredit(mark(0, locales.EqualizerHeadphonesAutoEq())), func(text string) {

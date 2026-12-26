@@ -245,20 +245,31 @@ func (s *shell) dislikedNow(id string) bool {
 
 // likeButton likes a track, or no longer.
 func (s *shell) likeButton(key string, t media.Track, size float32) {
+	s.likeButtonNamed(key, locales.PlayerLike(), t, size)
+}
+
+// likeButtonNamed is likeButton under a name: of the track's, among others in
+// a list.
+func (s *shell) likeButtonNamed(key, name string, t media.Track, size float32) {
 	if t.Source == media.SourceRadio {
 		return // a station is no song to like (#924)
 	}
-	s.ratingButtonLive(key, "heart", locales.PlayerLike(), locales.PlayerUnlike(), func() bool { return s.likedNow(t.ID) }, size, func() {
+	s.ratingButtonLive(key, "heart", name, locales.PlayerUnlike(), func() bool { return s.likedNow(t.ID) }, size, func() {
 		s.setLiked(t, !s.a.IsLiked(t.ID))
 	})
 }
 
 // dislikeButton dislikes a track, or no longer.
 func (s *shell) dislikeButton(key string, t media.Track, size float32) {
+	s.dislikeButtonNamed(key, locales.PlayerDislike(), t, size)
+}
+
+// dislikeButtonNamed is likeButtonNamed of the dislike.
+func (s *shell) dislikeButtonNamed(key, name string, t media.Track, size float32) {
 	if t.Source == media.SourceRadio {
 		return
 	}
-	s.ratingButtonLive(key, "dislike", locales.PlayerDislike(), locales.PlayerUndislike(), func() bool { return s.dislikedNow(t.ID) }, size, func() {
+	s.ratingButtonLive(key, "dislike", name, locales.PlayerUndislike(), func() bool { return s.dislikedNow(t.ID) }, size, func() {
 		s.setDisliked(t, !s.a.IsDisliked(t.ID))
 	})
 }

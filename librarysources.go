@@ -52,7 +52,7 @@ func (s *shell) serverLibrary() {
 			case liked.err != nil:
 				s.problem(liked.err, func() { s.forget("server:liked") })
 			default:
-				s.trackList("server-liked", liked.value, trackListOptions{art: true, album: true, empty: locales.LibraryNoStarred(name)})
+				s.trackList("server-liked", liked.value, trackListOptions{art: true, album: true, name: locales.LibraryStarredOn(name), empty: locales.LibraryNoStarred(name)})
 			}
 		})
 }
@@ -100,7 +100,7 @@ func (s *shell) serverResults(q, pivot string) {
 		}
 		s.sectionTitle(title)
 		ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
-			s.trackList("server-results", tracks, trackListOptions{art: true, album: true})
+			s.trackList("server-results", tracks, trackListOptions{art: true, album: true, name: title})
 		})
 	}
 	if (pivot == "all" || pivot == "albums") && len(found.Albums) > 0 {

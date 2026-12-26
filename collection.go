@@ -309,7 +309,7 @@ func (s *shell) albumBody(page string) {
 		}
 		s.collectionHead(h)
 		s.versionSwitch(page, id)
-		s.trackList("album", a.Tracks, trackListOptions{})
+		s.trackList("album", a.Tracks, trackListOptions{name: locales.TracksOf(a.Title)})
 	}
 }
 
@@ -441,7 +441,7 @@ func (s *shell) playlistBody(id string) {
 		case local:
 			empty = locales.CollectionMixEmpty()
 		}
-		o := trackListOptions{art: true, album: true, plays: plays, empty: empty}
+		o := trackListOptions{art: true, album: true, plays: plays, name: locales.TracksOf(p.Title), empty: empty}
 		switch {
 		case local:
 			o.menu = func(m *ui.Menu, i int, t media.Track) {
@@ -803,7 +803,7 @@ func (s *shell) artistBody(id string, pivot *ui.Signal[int], els map[string]ui.E
 		section("songs", func() {
 			s.topSongsTitle(a)
 			ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
-				s.trackList("top", a.TopTracks, trackListOptions{art: true, album: true, plays: anyPlays(a.TopTracks), empty: locales.CollectionNoArtistSongs()})
+				s.trackList("top", a.TopTracks, trackListOptions{art: true, album: true, plays: anyPlays(a.TopTracks), name: locales.CollectionTopSongs(), empty: locales.CollectionNoArtistSongs()})
 			})
 		})
 		if len(a.Albums) > 0 {

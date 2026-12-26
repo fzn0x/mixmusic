@@ -156,7 +156,7 @@ func (s *shell) importReview(iv *importView) {
 	shown := ui.NewMemoFunc(func() []importItem { return importShown(lists.Get(), iv.show.Get()) }, slices.Equal[[]importItem])
 	ui.List(shown, func(it importItem) importPlace { return it.importPlace }, func(it importItem, _ ui.ListRow) {
 		s.importRow(lists, it.importPlace, len(picked) > 1)
-	}).RowHeight(importRowHeight).MadeWhileShown(func(importItem) bool { return true }).Key("import-rows")
+	}).RowHeight(importRowHeight).MadeWhileShown(func(importItem) bool { return true }).Key("import-rows").Label(locales.PlaylistImportPasteLabel())
 }
 
 // importShown are the songs of the lists picked the segment show shows.

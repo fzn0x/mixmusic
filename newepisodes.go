@@ -49,6 +49,6 @@ func (s *shell) newEpisodesSection() {
 	}
 	s.sectionTitle(locales.PodcastsNewEpisodes())
 	ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
-		s.episodeList("new-episodes", news, episodeListOptions{show: true})
+		s.episodeList("new-episodes", news, episodeListOptions{show: true, name: locales.PodcastsNewEpisodes()})
 	})
 }

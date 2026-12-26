@@ -4,6 +4,7 @@ package main
 // search's podcasts and Library › Podcasts.
 
 import (
+	"cmp"
 	"context"
 	"net/url"
 	"slices"
@@ -346,6 +347,9 @@ type episodeListOptions struct {
 	// show names each episode's show, for a list of several shows'.
 	show  bool
 	empty string
+	// name is the list's for screen readers, as its page or its heading
+	// names it.
+	name string
 	// remove offers to take each episode out of Keep listening, on its
 	// row and in its menu (#647).
 	remove bool
@@ -377,19 +381,23 @@ func (s *shell) episodeList(key string, episodes []media.Track, o episodeListOpt
 	for i, t := range episodes {
 		items[i] = item{i, key + "-" + count(i) + "-" + t.ID}
 	}
-	ui.List(items, func(it item) string { return it.key }, func(it item, _ ui.ListRow) {
-		s.episodeRow(key, it.i, episodes, o, now)
-	}).RowHeight(s.episodeRowHeight()).MadeWhileShown(func(item) bool { return true })
+	ui.List(items, func(it item) string { return it.key }, func(it item, r ui.ListRow) {
+		s.episodeRow(r.Element(), key, it.i, episodes, o, now)
+	}).RowHeight(s.episodeRowHeight()).MadeWhileShown(func(item) bool { return true }).Label(cmp.Or(o.name, locales.PodcastsEpisodes()))
 }
 
 // episodeRowHeight is the height of an episode's row: a track row's, and
 // room for the second line.
 func (s *shell) episodeRowHeight() float32 { return max(s.lk.row, 64) }
 
-func (s *shell) episodeRow(key string, i int, episodes []media.Track, o episodeListOptions, now time.Time) {
+// episodeRow is the row of episode i. Its line in the list, line, is named
+// by all it shows (nameRow).
+func (s *shell) episodeRow(line ui.Element, key string, i int, episodes []media.Track, o episodeListOptions, now time.Time) {
 	k := &s.lk
 	t := episodes[i]
 	current := func() bool { return s.isCur.Is(t.ID) }
+	facts := s.episodeSays(t, o.show, now)
+	s.nameRow(line, t, current, rowSays(append([]string{t.Title}, facts...)...), "")
 	hov := ui.NewSignal(false)
 	row := ui.Row().Key(key+"-"+count(i)+"-"+t.ID).Style(style.Height(s.episodeRowHeight()), style.Padding(0, 8), style.Gap(16), style.Radius(k.radiusSm),
 		style.Background(func() style.Color {
@@ -468,24 +476,20 @@ func (s *shell) episodeRow(key string, i int, episodes []media.Track, o episodeL
 				})
 			})
 		})
-		ui.Column().Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Gap(4)).Children(func() {
+		ui.Column().Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Gap(4)).AccessHidden(true).Children(func() {
 			ui.Text(t.Title).Style(style.FontSize(k.bodySize()), style.TextColor(ink), style.MaxLines(1), style.MinWidth(0))
-			ui.Text(s.episodeLine(t, o.show, now)).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.SingleLine(true), style.MinWidth(0))
+			ui.Text(strings.Join(facts, " · ")).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.SingleLine(true), style.MinWidth(0))
 		})
-		ui.Dynamic(func() { s.sourceMark(t.Source, current()) })
+		ui.Dynamic(func() { s.sourceMark(t.Source, current()).AccessHidden(true) })
 		ui.Dynamic(func() {
 			s.downloadMarkWith(key+"-dl-"+count(i), t, current(), offlineMarkOptions{reserve: o.markRoom})
 		})
-		duration := ""
-		if t.DurationMs > 0 {
-			duration = clockLength(ms(t.DurationMs))
-		}
 		// Under the pointer, the queue's button takes the length's place
 		// (queuebutton.go).
 		ui.Show(func() bool { return s.queueButtonShows(key, hov.Get()) }, func() {
 			s.rowQueueButton(key+"-queue-"+count(i), t, 64, s.episodeRowHeight())
 		}, func() {
-			ui.Text(duration).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.FontFeatures("tnum"), style.Width(64), style.TextAlign(style.End), style.NoShrink(true))
+			ui.Text(rowLength(t)).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.FontFeatures("tnum"), style.Width(64), style.TextAlign(style.End), style.NoShrink(true)).AccessHidden(true)
 		})
 		if o.remove {
 			remove := s.iconButton(key+"-remove-"+count(i), "close", locales.PodcastsRemoveTitle(t.Title), false, 16)
@@ -511,10 +515,10 @@ func (s *shell) episodeRow(key string, i int, episodes []media.Track, o episodeL
 	})
 }
 
-// episodeLine is what an episode's row says under its title: its show,
+// episodeSays is what an episode's row says under its title: its show,
 // when the list is of several shows', the day it came out, its length,
 // and what is left of it, or that it was played.
-func (s *shell) episodeLine(t media.Track, show bool, now time.Time) string {
+func (s *shell) episodeSays(t media.Track, show bool, now time.Time) []string {
 	var parts []string
 	if e := t.Episode; e != nil {
 		if show && e.Show.Name != "" {
@@ -537,7 +541,7 @@ func (s *shell) episodeLine(t media.Track, show bool, now time.Time) string {
 	} else if e := t.Episode; e != nil && e.Played {
 		parts = append(parts, locales.PodcastsPlayed())
 	}
-	return strings.Join(parts, " · ")
+	return parts
 }
 
 // releasedLabel writes the day an episode came out, as Oct 26, with its
@@ -701,7 +705,7 @@ func (s *shell) podcastLibrary() {
 	if listening := s.listening(); len(listening) > 0 {
 		s.sectionTitle(locales.PodcastsKeepListening())
 		ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
-			s.episodeList("keep-listening", listening, episodeListOptions{show: true, remove: true})
+			s.episodeList("keep-listening", listening, episodeListOptions{show: true, remove: true, name: locales.PodcastsKeepListening()})
 		})
 	}
 	if accounts.YouTube.SignedIn {

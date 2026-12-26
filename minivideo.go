@@ -321,6 +321,10 @@ func (s *shell) miniVideoControls(w, h float32, shown func() bool) {
 		top := ui.Row().Key("mini-video-top").Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(w), style.Padding(6, 4, 14), style.PaddingStart(12), style.Gap(4), style.Align(style.Center)).
 			PassThrough(true)
 		top.Draw(func(p *ui.Painter, r ui.Rect) {
+			if k.strong {
+				p.Fill(r, k.bg, 0)
+				return
+			}
 			p.FillGradient(r, ui.LinearGradient{From: shade, To: clear, Angle: 180}, 0)
 		})
 		top.Children(func() {
@@ -334,6 +338,10 @@ func (s *shell) miniVideoControls(w, h float32, shown func() bool) {
 		bottom := ui.Column().Key("mini-video-bottom").Style(style.Position(style.Absolute), style.Left(0), style.Bottom(0), style.Width(w), style.Align(style.Center), style.Padding(16, 8, miniSeekRoom+2)).
 			PassThrough(true)
 		bottom.Draw(func(p *ui.Painter, r ui.Rect) {
+			if k.strong {
+				p.Fill(r, k.bg, 0)
+				return
+			}
 			p.FillGradient(r, ui.LinearGradient{From: clear, To: shade, Angle: 180}, 0)
 		})
 		bottom.Children(func() { s.miniControls(w - 16) })

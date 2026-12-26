@@ -174,7 +174,7 @@ func (s *shell) explicitBadge(ink style.Color) {
 
 // explicitBadgeLive is explicitBadge in ink that changes.
 func (s *shell) explicitBadgeLive(ink func() style.Color) {
-	ui.Text(locales.ExplicitBadge()).Style(style.FontSize(s.lk.captionSize()), style.TextColor(ink), style.Padding(0, 4), style.BorderWidth(1), style.BorderColor(ink), style.Radius(2), style.NoShrink(true)).Label(locales.ExplicitTagLabel())
+	ui.Text(locales.ExplicitBadge()).Style(style.FontSize(s.lk.captionSize()), style.TextColor(ink), style.Padding(0, 4), style.BorderWidth(s.lk.line), style.BorderColor(ink), style.Radius(2), style.NoShrink(true)).Label(locales.ExplicitTagLabel())
 }
 
 // hiddenNote is the note of a row of t, a track the settings hide: why,

@@ -164,7 +164,7 @@ func (s *shell) pitchRows() {
 	why := s.pitchLocked()
 	locked := why != ""
 	pitch := s.slidPitch()
-	ui.Box().Style(style.Height(1), style.Margin(4, 6), style.Background(k.border))
+	ui.Box().Style(style.Height(k.line), style.Margin(4, 6), style.Background(k.border))
 	ui.Text(k.words(locales.PitchOfSongs())).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.SingleLine(true), style.Padding(4, 10, 6))
 	tip := ui.Column().Key("pitch-tip").Style(style.Gap(2))
 	if locked {

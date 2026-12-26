@@ -151,7 +151,7 @@ func stageScale(w float32) float32 {
 
 // stageLook is what sets the height of the stage's lines: the style, the
 // size of the text, the room the ball keeps above each line, and the size of
-// the window, which wraps them; whether the computer asks for more contrast,
+// the window, which wraps them; whether the look has its high contrast form,
 // which sets their inks; and their face.
 type stageLook struct {
 	style    settings.LyricStyle
@@ -267,7 +267,7 @@ func (s *shell) lyricStage() {
 		pg := s.newPage(panelPath)
 		ui.DynamicOn(func() stageKey {
 			set, w, in := s.prefs.Get(), size.Get(), safe.Get()
-			look := stageLook{lyricStyleOf(set.LyricsStyle).id, set.LyricsSize, set.LyricsBall, w.Width, w.Height, c.Preferences().HighContrast, s.look.Get().lyrics}
+			look := stageLook{lyricStyleOf(set.LyricsStyle).id, set.LyricsSize, set.LyricsBall, w.Width, w.Height, s.look.Get().strong, s.look.Get().lyrics}
 			return stageKey{look: look, track: s.curEntry.Get(), top: in.Top, bottom: in.Bottom, bar: bar.Get().Height}
 		}, func(key stageKey) { s.inPage(pg, func() { s.stageBody(key) }) })
 	})
@@ -394,6 +394,10 @@ func (s *shell) stageGround(t media.Track, st lyricStyle) {
 func (s *shell) coverBehind(e ui.Element, ground *movingGround, st lyricStyle, cover func() (c *bakedCover, none bool)) {
 	var c *bakedCover
 	accent := s.lk.accent
+	if st.strong {
+		e.Style(mygostyle.Background(mygostyle.RGB(0, 0, 0)))
+		return
+	}
 	e.Draw(func(p *ui.Painter, r ui.Rect) {
 		still := s.still()
 		ground.show(c, p.Now(), still)
@@ -472,6 +476,7 @@ func (s *shell) stageClose(top float32) {
 		mygostyle.Cursor(mygostyle.CursorPointer), mygostyle.TextColor(stageInk), s.hover(mygostyle.Background(stageInk.Alpha(0.16)))).
 		Label(locales.LyricsStageClose()).Tooltip(locales.LyricsStageCloseTip())
 	s.stageGlass(b)
+	s.stageRing(b)
 	b.Children(func() { ui.Icon(icon("close")).Style(mygostyle.FontSize(18)) })
 	b.OnClick(func() {
 		s.stageOpen().Set(false)
@@ -480,8 +485,12 @@ func (s *shell) stageClose(top float32) {
 
 // stageGlass lays b, a button of the stage, on glass, in a clear style: a
 // little of the ink, with a light along its edge that is brighter at the top.
+// In the high contrast form every style gives it a border.
 func (s *shell) stageGlass(b ui.Element) {
-	if lyricStyleOf(s.set.LyricsStyle).clear {
+	switch {
+	case s.lk.strong:
+		b.Style(mygostyle.BorderWidth(s.lk.line), mygostyle.BorderColor(stageDim))
+	case lyricStyleOf(s.set.LyricsStyle).clear:
 		b.Style(mygostyle.Background(stageInk.Alpha(0.12)), s.hover(mygostyle.Background(stageInk.Alpha(0.24))),
 			mygostyle.Shadow(mygostyle.BoxShadow{Y: 1, Color: stageInk.Alpha(0.2), Inset: true}, mygostyle.BoxShadow{Spread: 1, Color: stageInk.Alpha(0.07), Inset: true}))
 	}
@@ -493,9 +502,11 @@ func (s *shell) stageCredit(ly lyrics.Lyrics) {
 	if ly.Source == "" {
 		return
 	}
-	ui.RichText(func() {
-		s.creditParts(ly)
-	}).Style(mygostyle.FontSize(s.lk.captionSize()), mygostyle.TextColor(stageDim), mygostyle.Padding(16, 28))
+	s.stageLinks(func() {
+		ui.RichText(func() {
+			s.creditParts(ly)
+		}).Style(mygostyle.FontSize(s.lk.captionSize()), mygostyle.TextColor(stageDim), mygostyle.Padding(16, 28))
+	})
 }
 
 // lyricsEmpty says why there are no lyrics to show, in the panel's ink, or

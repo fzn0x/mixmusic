@@ -502,6 +502,7 @@ type shell struct {
 	cardLooks  map[string]*look
 	cardThemes []addons.Theme
 	cardLayout settings.Layout
+	cardStrong bool
 	// lowLayoutChoices are the layout designs' choices in Tiles' words.
 	lowLayoutChoices []choice
 	// find is the search of the settings.
@@ -811,7 +812,7 @@ func (s *shell) restyle() {
 	}
 	dark, one := fileMode(file)
 	if s.oneMode = one; one {
-		s.lk = newLook(s.set, s.inv.Themes, dark, s.artColor, file)
+		s.lk = newLook(s.worn(), s.inv.Themes, dark, s.artColor, file)
 		if s.lk.dark {
 			setAppearance(mygo.ThemeDark)
 		} else {
@@ -821,7 +822,7 @@ func (s *shell) restyle() {
 		if s.set.FollowSystem {
 			setAppearance(mygo.ThemeSystem)
 		}
-		s.lk = newLook(s.set, s.inv.Themes, isDark(), s.artColor, file)
+		s.lk = newLook(s.worn(), s.inv.Themes, isDark(), s.artColor, file)
 		switch {
 		case s.set.FollowSystem:
 		case s.lk.dark:

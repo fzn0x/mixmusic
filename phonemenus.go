@@ -213,7 +213,7 @@ func (s *shell) pinnedHead(words func()) {
 			return style.Of(style.Position(style.Absolute), style.Bottom(foot+tall), style.Left(left), style.Width(w), style.Height(0))
 		})).PassThrough(true).AccessHidden(true).Children(func() {
 			ui.Column().Style(style.Position(style.Absolute), style.Top(0), style.Left(0), style.Right(0), style.MinHeight(menuRowTall+menuPadY), style.Justify(style.Center), style.Padding(menuPadY+menuRowPadY, menuPadX+menuRowPadX, menuRowPadY),
-				style.Background(s.dialogGround()), style.Radius(s.menuRound(), s.menuRound(), 0, 0), style.BorderWidth(0, 0, 1, 0), style.BorderColor(k.border)).
+				style.Background(s.dialogGround()), style.Radius(s.menuRound(), s.menuRound(), 0, 0), style.BorderWidth(0, 0, k.line, 0), style.BorderColor(k.border)).
 				// It takes the taps, which would choose the row under it.
 				OnClick(func() {}).TabStop(false).Children(words)
 		})
@@ -339,7 +339,7 @@ func (s *shell) menuSheet() {
 		}, ui.PopoverMenuButtonOptions{
 			Placement: ui.Placement{Side: ui.SideTop, MatchWidth: true, Offset: 0.01, EdgeMargin: -1},
 			Open:      pm.open,
-			Panel:     style.Of(style.Background(s.dialogGround()), style.BorderWidth(0), style.Radius(round, round, 0, 0), style.Shadow(style.BoxShadow{})),
+			Panel:     style.Of(style.Background(s.dialogGround()), style.BorderWidth(0), k.topEdge(), style.Radius(round, round, 0, 0), style.Shadow(style.BoxShadow{})),
 			Item: style.Of(style.MinHeight(menuRowTall), style.Padding(menuRowPadY, menuRowPadX), style.FontSize(k.bodySize()+1), style.NoShrink(true),
 				style.Pressed(style.Background(k.press))),
 		})

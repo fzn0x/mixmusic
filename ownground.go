@@ -408,7 +408,7 @@ func (s *shell) panelFill(fill style.Color) style.Color {
 	s.prefs.Get()
 	s.ownVer.Get()
 	b := s.set.Background
-	if !b.Shows() || s.own.main.built == nil {
+	if s.lk.strong || !b.Shows() || s.own.main.built == nil {
 		return fill
 	}
 	return withAlpha(col(over(nrgba(fill), nrgba(s.lk.bg))), float64(b.Panels)/100)

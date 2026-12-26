@@ -42,10 +42,11 @@ func (s *shell) sidePanel() {
 		foot := func() float32 { return s.footRoom() + floatMargin }
 		panel.Style(mygostyle.MarginTop(s.topRoom), mygostyle.MarginBottom(foot), mygostyle.MarginStart(room(true)), mygostyle.MarginEnd(room(false)),
 			mygostyle.Radius(k.radius), mygostyle.Overflow(mygostyle.Clip))
+		k.outlined(panel)
 	default:
 		// A border's width of each side is a constant, not a function's.
-		panel.Style(mygostyle.BorderWidth(mygostyle.Pad(0, 0, 0, 1).Logical()),
-			mygostyle.When(swapped, mygostyle.BorderWidth(mygostyle.Pad(0, 1, 0, 0).Logical())), mygostyle.BorderColor(k.border))
+		panel.Style(mygostyle.BorderWidth(mygostyle.Pad(0, 0, 0, k.line).Logical()),
+			mygostyle.When(swapped, mygostyle.BorderWidth(mygostyle.Pad(0, k.line, 0, 0).Logical())), mygostyle.BorderColor(k.border))
 	}
 	landmark(panel, ui.RoleComplementary, func() string {
 		switch s.panel.Get() {
@@ -1012,7 +1013,7 @@ func (s *shell) lyricLineBody(l lyricLineOf) {
 		lit = -1
 	}
 	look := lineLook{on: synced && active >= 0 && !finding && !picking, focus: active, way: s.set.LyricsOthers,
-		still: l.still, reading: l.reading, sheet: o.sheet}
+		still: l.still, reading: l.reading, sheet: o.sheet, strong: k.strong}
 	var brk lyricsBreak
 	if resting {
 		brk, _ = s.breakNow(t, ly, active)
@@ -1138,7 +1139,7 @@ func (s *shell) lyricLineBody(l lyricLineOf) {
 	// A line found shows the accent behind it, the current one more.
 	if finding {
 		if a := f.tint(i); a > 0 {
-			p.Style(mygostyle.Background(k.accent.Alpha(a)), mygostyle.Radius(k.radiusSm))
+			p.Style(mygostyle.Background(k.tint(a)), mygostyle.Radius(k.radiusSm))
 		}
 	}
 	// A line plays the song from there, once it plays: a song that

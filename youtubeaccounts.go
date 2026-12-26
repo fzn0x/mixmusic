@@ -212,7 +212,7 @@ func (s *shell) youtubeAccountButton() {
 			s.menuOn(b, s.youtubeAccountMenu)
 			return
 		}
-		b.PopoverMenuButton(s.youtubeAccountMenu, ui.PopoverMenuButtonOptions{Placement: ui.Placement{Side: ui.SideBottom, Align: style.End}, Open: open})
+		b.PopoverMenuButton(s.youtubeAccountMenu, ui.PopoverMenuButtonOptions{Placement: ui.Placement{Side: ui.SideBottom, Align: style.End}, Open: open, Panel: k.edge()})
 		wordRole(b, ui.RoleMenuButton)
 	})
 }
@@ -261,10 +261,10 @@ func (s *shell) youtubeAccountMenu(m *ui.Menu) {
 				ui.Column().Style(style.Gap(2), style.MinWidth(0)).Children(func() {
 					ui.Text(ch.Name).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.MinWidth(0))
 					if line != "" {
-						ui.Text(line).Style(style.FontSize(k.captionSize()), style.Opacity(0.7), style.SingleLine(true), style.MinWidth(0))
+						ui.Text(line).Style(style.FontSize(k.captionSize()), style.Opacity(k.quiet(0.7)), style.SingleLine(true), style.MinWidth(0))
 					}
 					if why != "" {
-						ui.Text(why).Style(style.FontSize(k.captionSize()), style.Opacity(0.7), style.SingleLine(true), style.MinWidth(0))
+						ui.Text(why).Style(style.FontSize(k.captionSize()), style.Opacity(k.quiet(0.7)), style.SingleLine(true), style.MinWidth(0))
 					}
 				})
 			})

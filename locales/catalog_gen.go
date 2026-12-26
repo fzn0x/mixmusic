@@ -31082,6 +31082,86 @@ func (msgs Messages) HiddenWhyOwn() string {
 	return Catalog.Format(msgs.locale, "hiddenWhyOwn", nil)
 }
 
+// HighContrastDescription says "Solid colours, strong borders and nothing behind the words, in every theme and layout. Text has a contrast of 7:1 or …"
+// in the language the app shows.
+//
+// The description of High contrast, in Settings › Appearance › Theme:
+// what the choice On does, and Follow the computer while the system asks
+// for more contrast. 7:1 is the ratio of WCAG's highest level, AAA.
+func HighContrastDescription() string {
+	return Catalog.Say("highContrastDescription", nil)
+}
+
+// HighContrastDescription says "Solid colours, strong borders and nothing behind the words, in every theme and layout. Text has a contrast of 7:1 or …"
+// in the language of msgs.
+//
+// The description of High contrast, in Settings › Appearance › Theme:
+// what the choice On does, and Follow the computer while the system asks
+// for more contrast. 7:1 is the ratio of WCAG's highest level, AAA.
+func (msgs Messages) HighContrastDescription() string {
+	return Catalog.Format(msgs.locale, "highContrastDescription", nil)
+}
+
+// HighContrastOff says "Off"
+// in the language the app shows.
+//
+// The last of the three choices of High contrast, in Settings ›
+// Appearance › Theme: never, whatever the system asks for.
+func HighContrastOff() string {
+	return Catalog.Say("highContrastOff", nil)
+}
+
+// HighContrastOff says "Off"
+// in the language of msgs.
+//
+// The last of the three choices of High contrast, in Settings ›
+// Appearance › Theme: never, whatever the system asks for.
+func (msgs Messages) HighContrastOff() string {
+	return Catalog.Format(msgs.locale, "highContrastOff", nil)
+}
+
+// HighContrastOn says "On"
+// in the language the app shows.
+//
+// The second of the three choices of High contrast, in Settings ›
+// Appearance › Theme, between Follow the computer
+// (appearanceFollowComputer) and Off: always.
+func HighContrastOn() string {
+	return Catalog.Say("highContrastOn", nil)
+}
+
+// HighContrastOn says "On"
+// in the language of msgs.
+//
+// The second of the three choices of High contrast, in Settings ›
+// Appearance › Theme, between Follow the computer
+// (appearanceFollowComputer) and Off: always.
+func (msgs Messages) HighContrastOn() string {
+	return Catalog.Format(msgs.locale, "highContrastOn", nil)
+}
+
+// HighContrastTitle says "High contrast"
+// in the language the app shows.
+//
+// The label of the three choices, Follow the computer, On and Off, in
+// Settings › Appearance › Theme, of whether the theme takes a form of
+// high contrast, as Windows' contrast themes and Increase contrast on other
+// systems ask for.
+func HighContrastTitle() string {
+	return Catalog.Say("highContrastTitle", nil)
+}
+
+// HighContrastTitle says "High contrast"
+// in the language of msgs.
+//
+// The label of the three choices, Follow the computer, On and Off, in
+// Settings › Appearance › Theme, of whether the theme takes a form of
+// high contrast, as Windows' contrast themes and Increase contrast on other
+// systems ask for.
+func (msgs Messages) HighContrastTitle() string {
+	return Catalog.Format(msgs.locale, "highContrastTitle", nil)
+}
+
 // HomeAddSpotify says "Add Spotify"
 // in the language the app shows.
 func HomeAddSpotify() string {

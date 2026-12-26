@@ -195,7 +195,7 @@ func (s *shell) moreButtonOf(key, text, label string) ui.Element {
 		b.Style(style.BorderWidth(2), style.BorderColor(k.outline), s.hover(style.Background(k.hover)),
 			style.Pressed(style.Background(k.text), style.BorderColor(k.text), style.TextColor(k.bg)))
 	default:
-		b.Style(style.Background(k.surface2), style.BorderWidth(1), style.BorderColor(k.border),
+		b.Style(style.Background(k.surface2), style.BorderWidth(k.line), style.BorderColor(k.border),
 			s.hover(style.Background(k.surface3), style.BorderColor(k.outline)), style.Pressed(style.Background(k.press), style.BorderColor(k.border)))
 	}
 	b.Style(style.TextColor(ink))

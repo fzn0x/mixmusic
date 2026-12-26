@@ -311,6 +311,7 @@ func (s *shell) tagChip(key, label, dot string, on, toggle bool, glyph string, o
 		b.Style(style.Background(k.surface2), s.hover(style.Background(k.surface2.Mix(k.text, 0.08))), style.Pressed(style.Background(k.surface3)))
 	}
 	b.Style(style.TextColor(ink))
+	k.outlined(b)
 	b.OnClick(onClick)
 	b.Children(func() {
 		switch {

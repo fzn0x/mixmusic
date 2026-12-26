@@ -297,7 +297,8 @@ func (s *shell) tagDialog() {
 				field := func(key, label string, value *ui.Signal[string], width float32, focus bool) {
 					ui.Row().Style(style.Gap(16), style.Align(style.Center)).Children(func() {
 						ui.Text(label).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Width(112), style.NoShrink(true))
-						in := ui.TextInput(value).OnSubmit(save).Key("tags-"+key).Label(label).Style(style.Width(width), style.Shrink(1), style.MinWidth(0))
+						in := ui.TextInput(value).OnSubmit(save)
+						s.field(in.Element).Key("tags-"+key).Label(label).Style(style.Width(width), style.Shrink(1), style.MinWidth(0))
 						if focus {
 							in.AutoFocus()
 						}

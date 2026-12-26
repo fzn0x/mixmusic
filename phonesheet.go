@@ -18,11 +18,12 @@ const sheetGoes = 400 * time.Millisecond
 //
 // It is MyGo's mobile.Sheet (MIT License, Copyright (c) 2026 MyGo
 // contributors) at one height, o.DetentsFunc's first, in o.Background and
-// named o.Label, but for when a finger closes it (sheetCloses). MyGo's
-// goes to the nearest of where it rests and closed: on a tall phone, that
-// took half the screen, and a swipe of 160 DIPs at 1,500 a second left it
-// open (#1230). It can go once MyGo's sheets close by such a swipe.
-func phoneSheet(open *ui.Signal[bool], o mobile.SheetOptions, content func()) {
+// named o.Label, with the border edge, but for when a finger closes it
+// (sheetCloses). MyGo's goes to the nearest of where it rests and closed: on
+// a tall phone, that took half the screen, and a swipe of 160 DIPs at 1,500 a
+// second left it open (#1230). It can go once MyGo's sheets close by such a
+// swipe.
+func phoneSheet(open *ui.Signal[bool], o mobile.SheetOptions, edge style.Attr, content func()) {
 	c := ui.Current()
 	radius := float32(28)
 	if mobile.Current() == mobile.Cupertino {
@@ -90,7 +91,7 @@ func phoneSheet(open *ui.Signal[bool], o mobile.SheetOptions, content func()) {
 					return style.Of(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Bottom(0), style.Height(style.Percent(height()*100)),
 						style.Background(o.Background), style.Radius(radius), style.Shadow(style.BoxShadow{Y: -2, Blur: 16, Color: style.RGBA(0, 0, 0, 0.18)}),
 						style.Y(d.at.Get()), style.TranslatePercent(0, rest), style.Scale(1), ui.Animate(moves()))
-				})).Label(o.Label).OnClick(func() {}) // clicks in it stay in it
+				}), edge).Label(o.Label).OnClick(func() {}) // clicks in it stay in it
 				d.landsOn(withRole(panel, ui.RoleDialog))
 				panel.DragAxis(style.Vertical).OnPointer(func(ev ui.PointerEvent) {
 					// A finger that comes down on it as it goes holds nothing:

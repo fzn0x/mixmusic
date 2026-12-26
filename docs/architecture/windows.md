@@ -303,6 +303,18 @@ belongs to its main thread: what finishes elsewhere comes back through
   artwork. The Material themes make their colours of a seed in HCT
   (`material.go`, `internal/hct`, a port of Material Color Utilities),
   unless a colour file gives them.
+- **High contrast** (`strongcontrast.go`): `worn` resolves the setting
+  Contrast, which can follow the system (`mygo.Theme.Preferences`), before
+  `newLook` makes the look, whose `strong` says it has the high contrast
+  form. `palette.strengthen` moves the theme's colours until every ink reads
+  at 7:1 on every surface, `strengthenLayout` lays out the Glass layout with
+  solid panes, and `wholeGround` and `nowGroundPaint` paint nothing. What
+  draws a border takes its width from `look.line`, and what floats without
+  one gets it from `look.outlined`, or `look.fieldEdge`, which rings a text
+  field inside its edge as well. The full-screen lyrics are black in every
+  theme, so their controls are ringed in their own ink (`stageRing`). A change
+  of the system's setting comes by `mygo.Theme.OnUpdated`, which phones send
+  for others of their settings only.
 - **The now playing ground** (`nowground.go`), in every theme: on the now
   playing page, `groundPaint` paints the ground of the cover the settings
   choose for the layout (`LayoutGround`: the Glass layout has one of its own)

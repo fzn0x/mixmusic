@@ -23,7 +23,9 @@ func (s *shell) remoteHandOver(id string, v app.RemoteView) {
 	k := &s.lk
 	name := v.Computer.Name
 	t := cur.Track
-	ui.Row().Style(style.Gap(12), style.Align(style.Center), style.MaxWidth(640), style.Padding(12, 16), style.Radius(k.radiusSm), style.Background(k.surface)).Children(func() {
+	card := ui.Row().Style(style.Gap(12), style.Align(style.Center), style.MaxWidth(640), style.Padding(12, 16), style.Radius(k.radiusSm), style.Background(k.surface))
+	k.outlined(card)
+	card.Children(func() {
 		s.cover("remote-here-cover", t.Artwork, 40, false)
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
 			ui.Text(deviceWords(locales.HandoverOnComputer, locales.HandoverOnComputerDevice)).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted))

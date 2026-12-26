@@ -277,12 +277,13 @@ func (s *shell) groupWith(title string, links, rows func()) {
 		if why != "" {
 			ui.Text(why).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(720), style.Padding(0, 0, 8))
 		}
-		group := ui.Column().Dividers(style.Rule{Width: 1, Color: k.border})
+		group := ui.Column().Dividers(style.Rule{Width: k.line, Color: k.border})
 		if k.cards {
 			group.Style(style.Background(k.surface), style.Radius(k.radiusSm+k.cardPad()), style.Padding(4, 2*k.cardPad()))
+			k.outlined(group)
 		}
 		if why != "" {
-			group.Style(style.Opacity(asideOpacity))
+			group.Style(style.Opacity(k.aside()))
 			s.asideWhy = ""
 			defer func() { s.asideWhy = why }()
 		}
@@ -352,7 +353,7 @@ func (s *shell) settingRow(text func(ui.Element), control func()) {
 	narrow := func() bool { return size.Get().Width < phoneWidth }
 	row := ui.Row().Style(style.Gap(24), style.Padding(14, 0), style.When(narrow, style.GapY(10), style.Wrap(true)))
 	if s.asideWhy != "" {
-		row.Style(style.Opacity(asideOpacity))
+		row.Style(style.Opacity(s.lk.aside()))
 	}
 	row.Children(func() {
 		text(ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(4), style.When(narrow, style.Basis(0), style.MinWidth(style.Percent(75)))))
@@ -386,7 +387,7 @@ func (s *shell) settingInput(key, saved string, commit func(string)) (*ui.TextIn
 	if kind, ok := settingKeyboards[key]; ok {
 		s.keyboard(in, kind)
 	} else {
-		unhovered(s.keepsClear(in.Element))
+		unhovered(s.field(in.Element))
 	}
 	done := func() {
 		if v := strings.TrimSpace(d.text.Peek()); v != saved {

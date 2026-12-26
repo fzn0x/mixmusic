@@ -106,7 +106,7 @@ func (s *shell) queuePickRow(row ui.Element, uid, rowKey string, current bool) {
 		return
 	}
 	picked := func() bool { return s.queuePickSet().Has(uid) }
-	row.Style(style.When(picked, style.Background(k.accent.Alpha(0.16))), s.hoverWhile(picked, style.Background(k.accent.Alpha(0.24))))
+	row.Style(style.When(picked, style.Background(k.picked(false))), s.hoverWhile(picked, style.Background(k.picked(true))))
 }
 
 // queuePickBox is the check box at the start of the entry it, while

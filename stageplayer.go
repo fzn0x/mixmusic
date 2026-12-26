@@ -87,7 +87,7 @@ func (s *shell) stageQuality(side style.Alignment) {
 		slot.Children(func() {
 			ui.DynamicOn(s.qualityPlaying, func(q app.AudioQuality) {
 				if marks := qualityMarks(q); len(marks) > 0 {
-					s.qualityButton("stage-quality", q, marks, stageBadge)
+					s.stageRing(s.qualityButton("stage-quality", q, marks, stageBadge))
 				}
 			})
 		})
@@ -132,6 +132,7 @@ func (s *shell) stageSeekLine(b seekBar, pad float32) ui.Element {
 	sl := s.tellsPlace(ui.SliderBase(b.at, func() float64 { return 0 }, most).Key("seek").KeepFocus().
 		Style(style.Height(20), style.Grow(1), style.MinWidth(0), style.Padding(0, pad)).
 		Label(locales.PlayerSeek()), b.at, most, func(at float64) string { return seekWords(at, b.dur.Get()) })
+	s.stageRing(sl)
 	over, held := ui.NewSignal(false), ui.NewSignal(false)
 	sl.OnPress(held.Set)
 	s.markTip(sl, func() time.Duration { return b.dur.Get() }, pad, false, over.Set)
@@ -149,7 +150,11 @@ func (s *shell) stageSeekLine(b seekBar, pad float32) ui.Element {
 	return sl.Draw(func(p *ui.Painter, r ui.Rect) {
 		high := stageLineLow + (stageLineHigh-stageLineLow)*thick.Peek()
 		line := ui.Rect{X: r.X + pad, Y: r.Y + (r.H-high)/2, W: r.W - 2*pad, H: high}
-		p.Fill(line, stageInk.Alpha(0.24), high/2)
+		rest := float32(0.24)
+		if s.lk.strong {
+			rest = 0.5
+		}
+		p.Fill(line, stageInk.Alpha(rest), high/2)
 		share := float32(min(max(b.at.Peek()/max(b.dur.Peek().Seconds(), 1), 0), 1))
 		p.Clip(line, high/2, func() {
 			p.Fill(ui.Rect{X: line.X, Y: line.Y, W: line.W * share, H: high}, stageInk.Alpha(0.9), 0)

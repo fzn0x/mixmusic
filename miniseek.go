@@ -174,7 +174,7 @@ func (s *shell) miniSeek(w float32) {
 		return miniTip{label, tw, min(max(x-tw/2, 2), w-tw-2)}
 	})
 	ui.Show(func() bool { return held.Get() || over.Get() && !loading.Get() }, func() {
-		ui.Box().Key("mini-seek-time").Style(style.Position(style.Absolute), style.Left(func() float32 { return tip.Get().x }), style.Bottom(miniSeekRoom+2), style.Width(func() float32 { return tip.Get().w }), style.Height(20), style.Radius(k.radiusSm), style.Background(k.raised), style.BorderWidth(1), style.BorderColor(k.border), style.Align(style.Center), style.Justify(style.Center)).PassThrough(true).AccessHidden(true).Children(func() {
+		ui.Box().Key("mini-seek-time").Style(style.Position(style.Absolute), style.Left(func() float32 { return tip.Get().x }), style.Bottom(miniSeekRoom+2), style.Width(func() float32 { return tip.Get().w }), style.Height(20), style.Radius(k.radiusSm), style.Background(k.raised), style.BorderWidth(k.line), style.BorderColor(k.border), style.Align(style.Center), style.Justify(style.Center)).PassThrough(true).AccessHidden(true).Children(func() {
 			ui.Text(func() string { return tip.Get().label }).Style(style.FontSize(k.captionSize()), style.FontFeatures("tnum"), style.TextColor(k.text), style.SingleLine(true))
 		})
 	})

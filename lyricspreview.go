@@ -71,7 +71,7 @@ func previewWordsOf(line int) []lyrics.Word {
 // lines are made again, each coming from where the line before put it.
 func (s *shell) lyricPreview() {
 	c := ui.Current()
-	style := s.lk.lyricStyle(s.set.LyricsStyle)
+	style := s.lk.lyricStyle(s.set.LyricsStyle).in(s.lk.strong)
 	box := ui.Box().Key("lyric-preview").Style(mygostyle.Height(previewHeight), mygostyle.MaxWidth(560), mygostyle.Margin(14, 0), mygostyle.Radius(14), mygostyle.Overflow(mygostyle.Clip),
 		mygostyle.Background(mygostyle.RGB(0, 0, 0))).Label(locales.LyricsPreviewLabel())
 	// The ground is the cover playing, as it changes and loads. The one it
@@ -115,7 +115,7 @@ func (s *shell) lyricPreview() {
 		}
 		ui.DynamicOn(func() looks {
 			tick.Get()
-			return looks{int(at() / previewLineFor), s.stage.flatLines().Get(), c.Preferences().HighContrast}
+			return looks{int(at() / previewLineFor), s.stage.flatLines().Get(), s.look.Get().strong}
 		}, func(now looks) {
 			active, was := now.active, shown
 			shown = active

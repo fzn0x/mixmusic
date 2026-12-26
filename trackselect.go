@@ -200,9 +200,9 @@ func (s *shell) pickTint(key, id string, hovered func() bool) (style.Color, bool
 		return style.Color{}, false
 	}
 	if hovered() {
-		return s.lk.accent.Alpha(0.24), true
+		return s.lk.picked(true), true
 	}
-	return s.lk.accent.Alpha(0.16), true
+	return s.lk.picked(false), true
 }
 
 // pickBox is the check box at the start of the row of t, at i of the list

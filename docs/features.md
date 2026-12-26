@@ -612,6 +612,7 @@ Finding and changing settings, the keyboard, and MixMusic in your language.
 - **Questions as alerts.** Shows a question asked before an action, such as Reset settings, as an alert a screen reader reads with its message, which a click outside doesn't dismiss. *Built in* · since 0.5.6
 - **[Lists by the arrow keys](settings.md#arrows-space-and-the-other-keys).** Makes a list of songs or episodes, or Up next, one stop of Tab however long it is, with Up, Down, Page Up, Page Down, Home and End to go through its rows, Enter to play one, and Right for its buttons. A TV's remote goes through them the same way. *Keyboard, a TV's remote* · since 0.5.17
 - **Keyboard for every control.** Reaches every control with Tab and the arrow keys, closes panels and dialogs with Escape, and marks the control that has the focus. *Built in* · since 0.5.0
+- **[High contrast](look-and-feel.md#high-contrast).** Gives every theme and layout solid colours, strong borders, a wide focus ring and text at 7:1 or more, with nothing behind the words, while the system asks for more contrast or always. *Settings › Appearance › Theme* · since 0.5.17
 - **Readable accents.** Shifts an accent, from the artwork or of your own, until it reads on the theme's background, at 4.5:1 for small text in the Expressive layout. *Settings › Appearance › Colour and type* · since 0.5.0
 
 ## Backups, import and export

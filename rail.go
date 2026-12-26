@@ -568,7 +568,7 @@ func (s *shell) liveTile(collapsed bool) {
 	ui.DynamicOn(s.curEntry.Get, func(e entryNow) {
 		if e.uid == "" {
 			if !collapsed {
-				ui.Column().Style(style.Padding(12, 0), style.BorderColor(k.rule), style.NoShrink(true), style.BorderWidth(1, 0, 0, 0)).Children(func() {
+				ui.Column().Style(style.Padding(12, 0), style.BorderColor(k.rule), style.NoShrink(true), style.BorderWidth(k.line, 0, 0, 0)).Children(func() {
 					ui.Text(k.words(locales.RailNothingPlaying())).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 				})
 			}

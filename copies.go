@@ -232,7 +232,7 @@ func (s *shell) copyRow(v *copiesView, i int, cp localfiles.Copy, unlink bool) {
 			ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
 				ui.Text(copyFormat(cp)).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.MinWidth(0))
 				if cp.Best && unlink {
-					ui.Text(locales.CopiesPlays()).Style(style.FontSize(k.captionSize()), style.TextColor(k.accent), style.Padding(0, 6), style.BorderWidth(1), style.BorderColor(k.accent), style.Radius(k.radiusSm), style.NoShrink(true))
+					ui.Text(locales.CopiesPlays()).Style(style.FontSize(k.captionSize()), style.TextColor(k.accent), style.Padding(0, 6), style.BorderWidth(k.line), style.BorderColor(k.accent), style.Radius(k.radiusSm), style.NoShrink(true))
 				}
 				if cp.Linked {
 					ui.Text(locales.CopiesLinkedByHand()).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.NoShrink(true))

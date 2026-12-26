@@ -43,6 +43,7 @@ func (s *shell) stageGlyph(key string, shape func() *ui.SVG, label func() string
 		b.Style(style.TextColor(stageInk), s.hover(style.Background(stageInk.Alpha(0.16))), style.Pressed(style.Background(stageInk.Alpha(0.28))))
 		s.stageGlass(b)
 	}
+	s.stageRing(b)
 	b.Style(s.pressLook(0.9, 0))
 	b.Children(func() { ui.Icon(shape).Style(style.FontSize(glyph)) })
 	return b
@@ -102,9 +103,11 @@ func (s *shell) stageQueueCover(i int, it player.Item, rank int, size float32) {
 	if it.Skip != "" {
 		op = min(op, 0.35)
 	}
+	op = s.lk.quiet(op)
 	b := s.buttonBase().Key("stage-q-"+it.UID).Style(style.Width(size), style.Height(size), style.NoShrink(true), style.Radius(10), style.Overflow(style.Clip), style.Cursor(style.CursorPointer),
 		style.Opacity(op), s.hover(style.Opacity(1), style.BorderWidth(2), style.BorderColor(stageInk))).
 		Label(locales.TracksPlay(t.Title)).Tooltip(t.Title + " · " + names(t.Artists))
+	s.stageRing(b)
 	b.Children(func() { s.cover("stage-q-cover-"+it.UID, t.Artwork, size, false) })
 	b.OnClick(func() {
 		s.p.PlayAt(i)

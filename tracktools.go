@@ -210,7 +210,7 @@ func (s *shell) filterBox(key, placeholder, label string, query *ui.Signal[strin
 	var in *ui.TextInputElement
 	box.Children(func() {
 		ui.Icon(icon("search")).Style(style.FontSize(16), style.TextColor(k.muted))
-		in = s.keyboard(ui.TextInputBase(query), fieldFind).Placeholder(k.sentence(placeholder))
+		in = s.keyboardIn(ui.TextInputBase(query), fieldFind).Placeholder(k.sentence(placeholder))
 		in.Key(key).Style(style.Grow(1), style.MinWidth(0), style.FontSize(k.bodySize())).Label(label).
 			OnKey(func(ev ui.KeyEvent) bool {
 				// Escape clears what was typed, and goes on once it's clear.
@@ -225,6 +225,7 @@ func (s *shell) filterBox(key, placeholder, label string, query *ui.Signal[strin
 			s.focusMoved(in.Element)
 		}
 	})
+	k.fieldEdge(box, in.Focused, k.round(36))
 	if k.tonal {
 		box.Style(style.Background(k.surface2), style.BorderWidth(2), style.BorderColor(func() style.Color {
 			if in.Focused() {

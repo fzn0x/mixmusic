@@ -146,8 +146,10 @@ func (p *palette) glassTonal(dark bool) color.NRGBA {
 }
 
 // rimmed gives e the light that a sheet of glass catches along its edge, in the
-// Glass layout: a line at its top, and a fainter one all around.
+// Glass layout: a line at its top, and a fainter one all around. In the high
+// contrast form it has a border.
 func (k *look) rimmed(e ui.Element) {
+	k.outlined(e)
 	if k.glass {
 		e.Style(glassRim(k.dark))
 	}
@@ -320,7 +322,7 @@ func (s *shell) veiled(paint func(p *ui.Painter, r ui.Rect)) func(p *ui.Painter,
 func (s *shell) menuFace(e ui.Element) {
 	k := &s.lk
 	if !k.glass {
-		e.Style(style.Radius(k.radiusSm), style.Background(k.raised), style.BorderWidth(1), style.BorderColor(k.border))
+		e.Style(style.Radius(k.radiusSm), style.Background(k.raised), style.BorderWidth(k.line), style.BorderColor(k.border))
 		return
 	}
 	e.Style(style.Radius(k.radiusMd)).Material(pane{s: s, blur: menuBlur, tint: k.pane})

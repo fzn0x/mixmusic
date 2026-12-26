@@ -122,9 +122,18 @@ func (s *shell) pressLook(scale, still float32) style.Attr {
 	return style.Of(style.Pressed(style.Scale(scale)), ui.Animate(&ui.Transition{Pose: true, Animation: k.spring(true)}))
 }
 
-// dim is the look of a disabled round button, which shows less than MyGo's
-// other disabled controls: they show at half their opacity.
-var dim = style.Disabled(style.Opacity(0.225))
+// dimmed is how a round button shows disabled, less than MyGo's other disabled
+// controls do: they show at half their opacity.
+const dimmed = 0.225
+
+// dim shows a control at a of its opacity while it is disabled, or, in the high
+// contrast form, as strong as MyGo's own.
+func (k *look) dim(a float32) style.Attr {
+	if k.strong {
+		a = k.theme.DisabledOpacity
+	}
+	return style.Disabled(style.Opacity(a))
+}
 
 // iconButton is a 32px button of an icon, in muted ink, which turns to ink
 // over a tint on hover, and to the accent when on, over a dot. One that a
@@ -238,7 +247,7 @@ func (s *shell) roundLive(key string, name, label func() string, main bool, disa
 		look = style.Of(style.BorderWidth(2), style.BorderColor(k.outline), style.TextColor(k.text), s.hover(style.Background(k.hover)),
 			style.Pressed(style.Background(k.text), style.BorderColor(k.text), style.TextColor(k.bg)))
 	}
-	b := s.buttonBase().Style(style.Width(size), style.Height(size), style.Radius(size/2), style.Cursor(style.CursorPointer), look, dim).
+	b := s.buttonBase().Style(style.Width(size), style.Height(size), style.Radius(size/2), style.Cursor(style.CursorPointer), look, k.dim(dimmed)).
 		Label(label).Tooltip(label).Disabled(disabled)
 	if key != "" {
 		b = b.Key(key)
@@ -329,7 +338,9 @@ func (s *shell) checkboxOf(on *ui.Signal[bool], label string) ui.Element {
 	return tellsOn(s.pointerKeys(ui.Checkbox(on, label)), on)
 }
 func (s *shell) selectOf(chosen *ui.Signal[string], options []string) ui.Element {
-	return remoteLeaves(unhovered(s.pointerKeys(ui.Select(chosen, options))), false)
+	el := remoteLeaves(unhovered(s.pointerKeys(ui.Select(chosen, options))), false)
+	s.lk.outlined(el)
+	return el
 }
 func (s *shell) linkOf(label, url string) ui.Element {
 	l := unhovered(s.pointerKeys(ui.Link(label, url)))
@@ -631,6 +642,7 @@ func (s *shell) chipsRow(pivots []string, counts []int, end func(), selected *ui
 				style.Background(k.surface2), style.TextColor(k.text), s.hover(style.Background(k.surface2.Mix(k.text, 0.08))), style.Pressed(style.Background(k.surface3)),
 				s.hoverWhile(on, style.Background(k.selected)), style.When(on, style.Background(k.selected), style.TextColor(k.selectedText), style.Pressed(style.Background(k.selected))),
 				s.pressLook(0.95, 0)).Label(p)
+			k.outlined(b)
 			if row == chipsFill {
 				// From its own width, as what grows starts from none: it
 				// goes to the next line before its name is cut.
@@ -640,7 +652,7 @@ func (s *shell) chipsRow(pivots []string, counts []int, end func(), selected *ui
 			b.Children(func() {
 				ui.Text(k.sentence(p)).Style(style.FontSize(k.smallSize()), style.SingleLine(true), k.labelAttr())
 				if i < len(counts) && counts[i] >= 0 {
-					ui.Text(count(counts[i])).Style(style.FontSize(k.captionSize()), style.Opacity(0.8), style.FontFeatures("tnum"))
+					ui.Text(count(counts[i])).Style(style.FontSize(k.captionSize()), style.Opacity(k.quiet(0.8)), style.FontFeatures("tnum"))
 				}
 			})
 		}
@@ -668,7 +680,7 @@ func (s *shell) sectionHead(title string, links func()) (t ui.Element) {
 		})
 		return t
 	}
-	ui.Row().Style(style.Margin(0, 0, 16), style.Padding(0, 0, 8), style.Gap(16), style.Align(style.End), style.BorderColor(k.rule), style.BorderWidth(0, 0, 1, 0)).Children(func() {
+	ui.Row().Style(style.Margin(0, 0, 16), style.Padding(0, 0, 8), style.Gap(16), style.Align(style.End), style.BorderColor(k.rule), style.BorderWidth(0, 0, k.line, 0)).Children(func() {
 		t = heading(ui.Text(k.words(title)).Style(style.FontSize(k.titleSize()), style.FontWeight(300), style.Font(k.display), style.LetterSpacing(-0.02*k.titleSize()), style.TextColor(k.text), style.SingleLine(true), style.Grow(1), style.MinWidth(0)), 2)
 		if links != nil {
 			ui.Row().Style(style.Gap(16), style.NoShrink(true), style.Padding(0, 0, 4)).Children(links)
@@ -689,10 +701,21 @@ func (s *shell) link(key, label string, run func()) ui.Element {
 // alertFill is the fill of the panels that tell of a problem: a little of
 // their colour, on the ground, or over it in the Glass layout.
 func (k *look) alertFill() style.Color {
+	if k.strong {
+		return k.bg
+	}
 	if k.glass {
 		return k.danger.Alpha(0.14)
 	}
 	return k.danger.Alpha(0.12).Over(k.bg)
+}
+
+// alertLine is the colour of their border.
+func (k *look) alertLine() style.Color {
+	if k.strong {
+		return k.danger
+	}
+	return k.danger.Alpha(0.45)
 }
 
 // alert tells of a problem in a coral panel, with what to do about it. Screen
@@ -711,7 +734,7 @@ func (s *shell) alertMet(title, message string, actions func()) ui.Element {
 // alertPanel is the panel of alert, or of alertMet while met.
 func (s *shell) alertPanel(title, message string, actions func(), met bool) ui.Element {
 	k := &s.lk
-	return ui.Column().Style(style.Padding(16), style.Gap(12), style.Background(k.alertFill()), style.BorderWidth(1), style.BorderColor(k.danger.Alpha(0.45)), style.Radius(k.radiusSm)).Children(func() {
+	return ui.Column().Style(style.Padding(16), style.Gap(12), style.Background(k.alertFill()), style.BorderWidth(k.line), style.BorderColor(k.alertLine()), style.Radius(k.radiusSm)).Children(func() {
 		words := ui.Column().Style(style.Gap(12))
 		if met {
 			s.errorAlert(words, func() string { return strings.TrimSpace(sentenceOf(title) + " " + message) })
@@ -876,7 +899,7 @@ func (s *shell) loading() {
 // to try again, and the proxy's settings when it failed at the proxy.
 func (s *shell) problem(err error, retry func()) {
 	k := &s.lk
-	ui.Column().Style(style.Padding(16), style.Gap(12), style.Background(k.alertFill()), style.BorderWidth(1), style.BorderColor(k.danger.Alpha(0.45)), style.Radius(k.radiusSm), style.AlignSelf(style.Stretch)).Children(func() {
+	ui.Column().Style(style.Padding(16), style.Gap(12), style.Background(k.alertFill()), style.BorderWidth(k.line), style.BorderColor(k.alertLine()), style.Radius(k.radiusSm), style.AlignSelf(style.Stretch)).Children(func() {
 		s.alertText(errorText(err)).Style(style.FontSize(k.bodySize()), style.TextColor(k.text))
 		if retry != nil {
 			s.button("retry", locales.WidgetsTryAgain(), false).OnClick(retry)
@@ -941,7 +964,7 @@ func (s *shell) choicesOf(key, label string, selected *ui.Signal[int], options [
 		for i, o := range options {
 			on := func() bool { return selected.Get() == i }
 			b := s.buttonBase().Style(style.Gap(14), style.Padding(10, 12), style.Radius(k.radiusSm), style.Justify(style.Start), style.Align(style.Start), style.Cursor(style.CursorPointer),
-				style.Disabled(style.Opacity(0.25))).Label(o.title).Description(o.description).Disabled(o.disabled)
+				k.dim(0.25)).Label(o.title).Description(o.description).Disabled(o.disabled)
 			if !o.disabled {
 				b.Style(s.hover(style.Background(k.hover)))
 			}
@@ -1039,6 +1062,18 @@ func (s *shell) segmented(key, label string, selected *ui.Signal[int], changed f
 			}
 			if k.pill {
 				part.Style(style.Radius(17))
+			}
+			if k.strong {
+				// The track would clip a ring around it, and the one chosen is as
+				// dark or light as the ring's ink.
+				part.FocusRingOffset(-k.theme.FocusRingWidth)
+				ui.Effect(func() {
+					ink := k.text
+					if on() {
+						ink = k.selectedText
+					}
+					part.FocusRingColor(ink)
+				})
 			}
 			part.OnClick(func() {
 				if selected.Peek() == i {

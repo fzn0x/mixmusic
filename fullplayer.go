@@ -437,6 +437,13 @@ func (s *shell) fullOverVideo(t, rec media.Track, w, h, footH float32, foot *ui.
 		band.Repaint()
 	})
 	band.Draw(func(p *ui.Painter, r ui.Rect) {
+		if k.strong {
+			// Solid, from a little above the names, with a line at its top.
+			r.Y, r.H = r.Y+2*pad, r.H-2*pad
+			p.Fill(r, withAlpha(bg, float64(fade.Peek())), 0)
+			p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W, H: k.line}, k.border.Alpha(fade.Peek()), 0)
+			return
+		}
 		p.FillGradient(r, ui.LinearGradient{From: withAlpha(bg, 0), To: withAlpha(bg, 0.92*float64(fade.Peek())), Angle: 180}, 0)
 	})
 	// The lyrics on the video rise above the band: once it is laid out, the
@@ -564,9 +571,14 @@ func (s *shell) fullClose(w float32, fade func() float32) {
 	box := ui.Box().Key("full-close").Style(style.Position(style.Absolute), style.Top(pad/2), style.InsetEnd(pad/2), style.Opacity(fade))
 	s.fullHold(box)
 	box.Children(func() {
-		s.iconButton("full-close-button", "close", locales.FullPlayerClose(), false, 20).OnClick(func() {
+		b := s.iconButton("full-close-button", "close", locales.FullPlayerClose(), false, 20).OnClick(func() {
 			s.closeFullPlayer()
 		})
+		if k := &s.lk; k.strong {
+			// On a ground of its own, as a video may be behind it.
+			k.outlined(b)
+			b.Style(style.Background(k.bg), s.hover(style.Background(k.surface3))).FocusRingOffset(-k.theme.FocusRingWidth)
+		}
 	})
 }
 

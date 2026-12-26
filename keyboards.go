@@ -73,13 +73,26 @@ func keyboardArea(in *ui.TextAreaElement, kind fieldKind) *ui.TextAreaElement {
 // keyboard is keyboard for a field of a page, which comes out from under the
 // bars as it takes the focus (keepsClear).
 func (s *shell) keyboard(in *ui.TextInputElement, kind fieldKind) *ui.TextInputElement {
+	s.field(in.Element)
+	return keyboard(in, kind)
+}
+
+// field makes e, a text field of a page or a dialog, come out from under the bars
+// as it takes the focus, and gives it the high contrast form's edge.
+func (s *shell) field(e ui.Element) ui.Element {
+	s.lk.fieldEdge(e, e.Focused, s.lk.radiusSm)
+	return s.keepsClear(e)
+}
+
+// keyboardIn is keyboard for a field in a box that has the border.
+func (s *shell) keyboardIn(in *ui.TextInputElement, kind fieldKind) *ui.TextInputElement {
 	s.keepsClear(in.Element)
 	return keyboard(in, kind)
 }
 
 // keyboardArea is keyboardArea for a text area of a page, likewise.
 func (s *shell) keyboardArea(in *ui.TextAreaElement, kind fieldKind) *ui.TextAreaElement {
-	s.keepsClear(in.Element)
+	s.field(in.Element)
 	return keyboardArea(in, kind)
 }
 

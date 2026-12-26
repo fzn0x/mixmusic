@@ -388,7 +388,7 @@ func (s *shell) pluginNode(key string, v *plugins.View, n plugins.Node) {
 		if n.Password {
 			s.keyboard(in, fieldCode).Password(true)
 		} else {
-			s.keepsClear(in.Element)
+			s.field(in.Element)
 		}
 		in.OnSubmit(func() {
 			text := draft.Peek()

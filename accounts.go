@@ -281,7 +281,7 @@ func (s *shell) spotifyCookieSignIn(busy bool) {
 			// A text area of a code, as keyboard gives a text field. Scrolling
 			// in it goes on to the page without pulling it.
 			s.scrollsAlone(func() {
-				s.keepsClear(ui.TextArea(sc.pasted).Capitalize(ui.CapitalizeNone).Autocorrect(false).Placeholder("sp_dc=…").
+				s.field(ui.TextArea(sc.pasted).Capitalize(ui.CapitalizeNone).Autocorrect(false).Placeholder("sp_dc=…").
 					Key("spotify-spdc").Style(style.Height(88), style.MaxWidth(720)).Label(locales.AccountSettingsSpotifyPasteSPDCLabel()))
 			})
 			label := locales.AccountSettingsSpotifyPasteSPDCButton()
@@ -452,7 +452,7 @@ func (s *shell) youtubeCookieSignIn(busy bool) {
 			ui.Text(locales.AccountSettingsYouTubePasteTitle()).Style(style.FontSize(k.bodySize()))
 			ui.Text(locales.AccountSettingsYouTubePasteDesc()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(720))
 			s.scrollsAlone(func() {
-				s.keepsClear(ui.TextArea(yc.pasted).Capitalize(ui.CapitalizeNone).Autocorrect(false).Placeholder("SAPISID=…; SID=…").
+				s.field(ui.TextArea(yc.pasted).Capitalize(ui.CapitalizeNone).Autocorrect(false).Placeholder("SAPISID=…; SID=…").
 					Key("youtube-cookies").Style(style.Height(88), style.MaxWidth(720)).Label(locales.AccountSettingsYouTubeCookieLabel()))
 			})
 			label := locales.AccountSettingsYouTubePasteButton()

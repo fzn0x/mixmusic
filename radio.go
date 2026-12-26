@@ -214,9 +214,10 @@ func (s *shell) radioField(key, label string, value *ui.Signal[string], kind fie
 	var in *ui.TextInputElement
 	box := ui.Row().Style(style.Height(36), style.Width(width), style.Shrink(1), style.MinWidth(120), style.Padding(0, 12, 0, 12), style.Radius(k.round(36)), style.Cursor(style.CursorText))
 	box.Children(func() {
-		in = s.keyboard(ui.TextInputBase(value), kind).Placeholder(k.sentence(label))
+		in = s.keyboardIn(ui.TextInputBase(value), kind).Placeholder(k.sentence(label))
 		in.Key(key).Style(style.Grow(1), style.MinWidth(0), style.FontSize(k.bodySize())).Label(label)
 	})
+	k.fieldEdge(box, in.Focused, k.round(36))
 	box.Style(style.BorderWidth(2), style.BorderColor(func() style.Color {
 		switch {
 		case in.Focused():
@@ -408,6 +409,7 @@ func (s *shell) radioTile() {
 		})
 		return
 	}
+	k.outlined(t)
 	pad := k.cardPad()
 	t.Style(style.Gap(8), style.Padding(pad, pad, pad+4), style.Radius(k.radiusSm+pad), style.Background(k.surface), s.hover(style.Background(k.surface2))).Children(func() {
 		ui.Box().Style(style.Width(k.cover), style.Height(k.cover), style.Radius(k.radiusSm), style.Background(k.tile(1)), style.Align(style.Center), style.Justify(style.Center)).Children(func() {

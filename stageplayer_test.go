@@ -164,15 +164,15 @@ func TestStageInkInLightThemes(t *testing.T) {
 		}
 		eventually(t, s, "the like", func() bool {
 			tt.Frame()
-			_, ok := tt.Find(locales.PlayerUnlike())
-			return ok
+			like, _ := tt.AccessByRole(ui.RoleToggleButton, locales.PlayerLike())
+			return like.Checked
 		})
 		tt.MoveTo(pt(5, 5))
 		tt.Frame()
 		tt.Advance(2 * time.Second)
 		img := tt.Image()
 		white := func(x, y float32) bool { p := img.RGBAAt(int(x), int(y)); return min(p.R, p.G, p.B) > 225 }
-		r := stageFound(t, tt, locales.PlayerUnlike())
+		r := stageFound(t, tt, locales.PlayerLike())
 		if !white(r.X+r.W/2, r.Y+r.H/2) {
 			t.Errorf("%s: a liked song's heart isn't filled in the stage's ink", theme)
 		}

@@ -449,8 +449,10 @@ type App struct {
 	backgroundAsks backgroundAsks
 	// global holds the user's global shortcuts as registered (#80).
 	global globalShortcuts
-	// metered is set while the system tells the connection is metered.
-	metered atomic.Bool
+	// metered is set while the system tells the connection is metered, and
+	// meteredWatch is who is told as it changes.
+	metered      atomic.Bool
+	meteredWatch watchList
 	// connectHere is set while the Spotify Connect device that plays is this
 	// computer's own Spotify app (othersound.go).
 	connectHere atomic.Bool

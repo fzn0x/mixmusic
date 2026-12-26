@@ -52262,6 +52262,24 @@ func (msgs Messages) PlayerPrevious() string {
 	return Catalog.Format(msgs.locale, "playerPrevious", nil)
 }
 
+// PlayerQualityStays says "Couldn't find {title} in the quality you chose, so it plays on as it was"
+// in the language the app shows.
+//
+// A notice, after the user chose another audio quality while {title}, a
+// song, plays.
+func PlayerQualityStays(title string) string {
+	return Catalog.Say("playerQualityStays", map[string]any{"title": title})
+}
+
+// PlayerQualityStays says "Couldn't find {title} in the quality you chose, so it plays on as it was"
+// in the language of msgs.
+//
+// A notice, after the user chose another audio quality while {title}, a
+// song, plays.
+func (msgs Messages) PlayerQualityStays(title string) string {
+	return Catalog.Format(msgs.locale, "playerQualityStays", map[string]any{"title": title})
+}
+
 // PlayerQueue says "Queue"
 // in the language the app shows.
 func PlayerQueue() string {
@@ -56412,8 +56430,8 @@ func (msgs Messages) QualitySheetHighWaits(setting string, everyTrack string) st
 // in the language the app shows.
 //
 // In the Audio quality sheet, under the choices, while the song plays from
-// its download or from the offline cache: a new choice doesn't change this
-// song.
+// its download, which a new choice doesn't change, or from the offline
+// cache's copy, which only a better quality does.
 func QualitySheetKept() string {
 	return Catalog.Say("qualitySheetKept", nil)
 }
@@ -56422,8 +56440,8 @@ func QualitySheetKept() string {
 // in the language of msgs.
 //
 // In the Audio quality sheet, under the choices, while the song plays from
-// its download or from the offline cache: a new choice doesn't change this
-// song.
+// its download, which a new choice doesn't change, or from the offline
+// cache's copy, which only a better quality does.
 func (msgs Messages) QualitySheetKept() string {
 	return Catalog.Format(msgs.locale, "qualitySheetKept", nil)
 }
@@ -56431,8 +56449,10 @@ func (msgs Messages) QualitySheetKept() string {
 // QualitySheetNext says "A new choice starts with the next song that loads."
 // in the language the app shows.
 //
-// In the Audio quality sheet, under the choices of quality: the song that
-// plays goes on as it is.
+// In the Audio quality sheet, under the choices of quality, while the song
+// that plays goes on as it is: one from the user's music server, a
+// download, a live stream, a song on a cast device, or one that guests
+// listen to in the user's room. Else it is qualitySheetNow.
 func QualitySheetNext() string {
 	return Catalog.Say("qualitySheetNext", nil)
 }
@@ -56440,10 +56460,34 @@ func QualitySheetNext() string {
 // QualitySheetNext says "A new choice starts with the next song that loads."
 // in the language of msgs.
 //
-// In the Audio quality sheet, under the choices of quality: the song that
-// plays goes on as it is.
+// In the Audio quality sheet, under the choices of quality, while the song
+// that plays goes on as it is: one from the user's music server, a
+// download, a live stream, a song on a cast device, or one that guests
+// listen to in the user's room. Else it is qualitySheetNow.
 func (msgs Messages) QualitySheetNext() string {
 	return Catalog.Format(msgs.locale, "qualitySheetNext", nil)
+}
+
+// QualitySheetNow says "A new choice changes the song that plays too, once its audio is found. A song already loaded in a better quality play…"
+// in the language the app shows.
+//
+// In the Audio quality sheet, under the choices of quality, while a song
+// streams from YouTube Music: choosing one changes the song from where it
+// is, a few seconds later. All of a song may have come already, in a better
+// quality than the one chosen: it isn't fetched again.
+func QualitySheetNow() string {
+	return Catalog.Say("qualitySheetNow", nil)
+}
+
+// QualitySheetNow says "A new choice changes the song that plays too, once its audio is found. A song already loaded in a better quality play…"
+// in the language of msgs.
+//
+// In the Audio quality sheet, under the choices of quality, while a song
+// streams from YouTube Music: choosing one changes the song from where it
+// is, a few seconds later. All of a song may have come already, in a better
+// quality than the one chosen: it isn't fetched again.
+func (msgs Messages) QualitySheetNow() string {
+	return Catalog.Format(msgs.locale, "qualitySheetNow", nil)
 }
 
 // QualitySheetSource says "It plays as its source sends it, so there is nothing to choose."

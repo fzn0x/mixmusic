@@ -250,6 +250,18 @@ func downPageOf(pg *pageHere, e ui.Element) (top, bottom float32, ok bool) {
 // its top. Ask it after a frame that laid row out.
 func (s *shell) pageToRow(row ui.Element, inset float32) {
 	pg := s.hereNow()
+	foot := s.pinnedFoot(pg, inset)
+	sc := s.scrollOf(pg)
+	if top, _, ok := downPageOf(pg, row); ok && top < sc.Y()+foot {
+		sc.ScrollTo(0, max(top-foot, 0))
+		return
+	}
+	s.scrollTo(row, ui.ScrollIntoViewOptions{})
+}
+
+// pinnedFoot is how far below the top of what shows of pg the rows pinned
+// there end; inset is the window's at its top.
+func (s *shell) pinnedFoot(pg *pageHere, inset float32) float32 {
 	var foot float32
 	for _, p := range pg.pins {
 		foot = max(foot, p.h)
@@ -257,12 +269,7 @@ func (s *shell) pageToRow(row ui.Element, inset float32) {
 	if foot > 0 && s.underTop(pg.path) {
 		foot += inset
 	}
-	sc := s.scrollOf(pg)
-	if top, _, ok := downPageOf(pg, row); ok && top < sc.Y()+foot {
-		sc.ScrollTo(0, max(top-foot, 0))
-		return
-	}
-	s.scrollTo(row, ui.ScrollIntoViewOptions{})
+	return foot
 }
 
 // barHead is what the top bar shows of a page's head once the page

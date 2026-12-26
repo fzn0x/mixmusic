@@ -213,6 +213,14 @@ func (s *shell) queueEntries() {
 		}
 		return 24
 	}
+	n := s.rowStops("queue", func() []string {
+		ls := lines()
+		uids := make([]string, len(ls))
+		for i, l := range ls {
+			uids[i] = l.uid
+		}
+		return uids
+	}, queueRowHeight)
 	list := ui.List(lines, queueKey, func(l queueLine, r ui.ListRow) {
 		if l.uid == "" {
 			// A heading, or the words of an empty queue, is no item of the
@@ -237,9 +245,11 @@ func (s *shell) queueEntries() {
 				return
 			}
 			ui.Effect(func() {
-				at, of := entryPlace(l.kind, r.Index(), s.play.Get())
-				r.Element().PositionInSet(at, of)
+				// By its UID: MyGo doesn't tell a row with the focus of its index.
+				q := s.play.Get().Queue
+				r.Element().PositionInSet(slices.IndexFunc(q, func(it player.Item) bool { return it.UID == l.uid })+1, len(q))
 			})
+			n.row(r.Element(), l.uid, r.Index)
 			if !l.gap {
 				s.queueRow(r.Element(), q[i], l.kind)
 				return
@@ -247,6 +257,8 @@ func (s *shell) queueEntries() {
 			ui.Column().Style(mygostyle.Padding(0, 0, 12)).Children(func() { s.queueRow(r.Element(), q[i], l.kind) })
 		}
 	}).EstimatedRowHeight(queueRowHeight).Style(mygostyle.Grow(1), mygostyle.MinHeight(0), mygostyle.Padding(func() mygostyle.Edges { return mygostyle.Pad(0, 12, foot(), 12) })).Label(locales.PanelUpNext())
+	n.own, n.reveal = &list.Element, list.Reveal
+	n.hold(list.Element, func(i int) { list.Keep(func() []int { return []int{i} }) })
 	// The headings are lines of the list, and no entries of it.
 	ui.Effect(func() { list.PositionInSet(0, len(s.play.Get().Queue)) })
 	// The entry Now playing is at the top, as the queue opens and as the next
@@ -262,17 +274,6 @@ func (s *shell) queueEntries() {
 		at := slices.IndexFunc(ls, func(l queueLine) bool { return l.kind == qlNowHead })
 		ui.Current().Post(func() { list.ScrollTo(at, mygostyle.Start) })
 	})
-}
-
-// entryPlace is the place in the queue of st, from 1, of the entry of the
-// line kind at index of queueLines, and how many entries the queue has: the
-// headings above it are none.
-func entryPlace(kind, index int, st player.State) (at, of int) {
-	at = index
-	if kind != qlPlayed && st.Index > 0 {
-		at-- // the heading of the played ones, above Now playing's
-	}
-	return at, len(st.Queue)
 }
 
 // queueDrag is an entry of the queue dragged, by its UID: what plays may
@@ -362,7 +363,15 @@ func (s *shell) queueRow(line ui.Element, it player.Item, kind int) {
 			s.queuePickItem(m, it)
 		}
 	}
-	s.contextMenu(row, menu)
+	s.rowMenu(line, row, menu)
+	s.rowRing(line, row, func() bool { return current })
+	enterPlays(line, func() {
+		if current {
+			s.p.Toggle()
+		} else {
+			s.p.PlayAt(at())
+		}
+	})
 	// While entries are selected, a click selects, and a double click is
 	// two of them.
 	row.OnPointer(func(ev ui.PointerEvent) {
@@ -375,7 +384,7 @@ func (s *shell) queueRow(line ui.Element, it player.Item, kind int) {
 	}
 	if kind == qlUpcoming {
 		s.queueDraggable(row, uid)
-		s.queueMoveKeys(row, uid, t)
+		s.queueMoveKeys(line, uid, t)
 	}
 	// What the entry does as it swipes (rowswipe.go).
 	slid := s.swipeEntry(row, rowKey, it, current || played)
@@ -434,7 +443,7 @@ func (s *shell) queueRow(line ui.Element, it player.Item, kind int) {
 		// A finger has no right click, and holding an entry drags it: on a
 		// phone or a tablet the menu has a button, as a track's row has.
 		if onPhone {
-			s.menuOn(s.iconButton("q-more-"+uid, "more", locales.TracksMoreFor(t.Title), false, 18), menu)
+			s.rowMenuOn(s.iconButton("q-more-"+uid, "more", locales.TracksMoreFor(t.Title), false, 18), menu)
 		}
 	})
 }

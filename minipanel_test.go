@@ -326,7 +326,12 @@ func TestMiniPanelKeys(t *testing.T) {
 	if !tt.Focused("Switch queue") {
 		t.Errorf("Tab after the player doesn't go into the panel")
 	}
-	tabTo(t, tt, "Play Teardrop", "")
+	tabTo(t, tt, "Midnight City, playing", "")
+	tt.Key(0, ui.KeyDown)
+	tt.Frame()
+	if !tt.Focused("Play Teardrop") {
+		t.Errorf("Down goes to %q, not the next entry", focusedName(tt))
+	}
 	// The volume's slider, which Tab passed by, and the tip under the
 	// pointer go: each would take Escape first.
 	tt.MoveTo(pt(2, 2))

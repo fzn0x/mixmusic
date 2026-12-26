@@ -75,29 +75,45 @@ func (s *shell) trackList(key string, tracks []media.Track, o trackListOptions) 
 	k := &s.lk
 	// How many tracks a screen reader hears of, in each part of a list.
 	of := max(o.of, len(items))
-	// A list in the page, which scrolls as a whole, makes at most 4,096
-	// rows, whose content it makes only as they show: a longer one, as a
-	// library of thousands of songs, is lists of listChunk rows, one after
-	// another, each of which shows all of its rows.
-	for from := 0; from < len(items); from += listChunk {
-		part := items[from:min(from+listChunk, len(items))]
-		list := ui.List(part, func(it trackItem) string { return it.key }, func(it trackItem, r ui.ListRow) {
-			s.nameTrackRow(r.Element(), it.t, o)
+	n := s.rowStops(o.at, trackKeys(tracks), k.row)
+	if s.moves.focus != rowNone && s.moves.list == o.at {
+		n.moved(s.moves.index)
+	}
+	var lists []func(rows func() []int)
+	fill := func() {
+		for from := 0; from < len(items); from += listChunk {
+			part := items[from:min(from+listChunk, len(items))]
+			list := ui.List(part, func(it trackItem) string { return it.key }, func(it trackItem, r ui.ListRow) {
+				s.nameTrackRow(r.Element(), it.t, o)
+				if of > len(part) {
+					r.Element().PositionInSet(o.before+it.i+1, of)
+				}
+				n.row(r.Element(), it.t.ID, func() int { return it.i })
+				s.trackRow(r.Element(), key, it.i, it.t, tracks, o)
+			}).RowHeight(k.row).MadeWhileShown(func(trackItem) bool { return true }).Label(cmp.Or(o.name, locales.DownloadsTracks()))
 			if of > len(part) {
-				r.Element().PositionInSet(o.before+it.i+1, of)
+				list.PositionInSet(0, of)
 			}
-			s.trackRow(r.Element(), key, it.i, it.t, tracks, o)
-		}).RowHeight(k.row).MadeWhileShown(func(trackItem) bool { return true }).Label(cmp.Or(o.name, locales.DownloadsTracks()))
-		if of > len(part) {
-			list.PositionInSet(0, of)
-		}
-		list.Style(s.pickList(key, tracks))
-		if to := s.moves.index - from; s.moves.focus != rowNone && s.moves.list == o.at && to >= 0 && to < len(part) {
-			// The row of a track just moved out of view is made there, to take
-			// the focus and be scrolled to (movedHere).
-			list.Keep(func() []int { return []int{to} })
+			list.Style(s.pickList(key, tracks))
+			if to := s.moves.index - from; s.moves.focus != rowNone && s.moves.list == o.at && to >= 0 && to < len(part) {
+				// The row of a track just moved out of view is made there, to take
+				// the focus and be scrolled to (movedHere).
+				list.Keep(func() []int { return []int{to} })
+			}
+			if len(items) <= listChunk {
+				n.hold(list.Element, func(i int) { list.Keep(func() []int { return []int{i} }) })
+				return
+			}
+			lists = append(lists, func(rows func() []int) { list.Keep(rows) })
 		}
 	}
+	if len(items) <= listChunk {
+		fill()
+		return
+	}
+	n.hold(ui.Column().Children(fill), func(i int) {
+		lists[i/listChunk](func() []int { return []int{i % listChunk} })
+	})
 }
 
 // listChunk is how many rows a list of a page holds at most (trackList).
@@ -212,6 +228,8 @@ func (s *shell) trackRowBody(line ui.Element, key string, i int, t media.Track, 
 	}
 	row.OnClick(tap)
 	pressRow(line, tap)
+	enterPlays(line, play)
+	s.rowRing(line, row, current)
 	if !onPhone {
 		row.OnPointer(func(ev ui.PointerEvent) {
 			if ev.Kind == ui.PointerPress && ev.Clicks == 2 && !s.picking(key) && !swiped() {
@@ -227,8 +245,8 @@ func (s *shell) trackRowBody(line ui.Element, key string, i int, t media.Track, 
 			to := rowNone
 			if onPhone {
 				to = rowMenu
-			} else if row.FocusWithin() {
-				to = rowLead
+			} else if line.FocusVisible() || row.FocusWithin() {
+				to = rowLine
 			}
 			moves = func(m *ui.Menu) {
 				moveItems(m, i, len(tracks), func(by int) { s.shiftIn(o.at, i, tracks, by, to, o.move) })
@@ -240,8 +258,8 @@ func (s *shell) trackRowBody(line ui.Element, key string, i int, t media.Track, 
 		}
 		s.pickItem(m, key, t)
 	}
-	s.contextMenu(row, menu)
-	s.queueKeys(row, t)
+	s.rowMenu(line, row, menu)
+	s.queueKeys(line, t)
 	slid := s.slideOf(row, rowKey, t)
 	row.Style(style.X(slid))
 	// A phone's row has no room for a computer's columns of the album and
@@ -281,7 +299,7 @@ func (s *shell) trackRowBody(line ui.Element, key string, i int, t media.Track, 
 		})
 		lead.OnClick(play)
 		if o.move != nil {
-			s.movable(row, key, o.at, i, tracks, o.move)
+			s.movable(line, row, key, o.at, i, tracks, o.move)
 		}
 		// The play or pause glyph, where the pointer is or the track plays.
 		glyph := func() *ui.SVG {
@@ -411,7 +429,7 @@ func (s *shell) trackRowBody(line ui.Element, key string, i int, t media.Track, 
 		// its place on the others. The focus a click leaves on it shows
 		// none, and it goes with the pointer.
 		// A finger has no pointer to show it: on a phone it always shows.
-		more := s.menuOn(s.iconButton(key+"-more-"+count(i), "more", locales.TracksMoreFor(t.Title), false, 18), menu)
+		more := s.rowMenuOn(s.iconButton(key+"-more-"+count(i), "more", locales.TracksMoreFor(t.Title), false, 18), menu)
 		if !onPhone {
 			more.Style(style.Opacity(func() float32 {
 				if hov.Get() || more.FocusVisible() {
@@ -420,7 +438,7 @@ func (s *shell) trackRowBody(line ui.Element, key string, i int, t media.Track, 
 				return 0
 			}))
 		}
-		s.movedHere(row, lead, more, o.at, i)
+		s.movedHere(line, more, o.at, i)
 	})
 }
 

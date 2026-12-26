@@ -807,12 +807,20 @@ Plugins' commands follow, with the keys their plugin gives them, if any.
   lines of the lyrics too: see [By keyboard](lyrics.md#by-keyboard).
 - The arrows don't scroll a page: the mouse wheel, <kbd>Page Up</kbd> and
   <kbd>Page Down</kbd>, and <kbd>Home</kbd> and <kbd>End</kbd> do.
+- A list of songs or episodes, and Up next, is one stop of <kbd>Tab</kbd>,
+  which comes back to the row it left. In it, <kbd>↑</kbd> and <kbd>↓</kbd>
+  go from row to row, <kbd>Page Up</kbd> and <kbd>Page Down</kbd> by what
+  shows, and <kbd>Home</kbd> and <kbd>End</kbd> to the first and the last.
+  <kbd>Enter</kbd> plays the row, the menu key or <kbd>Shift</kbd>
+  <kbd>F10</kbd> opens its menu, and <kbd>→</kbd> goes on to its play button,
+  its artists, its album and its other buttons, with <kbd>←</kbd> to go back.
+  The focus stays with its track as others come and go around it. A TV's
+  remote goes through a list the same way, and leaves it past its ends.
 - In a mix and in Up next, <kbd>Alt</kbd> <kbd>↑</kbd> and <kbd>Alt</kbd>
-  <kbd>↓</kbd> move the track whose play button has the focus a place up or
-  down: see [Mixes](library.md#mixes) and
+  <kbd>↓</kbd> move the track that has the focus a place up or down: see
+  [Mixes](library.md#mixes) and
   [The queue and Up next](playing-music.md#the-queue-and-up-next).
-- While the focus is in a song's or an episode's row, as on its play
-  button, <kbd>Shift</kbd> <kbd>Enter</kbd> adds it to the queue and
+- While the focus is on a song's or an episode's row, <kbd>Shift</kbd> <kbd>Enter</kbd> adds it to the queue and
   <kbd>Alt</kbd> <kbd>Enter</kbd> plays it next: see
   [The queue and Up next](playing-music.md#the-queue-and-up-next).
 - After you click a button, a tile or a switch, <kbd>Space</kbd> still plays

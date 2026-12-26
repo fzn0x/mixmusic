@@ -177,7 +177,7 @@ func TestRowQueueKeys(t *testing.T) {
 	teardrop, strobe, windowlicker := testTracks[1], testTracks[2], testTracks[3]
 	key := func(mods ui.Modifiers, title string) {
 		t.Helper()
-		focusOn(t, tt, "Play "+title)
+		focusRow(t, s, tt, title)
 		tt.Key(mods, ui.KeyEnter)
 		drain(s)
 		tt.Frame()
@@ -192,7 +192,6 @@ func TestRowQueueKeys(t *testing.T) {
 	if !toasted(t, s, tt, "Added "+windowlicker.Title+" to the queue") {
 		t.Errorf("no toast of the song added: %q", tt.Texts())
 	}
-	focusOn(t, tt, "Pause "+teardrop.Title)
 	key(ui.Alt, strobe.Title)
 	s.settle(t, func(st player.State) bool { return len(st.Queue) == 3 })
 	st := s.p.State()
@@ -229,7 +228,7 @@ func TestEpisodeQueueButton(t *testing.T) {
 		t.Errorf("no toast of the episode playing: %q", tt.Texts())
 	}
 	tt.MoveTo(pt(4, 400))
-	focusOn(t, tt, "Play "+light.Title)
+	focusRow(t, s, tt, light.Title)
 	tt.Key(ui.Alt, ui.KeyEnter)
 	drain(s)
 	tt.Frame()

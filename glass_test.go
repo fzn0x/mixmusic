@@ -129,9 +129,9 @@ func TestGlassFocusComesOutFromUnderTheBars(t *testing.T) {
 			click(t, s, tt, "All time")
 		}
 		seen := map[string]bool{}
-		walk := func(mods ui.Modifiers, steps int) {
+		walk := func(mods ui.Modifiers, key ui.Key, steps int) {
 			for range steps {
-				tt.Key(mods, ui.KeyTab)
+				tt.Key(mods, key)
 				drain(s)
 				tt.Frame()
 				tt.Frame()
@@ -147,11 +147,17 @@ func TestGlassFocusComesOutFromUnderTheBars(t *testing.T) {
 				}
 			}
 		}
-		walk(0, 60)
+		// The tracks are one stop of Tab, and the arrows go through them.
+		on, back, by := ui.KeyTab, ui.KeyTab, ui.Shift
+		if path == list {
+			focusRow(t, s, tt, testTracks[0].Title+" 0")
+			on, back, by = ui.KeyDown, ui.KeyUp, 0
+		}
+		walk(0, on, 60)
 		if len(seen) < 8 || s.pageScrolled().Y() == 0 {
 			t.Errorf("%s: Tab went through %d controls, %v, to %v down the page of %v", path, len(seen), seen, s.pageScrolled().Y(), s.pageScrolled().MaxY())
 		}
-		walk(ui.Shift, 50)
+		walk(by, back, 50)
 		if path == "/settings/playback" {
 			// The field of a time, reached from the control after it, at the
 			// top of what shows.
@@ -160,12 +166,12 @@ func TestGlassFocusComesOutFromUnderTheBars(t *testing.T) {
 				t.Fatal(err)
 			}
 			tt.Advance(time.Second)
-			walk(0, 1)
+			walk(0, ui.KeyTab, 1)
 			_, r, _ := focusRect(tt)
 			s.pageScrolled().ScrollTo(0, s.pageScrolled().Y()+r.Y-60)
 			tt.Advance(time.Second)
 			delete(seen, field)
-			walk(ui.Shift, 3)
+			walk(ui.Shift, ui.KeyTab, 3)
 			if !seen[field] {
 				t.Errorf("Shift and Tab don't come to %q: %v", field, seen)
 			}
@@ -653,12 +659,16 @@ func TestGlassPageStays(t *testing.T) {
 	list := playlistPath(longPlaylist(s, "yt:PLlong", "Late night drive", 60).ID)
 	for _, path := range []string{list, "/settings/playback"} {
 		show(s, tt, path)
-		// Into the page: past the rail and the bars.
+		// Into the page: past the rail and the bars, and down a list.
 		for range 80 {
 			if pg := s.hereOf(""); pg.content.FocusWithin() && s.pageScrolled().Y() > 0 {
 				break
 			}
-			tt.Key(0, ui.KeyTab)
+			key := ui.KeyTab
+			if hasFocus(tt).Role == ui.RoleListItem {
+				key = ui.KeyDown
+			}
+			tt.Key(0, key)
 			drain(s)
 			tt.Frame()
 		}
@@ -729,11 +739,12 @@ func glassMix(t *testing.T) (*shell, *ui.Tester) {
 func TestGlassKeysMoveRows(t *testing.T) {
 	s, tt := glassMix(t)
 	const top, foot float32 = 48, 820 - glassPlayer - glassMargin
+	focusRow(t, s, tt, testTracks[0].Title+" 0")
 	for range 60 {
-		if name, r, ok := focusRect(tt); ok && s.hereOf("").content.FocusWithin() && strings.HasPrefix(name, "Play ") && r.Y > 400 {
+		if _, r, ok := focusRect(tt); ok && r.Y > 400 {
 			break
 		}
-		tt.Key(0, ui.KeyTab)
+		tt.Key(0, ui.KeyDown)
 		drain(s)
 		tt.Frame()
 	}

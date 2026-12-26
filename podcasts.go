@@ -381,9 +381,12 @@ func (s *shell) episodeList(key string, episodes []media.Track, o episodeListOpt
 	for i, t := range episodes {
 		items[i] = item{i, key + "-" + count(i) + "-" + t.ID}
 	}
-	ui.List(items, func(it item) string { return it.key }, func(it item, r ui.ListRow) {
+	n := s.rowStops(s.pagePath+" "+key, trackKeys(episodes), s.episodeRowHeight())
+	list := ui.List(items, func(it item) string { return it.key }, func(it item, r ui.ListRow) {
+		n.row(r.Element(), episodes[it.i].ID, func() int { return it.i })
 		s.episodeRow(r.Element(), key, it.i, episodes, o, now)
 	}).RowHeight(s.episodeRowHeight()).MadeWhileShown(func(item) bool { return true }).Label(cmp.Or(o.name, locales.PodcastsEpisodes()))
+	n.hold(list.Element, func(i int) { list.Keep(func() []int { return []int{i} }) })
 }
 
 // episodeRowHeight is the height of an episode's row: a track row's, and
@@ -431,6 +434,8 @@ func (s *shell) episodeRow(line ui.Element, key string, i int, episodes []media.
 			s.p.PlayTracks(episodeQueue(list, at, s.episodePlayed), 0)
 		}
 	}
+	enterPlays(line, play)
+	s.rowRing(line, row, current)
 	row.OnPointer(func(ev ui.PointerEvent) {
 		if ev.Kind == ui.PointerPress && ev.Clicks == 2 {
 			play()
@@ -444,8 +449,8 @@ func (s *shell) episodeRow(line ui.Element, key string, i int, episodes []media.
 			})
 		}
 	}
-	s.contextMenu(row, menu)
-	s.queueKeys(row, t)
+	s.rowMenu(line, row, menu)
+	s.queueKeys(line, t)
 	const art = 48
 	row.Children(func() {
 		lead := s.buttonBase().Key(key+"-play-"+count(i)).Style(style.Width(art), style.Height(art), style.NoShrink(true), style.Cursor(style.CursorPointer))
@@ -505,7 +510,7 @@ func (s *shell) episodeRow(line ui.Element, key string, i int, episodes []media.
 				}))
 			}
 		}
-		more := s.menuOn(s.iconButton(key+"-more-"+count(i), "more", locales.PodcastsMoreFor(t.Title), false, 18), menu)
+		more := s.rowMenuOn(s.iconButton(key+"-more-"+count(i), "more", locales.PodcastsMoreFor(t.Title), false, 18), menu)
 		more.Style(style.Opacity(func() float32 {
 			if hov.Get() || more.FocusVisible() {
 				return 1

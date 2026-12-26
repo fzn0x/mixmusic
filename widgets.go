@@ -293,19 +293,22 @@ func (s *shell) tonalRound(main bool) style.Attr {
 // which leaves plainKeys empty.
 func (s *shell) pointerKeys(e ui.Element) ui.Element {
 	s.keepsClear(e)
-	return e.OnKey(func(ev ui.KeyEvent) bool {
-		s.pointed = !e.FocusVisible()
-		if ev.Mods != 0 || !s.pointed {
-			return false
-		}
-		for _, k := range s.plainKeys {
-			if k.key == ev.Key {
-				k.run()
-				return true
-			}
-		}
+	return e.OnKey(func(ev ui.KeyEvent) bool { return s.pointerKey(e, ev) })
+}
+
+// pointerKey is what e, which has the focus, does with a key (pointerKeys).
+func (s *shell) pointerKey(e ui.Element, ev ui.KeyEvent) bool {
+	s.pointed = !e.FocusVisible()
+	if ev.Mods != 0 || !s.pointed {
 		return false
-	})
+	}
+	for _, k := range s.plainKeys {
+		if k.key == ev.Key {
+			k.run()
+			return true
+		}
+	}
+	return false
 }
 
 // buttonBase, switchOf, checkboxOf, selectOf, linkOf and colorWellOf are

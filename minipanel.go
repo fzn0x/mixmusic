@@ -440,16 +440,27 @@ func (s *shell) miniQueue() {
 	ui.Show(func() bool { return len(entries.Get()) == 0 }, func() {
 		ui.Text(locales.MiniPanelEmptyQueue()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Padding(8, 12))
 	}, func() {
-		ui.List(entries.Get, func(e miniEntry) string { return e.uid }, func(e miniEntry, r ui.ListRow) {
-			s.miniQueueEntry(r.Element(), e)
-		}).Key("mini-queue").Style(style.Grow(1), style.MinHeight(0), style.Padding(0, 4, 6)).Label(locales.RailUpNext())
+		n := s.rowStops("mini-queue", func() []string {
+			es := entries.Get()
+			uids := make([]string, len(es))
+			for i, e := range es {
+				uids[i] = e.uid
+			}
+			return uids
+		}, miniQueueRow)
+		list := ui.List(entries.Get, func(e miniEntry) string { return e.uid }, func(e miniEntry, r ui.ListRow) {
+			n.row(s.miniQueueEntry(r.Element(), e), e.uid, r.Index)
+		})
+		list.Key("mini-queue").Style(style.Grow(1), style.MinHeight(0), style.Padding(0, 4, 6)).Label(locales.RailUpNext())
+		n.own, n.reveal = &list.Element, list.Reveal
+		n.hold(list.Element, func(i int) { list.Keep(func() []int { return []int{i} }) })
 	})
 }
 
 // miniQueueEntry is the entry e of the queue, the current one flooded
 // with the accent: its cover, title and artists, and its length. Its line in
-// the list, line, is named by them (nameRow).
-func (s *shell) miniQueueEntry(line ui.Element, e miniEntry) {
+// the list, line, is named by them (nameRow). It returns its button.
+func (s *shell) miniQueueEntry(line ui.Element, e miniEntry) ui.Element {
 	k := &s.lk
 	// The place of the entry in the queue, as it is now.
 	at := func() int { return slices.IndexFunc(s.st.Queue, func(x player.Item) bool { return x.UID == e.uid }) }
@@ -500,6 +511,7 @@ func (s *shell) miniQueueEntry(line ui.Element, e miniEntry) {
 			ui.Text(clockLength(ms(t.DurationMs))).Style(style.FontSize(k.captionSize()), style.TextColor(sub), style.FontFeatures("tnum"), style.NoShrink(true))
 		}
 	})
+	return row
 }
 
 // miniNote is a line of the panel that tells why it shows nothing more.

@@ -547,3 +547,26 @@ func TestSongGoesOnInItsCopy(t *testing.T) {
 		t.Error("the next play isn't the better one")
 	}
 }
+
+// TestWantsBest tells that a video is to play in better audio than everyone's
+// where the account may ask for it, though YouTube refused it that one.
+func TestWantsBest(t *testing.T) {
+	r := accountResolver(t, &accountYTDLP{})
+	want := func(what string, best bool) {
+		t.Helper()
+		if r.WantsBest(songID) != best {
+			t.Errorf("%s: %v", what, !best)
+		}
+	}
+	r.SetQuality(QualityNormal)
+	want("at Normal", false)
+	r.SetQuality(QualityBest)
+	want("at High", true)
+	r.mark(songID)
+	want("at High, refused before", true)
+	r.SetAsAccount(false)
+	want("at High, never asked as the account", false)
+	r.SetAsAccount(true)
+	r.Session = nil
+	want("at High, signed out", false)
+}

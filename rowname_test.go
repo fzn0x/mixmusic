@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -101,6 +102,85 @@ func TestPhoneTrackRowsReadAsOne(t *testing.T) {
 	}
 }
 
+// TestPhoneOrderedRowsReadAsOne reads a list ordered by hand on a phone and
+// on a TV, whose rows drag under a finger: their words are one button there
+// (dragFace), which nobody hears, and holds no stop of Tab.
+func TestPhoneOrderedRowsReadAsOne(t *testing.T) {
+	defer func(was bool, tv func() bool) { onPhone, television = was, tv }(onPhone, television)
+	onPhone = true
+	for _, tv := range []bool{false, true} {
+		television = func() bool { return tv }
+		s := accessShell(t)
+		o := trackListOptions{art: true, name: "Songs", move: func(from, to int) bool { return true }}
+		tt := partTester(t, s, func() { s.trackList("songs", testTracks[:2], o) }, 600, 200)
+		tt.Frame()
+		artist := func(name string) string {
+			if tv {
+				return " / " + name
+			}
+			return ""
+		}
+		wantRows(t, tt, "Songs",
+			"Midnight City, M83, 3:31, Playing, liked, YouTube Music, 1 of 2 / Pause Midnight City"+artist("M83")+" / Like Midnight City / More for Midnight City",
+			"Teardrop, Massive Attack, 3:31, liked, Spotify, 2 of 2 / Play Teardrop"+artist("Massive Attack")+" / Like Teardrop / More for Teardrop")
+		tabsRead(t, tt)
+	}
+}
+
+// TestPhoneMenuGoesToEachArtist opens the menu of a song by two artists, which
+// goes to both on a phone, whose rows link to none for a screen reader.
+func TestPhoneMenuGoesToEachArtist(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	duet := testTracks[0]
+	duet.Artists = []media.Ref{{ID: "ar-1", Name: "Ada"}, {Name: "Nobody's page"}, {ID: "ar-2", Name: "Bo"}}
+	for _, phone := range []bool{true, false} {
+		onPhone = phone
+		s := newTestShell(t)
+		s.loads["album:al-x"] = &loaded[media.Album]{done: true, value: media.Album{ID: "al-x", Title: "Paper Lanterns", Source: media.SourceYouTube, Tracks: []media.Track{duet}}}
+		tt := testerOf(t, s, 390, 900)
+		show(s, tt, "/album/al-x")
+		if err := tt.Click(locales.TracksMoreFor(duet.Title)); err != nil {
+			t.Fatal(err)
+		}
+		drain(s)
+		settle(tt)
+		menu := tt.Menu()
+		if phone {
+			menu = drawnMenu(tt)
+		}
+		if !slices.Contains(menu, locales.PanelGoToArtist("Ada")) || slices.Contains(menu, locales.PanelGoToArtist("Bo")) != phone {
+			t.Errorf("a phone %v: the menu holds %q", phone, menu)
+		}
+	}
+}
+
+// TestPressRow presses a row's line on a phone, as a screen reader's double
+// tap does, and what is in it with a finger, which presses that alone.
+func TestPressRow(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	for _, phone := range []bool{true, false} {
+		onPhone = phone
+		s := newTestShell(t)
+		var line, inside int
+		tt := partTester(t, s, func() {
+			row := ui.Row().Label("line").Style(style.Width(200), style.Height(40))
+			pressRow(row, func() { line++ })
+			row.Children(func() {
+				ui.ButtonBase().Label("inside").Style(style.Width(40), style.Height(40)).OnClick(func() { inside++ })
+			})
+		}, 200, 40)
+		tapOn(t, s, tt, "inside")
+		tap(s, tt, 150, 20)
+		want := 0
+		if phone {
+			want = 1
+		}
+		if line != want || inside != 1 {
+			t.Errorf("a phone %v: the line was pressed %d times and what is in it %d times", phone, line, inside)
+		}
+	}
+}
+
 // tabsRead goes through the window with Tab, and fails if it stops at what a
 // screen reader has no word of.
 func tabsRead(t *testing.T, tt *ui.Tester) {
@@ -154,6 +234,7 @@ func TestLongListPlaces(t *testing.T) {
 		tracks[i] = testTracks[0]
 	}
 	var at, of int
+	sizes := []int{}
 	tt := partTester(t, s, func() {
 		// The last rows alone are in the window.
 		ui.ScrollView().Children(func() {
@@ -164,9 +245,15 @@ func TestLongListPlaces(t *testing.T) {
 	tt.Scroll(pt(400, 200), 0, 1e7)
 	tt.Frame()
 	for _, a := range tt.AccessAll() {
-		if a.Role == ui.RoleListItem {
+		switch a.Role {
+		case ui.RoleListItem:
 			at, of = a.PosInSet, a.SetSize
+		case ui.RoleList:
+			sizes = append(sizes, a.SetSize)
 		}
+	}
+	if !slices.Equal(sizes, []int{len(tracks), len(tracks)}) {
+		t.Errorf("the list's two parts tell of %d songs, want %d each", sizes, len(tracks))
 	}
 	if at != len(tracks) || of != len(tracks) {
 		t.Errorf("the last song reads as %d of %d, want %d of them", at, of, len(tracks))
@@ -174,7 +261,7 @@ func TestLongListPlaces(t *testing.T) {
 }
 
 // TestQueueRowsReadAsOne reads the queue: an entry's place is its own in the
-// queue, whose headings are none, and the one the queue passes over says so.
+// queue, whose headings are none.
 func TestQueueRowsReadAsOne(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
 	for _, phone := range []bool{false, true} {
@@ -198,6 +285,9 @@ func TestQueueRowsReadAsOne(t *testing.T) {
 			"Teardrop, Massive Attack, 3:31, Playing, liked, Spotify, 2 of 4 / Pause Teardrop"+menu("Teardrop"),
 			"Strobe, deadmau5, 3:31, liked, YouTube Music, 3 of 4 / Play Strobe"+menu("Strobe"),
 			"Windowlicker, Aphex Twin, 3:31, liked, YouTube Music, 4 of 4 / Play Windowlicker"+menu("Windowlicker"))
+		if list, _ := tt.AccessByRole(ui.RoleList, locales.PanelUpNext()); list.SetSize != 4 {
+			t.Errorf("a phone %v: the queue tells of %d entries, want 4", phone, list.SetSize)
+		}
 		for _, head := range []string{s.lk.words(locales.PanelPlayed()), s.lk.words(locales.NowPlayingTitle())} {
 			if _, ok := tt.AccessByRole(ui.RoleHeading, head); !ok {
 				t.Errorf("a phone %v: %q isn't a heading", phone, head)
@@ -207,7 +297,8 @@ func TestQueueRowsReadAsOne(t *testing.T) {
 	}
 }
 
-// TestMiniQueueRowsReadAsOne reads the mini player's queue.
+// TestMiniQueueRowsReadAsOne reads the mini player's queue: an entry the
+// queue passes over says so, and the current one says when it is paused.
 func TestMiniQueueRowsReadAsOne(t *testing.T) {
 	s := accessShell(t)
 	tt := partTester(t, s, func() { s.miniQueue() }, 420, 300)
@@ -216,6 +307,16 @@ func TestMiniQueueRowsReadAsOne(t *testing.T) {
 		"Midnight City, M83, 3:31, Playing, liked, YouTube Music, 1 of 3 / Midnight City, playing",
 		"Teardrop, Massive Attack, 3:31, liked, Spotify, 2 of 3 / Play Teardrop",
 		"Strobe, deadmau5, 3:31, liked, YouTube Music, 3 of 3 / Play Strobe")
+
+	s.p.Toggle()
+	s.settle(t, func(st player.State) bool { return !st.Playing })
+	s.setArtistBlocked(media.Artist{Name: "deadmau5"}, true)
+	s.settle(t, func(st player.State) bool { return st.Queue[2].Skip == player.SkipBlocked })
+	settle(tt)
+	wantRows(t, tt, locales.RailUpNext(),
+		"Midnight City, M83, 3:31, Paused, liked, YouTube Music, 1 of 3 / Play Midnight City",
+		"Teardrop, Massive Attack, 3:31, liked, Spotify, 2 of 3 / Play Teardrop",
+		"Strobe, "+locales.PanelBlockedArtist("deadmau5")+", 3:31, liked, YouTube Music, 3 of 3 / Play Strobe")
 }
 
 // TestEpisodeRowsReadAsOne reads a show's episodes: the day, the length and

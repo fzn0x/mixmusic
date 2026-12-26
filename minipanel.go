@@ -459,7 +459,7 @@ func (s *shell) miniQueueEntry(line ui.Element, e miniEntry) {
 	}
 	t := it.Track
 	current := func() bool { return s.curUID.Get() == e.uid }
-	s.nameRow(line, t, current, rowSays(t.Title, names(t.Artists), rowLength(t)), "")
+	s.nameRow(line, t, current, func() string { return rowSays(t.Title, s.queueUnder(it, current()), rowLength(t)) }, "")
 	row := s.buttonBase().Key("mq-"+it.UID).Style(style.Height(miniQueueRow), style.Padding(0, 8), style.Gap(10), style.Justify(style.Start), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer),
 		style.TextColor(func() style.Color {
 			if it.Skip != "" && !current() {
@@ -470,7 +470,7 @@ func (s *shell) miniQueueEntry(line ui.Element, e miniEntry) {
 		s.hover(style.Background(k.hover)),
 		style.When(current, style.Background(k.selected), style.TextColor(k.selectedText)), s.hoverWhile(current, style.Background(k.selected))).
 		Label(func() string {
-			if current() {
+			if current() && s.playing.Get() {
 				return locales.MiniPanelPlaying(t.Title)
 			}
 			return locales.MiniPanelPlay(t.Title)

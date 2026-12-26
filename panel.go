@@ -247,6 +247,8 @@ func (s *shell) queueEntries() {
 			ui.Column().Style(mygostyle.Padding(0, 0, 12)).Children(func() { s.queueRow(r.Element(), q[i], l.kind) })
 		}
 	}).EstimatedRowHeight(queueRowHeight).Style(mygostyle.Grow(1), mygostyle.MinHeight(0), mygostyle.Padding(func() mygostyle.Edges { return mygostyle.Pad(0, 12, foot(), 12) })).Label(locales.PanelUpNext())
+	// The headings are lines of the list, and no entries of it.
+	ui.Effect(func() { list.PositionInSet(0, len(s.play.Get().Queue)) })
 	// The entry Now playing is at the top, as the queue opens and as the next
 	// entry plays.
 	ui.Watch(s.curUID.Get, func(uid, _ string) {
@@ -324,8 +326,20 @@ func (s *shell) queueRow(line ui.Element, it player.Item, kind int) {
 	// The place of the entry in the queue, as it is now: the queue moves
 	// entries.
 	at := func() int { return slices.IndexFunc(s.st.Queue, func(x player.Item) bool { return x.UID == uid }) }
+	// What a tap on a phone's entry does, but for the current one's words.
+	tap := func() {
+		switch {
+		case s.queuePicking():
+			s.queuePickClick(at(), uid, ui.Current().Modifiers())
+		case current:
+			s.p.Toggle()
+		default:
+			s.p.PlayAt(at())
+		}
+	}
+	pressRow(line, tap)
 	under := s.queueUnder(it, current)
-	s.nameRow(line, t, func() bool { return current }, rowSays(t.Title, under, rowLength(t)), "")
+	s.nameRow(line, t, func() bool { return current }, is(rowSays(t.Title, under, rowLength(t))), "")
 	hov := ui.NewSignal(false)
 	row := ui.Row().Key(rowKey).Style(mygostyle.Height(queueRowHeight), mygostyle.Padding(0, 8), mygostyle.Gap(10), mygostyle.Radius(k.radiusSm), mygostyle.Cursor(mygostyle.CursorDefault))
 	s.rowHover(row, hov)
@@ -397,7 +411,7 @@ func (s *shell) queueRow(line ui.Element, it player.Item, kind int) {
 				})
 			}
 		})
-		s.queueWords(at, it, current, func() {
+		s.queueWords(tap, it, current, func() {
 			s.queueTitle(rowKey, t, skipped && it.Skip == player.SkipExplicit, ink, sub, hov.Get)
 			ui.Row().Style(mygostyle.Gap(6), mygostyle.MinWidth(0)).Children(func() {
 				s.sourceMark(t.Source, current)
@@ -460,13 +474,13 @@ func (s *shell) queueUnder(it player.Item, current bool) string {
 
 // queueWords is an entry's words, its title and artists as lines fills
 // them and its length as tail does, which screen readers read in its line's
-// name. On a phone or a tablet they are an
-// upcoming entry's face (#1253): a button a tap plays the entry with, or
-// selects it while entries are selected. The row drags at once under a
+// name. On a phone or a tablet they are an upcoming entry's face (#1253): a
+// button that does tap, which plays the entry, or selects it while entries
+// are selected. The row drags at once under a
 // finger, so a swipe from it couldn't scroll the list; from its face it
 // does, as a swipe from a button does, and a finger held still on it lifts
 // the row to reorder it, as Android's lists do.
-func (s *shell) queueWords(at func() int, it player.Item, current bool, lines, tail func()) {
+func (s *shell) queueWords(tap func(), it player.Item, current bool, lines, tail func()) {
 	words := func() {
 		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(2)).AccessHidden(true).Children(lines)
 		tail()
@@ -478,13 +492,7 @@ func (s *shell) queueWords(at func() int, it player.Item, current bool, lines, t
 	face := s.buttonBase().Key("q-face-"+it.UID).Style(mygostyle.Grow(1), mygostyle.Shrink(1), mygostyle.MinWidth(0), mygostyle.AlignSelf(mygostyle.Stretch), mygostyle.Justify(mygostyle.Start), mygostyle.Gap(10)).Label(it.Track.Title)
 	// The cover's button does the same, and is read.
 	face.AccessHidden(true).TabStop(false)
-	face.OnClick(func() {
-		if s.queuePicking() {
-			s.queuePickClick(at(), it.UID, ui.Current().Modifiers())
-		} else {
-			s.p.PlayAt(at())
-		}
-	})
+	face.OnClick(tap)
 	face.Children(words)
 }
 
@@ -1274,7 +1282,9 @@ func (s *shell) trackMenuOf(m *ui.Menu, t media.Track, queued int, suggested boo
 			m.Item(locales.PanelGoToArtist(a.Name)).OnClick(func() {
 				s.navigate(artistPath(a.ID))
 			})
-			break
+			if linksInRows() {
+				break // the track's row links to the others
+			}
 		}
 	}
 	if t.Album != nil && t.Album.ID != "" {

@@ -53870,7 +53870,8 @@ func (msgs Messages) PlaylistImportPasteButton() string {
 // in the language the app shows.
 //
 // What screen readers say of the box on the page that imports playlists,
-// where the user pastes links or lines of songs.
+// where the user pastes links or lines of songs, and of the list of the
+// songs found in them.
 func PlaylistImportPasteLabel() string {
 	return Catalog.Say("playlistImportPasteLabel", nil)
 }
@@ -53879,7 +53880,8 @@ func PlaylistImportPasteLabel() string {
 // in the language of msgs.
 //
 // What screen readers say of the box on the page that imports playlists,
-// where the user pastes links or lines of songs.
+// where the user pastes links or lines of songs, and of the list of the
+// songs found in them.
 func (msgs Messages) PlaylistImportPasteLabel() string {
 	return Catalog.Format(msgs.locale, "playlistImportPasteLabel", nil)
 }

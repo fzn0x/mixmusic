@@ -397,7 +397,7 @@ func (s *shell) episodeRow(line ui.Element, key string, i int, episodes []media.
 	t := episodes[i]
 	current := func() bool { return s.isCur.Is(t.ID) }
 	facts := s.episodeSays(t, o.show, now)
-	s.nameRow(line, t, current, rowSays(append([]string{t.Title}, facts...)...), "")
+	s.nameRow(line, t, current, is(rowSays(append([]string{t.Title}, facts...)...)), "")
 	hov := ui.NewSignal(false)
 	row := ui.Row().Key(key+"-"+count(i)+"-"+t.ID).Style(style.Height(s.episodeRowHeight()), style.Padding(0, 8), style.Gap(16), style.Radius(k.radiusSm),
 		style.Background(func() style.Color {

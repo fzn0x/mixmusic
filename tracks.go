@@ -23,6 +23,10 @@ type trackListOptions struct {
 	// name is the list's for screen readers, as its page or its heading
 	// names it.
 	name string
+	// of, if set, is how many tracks a screen reader hears of where a list
+	// holds some of them alone, after before others: the suggestions under a
+	// playlist, each a list of its own.
+	before, of int
 	// move, if set, moves the track at from to to, as the user drags it
 	// onto another, presses Alt+Up or Alt+Down on it (movable) or chooses it
 	// in its menu (shiftIn), and reports whether it did.
@@ -70,6 +74,8 @@ func (s *shell) trackList(key string, tracks []media.Track, o trackListOptions) 
 		items[i] = trackItem{i: i, t: t, key: key + "-" + count(i) + "-" + t.ID}
 	}
 	k := &s.lk
+	// How many tracks a screen reader hears of, in each part of a list.
+	of := max(o.of, len(items))
 	// A list in the page, which scrolls as a whole, makes at most 4,096
 	// rows, whose content it makes only as they show: a longer one, as a
 	// library of thousands of songs, is lists of listChunk rows, one after
@@ -78,12 +84,14 @@ func (s *shell) trackList(key string, tracks []media.Track, o trackListOptions) 
 		part := items[from:min(from+listChunk, len(items))]
 		list := ui.List(part, func(it trackItem) string { return it.key }, func(it trackItem, r ui.ListRow) {
 			s.nameTrackRow(r.Element(), it.t, o)
-			if len(items) > listChunk {
-				// Its place among them all, not in the part of them.
-				r.Element().PositionInSet(it.i+1, len(items))
+			if of > len(part) {
+				r.Element().PositionInSet(o.before+it.i+1, of)
 			}
-			s.trackRow(key, it.i, it.t, tracks, o)
+			s.trackRow(r.Element(), key, it.i, it.t, tracks, o)
 		}).RowHeight(k.row).MadeWhileShown(func(trackItem) bool { return true }).Label(cmp.Or(o.name, locales.DownloadsTracks()))
+		if of > len(part) {
+			list.PositionInSet(0, of)
+		}
 		list.Style(s.pickList(key, tracks))
 		if to := s.moves.index - from; s.moves.focus != rowNone && s.moves.list == o.at && to >= 0 && to < len(part) {
 			// The row of a track just moved out of view is made there, to take
@@ -96,21 +104,21 @@ func (s *shell) trackList(key string, tracks []media.Track, o trackListOptions) 
 // listChunk is how many rows a list of a page holds at most (trackList).
 const listChunk = 4000
 
-func (s *shell) trackRow(key string, i int, t media.Track, tracks []media.Track, o trackListOptions) {
+func (s *shell) trackRow(line ui.Element, key string, i int, t media.Track, tracks []media.Track, o trackListOptions) {
 	// A finger swipes a phone's row aside to like the track, or to queue
 	// it (#912), but while tracks are picked, when a tap picks.
 	if !onPhone {
-		s.trackRowBody(key, i, t, tracks, o)
+		s.trackRowBody(line, key, i, t, tracks, o)
 		return
 	}
 	ui.DynamicOn(func() bool { return s.picking(key) }, func(picking bool) {
 		if picking {
-			s.trackRowBody(key, i, t, tracks, o)
+			s.trackRowBody(line, key, i, t, tracks, o)
 			return
 		}
 		aside := &mobile.SwipeState{}
 		mobile.SwipeRow(aside, s.trackSwipes(t), func() {
-			s.trackRowBody(key, i, t, tracks, o)
+			s.trackRowBody(line, key, i, t, tracks, o)
 			// Over its buttons, a tap anywhere on it puts it back, and does
 			// nothing else (#1573): SwipeRow does so itself, but for what
 			// takes the tap in the row, which plays the track.
@@ -142,7 +150,7 @@ func (s *shell) trackSwipes(t media.Track) mobile.SwipeOptions {
 
 // trackRowBody is the row of a track itself, as trackRow shows it. What the
 // player and the pointer do to it are bound: the row is made once.
-func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Track, o trackListOptions) {
+func (s *shell) trackRowBody(line ui.Element, key string, i int, t media.Track, tracks []media.Track, o trackListOptions) {
 	k := &s.lk
 	s.seeTrack(t)
 	rowKey := key + "-" + count(i) + "-" + t.ID
@@ -194,7 +202,7 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 	// finger has no double click (#891); held, it opens the menu, and
 	// lifted then, it taps nothing.
 	swiped := func() bool { return s.swipe.swiped(rowKey) }
-	row.OnClick(func() {
+	tap := func() {
 		switch {
 		case swiped():
 			// A press that swiped the row is no click (rowswipe.go).
@@ -203,7 +211,9 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 		default:
 			s.pickClick(key, i, t, tracks, ui.Current().Modifiers())
 		}
-	})
+	}
+	row.OnClick(tap)
+	pressRow(line, tap)
 	if !onPhone {
 		row.OnPointer(func(ev ui.PointerEvent) {
 			if ev.Kind == ui.PointerPress && ev.Clicks == 2 && !s.picking(key) && !swiped() {
@@ -323,7 +333,8 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 				}
 			})
 		}
-		if o.move == nil {
+		if o.move == nil || linksInRows() {
+			// A TV's remote drags nothing, and goes to the links in them.
 			words()
 		} else {
 			s.dragFace(key+"-face-"+count(i), t.Title, func(face ui.Element) {

@@ -24,7 +24,9 @@ belongs to its main thread: what finishes elsewhere comes back through
   links. What is added to a row goes in its name too, or stays an element
   with a name of its own. On phones and tablets the artists' links are
   hidden as well, and no stop of Tab (`linksInRows`), as a screen reader
-  there meets each part of a row after the row itself (egoist/mygo#4578).
+  there meets each part of a row after the row itself (egoist/mygo#4578):
+  the row's menu goes to each of them, and a double tap on the row does what
+  a finger's tap does (`pressRow`).
 - **Messages** (`messages.go`). MixMusic draws the toasts itself, in MyGo's
   look, to keep their buttons (`messageButtons`): Go to the last message
   gives the focus to the newest, the lowest on the window.

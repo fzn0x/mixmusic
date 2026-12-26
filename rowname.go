@@ -21,9 +21,9 @@ func rowSays(parts ...string) string {
 // mark tells of t, the rest, and t's service. What the row shows of it is
 // hidden from screen readers, but for its buttons and links. current reports
 // whether the row is the one that plays, or is paused.
-func (s *shell) nameRow(row ui.Element, t media.Track, current func() bool, words, rest string) {
+func (s *shell) nameRow(row ui.Element, t media.Track, current func() bool, words func() string, rest string) {
 	source := sourceName(t.Source)
-	row.Label(func() string { return rowSays(words, s.rowState(t, current()), rest, source) })
+	row.Label(func() string { return rowSays(words(), s.rowState(t, current()), rest, source) })
 }
 
 // rowState tells what a row shows of t in colours and marks alone: that it
@@ -73,7 +73,7 @@ func (s *shell) nameTrackRow(row ui.Element, t media.Track, o trackListOptions) 
 	if o.where != nil {
 		where = o.where(t)
 	}
-	s.nameRow(row, t, func() bool { return s.isCur.Is(t.ID) }, rowSays(t.Title, explicit, line, note, rowLength(t)), rowSays(plays, where))
+	s.nameRow(row, t, func() bool { return s.isCur.Is(t.ID) }, is(rowSays(t.Title, explicit, line, note, rowLength(t))), rowSays(plays, where))
 }
 
 // linksInRows reports whether the artists of a track's row are links for
@@ -81,3 +81,14 @@ func (s *shell) nameTrackRow(row ui.Element, t media.Track, o trackListOptions) 
 // reader meets each part of a row after the row itself, so there the row
 // tells its artists alone, and its menu goes to them.
 func linksInRows() bool { return !onPhone || television() }
+
+// pressRow has a screen reader's double tap on line, a row's line in its
+// list, do what a finger's tap on the row does. On a phone or a tablet the
+// reader stops at the line, and what a finger finds in it is hidden: with no
+// action of its own, MyGo tells an iPhone that the double tap was taken, and
+// does nothing. A finger's tap still goes to the row, which is nearer.
+func pressRow(line ui.Element, tap func()) {
+	if onPhone {
+		line.OnClick(tap)
+	}
+}

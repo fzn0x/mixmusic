@@ -15304,7 +15304,7 @@
   },
   "playlistImportPasteLabel": "Songs to import",
   "@playlistImportPasteLabel": {
-    "description": "What screen readers say of the box on the page that imports playlists, where the user pastes links or lines of songs."
+    "description": "What screen readers say of the box on the page that imports playlists, where the user pastes links or lines of songs, and of the list of the songs found in them."
   },
   "playlistImportPastePlaceholder": "Paste links, or Artist - Title, one a line",
   "@playlistImportPastePlaceholder": {

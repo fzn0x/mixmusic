@@ -76,7 +76,7 @@ func (a *App) importServices() ImportServices {
 	if s := a.imports.services; s != nil {
 		return *s
 	}
-	s := ImportServices{Search: a.youtube, Song: a.youtube.Song}
+	s := ImportServices{Search: youtube.Here{Client: a.youtube}, Song: a.youtube.Song}
 	if a.spotify.SignedIn() {
 		s.SpotifyTrack = a.spotify.Track
 	}

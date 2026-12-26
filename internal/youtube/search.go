@@ -3,6 +3,7 @@ package youtube
 import (
 	"context"
 	"errors"
+	"net/http"
 	"strings"
 	"sync"
 
@@ -42,15 +43,41 @@ var ErrUnknownFilter = errors.New("youtube music: unknown search filter")
 // selects: signed out while a private session keeps the searches
 // (SetPrivate).
 func (c *Client) Search(ctx context.Context, query string, filter Filter) ([]media.Item, error) {
+	return c.searchAs(ctx, query, filter, c.searchOptions())
+}
+
+// searchAs is Search, asking as o says.
+func (c *Client) searchAs(ctx context.Context, query string, filter Filter, o callOptions) ([]media.Item, error) {
 	params, ok := filterParams[filter]
 	if !ok {
 		return nil, ErrUnknownFilter
 	}
-	n, err := c.callWith(ctx, musicClient, "search", map[string]any{"query": query, "params": params}, nil, c.searchOptions())
+	n, err := c.callWith(ctx, musicClient, "search", map[string]any{"query": query, "params": params}, nil, o)
 	if err != nil {
 		return nil, err
 	}
 	return parseSearch(n), nil
+}
+
+// Here searches YouTube Music as it is where the user is, for what is to play:
+// what plays goes by the country the network is in, while a Client's searches
+// leave out what isn't offered in the client's Region, which a computer in
+// Indonesia set to English of the United States has as US (#1760).
+type Here struct{ *Client }
+
+// Search is the client's Search, of no region. It asks for the client's Region
+// where YouTube Music isn't: where the answer is empty, or is that the request is
+// a bad one, as it is of a gl of such a country. Any other failure is the
+// answer: a match without this search isn't to be remembered.
+func (h Here) Search(ctx context.Context, query string, filter Filter) ([]media.Item, error) {
+	o := h.searchOptions()
+	o.here = true
+	items, err := h.searchAs(ctx, query, filter, o)
+	var api *APIError
+	if err == nil && len(items) == 0 || errors.As(err, &api) && api.Status == http.StatusBadRequest {
+		return h.Client.Search(ctx, query, filter)
+	}
+	return items, err
 }
 
 // SearchWeb searches all of YouTube, not only its music catalog: the

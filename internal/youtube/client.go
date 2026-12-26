@@ -159,6 +159,9 @@ type callOptions struct {
 	// baseURL is the origin to ask, when it isn't the client's: YouTube's
 	// own, for the website's search.
 	baseURL string
+	// here names no region, not the client's: YouTube goes by the country
+	// the request comes from.
+	here bool
 	// account, when set, asks as the Google account of that index of the
 	// session itself, not as the client's account and channel. What the
 	// answer tells of Premium isn't kept: it is another account's.
@@ -185,17 +188,15 @@ func (c *Client) callWith(ctx context.Context, ic innerClient, endpoint string, 
 		visitor, visitorGen = c.visitor, c.visitorGen
 		c.mu.Unlock()
 	}
-	payload := map[string]any{
-		"context": map[string]any{
-			"client": map[string]any{
-				"clientName":    ic.name,
-				"clientVersion": version,
-				"hl":            c.Language,
-				"gl":            c.region(),
-			},
-			"user": user,
-		},
+	client := map[string]any{
+		"clientName":    ic.name,
+		"clientVersion": version,
+		"hl":            c.Language,
 	}
+	if !o.here {
+		client["gl"] = c.region()
+	}
+	payload := map[string]any{"context": map[string]any{"client": client, "user": user}}
 	for k, v := range body {
 		payload[k] = v
 	}

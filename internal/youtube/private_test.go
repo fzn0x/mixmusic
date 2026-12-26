@@ -32,9 +32,12 @@ func TestPrivateSearchesSignedOut(t *testing.T) {
 	if _, err := c.Suggestions(ctx, "mo"); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := (Here{c}).Search(ctx, "moss", FilterSongs); err != nil {
+		t.Fatal(err)
+	}
 	got := requests()
-	if len(got) != 8 {
-		t.Fatalf("%d requests, want 8", len(got))
+	if len(got) != 10 { // Here asks twice, as nothing is found
+		t.Fatalf("%d requests, want 10", len(got))
 	}
 	if h := got[0].header; h.Get("Cookie") == "" || h.Get("Authorization") == "" {
 		t.Errorf("before the session, the search went signed out: %v", h)
@@ -51,7 +54,7 @@ func TestPrivateSearchesSignedOut(t *testing.T) {
 	if _, err := c.Suggestions(ctx, "mo"); err != nil {
 		t.Fatal(err)
 	}
-	if h := requests()[8].header; h.Get("Cookie") == "" {
+	if h := requests()[10].header; h.Get("Cookie") == "" {
 		t.Error("a session of the plays alone asked the suggestions signed out")
 	}
 }

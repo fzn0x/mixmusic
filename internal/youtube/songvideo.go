@@ -40,7 +40,7 @@ func (c *Client) VideoOf(ctx context.Context, song media.Track) (media.Track, er
 	if song.Title == "" || len(song.Artists) == 0 {
 		return media.Track{}, ErrNotFound
 	}
-	items, err := c.Search(ctx, song.Title+" "+song.ArtistNames(), FilterVideos)
+	items, err := Here{c}.Search(ctx, song.Title+" "+song.ArtistNames(), FilterVideos)
 	if err != nil {
 		return media.Track{}, err
 	}

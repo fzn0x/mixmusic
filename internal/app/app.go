@@ -622,7 +622,7 @@ func New(opts Options) (*App, error) {
 	a.youtubeStore = newYouTubeStore(opts.DataDir)
 	a.openYouTube()
 	a.proxy.Cache, a.proxy.Upgrades, a.proxy.Closed = a.cache, a.playsBetter, a.songClosed
-	a.matcher = match.New(a.youtube, matches)
+	a.matcher = match.New(youtube.Here{Client: a.youtube}, matches)
 	a.labels = newLabelCache(a.youtube.MadeWithAI, aiLabels, time.Now)
 	userAgent := a.userAgent()
 	a.parts = a.newSponsorBlock(userAgent, marked)

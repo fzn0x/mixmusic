@@ -5,11 +5,16 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"net/http/httptest"
+	"path/filepath"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 
+	"github.com/fzn0x/mixmusic/builtin"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/youtube"
 )
 
 // TestYouTubeCountry has YouTube Music ask for the content of the country
@@ -67,6 +72,59 @@ func TestYouTubeCountry(t *testing.T) {
 	defer mu.Unlock()
 	if want := []string{"ID", "JP", "JP", "GB", "US"}; !slices.Equal(gl, want) {
 		t.Errorf("YouTube Music was asked for %v, want %v", gl, want)
+	}
+}
+
+// TestSongsLookedForHere has the searches for what is to play name no country,
+// those of an import and of a song's video too: the country set shows what it
+// has, and not all that plays where the user is (#1760).
+func TestSongsLookedForHere(t *testing.T) {
+	var (
+		mu sync.Mutex
+		gl []any
+	)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Context struct{ Client map[string]any }
+		}
+		json.NewDecoder(r.Body).Decode(&body)
+		if strings.HasSuffix(r.URL.Path, "/search") {
+			mu.Lock()
+			gl = append(gl, body.Context.Client["gl"])
+			mu.Unlock()
+		}
+		w.Write([]byte(`{}`))
+	}))
+	defer srv.Close()
+	dir := t.TempDir()
+	a, err := New(Options{DataDir: filepath.Join(dir, "data"), CacheDir: filepath.Join(dir, "cache"), Builtin: builtin.FS, Version: "test"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer a.Close()
+	a.youtube.BaseURL = srv.URL
+	a.youtube.SetRegion("JP")
+	ctx := context.Background()
+	song := media.Track{ID: "yt:song", Source: media.SourceYouTube, Title: "Song", Artists: []media.Ref{{Name: "Someone"}}}
+	twice := []any{nil, "JP", nil, "JP"} // the songs, then the videos: nothing here, then in Japan
+	for _, c := range []struct {
+		what string
+		ask  func()
+		want []any
+	}{
+		{"a match", func() { a.matcher.Match(ctx, media.Track{ID: "sp:song", Source: media.SourceSpotify, Title: "Song"}) }, twice},
+		{"an import", func() { a.importServices().Search.Search(ctx, "Song", youtube.FilterSongs) }, twice[:2]},
+		{"a song's video", func() { a.youtube.VideoOf(ctx, song) }, twice[:2]},
+	} {
+		mu.Lock()
+		gl = nil
+		mu.Unlock()
+		c.ask()
+		mu.Lock()
+		if !slices.Equal(gl, c.want) {
+			t.Errorf("%s asks for %v, not %v", c.what, gl, c.want)
+		}
+		mu.Unlock()
 	}
 }
 

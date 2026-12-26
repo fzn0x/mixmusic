@@ -51,7 +51,8 @@ This way is called Match in `settings.json` and in the code.
 How the match is made:
 
 1. **The search.** MixMusic searches YouTube Music's songs for the title
-   and the first artist, and when none is close enough, its videos. A
+   and the first artist, and when none is close enough, its videos, as
+   YouTube Music has them in the country you connect from. A
    clean track whose closest song is explicit looks among the videos
    too, and takes a clean one that is close enough over the explicit song.
 2. **The score.** Each result scores from 0 to 1:

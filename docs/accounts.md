@@ -359,6 +359,10 @@ in settings.json, `""` for System.
 - **Explore › New and Moods & genres** stay those of the country you
   connect from: YouTube Music answers them by your network, whatever
   country is asked.
+- **Spotify's songs that play from YouTube Music**, and those of an
+  imported playlist, are looked for in the country you connect from too,
+  as that is where they play. The country chosen here counts for them only
+  where you connect from has no YouTube Music.
 - MixMusic still asks for YouTube Music's words in English, which it reads
   to tell what a row holds; it shows them in its own language.
 

@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -202,6 +203,29 @@ func lengthOf(f io.ReadSeeker, mime string) time.Duration {
 		}
 	}
 	return 0
+}
+
+// searched lists the files the cache may keep the audio of key in, in the
+// order find looks for them: namesOf's, but those in AAC first while it is
+// asked for, as standing has them. More than one is there when the copy
+// before couldn't go, open as it was on Windows.
+func (c *Cache) searched(key string) []keptAs {
+	names := namesOf(key)
+	c.mu.Lock()
+	aac := c.format == FormatAAC
+	c.mu.Unlock()
+	if aac {
+		slices.SortStableFunc(names, func(a, b keptAs) int {
+			switch {
+			case isAAC(a.mime) == isAAC(b.mime):
+				return 0
+			case isAAC(a.mime):
+				return -1
+			}
+			return 1
+		})
+	}
+	return names
 }
 
 // Gains reports whether audio of the quality q and the type mime is worth

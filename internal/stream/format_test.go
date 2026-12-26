@@ -5,6 +5,8 @@ import (
 	"context"
 	"errors"
 	"io"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"sync/atomic"
@@ -232,6 +234,37 @@ func TestCachePutsAACFirst(t *testing.T) {
 	c.Remove(testID)
 	if c.Put(testID, "audio/mp4", []byte("no audio")); !c.Has(testID) || c.Gains(testID, QualityBest, "audio/mp4") {
 		t.Error("a copy of an unknown quality gives way")
+	}
+}
+
+// TestCacheFindsAACFirst plays the copy in AAC, once that is asked for, while
+// one in Opus couldn't go, as when Windows has it open.
+func TestCacheFindsAACFirst(t *testing.T) {
+	for _, names := range [][2]string{{".normal.webm", ".normal.m4a"}, {".best.webm", ".normal.m4a"}, {".webm", ".m4a"}, {".normal.webm", ".saver.m4a"}} {
+		dir := t.TempDir()
+		c := NewCache(dir, 1<<20)
+		defer c.Close()
+		for _, n := range names {
+			if err := os.WriteFile(filepath.Join(dir, testID+n), []byte("audio"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		c.SetFormat(FormatAAC)
+		if path, mime, ok := c.Find(testID); !ok || mime != "audio/mp4" || filepath.Base(path) != testID+names[1] {
+			t.Errorf("of %q, in AAC, it finds %q, of %q", names, path, mime)
+		}
+	}
+	// In Automatic, the better copy plays, whatever it is in.
+	dir := t.TempDir()
+	c := NewCache(dir, 1<<20)
+	defer c.Close()
+	for _, n := range []string{".best.webm", ".normal.m4a"} {
+		if err := os.WriteFile(filepath.Join(dir, testID+n), []byte("audio"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if path, _, _ := c.Find(testID); filepath.Base(path) != testID+".best.webm" {
+		t.Errorf("in Automatic it finds %q", path)
 	}
 }
 

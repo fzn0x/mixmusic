@@ -472,7 +472,7 @@ func (c *Cache) find(videoID string) (string, string, bool) {
 	if dir == "" || c.awayAt(dir) {
 		return "", "", false
 	}
-	for _, n := range namesOf(videoID) {
+	for _, n := range c.searched(videoID) {
 		p := filepath.Join(dir, n.name)
 		if info, err := os.Stat(p); err == nil && !info.IsDir() {
 			return p, n.mime, true

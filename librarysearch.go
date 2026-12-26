@@ -539,15 +539,15 @@ func (s *shell) librarySearch(q string, scopes []string) {
 			s.sectionTitle(locales.SearchSongs())
 			songs = songs[:min(len(songs), 10)]
 		}
-		opts.empty = locales.SearchLibraryNone()
+		opts.name, opts.empty = locales.SearchSongs(), locales.SearchLibraryNone()
 		ui.Column().Style(style.Margin(0, 0, 48)).Children(func() { s.trackList("library-songs", songs, opts) })
 	case "videos":
-		opts.empty = locales.SearchLibraryNone()
+		opts.name, opts.empty = locales.SearchVideos(), locales.SearchLibraryNone()
 		ui.Column().Style(style.Margin(0, 0, 48)).Children(func() { s.trackList("library-videos", f.videos, opts) })
 	}
 	if pivot == "all" && len(f.videos) > 0 {
 		s.sectionTitle(locales.SearchVideos())
-		opts.empty = ""
+		opts.name, opts.empty = locales.SearchVideos(), ""
 		ui.Column().Style(style.Margin(0, 0, 48)).Children(func() { s.trackList("library-videos", f.videos[:min(len(f.videos), 5)], opts) })
 	}
 	shelves := func(kind string, list []libraryShelf, tiles func(sh libraryShelf, key string)) {

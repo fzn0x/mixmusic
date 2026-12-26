@@ -204,7 +204,7 @@ func (s *shell) searchPage(q string) {
 					tracks, _ = s.withSpotifyPlays(q, tracks)
 				}
 				ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
-					s.trackList("results", tracks, trackListOptions{art: true, album: true, plays: true, empty: locales.SearchNoSongs()})
+					s.trackList("results", tracks, trackListOptions{art: true, album: true, plays: true, name: locales.SearchSongs(), empty: locales.SearchNoSongs()})
 				})
 			}
 			// Videos are YouTube's own, as DJ sets and live recordings, which
@@ -221,7 +221,7 @@ func (s *shell) searchPage(q string) {
 					empty = locales.SearchOnlyYouTubeVideos()
 				}
 				ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
-					s.trackList("video-results", videos, trackListOptions{art: true, plays: true, empty: empty})
+					s.trackList("video-results", videos, trackListOptions{art: true, plays: true, name: locales.SearchVideos(), empty: empty})
 				})
 			}
 			switch pivot {
@@ -296,7 +296,7 @@ func (s *shell) youtubeResults(q, order string) {
 		videos = sortTracks(videos)
 	}
 	ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
-		s.trackList("youtube-results", videos, trackListOptions{art: true, plays: true, empty: locales.SearchNoVideos()})
+		s.trackList("youtube-results", videos, trackListOptions{art: true, plays: true, name: locales.SearchVideos(), empty: locales.SearchNoVideos()})
 	})
 }
 

@@ -538,7 +538,7 @@ func (s *shell) commentsList(where string, t media.Track) {
 		if v.next != "" && !v.asking && v.failed == nil {
 			s.askComments(v.video, v.next)
 		}
-	}).Key("comments-"+where+"-"+v.video).
+	}).Key("comments-"+where+"-"+v.video).Label(locales.CommentsTitle()).
 		Style(style.Grow(1), style.MinHeight(0), style.Padding(0, 0, 16))
 }
 

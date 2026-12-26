@@ -84,7 +84,7 @@ func (s *shell) cachedSection() {
 			})
 		})
 		view := s.trackTools("downloads-cached", "list", tracks)
-		s.trackList("downloads-cached", view.tracks, trackListOptions{art: true, album: true,
+		s.trackList("downloads-cached", view.tracks, trackListOptions{art: true, album: true, name: locales.DownloadsCachedTitle(),
 			empty: locales.DownloadsCachedNoMatch(s.searching("downloads-cached"))})
 	})
 }

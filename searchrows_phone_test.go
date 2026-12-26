@@ -76,7 +76,7 @@ func TestPhoneRowsDontHover(t *testing.T) {
 	// its swipe's, at the start behind it (#912).
 	likes := func(tt *ui.Tester, row ui.Rect) bool {
 		for _, a := range tt.AccessAll() {
-			if a.Name == locales.PlayerLike() && a.Bounds.X > 200 && a.Bounds.Y < row.Y+row.H && a.Bounds.Y+a.Bounds.H > row.Y {
+			if a.Name == locales.TracksLike(tracks[0].Title) && a.Bounds.X > 200 && a.Bounds.Y < row.Y+row.H && a.Bounds.Y+a.Bounds.H > row.Y {
 				return true
 			}
 		}

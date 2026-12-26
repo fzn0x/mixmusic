@@ -196,7 +196,7 @@ func (s *shell) statsLists(st library.Stats) {
 
 	s.sectionTitle(locales.StatsTopTracks())
 	tracks := s.keptTracks(all.Tracks, 0)
-	s.trackList("top-tracks", tracksOf(tracks[:min(len(tracks), statsTop)]), trackListOptions{art: true, album: true,
+	s.trackList("top-tracks", tracksOf(tracks[:min(len(tracks), statsTop)]), trackListOptions{art: true, album: true, name: locales.StatsTopTracks(),
 		menu: func(m *ui.Menu, _ int, t media.Track) { s.removeFromStatsItem(m, t) }})
 	rows := make([]statsRow, len(tracks))
 	for i, t := range tracks {

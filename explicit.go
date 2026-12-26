@@ -213,14 +213,14 @@ func (s *shell) artistLine(key string, t media.Track, ink style.Color) {
 // artistLineLive is artistLine in ink that changes.
 func (s *shell) artistLineLive(key string, t media.Track, ink func() style.Color) {
 	if !ui.Untrack(func() bool { return s.hides(t) }) {
-		s.artistLinksLive(key, t.Artists, ink)
+		s.artistLinksLive(key, t.Artists, ink, true)
 		return
 	}
 	k := &s.lk
 	ui.Row().Style(style.MinWidth(0), style.Gap(k.smallSize()/4)).Children(func() {
-		s.artistLinksLive(key, t.Artists, ink)
-		ui.Text("·").Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.NoShrink(true))
-		ui.Text(s.hiddenNote(t)).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true), style.NoShrink(true))
+		s.artistLinksLive(key, t.Artists, ink, true)
+		ui.Text("·").Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.NoShrink(true)).AccessHidden(true)
+		ui.Text(s.hiddenNote(t)).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true), style.NoShrink(true)).AccessHidden(true)
 	})
 }
 

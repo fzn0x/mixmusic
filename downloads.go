@@ -346,7 +346,7 @@ type offlineMarkOptions struct {
 // downloadMark tells, after a track's source mark, where its offline copy is:
 // downloaded, waiting, downloading as a ring that fills, failed, or cached
 // offline. It takes its room in every row while downloads hold anything, and
-// none otherwise.
+// none otherwise. Screen readers read it in the row's name (offlineSays).
 func (s *shell) downloadMark(key string, t media.Track, on bool) {
 	s.downloadMarkWith(key, t, on, offlineMarkOptions{})
 }
@@ -357,7 +357,47 @@ func (s *shell) downloadMarkWith(key string, t media.Track, on bool, o offlineMa
 	if on {
 		now = s.playingSource(t)
 	}
-	s.drawOfflineMark(key, t, now, on, o.reserve != nil && o.reserve() || s.kept.Any())
+	s.drawOfflineMark(key, t, now, on, o.reserve != nil && o.reserve() || s.kept.Any()).AccessHidden(true)
+}
+
+// offlineSays tells in words what downloadMark shows of t, "" for nothing:
+// its row's name says it (nameRow).
+func (s *shell) offlineSays(t media.Track, on bool) string {
+	s.keptNow.Get()
+	s.cacheNow.Get()
+	if !s.kept.Any() && !s.cacheSnap.Any() {
+		return ""
+	}
+	var now *player.Source
+	if on {
+		now = s.playingSource(t)
+	}
+	return s.offlineWords(t, now)
+}
+
+// offlineWords are the words of the mark of t's offline copy, playing as now
+// tells, with how far a download is.
+func (s *shell) offlineWords(t media.Track, now *player.Source) string {
+	st, sharedDone, cachedDone := s.offlineMark(t, now)
+	switch {
+	case st.Kind == downloads.Done, sharedDone:
+		return locales.DownloadsMarkDone()
+	case st.Kind == downloads.Waiting:
+		return locales.DownloadsMarkWaiting()
+	case st.Kind == downloads.Downloading:
+		s.keptTick.Get()
+		if at := s.kept.State(t.ID).Progress; at >= 0 {
+			return locales.DownloadsMarkProgress(int(math.Round(at * 100)))
+		}
+		return locales.DownloadsDownloading()
+	case st.Kind == downloads.Failed:
+		return locales.DownloadsMarkFailed(downloadReason(st.Reason, st.Why))
+	case cachedDone && s.set.CacheWithDownloads:
+		return locales.DownloadsMarkCachedMerged()
+	case cachedDone:
+		return locales.DownloadsMarkCached()
+	}
+	return ""
 }
 
 // downloadMarkInline draws the same offline mark as downloadMark without
@@ -529,20 +569,23 @@ func (s *shell) offlineMark(t media.Track, now *player.Source) (st downloads.Tra
 	}
 }
 
-func (s *shell) drawOfflineMark(key string, t media.Track, now *player.Source, on, reserve bool) {
+// drawOfflineMark draws the mark of t's offline copy, and returns its box: no
+// element where it has none and reserve doesn't keep its room.
+func (s *shell) drawOfflineMark(key string, t media.Track, now *player.Source, on, reserve bool) (box ui.Element) {
 	// The mark follows the downloads and the cache, as the row's binding
 	// that makes it reads them.
 	s.keptNow.Get()
 	s.cacheNow.Get()
 	if !s.kept.Any() && !s.cacheSnap.Any() {
-		return
+		return box
 	}
 	st, sharedDone, cachedDone := s.offlineMark(t, now)
-	if !reserve && st.Kind == downloads.None && !sharedDone && !cachedDone {
-		return
+	marked := st.Kind != downloads.None || sharedDone || cachedDone
+	if !reserve && !marked {
+		return box
 	}
 	k := &s.lk
-	box := ui.Box().Key(key).Style(style.Width(14), style.Height(14), style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center))
+	box = ui.Box().Key(key).Style(style.Width(14), style.Height(14), style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center))
 	// The current row is flooded with the accent, or, with tonal controls,
 	// filled quieter: the mark takes the inks that read there, as the
 	// source mark does.
@@ -553,27 +596,24 @@ func (s *shell) drawOfflineMark(key string, t media.Track, now *player.Source, o
 	case on:
 		ink, track, accent, danger = k.accentText, k.accentText.Alpha(0.4), k.accentText, k.accentText
 	}
+	if marked {
+		words := func() string { return s.offlineWords(t, now) }
+		box.Label(words).Tooltip(words)
+	}
 	switch {
 	case st.Kind == downloads.Done:
-		box.Label(locales.DownloadsMarkDone()).Tooltip(locales.DownloadsMarkDone()).Children(func() {
+		box.Children(func() {
 			ui.Icon(icon("download")).Style(style.FontSize(13), style.TextColor(ink))
 		})
 	case st.Kind == downloads.Waiting:
-		box.Label(locales.DownloadsMarkWaiting()).Tooltip(locales.DownloadsMarkWaiting()).Draw(func(p *ui.Painter, r ui.Rect) {
+		box.Draw(func(p *ui.Painter, r ui.Rect) {
 			var ring ui.Path
 			ring.Circle(r.X+7, r.Y+7, 5.5)
 			p.StrokePath(&ring, 1.5, track)
 		})
 	case st.Kind == downloads.Downloading:
-		now := func() float64 { s.keptTick.Get(); return s.kept.State(t.ID).Progress }
-		label := func() string {
-			if at := now(); at >= 0 {
-				return locales.DownloadsMarkProgress(int(math.Round(at * 100)))
-			}
-			return locales.DownloadsDownloading()
-		}
-		ui.Effect(func() { now(); box.Repaint() })
-		box.Label(label).Tooltip(label).Draw(func(p *ui.Painter, r ui.Rect) {
+		ui.Effect(func() { s.keptTick.Get(); box.Repaint() })
+		box.Draw(func(p *ui.Painter, r ui.Rect) {
 			v := float32(max(s.kept.State(t.ID).Progress, 0.04))
 			var ring, arc ui.Path
 			ring.Circle(r.X+7, r.Y+7, 5.5)
@@ -583,23 +623,19 @@ func (s *shell) drawOfflineMark(key string, t media.Track, now *player.Source, o
 			p.StrokePath(&arc, 1.5, accent)
 		})
 	case st.Kind == downloads.Failed:
-		label := locales.DownloadsMarkFailed(downloadReason(st.Reason, st.Why))
-		box.Label(label).Tooltip(label).Children(func() {
+		box.Children(func() {
 			ui.Icon(icon("alert")).Style(style.FontSize(13), style.TextColor(danger))
 		})
 	case sharedDone:
-		box.Label(locales.DownloadsMarkDone()).Tooltip(locales.DownloadsMarkDone()).Children(func() {
+		box.Children(func() {
 			ui.Icon(icon("download")).Style(style.FontSize(13), style.TextColor(ink.Alpha(0.8)))
 		})
 	case cachedDone:
-		label := locales.DownloadsMarkCached()
-		if s.set.CacheWithDownloads {
-			label = locales.DownloadsMarkCachedMerged()
-		}
-		box.Label(label).Tooltip(label).Children(func() {
+		box.Children(func() {
 			ui.Icon(icon("cached")).Style(style.FontSize(13), style.TextColor(ink.Alpha(0.8)))
 		})
 	}
+	return box
 }
 
 // circleFromTop adds a circle to p, drawn clockwise from its top, as a
@@ -734,7 +770,7 @@ func (s *shell) downloadsPage() {
 	if q := s.searching("downloads"); q != "" {
 		empty = locales.DownloadsNoMatch(q)
 	}
-	s.trackList("downloads", view.tracks, trackListOptions{art: true, album: true, empty: empty})
+	s.trackList("downloads", view.tracks, trackListOptions{art: true, album: true, name: title, empty: empty})
 	if st.Tracks > 0 {
 		ui.Row().Style(style.Margin(32, 0, 0)).Children(func() {
 			s.button("downloads-remove-all", locales.DownloadsRemoveAll(), false).OnClick(func() {

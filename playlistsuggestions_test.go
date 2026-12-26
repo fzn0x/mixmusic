@@ -13,6 +13,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 const ownPlaylistID = "yt:PLmine"
@@ -157,6 +158,20 @@ func TestPlaylistSuggestions(t *testing.T) {
 	}
 	if got := f.tokens(); !slices.Equal(got, []string{"S1"}) {
 		t.Errorf("asked for %q", got)
+	}
+	// Each is a list of its own, whose song tells its place among them all.
+	var places []int
+	for _, a := range tt.AccessAll() {
+		if a.Role == ui.RoleList && a.Name == locales.SuggestionsTitle() {
+			for _, row := range tt.AccessAll() {
+				if row.ParentID == a.ID && row.SetSize == 5 && a.SetSize == 5 {
+					places = append(places, row.PosInSet)
+				}
+			}
+		}
+	}
+	if !slices.Equal(places, []int{1, 2, 3, 4, 5}) {
+		t.Errorf("the suggestions tell the places %v of 5", places)
 	}
 
 	// The playlist plays its own tracks alone.

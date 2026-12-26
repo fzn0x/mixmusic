@@ -139,6 +139,6 @@ func (s *shell) folderBody(id string) {
 		})
 	}
 	if len(p.Own) > 0 {
-		s.trackList("folder", p.Own, trackListOptions{art: true, album: true})
+		s.trackList("folder", p.Own, trackListOptions{art: true, album: true, name: locales.TracksOf(p.Name)})
 	}
 }

@@ -114,7 +114,7 @@ func (s *shell) computerLibrary() {
 		// Songs sort by when their files came too, and turn any sort the
 		// other way (#645).
 		view := s.trackToolsWith("computer", "list", tracks, trackToolsOptions{added: lf.AddedRanks(), reverse: true})
-		s.trackList("computer", view.tracks, trackListOptions{art: true, album: true,
+		s.trackList("computer", view.tracks, trackListOptions{art: true, album: true, name: onThisDevice(),
 			empty: locales.ComputerNoMatch(s.searching("computer"))})
 	case "albums":
 		page.tiles = max(page.tiles, computerTiles)
@@ -174,7 +174,7 @@ func (s *shell) computerResults(q, pivot string) {
 		}
 		s.sectionTitle(onThisDevice())
 		ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
-			s.trackList("computer-results", tracks, trackListOptions{art: true, album: true})
+			s.trackList("computer-results", tracks, trackListOptions{art: true, album: true, name: onThisDevice()})
 		})
 	case "albums":
 		if len(found.Albums) > 0 {

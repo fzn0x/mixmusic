@@ -53888,7 +53888,8 @@ func (msgs Messages) PlaylistImportPasteButton() string {
 // in the language the app shows.
 //
 // What screen readers say of the box on the page that imports playlists,
-// where the user pastes links or lines of songs.
+// where the user pastes links or lines of songs, and of the list of the
+// songs found in them.
 func PlaylistImportPasteLabel() string {
 	return Catalog.Say("playlistImportPasteLabel", nil)
 }
@@ -53897,7 +53898,8 @@ func PlaylistImportPasteLabel() string {
 // in the language of msgs.
 //
 // What screen readers say of the box on the page that imports playlists,
-// where the user pastes links or lines of songs.
+// where the user pastes links or lines of songs, and of the list of the
+// songs found in them.
 func (msgs Messages) PlaylistImportPasteLabel() string {
 	return Catalog.Format(msgs.locale, "playlistImportPasteLabel", nil)
 }
@@ -73212,6 +73214,44 @@ func (msgs Messages) TrackToolsSortTitle() string {
 	return Catalog.Format(msgs.locale, "trackToolsSortTitle", nil)
 }
 
+// TracksDislike says "Dislike {title}"
+// in the language the app shows.
+//
+// What a screen reader calls the thumb of a song's row in a list, which is
+// on while the user dislikes the song. {title} is the song's title.
+func TracksDislike(title string) string {
+	return Catalog.Say("tracksDislike", map[string]any{"title": title})
+}
+
+// TracksDislike says "Dislike {title}"
+// in the language of msgs.
+//
+// What a screen reader calls the thumb of a song's row in a list, which is
+// on while the user dislikes the song. {title} is the song's title.
+func (msgs Messages) TracksDislike(title string) string {
+	return Catalog.Format(msgs.locale, "tracksDislike", map[string]any{"title": title})
+}
+
+// TracksDisliked says "disliked"
+// in the language the app shows.
+//
+// A screen reader reads a song's row as one: its title, artists and length,
+// and then this, if the user dislikes the song. Lowercase, among others
+// with commas between them.
+func TracksDisliked() string {
+	return Catalog.Say("tracksDisliked", nil)
+}
+
+// TracksDisliked says "disliked"
+// in the language of msgs.
+//
+// A screen reader reads a song's row as one: its title, artists and length,
+// and then this, if the user dislikes the song. Lowercase, among others
+// with commas between them.
+func (msgs Messages) TracksDisliked() string {
+	return Catalog.Format(msgs.locale, "tracksDisliked", nil)
+}
+
 // TracksEmpty says "No tracks here yet."
 // in the language the app shows.
 func TracksEmpty() string {
@@ -73240,6 +73280,44 @@ func (msgs Messages) TracksFileNotFound() string {
 	return Catalog.Format(msgs.locale, "tracksFileNotFound", nil)
 }
 
+// TracksLike says "Like {title}"
+// in the language the app shows.
+//
+// What a screen reader calls the heart of a song's row in a list, which is
+// on while the user likes the song. {title} is the song's title.
+func TracksLike(title string) string {
+	return Catalog.Say("tracksLike", map[string]any{"title": title})
+}
+
+// TracksLike says "Like {title}"
+// in the language of msgs.
+//
+// What a screen reader calls the heart of a song's row in a list, which is
+// on while the user likes the song. {title} is the song's title.
+func (msgs Messages) TracksLike(title string) string {
+	return Catalog.Format(msgs.locale, "tracksLike", map[string]any{"title": title})
+}
+
+// TracksLiked says "liked"
+// in the language the app shows.
+//
+// A screen reader reads a song's row as one: its title, artists and length,
+// and then this, if the user likes the song. Lowercase, among others with
+// commas between them.
+func TracksLiked() string {
+	return Catalog.Say("tracksLiked", nil)
+}
+
+// TracksLiked says "liked"
+// in the language of msgs.
+//
+// A screen reader reads a song's row as one: its title, artists and length,
+// and then this, if the user likes the song. Lowercase, among others with
+// commas between them.
+func (msgs Messages) TracksLiked() string {
+	return Catalog.Format(msgs.locale, "tracksLiked", nil)
+}
+
 // TracksMoreFor says "More for {title}"
 // in the language the app shows.
 func TracksMoreFor(title string) string {
@@ -73250,6 +73328,24 @@ func TracksMoreFor(title string) string {
 // in the language of msgs.
 func (msgs Messages) TracksMoreFor(title string) string {
 	return Catalog.Format(msgs.locale, "tracksMoreFor", map[string]any{"title": title})
+}
+
+// TracksOf says "Tracks of {title}"
+// in the language the app shows.
+//
+// What a screen reader calls the list of the songs of an album, a playlist,
+// a mix or a folder. {title} is its title.
+func TracksOf(title string) string {
+	return Catalog.Say("tracksOf", map[string]any{"title": title})
+}
+
+// TracksOf says "Tracks of {title}"
+// in the language of msgs.
+//
+// What a screen reader calls the list of the songs of an album, a playlist,
+// a mix or a folder. {title} is its title.
+func (msgs Messages) TracksOf(title string) string {
+	return Catalog.Format(msgs.locale, "tracksOf", map[string]any{"title": title})
 }
 
 // TracksPause says "Pause {title}"

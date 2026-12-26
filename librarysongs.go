@@ -151,7 +151,7 @@ func (s *shell) youtubeSongsList() {
 			return
 		}
 	}
-	s.trackList("youtube-songs", songs.shown(), trackListOptions{art: true, album: true,
+	s.trackList("youtube-songs", songs.shown(), trackListOptions{art: true, album: true, name: locales.LibrarySongsTitle(),
 		empty: locales.LibrarySongsEmpty()})
 	if songs.growing() {
 		s.moreComing("youtube-songs")

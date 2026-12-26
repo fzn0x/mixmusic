@@ -200,7 +200,12 @@ func TestPhoneSelectQueueEntries(t *testing.T) {
 	tap(s, tt, r.X+r.W/2, r.Y+r.H/2)
 	chooseDrawn(t, s, tt, locales.TrackSelectItem())
 	redraw(s)
-	r, _ = sheetText(tt, testTracks[2].Title)
+	// The next entry's row, which screen readers read as one (nameRow).
+	third := testTracks[2]
+	r, ok = sheetText(tt, rowSays(third.Title, names(third.Artists), rowLength(third), sourceName(third.Source)))
+	if !ok {
+		t.Fatalf("no row of %s: %q", third.Title, tt.Texts())
+	}
 	tap(s, tt, r.X+r.W/2, r.Y+r.H/2)
 	if got := queueTitles(s); !slices.Equal(got, titles(1, 2)) {
 		t.Fatalf("selected %q", got)

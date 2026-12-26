@@ -367,7 +367,7 @@ func TestRecordSpace(t *testing.T) {
 // where the window's shortcuts wait, as is what is behind a dialog's panel; the sliders keep the focus for their
 // arrows (#38), and the mini player runs no shortcuts.
 func TestControlsLeaveSpace(t *testing.T) {
-	raw := regexp.MustCompile(`ui\.(ButtonBase|Switch|Select|Link|ColorWell|SegmentedBase|CollapsibleBase|Collapsible)\(`)
+	raw := regexp.MustCompile(`ui\.(ButtonBase|Switch|Checkbox|Select|Link|ColorWell|SegmentedBase|CollapsibleBase|Collapsible)\(`)
 	files, err := filepath.Glob("*.go")
 	if err != nil {
 		t.Fatal(err)

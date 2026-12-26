@@ -71,7 +71,7 @@ func (s *shell) partKindRows() {
 	for _, kind := range sponsorblock.Kinds {
 		on := ui.NewSignal(s.set.SkipParts.Skips(kind))
 		s.row(partKindName(kind), partKindAbout(kind), func() {
-			s.pointerKeys(ui.Checkbox(on, "").Key("skip-part-" + string(kind))).Label(locales.SkipPartsKindSkip(partKindName(kind))).OnChange(func() {
+			s.checkboxOf(on, "").Key("skip-part-" + string(kind)).Label(locales.SkipPartsKindSkip(partKindName(kind))).OnChange(func() {
 				kinds := slices.DeleteFunc(slices.Clone(s.set.SkipParts.Kinds), func(k sponsorblock.Kind) bool { return k == kind })
 				if on.Peek() {
 					kinds = append(kinds, kind)
@@ -93,7 +93,7 @@ func (s *shell) highlightRow() {
 	}
 	s.row(locales.SkipPartsHighlightTitle(), locales.SkipPartsHighlightAbout(), func() {
 		on := ui.NewSignal(s.set.SkipParts.Highlight)
-		s.pointerKeys(ui.Checkbox(on, "").Key("part-highlight")).Label(locales.SkipPartsHighlightMark()).OnChange(func() {
+		s.checkboxOf(on, "").Key("part-highlight").Label(locales.SkipPartsHighlightMark()).OnChange(func() {
 			s.set.SkipParts.Highlight = on.Peek()
 			s.save()
 		})

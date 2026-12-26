@@ -524,7 +524,7 @@ func (s *shell) tagCheck(key string, t library.Tag, on bool, changed func(on boo
 func (s *shell) checkRow(key, title, sub string, on bool, lead func(), changed func(on bool)) {
 	k := &s.lk
 	checked := ui.NewSignal(on)
-	box := ui.CheckboxBase(checked).Key(key).Label(title).Style(style.Direction(style.Horizontal), style.Gap(12), style.Align(style.Center), style.Padding(6, 8, 6, 8), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer),
+	box := checkboxBase(checked).Key(key).Label(title).Style(style.Direction(style.Horizontal), style.Gap(12), style.Align(style.Center), style.Padding(6, 8, 6, 8), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer),
 		s.hover(style.Background(k.hover)))
 	box.OnChange(func() { changed(checked.Peek()) })
 	box.Children(func() {

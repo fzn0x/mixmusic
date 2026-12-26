@@ -217,6 +217,7 @@ func (s *shell) folderRows(e sideEntry, v folderView) {
 	k := &s.lk
 	open := ui.NewSignal(s.folderOpen(v, e.folder))
 	head := s.buttonBase().Key(e.key).Style(style.Gap(8), style.Padding(7, 0), style.Cursor(style.CursorPointer)).Label(locales.FoldersHeader(e.title, e.count)).Expanded(open)
+	tellsOpen(head, open)
 	head.OnClick(func() {
 		s.toggleFolder(e.folder, open.Peek(), v.query)
 		open.Set(!open.Peek())

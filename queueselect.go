@@ -116,7 +116,7 @@ func (s *shell) queuePickBox(uid string, it player.Item) {
 	ui.Show(s.queuePicking, func() {
 		on := ui.NewSignal(ui.Untrack(func() bool { return s.queuePickSet().Has(uid) }))
 		ui.Watch(func() bool { return s.queuePickSet().Has(uid) }, func(v, _ bool) { on.Set(v) })
-		box := s.pointerKeys(ui.CheckboxBase(on).Key("q-pick-"+uid)).Label(locales.TrackSelectRow(it.Track.Title)).
+		box := s.pointerKeys(checkboxBase(on).Key("q-pick-"+uid)).Label(locales.TrackSelectRow(it.Track.Title)).
 			Style(style.Width(24), style.Height(24), style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Cursor(style.CursorPointer))
 		box.OnChange(func() {
 			if ui.Current().Modifiers()&ui.Shift != 0 {

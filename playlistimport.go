@@ -295,7 +295,7 @@ func (s *shell) importColumns(iv *importView, t *playlistio.Table) {
 		}
 	}
 	ui.Text(locales.PlaylistImportColumnsHint(t.Name)).Style(style.FontSize(k.bodySize()))
-	s.pointerKeys(ui.Checkbox(iv.header, locales.PlaylistImportHeaderRow()).Key("import-header"))
+	s.checkboxOf(iv.header, locales.PlaylistImportHeaderRow()).Key("import-header")
 	ui.Row().Style(style.Gap(16), style.Wrap(true)).Children(func() {
 		for col, field := range iv.fields {
 			ui.Column().Style(style.Gap(6), style.Width(180)).Children(func() {
@@ -372,7 +372,7 @@ func (s *shell) importPick(iv *importView) {
 	ui.Text(locales.PlaylistImportPickHint()).Style(style.FontSize(k.bodySize()))
 	ui.Column().Style(style.Gap(8)).Children(func() {
 		for i, l := range lists {
-			s.pointerKeys(ui.Checkbox(iv.picks[i], locales.PlaylistImportPickList(l.Name, l.Songs)).Key("import-pick-" + count(i)))
+			s.checkboxOf(iv.picks[i], locales.PlaylistImportPickList(l.Name, l.Songs)).Key("import-pick-" + count(i))
 		}
 	})
 	picks := func() []bool {

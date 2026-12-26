@@ -74888,6 +74888,82 @@ func (msgs Messages) VideosSongsDesc() string {
 	return Catalog.Format(msgs.locale, "videosSongsDesc", nil)
 }
 
+// VoiceOverClosed says "Closed"
+// in the language the app shows.
+//
+// VoiceOver, the iPhone's screen reader, says it after the name of a part
+// of a page that opens and closes, as a folder of the sidebar's Your mixes
+// or Show as a table on Stats, while it is closed. A state, not an action.
+func VoiceOverClosed() string {
+	return Catalog.Say("voiceOverClosed", nil)
+}
+
+// VoiceOverClosed says "Closed"
+// in the language of msgs.
+//
+// VoiceOver, the iPhone's screen reader, says it after the name of a part
+// of a page that opens and closes, as a folder of the sidebar's Your mixes
+// or Show as a table on Stats, while it is closed. A state, not an action.
+func (msgs Messages) VoiceOverClosed() string {
+	return Catalog.Format(msgs.locale, "voiceOverClosed", nil)
+}
+
+// VoiceOverOff says "Off"
+// in the language the app shows.
+//
+// VoiceOver, the iPhone's screen reader, says it after the name of a switch
+// or a check box that is off.
+func VoiceOverOff() string {
+	return Catalog.Say("voiceOverOff", nil)
+}
+
+// VoiceOverOff says "Off"
+// in the language of msgs.
+//
+// VoiceOver, the iPhone's screen reader, says it after the name of a switch
+// or a check box that is off.
+func (msgs Messages) VoiceOverOff() string {
+	return Catalog.Format(msgs.locale, "voiceOverOff", nil)
+}
+
+// VoiceOverOn says "On"
+// in the language the app shows.
+//
+// VoiceOver, the iPhone's screen reader, says it after the name of a switch
+// or a check box that is on.
+func VoiceOverOn() string {
+	return Catalog.Say("voiceOverOn", nil)
+}
+
+// VoiceOverOn says "On"
+// in the language of msgs.
+//
+// VoiceOver, the iPhone's screen reader, says it after the name of a switch
+// or a check box that is on.
+func (msgs Messages) VoiceOverOn() string {
+	return Catalog.Format(msgs.locale, "voiceOverOn", nil)
+}
+
+// VoiceOverOpen says "Open"
+// in the language the app shows.
+//
+// VoiceOver, the iPhone's screen reader, says it after the name of a part
+// of a page that opens and closes, as a folder of the sidebar's Your mixes
+// or Show as a table on Stats, while it is open. A state, not an action.
+func VoiceOverOpen() string {
+	return Catalog.Say("voiceOverOpen", nil)
+}
+
+// VoiceOverOpen says "Open"
+// in the language of msgs.
+//
+// VoiceOver, the iPhone's screen reader, says it after the name of a part
+// of a page that opens and closes, as a folder of the sidebar's Your mixes
+// or Show as a table on Stats, while it is open. A state, not an action.
+func (msgs Messages) VoiceOverOpen() string {
+	return Catalog.Format(msgs.locale, "voiceOverOpen", nil)
+}
+
 // VolumeCurveDescription says "Natural gives the volume slider even steps of loudness: each tenth of it is 6 dB. On Linear, the level grows evenly a…"
 // in the language the app shows.
 func VolumeCurveDescription() string {

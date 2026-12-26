@@ -304,6 +304,7 @@ func (s *shell) dayChart(st library.Stats) {
 		table := ui.CollapsibleBase(s.statsTableOpen())
 		trigger := s.pointerKeys(table.Trigger).Style(style.AlignSelf(style.Start), style.Align(style.Center), style.Gap(t.Space(1)), style.Padding(t.Space(1), 0), style.PaddingStart(t.Space(0.5)), style.PaddingEnd(t.Space(2)), style.Radius(t.Radius),
 			s.hover(style.Background(t.SurfaceHover)))
+		tellsOpen(trigger, s.statsTableOpen())
 		trigger.Children(func() {
 			disclosure(s.statsTableOpen().Get, t.TextMuted)
 			ui.Text(k.words(locales.StatsShowTable())).Style(style.SingleLine(true))

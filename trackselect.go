@@ -215,7 +215,7 @@ func (s *shell) pickBox(key string, i int, t media.Track, tracks []media.Track) 
 		on := ui.NewSignal(p.ids[t.ID])
 		// What the rest of the window selects shows in the box.
 		ui.Watch(func() bool { return s.pickedRow(key, t.ID) }, func(v, _ bool) { on.Set(v) })
-		box := s.pointerKeys(ui.CheckboxBase(on).Key(key+"-pick-"+count(i))).Label(locales.TrackSelectRow(t.Title)).
+		box := s.pointerKeys(checkboxBase(on).Key(key+"-pick-"+count(i))).Label(locales.TrackSelectRow(t.Title)).
 			Style(style.Width(24), style.Height(24), style.Align(style.Center), style.Justify(style.Center), style.Cursor(style.CursorPointer))
 		box.OnChange(func() {
 			if ui.Current().Modifiers()&ui.Shift != 0 {

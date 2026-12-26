@@ -213,10 +213,10 @@ func loadError(err error) error {
 // Load has the renderer play m, with its metadata, and returns its first
 // status: once it plays, or, for m not to play at once, as it waits
 // stopped. The media the renderer moved on to by itself, from the queue,
-// isn't loaded again.
+// isn't loaded again, unless it stopped since, as one that couldn't fetch it.
 func (s *Session) Load(ctx context.Context, m cast.Media) (cast.MediaStatus, error) {
 	s.mu.Lock()
-	if s.advanced && m.URL == s.uri {
+	if s.advanced && m.URL == s.uri && !s.idle {
 		s.advanced = false
 		st := s.statusLocked()
 		s.mu.Unlock()

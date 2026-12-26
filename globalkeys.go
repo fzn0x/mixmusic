@@ -141,7 +141,7 @@ func (s *shell) globalShortcutRowOf(gc app.GlobalCommand, keys, problem string, 
 				ui.Text(locales.GlobalKeysInUse()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			case problem != "":
 				ui.Row().Style(style.Wrap(true), style.Gap(12), style.Align(style.Center)).Children(func() {
-					s.alertText(problem).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.MinWidth(0))
+					ui.Text(problem).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.MinWidth(0))
 					s.link("global-retry-"+gc.ID, locales.EpisodeTryAgain(), func() {
 						s.svc.Preferences.RetryGlobalShortcuts()
 						s.touch()

@@ -558,7 +558,8 @@ func (s *shell) palette() {
 			cmd.run()
 		}
 		// Screen readers hear how many commands what was typed found, once the
-		// typing pauses: not the searches, which are there for any words.
+		// typing pauses, or that Enter opens a link: not the searches, which are
+		// there for any words.
 		var tells func()
 		quiet := func() {
 			if tells != nil {
@@ -575,7 +576,14 @@ func (s *shell) palette() {
 			field.ActiveDescendant(ui.Element{})
 			quiet()
 			if strings.TrimSpace(query.Peek()) != "" {
-				tells = c.After(tellAfter, func() { c.Announce(locales.SettingsMatches(max(len(found.Peek())-2, 0))) })
+				tells = c.After(tellAfter, func() {
+					f := found.Peek()
+					if len(f) > 0 && f[0].id == "link" {
+						c.Announce(f[0].title)
+						return
+					}
+					c.Announce(locales.SettingsMatches(max(len(f)-2, 0)))
+				})
 			}
 		}
 		field = s.keyboard(ui.TextInputBase(query), fieldFind).Placeholder(k.sentence(locales.CmdPalettePlaceholder())).

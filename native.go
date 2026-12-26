@@ -473,6 +473,9 @@ type shell struct {
 	// alerting counts, by their words, the problems that show, which a
 	// phone's screen reader was told of (erroralert.go).
 	alerting map[string]int
+	// proxyAsked is set from when the user presses Test connection until its end
+	// is read out.
+	proxyAsked bool
 	// wells are the colour wells' colours, by key; tools are how the user
 	// sorted and searched the lists of tracks, by key.
 	wells map[string]*colorWell

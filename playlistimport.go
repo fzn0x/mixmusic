@@ -411,7 +411,7 @@ func (s *shell) importMatching() {
 // try again, or to review what was found.
 func (s *shell) importHalted() {
 	imp := s.importsOf()
-	s.alert(locales.PlaylistImportHaltTitle(), errorText(s.importNow().Peek().Halt), func() {
+	s.alertMet(locales.PlaylistImportHaltTitle(), errorText(s.importNow().Peek().Halt), func() {
 		s.button("import-again", locales.WidgetsTryAgain(), true).OnClick(imp.TryAgain)
 		s.button("import-review", locales.PlaylistImportReview(), false).OnClick(func() {
 			go imp.Stop()

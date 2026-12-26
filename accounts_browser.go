@@ -51,7 +51,7 @@ func (s *shell) youtubeBrowserSignIn(busy bool) {
 	}
 	s.show(func() {
 		if yb.problem != "" {
-			s.alert(locales.YoutubeBrowserDidntSignIn(), yb.problem, nil).Style(style.Margin(12, 0))
+			s.alertMet(locales.YoutubeBrowserDidntSignIn(), yb.problem, nil).Style(style.Margin(12, 0))
 		}
 		if len(yb.names) == 0 {
 			s.row(locales.YoutubeBrowserTitle(), locales.YoutubeBrowserNone(), func() {})
@@ -150,7 +150,7 @@ func (s *shell) spotifyBrowserSignIn(busy bool) {
 	}
 	s.show(func() {
 		if sb.problem != "" {
-			s.alert(locales.AccountSettingsSpotifyDidntSignIn(), sb.problem, nil).Style(style.Margin(12, 0))
+			s.alertMet(locales.AccountSettingsSpotifyDidntSignIn(), sb.problem, nil).Style(style.Margin(12, 0))
 		}
 		if len(sb.names) == 0 {
 			s.row(locales.AccountSettingsSpotifyBrowserTitle(), locales.YoutubeBrowserNone(), func() {})

@@ -112,7 +112,7 @@ func (s *shell) spotifyAccount(sp app.SpotifyAccount) {
 			webTitle := deviceWords(locales.AccountSettingsSpotifyWebSignInTitle, locales.AccountSettingsSpotifyWindowTitle)
 			s.found(webTitle, locales.AccountSettingsSpotifyWebForm()+" "+s.spotifyWebProblem, func() {
 				if s.spotifyWebProblem != "" {
-					s.alert(locales.AccountSettingsSpotifyDidntSignIn(), s.spotifyWebProblem, nil).Style(style.Margin(12, 0))
+					s.alertMet(locales.AccountSettingsSpotifyDidntSignIn(), s.spotifyWebProblem, nil).Style(style.Margin(12, 0))
 				}
 				s.rowOf(webTitle, locales.AccountSettingsSpotifyWebHint(), func() {
 					label := locales.AccountSettingsSpotifyWebButton()
@@ -245,7 +245,7 @@ func (s *shell) spotifyCookieSignIn(busy bool) {
 	}
 	s.show(func() {
 		if sc.problem != "" {
-			s.alert(locales.AccountSettingsSpotifyDidntSignIn(), sc.problem, nil).Style(style.Margin(12, 0))
+			s.alertMet(locales.AccountSettingsSpotifyDidntSignIn(), sc.problem, nil).Style(style.Margin(12, 0))
 		}
 		if len(sc.names) > 0 {
 			s.row(locales.AccountSettingsSpotifyImportTitle(), locales.AccountSettingsSpotifyImportDesc(), func() {
@@ -419,7 +419,7 @@ func (s *shell) youtubeCookieSignIn(busy bool) {
 	}
 	s.show(func() {
 		if yc.problem != "" {
-			s.alert(locales.AccountSettingsYouTubeDidntSignIn(), yc.problem, nil).Style(style.Margin(12, 0))
+			s.alertMet(locales.AccountSettingsYouTubeDidntSignIn(), yc.problem, nil).Style(style.Margin(12, 0))
 		}
 		s.row(locales.AccountSettingsYouTubeImportTitle(), locales.AccountSettingsYouTubeImportDesc(), func() {
 			// Wide enough for "Chromium (Flatpak)".

@@ -57,7 +57,7 @@ func (s *shell) overlayRows() {
 	if st.Err != "" {
 
 		s.rowWith(locales.OverlayAddressTitle(), func() {
-			s.alertText(locales.OverlayAddressProblem(st.Err)).Style(style.TextColor(k.danger))
+			ui.Text(locales.OverlayAddressProblem(st.Err)).Style(style.TextColor(k.danger))
 		}, func() {}, overlayWords)
 		return
 	}

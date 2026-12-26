@@ -4,7 +4,8 @@ import "github.com/egoist/mygo/ui"
 
 // alertText is a text that tells of a problem just met, as why a page can't
 // show, which screen readers read out as it appears (errorAlert). What stands
-// for days, as a folder that can't be read, is plain text, read in its turn.
+// for days, as a folder that can't be read, is plain text, read in its turn, as
+// is what tells of an address half typed.
 func (s *shell) alertText(text string) ui.Element {
 	return s.errorAlert(ui.Text(text), func() string { return text })
 }
@@ -20,14 +21,18 @@ func (s *shell) errorAlert(t ui.Element, words func() string) ui.Element {
 		return t
 	}
 	c, now := ui.Current(), "" // the words told last
+	pg, where := s.cur, ""
+	if pg != nil {
+		// Two pages that failed alike are two problems.
+		where = pg.path + "\x00"
+	}
 	// An alert made again with the words it had, as what is around it
 	// changed, is no news: the one it follows is let go of after it's made.
 	drop := func(text string) {
 		if text != "" {
-			c.Post(func() { s.alerting[text]-- })
+			c.Post(func() { s.alerting[where+text]-- })
 		}
 	}
-	pg := s.cur
 	ui.Watch(func() string {
 		// A page the router keeps tells its problem as it shows.
 		if pg != nil && !s.showsPage(pg) {
@@ -42,7 +47,7 @@ func (s *shell) errorAlert(t ui.Element, words func() string) ui.Element {
 		if s.alerting == nil {
 			s.alerting = map[string]int{}
 		}
-		if s.alerting[text]++; s.alerting[text] == 1 {
+		if s.alerting[where+text]++; s.alerting[where+text] == 1 {
 			c.Announce(text)
 		}
 	})

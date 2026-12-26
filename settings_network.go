@@ -223,7 +223,7 @@ func (s *shell) proxyAddressRow() {
 	msg := locales.NetworkAddressInvalid(proxyExampleHTTP, proxyExampleSOCKS)
 	s.found("", msg, func() {
 		ui.Show(invalid, func() {
-			s.alertText(msg).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.MaxWidth(720), style.Padding(0, 0, 12))
+			ui.Text(msg).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.MaxWidth(720), style.Padding(0, 0, 12))
 		})
 	})
 }
@@ -316,16 +316,28 @@ func (s *shell) proxyTestRow() {
 	if tested && !running {
 		about = proxyTestSaid(ck)
 	}
+	s.proxyTestTold(ck, running)
 	s.row(locales.NetworkTest(), about, func() {
 		label := locales.NetworkTestButton()
 		if running {
 			label = locales.NetworkTesting()
 		}
 		s.button("proxy-test", label, false).Label(locales.NetworkTest()).Disabled(running).OnClick(func() {
+			s.proxyAsked = true
 			s.a.TestProxy()
 			s.touch()
 		})
 	}, "proxy test connection check internet youtube")
+}
+
+// proxyTestTold has screen readers hear what the test the user asked for found,
+// ck, once it no longer runs: the row that shows it is made again, and says
+// nothing by itself.
+func (s *shell) proxyTestTold(ck sysproxy.Check, running bool) {
+	if s.proxyAsked && !running {
+		s.proxyAsked = false
+		ui.Current().Announce(proxyTestSaid(ck))
+	}
 }
 
 // proxyTestSaid tells what Test connection found: connected, and how fast;
@@ -421,7 +433,7 @@ func (s *shell) dohRows() {
 	msg := locales.NetworkDoHAddressInvalid(dohExample)
 	s.found("", msg, func() {
 		ui.Show(func() bool { _, err := settings.ParseDoHAddress(typed.text.Get()); return err != nil }, func() {
-			s.alertText(msg).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.MaxWidth(720), style.Padding(0, 0, 12))
+			ui.Text(msg).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.MaxWidth(720), style.Padding(0, 0, 12))
 		})
 	})
 }

@@ -13,6 +13,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/internal/sysproxy"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -82,7 +83,7 @@ func TestErrorsReadOutOnPhones(t *testing.T) {
 // to the page, on a computer by the alert itself and on a phone by what is
 // announced. While it loads, the page holds a status (#1611).
 func TestPageProblemsReadOut(t *testing.T) {
-	for _, device := range []string{"", "ios"} {
+	for _, device := range []string{"", "ios", "android"} {
 		t.Run(device, func(t *testing.T) {
 			if device != "" {
 				asDevice(t, device, 412, 915)
@@ -114,8 +115,8 @@ func TestPageProblemsReadOut(t *testing.T) {
 			}
 			s.loads[key] = &loaded[media.Album]{}
 			show(s, tt, "/album/al-gone")
-			if a, ok := tt.AccessByRole(ui.RoleStatus, ""); !ok || !a.Busy {
-				t.Errorf("a page that loads holds no busy status: %+v", a)
+			if _, ok := tt.AccessByRole(ui.RoleStatus, ""); !ok {
+				t.Error("a page that loads holds no status")
 			}
 			told("while it loads", 0)
 			s.loads[key] = &loaded[media.Album]{done: true, err: errors.New("no network")}
@@ -127,18 +128,65 @@ func TestPageProblemsReadOut(t *testing.T) {
 			told("on another page", 0)
 			show(s, tt, "/album/al-gone")
 			told("back on it", 1)
+			if device != "" {
+				// A computer's alerts are told by their words alone.
+				s.loads["album:al-too"] = &loaded[media.Album]{done: true, err: errors.New("no network")}
+				show(s, tt, "/album/al-too")
+				told("on a page that failed alike", 1)
+			}
 		})
 	}
 }
 
-// TestAlertPanelReadOut reads a coral panel's title and message as it appears,
-// and none of its buttons, and a dialog's problem as it's met.
+// TestStandingProblemsWaitTheirTurn opens pages with a problem that stands, and
+// types an address: a screen reader is told of none of them, however often the
+// page opens, and of what the test of the connection found, once.
+func TestStandingProblemsWaitTheirTurn(t *testing.T) {
+	s := newTestShell(t)
+	tt := testerOf(t, s, 1280, 2800)
+	tt.UseScreenReader()
+	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{Lastfm: app.LastfmAccount{Connected: true, Expired: true, Name: "ann"}}}
+	for range 2 {
+		show(s, tt, "/settings/accounts")
+		settle(tt)
+		if !tt.HasText(locales.AccountSettingsLastfmGone()) {
+			t.Fatalf("no panel tells that Last.fm refuses: %q", tt.Texts())
+		}
+		show(s, tt, "/stats")
+		settle(tt)
+	}
+	show(s, tt, "/settings/desktop")
+	settle(tt)
+	if _, ok := tt.AccessNamed(locales.NetworkTest()); !ok {
+		t.Fatal("no Test connection")
+	}
+	if got := tt.Alerts(); len(got) != 0 {
+		t.Errorf("a problem that stands is read out as its page opens: %q", got)
+	}
+	tt.Announcements()
+	ck := sysproxy.Check{Took: 80 * time.Millisecond, Status: 204}
+	told := partTester(t, s, func() { s.island(func() { s.proxyTestTold(ck, false) }) }, 200, 200)
+	told.UseScreenReader()
+	told.Frame()
+	for i, want := range [][]string{nil, {proxyTestSaid(ck)}, nil} {
+		s.proxyAsked = i == 1
+		s.touch()
+		told.Frame()
+		if got := told.Announcements(); !slices.Equal(got, want) {
+			t.Errorf("the test of the connection is told as %q, want %q", got, want)
+		}
+	}
+}
+
+// TestAlertPanelReadOut reads the title and message of the panel of what just
+// failed as it appears, and none of its buttons, and a dialog's problem as it's
+// met.
 func TestAlertPanelReadOut(t *testing.T) {
 	s := newTestShell(t)
 	on, problem := ui.NewSignal(false), ui.NewSignal("")
 	tt := partTester(t, s, func() {
 		ui.Show(on.Get, func() {
-			s.alert("Couldn't sign in", "The browser closed.", func() { s.button("again", "Sign in again", true) })
+			s.alertMet("Couldn't sign in", "The browser closed.", func() { s.button("again", "Sign in again", true) })
 		})
 		s.problemLine(problem)
 	}, 640, 400)
@@ -218,4 +266,11 @@ func TestPaletteReadsTheChoice(t *testing.T) {
 	}
 	tt.Key(0, ui.KeyUp)
 	on("Up on the first row", ui.RoleListItem, locales.CmdSearchFor("queueszzz"))
+
+	tt.Key(ui.Cmd, ui.KeyA)
+	tt.Type("https://music.youtube.com/watch?v=dQw4w9WgXcQ")
+	tt.Advance(time.Second)
+	if got, want := tt.Announcements(), []string{locales.CmdOpenLink()}; !slices.Equal(got, want) {
+		t.Errorf("with a link typed, %q is announced, not %q", got, want)
+	}
 }

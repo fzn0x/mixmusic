@@ -626,7 +626,7 @@ Settings › Playback › Audio quality chooses how many bits songs of YouTube M
 - **Quality:** the choices the song's source has. For YouTube Music they set Streaming, or the metered connection's row while you're on one, and the sheet names which. For [your music server](music-server.md#playing) they set Server quality, or its row for a metered connection. The song that plays goes on as it is, and a new choice starts with the next one that loads. Your own files, radio stations and songs that Spotify plays have no choice there, and a line says why. A song with [5.1 surround](audio-engine.md#surround-sound) has its switch too.
 - **Links** to [Track info](#track-info) and to these settings.
 
-The player bar can show the badge too: turn on **Audio quality** in [Settings › Appearance › Player bar and sidebar](look-and-feel.md#arrange-the-window). It's off at first.
+The player bar can show the badge too: turn on **Audio quality** in [Settings › Appearance › Player bar and sidebar](look-and-feel.md#arrange-the-window). It's off at first. The [full-screen lyrics](lyrics.md#full-screen-lyrics) and the toolbar of the [floating lyrics](desktop.md#floating-lyrics) have it too, unless you turn off **Audio quality badge** in [Settings › Playback › Lyrics](lyrics.md#how-lyrics-look).
 
 There's no choice of lossless audio, as YouTube Music has none, and a stream's sample rate comes with its Format. Lossless audio plays from [your own files](local-music.md), from [your music server](music-server.md#playing) at Original, and from Spotify [on Spotify Connect](spotify-playback.md#lossless), where Spotify offers it. In [Exclusive mode](#exclusive-mode), each track plays at its own sample rate.
 

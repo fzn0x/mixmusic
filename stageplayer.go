@@ -11,6 +11,7 @@ import (
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -60,13 +61,41 @@ func (s *shell) stageSide(t media.Track, w, h float32, st lyricStyle) {
 				by += " · " + t.Album.Name
 			}
 			line(by, k.bodySize(), 400, stageDim)
-			s.qualitySlot("stage-quality", stageDim)
+			s.stageQuality(style.Center)
 			wide := max(size-72, stagePlayerW)
 			s.stageSeek(wide)
 			s.stageTransport(t, wide, stageMutes(w, h))
 		})
 	})
 }
+
+// stageBadge are the colours of the quality's badge on the stage: white under the
+// pointer or a finger, for the light that comes under it then.
+var stageBadge = badgeInks{ink: stageDim, lit: stageInk, hover: stageInk.Alpha(0.08), press: stageInk.Alpha(0.12)}
+
+// stageQuality is the badge of the quality of what plays, a button at the side of
+// the column under the artist, unless the user hid it. Its row is as high as the
+// outlines alone, and stays while the quality isn't known, so that nothing moves
+// as they come: the button, high enough for a finger, reaches over the gaps.
+func (s *shell) stageQuality(side style.Alignment) {
+	ui.Show(s.lyricsBadge, func() {
+		slot := ui.Row().Style(style.Height(s.lk.captionSize()+8), style.NoShrink(true), style.Align(style.Center), style.AlignSelf(side))
+		if side == style.Start {
+			// The outlines start where the lines over them do.
+			slot.Style(style.MarginStart(-qualityButtonPad))
+		}
+		slot.Children(func() {
+			ui.DynamicOn(s.qualityPlaying, func(q app.AudioQuality) {
+				if marks := qualityMarks(q); len(marks) > 0 {
+					s.qualityButton("stage-quality", q, marks, stageBadge)
+				}
+			})
+		})
+	})
+}
+
+// lyricsBadge is whether the full-screen and the floating lyrics show the badge.
+func (s *shell) lyricsBadge() bool { return s.prefs.Get().LyricsQuality }
 
 // stageSeek is the line of the song, w wide with the times at its ends, which
 // marks what the player bar's does: the parts passed over, the loop, the

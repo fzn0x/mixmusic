@@ -332,7 +332,12 @@ colour of the words sung: the theme's accent, white, or a colour you pick.
 Unlocked, drag the strip from anywhere to move it, and its edges to resize
 it. Under the pointer its backdrop rises to at least 40%, and a toolbar
 shows at its top: lock, smaller and larger text, the backdrop's opacity,
-previous, play or pause, next, and the × that hides the strip.
+previous, play or pause, next, and the × that hides the strip. After them,
+in a strip with room for it, a small badge shows the quality of the song that
+plays, such as Opus or Lossless: click it for the
+[Audio quality](playing-music.md#audio-quality) sheet, in MixMusic's main
+window. **Audio quality badge**, in
+[Settings › Playback › Lyrics](lyrics.md#how-lyrics-look), hides it.
 
 **Locked**, every click goes through the strip to the windows under it,
 and the toolbar hides. Show, hide, lock and unlock it from:

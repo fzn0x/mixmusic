@@ -68,6 +68,7 @@
   "lyricsSpacing": 2.5,
   "lyricsOthers": "blur",
   "lyricsDuets": false,
+  "lyricsQuality": false,
   "coverLyrics": false,
   "lyricsTranslate": [
     "ja",

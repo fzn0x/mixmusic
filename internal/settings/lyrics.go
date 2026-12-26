@@ -251,6 +251,9 @@ type Lyrics struct {
 	// second's on the end side, and a group's in the middle, whatever
 	// LyricsAlign says.
 	LyricsDuets bool `json:"lyricsDuets"`
+	// LyricsQuality shows the badge of the quality of what plays in the
+	// full-screen lyrics, and in the floating lyrics' toolbar (#1608).
+	LyricsQuality bool `json:"lyricsQuality"`
 	// CoverLyrics shows the line sung and the one after it under the cover
 	// of a phone's now playing sheet (#1236).
 	CoverLyrics bool `json:"coverLyrics"`
@@ -293,6 +296,7 @@ func defaultLyrics() Lyrics {
 	l.LyricsSpacing = 1
 	l.LyricsOthers = LyricOthersWays[0]
 	l.LyricsDuets = true
+	l.LyricsQuality = true
 	l.LyricsTranslate = []string{}
 	l.LyricsTranslateMode = TranslateUnder
 	l.LyricsRomanize = map[string]string{}

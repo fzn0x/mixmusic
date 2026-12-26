@@ -15,7 +15,8 @@ import (
 // in the panel, on the now playing page and in the mini player, their face,
 // there and in the full-screen lyrics (#1484, typeface.go), the side
 // their lines line up on and the room between them, how the lines away
-// from the line sung show, and a duet's singers set apart (lyricslook.go).
+// from the line sung show, a duet's singers set apart (lyricslook.go), and the
+// quality's badge in the full-screen and the floating lyrics (#1608).
 
 func init() { addSettings(lyricsRows, 33, (*shell).lyricsLookRows) }
 
@@ -71,4 +72,7 @@ func (s *shell) lyricsLookRows() {
 		s.toggle(func(st *settings.Settings) *bool { return &st.LyricsDuets }, locales.LyricsLookDuets()).Key("lyrics-duets")
 
 	}, "duet", "singer", "background vocals")
+	s.row(locales.LyricsLookQuality(), deviceWords(locales.LyricsLookQualityDesc, locales.LyricsLookQualityDescDevice), func() {
+		s.toggle(func(st *settings.Settings) *bool { return &st.LyricsQuality }, locales.LyricsLookQuality()).Key("lyrics-quality")
+	}, "quality", "badge", "lossless", "codec", "bitrate")
 }

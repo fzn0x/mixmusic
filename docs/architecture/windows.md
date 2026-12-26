@@ -396,7 +396,9 @@ belongs to its main thread: what finishes elsewhere comes back through
   Lines shown in Unison's Latin letters in their place light whole.
 - **The lyrics' look** (`lyricslook.go`, #604) is Settings' (`Lyrics`'s
   `LyricsTextSize`, `LyricsFont`, `LyricsAlign`, `LyricsSpacing`,
-  `LyricsOthers` and `LyricsDuets`, in rows of `settings_lyricslook.go`).
+  `LyricsOthers` and `LyricsDuets`, in rows of `settings_lyricslook.go`,
+  with `LyricsQuality`, the switch of the quality's badge in the full-screen
+  and the floating lyrics).
   `lyricsWith` scales the text of the panel's and the page's lines, and the
   mini player's, by the size, and the room around each line by the spacing;
   the stage keeps its own size and takes the spacing too. Each line lines

@@ -52,6 +52,14 @@ const (
 	// floatingBarRoom is the room the toolbar takes at the strip's top
 	// while it shows: the lines move down under it, rather than under it.
 	floatingBarRoom = 44
+	// floatingBarGap is the gap between the toolbar's controls, and
+	// floatingTools how wide they are with it: seven buttons, the slider with
+	// its icon, and the room at both ends.
+	floatingBarGap = 2
+	floatingTools  = 7*28 + 20 + 80 + 8*floatingBarGap + 2*6
+	// floatingExtras is about how wide the quality's badge and the lyrics'
+	// credit are after them: with both, the toolbar is in the middle.
+	floatingExtras = 190
 )
 
 // The strip's inks, whatever the theme, over whatever is under it: white
@@ -61,6 +69,10 @@ var (
 	floatingWhite  = style.RGB(255, 255, 255)
 	floatingFaint  = style.RGBA(255, 255, 255, 0.62)
 	floatingShadow = style.RGBA(0, 0, 0, 0.85)
+	// floatingBarGround is what the toolbar lies on, over the backdrop.
+	floatingBarGround = style.RGBA(0, 0, 0, 0.55)
+	// floatingBadge are the colours of the quality's badge in the toolbar.
+	floatingBadge = badgeInks{ink: floatingWhite, lit: floatingWhite, hover: floatingWhite.Alpha(0.16), press: floatingWhite.Alpha(0.24)}
 )
 
 // The toolbar's own glyphs, drawn as MixMusic's icons are: a padlock, a
@@ -87,6 +99,8 @@ type floating struct {
 	// one, after the frame.
 	locked bool
 	lock   func(locked bool)
+	// quality has the main window show the Audio quality sheet.
+	quality func()
 	// held is set while the backdrop's slider is dragged, which keeps the
 	// toolbar, wherever the pointer goes.
 	held *ui.Signal[bool]
@@ -152,10 +166,11 @@ func OpenFloatingLyrics(a *app.App) *mygo.Window {
 	s.attach(win)
 	// After the frame, as closing a window is (#37).
 	f.lock = func(locked bool) { mygo.App.WhenReady(func() { letClicksThrough(win, locked) }) }
+	f.quality = func() { s.svc.System.OpenMainWindow(app.AudioQualityPath) }
 	f.locked = s.set.FloatingLyricsLocked
 	letClicksThrough(win, f.locked)
 	keepKeyboardAway(win)
-	s.follow()
+	s.follow(s.followQuality())
 	win.ShowInactive()
 	return win
 }
@@ -460,14 +475,18 @@ func (f *floating) credit(ly lyrics.Lyrics) ui.Element {
 
 // toolbar is the strip's controls, at its top, under the pointer while
 // it's unlocked: lock it, its text smaller and larger, its backdrop's
-// opacity, the transport, and hide it; then the credit of the lyrics.
+// opacity, the transport, and hide it; then the badge of the quality of what
+// plays, where the strip has room for it beside the credit of the lyrics, and
+// that. The controls stay where they are as those change with the song: a
+// second click on Next is not on the button after it.
 func (f *floating) toolbar() {
 	c := ui.Current()
 	s := f.s
 	size := c.Size()
-	width := func() float32 { return size.Get().Width }
-	ui.Row().Key("floating-bar-place").Style(style.Position(style.Absolute), style.Left(0), style.Top(6), style.Width(width), style.Justify(style.Center)).PassThrough(true).Children(func() {
-		bar := ui.Row().Key("floating-bar").Direction(ui.LeftToRight).Style(style.Height(34), style.Padding(0, 6, 0, 6), style.Gap(2), style.Align(style.Center), style.Radius(17), style.Background(style.RGBA(0, 0, 0, 0.55)), style.MaxWidth(func() float32 { return size.Get().Width - 16 }), style.MinWidth(0))
+	left := func() float32 { return max((size.Get().Width-floatingTools-floatingExtras)/2, 8) }
+	room := func() float32 { return size.Get().Width - 8 - left() }
+	ui.Row().Key("floating-bar-place").Style(style.Position(style.Absolute), style.Left(left), style.Top(6)).PassThrough(true).Children(func() {
+		bar := ui.Row().Key("floating-bar").Direction(ui.LeftToRight).Style(style.Height(34), style.Padding(0, 6, 0, 6), style.Gap(floatingBarGap), style.Align(style.Center), style.Radius(17), style.Background(floatingBarGround), style.MaxWidth(room), style.MinWidth(0))
 		bar.Children(func() {
 			f.tool("floating-lock", constantIcon(floatingLockIcon), is(locales.FloatingLyricsLock()), never).OnClick(func() {
 				s.set.FloatingLyricsLocked = true
@@ -501,8 +520,40 @@ func (f *floating) toolbar() {
 				s.set.FloatingLyrics = false
 				s.save()
 			})
-			ui.Show(func() bool { f.sourceVer().Get(); return f.source.Source != "" }, func() {
-				f.credit(f.source).Style(style.SingleLine(true), style.Shrink(1), style.MaxWidth(240), style.Padding(0, 8, 0, 8))
+			// How wide the credit is, whole: it comes before the badge, as the
+			// lyrics' licence asks for it.
+			credit := ui.NewSignal(float32(0))
+			credited := func() bool { f.sourceVer().Get(); return f.source.Source != "" }
+			badge := s.badgeRoom(floatingBarGap, s.lyricsBadge, func() float32 {
+				spare := room() - floatingTools
+				if credited() {
+					spare -= credit.Get() + floatingBarGap
+				}
+				return spare
+			})
+			ui.Show(s.lyricsBadge, func() {
+				s.barBadgeButton(badge, func(q app.AudioQuality, marks []qualityMark) {
+					b, _ := s.badgeButton("floating-quality", q, marks, floatingBadge)
+					b.Style(style.Height(28), style.Radius(14)).OnClick(f.quality)
+				})
+			})
+			// Of the song that plays, which another one's may follow at once.
+			ui.DynamicOn(f.sourceVer().Get, func(int) {
+				if f.source.Source == "" {
+					return
+				}
+				line := func() ui.Element {
+					return f.credit(f.source).Style(style.SingleLine(true), style.Shrink(1), style.MaxWidth(240), style.Padding(0, 8, 0, 8))
+				}
+				// The same line, never seen, tells its width.
+				var whole ui.Reader[ui.Size]
+				ui.Row().Style(style.Position(style.Absolute), style.Width(400), style.Opacity(0)).IgnoreInput(true).AccessHidden(true).Children(func() {
+					probe := ui.Row().Style(style.NoShrink(true))
+					probe.Children(func() { line() })
+					whole = probe.Size()
+				})
+				ui.Watch(func() float32 { return whole.Get().Width }, func(w, _ float32) { credit.Set(w) })
+				line()
 			})
 		})
 	})

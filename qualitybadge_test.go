@@ -84,8 +84,11 @@ func playsAt(t *testing.T, s *shell, q app.AudioQuality) {
 
 var opusQuality = app.AudioQuality{Codec: "Opus", Bitrate: 151, SampleRate: 48000, Channels: 2, YouTube: true}
 
-// opusLabel is what a screen reader reads of its badges.
+// opusLabel is what a screen reader reads of its badges on the full-screen player,
+// a picture, and opusButton on the full-screen lyrics, a button.
 const opusLabel = "151 kbit/s, Opus, 48 kHz, stereo"
+
+var opusButton = locales.QualityBadgeLabel(opusQuality.Long())
 
 // TestBadgesTellTheBitrate brings up the card with the bitrate as the pointer
 // rests on the badges of the full-screen lyrics and of the full-screen player,
@@ -95,17 +98,20 @@ func TestBadgesTellTheBitrate(t *testing.T) {
 	card := func(tt *ui.Tester) bool {
 		return slices.Contains(tt.Texts(), bitrate) && slices.Contains(tt.Texts(), rest)
 	}
-	for name, open := range map[string]func(s *shell){
-		"the full-screen lyrics": (*shell).toggleStage,
-		"the full-screen player": (*shell).toggleFullPlayer,
+	for name, c := range map[string]struct {
+		open  func(s *shell)
+		label string
+	}{
+		"the full-screen lyrics": {(*shell).toggleStage, opusButton},
+		"the full-screen player": {(*shell).toggleFullPlayer, opusLabel},
 	} {
 		t.Run(name, func(t *testing.T) {
 			s, tt := stageOn(t, stageSong, time.Second, false)
 			s.toggleStage() // stageOn opened the lyrics
 			playsAt(t, s, opusQuality)
-			open(s)
+			c.open(s)
 			frames(s, tt)
-			badge, ok := tt.Find(opusLabel)
+			badge, ok := tt.Find(c.label)
 			if !ok {
 				t.Fatalf("no badges: %q", tt.Texts())
 			}
@@ -138,62 +144,37 @@ func TestBadgesTellTheBitrate(t *testing.T) {
 	}
 }
 
-// TestPhoneBadgesTellTheBitrate brings up the card with a tap on a phone, which
-// has no pointer to rest, and takes it away with one elsewhere.
-func TestPhoneBadgesTellTheBitrate(t *testing.T) {
-	asDevice(t, "android", 390, 844)
-	s, tt := stageOn(t, stageSong, time.Second, false)
-	tt.Resize(390, 844)
-	playsAt(t, s, opusQuality)
-	frames(s, tt)
-	card := func() bool { return slices.Contains(tt.Texts(), "151 kbit/s") }
-	badge, ok := tt.Find(opusLabel)
-	if !ok || badge.W > 100 || card() {
-		t.Fatalf("the badges are at %v, %v, the card %v", badge, ok, card())
-	}
-	tt.ClickAt(pt(badge.X+badge.W/2, badge.Y+badge.H/2))
-	frames(s, tt)
-	if !card() {
-		t.Errorf("a tap on the badges brings up no card: %q", tt.Texts())
-	}
-	// The tap that takes it away is on a line of the lyrics, which plays from
-	// there else.
-	line, ok := tt.Find(stageSong[3].Text)
-	if !ok || line.Y > 844 {
-		t.Fatalf("the line to tap is at %v, %v", line, ok)
-	}
-	at := s.p.State().Position
-	tt.ClickAt(pt(line.X+line.W/2, line.Y+line.H/2))
-	time.Sleep(50 * time.Millisecond)
-	frames(s, tt)
-	if card() {
-		t.Error("the card stays after a tap elsewhere")
-	}
-	if now := s.p.State().Position; now > at+3*time.Second {
-		t.Errorf("the tap that takes the card away plays from %v, not %v", now, at)
-	}
-}
-
 // TestLosslessBadgesReadTheBitrate reads the average bitrate of a lossless file
-// to a screen reader too, as its card shows it.
+// to a screen reader too, as its card shows it, on both.
 func TestLosslessBadgesReadTheBitrate(t *testing.T) {
 	s, tt := stageOn(t, stageSong, time.Second, false)
 	playsAt(t, s, app.AudioQuality{Codec: "FLAC", Container: "FLAC", SampleRate: 192000, BitDepth: 24, Channels: 2, Bitrate: 5123, Average: true})
 	frames(s, tt)
-	if want := "About 5123 kbit/s, on average, FLAC, 24-bit, 192 kHz"; !slices.ContainsFunc(tt.AccessAll(), func(a ui.AccessInfo) bool { return a.Name == want }) {
-		t.Errorf("no badges read %q", want)
+	if want := locales.QualityBadgeLabel("Lossless, FLAC, 24-bit, 192 kHz, About 5123 kbit/s, on average"); !hasName(tt, want) {
+		t.Errorf("no badge of the full-screen lyrics reads %q", want)
 	}
+	s.toggleStage()
+	s.toggleFullPlayer()
+	frames(s, tt)
+	if want := "About 5123 kbit/s, on average, FLAC, 24-bit, 192 kHz"; !hasName(tt, want) {
+		t.Errorf("no badges of the full-screen player read %q", want)
+	}
+}
+
+// hasName is whether a screen reader finds name in the window.
+func hasName(tt *ui.Tester, name string) bool {
+	return slices.ContainsFunc(tt.AccessAll(), func(a ui.AccessInfo) bool { return a.Name == name })
 }
 
 // TestBadgesMoveNoControls has the buttons of the full-screen player, and of the
 // player on the full-screen lyrics, stay where they are as the badges come.
 func TestBadgesMoveNoControls(t *testing.T) {
 	for name, c := range map[string]struct {
-		open func(s *shell)
-		next string
+		open        func(s *shell)
+		next, label string
 	}{
-		"the full-screen lyrics": {(*shell).toggleStage, locales.CmdPlayerNext()},
-		"the full-screen player": {(*shell).toggleFullPlayer, locales.PlayerNext()},
+		"the full-screen lyrics": {(*shell).toggleStage, locales.CmdPlayerNext(), opusButton},
+		"the full-screen player": {(*shell).toggleFullPlayer, locales.PlayerNext(), opusLabel},
 	} {
 		s, tt := stageOn(t, stageSong, time.Second, false)
 		s.toggleStage() // stageOn opened the lyrics
@@ -212,7 +193,7 @@ func TestBadgesMoveNoControls(t *testing.T) {
 		before := next()
 		playsAt(t, s, opusQuality)
 		frames(s, tt)
-		if _, ok := tt.Find(opusLabel); !ok {
+		if _, ok := tt.Find(c.label); !ok {
 			t.Fatalf("%s: no badges", name)
 		}
 		if after := next(); max(after.Y-before.Y, before.Y-after.Y, after.X-before.X, before.X-after.X) > 0.01 {
@@ -234,9 +215,8 @@ func (p spotifyPlays) Prepare(ctx context.Context, t media.Track) (player.Source
 	return src, err
 }
 
-// TestStageQualityFollowsTheTrack shows the badges under the artist, and
-// takes them away, and the room it had, as a track plays whose quality
-// isn't known.
+// TestStageQualityFollowsTheTrack shows the badge under the artist, and takes it
+// away as a track plays whose quality isn't known.
 func TestStageQualityFollowsTheTrack(t *testing.T) {
 	s := newTestShellWith(t, nil, func(a *app.App) player.Services { return spotifyPlays{testPlayer{a: a}} }, player.Saved{})
 	s.a.FollowQuality(s.p)
@@ -249,7 +229,7 @@ func TestStageQualityFollowsTheTrack(t *testing.T) {
 	s.settle(t, func(st player.State) bool { return st.Index == 0 && !st.Loading })
 	tt := testerOf(t, s, 1280, 820)
 	s.toggleStage()
-	all := app.AudioQuality{From: app.FromSpotify}.Long()
+	all := locales.QualityBadgeLabel(app.AudioQuality{From: app.FromSpotify}.Long())
 	shows := func(want bool) {
 		t.Helper()
 		for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(5 * time.Millisecond) {

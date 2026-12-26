@@ -12,13 +12,13 @@ import (
 )
 
 // The badges of the quality of what plays (#1605, #1731), as the full-screen
-// lyrics and the full-screen player show them: an icon and a word in a thin
-// outline, "Lossless" beside the FLAC project's name, or Opus's own symbol and
-// "Opus". The numbers are in the card under the pointer, or a tap, and in what a
-// screen reader reads. On the now playing page, on a phone's sheet and in the
-// player bar they are a button (qualityButton), which opens the Audio quality
-// sheet (qualitysheet.go). The marks of Dolby, of Hi-Res Audio and of music
-// services take a licence, and are in none.
+// player, a computer's, shows them: an icon and a word in a thin outline,
+// "Lossless" beside the FLAC project's name, or Opus's own symbol and "Opus". The
+// numbers are in the card under the pointer, and in what a screen reader reads.
+// On the now playing page, on a phone's sheet, in the player bar, in the
+// full-screen lyrics and in the floating lyrics' toolbar they are a button
+// (badgeButton), which opens the Audio quality sheet (qualitysheet.go). The marks
+// of Dolby, of Hi-Res Audio and of music services take a licence, and are in none.
 
 // badgeIcons are the badges' icons (internal/qualityart), and the cast button's.
 var badgeIcons = map[string]*ui.SVG{
@@ -76,7 +76,7 @@ func qualityMarks(q app.AudioQuality) []qualityMark {
 // as they come, they need a qualitySlot. The pointer on them, or a tap on a
 // phone, brings up a card with the numbers (qualityCard). A TV's remote reaches
 // neither: Track info has them there.
-func (s *shell) qualityBadges(key string, ink style.Color, side style.Alignment) {
+func (s *shell) qualityBadges(key string, ink func() style.Color, side style.Alignment) {
 	ui.DynamicOn(s.qualityPlaying, func(q app.AudioQuality) {
 		marks := qualityMarks(q)
 		if len(marks) == 0 {
@@ -100,12 +100,13 @@ func (s *shell) qualityBadges(key string, ink style.Color, side style.Alignment)
 	})
 }
 
-// qualityOutlines are the outlines of marks, in ink, each with its icon and word.
-func (s *shell) qualityOutlines(marks []qualityMark, ink style.Color) {
+// qualityOutlines are the outlines of marks, in ink, each with its icon and word,
+// which ends in "…" where there is no room for it, as for a device's long name.
+func (s *shell) qualityOutlines(marks []qualityMark, ink func() style.Color) {
 	size := s.lk.captionSize()
 	for _, m := range marks {
-		ui.Row().Style(style.Gap(4), style.Height(size+8), style.Padding(0, 7), style.Radius(6), style.Align(style.Center),
-			style.BorderWidth(1), style.BorderColor(ink.Alpha(0.32))).Children(func() {
+		ui.Row().Style(style.Gap(4), style.MinWidth(0), style.Height(size+8), style.Padding(0, 7), style.Radius(6), style.Align(style.Center),
+			style.BorderWidth(1), style.BorderColor(func() style.Color { return ink().Alpha(0.32) })).Children(func() {
 			if m.icon != "" {
 				high := size + 1
 				switch m.icon {
@@ -114,7 +115,7 @@ func (s *shell) qualityOutlines(marks []qualityMark, ink style.Color) {
 				case "flac":
 					high = 2 * size
 				}
-				ui.Icon(badgeIcons[m.icon]).Style(style.FontSize(high), style.TextColor(ink))
+				ui.Icon(badgeIcons[m.icon]).Style(style.FontSize(high), style.NoShrink(true), style.TextColor(ink))
 			}
 			if m.word == "" {
 				return
@@ -127,16 +128,41 @@ func (s *shell) qualityOutlines(marks []qualityMark, ink style.Color) {
 // qualityCardPlace is where the card comes up.
 var qualityCardPlace = ui.Placement{Side: ui.SideTop, Align: style.Center, Offset: 8}
 
-// qualityButton is marks, badges of the quality q of the track playing, as a
-// button, 32 high, which opens the Audio quality sheet. The pointer on it brings
-// up the card of the numbers, as on the badges. A screen reader reads it all, and
-// hears nothing as the song changes.
-func (s *shell) qualityButton(key string, q app.AudioQuality, marks []qualityMark) {
+// badgeInks are the colours of a badge that is a button: its own, and lit, its own
+// under the pointer, over hover, and as it is pressed, over press.
+type badgeInks struct{ ink, lit, hover, press style.Color }
+
+// themeBadge is the badge's in the theme's colours.
+func (s *shell) themeBadge() badgeInks {
 	k := &s.lk
-	over := ui.NewSignal(false)
-	b := s.buttonBase().Key(key).Label(locales.QualityBadgeLabel(qualityNamed(q))).OnHover(over.Set).Style(style.Height(32), style.Padding(0, qualityButtonPad), style.Gap(6),
-		style.NoShrink(true), style.Align(style.Center), style.Radius(k.round(32)), style.Cursor(style.CursorPointer),
-		s.hover(style.Background(k.hover)), style.Pressed(style.Background(k.press)), style.HitSlop(6, 0))
+	return badgeInks{ink: k.muted, lit: k.muted, hover: k.hover, press: k.press}
+}
+
+// badgeButton is marks, badges of the quality q of the track playing, as a
+// button, qualityButtonHigh high, in the colours in. A screen reader reads it all,
+// and hears nothing as the song changes. It is no wider than what it is in. over
+// tells of the pointer on it.
+func (s *shell) badgeButton(key string, q app.AudioQuality, marks []qualityMark, in badgeInks) (b ui.Element, over *ui.Signal[bool]) {
+	over = ui.NewSignal(false)
+	held := ui.NewSignal(false)
+	b = s.buttonBase().Key(key).Label(locales.QualityBadgeLabel(qualityNamed(q))).OnHover(over.Set).OnPress(held.Set).Style(style.Height(qualityButtonHigh), style.Padding(0, qualityButtonPad), style.Gap(6),
+		style.MinWidth(0), style.Shrink(1), style.Align(style.Center), style.Radius(s.lk.round(qualityButtonHigh)), style.Cursor(style.CursorPointer),
+		s.hover(style.Background(in.hover)), style.Pressed(style.Background(in.press)), style.HitSlop(6, 0))
+	b.Children(func() {
+		s.qualityOutlines(marks, func() style.Color {
+			if held.Get() || over.Get() && !onPhone {
+				return in.lit
+			}
+			return in.ink
+		})
+	})
+	return b, over
+}
+
+// qualityButton is badgeButton, which opens the Audio quality sheet. The pointer
+// on it brings up the card of the numbers, as on the badges.
+func (s *shell) qualityButton(key string, q app.AudioQuality, marks []qualityMark, in badgeInks) ui.Element {
+	b, over := s.badgeButton(key, q, marks, in)
 	b.OnClick(func() {
 		// The card would stay over the sheet.
 		over.Set(false)
@@ -147,10 +173,10 @@ func (s *shell) qualityButton(key string, q app.AudioQuality, marks []qualityMar
 		// Made again while the sheet it opened shows.
 		s.qualityFrom.now, s.qualityFrom.again = b, true
 	}
-	b.Children(func() { s.qualityOutlines(marks, k.muted) })
 	if !onPhone {
 		ui.Show(over.Get, func() { ui.AttachTo(b, qualityCardPlace, func(panel ui.Element) { s.qualityCard(panel, q) }) })
 	}
+	return b
 }
 
 // badgeFrom is the badge that opened the Audio quality sheet: its key, "" for none,
@@ -161,8 +187,12 @@ type badgeFrom struct {
 	again bool
 }
 
-// qualityButtonPad is the room of qualityButton at each side of its badges.
-const qualityButtonPad = 6
+const (
+	// qualityButtonPad is the room of qualityButton at each side of its badges.
+	qualityButtonPad = 6
+	// qualityButtonHigh is how high it is.
+	qualityButtonHigh = 32
+)
 
 // qualitySlotTall is what qualityButtonSlot adds to what it is under, with the
 // gap before it.
@@ -176,15 +206,18 @@ func (s *shell) qualityButtonSlot(key string) ui.Element {
 	slot.Children(func() {
 		ui.DynamicOn(s.qualityPlaying, func(q app.AudioQuality) {
 			if marks := qualityMarks(q); len(marks) > 0 {
-				s.qualityButton(key, q, marks)
+				s.qualityButton(key, q, marks, s.themeBadge())
 			}
 		})
 	})
 	return slot
 }
 
-// barBadge is the room of the quality's badge in the player bar.
+// barBadge is the room of the quality's badge in a bar: the player bar, or the
+// floating lyrics' toolbar.
 type barBadge struct {
+	// gap is the bar's, between its parts.
+	gap float32
 	// wide is what the badge needs, with the gap after it, as measured, and
 	// shown whether it has that: where the bar has it to spare. It keeps the
 	// room of the last song's badge until the next one's quality is known, so
@@ -193,14 +226,23 @@ type barBadge struct {
 	shown *ui.Memo[bool]
 }
 
-// newBarBadge is the room of the badge in a bar that has spare over what its
-// other parts keep, as a binding follows it.
+// newBarBadge is the room of the badge in a player bar that has spare over what
+// its other parts keep, as a binding follows it.
 func (s *shell) newBarBadge(spare func() float32) *barBadge {
-	b := &barBadge{wide: ui.NewSignal(float32(0))}
-	b.shown = ui.NewMemo(func() bool {
+	return s.badgeRoom(4, func() bool {
 		layout := s.prefs.Get().PlayerBar
 		// Off until the user shows it.
-		if i := shelfAt(layout, barQuality); i < 0 || layout[i].Hidden {
+		i := shelfAt(layout, barQuality)
+		return i >= 0 && !layout[i].Hidden
+	}, spare)
+}
+
+// badgeRoom is the room of the badge in a bar with gap between its parts, which
+// has spare over what the others keep. The bar shows the badge while on says so.
+func (s *shell) badgeRoom(gap float32, on func() bool, spare func() float32) *barBadge {
+	b := &barBadge{gap: gap, wide: ui.NewSignal(float32(0))}
+	b.shown = ui.NewMemo(func() bool {
+		if !on() {
 			return false
 		}
 		_, plays := s.play.Get().Current()
@@ -217,17 +259,24 @@ func (b *barBadge) takes() float32 {
 	return b.wide.Get()
 }
 
-// barQualityButton is qualityButton in the player bar, of the first badge alone,
-// where the bar has room for it: as wide as its words, it would push the buttons
-// after it out of a narrow bar.
+// barQualityButton is qualityButton in the player bar.
 func (s *shell) barQualityButton(bar *barBadge) {
+	s.barBadgeButton(bar, func(q app.AudioQuality, marks []qualityMark) {
+		s.qualityButton("bar-quality", q, marks, s.themeBadge())
+	})
+}
+
+// barBadgeButton has button make the badge's button in a bar, of the first badge
+// alone, where the bar has room for it: as wide as its words, it would push the
+// buttons after it out of a narrow bar.
+func (s *shell) barBadgeButton(bar *barBadge, button func(q app.AudioQuality, marks []qualityMark)) {
 	// Without the button, no gap before it.
 	slot := ui.Row().Key("quality-slot").Style(style.NoShrink(true), style.Justify(style.End), style.MarginEnd(func() float32 {
 		if bar.shown.Get() {
 			return 0
 		}
-		return -4
-	}), style.MinWidth(func() float32 { return max(bar.takes()-4, 0) }))
+		return -bar.gap
+	}), style.MinWidth(func() float32 { return max(bar.takes()-bar.gap, 0) }))
 	slot.Children(func() {
 		ui.DynamicOn(s.qualityPlaying, func(q app.AudioQuality) {
 			marks := qualityMarks(q)
@@ -240,26 +289,35 @@ func (s *shell) barQualityButton(bar *barBadge) {
 			var size ui.Reader[ui.Size]
 			ui.Row().Style(style.Position(style.Absolute), style.Width(400), style.Opacity(0)).PassThrough(true).AccessHidden(true).Children(func() {
 				probe := ui.Row().Style(style.NoShrink(true))
-				probe.Children(func() { s.qualityOutlines(marks, s.lk.muted) })
+				probe.Children(func() { s.qualityOutlines(marks, func() style.Color { return s.lk.muted }) })
 				size = probe.Size()
 			})
 			ui.Watch(func() float32 { return size.Get().Width }, func(w, _ float32) {
 				if w > 0 {
-					bar.wide.Set(w + 2*qualityButtonPad + 4)
+					bar.wide.Set(w + 2*qualityButtonPad + bar.gap)
 				}
 			})
-			ui.Show(bar.shown, func() { s.qualityButton("bar-quality", q, marks) })
+			ui.Show(bar.shown, func() { button(q, marks) })
 		})
 	})
 }
 
-// qualityNamed names the quality q in full, with the word its badge shows first:
-// "Lossless, FLAC, 24-bit, 96 kHz".
+// qualityNamed names the quality q in full, with the word its badge shows first,
+// and all that its card tells: "Lossless, FLAC, 24-bit, 96 kHz, About 2841 kbit/s,
+// on average".
 func qualityNamed(q app.AudioQuality) string {
-	if q.Lossless() && q.Tier == "" && q.Device == "" {
-		return locales.QualityLossless() + ", " + q.Long()
+	named := q.Long()
+	if !q.Lossless() {
+		return named
 	}
-	return q.Long()
+	if q.Tier == "" && q.Device == "" {
+		named = locales.QualityLossless() + ", " + named
+	}
+	if bitrate, rest := qualityNumbers(q); rest != "" {
+		// Long has none for a lossless file.
+		named += ", " + bitrate
+	}
+	return named
 }
 
 // qualityRead is what a screen reader reads of the quality q: all of the card.
@@ -274,7 +332,7 @@ func qualityRead(q app.AudioQuality) string {
 // qualitySlot is qualityBadges in a row of its own, as high while there are none.
 func (s *shell) qualitySlot(key string, ink style.Color) {
 	ui.Column().Style(style.MinHeight(s.lk.captionSize()+8), style.NoShrink(true), style.AlignSelf(style.Center)).Children(func() {
-		s.qualityBadges(key, ink, style.Center)
+		s.qualityBadges(key, func() style.Color { return ink }, style.Center)
 	})
 }
 

@@ -86,6 +86,8 @@ func (s *shell) fingerKeeps(v *ui.Signal[float64], o slide, build func() ui.Elem
 		down, mouse, slid, passing bool
 		from                       ui.Point
 	)
+	// away is that the system took the finger, and kept the value it had.
+	away, kept := false, 0.0
 	// The settings wait with their save, which makes the slider again,
 	// while the box has the finger too.
 	saves := s.slideHold()
@@ -132,9 +134,16 @@ func (s *shell) fingerKeeps(v *ui.Signal[float64], o slide, build func() ui.Elem
 					tell(true, false)
 				}
 				down, mouse, from = true, ev.Pointer == ui.PointerMouse, ev.Window
+				away = false
 				saves(true)
 			}
 		case ui.PointerMove:
+			if fingerAway(ev) {
+				// The slider hears of it after this, and goes to its end.
+				away, kept = true, v.Peek()
+				return
+			}
+			away = false
 			s.slideMoved()
 			x, y := ev.Window.X-from.X, ev.Window.Y-from.Y
 			if o.up {
@@ -147,6 +156,13 @@ func (s *shell) fingerKeeps(v *ui.Signal[float64], o slide, build func() ui.Elem
 		case ui.PointerRelease:
 			end(true)
 		case ui.PointerCancel:
+			if away {
+				away = false
+				if v.Peek() != kept {
+					v.Set(kept)
+					sl.SetChanged()
+				}
+			}
 			if slid {
 				passed()
 			} else {
@@ -162,6 +178,9 @@ func (s *shell) fingerKeeps(v *ui.Signal[float64], o slide, build func() ui.Elem
 		case ui.PointerPress:
 			passing = false
 		case ui.PointerMove:
+			if fingerAway(ev) {
+				return
+			}
 			s.slideMoved()
 			b := sl.LayoutBounds()
 			if o.most != nil {
@@ -185,6 +204,14 @@ func (s *shell) fingerKeeps(v *ui.Signal[float64], o slide, build func() ui.Elem
 		}
 	})
 	return sl
+}
+
+// fingerAway reports whether move ev is no finger's, but the one MyGo makes as
+// the system takes the finger away, for a second one, a call or a gesture of
+// its own: to the window's corner, right before the cancel. A slider went to
+// its end by it, and that was saved.
+func fingerAway(ev ui.PointerEvent) bool {
+	return ev.Window.X <= 0 && ev.Window.Y <= 0
 }
 
 // tellPress tells press of the presses of the pointer on slider sl, on a

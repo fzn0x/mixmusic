@@ -120,6 +120,71 @@ func TestFingerKeepsSlider(t *testing.T) {
 	}
 }
 
+// TestCancelledSliderStays takes the finger away from a slider it holds, as a
+// second finger, a call or a gesture of the system does: the slider stays
+// where the finger had it, and that is saved. It went to its end, the
+// equalizer's to +12 dB.
+func TestCancelledSliderStays(t *testing.T) {
+	size := func(st settings.Settings) float64 { return st.FontScale }
+	pitch := func(st settings.Settings) float64 { return st.Pitch }
+	for _, c := range []struct {
+		name, path, label string
+		up, rtl           bool
+		// drag is where the finger goes, along the slider and off it.
+		drag  [][2]float32
+		value func(st settings.Settings) float64
+	}{
+		{"only pressed", "/settings/appearance", locales.AppearanceTextSize(), false, false, nil, size},
+		{"dragged", "/settings/appearance", locales.AppearanceTextSize(), false, false, [][2]float32{{12, 1}, {24, 2}, {30, 2}}, size},
+		{"gone off it", "/settings/playback", locales.PitchOfSongs(), false, false, [][2]float32{{12, 1}, {24, 2}, {4, 12}, {-20, 14}}, pitch},
+		{"right to left", "/settings/playback", locales.PitchOfSongs(), false, true, [][2]float32{{12, 1}, {24, 2}, {30, 2}}, pitch},
+		{"equalizer", "/settings/playback", locales.EqualizerBandDB("1k"), true, false, [][2]float32{{12, 1}, {24, 2}},
+			func(st settings.Settings) float64 { return st.Equalizer.Gains[5] }},
+		{"equalizer, gone off it", "/settings/playback", locales.EqualizerBandDB("1k"), true, false, [][2]float32{{12, 1}, {24, 2}, {4, 12}, {-20, 14}},
+			func(st settings.Settings) float64 { return st.Equalizer.Gains[5] }},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			asDevice(t, "android", 393, 873)
+			s := newTestShell(t)
+			s.setPref(func(st *settings.Settings) { st.Equalizer.Enabled, st.Equalizer.Simple = true, false })
+			tt := testerOf(t, s, 393, 873)
+			tt.SetInsets(24, 0, 24, 0)
+			if c.rtl {
+				tt.SetDirection(ui.RightToLeft)
+			}
+			show(s, tt, c.path)
+			settle(tt)
+			reveal(tt, c.label)
+			settle(tt)
+			a, ok := tt.AccessByRole(ui.RoleSlider, c.label)
+			if !ok {
+				t.Fatalf("no slider: %q", tt.Texts())
+			}
+			x, y := a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2
+			tt.FingerDown(pt(x, y))
+			tt.Advance(120 * time.Millisecond)
+			for _, p := range c.drag {
+				if c.up {
+					p[0], p[1] = p[1], -p[0]
+				}
+				tt.FingerMove(pt(x+p[0], y+p[1]))
+				tt.Advance(30 * time.Millisecond)
+			}
+			held := c.value(s.set)
+			if s.slideHolds == 0 {
+				t.Fatal("the finger doesn't hold the slider")
+			}
+			tt.FingerCancel()
+			settle(tt)
+			tt.Advance(time.Second)
+			drain(s)
+			if got, saved := c.value(s.set), c.value(s.svc.Preferences.Get()); got != held || saved != held || s.slideHolds != 0 {
+				t.Errorf("held at %v, the slider is at %v, and %v is saved, still held by %d", held, got, saved, s.slideHolds)
+			}
+		})
+	}
+}
+
 // TestFingerScrollsFromSlider scrolls the settings by a finger that goes
 // up from a slider at first.
 func TestFingerScrollsFromSlider(t *testing.T) {

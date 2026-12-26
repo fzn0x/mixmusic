@@ -1,0 +1,9 @@
+• A Glass layout: clear panes over colours that flow from the cover
+• Lyrics light up softly as they are sung, with badges of the song's quality
+• Music plays on by itself after the network went for a moment
+• Quick swipes close Now playing and turn its pages
+• Sliders and slow swipes follow your finger
+• Your Discord status follows the music after you swipe MixMusic away
+• Leave a folder, such as Recordings, out of your library
+• A TV's remote no longer gets stuck
+• Our own F-Droid repository

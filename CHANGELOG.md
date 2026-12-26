@@ -6,6 +6,250 @@ All notable changes to MixMusic are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.16] - 2026-12-26
+
+A Glass layout has clear panes that bend what lies under them
+(#1479, #1716), over a cover whose colours flow with the music (#1475). The
+full-screen lyrics have a player of their own under a large cover (#1730),
+words that light up behind a soft edge (#1476), a Glass style (#1478) and
+badges of the song's quality (#1605). Phones get MixMusic from its own
+F-Droid repository (#1465), and on Android, music plays on by itself after
+the network went for a moment (#1590). A TV's remote no longer gets stuck
+(#1739), and the Flatpak no longer crashes with Flatpak 1.16 or newer
+(#1726).
+
+### Added
+
+- MixMusic has its own F-Droid repository. Add it from
+  [its page](https://mixmusic.functionx.dev/fdroid/), by its address or its
+  code, and F-Droid, or another app that reads its repositories, installs
+  MixMusic on phones and tablets and offers each release (#1465).
+- A Get it on Obtainium badge, in the README, on the website and in the
+  docs, adds MixMusic to Obtainium with its settings filled in. Tap Install
+  there, and Obtainium picks the APK of your phone's chip, and offers each
+  release after it. A second badge, at mixmusic.functionx.dev/beta, has it
+  offer each nightly instead (#1466).
+- The colours of the cover flow behind the full-screen lyrics while
+  music plays, and behind the now playing page with **Moving cover**, a new
+  choice of Settings › Appearance › Now playing ground. They fade to a new
+  song's over a second and a half, ease to a stop as you pause, and hold
+  still while your system asks for less motion or your computer saves its
+  battery (#1475).
+- A lyrics style, Glass, in Settings › Appearance › Lyrics style: large,
+  clear letters in widely spaced lines, where the words to come and the
+  other lines stay faint until they are sung, less so while your system
+  asks for more contrast. In every style, the next line's words no longer
+  blink darker as the song goes on to it (#1478).
+- **Glass**, a new layout in Settings › Appearance › Layout: frosted glass
+  over the cover's colours, which flow behind every page. Pages run under
+  the top bar and a floating player bar, which blur them, and so do menus,
+  messages and dialogs. Its Now playing ground starts as **Moving cover**,
+  and the one you choose in Glass stays there: another layout goes back to
+  its own. It works with every theme, and a new one, **Glass Dark**, is made
+  for it (#1479, #1732).
+- The moving cover behind the full-screen lyrics and the now playing page can
+  follow the beat: it quickens and swells a little on the strong beats of
+  what plays. Turn on **The moving cover follows the beat**, under Settings ›
+  Appearance › Now playing ground (#1480).
+- Right-click a line of the lyrics, or hold a finger on it, to copy that
+  line or all of the lyrics: in the lyrics panel, in Now playing, and in
+  the full-screen player and lyrics. Lyrics from a source that asks to be
+  credited, as Unison does, are copied with their credit (#1482).
+- **Lyrics typeface**, in Settings › Playback › Lyrics, sets the lyrics alone
+  in a face of MixMusic's, of your computer's or of a font file: in the
+  panel, the full-screen lyrics, the mini player and wherever else they show.
+  A style keeps its weight and size (#1484).
+- Pause at volume 0, in Settings › Playback › Volume and off at first: the
+  music pauses as you turn the volume down to 0, and plays on from there as
+  you turn it up. Muting doesn't pause it (#1568).
+- On Android, each folder in **Settings › Playback › Music on this device**
+  has a switch, which leaves it out of your library: turn off Recordings to
+  keep calls and voice notes away from your music (#1585).
+- On phones and tablets, the search box has an **X** that clears what you
+  typed, and leaves the keyboard open (#1588).
+- On phones and tablets, **Hide comments** in **Settings › Playback › Music
+  videos** leaves the Comments tab out of Now playing (#1589).
+- The full-screen lyrics and the full-screen player tell the quality of the
+  song in small badges: "Lossless" beside FLAC's name, or Opus's symbol. Rest
+  the pointer on them, or tap them on a phone, for the bitrate and the rest
+  (#1605, #1731).
+- Explore › Charts has a Country list over the charts, so you can switch to
+  another country's without opening Settings. It's the setting of Settings
+  › Accounts › YouTube Music (#1703).
+- The **Glass** layout's player bar, menus, messages and dialogs are clear
+  glass: they bend the page along their edges, as a lens does, and light
+  catches their rim. On Windows 11 22H2 and later and on macOS, what is
+  behind the window shows through the sidebar, blurred: on Windows from the
+  next start after you choose the layout (#1716).
+
+### Changed
+
+- Lyrics timed word by word light each word behind a soft edge as it is
+  sung. Each letter rises a little as the light reaches it, and a note held
+  for more than a second and a half grows and glows while it lasts. While
+  your system asks for less motion, the words still fill, and nothing else
+  moves; they lit whole before (#1476).
+- The full-screen lyrics hold the line sung a third of the way down, so that
+  more of what comes shows. As the song goes on, each line moves up on a
+  spring of its own, the farther ones a little later, and the lines away from
+  the one sung are a little smaller, and fade and blur more the farther they
+  lie. While your system asks for less motion, they jump, as before (#1477).
+- The full-screen lyrics take less of the processor and the battery: the
+  page they cover isn't drawn until they close, with its visualizer, its
+  wavy progress bar and its moving ground. The visualizer also rests while
+  MixMusic hears nothing, as when Spotify plays on another device (#1481).
+- In a window taller than it is wide, as on a portrait monitor or a tablet
+  held upright, the full-screen lyrics put the cover, the title and the
+  buttons above the lines, which get the whole width (#1483).
+- `{quality}` in the Discord status is shorter, as "Opus 130 kbit/s" or
+  "Lossless 24/96", follows the track as it goes to 5.1 surround or to
+  another copy, and tells the quality of a plugin's source of music too
+  (#1605).
+- Track info shows the average bitrate of a file played from a network
+  share, and what plays of a song in 5.1 surround while its stereo audio
+  does (#1605).
+- Songs are marked with the icons of Spotify and YouTube Music themselves,
+  a little larger, in place of a green dot and a red square (#1728).
+- The full-screen lyrics have a player of their own in a wide window: a large
+  cover, and under it the album beside the artist, a line of the song that
+  seeks, with the time played and the time left, and mute and like beside the
+  other buttons. In the Glass style, the cover's own colours show behind the
+  lyrics, darker only where the text needs it, and the buttons lie on glass
+  (#1730).
+- Discord's member list shows the second line of your status beside your
+  name, which is the artist unless you changed it, where it said MixMusic:
+  on phones, tablets and computers, after an update too. A line you had
+  chosen there stays, and so does a name you wrote after "Listening to".
+  The line takes `{title}`, `{artist}`, `{album}`, `{service}`, `{speed}`
+  and `{quality}`, and **Member list shows** brings MixMusic's name back
+  (#1697).
+
+### Fixed
+
+- **Font file…** in the typeface menus can be picked again after its dialog is
+  cancelled, or after a file that isn't a font, and the menu goes on showing
+  the face set (#1484).
+- On a phone, a tablet or a TV, another theme changes the colours, and the
+  buttons and the text keep their places: every theme shows in the same
+  typeface, which Typeface in Settings › Appearance still changes. Buttons went
+  to the next line in one theme and not in another, and titles were cut at
+  other letters. Home's filters keep to one line, which you swipe across where
+  the screen is too narrow for them all (#1572).
+- On a phone or a tablet, a slow swipe works on the tracks of a playlist
+  or a mix you can reorder: the row follows your finger and rests over its
+  buttons or back in its place. It could stay stuck halfway, with the
+  buttons cut off, or do nothing. Swiping from a song in the player's
+  queue turns the page again too (#1573).
+- In search and every list of tracks, a tap on a row swiped open closes
+  it. It played the song and left the row open (#1573).
+- On a phone, the search suggestions line up with the search box and are
+  as wide as it. They were cut off at the left edge of the screen and
+  ended before the box did (#1574).
+- On a phone or a tablet, a slider follows your finger until you lift it,
+  as you drag it back and forth: every slider of the settings, the speed,
+  the pitch, the equalizer and the volume. As your finger came back past
+  where it landed, or after a few seconds, the slider jumped back or
+  stopped, and the page could start to scroll (#1575).
+- A Spotify track you pick plays its own recording from YouTube Music.
+  Picked while MixMusic was already looking it up to play later, it could
+  fail with "no matching recording found on YouTube Music", and the next
+  song played instead. A lookup that failed for want of the network no
+  longer counts as a song YouTube Music hasn't got, and another song by
+  the same artist with half the title in common no longer plays in its
+  place. If you downloaded a track with the wrong song, choose Find
+  another YouTube Music match in its menu (#1576).
+- Spotify's songs say how many times they played, in search and among an
+  artist's top songs, once you signed in to Spotify with a web session, and
+  a YouTube Music artist's songs still do after **Show all** (#1579).
+- On the page of a computer you control, the seek bar and the volume stay
+  under your finger or the mouse while that computer plays, a swipe that
+  scrolls the page from the seek bar seeks nothing, and the volume ends
+  where you left it. On an iPad, the mini player's seek line follows your
+  finger as it comes back past where it landed. In Settings, a like, or a
+  song counted as played, no longer takes a slider from under your finger
+  (#1584).
+- On phones and tablets, no row of a menu stays lit after you scroll it, and
+  a track's menu keeps the track at its top (#1586).
+- On phones, the name's field of New mix fits its dialog and says what it
+  is for. The fields of the other dialogs, as Rename and Edit info, fit too
+  (#1587).
+- On Android, music no longer stops for good while you use another app: when
+  the network goes for a moment, the song waits for it and plays on by
+  itself, for up to ten minutes. It used to wait until you opened MixMusic
+  again (#1590).
+- A song that still loads no longer turns to noise, or stops, when you seek
+  far ahead after its quality changed, as **Data saver on mobile data** does
+  when a phone leaves the Wi-Fi, or after you downloaded it in another
+  quality (#1593).
+- Switching back to a queue left past the middle of a song no longer counts
+  that song as played before it plays on (#1605).
+- On a phone, the choice of what to search shows its words whole, on one
+  line you swipe across. It broke them in two, as "Spoti" and "fy". Other
+  choices of four or more, in Settings, do the same (#1651).
+- On a phone, a link of the settings search, such as "Show in Playback",
+  puts the keyboard away. It stayed over half of what the link opened
+  (#1652).
+- MixMusic lets go of covers a minute after they last showed. It kept up to
+  48 MB of them, so its memory grew as you opened pages. Scaling the large
+  cover of a new song no longer takes about 18 MB for a moment, either
+  (#1671).
+- On Android, your Discord status follows the music when you swipe
+  MixMusic away from the recent apps. It stayed on the song that played
+  then until you opened MixMusic again (#1698).
+- On Android, a quick swipe down closes Now playing, and a quick swipe
+  across turns its pages: both often sprang back (#1700).
+- The command palette's searches of the settings, **Search the settings** and
+  the one for what was typed, give the search box the focus each time. Once
+  Settings had been opened, they could leave it without, and typing went
+  nowhere (#1701).
+- Back on a page scrolled down, the row pinned at its top, such as a
+  playlist's search, has the right colours from the first moment, rather
+  than ones shifted sideways as the page fades in (#1707).
+- MixMusic's Flatpak no longer crashes on systems with Flatpak 1.16 or
+  newer as it shows the picture of a music video or a moving cover, or
+  opens the window to sign in to YouTube Music or Spotify (#1726).
+- On Linux, typing in Settings' search holds the window up far less at each
+  letter, which took seconds on slower computers. Screen readers on
+  computers now read each group of the settings as a group of its name
+  (#1726).
+- The window no longer goes dark for a moment as you open a page or go back,
+  with a picture of your own, a theme's lights or the moving cover behind
+  the pages: they fade in over it on a computer, and carry it with them as
+  they slide on Android (#1729).
+- On a TV, the remote no longer gets stuck: its arrows move in dialogs, on the
+  full-screen lyrics and in the now playing sheet too, scroll a long dialog,
+  and leave the search box, text boxes, the taste map, sliders and choices.
+  Down no longer changes a choice of the settings on its way past it (#1739).
+- The scroll bars show in every theme, and over a bright moving cover too,
+  where they hardly did (#1743).
+- In Settings › Playback, the steps to get a key for **Identify a song** have
+  room around them, with their link right under them. Lines ran tight above,
+  below and between the two.
+- On an Android phone, TalkBack says which of the tabs along the foot is
+  chosen: Home, Search, Library or More. It read all four alike. On
+  iPhones, VoiceOver no longer stops at the bar itself, which has no name.
+- With YouTube Music Premium, MixMusic offers once to play audio as your
+  account, for its higher bitrate, as it was meant to: the offer never
+  came up. Settings also says so when that isn't possible, as you use
+  another account than the first of your Google session.
+- A guest the host muted in a room's chat, and who comes back to the room
+  or moves with it to another host, no longer stays shown as free to
+  write, and the chat's messages keep their order, when the host's word
+  comes in as the chat is read.
+- The slider of the speed button's menu moves with your finger on phones.
+  It saved the settings at every step it passed, which held MixMusic still
+  for seconds after a drag (#1749).
+- The number beside the pitch slider of the speed button's menu changes as
+  you drag the slider, not once you let go (#1750).
+- A Spotify track that plays from YouTube Music no longer plays a cover by
+  another singer, or a song that shares only "give" and the end of "Don't"
+  with its title, in its place. A wrong match kept from before is looked up
+  again. If you downloaded a track with the wrong song, choose Find another
+  YouTube Music match in its menu (#1751).
+- When a room of Listen with friends ends just as your router is asked to
+  let friends outside your network in, the router no longer keeps the port
+  forwarded for up to half an hour.
+
 ## [0.5.15] - 2026-12-24
 
 Your Discord status shows on Android, iPhone and iPad (#1151), ASIO drivers
@@ -4217,7 +4461,8 @@ player, for macOS, Windows and Linux.
 - Apps for macOS 12 and later (Apple silicon and Intel), Windows 10 and 11,
   and Linux, on x64 and Arm64.
 
-[Unreleased]: https://github.com/fzn0x/mixmusic/compare/v0.5.15...HEAD
+[Unreleased]: https://github.com/fzn0x/mixmusic/compare/v0.5.16...HEAD
+[0.5.16]: https://github.com/fzn0x/mixmusic/compare/v0.5.15...v0.5.16
 [0.5.15]: https://github.com/fzn0x/mixmusic/compare/v0.5.14...v0.5.15
 [0.5.14]: https://github.com/fzn0x/mixmusic/compare/v0.5.13...v0.5.14
 [0.5.13]: https://github.com/fzn0x/mixmusic/compare/v0.5.12...v0.5.13

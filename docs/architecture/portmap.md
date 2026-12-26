@@ -47,7 +47,10 @@ ends it at once.
 The router is asked for one TCP port, for 30 minutes (`Keeper`), renewed
 at half the lifetime it gave, and removed as the room ends: what a
 MixMusic that ended at once left goes soon. MixMusic waits a few seconds
-at most for the removal as it quits.
+at most for the removal as it quits. When the room ends while a router is
+asked for the forward, the router has a second more to answer
+(`lingering`): it may have made it, and its answer tells which to remove.
+A room opened meanwhile asks once that is done (`Keeper.After`).
 
 ## IPv6
 

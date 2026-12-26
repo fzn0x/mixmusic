@@ -54,6 +54,9 @@ func (c *Client) mapNATPMP(ctx context.Context, server netip.AddrPort, internal,
 			return nil, &RefusedError{Method: NATPMP, Reason: "an answer too short"}
 		}
 		addr = netip.AddrFrom4([4]byte(b[8:12]))
+		var done context.CancelFunc
+		ctx, done = lingering(ctx)
+		defer done()
 	}
 	secs := uint32(lifetime / time.Second)
 	req := []byte{0, pmpTCP, 0, 0}

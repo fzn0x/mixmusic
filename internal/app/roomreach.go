@@ -39,6 +39,9 @@ type roomFar struct {
 	// stopping waits for the routers to remove their forwards as rooms
 	// end, which MixMusic waits for as it quits (flushing).
 	stopping sync.WaitGroup
+	// removed is the Done of the keeper that stopped last, a
+	// <-chan struct{}, which the next one waits for.
+	removed  atomic.Value
 	flushing sync.Once
 	// near tells the connections of this computer's own networks, which
 	// a room takes alone while friends outside may not join
@@ -215,6 +218,7 @@ func (r *roomReach) start() {
 		return
 	}
 	k := &portmap.Keeper{Client: r.router, Port: uint16(r.port), IPv6: r.ipv6, Changed: r.changed}
+	k.After, _ = r.a.room.far.removed.Load().(<-chan struct{})
 	r.keeper = k
 	k.Start()
 	log.Printf("mixmusic: room: asking the router to forward port %d", r.port)
@@ -231,6 +235,7 @@ func (r *roomReach) stop() {
 		return
 	}
 	far := &r.a.room.far
+	far.removed.Store(k.Done())
 	far.stopping.Add(1)
 	go func() {
 		defer far.stopping.Done()

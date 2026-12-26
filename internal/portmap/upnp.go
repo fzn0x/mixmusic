@@ -251,6 +251,8 @@ func (c *Client) renewUPnP(ctx context.Context, m *Mapping, lifetime time.Durati
 		lease = 1
 	}
 	add := func(lease uint32) error {
+		ctx, done := lingering(ctx)
+		defer done()
 		_, err := c.soap(ctx, m, "AddPortMapping", [][2]string{
 			{"NewRemoteHost", ""},
 			{"NewExternalPort", strconv.Itoa(int(m.External.Port()))},

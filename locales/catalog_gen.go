@@ -6904,6 +6904,50 @@ func (msgs Messages) AudioAsAccountWhenAsked() string {
 	return Catalog.Format(msgs.locale, "audioAsAccountWhenAsked", nil)
 }
 
+// AudioFormatAbout says "Automatic is Opus, at 48 kHz. AAC is at 44.1 kHz for most songs. A song without AAC plays in Opus, and Data saver sta…"
+// in the language the app shows.
+//
+// In Settings › Playback › Audio quality, under the title Format
+// (trackInfoFormat), whose choices are Automatic (audioFormatAutomatic) and
+// AAC: what they are on YouTube Music. Name Automatic and Data saver as
+// audioFormatAutomatic and audioQualitySaver do. Opus and AAC are audio
+// formats' names: keep them.
+func AudioFormatAbout() string {
+	return Catalog.Say("audioFormatAbout", nil)
+}
+
+// AudioFormatAbout says "Automatic is Opus, at 48 kHz. AAC is at 44.1 kHz for most songs. A song without AAC plays in Opus, and Data saver sta…"
+// in the language of msgs.
+//
+// In Settings › Playback › Audio quality, under the title Format
+// (trackInfoFormat), whose choices are Automatic (audioFormatAutomatic) and
+// AAC: what they are on YouTube Music. Name Automatic and Data saver as
+// audioFormatAutomatic and audioQualitySaver do. Opus and AAC are audio
+// formats' names: keep them.
+func (msgs Messages) AudioFormatAbout() string {
+	return Catalog.Format(msgs.locale, "audioFormatAbout", nil)
+}
+
+// AudioFormatAutomatic says "Automatic"
+// in the language the app shows.
+//
+// In Settings › Playback › Audio quality: a choice of the row Format
+// (trackInfoFormat), as at first: MixMusic picks the format of the songs of
+// YouTube Music, which is Opus. The other choice is AAC.
+func AudioFormatAutomatic() string {
+	return Catalog.Say("audioFormatAutomatic", nil)
+}
+
+// AudioFormatAutomatic says "Automatic"
+// in the language of msgs.
+//
+// In Settings › Playback › Audio quality: a choice of the row Format
+// (trackInfoFormat), as at first: MixMusic picks the format of the songs of
+// YouTube Music, which is Opus. The other choice is AAC.
+func (msgs Messages) AudioFormatAutomatic() string {
+	return Catalog.Format(msgs.locale, "audioFormatAutomatic", nil)
+}
+
 // AudioLanguageDescription says "Some videos have several audio tracks: the original, dubs, some made by YouTube itself, and audio descriptions. A vid…"
 // in the language the app shows.
 //
@@ -7010,6 +7054,26 @@ func (msgs Messages) AudioQualityHighAbout() string {
 	return Catalog.Format(msgs.locale, "audioQualityHighAbout", nil)
 }
 
+// AudioQualityHighAboutAAC says "AAC at about 256 kbit/s, or Opus. It takes YouTube Music Premium, and a song without it plays in Normal."
+// in the language the app shows.
+//
+// As audioQualityHighAbout, while Format is AAC. Name Normal as
+// audioQualityNormal does. Opus and AAC are audio formats' names: keep
+// them.
+func AudioQualityHighAboutAAC() string {
+	return Catalog.Say("audioQualityHighAboutAAC", nil)
+}
+
+// AudioQualityHighAboutAAC says "AAC at about 256 kbit/s, or Opus. It takes YouTube Music Premium, and a song without it plays in Normal."
+// in the language of msgs.
+//
+// As audioQualityHighAbout, while Format is AAC. Name Normal as
+// audioQualityNormal does. Opus and AAC are audio formats' names: keep
+// them.
+func (msgs Messages) AudioQualityHighAboutAAC() string {
+	return Catalog.Format(msgs.locale, "audioQualityHighAboutAAC", nil)
+}
+
 // AudioQualityHighWaits says "High plays as Normal until {setting}, below, is on {everyTrack} and you're signed in to YouTube Music with Premium. Y…"
 // in the language the app shows.
 //
@@ -7036,22 +7100,22 @@ func (msgs Messages) AudioQualityHighWaits(setting string, everyTrack string) st
 	return Catalog.Format(msgs.locale, "audioQualityHighWaits", map[string]any{"setting": setting, "everyTrack": everyTrack})
 }
 
-// AudioQualityLossless says "YouTube Music has no lossless audio, and a song's sample rate is its recording's own, so neither is a choice here. Lo…"
+// AudioQualityLossless says "YouTube Music has no lossless audio. Lossless plays from your own files, from a music server at Original, and from Sp…"
 // in the language the app shows.
 //
 // In Settings › Playback › Audio quality, at its foot: why there is no
-// choice of lossless audio or of kHz. Name Original, the choice of Server
-// quality, as serverSettingsOriginal does.
+// choice of lossless audio. Name Original, the choice of Server quality, as
+// serverSettingsOriginal does.
 func AudioQualityLossless() string {
 	return Catalog.Say("audioQualityLossless", nil)
 }
 
-// AudioQualityLossless says "YouTube Music has no lossless audio, and a song's sample rate is its recording's own, so neither is a choice here. Lo…"
+// AudioQualityLossless says "YouTube Music has no lossless audio. Lossless plays from your own files, from a music server at Original, and from Sp…"
 // in the language of msgs.
 //
 // In Settings › Playback › Audio quality, at its foot: why there is no
-// choice of lossless audio or of kHz. Name Original, the choice of Server
-// quality, as serverSettingsOriginal does.
+// choice of lossless audio. Name Original, the choice of Server quality, as
+// serverSettingsOriginal does.
 func (msgs Messages) AudioQualityLossless() string {
 	return Catalog.Format(msgs.locale, "audioQualityLossless", nil)
 }
@@ -7174,6 +7238,24 @@ func AudioQualityNormalAbout() string {
 // Music. Opus and AAC are audio formats' names: keep them.
 func (msgs Messages) AudioQualityNormalAbout() string {
 	return Catalog.Format(msgs.locale, "audioQualityNormalAbout", nil)
+}
+
+// AudioQualityNormalAboutAAC says "AAC at about 130 kbit/s, or Opus where a song has no AAC."
+// in the language the app shows.
+//
+// As audioQualityNormalAbout, while Format is AAC. Opus and AAC are audio
+// formats' names: keep them.
+func AudioQualityNormalAboutAAC() string {
+	return Catalog.Say("audioQualityNormalAboutAAC", nil)
+}
+
+// AudioQualityNormalAboutAAC says "AAC at about 130 kbit/s, or Opus where a song has no AAC."
+// in the language of msgs.
+//
+// As audioQualityNormalAbout, while Format is AAC. Opus and AAC are audio
+// formats' names: keep them.
+func (msgs Messages) AudioQualityNormalAboutAAC() string {
+	return Catalog.Format(msgs.locale, "audioQualityNormalAboutAAC", nil)
 }
 
 // AudioQualitySame says "Same as streaming"

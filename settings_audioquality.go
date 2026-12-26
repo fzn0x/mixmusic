@@ -12,8 +12,8 @@ import (
 
 // Audio quality, in Settings › Playback (#1604): how many bits the streams
 // of YouTube Music take, on any connection and on a metered one, as a
-// phone's mobile data, and when they are asked for as the user's account,
-// which High takes.
+// phone's mobile data, their format (#1622), and when they are asked for as
+// the user's account, which High takes.
 
 // qualityRows are the rows of Settings › Playback › Audio quality.
 const qualityRows = "playback › Audio quality"
@@ -22,6 +22,7 @@ func init() {
 	addSettings("playback", 15, (*shell).audioQualitySettings)
 	addSettings(qualityRows, 10, (*shell).streamingQualityRow)
 	addSettings(qualityRows, 20, (*shell).meteredQualityRow)
+	addSettings(qualityRows, 25, (*shell).streamFormatRow)
 	addSettings(qualityRows, 90, (*shell).losslessHint)
 }
 
@@ -66,13 +67,18 @@ func qualityName(q settings.Quality) string {
 	return locales.AudioQualityAt(locales.AudioQualityHigh(), 256)
 }
 
-// qualityAbout tells what a quality is on YouTube Music.
-func qualityAbout(q settings.Quality) string {
-	switch q {
-	case settings.QualitySaver:
+// qualityAbout tells what a quality is on YouTube Music, in the format f.
+func qualityAbout(q settings.Quality, f settings.Format) string {
+	aac := f == settings.FormatAAC
+	switch {
+	case q == settings.QualitySaver:
 		return locales.AudioQualitySaverAbout()
-	case settings.QualityNormal:
+	case q == settings.QualityNormal && aac:
+		return locales.AudioQualityNormalAboutAAC()
+	case q == settings.QualityNormal:
 		return locales.AudioQualityNormalAbout()
+	case aac:
+		return locales.AudioQualityHighAboutAAC()
 	}
 	return locales.AudioQualityHighAbout()
 }
@@ -97,9 +103,9 @@ func (s *shell) streamingQualityRow() {
 	title, qualities := locales.AudioQualityStreaming(), s.streamQualities()
 	words := []string{"quality", "bitrate", "best"}
 	for _, q := range qualities {
-		words = append(words, qualityName(q), qualityAbout(q))
+		words = append(words, qualityName(q), qualityAbout(q, s.set.StreamFormat))
 	}
-	s.row(title, qualityAbout(s.shownQuality(s.set.Quality)), func() {
+	s.row(title, qualityAbout(s.shownQuality(s.set.Quality), s.set.StreamFormat), func() {
 		s.qualitySelect("quality", title, qualities, s.set.Quality, func(q settings.Quality) { s.set.Quality = q })
 	}, words...)
 	if s.highWaits() {
@@ -137,6 +143,20 @@ func (s *shell) meteredQualityRow() {
 	s.row(title, about, func() {
 		s.qualitySelect("metered-quality", title, qualities, s.set.OnMetered(), s.set.SetOnMetered)
 	}, words...)
+}
+
+// streamFormatRow chooses the codec of the streams: Opus, or AAC, whose
+// sample rate a device of 44.1 kHz plays as it is.
+func (s *shell) streamFormatRow() {
+	title, formats := locales.TrackInfoFormat(), []settings.Format{settings.FormatAuto, settings.FormatAAC}
+	names := []string{locales.AudioFormatAutomatic(), "AAC"}
+	chosen := ui.NewSignal(names[max(0, slices.Index(formats, s.set.StreamFormat))])
+	s.row(title, locales.AudioFormatAbout(), func() {
+		s.selectOf(chosen, names).Style(style.Width(260)).Key("stream-format").Label(title).OnChange(func() {
+			s.set.StreamFormat = formats[slices.Index(names, chosen.Peek())]
+			s.save()
+		})
+	}, "codec", "Opus", "AAC", "44.1 kHz", "48 kHz", "sample rate", names[0])
 }
 
 // losslessHint tells why there is no lossless choice here, and where

@@ -354,7 +354,7 @@ func (s *shell) streamQualityChoices(metered bool) {
 	now := func() settings.Quality { return s.shownQuality(s.prefs.Get().StreamsIn(metered)) }
 	s.qualityGroup(title, func() {
 		for _, q := range s.streamQualities() {
-			s.qualityChoice("quality-"+string(q), qualityName(q), qualityAbout(q), func() bool { return now() == q }, func() {
+			s.qualityChoice("quality-"+string(q), qualityName(q), qualityAbout(q, s.set.StreamFormat), func() bool { return now() == q }, func() {
 				if metered {
 					s.set.SetOnMetered(q)
 				} else {

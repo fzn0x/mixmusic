@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"slices"
 	"testing"
 
@@ -72,7 +73,7 @@ func TestAudioQualityRows(t *testing.T) {
 				if set := pick(streaming, device.offered[i]); set.Quality != q || set.OnMetered() != "" {
 					t.Errorf("%s saved %q, %q on metered", device.offered[i], set.Quality, set.QualityOnMetered)
 				}
-				if !tt.HasText(qualityAbout(q)) || tt.HasText(highWaitsText()) {
+				if !tt.HasText(qualityAbout(q, "")) || tt.HasText(highWaitsText()) {
 					t.Errorf("%s: the page shows %q", q, tt.Texts())
 				}
 				if set := pick(device.metered, device.offered[i]); set.OnMetered() != q || set.SaverOnMetered != (q == settings.QualitySaver) || set.Quality != q {
@@ -90,6 +91,54 @@ func TestAudioQualityRows(t *testing.T) {
 				t.Errorf("High on metered saved %q: %q", set.QualityOnMetered, tt.Texts())
 			}
 		})
+	}
+}
+
+// TestStreamFormatRow chooses AAC and Automatic again in Settings › Playback ›
+// Audio quality (#1622), on a phone too: the row keeps the choice, and what the
+// quality is tells of the format that plays. The search finds the row.
+func TestStreamFormatRow(t *testing.T) {
+	for _, phone := range []bool{false, true} {
+		t.Run(fmt.Sprintf("phone %v", phone), func(t *testing.T) {
+			defer func(was bool) { onPhone = was }(onPhone)
+			onPhone = phone
+			s := newTestShell(t)
+			tt := testerOf(t, s, map[bool]int{true: 390, false: 1280}[phone], 4000)
+			show(s, tt, settingsPath("playback", ""))
+			row, automatic := locales.TrackInfoFormat(), locales.AudioFormatAutomatic()
+			if got := qualityChosen(tt, row); got != automatic || !tt.HasText(locales.AudioFormatAbout()) {
+				t.Fatalf("at first, Format is %q: %q", got, tt.Texts())
+			}
+			for _, c := range []struct {
+				choice string
+				f      settings.Format
+			}{{"AAC", settings.FormatAAC}, {automatic, settings.FormatAuto}} {
+				clickRole(t, s, tt, ui.RolePopUpButton, row)
+				click(t, s, tt, c.choice)
+				drain(s)
+				tt.Frame()
+				if got := s.svc.Preferences.Get().StreamFormat; got != c.f || qualityChosen(tt, row) != c.choice {
+					t.Errorf("%s saved %q, and shows %q", c.choice, got, qualityChosen(tt, row))
+				}
+				for _, q := range s.streamQualities() {
+					s.setPref(func(st *settings.Settings) { st.Quality = q })
+					s.save()
+					redraw(s)
+					if !tt.HasText(qualityAbout(q, c.f)) {
+						t.Errorf("%s in %s isn't told as %q: %q", q, c.choice, qualityAbout(q, c.f), tt.Texts())
+					}
+				}
+			}
+		})
+	}
+	about := map[string]bool{}
+	for _, q := range []settings.Quality{settings.QualitySaver, settings.QualityNormal, settings.QualityBest} {
+		for _, f := range []settings.Format{settings.FormatAuto, settings.FormatAAC} {
+			about[qualityAbout(q, f)] = true
+		}
+	}
+	if len(about) != 5 { // Data saver is Opus in both
+		t.Errorf("the qualities are told as %v", about)
 	}
 }
 

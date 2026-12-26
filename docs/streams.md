@@ -230,7 +230,8 @@ sign in, those of a track YouTube asked to sign in to play end with it.
 Settings › Playback › Audio quality › Streaming chooses High, the
 default on computers, Normal, the best a phone gets, or data saver. The
 row under it can choose another for a metered connection. Downloads take
-Streaming's, unless Download quality says otherwise.
+Streaming's, unless Download quality says otherwise, and can be [made
+again in another](library.md#in-another-quality).
 
 | | High | Normal | Data saver |
 |---|---|---|---|
@@ -429,7 +430,7 @@ MixMusic keeps audio on disk two ways:
 | What | tracks you played, once their whole audio came, but not audio of 96 MiB or more, as a long episode | tracks, albums, playlists, mixes and liked songs you download |
 | How long | until it is full: the tracks played least recently go first | until you remove them |
 | Where | `audio` in the cache folder | the downloads folder, which Settings › Playback › Downloads can move |
-| Quality | the best they played in, or were fetched ahead in: a better one takes the place of a lower one | Download quality's, as each download was added |
+| Quality | the best they played in, or were fetched ahead in: a better one takes the place of a lower one | Download quality's, as each download was added, or made again |
 | 5.1 | kept beside the stereo audio, while 5.1 is on | stereo only |
 | Audio track | the one that played, apart from the others | Audio language's, as each download was added |
 | Clearing | Settings › Playback › Offline cache › Clear tracks | Remove download in its menu, or remove all downloads in Library › Downloads |

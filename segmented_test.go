@@ -11,13 +11,25 @@ import (
 	"github.com/fzn0x/mixmusic/locales"
 )
 
-// chosenSegment shows Download quality in the settings, with q chosen, and
-// tells where q's segment, of label, is in the window.
-func chosenSegment(t *testing.T, s *shell, q settings.DownloadQuality, label string) (*ui.Tester, ui.Rect) {
+// qualitySegments shows a segmented control of three short labels, the one of
+// index at chosen, in a window w wide.
+func qualitySegments(t *testing.T, s *shell, at, w int) *ui.Tester {
 	t.Helper()
-	s.setPref(func(st *settings.Settings) { st.DownloadQuality = q })
-	tt := testerOf(t, s, 1280, 800)
-	show(s, tt, settingsPath("playback", locales.DownloadQualityTitle()))
+	tt := partTester(t, s, func() {
+		ui.Current().SetTheme(&s.lk.theme)
+		ui.Row().Style(style.Padding(20)).Children(func() {
+			s.segmented("quality", "Quality", ui.NewSignal(at), nil, "follow playback", "best", "data saver")
+		})
+	}, float32(w), 200)
+	tt.Frame()
+	return tt
+}
+
+// chosenSegment shows qualitySegments, with the one of index at chosen, and
+// tells where its segment, of label, is in the window.
+func chosenSegment(t *testing.T, s *shell, at int, label string) (*ui.Tester, ui.Rect) {
+	t.Helper()
+	tt := qualitySegments(t, s, at, 1280)
 	r, ok := tt.Find(label)
 	if !ok {
 		t.Fatalf("no segment %s: %q", label, tt.Texts())
@@ -35,7 +47,7 @@ func chosenSegment(t *testing.T, s *shell, q settings.DownloadQuality, label str
 func TestSegmentFloodKeepsCorners(t *testing.T) {
 	s := newTestShell(t)
 	wear(s, "mochi", nil)
-	tt, r := chosenSegment(t, s, settings.DownloadFollow, locales.DownloadQualityFollow())
+	tt, r := chosenSegment(t, s, 0, "follow playback")
 	c, want := tt.Image().RGBAAt(int(r.X)+1, int(r.Y)+1), nrgba(s.lk.accentRaw)
 	if c.R == want.R && c.G == want.G && c.B == want.B {
 		t.Errorf("the chosen segment floods its corner out of the track's: %v", c)
@@ -44,8 +56,8 @@ func TestSegmentFloodKeepsCorners(t *testing.T) {
 
 // TestSegmentLabelsWhole keeps a segment's label whole: in Mochi's face,
 // "best" laid out a hair wider than the box measured for it, and its
-// segment showed "be…". The ink of the label in its segment, on the
-// settings, is that of the label drawn whole, as text that can't be cut.
+// segment showed "be…". The ink of the label in its segment is that of the
+// label drawn whole, as text that can't be cut.
 func TestSegmentLabelsWhole(t *testing.T) {
 	s := newTestShell(t)
 	wear(s, "mochi", nil)
@@ -64,7 +76,7 @@ func TestSegmentLabelsWhole(t *testing.T) {
 		}
 		return n
 	}
-	tt, r := chosenSegment(t, s, settings.DownloadBest, "best")
+	tt, r := chosenSegment(t, s, 1, "best")
 	inSegment := ink(tt.Image(), r)
 	whole := partTester(t, s, func() {
 		c := ui.Current()
@@ -124,8 +136,7 @@ func TestSegmentsOnPhones(t *testing.T) {
 		if s.lk.body != faceRound {
 			t.Fatalf("%d wide: the text is in %q", w, s.lk.body)
 		}
-		tt := testerOf(t, s, w, 9000)
-		show(s, tt, "/settings/playback")
+		tt := qualitySegments(t, s, 1, w)
 		best, ok := tt.AccessByRole(ui.RoleRadio, "best")
 		if !ok {
 			t.Fatalf("%d wide: no segment best: %q", w, tt.Texts())

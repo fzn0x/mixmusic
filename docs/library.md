@@ -305,10 +305,22 @@ Download tracks, albums, playlists, mixes and your liked songs, and they play wi
 ### How they download
 
 - Episodes of hours download as they are, and play from their file with little memory. The offline cache, on the other hand, keeps no audio of 96 MiB or more, about an hour and a half: a long episode plays offline only once it is downloaded.
-- Two tracks download at a time, in the quality of Settings › Playback › Downloads › **Download quality**: **Follow playback**, by default, takes the one of Settings › Playback › Audio quality › [Streaming](playing-music.md#audio-quality), whatever the connection; **Best** and **Data saver** take theirs whatever playback streams. Best takes YouTube Music Premium's audio, of about 256 kbit/s, while [Play audio as your account](playing-music.md#play-audio-as-your-account) is on. Each download is fetched in the quality it was added with, and a change leaves those done as they are.
+- Two tracks download at a time, in the quality of Settings › Playback › Downloads › **Download quality**: **Same as streaming**, at first, takes the one of Settings › Playback › Audio quality › [Streaming](playing-music.md#audio-quality), whatever the connection; **Data saver**, **Normal** and **High** take theirs whatever playback streams. High is YouTube Music Premium's audio, of about 256 kbit/s, on a computer with [Play audio as your account](playing-music.md#play-audio-as-your-account) on Every track. Until then it downloads as Normal, and a line under the row says what it waits for. Each download is fetched in the quality it was added with, and a change leaves those done as they are, until you [download them again](#in-another-quality).
 - **Lyrics** come with them. As a song finishes downloading, its lyrics are looked up and kept beside it in the downloads folder: synced and word by word where the source has them, with the line that credits their source. They're read before the network, so they show offline, after a restart too. The songs downloaded before get theirs once, in the background. The lookups ask [the same sources](lyrics.md#where-they-come-from), with the same details, as a song that plays, one at a time and at least 3 seconds apart. One that fails never fails the download: the lyrics are kept the next time they load online.
 - They wait while you're offline, on a metered connection unless you allow it, and when YouTube turns requests down, then go on where they stopped, after a restart too.
 - Downloads keep the stereo audio of a track. A 5.1 surround mix plays from the offline cache or YouTube, and offline the stereo audio plays.
+
+### In another quality
+
+A song already downloaded keeps its quality until you ask for it in the one [Download quality](#how-they-download) now chooses:
+
+- **One song:** choose **Download again in Normal**, or High or Data saver, in its menu.
+- **All of them:** in Library › Downloads, a link beside the folder says how many tracks another quality changes, such as **download 24 tracks again in High**. It tells about how much they take, and how much their files take now, before anything downloads.
+- **Meanwhile, each song plays from the copy it has.** The new one takes its place once it's whole. If the download fails, or you cancel it, the song keeps the copy it had. A song that plays as its new copy comes goes on in the old one to its end.
+- They download after the songs you add, two at a time, and wait on a metered connection as any download does.
+- While Download quality is High, only songs in a lower quality than you'd get are offered, so a song in High never goes down to Normal because you signed out. A song YouTube gave in no better quality isn't offered again.
+- A video or an episode downloaded in your [audio language](playing-music.md#audio-tracks-and-dubs) keeps the copy it has when YouTube has the other quality in the original language alone. An earlier MixMusic didn't note which language came: what it downloaded with an audio language chosen keeps its copy too, except official music videos.
+- Each track in Library › Downloads shows its quality, and [Track info](playing-music.md#track-info) tells it with the bitrate. Songs that an earlier MixMusic downloaded in Best and Normal show by their bitrate.
 
 ### Songs added later
 
@@ -359,7 +371,7 @@ Settings › Playback › Downloads shows how many tracks the downloads hold and
 - **Download songs added later:** on by default.
 - **Download songs as you like them:** off by default.
 - **Check downloaded playlists for new songs:** off by default; once on, [every 12 hours](#checking-for-them-in-the-background). Greyed out while Download songs added later is off.
-- **Download quality:** Follow playback by default, as [how they download](#how-they-download) tells.
+- **Download quality:** Same as streaming by default, as [how they download](#how-they-download) tells.
 - **Export layout:** One folder by default, as [export to a folder](#export-to-a-folder) tells. Phones, tablets and TVs don't show it, as their exports name each copy as one folder does.
 - **Also write .lrc files:** off by default, as [export to a folder](#export-to-a-folder) tells.
 

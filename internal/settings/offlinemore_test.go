@@ -25,6 +25,10 @@ func TestDownloadQuality(t *testing.T) {
 	if got := s.Clean().DownloadsIn(); got != QualitySaver {
 		t.Errorf("Data saver downloads at %q", got)
 	}
+	s.DownloadQuality = DownloadNormal
+	if got := s.Clean().DownloadsIn(); got != QualityNormal {
+		t.Errorf("Normal downloads at %q while playback streams the best", got)
+	}
 	if s, err := Decode([]byte(`{"downloadQuality": "lossless"}`)); err != nil || s.DownloadQuality != DownloadFollow {
 		t.Errorf("an unknown quality came out as %q: %v", s.DownloadQuality, err)
 	}

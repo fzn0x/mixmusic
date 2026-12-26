@@ -8,7 +8,6 @@ package downloads
 
 import (
 	"path/filepath"
-	"strings"
 
 	"github.com/fzn0x/mixmusic/internal/store"
 )
@@ -17,9 +16,9 @@ import (
 // its audio's extension.
 const detailsExt = ".details.json"
 
-// detailsOf is the path in the folder of the details of the audio at p, a
-// path in the folder too, as "audio/<video ID>.webm".
-func detailsOf(p string) string { return strings.TrimSuffix(p, filepath.Ext(p)) + detailsExt }
+// detailsOf is the path in the folder of the details of a video's audio, as
+// lyricsOf of its lyrics.
+func detailsOf(video string) string { return "audio/" + video + detailsExt }
 
 // DetailsFile returns the file that keeps the details of a video
 // downloaded, beside its audio, whether it's there or not, and whether
@@ -29,7 +28,7 @@ func (s *Snapshot) DetailsFile(video string) (string, bool) {
 	if !ok {
 		return "", false
 	}
-	return strings.TrimSuffix(p, filepath.Ext(p)) + detailsExt, true
+	return filepath.Join(filepath.Dir(p), video+detailsExt), true
 }
 
 // WriteDetails writes data, the details of a video, beside its audio, as
@@ -50,9 +49,8 @@ func (m *Manager) writeBeside(video string, name func(string) string, data []byt
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	f, ok := m.idx.Files[video]
-	if !ok || m.ctx.Err() != nil {
+	if m.idx.Files[video] == nil || m.ctx.Err() != nil {
 		return false, nil
 	}
-	return true, store.WriteFile(filepath.Join(m.dir, filepath.FromSlash(name(f.Path))), data)
+	return true, store.WriteFile(filepath.Join(m.dir, filepath.FromSlash(name(video))), data)
 }

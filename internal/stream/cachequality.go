@@ -384,7 +384,8 @@ func (p *Proxy) Copy(key string) (path string, ok bool) {
 	p.mu.Unlock()
 	if s != nil {
 		s.mu.Lock()
-		from, here := s.stream, s.startedHere()
+		from := s.stream
+		_, here := s.startedHere()
 		s.mu.Unlock()
 		switch {
 		case here:

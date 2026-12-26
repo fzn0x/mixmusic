@@ -30,7 +30,7 @@ func (a *App) openDownloads(folder string) {
 	if !chosen {
 		folder = a.defaultDownloads()
 	}
-	o := downloads.Options{Fetcher: a.proxy, Matcher: a.matcher, Cache: a.cache, Network: a.online, Art: a.artStore.Large,
+	o := downloads.Options{Fetcher: a.proxy, Playing: a.playsAudio, Matcher: a.matcher, Cache: a.cache, Network: a.online, Art: a.artStore.Large,
 		Avoid: []string{filepath.Join(a.opts.CacheDir, "audio"), filepath.Join(a.opts.CacheDir, "artwork")}, AvoidFunc: a.downloadsAvoid, Exists: chosen,
 		// What's asked for while an SD card that holds them is out waits
 		// on the device (#1440).
@@ -234,7 +234,7 @@ func (d *Downloads) SetPaused(paused bool) { d.a.downloads.SetPaused(paused) }
 // Estimate is about how many bytes tracks take, downloaded in the quality
 // of the settings.
 func (d *Downloads) Estimate(tracks []media.Track) int64 {
-	return downloads.Estimate(tracks, d.a.quality())
+	return downloads.Estimate(tracks, d.a.qualityGiven())
 }
 
 // Folder returns the folder the downloads are in, and Default the one they

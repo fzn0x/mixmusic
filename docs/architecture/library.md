@@ -464,6 +464,23 @@
   (`keepLyricsOf`): as a download is done, for the songs downloaded
   before 30 seconds after the start, once, and for each track fetched
   ahead; offline, or as a lookup fails, nothing is kept.
+- **A download made again** (#1618, `again.go`). `Manager.Again` marks
+  tracks downloaded with the quality to come in (`entry.Again`), which a
+  worker fetches after the tracks that have no file, never from the
+  offline cache. The new file has a name of its own,
+  `audio/<video id>.2.webm`, as the one before may be open, which Windows
+  lets nothing take the name of. Until it's whole, and when the download
+  fails or is cancelled (`KeepAsIs`), the track plays from the file it
+  has. `replace` then takes the new one in for every track of that audio.
+  While a song plays from the old one, here or on a cast device
+  (`Options.Playing`, `App.playsAudio`), that file stays until the next
+  start, and the proxy serves it to that song alone
+  (`stream.Replaced`), as a song keeps to the file it started with. A
+  file's quality is told by its bitrate and by what YouTube found it in
+  (`file.Found`), so that a song YouTube has no better audio of isn't
+  offered again. `Downloads.AgainOffer` and `AgainIn`, in
+  `internal/app/downloadagain.go`, tell the windows what the settings
+  change.
 - **The offline cache's tracks** (#550, `internal/app/offlinetracks.go`).
   The cache keeps audio alone, by video ID, or a music server's track by
   its key (`stream.TrackKey`); the app records the track that plays from

@@ -33,8 +33,8 @@ type trackListOptions struct {
 	move func(from, to int) bool
 	// menu adds items to a track's menu, as removing it from a playlist.
 	menu func(m *ui.Menu, i int, t media.Track)
-	// where tells, under a row's artists, where the track is kept: a
-	// search of the library (#922).
+	// where tells, beside a row's title, where the track is kept: a search
+	// of the library (#922), or the quality it is kept in (#1618).
 	where func(t media.Track) string
 	empty string
 	// markRoom reserves the offline-mark column when any row of the list

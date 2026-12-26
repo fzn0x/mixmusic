@@ -41,12 +41,23 @@ type index struct {
 	// Art maps the addresses of covers to the files that keep them.
 	Art map[string]string `json:"art,omitempty"`
 	// Pending are the files that couldn't be deleted, as one open on
-	// Windows, which go at the next start.
+	// Windows, and those a song still played from as another took their place
+	// (replace), which go at the next start.
 	Pending []string `json:"pending,omitempty"`
 	// Live are the videos found live, as their broadcast went on, by ID:
 	// their streams have no file to keep, so their tracks don't download
 	// until one plays as a video again.
 	Live map[string]bool `json:"live,omitempty"`
+}
+
+// uses reports whether a track plays from the file at p.
+func (x *index) uses(p string) bool {
+	for _, f := range x.Files {
+		if sameFileName(f.Path, p) {
+			return true
+		}
+	}
+	return false
 }
 
 // entry is a track downloaded, or waiting to be.
@@ -58,6 +69,9 @@ type entry struct {
 	// Quality is the quality the download was asked in: "best", "normal"
 	// or "saver".
 	Quality string `json:"quality"`
+	// Again is the quality the track is asked for again in, while it plays
+	// from the file it has, and then Failed why that failed (again.go).
+	Again string `json:"again,omitempty"`
 	// Language is the audio language the download was asked in, the
 	// settings' as it was added, "" for a video's original audio (#663):
 	// its audio is kept by the audio key of the video and it.
@@ -93,6 +107,17 @@ type file struct {
 	Itag    int    `json:"itag,omitempty"`
 	Bitrate int    `json:"bitrate"` // kbit/s, as measured
 	Quality string `json:"quality"`
+	// Found is the quality it came in: Quality, but "normal" for the best,
+	// when YouTube didn't give it to the user's account. It's "" for a file
+	// of the cache's, and of before (#1618).
+	Found string `json:"found,omitempty"`
+	// Track is the ID of the audio track it is of, of one asked for in a
+	// language: original, when that is what came. It's "" for one asked for in
+	// none, and of before.
+	Track string `json:"track,omitempty"`
+	// Not is the quality YouTube has it in, but not in that language, as it was
+	// asked for again in it (losesDub).
+	Not string `json:"not,omitempty"`
 	// Cached is set when the audio came from the offline cache.
 	Cached bool      `json:"cached,omitempty"`
 	Done   time.Time `json:"done"`

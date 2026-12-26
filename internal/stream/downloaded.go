@@ -3,6 +3,7 @@ package stream
 import (
 	"errors"
 	"io"
+	"net/http"
 	"sort"
 
 	"github.com/fzn0x/mixmusic/internal/store"
@@ -16,6 +17,27 @@ var ErrNotDownloaded = errors.New("stream: the audio isn't downloaded yet")
 // the downloads do.
 type Filed interface {
 	File(videoID string) (string, bool)
+}
+
+// Replaced is a Store whose file of a video's audio another may take the place
+// of, as a download made again in a better quality (#1618): it serves the one
+// before too, of size bytes, to a song that started with it.
+type Replaced interface {
+	ServeReplaced(w http.ResponseWriter, r *http.Request, videoID string, size int64) bool
+}
+
+// serveKept answers r with what is kept of the audio of a video, of which src
+// asks for a part: the file it started with, if it did.
+func (p *Proxy) serveKept(src client, w http.ResponseWriter, r *http.Request, videoID string) bool {
+	if p.Kept == nil {
+		return false
+	}
+	if src.fromHere(func() bool { return p.Kept.Serve(w, r, videoID) }) {
+		return true
+	}
+	before, ok := p.Kept.(Replaced)
+	size, here := src.startedHere()
+	return ok && here && src.fromHere(func() bool { return before.ServeReplaced(w, r, videoID, size) })
 }
 
 // Opener is a Store that opens the file it keeps a video's audio in, and

@@ -118,8 +118,12 @@ func (s *shell) streamingQualityRow() {
 // as your account isn't on Every track, or nobody is signed in to YouTube
 // Music.
 func (s *shell) highWaits() bool {
-	return s.asksForHigh() && s.choosesHigh() && !(s.set.AudioAsAccount && s.accounts().YouTube.SignedIn)
+	return s.asksForHigh() && s.choosesHigh() && !s.givesHigh()
 }
+
+// givesHigh reports whether MixMusic asks for High where it is chosen: with
+// Play audio as your account on Every track, while signed in to YouTube Music.
+func (s *shell) givesHigh() bool { return s.set.AudioAsAccount && s.accounts().YouTube.SignedIn }
 
 // choosesHigh reports whether the settings choose High, on any connection
 // or a metered one.

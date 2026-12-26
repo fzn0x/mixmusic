@@ -49,7 +49,7 @@ func (a *App) syncDownloaded(id string, now []media.Track) int {
 		}
 	}
 	added := snap.NotHeld(id, tracks)
-	if len(added) == 0 || len(added) > downloads.BigCount || downloads.Estimate(added, a.quality()) >= downloads.BigBytes {
+	if len(added) == 0 || len(added) > downloads.BigCount || downloads.Estimate(added, a.qualityGiven()) >= downloads.BigBytes {
 		return 0
 	}
 	c := v.Collection

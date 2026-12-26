@@ -28,6 +28,13 @@ var keptTracks = []media.Track{
 // Mezzanine downloaded whole, as an earlier run kept them.
 func seedDownloads(t *testing.T, tracks ...media.Track) string {
 	t.Helper()
+	return seedDownloadsIn(t, "", 0, tracks...)
+}
+
+// seedDownloadsIn is seedDownloads of files that came in quality, of kbps
+// kbit/s, which the index of an earlier MixMusic didn't tell: "" and 0.
+func seedDownloadsIn(t *testing.T, quality string, kbps int, tracks ...media.Track) string {
+	t.Helper()
 	dir := filepath.Join(t.TempDir(), "downloads")
 	audio, err := os.ReadFile(filepath.Join("webm", "testdata", "stereo-cues-front.webm"))
 	if err != nil {
@@ -44,6 +51,10 @@ func seedDownloads(t *testing.T, tracks ...media.Track) string {
 		Bytes  int    `json:"bytes"`
 		Format string `json:"format"`
 		Codec  string `json:"codec"`
+		// As the index names them.
+		Quality string `json:"quality,omitempty"`
+		Found   string `json:"found,omitempty"`
+		Bitrate int    `json:"bitrate,omitempty"`
 	}
 	idx := map[string]any{"version": 1, "seq": len(tracks)}
 	entries, files := map[string]entry{}, map[string]file{}
@@ -58,7 +69,8 @@ func seedDownloads(t *testing.T, tracks ...media.Track) string {
 			t.Fatal(err)
 		}
 		entries[tr.ID] = entry{Track: tr, Quality: "best", Pins: []string{"album:al-mezz"}, Seq: i + 1}
-		files[video] = file{Path: name, Bytes: len(audio), Format: "webm", Codec: "opus"}
+		files[video] = file{Path: name, Bytes: len(audio), Format: "webm", Codec: "opus",
+			Quality: quality, Found: quality, Bitrate: kbps}
 		ids = append(ids, tr.ID)
 	}
 	idx["tracks"], idx["files"] = entries, files
@@ -385,7 +397,7 @@ func TestRenderDownloads(t *testing.T) {
 	if dir == "" {
 		t.Skip("MIXMUSIC_RENDER names no folder")
 	}
-	s, _ := newKeptShell(t, keptTracks...)
+	s, _ := newSaverShell(t)
 	s.svc.Downloads.Add(testTracks[:3])
 	s.loads["album:al-x"] = &loaded[media.Album]{done: true, value: media.Album{ID: "al-x", Title: "Mezzanine", Source: media.SourceYouTube,
 		Tracks: append(slices.Clone(keptTracks), testTracks...)}}

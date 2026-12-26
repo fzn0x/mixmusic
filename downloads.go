@@ -115,6 +115,7 @@ func (s *shell) downloadItems(m *ui.Menu, t media.Track) {
 	}
 	switch s.kept.State(t.ID).Kind {
 	case downloads.Done:
+		s.againItems(m, t)
 		m.Item(locales.DownloadsMenuRemove()).OnClick(func() {
 			s.svc.Downloads.Remove(t.ID)
 			s.tell(notice(locales.DownloadsRemoved(t.Title)))
@@ -776,7 +777,7 @@ func (s *shell) downloadsPage() {
 	if q := s.searching("downloads"); q != "" {
 		empty = locales.DownloadsNoMatch(q)
 	}
-	s.trackList("downloads", view.tracks, trackListOptions{art: true, album: true, name: title, empty: empty})
+	s.trackList("downloads", view.tracks, trackListOptions{art: true, album: true, where: s.keptQuality, name: title, empty: empty})
 	if st.Tracks > 0 {
 		ui.Row().Style(style.Margin(32, 0, 0)).Children(func() {
 			s.button("downloads-remove-all", locales.DownloadsRemoveAll(), false).OnClick(func() {
@@ -792,7 +793,8 @@ func (s *shell) downloadsPage() {
 }
 
 // downloadsFolderLine tells what the downloads hold and where, with links
-// to their folder and their settings.
+// to their folder and their settings, and one that downloads them again in the
+// quality the settings now ask for.
 func (s *shell) downloadsFolderLine(st downloads.Status) {
 	k := &s.lk
 	ui.Row().Style(style.Gap(16), style.Wrap(true), style.Align(style.Center), style.Margin(0, 0, 24)).Children(func() {
@@ -803,6 +805,7 @@ func (s *shell) downloadsFolderLine(st downloads.Status) {
 		s.link("downloads-settings", locales.DownloadsSettings(), func() {
 			s.navigate("/settings/playback")
 		})
+		s.againLink()
 	})
 }
 
@@ -865,11 +868,11 @@ func (s *shell) downloadQueue(st downloads.Status) {
 func (s *shell) jobRow(j downloads.Job) {
 	k := &s.lk
 	t := j.Track
-	failed := s.kept.State(t.ID).Kind == downloads.Failed
+	failed := s.kept.JobState(t.ID).Kind == downloads.Failed
 	// The status follows how far the download came.
 	status := func() string {
 		s.keptTick.Get()
-		switch st := s.kept.State(t.ID); st.Kind {
+		switch st := s.kept.JobState(t.ID); st.Kind {
 		case downloads.Downloading:
 			switch {
 			case j.Phase != "":
@@ -900,6 +903,12 @@ func (s *shell) jobRow(j downloads.Job) {
 			})
 		}
 		s.iconButton("job-cancel-"+t.ID, "close", locales.DownloadsCancelOne(t.Title), false, 14).OnClick(func() {
+			// One downloaded keeps its file, though its row still shows as its
+			// download ends.
+			if j.Again || s.kept.State(t.ID).Kind == downloads.Done {
+				s.svc.Downloads.KeepAsIs(t.ID)
+				return
+			}
 			s.svc.Downloads.Remove(t.ID)
 		})
 	})

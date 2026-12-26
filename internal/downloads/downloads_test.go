@@ -780,13 +780,16 @@ func TestFileGoneMissing(t *testing.T) {
 
 func TestEstimate(t *testing.T) {
 	tracks := []media.Track{{DurationMs: 213000}}
-	if got := Estimate(tracks, "best"); got < 3_400_000 || got > 3_800_000 {
+	if got := Estimate(tracks, "best"); got < 6_800_000 || got > 7_300_000 {
 		t.Errorf("best: %d", got)
+	}
+	if got := Estimate(tracks, "normal"); got < 3_400_000 || got > 3_800_000 {
+		t.Errorf("normal: %d", got)
 	}
 	if got := Estimate(tracks, "saver"); got < 1_200_000 || got > 1_500_000 {
 		t.Errorf("saver: %d", got)
 	}
-	if got := Estimate([]media.Track{{}}, "best"); got != 3_500_000 {
+	if got := Estimate([]media.Track{{}}, "normal"); got != 3_500_000 {
 		t.Errorf("of no length: %d", got)
 	}
 }

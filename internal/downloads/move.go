@@ -302,6 +302,9 @@ func moveFiles(ctx context.Context, from, to string, progress func(done, total i
 		} else if err := rename(it.src, it.dst); err == nil {
 			mv.renamed = append(mv.renamed, [2]string{it.src, it.dst})
 		} else if err := copyTo(ctx, it.src, it.dst, func(n int64) { done += n; tell() }); err != nil {
+			if wentAlone(it.src) {
+				continue // a download canceled, or removed, as they move
+			}
 			return mv, err
 		} else {
 			mv.copied = append(mv.copied, it.dst)
@@ -312,6 +315,16 @@ func moveFiles(ctx context.Context, from, to string, progress func(done, total i
 		tell()
 	}
 	return mv, nil
+}
+
+// wentAlone reports whether the file at path is gone from its folder, which is
+// still there, as a drive taken out isn't.
+func wentAlone(path string) bool {
+	if _, err := os.Stat(path); !errors.Is(err, fs.ErrNotExist) {
+		return false
+	}
+	_, err := os.Stat(filepath.Dir(path))
+	return err == nil
 }
 
 // copyTo copies src to dst, through a file beside dst that takes its name
@@ -395,12 +408,16 @@ func merge(theirs, ours *index) *index {
 		x.Tracks[id] = &c
 	}
 	for video, f := range ours.Files {
-		if _, ok := x.Files[video]; !ok {
+		if have, ok := x.Files[video]; !ok {
 			x.Files[video] = f
+		} else if have.Path != f.Path {
+			// Moved too, of another name (nameFor), it plays for no track.
+			x.Pending = append(x.Pending, f.Path)
 		}
 	}
 	for video, v := range ours.Parts {
-		if _, ok := x.Parts[video]; !ok && x.Files[video] == nil {
+		// One of a track that downloads again has a file too.
+		if _, ok := x.Parts[video]; !ok && x.Files[video] == ours.Files[video] {
 			x.Parts[video] = v
 		}
 	}
@@ -424,7 +441,11 @@ func merge(theirs, ours *index) *index {
 	for video := range ours.Live {
 		x.Live[video] = true
 	}
-	// Ours's pending deletes are of the old folder's files, which the move
-	// takes care of.
+	// Ours's pending deletes moved too, as a song that plays may need one.
+	for _, p := range ours.Pending {
+		if !x.uses(p) && !slices.Contains(x.Pending, p) {
+			x.Pending = append(x.Pending, p)
+		}
+	}
 	return x
 }

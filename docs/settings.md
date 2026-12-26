@@ -339,7 +339,7 @@ See [where downloads are](library.md#where-they-are).
 - **Download songs added later**.
 - **Download songs as you like them**.
 - **Check downloaded playlists for new songs** (off at first, every 12 hours once on, greyed out while Download songs added later is off).
-- **Download quality** (follow playback, best or data saver).
+- **Download quality** (same as streaming, data saver, normal or high; phones and tablets have no high). Songs already downloaded change once you [download them again](library.md#in-another-quality).
 - **Export layout** (one folder, by artist, by artist and album, or by playlist).
 - **Also write .lrc files**, off at first.
 - **Delete once played** (episodes).

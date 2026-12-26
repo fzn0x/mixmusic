@@ -48,6 +48,7 @@ type Kept struct {
 	Audio string
 	Track media.Track
 	Path  string
+	file  *file
 }
 
 // Job is a track that downloads, waits to, or failed, as the downloads
@@ -58,6 +59,9 @@ type Job struct {
 	// Phase tells what a download under way does, when it isn't fetching
 	// the audio: PhaseFinding, or "".
 	Phase string
+	// Again is set for a track that plays meanwhile, from the file it was
+	// downloaded in before (again.go).
+	Again bool
 }
 
 // PhaseFinding is the Phase of a Spotify track's download that finds its
@@ -114,6 +118,10 @@ type Snapshot struct {
 	states  map[string]TrackState
 	running map[string]*job
 	kept    map[string]Kept
+	// again and renewing are states and running of the tracks that download
+	// again, which play meanwhile.
+	again    map[string]TrackState
+	renewing map[string]*job
 	// originals are the tracks downloaded, as they were asked for.
 	originals map[string]media.Track
 	// files are the downloaded audio by video ID, and art the covers kept
@@ -307,7 +315,7 @@ func (m *Manager) publish() {
 	m.seq++
 	s := &Snapshot{version: m.seq, originals: map[string]media.Track{}, states: make(map[string]TrackState, len(m.idx.Tracks)), running: make(map[string]*job, len(m.jobs)),
 		kept: map[string]Kept{}, files: make(map[string]string, len(m.idx.Files)), art: make(map[string]string, len(m.idx.Art)),
-		byID: map[string]int{}}
+		byID: map[string]int{}, again: map[string]TrackState{}, renewing: map[string]*job{}}
 	for video, f := range m.idx.Files {
 		s.files[video] = filepath.Join(m.dir, filepath.FromSlash(f.Path))
 	}
@@ -334,7 +342,8 @@ func (m *Manager) publish() {
 	var done []*entry
 	var waiting, failed []queued
 	for id, e := range m.idx.Tracks {
-		if j := m.jobs[id]; j != nil {
+		j, renews := m.jobs[id], m.renews(e)
+		if j != nil && !(j.again && m.done(e)) {
 			s.running[id] = j
 			st.Waiting++
 			continue
@@ -346,10 +355,25 @@ func (m *Manager) publish() {
 			if e.Recording != nil {
 				t = *e.Recording
 			}
-			s.kept[id] = Kept{Video: e.videoID(), Audio: e.video(), Track: t, Path: s.files[e.video()]}
+			s.kept[id] = Kept{Video: e.videoID(), Audio: e.video(), Track: t, Path: s.files[e.video()],
+				file: m.idx.Files[e.video()]}
 			s.originals[id] = e.Track
 			st.Tracks++
 			done = append(done, e)
+			switch {
+			case !renews:
+			case j != nil:
+				s.renewing[id] = j
+				st.Waiting++
+			case e.Failed != "":
+				s.again[id] = TrackState{Kind: Failed, Why: e.Failed, Reason: e.Reason}
+				st.Failed++
+				failed = append(failed, queued{e.Seq, Job{Track: e.Track, State: s.again[id], Again: true}})
+			default:
+				s.again[id] = TrackState{Kind: Waiting, Progress: -1}
+				st.Waiting++
+				waiting = append(waiting, queued{e.Seq, Job{Track: e.Track, State: s.again[id], Again: true}})
+			}
 		case e.Failed != "":
 			s.states[id] = TrackState{Kind: Failed, Why: e.Failed, Reason: e.Reason}
 			st.Failed++
@@ -374,10 +398,23 @@ func (m *Manager) publish() {
 	}
 	slices.SortFunc(running, func(a, b *job) int { return cmp.Compare(a.seq, b.seq) })
 	for _, j := range running {
-		st.Jobs = append(st.Jobs, Job{Track: j.track, State: TrackState{Kind: Downloading, Progress: -1}, Phase: j.phaseNow()})
+		if j.again && s.renewing[j.id] != j && s.running[j.id] != j {
+			continue // its track keeps the file it has, as it ends
+		}
+		st.Jobs = append(st.Jobs, Job{Track: j.track, State: TrackState{Kind: Downloading, Progress: -1}, Phase: j.phaseNow(),
+			Again: s.renewing[j.id] == j})
 	}
 	bySeq := func(a, b queued) int { return cmp.Compare(a.seq, b.seq) }
-	slices.SortFunc(waiting, bySeq)
+	// In the order they download in (pick).
+	slices.SortFunc(waiting, func(a, b queued) int {
+		if a.job.Again != b.job.Again {
+			if b.job.Again {
+				return -1
+			}
+			return 1
+		}
+		return bySeq(a, b)
+	})
 	for _, q := range waiting[:min(len(waiting), max(maxJobs-len(st.Jobs), 0))] {
 		st.Jobs = append(st.Jobs, q.job)
 	}
@@ -427,6 +464,7 @@ type job struct {
 	track     media.Track
 	recording *media.Track
 	quality   string
+	again     bool   // it plays meanwhile (again.go)
 	language  string // the audio language it was asked in (#663)
 	video     string
 	ctx       context.Context

@@ -18,6 +18,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -82,6 +83,10 @@ type Options struct {
 	// was asked for, and the video whose audio plays it, beside the
 	// workers: the app keeps its lyrics then (lyrics.go).
 	Done func(t media.Track, video string)
+	// Playing, when set, reports whether a song plays from the audio of a
+	// video, by its audio key: the file it plays from stays until the next
+	// start as another takes its place (again.go).
+	Playing func(audio string) bool
 	// Language, when set, is the settings' Audio language, which a track
 	// downloads in as it is added (#663): an audio track's language, or ""
 	// for a video's original audio.
@@ -236,6 +241,9 @@ type Manager struct {
 	watchers []*func()
 	toldAt   time.Time
 	telling  bool
+	// replaced are the files that others took the place of as songs played
+	// from them, by the audio key (replace).
+	replaced map[string][]*file
 }
 
 // Open opens the downloads kept in dir, making it when it doesn't exist,
@@ -348,16 +356,18 @@ func (m *Manager) check() {
 		return
 	}
 	dir := m.dir
-	pending := m.idx.Pending
+	// One a download took the name of since stays.
+	var pending []string
+	tried := map[string]bool{}
+	for _, p := range m.idx.Pending {
+		tried[p] = true
+		if !m.idx.uses(p) {
+			pending = append(pending, p)
+		}
+	}
 	files := map[string]string{}
 	for video, f := range m.idx.Files {
 		files[video] = f.Path
-	}
-	wanted := map[string]bool{}
-	for _, e := range m.idx.Tracks {
-		if v := e.video(); v != "" {
-			wanted[v] = true
-		}
 	}
 	m.mu.Unlock()
 
@@ -373,11 +383,12 @@ func (m *Manager) check() {
 			gone = append(gone, video)
 		}
 	}
+	var parts []string
 	if entries, err := os.ReadDir(filepath.Join(dir, "audio")); err == nil {
 		for _, e := range entries {
 			name := e.Name()
-			if video, ok := strings.CutSuffix(strings.TrimPrefix(name, "."), ".part"); ok && strings.HasPrefix(name, ".") && !wanted[video] {
-				os.Remove(filepath.Join(dir, "audio", name))
+			if video, ok := strings.CutSuffix(strings.TrimPrefix(name, "."), ".part"); ok && strings.HasPrefix(name, ".") {
+				parts = append(parts, video)
 			}
 		}
 	}
@@ -388,22 +399,44 @@ func (m *Manager) check() {
 		return // moved meanwhile
 	}
 	// What failed to go meanwhile stays to go.
-	tried := map[string]bool{}
-	for _, p := range pending {
-		tried[p] = true
-	}
 	for _, p := range m.idx.Pending {
 		if !tried[p] {
 			left = append(left, p)
 		}
 	}
 	m.idx.Pending = left
-	for _, video := range gone {
-		log.Printf("mixmusic: the download of %s went missing; downloading it again", video)
-		delete(m.idx.Files, video)
+	for _, video := range parts {
+		if !m.busy[video] && !m.wanted(video) {
+			os.Remove(m.partPath(video))
+		}
 	}
-	if len(gone) > 0 || len(left) != len(pending) {
+	for _, video := range gone {
+		m.missing(video, files[video])
+	}
+	if len(gone) > 0 || len(left) != len(tried) {
 		m.changed()
+	}
+}
+
+// missing has the tracks of video download again, as the file at path went,
+// unless another took its place meanwhile. Its caller holds mu.
+func (m *Manager) missing(video, path string) {
+	if f := m.idx.Files[video]; f == nil || f.Path != path {
+		return
+	}
+	log.Printf("mixmusic: the download of %s went missing; downloading it again", video)
+	delete(m.idx.Files, video)
+	for id, e := range m.idx.Tracks {
+		if e.video() != video || e.Again == "" {
+			continue
+		}
+		if e.Failed == "" {
+			e.Quality = e.Again // it waited to come in it
+		}
+		// Why it didn't come in another quality keeps nothing now.
+		e.Again, e.Failed, e.Reason = "", "", ""
+		delete(m.tries, id)
+		delete(m.nextAt, id)
 	}
 }
 
@@ -441,16 +474,24 @@ func (m *Manager) OwnsAudioFile(name string) bool {
 	if m.busy[vid] {
 		return true
 	}
-	f, ok := m.idx.Files[vid]
-	if !ok || f == nil {
-		return false
+	is := func(p string) bool { return sameFileName(filepath.Base(filepath.FromSlash(p)), name) }
+	if f := m.idx.Files[vid]; f != nil && is(f.Path) {
+		return true
 	}
-	return sameFileName(filepath.Base(filepath.FromSlash(f.Path)), name)
+	// A song may still play from one that is to go.
+	return slices.ContainsFunc(m.idx.Pending, is)
 }
 
+// audioVideoStem is the video that a file named name holds the audio of, by
+// its audio key, as nameFor names it, or "".
 func audioVideoStem(name string) string {
 	for _, ext := range []string{".webm", ".m4a"} {
 		if stem, ok := strings.CutSuffix(name, ext); ok {
+			if i := strings.LastIndexByte(stem, '.'); i >= 0 {
+				if _, err := strconv.Atoi(stem[i+1:]); err == nil {
+					return stem[:i]
+				}
+			}
 			return stem
 		}
 	}
@@ -757,7 +798,7 @@ func (m *Manager) Remove(trackIDs ...string) {
 func (m *Manager) Cancel(trackIDs ...string) { m.Remove(trackIDs...) }
 
 // CancelAll stops every download under way or waiting, and removes them;
-// what downloaded stays.
+// what downloaded stays, as it is.
 func (m *Manager) CancelAll() {
 	if m == nil {
 		return
@@ -767,6 +808,8 @@ func (m *Manager) CancelAll() {
 	for id, e := range m.idx.Tracks {
 		if !m.done(e) {
 			m.drop(id)
+		} else if m.renews(e) {
+			m.keepAsIs(id, e)
 		}
 	}
 	m.changed()
@@ -832,9 +875,7 @@ func (m *Manager) drop(id string) {
 	if m.err != nil {
 		return
 	}
-	if video := e.video(); video != "" && !m.needed(video) && !m.busy[video] {
-		m.dropVideo(video)
-	}
+	m.tidy(e.video())
 	m.dropArt(e.Art)
 }
 
@@ -849,14 +890,31 @@ func (m *Manager) needed(video string) bool {
 	return false
 }
 
-// dropVideo deletes the audio of video, and its part. Its caller holds mu.
+// wanted reports whether a track waits for a file of video, its first or
+// another. Its caller holds mu.
+func (m *Manager) wanted(video string) bool {
+	for _, e := range m.idx.Tracks {
+		if e.video() == video && (e.Again != "" || !m.done(e)) {
+			return true
+		}
+	}
+	return false
+}
+
+// dropVideo deletes the audio of video, the files another took the place of
+// among it, and its part. Its caller holds mu.
 func (m *Manager) dropVideo(video string) {
 	if f, ok := m.idx.Files[video]; ok {
 		delete(m.idx.Files, video)
 		m.remove(f.Path)
-		m.remove(lyricsOf(f.Path))
-		m.remove(detailsOf(f.Path))
+		m.remove(lyricsOf(video))
+		m.remove(detailsOf(video))
 	}
+	for _, f := range m.replaced[video] {
+		m.idx.Pending = slices.DeleteFunc(m.idx.Pending, func(p string) bool { return p == f.Path })
+		m.remove(f.Path)
+	}
+	delete(m.replaced, video)
 	delete(m.idx.Parts, video)
 	os.Remove(m.partPath(video))
 }
@@ -949,9 +1007,7 @@ func (m *Manager) Rematch(id string) {
 	if j := m.jobs[id]; j != nil {
 		j.cancel(errHeld)
 	}
-	if video != "" && !m.needed(video) && !m.busy[video] {
-		m.dropVideo(video)
-	}
+	m.tidy(video)
 	m.wake()
 	m.changed()
 }
@@ -1093,9 +1149,30 @@ func (m *Manager) Serve(w http.ResponseWriter, r *http.Request, videoID string) 
 		return false
 	}
 	path, ok := m.Snapshot().files[videoID]
-	if !ok {
+	return ok && m.serve(w, r, path)
+}
+
+// ServeReplaced is Serve of the file of size bytes that the audio of a video
+// played from before another took its place, for a song that started with it: as
+// stream.Replaced.
+func (m *Manager) ServeReplaced(w http.ResponseWriter, r *http.Request, videoID string, size int64) bool {
+	if m == nil {
 		return false
 	}
+	path := ""
+	m.mu.Lock()
+	for _, f := range m.replaced[videoID] {
+		if f.Bytes == size {
+			path = filepath.Join(m.dir, filepath.FromSlash(f.Path))
+		}
+	}
+	m.mu.Unlock()
+	return path != "" && m.serve(w, r, path)
+}
+
+// serve answers r with the audio of the file at path, and reports whether it's
+// there.
+func (m *Manager) serve(w http.ResponseWriter, r *http.Request, path string) bool {
 	f, err := store.OpenShared(path)
 	if err != nil {
 		return false
@@ -1129,11 +1206,14 @@ func (m *Manager) File(videoID string) (string, bool) {
 
 // Estimate is about how many bytes the audio of tracks takes, downloaded
 // in quality: YouTube's streams take about 17,000 bytes a second at Normal,
-// the best most get, and 6,500 at data saver, a track of no known length
-// 3.5 MB or 1.3.
+// 33,000 at the best, which an account with Premium gets, and 6,500 at data
+// saver, a track of no known length 3.5 MB, 6.8 or 1.3.
 func Estimate(tracks []media.Track, quality string) int64 {
 	rate, unknown := int64(17000), int64(3_500_000)
-	if quality == "saver" {
+	switch quality {
+	case best:
+		rate, unknown = 33000, 6_800_000
+	case saver:
 		rate, unknown = 6500, 1_300_000
 	}
 	var n int64
@@ -1152,4 +1232,7 @@ var (
 	// that waits, which goes on from its part.
 	errRemoved = errors.New("downloads: removed")
 	errHeld    = errors.New("downloads: waiting")
+	// errKept stops the download of a track that keeps the file it has
+	// (KeepAsIs).
+	errKept = errors.New("downloads: kept as it is")
 )

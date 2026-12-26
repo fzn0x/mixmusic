@@ -26,6 +26,9 @@ var (
 	errBusy = errors.New("downloads: another download fetches this audio")
 	// errBadAudio is returned for audio that came whole, and doesn't play.
 	errBadAudio = errors.New("the audio that came can't play")
+	// errOriginal is returned for a video's original audio, found in place of
+	// the track in another language that a file holds (losesDub).
+	errOriginal = errors.New("YouTube gives its original audio alone in this quality")
 	// errNotYouTube is returned for a track of no video.
 	errNotYouTube = errors.New("only tracks of YouTube Music, and Spotify tracks through their recording there, download")
 	// errNoMatcher is returned for a Spotify track where nothing finds its
@@ -98,12 +101,12 @@ func (m *Manager) pick() (*job, time.Duration, chan struct{}) {
 		}
 		return nil, wait, m.kick
 	}
-	var best *entry
-	var bestID string
+	var first *entry
+	var firstID string
 	var soonest time.Time
 	now := time.Now()
 	for id, e := range m.idx.Tracks {
-		if e.Failed != "" || m.jobs[id] != nil || m.done(e) {
+		if e.Failed != "" || m.jobs[id] != nil || m.done(e) && e.Again == "" {
 			continue
 		}
 		if v := e.video(); v != "" && m.busy[v] {
@@ -115,11 +118,12 @@ func (m *Manager) pick() (*job, time.Duration, chan struct{}) {
 			}
 			continue
 		}
-		if best == nil || e.Seq < best.Seq {
-			best, bestID = e, id
+		// What plays already, and downloads again, goes after what doesn't.
+		if first == nil || m.renews(first) && !m.renews(e) || m.renews(first) == m.renews(e) && e.Seq < first.Seq {
+			first, firstID = e, id
 		}
 	}
-	if best == nil {
+	if first == nil {
 		var wait time.Duration
 		if !soonest.IsZero() {
 			wait = max(time.Until(soonest), time.Millisecond)
@@ -127,15 +131,15 @@ func (m *Manager) pick() (*job, time.Duration, chan struct{}) {
 		return nil, wait, m.kick
 	}
 	ctx, cancel := context.WithCancelCause(m.ctx)
-	j := &job{id: bestID, seq: best.Seq, track: best.Track, recording: best.Recording, quality: best.Quality, language: best.Language,
-		cancel: cancel}
+	j := &job{id: firstID, seq: first.Seq, track: first.Track, recording: first.Recording, quality: cmp.Or(first.Again, first.Quality),
+		again: m.renews(first), language: first.Language, cancel: cancel}
 	j.size.Store(-1)
 	j.ctx = ctx
-	if v := best.video(); v != "" {
+	if v := first.video(); v != "" {
 		m.busy[v] = true
 		j.video = v
 	}
-	m.jobs[bestID] = j
+	m.jobs[firstID] = j
 	m.publish()
 	return j, 0, nil
 }
@@ -156,7 +160,7 @@ func (m *Manager) setPhase(j *job, phase string) {
 // fetch downloads the track of j: it finds a Spotify track's recording,
 // shares the file of a track of the same recording, takes it from the
 // cache, or downloads it. A track the settings hide, or whose recording
-// they hide, doesn't.
+// they hide, doesn't. One downloaded again does download.
 func (m *Manager) fetch(j *job) error {
 	if m.hides(j.track) {
 		return errHidden
@@ -205,10 +209,10 @@ func (m *Manager) fetch(j *job) error {
 	shared := m.idx.Files[video] != nil
 	dir := m.dir
 	m.mu.Unlock()
-	if shared || m.fromCache(j, dir, video) {
+	if !j.again && (shared || m.fromCache(j, dir, video)) {
 		return nil
 	}
-	return m.download(j, dir, video)
+	return m.download(j, dir, video, *rec)
 }
 
 // fromCache takes the audio of video from the offline cache, and reports
@@ -226,7 +230,7 @@ func (m *Manager) fromCache(j *job, dir, video string) bool {
 	if err != nil || j.quality != "saver" && a.bitrate > 0 && a.bitrate < minBest {
 		return false
 	}
-	name := "audio/" + video + extension(a.format)
+	name := m.nameFor(video, a.format)
 	final := filepath.Join(dir, filepath.FromSlash(name))
 	if ok, err := m.opts.Cache.Take(video, final); !ok || err != nil {
 		return false
@@ -235,14 +239,15 @@ func (m *Manager) fromCache(j *job, dir, video string) bool {
 		os.Remove(final)
 		return false
 	}
+	// The cache keeps a video's audio by the track it is of.
 	m.keep(video, &file{Path: name, Bytes: a.bytes, Format: a.format, Codec: a.codec, Bitrate: a.bitrate, Quality: j.quality,
-		Cached: true, Done: time.Now()})
+		Track: j.language, Cached: true, Done: time.Now()})
 	return true
 }
 
-// download downloads the audio of video into its part, going on from what
-// the part holds of the same stream, checks it, and keeps it.
-func (m *Manager) download(j *job, dir, video string) error {
+// download downloads the audio of video, rec's, into its part, going on from
+// what the part holds of the same stream, checks it, and keeps it.
+func (m *Manager) download(j *job, dir, video string, rec media.Track) error {
 	if err := m.waitTurn(j.ctx); err != nil {
 		return err
 	}
@@ -260,8 +265,11 @@ func (m *Manager) download(j *job, dir, video string) error {
 			return 0, err
 		}
 		m.mu.Lock()
-		was := m.idx.Parts[video]
+		was, old := m.idx.Parts[video], m.idx.Files[video]
 		m.mu.Unlock()
+		if j.again && losesDub(old, s, j.language, rec) {
+			return 0, errOriginal
+		}
 		if n := info.Size(); n > 0 && n <= s.Size && was == s.Version() {
 			_, err := f.Seek(0, io.SeekEnd)
 			j.from.Store(n)
@@ -308,12 +316,16 @@ func (m *Manager) download(j *job, dir, video string) error {
 		m.mu.Unlock()
 		return errBadAudio
 	}
-	name := "audio/" + video + extension(a.format)
+	name := m.nameFor(video, a.format)
 	if err := os.Rename(part, filepath.Join(dir, filepath.FromSlash(name))); err != nil {
 		return err
 	}
+	track := ""
+	if j.language != "" {
+		track = cmp.Or(s.Track, original)
+	}
 	m.keep(video, &file{Path: name, Bytes: a.bytes, Format: a.format, Codec: a.codec, Itag: s.Itag(), Bitrate: a.bitrate,
-		Quality: j.quality, Done: time.Now()})
+		Quality: j.quality, Found: string(s.Quality), Track: track, Done: time.Now()})
 	return nil
 }
 
@@ -343,6 +355,7 @@ func (m *Manager) waitTurn(ctx context.Context) error {
 
 // keep keeps the audio of video.
 func (m *Manager) keep(video string, f *file) {
+	playing := m.opts.Playing != nil && m.opts.Playing(video)
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.err != nil {
@@ -350,8 +363,10 @@ func (m *Manager) keep(video string, f *file) {
 		// it's back, as the download that waits there.
 		return
 	}
+	old := m.idx.Files[video]
 	m.idx.Files[video] = f
 	delete(m.idx.Parts, video)
+	m.replace(video, old, f, playing)
 	m.changed()
 }
 
@@ -367,26 +382,29 @@ func (m *Manager) finish(j *job, err error) {
 	}
 	e := m.idx.Tracks[j.id]
 	switch {
-	case e == nil:
-		// Removed meanwhile: its audio goes, unless another track plays it,
-		// or the folder went, whose files stay (away.go).
-		if j.video != "" && !m.needed(j.video) && m.err == nil {
-			m.dropVideo(j.video)
-		}
+	case e == nil: // removed meanwhile
 	case err == nil:
 		delete(m.tries, j.id)
 		delete(m.nextAt, j.id)
 		m.failing = 0
 		m.batchDone++
+		if j.again {
+			break // it has its cover, and its lyrics
+		}
 		m.keepArtSoon(j.id)
 		if m.opts.Done != nil && j.video != "" {
 			videoID, _ := stream.SplitKey(j.video)
 			go m.opts.Done(e.Track, videoID)
 		}
-	case errors.Is(cause, errHeld), errors.Is(cause, errRemoved), m.ctx.Err() != nil:
-		// It waits, and goes on from its part.
+	case errors.Is(cause, errKept), errors.Is(cause, errHeld), errors.Is(cause, errRemoved), m.ctx.Err() != nil:
+		// It waits, and goes on from its part, or keeps the file it has.
 	case errors.Is(err, errBusy):
 		m.nextAt[j.id] = time.Now().Add(busyWait)
+	case errors.Is(err, errOriginal) && m.renews(e):
+		m.otherAudio(j.id, e)
+	case errors.Is(err, stream.ErrLive) && m.renews(e):
+		// Live again, it has no other file to give: it keeps the one it has.
+		m.keepAsIs(j.id, e)
 	case errors.Is(err, stream.ErrLive):
 		videoID, _ := stream.SplitKey(j.video)
 		m.leaveOut(videoID)
@@ -399,6 +417,7 @@ func (m *Manager) finish(j *job, err error) {
 		}
 		m.failed(j.id, e, err)
 	}
+	m.tidy(j.video)
 	if !m.waiting() {
 		m.batchDone = 0
 	}
@@ -406,10 +425,28 @@ func (m *Manager) finish(j *job, err error) {
 	m.changed()
 }
 
+// tidy deletes the audio of video once no track plays it, as its last one was
+// removed, or matched to another recording, while it downloaded, and the part of
+// a new file for it once no track downloads it again. The files of a folder that
+// went stay (away.go). Its caller holds mu.
+func (m *Manager) tidy(video string) {
+	if video == "" || m.err != nil || m.busy[video] {
+		return
+	}
+	if !m.needed(video) {
+		m.dropVideo(video)
+		return
+	}
+	if !m.wanted(video) {
+		delete(m.idx.Parts, video)
+		os.Remove(m.partPath(video))
+	}
+}
+
 // waiting reports whether a track waits to download. Its caller holds mu.
 func (m *Manager) waiting() bool {
 	for _, e := range m.idx.Tracks {
-		if e.Failed == "" && !m.done(e) {
+		if e.Failed == "" && (e.Again != "" || !m.done(e)) {
 			return true
 		}
 	}

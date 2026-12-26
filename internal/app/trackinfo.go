@@ -129,6 +129,9 @@ type TrackFile struct {
 	Path string
 	// Size is its size, in bytes.
 	Size int64
+	// Quality is the quality a download came in, "" for another file, or
+	// when it isn't known.
+	Quality settings.Quality
 	// Format is what it holds, as the engine reads it, unless Problem
 	// tells why it can't.
 	Format  audio.Format
@@ -277,6 +280,9 @@ func (a *App) trackInfo(ctx context.Context, t media.Track, now *player.Source, 
 	signedOut := now != nil && strings.HasSuffix(now.URL, stream.SignedOutSuffix)
 	if path, ok := a.downloads.Snapshot().VideoFile(plays); ok && !info.Surround && !signedOut {
 		info.File = read(FileDownload, path, false)
+		if k, ok := a.downloads.Lookup(t.ID); ok && k.Path == path && info.File != nil {
+			info.File.Quality = settings.Quality(k.Quality())
+		}
 	} else if path, ok := a.copyOf(key, info.Surround); ok && !signedOut {
 		info.File = read(FileCache, path, false)
 	} else {

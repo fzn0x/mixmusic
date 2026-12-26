@@ -644,8 +644,10 @@ func (s *shell) chipsWith(pivots []string, counts []int, selected *ui.Signal[int
 	// chip cut in two tells there are more, and leaves room over and under
 	// the chips for the ring of the one with the focus.
 	ring, edge := s.lk.theme.FocusRingOffset+s.lk.theme.FocusRingWidth, s.lk.gutter
-	ui.ScrollView().Key("chip-line").Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.NoShrink(true), style.Height(s.lk.tall(32, s.lk.smallSize())+2*ring),
-		style.Margin(-ring, -edge), style.Padding(ring, edge)).TrackScroll(line).Children(func() {
+	chips := ui.ScrollView().Key("chip-line").Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.NoShrink(true), style.Height(s.lk.tall(32, s.lk.smallSize())+2*ring),
+		style.Margin(-ring, -edge), style.Padding(ring, edge)).TrackScroll(line)
+	s.readsAcross(chips)
+	chips.Children(func() {
 		s.chipsRow(pivots, counts, end, selected, func(i int) {
 			s.chipChosen = at
 			selected.Set(i)

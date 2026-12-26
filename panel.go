@@ -250,11 +250,13 @@ func (s *shell) queueEntries() {
 			if i < 0 {
 				return
 			}
-			ui.Effect(func() {
+			place := func() (at, of int) {
 				// By its UID: MyGo doesn't tell a row with the focus of its index.
 				q := s.play.Get().Queue
-				r.Element().PositionInSet(slices.IndexFunc(q, func(it player.Item) bool { return it.UID == l.uid })+1, len(q))
-			})
+				return slices.IndexFunc(q, func(it player.Item) bool { return it.UID == l.uid }) + 1, len(q)
+			}
+			ui.Effect(func() { r.Element().PositionInSet(place()) })
+			placeRow(r.Element(), place)
 			n.row(r.Element(), l.uid, r.Index)
 			if !l.gap {
 				s.queueRow(r.Element(), q[i], l.kind)
@@ -264,6 +266,7 @@ func (s *shell) queueEntries() {
 		}
 	}).EstimatedRowHeight(k.queueRow()).Style(mygostyle.Grow(1), mygostyle.MinHeight(0), mygostyle.Padding(func() mygostyle.Edges { return mygostyle.Pad(0, 12, foot(), 12) })).Label(locales.PanelUpNext())
 	n.own, n.reveal = &list.Element, list.Reveal
+	s.readsIn(list.Element)
 	n.hold(list.Element, func(i int) { list.Keep(func() []int { return []int{i} }) })
 	// The headings are lines of the list, and no entries of it.
 	ui.Effect(func() { list.PositionInSet(0, len(s.play.Get().Queue)) })
@@ -892,6 +895,7 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 	list.Key("lyrics-" + where + "-" + t.ID).Label(locales.EpisodeLyrics())
 	view.list = list
 	s.innerScroller(column, list.Element)
+	s.readsIn(list.Element)
 	// A list made anew scrolls to the line sung, wherever the one before
 	// was (a translation that lands makes it again).
 	view.scrolled = -1

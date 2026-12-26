@@ -251,7 +251,7 @@ func (s *shell) headphonesDialog() {
 				hp.headphonesFound()
 				return slices.Clone(hp.rows)
 			}
-			ui.List(rows, func(it headphonesItem) string {
+			list := ui.List(rows, func(it headphonesItem) string {
 				switch {
 				case it.none:
 					return "none"
@@ -262,6 +262,7 @@ func (s *shell) headphonesDialog() {
 			}, func(it headphonesItem, _ ui.ListRow) {
 				s.headphonesItemRow(it)
 			}).RowHeight(s.headphonesRowTall()).Key("headphones-list").Label(locales.EqualizerHeadphones())
+			s.readsOver(list)
 		})
 		s.linkedText(func() {
 			inlineMessage(locales.EqualizerHeadphonesCredit(mark(0, locales.EqualizerHeadphonesAutoEq())), func(text string) {

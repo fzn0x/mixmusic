@@ -18,6 +18,13 @@ import (
 // playing, and its now playing sheet open on Up next.
 func longQueueSheet(t *testing.T) (*shell, *ui.Tester) {
 	t.Helper()
+	return longQueueSheetOver(t, "/", 0)
+}
+
+// longQueueSheetOver is longQueueSheet over the page of path, scrolled down by
+// down.
+func longQueueSheetOver(t *testing.T, path string, down float32) (*shell, *ui.Tester) {
+	t.Helper()
 	was := onPhone
 	onPhone = true
 	t.Cleanup(func() { onPhone = was })
@@ -28,7 +35,10 @@ func longQueueSheet(t *testing.T) (*shell, *ui.Tester) {
 	s := newTestShellWith(t, nil, func(a *app.App) player.Services { return testPlayer{a: a} }, player.Saved{Tracks: tracks})
 	tt := testerOf(t, s, 390, 844)
 	tt.SetInsets(47, 0, 34, 0)
-	show(s, tt, "/")
+	show(s, tt, path)
+	if down > 0 {
+		scrollBy(tt, down)
+	}
 	tapBarSong(t, s, tt)
 	settle(tt)
 	tapOn(t, s, tt, s.lk.words(locales.PanelUpNext()))

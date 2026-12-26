@@ -511,7 +511,9 @@ func (s *shell) shelfWith(key, title string, links, tiles func()) {
 		}
 	}
 	s.nearBuilds("shelf "+key, col, k.shelfHeight(), head, func() {
-		ui.ScrollView().Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.Gap(k.gap), style.Padding(0, 0, 12)).TrackScroll(st).Children(tiles)
+		shelf := ui.ScrollView().Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.Gap(k.gap), style.Padding(0, 0, 12)).TrackScroll(st)
+		s.readsAcross(shelf)
+		shelf.Children(tiles)
 	})
 }
 

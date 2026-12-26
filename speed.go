@@ -180,7 +180,9 @@ func (s *shell) speedMenu(anchor ui.Element, open *ui.Signal[bool], speed *ui.Si
 			ui.Text(func() string { return k.words(title()) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.SingleLine(true), style.Padding(4, 10, 6))
 			// In a window too short for the menu, as a zoomed one can be,
 			// its rows scroll under the title, as the sleep timer's do.
-			ui.ScrollView().Key("speed-rows").Style(style.Shrink(1), style.MinHeight(0), style.Gap(2)).Children(func() {
+			rows := ui.ScrollView().Key("speed-rows").Style(style.Shrink(1), style.MinHeight(0), style.Gap(2))
+			s.readsOver(rows)
+			rows.Children(func() {
 				speedPart := ui.Column().Key("speed-part").Style(style.Gap(2), style.When(func() bool { return why.Get() != "" }, style.Opacity(0.45)))
 				speedPart.Tooltip(func() string {
 					if w := why.Get(); w != "" {

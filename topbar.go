@@ -211,10 +211,12 @@ func (s *shell) searchField() {
 			s.menuFace(panel)
 			// In a window too short for them all, the rows scroll, and the
 			// one the arrows reach comes into view.
-			ui.ScrollView().Key("search-suggestions").Style(style.MaxHeight(func() float32 {
+			found := ui.ScrollView().Key("search-suggestions").Style(style.MaxHeight(func() float32 {
 				b := box.LayoutBounds()
 				return max(window.Get().Height-b.Y-b.H-6-8-12, 120)
-			})).Children(func() {
+			}))
+			s.readsOver(found)
+			found.Children(func() {
 				ui.Dynamic(func() {
 					link, isLink := media.ParseLink(text.Get())
 					var (

@@ -383,6 +383,7 @@ func (s *shell) episodeList(key string, episodes []media.Track, o episodeListOpt
 	}
 	n := s.rowStops(s.pagePath+" "+key, trackKeys(episodes), s.episodeRowHeight())
 	list := ui.List(items, func(it item) string { return it.key }, func(it item, r ui.ListRow) {
+		placeRow(r.Element(), func() (int, int) { return it.i + 1, len(episodes) })
 		n.row(r.Element(), episodes[it.i].ID, func() int { return it.i })
 		s.episodeRow(r.Element(), key, it.i, episodes, o, now)
 	}).RowHeight(s.episodeRowHeight()).MadeWhileShown(func(item) bool { return true }).Label(cmp.Or(o.name, locales.PodcastsEpisodes()))

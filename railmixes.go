@@ -329,7 +329,9 @@ func (s *shell) mixes() {
 			s.prefs.Get()
 			return slices.ContainsFunc(s.sideEntries(), func(e sideEntry) bool { return sideKind(e.key) != sidePlace })
 		}, s.sideSearch)
-		ui.ScrollView().Style(style.Grow(1), style.MinHeight(0)).Children(func() {
+		rows := ui.ScrollView().Style(style.Grow(1), style.MinHeight(0))
+		s.readsIn(rows)
+		rows.Children(func() {
 			ui.Dynamic(func() {
 				libVer.Get()
 				s.prefs.Get()

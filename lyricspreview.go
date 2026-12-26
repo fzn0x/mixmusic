@@ -72,7 +72,9 @@ func previewWordsOf(line int) []lyrics.Word {
 func (s *shell) lyricPreview() {
 	c := ui.Current()
 	style := s.lk.lyricStyle(s.set.LyricsStyle).in(s.lk.strong)
-	box := ui.Box().Key("lyric-preview").Style(mygostyle.Height(previewHeight), mygostyle.MaxWidth(560), mygostyle.Margin(14, 0), mygostyle.Radius(14), mygostyle.Overflow(mygostyle.Clip),
+	// A picture for a screen reader: its lines change under one that reads them,
+	// which lost its place on the page with them.
+	box := ui.Box().Key("lyric-preview").Role(ui.RoleImage).Style(mygostyle.Height(previewHeight), mygostyle.MaxWidth(560), mygostyle.Margin(14, 0), mygostyle.Radius(14), mygostyle.Overflow(mygostyle.Clip),
 		mygostyle.Background(mygostyle.RGB(0, 0, 0))).Label(locales.LyricsPreviewLabel())
 	// The ground is the cover playing, as it changes and loads. The one it
 	// leaves is of no use when the preview shows again.
@@ -124,7 +126,7 @@ func (s *shell) lyricPreview() {
 			n := len(lines)
 			// In a row, which centres lines taller than the preview too: the line
 			// sung stays in the middle however big the text and its spacing.
-			ui.Row().Style(mygostyle.Height(previewHeight), mygostyle.Align(mygostyle.Center), mygostyle.Padding(0, 14)).Draw(func(p *ui.Painter, _ ui.Rect) { s.stage.seeGPU(c, p) }).Children(func() {
+			ui.Row().Style(mygostyle.Height(previewHeight), mygostyle.Align(mygostyle.Center), mygostyle.Padding(0, 14)).Draw(func(p *ui.Painter, _ ui.Rect) { s.stage.seeGPU(c, p) }).AccessHidden(true).Children(func() {
 				ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0)).Children(func() {
 					for d := -1; d <= 1; d++ {
 						line := active + d

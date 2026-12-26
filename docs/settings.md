@@ -39,7 +39,7 @@ See [themes](look-and-feel.md#themes).
 
 - **Follow the computer**, with **In light mode** and **In dark mode**.
 - **[High contrast](look-and-feel.md#high-contrast)**: follow the computer, on or off.
-- A card for each theme. That of a [look you saved](look-and-feel.md#save-your-look-as-a-theme) has a menu, which shows its file and deletes it.
+- A card for each theme.
 - **get more themes**, which opens the marketplace.
 - **open themes folder**.
 - Themes that didn't load are listed with the reason.
@@ -92,7 +92,7 @@ See [full-screen lyrics](lyrics.md#full-screen-lyrics).
 - **Wavy progress bar**.
 - **[Lighter effects on battery](look-and-feel.md#battery)**.
 - **[Long titles on hover](look-and-feel.md#density-text-size-and-zoom)** (Tooltip at first, Scroll for a single pass on hover, or Off; Scroll falls back to Tooltip under Reduced motion and while easing effects on battery), which a phone leaves out.
-- **[Save as a theme](look-and-feel.md#save-your-look-as-a-theme)**.
+- **[Save as a theme](look-and-feel.md#save-your-look-as-a-theme)**. The card of a look you saved has a menu, which shows its file and deletes it.
 
 #### Player bar and sidebar
 

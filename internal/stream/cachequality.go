@@ -18,8 +18,9 @@ import (
 // tells the quality it was found in, after its audio key, as
 // "dQw4w9WgXcQ.normal.webm", and that of a file kept before tells none: its
 // bitrate does. A copy of a lower quality than the settings now ask for plays
-// on until the better audio comes, whose file takes its place. The key stays
-// the same, so that whoever asks the cache for a track finds it at any quality.
+// on until the better audio comes, whose file takes its place, and so does one
+// in Opus while they ask for AAC (#1622). The key stays the same, so that
+// whoever asks the cache for a track finds it at any quality.
 
 // rank orders the qualities, the unknown one lowest.
 func (q Quality) rank() int {
@@ -32,6 +33,43 @@ func (q Quality) rank() int {
 		return 3
 	}
 	return 0
+}
+
+// SetFormat has the cache put copies in the format f before the others: in AAC
+// before those in Opus. In FormatAuto a copy's quality alone tells.
+func (c *Cache) SetFormat(f Format) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.format = f
+}
+
+// standing orders what the cache may hold of a key, in quality q and of the
+// type mime, by which of two copies it keeps: 0 for an unknown quality.
+func (c *Cache) standing(q Quality, mime string) int {
+	c.mu.Lock()
+	f := c.format
+	c.mu.Unlock()
+	n := q.rank()
+	if n > 0 && f == FormatAAC && isAAC(mime) {
+		n += QualityBest.rank()
+	}
+	return n
+}
+
+// standingOf is the standing of the copy the cache holds of key, 0 for none.
+func (c *Cache) standingOf(key string) int { return c.standing(c.held(key)) }
+
+// isAAC reports whether mime, the type of YouTube's stereo audio, is of AAC,
+// which it serves in MP4.
+func isAAC(mime string) bool { return strings.HasPrefix(mime, "audio/mp4") }
+
+// SetFormat changes the format of the streams found from now on, and of the
+// copies the cache keeps before others.
+func (p *Proxy) SetFormat(f Format) {
+	p.Resolver.SetFormat(f)
+	if p.Cache != nil {
+		p.Cache.SetFormat(p.Resolver.Format())
+	}
 }
 
 // found is the quality of s, a stereo stream asked for in the quality q: the
@@ -104,13 +142,26 @@ func namesOf(key string) []keptAs {
 // stereo audio, by its key: as its name tells, or its bitrate. It is "" for one
 // that tells neither, and for none.
 func (c *Cache) QualityOf(key string) Quality {
+	q, _ := c.held(key)
+	return q
+}
+
+// held returns the quality of the copy the cache holds of key, as QualityOf
+// does, and its type: "" for none.
+func (c *Cache) held(key string) (q Quality, mime string) {
 	path, mime, ok := c.find(key)
 	if !ok {
-		return ""
+		return "", ""
 	}
 	if _, q := cutQuality(strings.TrimSuffix(filepath.Base(path), extensions[mime])); q != "" {
-		return q
+		return q, mime
 	}
+	return c.measured(path, mime), mime
+}
+
+// measured is the quality the bitrate of the file at path tells, of the type
+// mime, or "".
+func (c *Cache) measured(path, mime string) Quality {
 	f, err := store.OpenShared(path)
 	if err != nil {
 		return ""
@@ -153,18 +204,31 @@ func lengthOf(f io.ReadSeeker, mime string) time.Duration {
 	return 0
 }
 
-// Gains reports whether audio of the quality q is worth keeping for key: the
-// cache holds none of it, or a copy known to be of a lower quality.
-func (c *Cache) Gains(key string, q Quality) bool {
+// Gains reports whether audio of the quality q and the type mime is worth
+// keeping for key: the cache holds none of it, or a copy known to be of a lower
+// quality, or in Opus while AAC is asked for and mime is of AAC.
+func (c *Cache) Gains(key string, q Quality, mime string) bool {
 	if !c.Has(key) {
 		return true
 	}
-	held := c.QualityOf(key)
-	return held != "" && held.rank() < q.rank()
+	held := c.standingOf(key)
+	return held > 0 && held < c.standing(q, mime)
+}
+
+// GainsAtOnce reports whether what YouTube gives everyone, as the resolver asks
+// for it, gains over the cache's copy of key (Gains).
+func (p *Proxy) GainsAtOnce(key string) bool {
+	mime := "audio/webm"
+	if p.Resolver.Format() == FormatAAC {
+		mime = "audio/mp4"
+	}
+	return p.Cache.Gains(key, QualityNormal, mime)
 }
 
 // Low reports whether the cache's copy of a video's stereo audio, by its key,
-// is of a lower quality than YouTube would be asked for now: false for none.
+// is of a lower quality than YouTube would be asked for now, or in Opus while
+// AAC is asked for: false for none, and for one in Opus of a video the resolver
+// found no AAC of.
 func (p *Proxy) Low(key string) bool {
 	if p.Cache == nil {
 		return false
@@ -173,7 +237,13 @@ func (p *Proxy) Low(key string) bool {
 	if asked == QualitySaver {
 		return false
 	}
-	switch p.Cache.QualityOf(key) {
+	held, mime := p.Cache.held(key)
+	if held != "" && !isAAC(mime) && p.Resolver.Format() == FormatAAC {
+		if s, ok := p.Resolver.Known(key); !ok || isAAC(s.MimeType) {
+			return true
+		}
+	}
+	switch held {
 	case QualitySaver:
 		return true
 	case QualityNormal:
@@ -243,10 +313,11 @@ func (p *Proxy) tryBetter(ctx context.Context, key string) (try context.Context,
 }
 
 // Beats reports whether s, a stream found of the audio of key, may play in
-// place of the cache's copy: of the same audio track, and a better quality.
+// place of the cache's copy: of the same audio track, and a better quality, or
+// in AAC where that is asked for and the copy isn't.
 func (p *Proxy) Beats(key string, s Stream) bool {
 	video, _ := SplitKey(key)
-	return p.Cache != nil && !s.Live && AudioKey(video, s.Track) == key && p.Cache.Gains(key, s.Quality)
+	return p.Cache != nil && !s.Live && AudioKey(video, s.Track) == key && p.Cache.Gains(key, s.Quality, s.MimeType)
 }
 
 // outdone reports whether the audio of key plays from the better stream the
@@ -280,7 +351,8 @@ func (p *Proxy) Copy(key string) (path string, ok bool) {
 	if p.Cache == nil {
 		return "", false
 	}
-	if path, _, ok = p.Cache.Find(key); !ok {
+	path, mime, ok := p.Cache.Find(key)
+	if !ok {
 		return "", false
 	}
 	p.mu.Lock()
@@ -294,7 +366,8 @@ func (p *Proxy) Copy(key string) (path string, ok bool) {
 		case here:
 			return path, true
 		case from != nil:
-			return path, !p.Cache.Gains(key, from.Quality)
+			// The copy of what plays, once that came whole.
+			return path, isAAC(mime) == isAAC(from.MimeType) && !p.Cache.Gains(key, from.Quality, from.MimeType)
 		}
 	}
 	return path, !p.outdone(key)

@@ -122,7 +122,7 @@ func TestPickSurround(t *testing.T) {
 		}
 	}
 	// Stereo stays what pickAudio picks.
-	if got, err := pickAudio([]playerFormat{ac3, eac3, opus}, QualityBest, 0, ""); err != nil || got.Itag != 251 {
+	if got, err := pickAudio([]playerFormat{ac3, eac3, opus}, QualityBest, FormatAuto, 0, ""); err != nil || got.Itag != 251 {
 		t.Errorf("pickAudio picked %d, %v", got.Itag, err)
 	}
 }

@@ -42,6 +42,35 @@ const (
 	QualitySaver Quality = "saver"
 )
 
+// Format chooses the codec of the streams (#1622).
+type Format string
+
+const (
+	// FormatAuto is Opus, of 48 kHz, else AAC for a video without it.
+	FormatAuto Format = ""
+	// FormatAAC is AAC-LC, of 44.1 kHz for a song, else Opus for a video
+	// without it.
+	FormatAAC Format = "aac"
+)
+
+// in is the format the streams of quality q take: QualitySaver's are Opus
+// whatever f says, as YouTube has no AAC-LC below about 130 kbit/s.
+func (f Format) in(q Quality) Format {
+	if q == QualitySaver {
+		return FormatAuto
+	}
+	return f
+}
+
+// codecs are the codecs of the formats f takes, as yt-dlp names them, the
+// first one it finds before the other.
+func (f Format) codecs() []string {
+	if f == FormatAAC {
+		return []string{"mp4a.40.2", "opus"}
+	}
+	return []string{"opus", "mp4a.40.2"}
+}
+
 // notPremium are yt-dlp's filters that pass over the formats YouTube
 // serves only to a Premium account: Opus of format 774 and AAC-LC of
 // format 141, whose IDs go on with a track's number where a video has
@@ -53,6 +82,14 @@ var picks = map[Quality]string{
 	QualityBest:   "bestaudio",
 	QualityNormal: "bestaudio" + notPremium,
 	QualitySaver:  "worstaudio",
+}
+
+// lasts are what the selectors of each quality end with: a live video's
+// audio, then any (formats).
+var lasts = map[Quality]string{
+	QualityBest:   "234/233/bestaudio",
+	QualityNormal: "234/233/bestaudio",
+	QualitySaver:  "233/234/worstaudio",
 }
 
 // formats are yt-dlp's format selectors for each quality: Opus in WebM
@@ -72,14 +109,18 @@ var picks = map[Quality]string{
 // one the engine plays comes beside the stereo one, as the Stream's
 // Surround, from the formats yt-dlp lists.
 var formats = map[Quality]string{
-	QualityBest:   trackTiers(picks[QualityBest]) + "234/233/bestaudio",
-	QualityNormal: trackTiers(picks[QualityNormal]) + "234/233/bestaudio",
-	QualitySaver:  trackTiers(picks[QualitySaver]) + "233/234/worstaudio",
+	QualityBest:   selector(QualityBest, FormatAuto),
+	QualityNormal: selector(QualityNormal, FormatAuto),
+	QualitySaver:  selector(QualitySaver, FormatAuto),
 }
+
+// selector returns yt-dlp's format selector of quality q in the format f, of
+// a video's original track: as formats tells, or with AAC-LC before Opus.
+func selector(q Quality, f Format) string { return trackTiers(picks[q], f.in(q)) + lasts[q] }
 
 // trackTiers returns the selectors of one choice of which (one of picks)
 // for each audio track rank, with the stereo codecs in the
-// order formats tells: the original track's (yt-dlp's language preference
+// order f takes them: the original track's (yt-dlp's language preference
 // of 10), then YouTube's default (5), then any track: yt-dlp's filters
 // take no negative number, so a dub (-1) and an audio description (-10)
 // share the last tier, which also takes a video of one track, with no
@@ -87,10 +128,10 @@ var formats = map[Quality]string{
 // smaller Opus is the same in every track, so without the tiers data saver
 // took the track yt-dlp ranks lowest: a dub, or an audio description. Each
 // selector ends in a "/".
-func trackTiers(which string) string {
+func trackTiers(which string, f Format) string {
 	var b strings.Builder
 	for _, track := range []string{"[language_preference>=10]", "[language_preference>=5]", ""} {
-		for _, codec := range []string{"opus", "mp4a.40.2"} {
+		for _, codec := range f.codecs() {
 			plain := which + "[acodec=" + codec + "][audio_channels<=?2]" + track
 			b.WriteString(plain + "[format_id!*=drc]/" + plain + "/")
 		}
@@ -98,16 +139,16 @@ func trackTiers(which string) string {
 	return b.String()
 }
 
-// formatsFor returns yt-dlp's format selector of quality q for the audio
-// track want, a track or a language, asks for (trackMatch): formats' own,
-// of the original track, for "". Else the tiers of trackTiers of that
+// formatsFor returns yt-dlp's format selector of quality q in the format f
+// for the audio track want, a track or a language, asks for (trackMatch):
+// selector's own, of the original track, for "". Else the tiers of trackTiers of that
 // very track come first, as yt-dlp's language names it, then of its
 // language, without a region or with any, of no audio description (whose
 // language ends in "-desc"), and formats' own after them, for a video
 // that has no such track.
-func formatsFor(q Quality, want string) string {
+func formatsFor(q Quality, f Format, want string) string {
 	if want == "" || !ValidTrack(want) {
-		return formats[q]
+		return selector(q, f)
 	}
 	which := picks[q]
 	base := BaseLanguage(want)
@@ -129,12 +170,12 @@ func formatsFor(q Quality, want string) string {
 	}
 	var b strings.Builder
 	for _, track := range filters {
-		for _, codec := range []string{"opus", "mp4a.40.2"} {
+		for _, codec := range f.in(q).codecs() {
 			plain := which + "[acodec=" + codec + "][audio_channels<=?2]" + track
 			b.WriteString(plain + "[format_id!*=drc]/" + plain + "/")
 		}
 	}
-	return b.String() + formats[q]
+	return b.String() + selector(q, f)
 }
 
 // liveFormats are the itags of the audio of a live video, in the order
@@ -308,6 +349,7 @@ type Resolver struct {
 
 	mu      sync.Mutex
 	quality Quality
+	format  Format
 	// asAccount is set while the user asks for streams as their account,
 	// and refusedAsAccount holds when YouTube refused the stream of a
 	// video found so: the video is found signed out for refusalMark, while
@@ -387,6 +429,43 @@ func (r *Resolver) Quality() Quality {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	return r.quality
+}
+
+// SetFormat changes the format of the streams resolved from now on: one it
+// doesn't know is FormatAuto.
+func (r *Resolver) SetFormat(f Format) {
+	if f != FormatAAC {
+		f = FormatAuto
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.format != f {
+		r.format = f
+		r.calls = map[string]*resolution{}
+		r.startedSignedOut = nil
+	}
+}
+
+// Format returns the format of the streams resolved from now on.
+func (r *Resolver) Format() Format {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.format
+}
+
+// formatKey is the key of the format a context carries.
+type formatKey struct{}
+
+// inFormat returns ctx carrying f, the format one search of a stream takes
+// whichever way finds it, however the user changes it meanwhile.
+func inFormat(ctx context.Context, f Format) context.Context {
+	return context.WithValue(ctx, formatKey{}, f)
+}
+
+// formatIn is the format ctx carries: FormatAuto when it carries none.
+func formatIn(ctx context.Context) Format {
+	f, _ := ctx.Value(formatKey{}).(Format)
+	return f
 }
 
 // Resolve returns the audio stream of a video, of its audio key: of its
@@ -484,10 +563,10 @@ func (r *Resolver) begin(calls map[string]*resolution, videoID string,
 	if res == nil {
 		res = &resolution{done: make(chan struct{})}
 		calls[videoID] = res
-		quality := r.quality
+		quality, format := r.quality, r.format
 		go func() {
 			// Not the caller's context: other callers may wait for this.
-			ctx, cancel := context.WithTimeout(context.Background(), resolveTimeout)
+			ctx, cancel := context.WithTimeout(inFormat(context.Background(), format), resolveTimeout)
 			s, err := find(ctx, videoID, quality)
 			cancel()
 			later := s.later
@@ -829,7 +908,7 @@ func (r *Resolver) findSurround(ctx context.Context, videoID string, quality Qua
 // user's own choice asks as their account, before it (accountStream).
 func (r *Resolver) ytdlp(ctx context.Context, key string, quality Quality) (Stream, error) {
 	videoID, want := SplitKey(key)
-	args := []string{"-J", "--no-playlist", "-f", formatsFor(quality, want)}
+	args := []string{"-J", "--no-playlist", "-f", formatsFor(quality, formatIn(ctx), want)}
 	if r.Tools != nil {
 		args = append(args, r.Tools.YTDLPArgs(r.CacheDir)...)
 	}

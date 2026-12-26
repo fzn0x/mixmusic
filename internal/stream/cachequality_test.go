@@ -129,7 +129,7 @@ func TestCacheReadsTheQualityOfOldCopies(t *testing.T) {
 		}
 	}
 	c.Put(testID, "audio/webm", []byte("no audio"))
-	if got := c.QualityOf(testID); got != "" || c.Gains(testID, QualityBest) {
+	if got := c.QualityOf(testID); got != "" || c.Gains(testID, QualityBest, "audio/webm") {
 		t.Errorf("what isn't audio is of %q", got)
 	}
 }
@@ -151,7 +151,7 @@ func TestCacheKeepsTheBetterCopy(t *testing.T) {
 		{QualityNormal, false, testID + ".best.webm"},
 		{QualitySaver, false, testID + ".best.webm"},
 	} {
-		if got := c.Gains(testID, step.q); got != step.gains {
+		if got := c.Gains(testID, step.q, "audio/webm"); got != step.gains {
 			t.Errorf("audio in %q is worth keeping: %v", step.q, got)
 		}
 		keep(t, c, testID, "audio/webm", step.q, []byte(step.q))

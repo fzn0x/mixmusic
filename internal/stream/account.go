@@ -381,7 +381,7 @@ func (r *Resolver) ytdlpAsAccount(ctx context.Context, key string, quality Quali
 		return Stream{}, err
 	}
 	defer os.Remove(file)
-	args := []string{"-J", "--no-playlist", "-f", formatsFor(quality, want), "--cookies", file, "--extractor-args", accountArgs}
+	args := []string{"-J", "--no-playlist", "-f", formatsFor(quality, formatIn(ctx), want), "--cookies", file, "--extractor-args", accountArgs}
 	// A brand channel of the account is told as yt-dlp takes it: the
 	// channel's ID is the X-Goog-PageId of its requests (data_sync_id of
 	// yt-dlp's YouTube arguments).

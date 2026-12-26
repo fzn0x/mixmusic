@@ -19,8 +19,8 @@ import (
 // text. Some scripts' fonts have rows taller than that (coverLyricsRows).
 const coverLyricsLeading = 1.4
 
-// coverLyricsCut is the most the cover gives up of its side for them: on a
-// screen with less room than that, they don't show.
+// coverLyricsCut is the most the cover gives up of its side for them, over what
+// it does for the quality's badge: on a screen with less room, they don't show.
 const coverLyricsCut = 56
 
 // coverLyricsLeast is the least side a cover keeps, as with no lyrics.
@@ -31,25 +31,44 @@ const coverLyricsLeast = 120
 type coverLyricsRoom struct {
 	show bool
 	cut  float32
+	// bare is what the cover gives up with no lyrics under it: the row of the
+	// quality's badge at most, so that a short page scrolls no more for it.
+	bare float32
 }
 
 // fit is the room for lyrics tall high beside a cover, or a video's picture,
 // of side at its longest and shape as high as that: room is what the page
-// has for both, whatever the cover gives up now. The cut goes by whole
-// steps; one that still does stays, as sizes come rounded to the screen's
-// pixels, and what a cut changes must not change it again.
+// has for both, whatever the cover gives up now. The badge's row, which the
+// room is without, comes on top of what the cover gives up for the lyrics.
 func (r coverLyricsRoom) fit(room, side, shape, tall float32) coverLyricsRoom {
+	badge, most := qualitySlotTall/shape, side-coverLyricsLeast
+	bare, _ := cutFor(r.bare, room, side, shape, min(badge, most))
+	was := float32(-1)
+	if r.show {
+		was = r.cut
+	}
+	cut, fits := cutFor(was, room-tall, side, shape, min(coverLyricsCut+badge, most))
+	if !fits {
+		return coverLyricsRoom{bare: bare}
+	}
+	return coverLyricsRoom{show: true, cut: cut, bare: bare}
+}
+
+// cutFor is what a cover of side, shape as high as that, gives up of it to fit
+// room, most at most, and whether it fits then. The cut goes by whole steps;
+// was, the one now, stays while it does, or -1 for none, as sizes come rounded
+// to the screen's pixels, and what a cut changes must not change it again.
+func cutFor(was, room, side, shape, most float32) (cut float32, fits bool) {
 	const step, rounding = 4, 1
-	most := min(coverLyricsCut, side-coverLyricsLeast)
-	spare := func(cut float32) float32 { return room - tall - shape*(side-cut) }
-	if s := spare(r.cut); r.show && r.cut <= most && s >= -rounding && (r.cut == 0 || s < (step+rounding)*shape) {
-		return r
+	spare := func(cut float32) float32 { return room - shape*(side-cut) }
+	if s := spare(was); was >= 0 && was <= most && s >= -rounding && (was == 0 || s < (step+rounding)*shape) {
+		return was, true
 	}
-	cut := max(0, float32(math.Ceil(float64(-spare(0)/shape/step)))*step)
+	cut = max(0, float32(math.Ceil(float64(-spare(0)/shape/step)))*step)
 	if cut > most {
-		return coverLyricsRoom{}
+		return max(0, most), false
 	}
-	return coverLyricsRoom{show: true, cut: cut}
+	return cut, true
 }
 
 // coverLyricsSizes are the sizes of the line sung and of the next one,

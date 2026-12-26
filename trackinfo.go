@@ -268,22 +268,7 @@ func trackFacts(t media.Track, info app.TrackInfo) []infoRow {
 		rows = append(rows, infoRow{locales.PlaybackQuality(), quality, false})
 	}
 	// The most the server was asked for is told above.
-	if kbps := int(math.Round(q.Bitrate)); kbps > 0 && !q.AtMost {
-		bitrate := locales.TrackInfoBitrateValue(kbps)
-		if q.Average {
-			bitrate = locales.TrackInfoBitrateAverage(kbps)
-		}
-		rows = append(rows, infoRow{locales.TrackInfoBitrate(), bitrate, false})
-	}
-	if q.SampleRate > 0 {
-		rows = append(rows, infoRow{locales.TrackInfoSampleRate(), kilohertz(q.SampleRate), false})
-	}
-	if q.BitDepth > 0 {
-		rows = append(rows, infoRow{locales.TrackInfoBitDepthLabel(), app.BitDepthName(q.BitDepth, q.Float), false})
-	}
-	if q.Channels > 0 {
-		rows = append(rows, infoRow{locales.TrackInfoChannelsLabel(), channelsName(q.Channels), false})
-	}
+	rows = append(rows, audioRows(q)...)
 	if length := lengthOf(t, info, f); length != "" {
 		rows = append(rows, infoRow{locales.TrackInfoLength(), length, false})
 	}
@@ -307,6 +292,30 @@ func trackFacts(t media.Track, info app.TrackInfo) []infoRow {
 		}
 	}
 	return append(rows, infoRow{locales.TrackInfoLoudness(), loudnessLine(t, info), false})
+}
+
+// audioRows are the rows of the numbers of the audio q, those known: its
+// bitrate, unless that is only the most a music server was asked for, its
+// sample rate, the bits of its samples, and its channels.
+func audioRows(q app.AudioQuality) []infoRow {
+	var rows []infoRow
+	if kbps := int(math.Round(q.Bitrate)); kbps > 0 && !q.AtMost {
+		bitrate := locales.TrackInfoBitrateValue(kbps)
+		if q.Average {
+			bitrate = locales.TrackInfoBitrateAverage(kbps)
+		}
+		rows = append(rows, infoRow{locales.TrackInfoBitrate(), bitrate, false})
+	}
+	if q.SampleRate > 0 {
+		rows = append(rows, infoRow{locales.TrackInfoSampleRate(), kilohertz(q.SampleRate), false})
+	}
+	if q.BitDepth > 0 {
+		rows = append(rows, infoRow{locales.TrackInfoBitDepthLabel(), app.BitDepthName(q.BitDepth, q.Float), false})
+	}
+	if q.Channels > 0 {
+		rows = append(rows, infoRow{locales.TrackInfoChannelsLabel(), channelsName(q.Channels), false})
+	}
+	return rows
 }
 
 // formatOf is what a track's audio is: what the engine plays of the track

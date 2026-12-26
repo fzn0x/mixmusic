@@ -181,10 +181,11 @@ func (s *shell) sheetPlayingPage() {
 				above := ui.Box().Key("sheet-room-above").Style(style.Grow(1))
 				lyrics := ui.NewMemo(func() int { return s.coverLyricsOf(t) })
 				kept := ui.NewMemo(func() coverLyricsRoom {
-					if lyrics.Get() == coverLyricsNone {
-						return coverLyricsRoom{}
+					room := under.Get()
+					if !room.show || lyrics.Get() == coverLyricsNone {
+						return coverLyricsRoom{cut: room.bare}
 					}
-					return under.Get()
+					return room
 				})
 				sleeve := ui.Column().Key("sheet-sleeve").Style(style.NoShrink(true), style.Align(style.Center))
 				sleeve.Children(func() {
@@ -228,6 +229,7 @@ func (s *shell) sheetPlayingPage() {
 						s.sourceMark(t.Source, false)
 						s.artistLinks("sheet-artists", t.Artists, k.muted)
 					})
+					s.qualityButtonSlot("sheet-quality")
 				})
 				s.progress()
 				s.transport(true)

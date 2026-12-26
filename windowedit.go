@@ -89,11 +89,11 @@ type windowEditor struct {
 }
 
 // atDefault reports whether full lists the movable parts in the order
-// they come in, none hidden: what Reset puts back, and what settings.json
+// they come in, none hidden but those that come so: what Reset puts back, and what settings.json
 // keeps as nothing.
 func atDefault(full []settings.Arranged, parts []windowPart) bool {
 	var defaults, keys []string
-	fixed := map[string]bool{}
+	fixed, off := map[string]bool{}, windowOff(parts)
 	for _, p := range parts {
 		if p.fixed {
 			fixed[p.key] = true
@@ -102,7 +102,7 @@ func atDefault(full []settings.Arranged, parts []windowPart) bool {
 		}
 	}
 	for _, e := range full {
-		if e.Hidden {
+		if e.Hidden != slices.Contains(off, e.Key) {
 			return false
 		}
 		if !fixed[e.Key] {

@@ -46,7 +46,7 @@ func TestArrangeEditorHides(t *testing.T) {
 	}
 	tt.Announcements()
 	click(t, s, tt, locales.HomeEditHide(locales.PlayerQueue()))
-	if got, want := barKept(s), []string{"surround", "audio", "lyrics", "-queue", "comments", "cast", "devices", "speed", "sleep", "output", "volume", "mini", "like", "dislike"}; !slices.Equal(got, want) {
+	if got, want := barKept(s), []string{"-quality", "surround", "audio", "lyrics", "-queue", "comments", "cast", "devices", "speed", "sleep", "output", "volume", "mini", "like", "dislike"}; !slices.Equal(got, want) {
 		t.Errorf("hidden, settings.json keeps %q, want %q", got, want)
 	}
 	if inBar(t, s, tt, locales.PlayerQueue()) {
@@ -89,13 +89,14 @@ func TestArrangeEditorKeys(t *testing.T) {
 	if info, _ := tt.AccessNamed(row); !info.Focused {
 		t.Fatal("a click doesn't give the row the focus")
 	}
-	total := len(s.barParts()) - 2
+	// Like and Dislike stay by the title, and Audio quality is off at first.
+	total := len(s.barParts()) - 3
 	tt.Announcements()
 	tt.Key(ui.Alt, ui.KeyDown)
 	drain(s)
 	tt.Frame()
 	tt.Frame()
-	if got, want := barKept(s), []string{"surround", "audio", "queue", "lyrics", "comments", "cast", "devices", "speed", "sleep", "output", "volume", "mini", "like", "dislike"}; !slices.Equal(got, want) {
+	if got, want := barKept(s), []string{"-quality", "surround", "audio", "queue", "lyrics", "comments", "cast", "devices", "speed", "sleep", "output", "volume", "mini", "like", "dislike"}; !slices.Equal(got, want) {
 		t.Errorf("after Alt+Down, settings.json keeps %q, want %q", got, want)
 	}
 	if got, want := tt.Announcements(), locales.ArrangeMoved(locales.EpisodeLyrics(), 4, total); !slices.Contains(got, want) {

@@ -38,14 +38,27 @@ func TestArrangedInDefault(t *testing.T) {
 		{"two new", []settings.Arranged{{Key: "d"}, {Key: "a"}}, []string{"d", "a", "b", "c"}},
 		{"unknown keys stay", []settings.Arranged{{Key: "plugin:gone"}, {Key: "c"}, {Key: "later", Hidden: true}}, []string{"a", "b", "plugin:gone", "c", "d", "-later"}},
 	} {
-		if got := keysIn(arrangedInDefault(c.layout, defaults)); !slices.Equal(got, c.want) {
+		if got := keysIn(arrangedInDefault(c.layout, defaults, nil)); !slices.Equal(got, c.want) {
 			t.Errorf("%s: %q, want %q", c.name, got, c.want)
 		}
 	}
 	layout := []settings.Arranged{{Key: "b"}}
-	arrangedInDefault(layout, defaults)
+	arrangedInDefault(layout, defaults, nil)
 	if len(layout) != 1 {
 		t.Error("the layout given changed")
+	}
+	// A part that is off comes hidden, until the layout says it shows.
+	off := []string{"a", "c"}
+	for _, c := range []struct {
+		layout []settings.Arranged
+		want   []string
+	}{
+		{nil, []string{"-a", "b", "-c", "d"}},
+		{[]settings.Arranged{{Key: "c"}, {Key: "b", Hidden: true}}, []string{"-a", "c", "d", "-b"}},
+	} {
+		if got := keysIn(arrangedInDefault(c.layout, defaults, off)); !slices.Equal(got, c.want) {
+			t.Errorf("with a and c off, %q, want %q", got, c.want)
+		}
 	}
 }
 

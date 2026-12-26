@@ -17,6 +17,7 @@ import (
 // the list is the player bar's priority list, which also says in what
 // order the buttons give room to each other (outputRoom measures it).
 const (
+	barQuality  = "quality"
 	barSurround = "surround"
 	barAudio    = "audio"
 	barLyrics   = "lyrics"
@@ -35,7 +36,13 @@ const (
 )
 
 // barDefaults are the buttons at the end of the player bar, as they come.
-var barDefaults = []string{barSurround, barAudio, barLyrics, barQueue, barComments, barCast, barDevices, barSpeed, barSleep, barOutput, barVolume, barMini}
+// The quality's badge is as wide as its words, and comes and goes with them:
+// first, it moves no button after it.
+var barDefaults = []string{barQuality, barSurround, barAudio, barLyrics, barQueue, barComments, barCast, barDevices, barSpeed, barSleep, barOutput, barVolume, barMini}
+
+// barOff are the buttons of barDefaults the user has to show: the bar is full
+// enough as it comes.
+var barOff = []string{barQuality}
 
 // The keys of the sidebar's own parts besides its pages, which are keyed
 // by the pages' ids: Your mixes and the card of what plays stay under the
@@ -77,6 +84,7 @@ func (s *shell) barParts() []windowPart {
 	}
 	palette := locales.ArrangeAlsoPalette()
 	parts := []windowPart{
+		{key: barQuality, title: locales.AudioQualityTitle(), about: aboutOf(locales.ArrangeWhenQuality(), palette), off: true},
 		{key: barSurround, title: locales.TrackInfoSurround(), about: aboutOf(locales.ArrangeWhenSurround(), playback)},
 		{key: barAudio, title: locales.PlayerAudioTrack()},
 		{key: barLyrics, title: locales.EpisodeLyrics(), about: aboutOf(s.keysAbout("view.lyrics", "Mod+Shift+L"))},
@@ -106,7 +114,7 @@ func (s *shell) barParts() []windowPart {
 // end, in their order: it runs every frame, and looks at keys alone.
 func (s *shell) barShown() []string {
 	var keys []string
-	for _, e := range arrangedInDefault(s.set.PlayerBar, barDefaults) {
+	for _, e := range arrangedInDefault(s.set.PlayerBar, barDefaults, barOff) {
 		if !e.Hidden && slices.Contains(barDefaults, e.Key) && !(e.Key == barComments && s.hidesComments()) {
 			keys = append(keys, e.Key)
 		}
@@ -152,7 +160,7 @@ func (s *shell) sidebarOrder() (pages []string, mixes, live bool) {
 	for _, it := range s.plugins.SidebarItems() {
 		defaults = append(defaults, sidePlugin+it.ID)
 	}
-	for _, e := range arrangedInDefault(s.set.SidebarPages, defaults) {
+	for _, e := range arrangedInDefault(s.set.SidebarPages, defaults, nil) {
 		if slices.Contains(defaults, e.Key) && (!e.Hidden || e.Key == "settings") {
 			pages = append(pages, e.Key)
 		}

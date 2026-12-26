@@ -167,11 +167,16 @@ func TestCoverLyricsFit(t *testing.T) {
 	const tall, side = 76, 300
 	for _, shape := range []float32{1, 9.0 / 16} {
 		for room := float32(150); room <= 420; room += 0.7 {
-			r := coverLyricsRoom{}.fit(room, side, shape, tall)
+			// Nothing measured before it.
+			r := coverLyricsRoom{bare: -1}.fit(room, side, shape, tall)
 			// What the cover would have to give up.
 			short := (tall + shape*side - room) / shape
-			if r.show != (short <= coverLyricsCut) || r.show && (r.cut < short || r.cut > max(short, 0)+4) {
+			if r.show != (short <= coverLyricsCut+qualitySlotTall/shape) || r.show && (r.cut < short || r.cut > max(short, 0)+4) {
 				t.Fatalf("a room of %v, shape %v: %+v, %v short", room, shape, r, short)
+			}
+			// With no lyrics, it gives up no more than the badge's row takes.
+			if alone, badge := side-room/shape, qualitySlotTall/shape; r.bare < min(alone, badge) || r.bare > max(min(alone+4, badge), 0) {
+				t.Fatalf("a room of %v, shape %v: %+v, %v short with no lyrics", room, shape, r, alone)
 			}
 			for _, rounded := range []float32{-0.5, 0, 0.5} {
 				if again := r.fit(room+rounded, side, shape, tall); r.show && again != r {

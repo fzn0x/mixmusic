@@ -5432,6 +5432,24 @@ func (msgs Messages) ArrangeWhenOutput() string {
 	return Catalog.Format(msgs.locale, "arrangeWhenOutput", nil)
 }
 
+// ArrangeWhenQuality says "Shows when there is room and the quality of what plays is known"
+// in the language the app shows.
+//
+// Under the Audio quality row of Settings › Appearance › Player bar and
+// sidebar: when the button, a small badge as Opus or Lossless, shows.
+func ArrangeWhenQuality() string {
+	return Catalog.Say("arrangeWhenQuality", nil)
+}
+
+// ArrangeWhenQuality says "Shows when there is room and the quality of what plays is known"
+// in the language of msgs.
+//
+// Under the Audio quality row of Settings › Appearance › Player bar and
+// sidebar: when the button, a small badge as Opus or Lossless, shows.
+func (msgs Messages) ArrangeWhenQuality() string {
+	return Catalog.Format(msgs.locale, "arrangeWhenQuality", nil)
+}
+
 // ArrangeWhenSleep says "Shows when there is room, or while a timer runs"
 // in the language the app shows.
 //
@@ -55996,6 +56014,26 @@ func (msgs Messages) PullRefreshRelease() string {
 	return Catalog.Format(msgs.locale, "pullRefreshRelease", nil)
 }
 
+// QualityBadgeLabel says "Audio quality: {quality}"
+// in the language the app shows.
+//
+// What a screen reader reads of the small badge of the quality of the song
+// that plays, a button that opens the Audio quality sheet. {quality} is as
+// Opus, 131 kbit/s, 48 kHz, stereo.
+func QualityBadgeLabel(quality string) string {
+	return Catalog.Say("qualityBadgeLabel", map[string]any{"quality": quality})
+}
+
+// QualityBadgeLabel says "Audio quality: {quality}"
+// in the language of msgs.
+//
+// What a screen reader reads of the small badge of the quality of the song
+// that plays, a button that opens the Audio quality sheet. {quality} is as
+// Opus, 131 kbit/s, 48 kHz, stereo.
+func (msgs Messages) QualityBadgeLabel(quality string) string {
+	return Catalog.Format(msgs.locale, "qualityBadgeLabel", map[string]any{"quality": quality})
+}
+
 // QualityDeviceChooses says "{device} chooses the quality"
 // in the language the app shows.
 //
@@ -56014,6 +56052,26 @@ func QualityDeviceChooses(device string) string {
 // as Living room TV.
 func (msgs Messages) QualityDeviceChooses(device string) string {
 	return Catalog.Format(msgs.locale, "qualityDeviceChooses", map[string]any{"device": device})
+}
+
+// QualityFromCache says "{source}, from the offline cache"
+// in the language the app shows.
+//
+// The Source row of the Audio quality sheet: the song plays from the copy
+// MixMusic kept as it played before. {source} is the service, as
+// trackInfoDownloaded has it.
+func QualityFromCache(source string) string {
+	return Catalog.Say("qualityFromCache", map[string]any{"source": source})
+}
+
+// QualityFromCache says "{source}, from the offline cache"
+// in the language of msgs.
+//
+// The Source row of the Audio quality sheet: the song plays from the copy
+// MixMusic kept as it played before. {source} is the service, as
+// trackInfoDownloaded has it.
+func (msgs Messages) QualityFromCache(source string) string {
+	return Catalog.Format(msgs.locale, "qualityFromCache", map[string]any{"source": source})
 }
 
 // QualityHigh says "High"
@@ -56090,6 +56148,160 @@ func QualityOnDevice(device string) string {
 // its name, as Living room TV.
 func (msgs Messages) QualityOnDevice(device string) string {
 	return Catalog.Format(msgs.locale, "qualityOnDevice", map[string]any{"device": device})
+}
+
+// QualityOutputEffects says "with MixMusic's effects"
+// in the language the app shows.
+//
+// A piece of a list after qualityOutputShared, of what changes the sound
+// before it reaches the output device: the equalizer or another effect, an
+// even loudness, a sound mood, or another speed or pitch is on. Lowercase.
+func QualityOutputEffects() string {
+	return Catalog.Say("qualityOutputEffects", nil)
+}
+
+// QualityOutputEffects says "with MixMusic's effects"
+// in the language of msgs.
+//
+// A piece of a list after qualityOutputShared, of what changes the sound
+// before it reaches the output device: the equalizer or another effect, an
+// even loudness, a sound mood, or another speed or pitch is on. Lowercase.
+func (msgs Messages) QualityOutputEffects() string {
+	return Catalog.Format(msgs.locale, "qualityOutputEffects", nil)
+}
+
+// QualityOutputShared says "{device}, shared with other apps"
+// in the language the app shows.
+//
+// The Output device part of the Audio quality sheet, while other apps can
+// play on the device too. What changes the sound may follow after a comma,
+// as converted to 48 kHz. {device} is its name or System default.
+func QualityOutputShared(device string) string {
+	return Catalog.Say("qualityOutputShared", map[string]any{"device": device})
+}
+
+// QualityOutputShared says "{device}, shared with other apps"
+// in the language of msgs.
+//
+// The Output device part of the Audio quality sheet, while other apps can
+// play on the device too. What changes the sound may follow after a comma,
+// as converted to 48 kHz. {device} is its name or System default.
+func (msgs Messages) QualityOutputShared(device string) string {
+	return Catalog.Format(msgs.locale, "qualityOutputShared", map[string]any{"device": device})
+}
+
+// QualitySheetConnect says "Spotify chooses it. To change it, open the settings of the Spotify app on the device that plays."
+// in the language the app shows.
+//
+// The Quality part of the Audio quality sheet, while a device of Spotify
+// Connect plays the song.
+func QualitySheetConnect() string {
+	return Catalog.Say("qualitySheetConnect", nil)
+}
+
+// QualitySheetConnect says "Spotify chooses it. To change it, open the settings of the Spotify app on the device that plays."
+// in the language of msgs.
+//
+// The Quality part of the Audio quality sheet, while a device of Spotify
+// Connect plays the song.
+func (msgs Messages) QualitySheetConnect() string {
+	return Catalog.Format(msgs.locale, "qualitySheetConnect", nil)
+}
+
+// QualitySheetFile says "Your own files play as they are, so there is nothing to choose."
+// in the language the app shows.
+//
+// The Quality part of the Audio quality sheet, while a file of the user's
+// plays.
+func QualitySheetFile() string {
+	return Catalog.Say("qualitySheetFile", nil)
+}
+
+// QualitySheetFile says "Your own files play as they are, so there is nothing to choose."
+// in the language of msgs.
+//
+// The Quality part of the Audio quality sheet, while a file of the user's
+// plays.
+func (msgs Messages) QualitySheetFile() string {
+	return Catalog.Format(msgs.locale, "qualitySheetFile", nil)
+}
+
+// QualitySheetHighWaits says "High plays as Normal until {setting}, in Settings › Playback, is on {everyTrack} and you're signed in to YouTube Mu…"
+// in the language the app shows.
+//
+// In the Audio quality sheet, under the choices, while High
+// (audioQualityHigh) is chosen but plays as Normal: as
+// audioQualityHighWaits says it in the settings. {setting} is
+// audioAsAccountTitle and {everyTrack} is audioAsAccountEvery.
+func QualitySheetHighWaits(setting string, everyTrack string) string {
+	return Catalog.Say("qualitySheetHighWaits", map[string]any{"setting": setting, "everyTrack": everyTrack})
+}
+
+// QualitySheetHighWaits says "High plays as Normal until {setting}, in Settings › Playback, is on {everyTrack} and you're signed in to YouTube Mu…"
+// in the language of msgs.
+//
+// In the Audio quality sheet, under the choices, while High
+// (audioQualityHigh) is chosen but plays as Normal: as
+// audioQualityHighWaits says it in the settings. {setting} is
+// audioAsAccountTitle and {everyTrack} is audioAsAccountEvery.
+func (msgs Messages) QualitySheetHighWaits(setting string, everyTrack string) string {
+	return Catalog.Format(msgs.locale, "qualitySheetHighWaits", map[string]any{"setting": setting, "everyTrack": everyTrack})
+}
+
+// QualitySheetKept says "This song plays from a copy kept on this device, in the quality it was saved in."
+// in the language the app shows.
+//
+// In the Audio quality sheet, under the choices, while the song plays from
+// its download or from the offline cache: a new choice doesn't change this
+// song.
+func QualitySheetKept() string {
+	return Catalog.Say("qualitySheetKept", nil)
+}
+
+// QualitySheetKept says "This song plays from a copy kept on this device, in the quality it was saved in."
+// in the language of msgs.
+//
+// In the Audio quality sheet, under the choices, while the song plays from
+// its download or from the offline cache: a new choice doesn't change this
+// song.
+func (msgs Messages) QualitySheetKept() string {
+	return Catalog.Format(msgs.locale, "qualitySheetKept", nil)
+}
+
+// QualitySheetNext says "A new choice starts with the next song that loads."
+// in the language the app shows.
+//
+// In the Audio quality sheet, under the choices of quality: the song that
+// plays goes on as it is.
+func QualitySheetNext() string {
+	return Catalog.Say("qualitySheetNext", nil)
+}
+
+// QualitySheetNext says "A new choice starts with the next song that loads."
+// in the language of msgs.
+//
+// In the Audio quality sheet, under the choices of quality: the song that
+// plays goes on as it is.
+func (msgs Messages) QualitySheetNext() string {
+	return Catalog.Format(msgs.locale, "qualitySheetNext", nil)
+}
+
+// QualitySheetSource says "It plays as its source sends it, so there is nothing to choose."
+// in the language the app shows.
+//
+// The Quality part of the Audio quality sheet, while a radio station plays,
+// or a song of a source a plugin adds.
+func QualitySheetSource() string {
+	return Catalog.Say("qualitySheetSource", nil)
+}
+
+// QualitySheetSource says "It plays as its source sends it, so there is nothing to choose."
+// in the language of msgs.
+//
+// The Quality part of the Audio quality sheet, while a radio station plays,
+// or a song of a source a plugin adds.
+func (msgs Messages) QualitySheetSource() string {
+	return Catalog.Format(msgs.locale, "qualitySheetSource", nil)
 }
 
 // QualitySmaller says "a smaller copy from your server"

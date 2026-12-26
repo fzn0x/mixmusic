@@ -73,30 +73,22 @@ func qualityMarks(q app.AudioQuality) []qualityMark {
 // qualityBadges are the badges of the track playing, in ink, at the side of the
 // column they are in. They change with what plays, and make nothing while its
 // quality isn't known, as while a track loads: over controls, which would move
-// as they come, they need a qualitySlot. The pointer on them, or a tap on a
-// phone, brings up a card with the numbers (qualityCard). A TV's remote reaches
-// neither: Track info has them there.
+// as they come, they need a qualitySlot. The pointer on them brings up a card
+// with the numbers (qualityCard). They are in the full-screen player, which
+// phones and TVs don't have.
 func (s *shell) qualityBadges(key string, ink func() style.Color, side style.Alignment) {
 	ui.DynamicOn(s.qualityPlaying, func(q app.AudioQuality) {
 		marks := qualityMarks(q)
 		if len(marks) == 0 {
 			return
 		}
-		over, open := ui.NewSignal(false), ui.NewSignal(false)
+		over := ui.NewSignal(false)
 		// One picture to a screen reader, which reads all of the card.
 		row := ui.Row().Key(key).Role(ui.RoleImage).Label(qualityRead(q)).OnHover(over.Set).Style(style.Gap(6), style.NoShrink(true), style.Align(style.Center), style.AlignSelf(side))
 		row.Children(func() { s.qualityOutlines(marks, ink) })
-		place, card := qualityCardPlace, func(panel ui.Element) { s.qualityCard(wordRole(panel, ui.RolePopup), q) }
-		if onPhone {
-			// No pointer rests there: a tap brings up the card, and one beside
-			// it takes it away, and does no more, as on a line of the lyrics,
-			// which would play from there.
-			place.SwallowOutside = true
-			row.Style(style.HitSlop(12, 8)).OnClick(func() { open.Set(!open.Peek()) })
-			ui.PopoverBase(row, open, card, place)
-			return
-		}
-		ui.Show(over.Get, func() { ui.AttachTo(row, place, card) })
+		ui.Show(over.Get, func() {
+			ui.AttachTo(row, qualityCardPlace, func(panel ui.Element) { s.qualityCard(wordRole(panel, ui.RolePopup), q) })
+		})
 	})
 }
 

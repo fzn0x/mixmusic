@@ -21475,11 +21475,37 @@
     }
   },
   "trackToolsSortTitle": "Title",
+  "@tracksDislike": {
+    "description": "What a screen reader calls the thumb of a song's row in a list, which is on while the user dislikes the song. {title} is the song's title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "tracksDislike": "Dislike {title}",
+  "@tracksDisliked": {
+    "description": "A screen reader reads a song's row as one: its title, artists and length, and then this, if the user dislikes the song. Lowercase, among others with commas between them."
+  },
+  "tracksDisliked": "disliked",
   "tracksEmpty": "No tracks here yet.",
   "tracksFileNotFound": "File not found",
   "@tracksFileNotFound": {
     "description": "A track whose file on this computer is gone, in a list of tracks."
   },
+  "@tracksLike": {
+    "description": "What a screen reader calls the heart of a song's row in a list, which is on while the user likes the song. {title} is the song's title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "tracksLike": "Like {title}",
+  "@tracksLiked": {
+    "description": "A screen reader reads a song's row as one: its title, artists and length, and then this, if the user likes the song. Lowercase, among others with commas between them."
+  },
+  "tracksLiked": "liked",
   "tracksMoreFor": "More for {title}",
   "@tracksMoreFor": {
     "placeholders": {
@@ -21488,6 +21514,15 @@
       }
     }
   },
+  "@tracksOf": {
+    "description": "What a screen reader calls the list of the songs of an album, a playlist, a mix or a folder. {title} is its title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "tracksOf": "Tracks of {title}",
   "tracksPause": "Pause {title}",
   "@tracksPause": {
     "placeholders": {

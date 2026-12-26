@@ -136,6 +136,15 @@ func TestPlayerVideo(t *testing.T) {
 	if src, err := p.Video(context.Background(), musicVideo, VideoAsk{Width: 630, Height: 354, Families: []string{"vp9"}, Lines: 360}); err != nil || src.Width != 256 {
 		t.Errorf("data saver, 360p chosen: %d × %d, %v", src.Width, src.Height, err)
 	}
+	// But one chosen for the metered connection there is (#1620).
+	saver.MusicVideoQualityOnMetered = 360
+	p = &Player{videoApp(t, saver)}
+	for metered, want := range map[bool]int{true: 640, false: 256} {
+		p.a.metered.Store(metered)
+		if src, err := p.Video(context.Background(), musicVideo, VideoAsk{Width: 100, Height: 56, Families: []string{"vp9"}, Lines: 360}); err != nil || src.Width != want || src.Saver == metered {
+			t.Errorf("data saver, 360p chosen on metered, metered %v: %d × %d, saver %v, %v", metered, src.Width, src.Height, src.Saver, err)
+		}
+	}
 	for _, other := range []media.Track{
 		{ID: "yt:w3XzgjlKFjc", Source: media.SourceYouTube, Title: "a song"},
 		{ID: "yt:w3XzgjlKFjc", Source: media.SourceYouTube, Title: "an episode", Video: true, VideoType: "MUSIC_VIDEO_TYPE_PODCAST_EPISODE"},

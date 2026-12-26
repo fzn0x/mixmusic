@@ -81,3 +81,38 @@ func (s *shell) videoQualityRow(disabled bool) {
 
 	}, "resolution", "1080p", "4k")
 }
+
+func init() { addSettings(videoRows, 16, (*shell).meteredVideoQualityRow) }
+
+// meteredVideoQualityRow chooses the height of the pictures of music videos
+// over a metered connection, which on a phone is its mobile data (#1620): at
+// first, as Video quality has it.
+func (s *shell) meteredVideoQualityRow() {
+	title, about := locales.VideosQualityMetered(), locales.VideosQualityMeteredAbout()
+	if onPhone {
+		title, about = locales.VideosQualityMobile(), locales.VideosQualityMobileAbout()
+	}
+	lines := append([]int{0}, settings.VideoQualitiesOnMetered...)
+	if n := s.set.MusicVideoQualityOnMetered; !slices.Contains(lines, n) {
+		// Chosen in the menu beside the video button.
+		lines = slices.Insert(lines, 1, n)
+		slices.SortFunc(lines[1:], func(a, b int) int { return b - a })
+	}
+	labels := make([]string, len(lines))
+	for i, n := range lines {
+		switch n {
+		case 0:
+			labels[i] = locales.VideosQualitySame()
+		case settings.VideoSmallest:
+			labels[i] = locales.VideosQualitySmallest()
+		default:
+			labels[i] = heightLabel(n)
+		}
+	}
+	chosen := ui.NewSignal(labels[slices.Index(lines, s.set.MusicVideoQualityOnMetered)])
+	s.row(title, about, func() {
+		s.selectOf(chosen, labels).Key("video-quality-metered").Style(style.Width(260)).Label(title).Disabled(s.videoProblem() != "").OnChange(func() {
+			s.setMeteredVideoQuality(lines[slices.Index(labels, chosen.Peek())])
+		})
+	}, "cellular", "metered", "hotspot", "resolution")
+}

@@ -284,6 +284,7 @@ func (s *shell) followAll(t testing.TB) {
 		s.svc.System.WatchCache(func() { s.update(s.readCache) }),
 		s.svc.LocalFiles.Watch(func() { s.update(s.localChanged) }),
 		s.followLibrary(),
+		s.followMetered(s.a),
 		s.a.OnIdentify(func() { s.update(s.identifyChanged) }),
 		s.followCast(),
 		s.followQuality(),

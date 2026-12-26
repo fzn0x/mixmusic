@@ -3,12 +3,14 @@ package main
 import (
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 )
 
 // TestVideoFit fits pictures of their own shapes in boxes: the box's
@@ -168,6 +170,62 @@ func TestVideoQualityMenu(t *testing.T) {
 	}
 }
 
+// TestVideoQualityMenuOnMetered chooses, over a metered connection with a
+// height of its own, that one: the other connections' stays, and Same as Video
+// quality takes Auto's place (#1620).
+func TestVideoQualityMenuOnMetered(t *testing.T) {
+	s, tt, _, track := qualityShell(t, []int{720, 360, 144}, false)
+	s.metered.Set(true)
+	s.setMeteredVideoQuality(360)
+	drain(s)
+	tt.Frame()
+	if ask := s.videoAskOf(track, false); ask.lines != 360 {
+		t.Errorf("it asks for %dp", ask.lines)
+	}
+	// The connection may change as the video plays: the picture and the menu
+	// go by the one there is.
+	s.metered.Set(false)
+	tt.Frame()
+	if err := tt.Click("Video quality: 360p"); err != nil {
+		t.Fatalf("no quality button: %v", err)
+	}
+	if got, want := tt.Menu(), []string{"Auto (360p)", "720p", "360p", "144p"}; !slices.Equal(got, want) {
+		t.Errorf("off the metered connection the menu is %q, want %q", got, want)
+	}
+	if err := tt.ChooseMenuItem("144p"); err != nil {
+		t.Fatal(err)
+	}
+	drain(s)
+	if set := s.svc.Preferences.Get(); set.MusicVideoQualityOnMetered != 360 || set.MusicVideoQuality != 144 {
+		t.Errorf("the settings keep %dp on metered, and %dp on other connections", set.MusicVideoQualityOnMetered, set.MusicVideoQuality)
+	}
+	s.setVideoQuality(0)
+	drain(s)
+	delete(s.loads, videoKey(track.ID, 360, 0, 0))
+	s.metered.Set(true)
+	tt.Frame()
+	if _, asked := s.loads[videoKey(track.ID, 360, 0, 0)]; !asked {
+		t.Errorf("360p wasn't asked for as the connection turned metered: %v", loadKeys(s.loads))
+	}
+	if err := tt.Click("Video quality: 360p"); err != nil {
+		t.Fatalf("no quality button: %v", err)
+	}
+	if got, want := tt.Menu(), []string{"Same as Video quality", "720p", "360p", "144p"}; !slices.Equal(got, want) {
+		t.Errorf("the menu is %q, want %q", got, want)
+	}
+	if err := tt.ChooseMenuItem("720p"); err != nil {
+		t.Fatal(err)
+	}
+	drain(s)
+	if set := s.svc.Preferences.Get(); set.MusicVideoQualityOnMetered != 720 || set.MusicVideoQuality != 0 {
+		t.Errorf("the settings keep %dp, and %dp on other connections", set.MusicVideoQualityOnMetered, set.MusicVideoQuality)
+	}
+	s.metered.Set(false)
+	if ask := s.videoAskOf(track, false); ask.lines != 0 {
+		t.Errorf("off the metered connection, it asks for %dp", ask.lines)
+	}
+}
+
 // TestVideoQualityHides hides the quality button of a picture that comes
 // in one height, and of one data saver chose.
 func TestVideoQualityHides(t *testing.T) {
@@ -184,13 +242,61 @@ func TestVideoQualityHides(t *testing.T) {
 	}
 }
 
+// TestVideoStepsDownForItsHeight steps a picture down from the height that
+// didn't play alone: over a connection with another height chosen, it plays in
+// that one (#1620).
+func TestVideoStepsDownForItsHeight(t *testing.T) {
+	s, _, src, track := qualityShell(t, []int{720, 480, 360, 144}, false)
+	s.set.MusicVideoQuality, s.set.MusicVideoQualityOnMetered = 720, 360
+	asks := func() int { return s.videoAskOf(track, false).lines }
+	for _, tt := range []struct {
+		metered              bool
+		chosen, steps, other int
+	}{{false, 720, 480, 360}, {true, 360, 144, 720}} {
+		s.metered.Set(tt.metered)
+		s.video.stepped, src.Lines = nil, tt.chosen
+		s.video.lastSrc, s.video.lastTrack, s.video.lastAsk = src, track.ID, s.videoAskOf(track, false)
+		s.videoTold(videoStatus{Src: src.Src, Failed: "the picture's data doesn't decode"})
+		if got := asks(); got != tt.steps {
+			t.Errorf("metered %v: %dp steps down to %dp", tt.metered, tt.chosen, got)
+		}
+		s.metered.Set(!tt.metered)
+		if got := asks(); got != tt.other {
+			t.Errorf("then, metered %v: it asks for %dp", !tt.metered, got)
+		}
+	}
+}
+
+// TestVideoOfTheSameHeightPastDataSaver fetches the picture again once the
+// height it was asked for in, which data saver set aside, is chosen for the
+// metered connection too, and back (#1620).
+func TestVideoOfTheSameHeightPastDataSaver(t *testing.T) {
+	defer func(was func(*app.System, settings.Settings) bool) { videoSaver = was }(videoSaver)
+	s, tt, _, track := qualityShell(t, []int{720, 480, 144}, false)
+	s.metered.Set(true)
+	videoSaver = func(_ *app.System, set settings.Settings) bool { return set.MusicVideoQualityOnMetered == 0 }
+	s.setVideoQuality(480)
+	drain(s)
+	tt.Frame()
+	small, chosen := videoKey(track.ID, 480, 0, 0)+":saver", videoKey(track.ID, 480, 0, 0)
+	if _, asked := s.loads[small]; !asked || s.loads[chosen] != nil {
+		t.Fatalf("data saver's picture wasn't asked for: %v", loadKeys(s.loads))
+	}
+	s.setMeteredVideoQuality(480)
+	drain(s)
+	tt.Frame()
+	if _, asked := s.loads[chosen]; !asked {
+		t.Errorf("480p wasn't asked for once chosen: %v", loadKeys(s.loads))
+	}
+}
+
 // TestVideoStepsDown steps a picture that doesn't play down to the next
 // lower height the video has, once, with a note; the cover stays after a
 // second failure.
 func TestVideoStepsDown(t *testing.T) {
 	s, _, src, track := qualityShell(t, []int{720, 360, 144}, false)
 	s.videoTold(videoStatus{Src: src.Src, Failed: "the picture's data doesn't decode"})
-	if got := s.video.stepped[track.ID]; got != 144 {
+	if got := s.video.stepped[steppedFrom{id: track.ID}]; got != 144 {
 		t.Errorf("it stepped down to %dp", got)
 	}
 	if s.video.broken[track.ID] {
@@ -210,5 +316,168 @@ func TestVideoStepsDown(t *testing.T) {
 	s.videoTold(videoStatus{Src: low.Src, Failed: "the picture's data doesn't decode"})
 	if !s.video.broken[track.ID] {
 		t.Error("a second failure doesn't keep the cover")
+	}
+}
+
+// TestPictureFollowsTheConnection plays the height of the connection there is
+// once it loaded, however long that takes, and the one before until then (#1620).
+func TestPictureFollowsTheConnection(t *testing.T) {
+	s, tt, src, track := qualityShell(t, []int{720, 360, 144}, false)
+	holdLoads(t)
+	s.setMeteredVideoQuality(720)
+	drain(s)
+	key := videoKey(track.ID, 720, 0, 0)
+	load := func() *loaded[app.VideoSource] {
+		l, _ := s.loads[key].(*loaded[app.VideoSource])
+		return l
+	}
+	// told has the page told again of what plays, as it is a few times a
+	// second, and returns the height it plays.
+	told := func() int {
+		t.Helper()
+		s.video.sent.at = time.Now().Add(-time.Minute)
+		s.pos.Set(s.pos.Peek() + time.Second)
+		drain(s)
+		tt.Frame()
+		if s.video.want.src == nil {
+			t.Fatal("no picture shows")
+		}
+		return s.video.want.src.Lines
+	}
+	if told(); load() != nil {
+		t.Fatal("the metered height was asked for off such a connection")
+	}
+	s.metered.Set(true)
+	if got := told(); got != 360 || load() == nil || load().done {
+		t.Fatalf("while 720p loads, %dp plays; the load is %+v", got, load())
+	}
+	// It fails, as the network goes with the connection, and loads again once
+	// the network answers.
+	failed := load()
+	failed.done, failed.err = true, player.ErrOffline
+	failed.changed()
+	if got := told(); got != 360 || load() != failed {
+		t.Fatalf("after 720p failed to load, %dp plays", got)
+	}
+	s.followNetwork(true)
+	if got := told(); got != 360 || load() == failed || load() == nil {
+		t.Fatalf("the network is back: %dp plays, and 720p isn't asked for again", got)
+	}
+	larger := *src
+	larger.Lines, larger.Src = 720, src.Src+"&larger"
+	l := load()
+	l.done, l.value = true, larger
+	l.changed()
+	if got := told(); got != 720 {
+		t.Errorf("720p loaded, and %dp plays", got)
+	}
+	s.followNetwork(true)
+	if load() != l {
+		t.Error("what loaded is asked for again as the network is back")
+	}
+}
+
+// TestPictureThatDidNotLoad shows the picture once the network is back, of a
+// video that kept its cover as its first stream didn't load, and not of one the
+// page couldn't play (#1620).
+func TestPictureThatDidNotLoad(t *testing.T) {
+	s, tt, src, track := qualityShell(t, []int{360, 144}, false)
+	holdLoads(t)
+	// Nothing of it plays yet.
+	s.video.lastSrc, s.video.lastTrack = nil, ""
+	key := squareVideoKey(s, track)
+	s.forget(key)
+	drain(s)
+	tt.Frame()
+	l, ok := s.loads[key].(*loaded[app.VideoSource])
+	if !ok {
+		t.Fatalf("the picture wasn't asked for: %v", loadKeys(s.loads))
+	}
+	l.done, l.err = true, player.ErrOffline
+	l.changed()
+	drain(s)
+	tt.Frame()
+	if _, shows := s.videoTrack(); shows {
+		t.Fatal("a picture that didn't load shows")
+	}
+	off := s.video.off.Peek()
+	s.followNetwork(true)
+	if s.video.off.Peek() == off {
+		t.Error("the network is back, and what could show the picture isn't told")
+	}
+	drain(s)
+	tt.Frame()
+	again, ok := s.loads[key].(*loaded[app.VideoSource])
+	if !ok || again == l {
+		t.Fatalf("the network is back, and the picture isn't asked for again: %v", loadKeys(s.loads))
+	}
+	again.done, again.value = true, *src
+	again.changed()
+	drain(s)
+	tt.Frame()
+	if s.video.want.src == nil {
+		t.Error("the picture loaded, and the cover stays")
+	}
+	s.videoFailed(track, "the picture's data doesn't decode")
+	s.followNetwork(true)
+	drain(s)
+	if _, shows := s.videoTrack(); shows {
+		t.Error("the network is back, and a picture that doesn't play shows")
+	}
+}
+
+// TestPictureBreaksWhileAnotherLoads steps down from the height a picture played
+// at, not from the one that loads to take its place (#1620).
+func TestPictureBreaksWhileAnotherLoads(t *testing.T) {
+	s, tt, src, track := qualityShell(t, []int{720, 360, 144}, false)
+	holdLoads(t)
+	s.setMeteredVideoQuality(720)
+	s.metered.Set(true)
+	s.video.sent.at = time.Now().Add(-time.Minute)
+	s.pos.Set(s.pos.Peek() + time.Second)
+	drain(s)
+	tt.Frame()
+	s.videoTold(videoStatus{Src: src.Src, Failed: "the picture's data doesn't decode"})
+	if ask := s.videoAskOf(track, false); ask.lines != 720 {
+		t.Errorf("on the metered connection, it asks for %dp", ask.lines)
+	}
+	if drain(s); len(notesSeen[s]) > 0 {
+		t.Errorf("it tells of the height that doesn't play there: %+v", notesSeen[s])
+	}
+	s.metered.Set(false)
+	if ask := s.videoAskOf(track, false); ask.lines != 144 {
+		t.Errorf("off it, it asks for %dp", ask.lines)
+	}
+}
+
+// fakeConnection is a connection a test has turn metered.
+type fakeConnection struct {
+	metered bool
+	told    func()
+}
+
+func (c *fakeConnection) Metered() bool { return c.metered }
+func (c *fakeConnection) OnMetered(fn func()) func() {
+	c.told = fn
+	return func() { c.told = nil }
+}
+
+// TestFollowMetered has the window know that the connection is metered from its
+// start, and as it changes, until it closes (#1620).
+func TestFollowMetered(t *testing.T) {
+	s := newTestShell(t)
+	c := &fakeConnection{metered: true}
+	stop := s.followMetered(c)
+	if !s.metered.Peek() {
+		t.Error("it started metered, and the window doesn't know")
+	}
+	c.metered = false
+	c.told()
+	drain(s)
+	if s.metered.Peek() {
+		t.Error("it is metered no longer, and the window doesn't know")
+	}
+	if stop(); c.told != nil {
+		t.Error("a window closed follows the connection still")
 	}
 }

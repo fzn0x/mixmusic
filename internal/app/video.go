@@ -75,7 +75,8 @@ var errNotMusicVideo = errors.New("only music videos show their picture")
 // Video finds the stream of the picture of a music video, the recording
 // PrepareStream returned, as ask says: of the height asked for, or, on
 // Auto, for the frame, in the first of the codecs the page plays that
-// YouTube serves it in. With data saver, the stream is the smallest.
+// YouTube serves it in. With data saver, the stream is the smallest, unless a
+// height was chosen for the metered connection there is (#1620).
 func (p *Player) Video(ctx context.Context, t media.Track, ask VideoAsk) (VideoSource, error) {
 	source, videoID, err := media.ParseID(t.ID)
 	switch {
@@ -86,7 +87,7 @@ func (p *Player) Video(ctx context.Context, t media.Track, ask VideoAsk) (VideoS
 	case p.a.online != nil && p.a.online.Offline():
 		return VideoSource{}, player.ErrOffline
 	}
-	saver := p.a.streamQuality(p.a.settings.Get()) == settings.QualitySaver
+	saver := p.a.videoSaver(p.a.settings.Get())
 	var heights []int
 	pic, err := p.a.proxy.Picture(ctx, videoID, func(vs []stream.Video) (stream.Video, bool) {
 		heights = stream.VideoHeights(vs, ask.Families)
@@ -114,6 +115,20 @@ func (p *Player) Video(ctx context.Context, t media.Track, ask VideoAsk) (VideoS
 		src.Segments[i] = [4]float64{s.Time.Seconds(), s.Duration.Seconds(), float64(s.Start), float64(s.End)}
 	}
 	return src, nil
+}
+
+// videoSaver reports whether data saver has music videos play their smallest
+// picture under the settings set, over the connection there is, for which no
+// height was chosen.
+func (a *App) videoSaver(set settings.Settings) bool {
+	_, chosen := set.MusicVideoQualityIn(a.metered.Load())
+	return !chosen && a.streamQuality(set) == settings.QualitySaver
+}
+
+// VideoSaver is videoSaver for the window, which asks for another picture as it
+// changes. It takes no lock, so that a frame may read it: false with no app.
+func (s *System) VideoSaver(set settings.Settings) bool {
+	return s != nil && s.a != nil && s.a.videoSaver(set)
 }
 
 // Clock returns the time of the track the engine plays that is heard now,

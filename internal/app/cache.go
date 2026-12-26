@@ -13,7 +13,6 @@ import (
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
-	"github.com/fzn0x/mixmusic/internal/sources"
 	"github.com/fzn0x/mixmusic/internal/stream"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -158,7 +157,16 @@ func (a *App) trackCacheKeys(t media.Track, now *player.Source, snap *stream.Cac
 		if c == nil || err != nil {
 			return "", ""
 		}
-		return "", serverCacheKey(c, native, sources.Quality(set.ServerQuality))
+		key := serverCacheKey(c, native, a.serverQualityOf(set))
+		if snap != nil && !snap.Has(key) && a.meteredCopies(set) {
+			// A copy of any quality plays there (serverAnyCopy).
+			for _, q := range serverQualities {
+				if kept := serverCacheKey(c, native, q); snap.Has(kept) {
+					return "", kept
+				}
+			}
+		}
+		return "", key
 	}
 	if t.Source.FromPlugin() {
 		_, native, err := media.ParseID(t.ID)
@@ -214,6 +222,11 @@ func (a *App) trackCacheKeys(t media.Track, now *player.Source, snap *stream.Cac
 func (s *System) SurroundAside(set settings.Settings) bool {
 	return s != nil && s.a != nil && s.a.surroundAside(set)
 }
+
+// Metered reports whether the connection is metered, as a phone's mobile data,
+// which has some settings take values of their own. It takes no lock, so that a
+// frame may read it: false with no app.
+func (s *System) Metered() bool { return s != nil && s.a != nil && s.a.metered.Load() }
 
 func (a *App) knownStream(key string) (stream.Stream, bool) {
 	if a.resolver == nil {

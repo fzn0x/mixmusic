@@ -64454,6 +64454,112 @@ func (msgs Messages) ServerSettingsQualityHint() string {
 	return Catalog.Format(msgs.locale, "serverSettingsQualityHint", nil)
 }
 
+// ServerSettingsQualityMetered says "Server quality on a metered connection"
+// in the language the app shows.
+//
+// Settings › Accounts › Music server, on a computer, the title of the
+// row under Server quality (serverSettingsQuality) that chooses the quality
+// the server's songs stream at over a connection the system counts as
+// metered, whose data costs money or is limited.
+func ServerSettingsQualityMetered() string {
+	return Catalog.Say("serverSettingsQualityMetered", nil)
+}
+
+// ServerSettingsQualityMetered says "Server quality on a metered connection"
+// in the language of msgs.
+//
+// Settings › Accounts › Music server, on a computer, the title of the
+// row under Server quality (serverSettingsQuality) that chooses the quality
+// the server's songs stream at over a connection the system counts as
+// metered, whose data costs money or is limited.
+func (msgs Messages) ServerSettingsQualityMetered() string {
+	return Catalog.Format(msgs.locale, "serverSettingsQualityMetered", nil)
+}
+
+// ServerSettingsQualityMeteredAbout says "Over a connection your system counts as metered, such as a phone's hotspot, your server's songs stream at this qualit…"
+// in the language the app shows.
+//
+// Settings › Accounts › Music server, under Server quality on a metered
+// connection (serverSettingsQualityMetered). Name the offline cache as
+// cacheSettingsGroup, its group in Settings, does.
+func ServerSettingsQualityMeteredAbout() string {
+	return Catalog.Say("serverSettingsQualityMeteredAbout", nil)
+}
+
+// ServerSettingsQualityMeteredAbout says "Over a connection your system counts as metered, such as a phone's hotspot, your server's songs stream at this qualit…"
+// in the language of msgs.
+//
+// Settings › Accounts › Music server, under Server quality on a metered
+// connection (serverSettingsQualityMetered). Name the offline cache as
+// cacheSettingsGroup, its group in Settings, does.
+func (msgs Messages) ServerSettingsQualityMeteredAbout() string {
+	return Catalog.Format(msgs.locale, "serverSettingsQualityMeteredAbout", nil)
+}
+
+// ServerSettingsQualityMobile says "Server quality on mobile data"
+// in the language the app shows.
+//
+// Settings › Accounts › Music server, on a phone or a tablet, the title
+// of the row under Server quality (serverSettingsQuality) that chooses the
+// quality the server's songs stream at over mobile data.
+func ServerSettingsQualityMobile() string {
+	return Catalog.Say("serverSettingsQualityMobile", nil)
+}
+
+// ServerSettingsQualityMobile says "Server quality on mobile data"
+// in the language of msgs.
+//
+// Settings › Accounts › Music server, on a phone or a tablet, the title
+// of the row under Server quality (serverSettingsQuality) that chooses the
+// quality the server's songs stream at over mobile data.
+func (msgs Messages) ServerSettingsQualityMobile() string {
+	return Catalog.Format(msgs.locale, "serverSettingsQualityMobile", nil)
+}
+
+// ServerSettingsQualityMobileAbout says "Over mobile data, or a metered Wi-Fi, your server's songs stream at this quality. One the offline cache keeps plays f…"
+// in the language the app shows.
+//
+// Settings › Accounts › Music server, under Server quality on mobile
+// data (serverSettingsQualityMobile). Name the offline cache as
+// cacheSettingsGroup, its group in Settings, does.
+func ServerSettingsQualityMobileAbout() string {
+	return Catalog.Say("serverSettingsQualityMobileAbout", nil)
+}
+
+// ServerSettingsQualityMobileAbout says "Over mobile data, or a metered Wi-Fi, your server's songs stream at this quality. One the offline cache keeps plays f…"
+// in the language of msgs.
+//
+// Settings › Accounts › Music server, under Server quality on mobile
+// data (serverSettingsQualityMobile). Name the offline cache as
+// cacheSettingsGroup, its group in Settings, does.
+func (msgs Messages) ServerSettingsQualityMobileAbout() string {
+	return Catalog.Format(msgs.locale, "serverSettingsQualityMobileAbout", nil)
+}
+
+// ServerSettingsQualitySame says "Same as Server quality"
+// in the language the app shows.
+//
+// Settings › Accounts › Music server: the first choice of Server
+// quality on mobile data (serverSettingsQualityMobile) and of Server
+// quality on a metered connection (serverSettingsQualityMetered): the
+// quality the row Server quality (serverSettingsQuality) has. Name that row
+// as it does.
+func ServerSettingsQualitySame() string {
+	return Catalog.Say("serverSettingsQualitySame", nil)
+}
+
+// ServerSettingsQualitySame says "Same as Server quality"
+// in the language of msgs.
+//
+// Settings › Accounts › Music server: the first choice of Server
+// quality on mobile data (serverSettingsQualityMobile) and of Server
+// quality on a metered connection (serverSettingsQualityMetered): the
+// quality the row Server quality (serverSettingsQuality) has. Name that row
+// as it does.
+func (msgs Messages) ServerSettingsQualitySame() string {
+	return Catalog.Format(msgs.locale, "serverSettingsQualitySame", nil)
+}
+
 // ServerSettingsSignIn says "sign in"
 // in the language the app shows.
 //
@@ -74838,6 +74944,134 @@ func VideosQualityDesc() string {
 // Under Video quality in Settings › Playback › Music videos.
 func (msgs Messages) VideosQualityDesc() string {
 	return Catalog.Format(msgs.locale, "videosQualityDesc", nil)
+}
+
+// VideosQualityMetered says "Video quality on a metered connection"
+// in the language the app shows.
+//
+// A row of Settings › Playback › Music videos, on a computer, under
+// Video quality (videosQuality): the height of the pictures of music videos
+// over a connection the system counts as metered, whose data costs money or
+// is limited.
+func VideosQualityMetered() string {
+	return Catalog.Say("videosQualityMetered", nil)
+}
+
+// VideosQualityMetered says "Video quality on a metered connection"
+// in the language of msgs.
+//
+// A row of Settings › Playback › Music videos, on a computer, under
+// Video quality (videosQuality): the height of the pictures of music videos
+// over a connection the system counts as metered, whose data costs money or
+// is limited.
+func (msgs Messages) VideosQualityMetered() string {
+	return Catalog.Format(msgs.locale, "videosQualityMetered", nil)
+}
+
+// VideosQualityMeteredAbout says "Over a connection your system counts as metered, such as a phone's hotspot, music videos play at this height, also wi…"
+// in the language the app shows.
+//
+// Under Video quality on a metered connection (videosQualityMetered), in
+// Settings › Playback › Music videos: with a height chosen here, the
+// quality of the audio, Data saver, doesn't lower the picture there. Name
+// Data saver as audioQualitySaver does.
+func VideosQualityMeteredAbout() string {
+	return Catalog.Say("videosQualityMeteredAbout", nil)
+}
+
+// VideosQualityMeteredAbout says "Over a connection your system counts as metered, such as a phone's hotspot, music videos play at this height, also wi…"
+// in the language of msgs.
+//
+// Under Video quality on a metered connection (videosQualityMetered), in
+// Settings › Playback › Music videos: with a height chosen here, the
+// quality of the audio, Data saver, doesn't lower the picture there. Name
+// Data saver as audioQualitySaver does.
+func (msgs Messages) VideosQualityMeteredAbout() string {
+	return Catalog.Format(msgs.locale, "videosQualityMeteredAbout", nil)
+}
+
+// VideosQualityMobile says "Video quality on mobile data"
+// in the language the app shows.
+//
+// A row of Settings › Playback › Music videos, on a phone or a tablet,
+// under Video quality (videosQuality): the height of the pictures of music
+// videos over mobile data.
+func VideosQualityMobile() string {
+	return Catalog.Say("videosQualityMobile", nil)
+}
+
+// VideosQualityMobile says "Video quality on mobile data"
+// in the language of msgs.
+//
+// A row of Settings › Playback › Music videos, on a phone or a tablet,
+// under Video quality (videosQuality): the height of the pictures of music
+// videos over mobile data.
+func (msgs Messages) VideosQualityMobile() string {
+	return Catalog.Format(msgs.locale, "videosQualityMobile", nil)
+}
+
+// VideosQualityMobileAbout says "Over mobile data, or a metered Wi-Fi, music videos play at this height, also with Data saver."
+// in the language the app shows.
+//
+// Under Video quality on mobile data (videosQualityMobile), in Settings ›
+// Playback › Music videos: with a height chosen here, the quality of the
+// audio, Data saver, doesn't lower the picture there. Name Data saver as
+// audioQualitySaver does.
+func VideosQualityMobileAbout() string {
+	return Catalog.Say("videosQualityMobileAbout", nil)
+}
+
+// VideosQualityMobileAbout says "Over mobile data, or a metered Wi-Fi, music videos play at this height, also with Data saver."
+// in the language of msgs.
+//
+// Under Video quality on mobile data (videosQualityMobile), in Settings ›
+// Playback › Music videos: with a height chosen here, the quality of the
+// audio, Data saver, doesn't lower the picture there. Name Data saver as
+// audioQualitySaver does.
+func (msgs Messages) VideosQualityMobileAbout() string {
+	return Catalog.Format(msgs.locale, "videosQualityMobileAbout", nil)
+}
+
+// VideosQualitySame says "Same as Video quality"
+// in the language the app shows.
+//
+// The first choice of Video quality on mobile data (videosQualityMobile)
+// and of Video quality on a metered connection (videosQualityMetered), and
+// the first item of the menu of the video quality button there: the height
+// the row Video quality (videosQuality) has. Name that row as it does.
+func VideosQualitySame() string {
+	return Catalog.Say("videosQualitySame", nil)
+}
+
+// VideosQualitySame says "Same as Video quality"
+// in the language of msgs.
+//
+// The first choice of Video quality on mobile data (videosQualityMobile)
+// and of Video quality on a metered connection (videosQualityMetered), and
+// the first item of the menu of the video quality button there: the height
+// the row Video quality (videosQuality) has. Name that row as it does.
+func (msgs Messages) VideosQualitySame() string {
+	return Catalog.Format(msgs.locale, "videosQualitySame", nil)
+}
+
+// VideosQualitySmallest says "Smallest"
+// in the language the app shows.
+//
+// The last choice of Video quality on mobile data (videosQualityMobile) and
+// of Video quality on a metered connection (videosQualityMetered), after
+// 720p, 480p and 360p: the smallest picture a video has.
+func VideosQualitySmallest() string {
+	return Catalog.Say("videosQualitySmallest", nil)
+}
+
+// VideosQualitySmallest says "Smallest"
+// in the language of msgs.
+//
+// The last choice of Video quality on mobile data (videosQualityMobile) and
+// of Video quality on a metered connection (videosQualityMetered), after
+// 720p, 480p and 360p: the smallest picture a video has.
+func (msgs Messages) VideosQualitySmallest() string {
+	return Catalog.Format(msgs.locale, "videosQualitySmallest", nil)
 }
 
 // VideosShow says "Show the video of music videos"

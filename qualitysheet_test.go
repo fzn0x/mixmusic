@@ -20,14 +20,6 @@ import (
 // youTubeOpus is the quality of a stream of YouTube Music.
 var youTubeOpus = app.AudioQuality{From: app.FromStream, Codec: "Opus", Container: "WebM", Bitrate: 131, SampleRate: 48000, Channels: 2, YouTube: true}
 
-// onMeteredHere has the shells' connection metered, or not, until the test ends.
-func onMeteredHere(t *testing.T, metered bool) {
-	t.Helper()
-	was := meteredNow
-	t.Cleanup(func() { meteredNow = was })
-	meteredNow = func(*shell) bool { return metered }
-}
-
 // qualityWindow is a window of the shell, w by h, that plays the track t at the
 // quality q.
 func qualityWindow(t *testing.T, tr media.Track, q app.AudioQuality, w, h int) (*shell, *ui.Tester) {
@@ -146,8 +138,8 @@ func TestQualityBadgeMovesNothing(t *testing.T) {
 func TestQualityChoiceSetsTheConnection(t *testing.T) {
 	saver, normal, high := qualityName(settings.QualitySaver), qualityName(settings.QualityNormal), qualityName(settings.QualityBest)
 	for _, metered := range []bool{false, true} {
-		onMeteredHere(t, metered)
 		s, tt := qualityWindow(t, testTracks[0], youTubeOpus, 1280, 1000)
+		s.metered.Set(metered)
 		openQuality(t, s, tt)
 		title := locales.AudioQualityStreaming()
 		if metered {
@@ -193,27 +185,50 @@ func TestQualityChoiceSetsTheConnection(t *testing.T) {
 // TestQualitySheetFollowsTheConnection names the setting of the connection as it
 // turns metered with the sheet open.
 func TestQualitySheetFollowsTheConnection(t *testing.T) {
-	onMeteredHere(t, false)
 	s, tt := qualityWindow(t, testTracks[0], youTubeOpus, 1280, 1000)
-	var told func()
-	was := followMetered
-	t.Cleanup(func() { followMetered = was })
-	followMetered = func(_ *shell, fn func()) func() { told = fn; return func() { told = nil } }
 	openQuality(t, s, tt)
-	if tt.HasText(locales.AudioQualityMetered()) || told == nil {
-		t.Fatalf("the sheet names the metered setting, or follows no connection: %q", tt.Texts())
+	if tt.HasText(locales.AudioQualityMetered()) {
+		t.Fatalf("the sheet names the metered setting: %q", tt.Texts())
 	}
-	onMeteredHere(t, true)
-	told()
-	drain(s)
+	s.metered.Set(true)
 	tt.Frame()
 	if !tt.HasText(locales.AudioQualityMetered()) {
 		t.Errorf("the connection turned metered, and the sheet shows %q", tt.Texts())
 	}
-	tt.Key(0, ui.KeyEscape)
-	tt.Advance(time.Second)
-	if told != nil {
-		t.Error("the sheet closed follows the connection still")
+}
+
+// TestServerQualityChoiceSetsTheConnection has the choices of a server's song
+// set the quality of the connection in use, which they name: the metered one's
+// first is Same as Server quality (#1620).
+func TestServerQualityChoiceSetsTheConnection(t *testing.T) {
+	song := media.Track{ID: "srv:1", Source: media.SourceServer, Title: "Ferry", Artists: []media.Ref{{Name: "Harbour"}}}
+	s, tt := qualityWindow(t, song, app.AudioQuality{From: app.FromServer, Codec: "FLAC"}, 1280, 1000)
+	openQuality(t, s, tt)
+	names := serverQualityLabels()
+	for _, c := range []struct {
+		metered                 bool
+		title, first, choose    string
+		quality, meteredQuality int
+	}{
+		{false, locales.ServerSettingsQuality(), names[0], names[1], 320, 0},
+		{true, locales.ServerSettingsQualityMetered(), locales.ServerSettingsQualitySame(), names[3], 320, 128},
+	} {
+		s.metered.Set(c.metered)
+		tt.Frame()
+		if _, ok := tt.AccessByRole(ui.RoleRadioGroup, c.title); !ok {
+			t.Fatalf("metered %v: no choices of %q: %q", c.metered, c.title, tt.Texts())
+		}
+		if got := chosenRadio(tt); !slices.Equal(got, []string{c.first}) {
+			t.Errorf("metered %v: at first, %q is chosen, not %q", c.metered, got, c.first)
+		}
+		clickRole(t, s, tt, ui.RoleRadio, c.choose)
+		tt.Frame()
+		if set := s.svc.Preferences.Get(); set.ServerQuality != c.quality || set.ServerQualityOnMetered != c.meteredQuality {
+			t.Errorf("metered %v: %s saved %d, and %d on metered", c.metered, c.choose, set.ServerQuality, set.ServerQualityOnMetered)
+		}
+		if got := chosenRadio(tt); !slices.Equal(got, []string{c.choose}) {
+			t.Errorf("metered %v: after %s, %q is chosen", c.metered, c.choose, got)
+		}
 	}
 }
 

@@ -69,8 +69,9 @@ resolver and the engine hold.
   the player bar, and from the palette. It reads no file: `NowQuality` gives
   the audio, and `Player.NowPlays` what the engine and the output make of it,
   which `outputLine` words. `choicesOf` tells which choices a source has.
-  They set `Quality`, or `QualityOnMetered` while `App.Metered` says so, which
-  `App.OnMetered` tells of as it changes. What a choice brings, as High's line,
+  They set `Quality` or `ServerQuality`, or `QualityOnMetered` or
+  `ServerQualityOnMetered` while the connection is metered, as the window's
+  `metered` signal has it (`followMetered`). What a choice brings, as High's line,
   shows beside the radio buttons, which are made again only for another source
   or connection, so that they keep the focus.
 - **The quality of what plays** (`nowquality.go`) is kept as it changes,

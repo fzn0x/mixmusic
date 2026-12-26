@@ -4,8 +4,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/egoist/mygo/ui"
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/settings"
 )
 
 // TestServerForm offers to sign in to a music server between YouTube Music
@@ -47,6 +49,69 @@ func TestServerSignedInGroup(t *testing.T) {
 	}
 	if strings.Contains(got, "Password or API key") {
 		t.Errorf("the form shows signed in: %q", got)
+	}
+}
+
+// TestQualityOnMeteredRows chooses the quality of the music server's songs,
+// and of music videos, over a metered connection, which on a phone is its
+// mobile data: at first the other connections', then those offered, and a
+// height chosen in the menu beside the video button (#1620).
+func TestQualityOnMeteredRows(t *testing.T) {
+	for name, phone := range map[string]bool{"computer": false, "phone": true} {
+		t.Run(name, func(t *testing.T) {
+			defer func(was bool) { onPhone = was }(onPhone)
+			onPhone = phone
+			server, video := "Server quality on a metered connection", "Video quality on a metered connection"
+			if phone {
+				server, video = "Server quality on mobile data", "Video quality on mobile data"
+			}
+			s := newTestShell(t)
+			s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{Server: app.ServerAccount{SignedIn: true,
+				Kind: app.ServerSubsonic, Name: "Navidrome", User: "alice"}}}
+			tt := testerOf(t, s, map[bool]int{true: 390, false: 1280}[phone], 6000)
+			pick := func(row, was, choice string) settings.Settings {
+				t.Helper()
+				if got := qualityChosen(tt, row); got != was {
+					t.Errorf("%s shows %q, not %q", row, got, was)
+				}
+				clickRole(t, s, tt, ui.RolePopUpButton, row)
+				click(t, s, tt, choice)
+				drain(s)
+				tt.Frame()
+				if got := qualityChosen(tt, row); got != choice {
+					t.Errorf("%s shows %q after %q", row, got, choice)
+				}
+				return s.svc.Preferences.Get()
+			}
+			show(s, tt, settingsPath("accounts", ""))
+			// The other choices are in Server quality's own row too, so the
+			// keys choose the third.
+			clickRole(t, s, tt, ui.RolePopUpButton, server)
+			for _, key := range []ui.Key{ui.KeyDown, ui.KeyDown, ui.KeyEnter} {
+				tt.Key(0, key)
+			}
+			drain(s)
+			tt.Frame()
+			if set := s.svc.Preferences.Get(); set.ServerQualityOnMetered != 192 || set.ServerQuality != 0 || qualityChosen(tt, server) != "192 kbit/s" {
+				t.Errorf("192 kbit/s saved %d, and %d on other connections; the row shows %q", set.ServerQualityOnMetered, set.ServerQuality, qualityChosen(tt, server))
+			}
+			if set := pick(server, "192 kbit/s", "Same as Server quality"); set.ServerQualityOnMetered != 0 {
+				t.Errorf("Same saved %d", set.ServerQualityOnMetered)
+			}
+			show(s, tt, settingsPath("playback", ""))
+			if set := pick(video, "Same as Video quality", "480p"); set.MusicVideoQualityOnMetered != 480 || set.MusicVideoQuality != 0 {
+				t.Errorf("480p saved %d, and %d on other connections", set.MusicVideoQualityOnMetered, set.MusicVideoQuality)
+			}
+			if set := pick(video, "480p", "Smallest"); set.MusicVideoQualityOnMetered != 144 {
+				t.Errorf("Smallest saved %d", set.MusicVideoQualityOnMetered)
+			}
+			s.setMeteredVideoQuality(1080)
+			drain(s)
+			tt.Frame()
+			if set := pick(video, "1080p", "Same as Video quality"); set.MusicVideoQualityOnMetered != 0 {
+				t.Errorf("Same saved %d", set.MusicVideoQualityOnMetered)
+			}
+		})
 	}
 }
 

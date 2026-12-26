@@ -53,6 +53,9 @@ type signals struct {
 	keptTick *ui.Signal[int]
 	cacheNow *ui.Signal[*stream.CacheSnapshot]
 	localVer *ui.Signal[int]
+	// metered is whether the connection is metered, as a phone's mobile data,
+	// which some settings have values of their own for.
+	metered *ui.Signal[bool]
 	// identifyVer counts what song recognition told (app.OnIdentify).
 	identifyVer *ui.Signal[int]
 	// qualityVer counts the changes of the quality of what plays
@@ -128,6 +131,7 @@ func (s *shell) newSignals() {
 	s.keptTick = ui.NewSignal(0)
 	s.cacheNow = ui.NewSignal[*stream.CacheSnapshot](nil)
 	s.localVer = ui.NewSignal(0)
+	s.metered = ui.NewSignal(false)
 	s.identifyVer = ui.NewSignal(0)
 	s.qualityVer = ui.NewSignal(0)
 	s.loadsVer = ui.NewSignal(uint64(0))
@@ -242,6 +246,18 @@ func (s *shell) keptChanged() {
 func (s *shell) cacheChanged() {
 	s.cacheSnap = s.svc.System.CacheSnapshot()
 	s.cacheNow.Set(s.cacheSnap)
+}
+
+// followMetered shows what follows from the connection as it turns metered, or
+// no longer is, as of, the app, tells.
+func (s *shell) followMetered(of interface {
+	Metered() bool
+	OnMetered(fn func()) (cancel func())
+}) func() {
+	read := func() { s.metered.Set(of.Metered()) }
+	stop := of.OnMetered(func() { s.update(read) })
+	read()
+	return stop
 }
 
 // followLibrary shows what changes in the library in the page shown, the

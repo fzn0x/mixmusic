@@ -111,7 +111,8 @@ sources of music plugins add (#918) take it too, as
 - **The windows** (`settings_server.go`, `librarysources.go`): Settings ›
   Accounts › Music server, between YouTube Music and Last.fm, with Test,
   sign in, sign out and Server quality (`settings.Accounts.ServerQuality`,
-  0 for the original, or 320, 192 or 128); Library › Music server, which
+  0 for the original, or 320, 192 or 128), and the same over a metered
+  connection (`ServerQualityOnMetered`, 0 for Server quality's); Library › Music server, which
   `serviceLibrary` draws as a service's library, with Shuffle all, the
   shelves and the starred songs; and the server's section of search.
 

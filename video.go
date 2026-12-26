@@ -319,6 +319,9 @@ type videoView struct {
 	// their cover, and played those whose picture the user asked for while
 	// the system asks for less motion.
 	broken, played map[string]bool
+	// unloaded holds those of broken whose stream didn't load, which are
+	// asked for again once the network is back.
+	unloaded map[string]bool
 	// want is what the frame built wants the page to do, built whether it
 	// built the picture, and shown whether the frame before did; sent is
 	// what the page was told last, and lastSrc the picture it plays, of
@@ -343,9 +346,9 @@ type videoView struct {
 	lift float32
 	// keep closes the web view once no picture showed for videoKeep.
 	keep *time.Timer
-	// stepped holds, by track, the height a picture that didn't play
-	// stepped down to, once (#602).
-	stepped map[string]int
+	// stepped holds the heights pictures that didn't play stepped down to,
+	// once each (#602).
+	stepped map[steppedFrom]int
 	// display is the work area of the main window's display, in DIPs, as
 	// read at the scale of displayAt, which the larger view's largest
 	// frame is of.
@@ -399,7 +402,7 @@ func (s *shell) inSight() func() bool {
 }
 
 // changed has the sleeve that shows the picture made again, and gone what
-// could show it, as none does from now on.
+// could show it, as none does from now on, or one may again.
 func (v *videoView) changed() { v.ver.Set(v.ver.Peek() + 1) }
 func (v *videoView) gone()    { v.off.Set(v.off.Peek() + 1) }
 
@@ -440,12 +443,24 @@ func (s *shell) followPicture() {
 
 // videoAsk is what the stream of a picture is picked for: the view, the
 // larger or the full-screen player's (#605) or the mini player's video
-// window's (#685), and the height the user chose, or 0 for Auto.
+// window's (#685), and the height, or 0 for Auto.
 type videoAsk struct {
 	larger bool
 	full   bool
 	window bool
 	lines  int
+	// chosen is the height the user chose, or 0 for Auto, which lines is but
+	// for a picture that stepped down from it.
+	chosen int
+	// saver has data saver play the smallest, whatever was chosen.
+	saver bool
+}
+
+// steppedFrom is the picture of a recording at the height the user chose, or 0
+// for Auto, which didn't play.
+type steppedFrom struct {
+	id     string
+	chosen int
 }
 
 // videoDisplay gives the size of the work area of the display the main
@@ -626,7 +641,7 @@ func (s *shell) videoSleeveOf(t, rec media.Track, boxW, boxH float32, larger boo
 	// is made again once it shows.
 	seen := s.inSight()
 	if asked {
-		res = s.videoSource(rec, ask, seen)
+		res, ask = s.videoSource(rec, ask, seen)
 	}
 	if res != nil && res.done && res.err == nil {
 		src = &res.value
@@ -661,6 +676,10 @@ func (s *shell) videoSleeveOf(t, rec media.Track, boxW, boxH float32, larger boo
 		case src == nil:
 			if res != nil && res.done {
 				s.videoFailed(rec, errorText(res.err))
+				if v.unloaded == nil {
+					v.unloaded = map[string]bool{}
+				}
+				v.unloaded[rec.ID] = true
 			}
 			return
 		}
@@ -720,40 +739,51 @@ func (s *shell) videoSleeveOf(t, rec media.Track, boxW, boxH float32, larger boo
 	})
 }
 
+// videoSaver tells whether data saver has the picture play its smallest. Tests
+// replace it.
+var videoSaver = (*app.System).VideoSaver
+
 // videoAskOf is what the stream of rec's picture is picked for in the
 // view larger tells, or the full-screen player's while it shows: the
-// height the user chose, or, for a picture that didn't play at another,
-// the one it stepped down to.
+// height the user chose for the connection there is, or, for a picture that
+// didn't play at that, the one it stepped down to. What shows it is made again
+// as the connection changes.
 func (s *shell) videoAskOf(rec media.Track, larger bool) videoAsk {
-	lines := s.set.MusicVideoQuality
-	if n := s.video.stepped[rec.ID]; n > 0 {
-		lines = n
+	chosen, _ := s.set.MusicVideoQualityIn(s.metered.Get())
+	ask := videoAsk{larger: larger, full: s.full.open, window: s.isMini() && s.mini.video, lines: chosen, chosen: chosen,
+		saver: videoSaver(s.svc.System, s.set)}
+	if n := s.video.stepped[steppedFrom{rec.ID, chosen}]; n > 0 {
+		ask.lines = n
 	}
-	return videoAsk{larger: larger, full: s.full.open, window: s.isMini() && s.mini.video, lines: lines}
+	return ask
 }
 
 // videoSource returns the stream of the picture of rec for the page, as
-// ask says, once the page told the codecs it plays and a frame the
+// ask says, and what it was picked for: ask, or, for the picture that plays on
+// while that loads, what that one was. It comes once the page told the codecs it plays and a frame the
 // window's pixels: nil until then. On Auto, it is chosen for the view's
 // largest frame, so that a window resized keeps it; another view, or
 // another height, fetches it again.
-func (s *shell) videoSource(rec media.Track, ask videoAsk, seen func() bool) *loaded[app.VideoSource] {
+func (s *shell) videoSource(rec media.Track, ask videoAsk, seen func() bool) (*loaded[app.VideoSource], videoAsk) {
 	v := &s.video
 	if v.view == nil || len(v.families) == 0 || s.pixelScale <= 0 {
-		return nil
+		return nil, ask
 	}
 	pw, ph := s.videoPixels(rec, ask)
 	// A stream of the size wanted, or larger, goes on, as on a display of
 	// fewer pixels than the one it was asked for: another would stop the
 	// picture while it loads.
 	if l := v.lastSrc; l != nil && v.lastTrack == rec.ID && v.lastAsk == ask && !l.Loop && l.Width >= pw && l.Height >= ph {
-		return &loaded[app.VideoSource]{done: true, value: *l}
+		return &loaded[app.VideoSource]{done: true, value: *l}, ask
 	}
 	families := v.families
 	key := videoKey(rec.ID, ask.lines, pw, ph)
+	if ask.saver {
+		key += ":saver"
+	}
 	if s.loads[key] == nil {
 		if !seen() {
-			return nil
+			return nil, ask
 		}
 		if !v.shown {
 			// The web view waits for this stream as long as for any.
@@ -770,9 +800,28 @@ func (s *shell) videoSource(rec media.Track, ask videoAsk, seen func() bool) *lo
 	// On a display of another scale, the picture that plays goes on while
 	// the stream for the new size loads, and if it can't (#764).
 	if (!l.done || l.err != nil) && v.lastSrc != nil && v.lastTrack == rec.ID {
-		return &loaded[app.VideoSource]{done: true, value: *v.lastSrc}
+		return &loaded[app.VideoSource]{done: true, value: *v.lastSrc}, v.lastAsk
 	}
-	return l
+	return l, ask
+}
+
+// askVideosAgain has the pictures that didn't load, as the connection changed or
+// went, load again, once the network answers.
+func (s *shell) askVideosAgain() {
+	for key, l := range s.loads {
+		if l, ok := l.(*loaded[app.VideoSource]); ok && (!l.done || l.err != nil) {
+			s.forget(key)
+		}
+	}
+	v := &s.video
+	if len(v.unloaded) == 0 {
+		return
+	}
+	for id := range v.unloaded {
+		delete(v.broken, id)
+	}
+	clear(v.unloaded)
+	v.gone()
 }
 
 // videoKey is the key of the stream of the picture of the recording id,
@@ -1060,19 +1109,23 @@ func (s *shell) videoBroke(rec media.Track, src app.VideoSource, why string) {
 			lower = n
 		}
 	}
-	if lower == 0 || src.Saver || v.stepped[rec.ID] > 0 {
+	from := steppedFrom{rec.ID, v.lastAsk.chosen}
+	if lower == 0 || src.Saver || v.stepped[from] > 0 {
 		s.videoFailed(rec, why)
 		return
 	}
 	if v.stepped == nil {
-		v.stepped = map[string]int{}
+		v.stepped = map[steppedFrom]int{}
 	}
-	v.stepped[rec.ID] = lower
+	v.stepped[from] = lower
 	v.changed()
 	// The picture that broke doesn't stand in while the lower one loads.
 	v.lastSrc = nil
 	log.Printf("mixmusic: the picture of %s at %dp doesn't play: %s; it steps down to %dp", rec.ID, src.Lines, why, lower)
-	s.tell(notice(locales.VideoQualityStepped(heightLabel(src.Lines), heightLabel(lower))))
+	// Unless another height, chosen for the connection there is now, takes over.
+	if chosen, _ := s.set.MusicVideoQualityIn(s.metered.Peek()); chosen == from.chosen {
+		s.tell(notice(locales.VideoQualityStepped(heightLabel(src.Lines), heightLabel(lower))))
+	}
 }
 
 // heightLabel names a height of the pictures of music videos, as 1080p.
@@ -1267,28 +1320,35 @@ func (s *shell) toggleLargerVideo() {
 // videoQualityButton opens the menu of the heights of the picture that
 // shows: Auto, which names the height it plays, and each height the video
 // comes in, in a codec the page plays. It hides while the video comes in
-// one height, or data saver plays its smallest.
+// one height, or data saver plays its smallest. Over a metered connection with
+// a height of its own (#1620), the menu chooses that one, and Same as Video
+// quality takes Auto's place.
 func (s *shell) videoQualityButton() {
-	ui.DynamicOn(s.video.pictured.Get, func(src *app.VideoSource) {
-		if src != nil && !src.Saver && len(src.Heights) > 1 {
-			s.videoQualityMenu(src)
+	type shown struct {
+		src     *app.VideoSource
+		metered bool
+	}
+	ui.DynamicOn(func() shown { return shown{s.video.pictured.Get(), s.metered.Get()} }, func(n shown) {
+		if src := n.src; src != nil && !src.Saver && len(src.Heights) > 1 {
+			s.videoQualityMenu(src, n.metered)
 		}
 	})
 }
 
-// videoQualityMenu is videoQualityButton for the stream src.
-func (s *shell) videoQualityMenu(src *app.VideoSource) {
-	chosen := s.set.MusicVideoQuality
-	label := locales.VideoQualityOf(heightLabel(src.Lines))
-	b := s.iconButton("now-video-quality", "quality", label, chosen > 0, 18)
+// videoQualityMenu is videoQualityButton for the stream src, over a connection
+// that is metered or not.
+func (s *shell) videoQualityMenu(src *app.VideoSource, metered bool) {
+	lines, _ := s.set.MusicVideoQualityIn(metered)
+	b := s.iconButton("now-video-quality", "quality", locales.VideoQualityOf(heightLabel(src.Lines)), lines > 0, 18)
 	s.menuOn(b, func(m *ui.Menu) {
-		m.Item(locales.VideoQualityAutoAt(heightLabel(src.Lines))).Radio(chosen == 0).OnClick(func() {
-			s.setVideoQuality(0)
-		})
+		chosen, metered := s.set.MusicVideoQualityIn(metered)
+		first, set := locales.VideoQualityAutoAt(heightLabel(src.Lines)), s.setVideoQuality
+		if metered {
+			first, set = locales.VideosQualitySame(), s.setMeteredVideoQuality
+		}
+		m.Item(first).Radio(chosen == 0).OnClick(func() { set(0) })
 		for _, n := range src.Heights {
-			m.Item(heightLabel(n)).Radio(chosen == n).OnClick(func() {
-				s.setVideoQuality(n)
-			})
+			m.Item(heightLabel(n)).Radio(chosen == n).OnClick(func() { set(n) })
 		}
 	})
 }
@@ -1298,6 +1358,14 @@ func (s *shell) videoQualityMenu(src *app.VideoSource) {
 // heights pictures stepped down to are forgotten.
 func (s *shell) setVideoQuality(lines int) {
 	s.set.MusicVideoQuality = lines
+	s.video.stepped = nil
+	s.save()
+}
+
+// setMeteredVideoQuality is setVideoQuality of the height over a metered
+// connection, or 0 for Video quality's.
+func (s *shell) setMeteredVideoQuality(lines int) {
+	s.set.MusicVideoQualityOnMetered = lines
 	s.video.stepped = nil
 	s.save()
 }

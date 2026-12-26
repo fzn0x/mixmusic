@@ -12,11 +12,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/fzn0x/mixmusic/internal/downloads"
 	"github.com/fzn0x/mixmusic/internal/jellyfin/jellyfintest"
 	"github.com/fzn0x/mixmusic/internal/library"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/internal/sources"
 	"github.com/fzn0x/mixmusic/internal/spotify"
 	"github.com/fzn0x/mixmusic/internal/stream"
 	"github.com/fzn0x/mixmusic/internal/subsonic/subsonictest"
@@ -252,6 +254,105 @@ func TestServerQuality(t *testing.T) {
 	last := calls[len(calls)-1]
 	if last.Method != "stream" || last.Params["format"][0] != "opus" || last.Params["maxBitRate"][0] != "128" {
 		t.Errorf("streamed %+v", last)
+	}
+}
+
+// TestServerQualityOnMetered streams a server's track, over a metered
+// connection, in the quality chosen for it, and plays a copy the cache keeps in
+// any quality there, which its mark tells too (#1620).
+func TestServerQualityOnMetered(t *testing.T) {
+	srv := subsonictest.New("alice", "sesame")
+	defer srv.Close()
+	a, _ := serverApp(t, func(s *settings.Settings) { s.ServerQualityOnMetered = 128 })
+	a.opts.CacheDir = t.TempDir()
+	a.downloads = downloads.Open(filepath.Join(t.TempDir(), "downloads"), downloads.Options{})
+	t.Cleanup(a.downloads.Close)
+	signIn(t, a, srv)
+	ctx := context.Background()
+	flac := media.Track{ID: "srv:s1", Source: media.SourceServer}
+	play := func() (cached bool, asked string) {
+		t.Helper()
+		before := len(srv.Calls())
+		src, err := (&Player{a}).Prepare(ctx, flac)
+		if err != nil {
+			t.Fatal(err)
+		}
+		a.noteCached(flac, src, nil)
+		r, err := a.openNative(ctx, src.URL, func() bool { return false })
+		if err != nil {
+			t.Fatal(err)
+		}
+		io.ReadAll(r)
+		r.Close()
+		// Track info tells of what plays, once the connection changed too.
+		now, metered := playerSource(src), a.metered.Load()
+		info := infoOf(t, a, flac, &now)
+		a.metered.Store(!metered)
+		since := infoOf(t, a, flac, &now)
+		a.metered.Store(metered)
+		if (info.File != nil) != src.Cached || (since.File != nil) != src.Cached || *info.Server != *since.Server {
+			t.Errorf("Track info tells of the file %+v and the server's %+v, then of %+v and %+v", info.File, info.Server, since.File, since.Server)
+		}
+		for _, c := range srv.Calls()[before:] {
+			if c.Method == "stream" {
+				asked = strings.Join(c.Params["maxBitRate"], "")
+				if asked == "" {
+					asked = "original"
+				}
+			}
+		}
+		return src.Cached, asked
+	}
+	c := a.serverConnection()
+	file, small := serverCacheKey(c, "s1", sources.Original), serverCacheKey(c, "s1", sources.Low)
+	// marked tells the track's mark, once the cache holds key alone.
+	marked := func(key string) bool {
+		t.Helper()
+		snap := waitAppCache(t, &System{a}, key, func(s *stream.CacheSnapshot) bool { return s.Has(key) && s.Has(file) != s.Has(small) })
+		_, looked := (&System{a}).TrackCacheKeys(flac, nil, snap, a.settings.Get())
+		return snap.Has(looked)
+	}
+	a.metered.Store(true)
+	if cached, asked := play(); cached || asked != "128" {
+		t.Errorf("over a metered connection it plays from the cache %v, or asks for %q", cached, asked)
+	}
+	if !marked(small) {
+		t.Error("its transcode doesn't mark it as kept")
+	}
+	a.metered.Store(false)
+	if marked(small) {
+		t.Error("off it, a transcode marks the track as kept")
+	}
+	if cached, asked := play(); cached || asked != "original" {
+		t.Errorf("off it, it plays from the cache %v, or asks for %q", cached, asked)
+	}
+	// Both are kept now, and the list shows the track once.
+	eventually(t, "both copies, recorded", func() bool {
+		_, one := a.record(small)
+		_, other := a.record(file)
+		return one && other && a.cache.Has(small) && a.cache.Has(file)
+	})
+	if got := (&Downloads{a}).Cached(); len(got) != 1 || got[0].ID != flac.ID {
+		t.Errorf("the cache lists %+v", got)
+	}
+	a.cache.Remove(small)
+	a.metered.Store(true)
+	if cached, asked := play(); !cached || asked != "" || !marked(file) {
+		t.Errorf("with the file kept, over a metered connection it plays from the cache %v, marked %v, or asks for %q", cached, marked(file), asked)
+	}
+	if got := a.cachedKey(flac); got != file {
+		t.Errorf("its lyrics are looked for by %q, not the copy's %q", got, file)
+	}
+	// Where no quality was chosen for it, it's as any connection.
+	if err := a.settings.Update(func(s *settings.Settings) error { s.ServerQuality, s.ServerQualityOnMetered = 128, 0; return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if cached, asked := play(); cached || asked != "128" {
+		t.Errorf("with Same as Server quality, it plays from the cache %v, or asks for %q", cached, asked)
+	}
+	a.cache.Remove(small)
+	if marked(file) {
+		t.Error("the file, which doesn't play, marks the track as kept")
 	}
 }
 

@@ -245,6 +245,11 @@ type Playback struct {
 	// 1080 for 1080p, one of VideoQualities: Video quality (#602). At 0,
 	// Auto, each is picked for its frame.
 	MusicVideoQuality int `json:"musicVideoQuality"`
+	// MusicVideoQualityOnMetered is MusicVideoQuality over a metered
+	// connection, as a phone's mobile data (#1620): at 0, Same as Video
+	// quality, at first, it takes MusicVideoQuality's. MusicVideoQualityIn
+	// reads it.
+	MusicVideoQualityOnMetered int `json:"musicVideoQualityOnMetered"`
 	// MusicVideoLyrics lays the line sung over the foot of the picture of
 	// music videos: Lyrics on the video (#602). It is on at first.
 	MusicVideoLyrics bool `json:"musicVideoLyrics"`
@@ -341,6 +346,9 @@ func (p Playback) clean(d Playback) Playback {
 	if !slices.Contains(VideoQualities, p.MusicVideoQuality) {
 		p.MusicVideoQuality = 0
 	}
+	if !slices.Contains(VideoQualities, p.MusicVideoQualityOnMetered) {
+		p.MusicVideoQualityOnMetered = 0
+	}
 	p.Crossfade = min(max(p.Crossfade, 0), MaxCrossfade)
 	p.CrossfadeExact = p.CrossfadeSecs()
 	p.Crossfade = int(p.CrossfadeExact)
@@ -403,6 +411,25 @@ var audioLanguageRe = regexp.MustCompile(`^([a-z]{2}(-[A-Z][a-z]{3})?)?$`)
 // VideoQualities are the heights of the pictures of music videos Video
 // quality offers beside Auto, from the largest down, as 1080 for 1080p.
 var VideoQualities = []int{2160, 1440, 1080, 720, 480, 360, 240, 144}
+
+// VideoSmallest is the least of VideoQualities: a video without it plays its
+// smallest picture.
+const VideoSmallest = 144
+
+// VideoQualitiesOnMetered are the heights Video quality on a metered
+// connection offers, after Same as Video quality (#1620): the quality menu
+// beside the video button chooses any of VideoQualities for it.
+var VideoQualitiesOnMetered = []int{720, 480, 360, VideoSmallest}
+
+// MusicVideoQualityIn returns the height of the pictures of music videos over
+// a metered connection, or another, 0 for Auto, and whether it was chosen for
+// a metered one, which data saver leaves as it is.
+func (p Playback) MusicVideoQualityIn(metered bool) (lines int, chosen bool) {
+	if metered && p.MusicVideoQualityOnMetered > 0 {
+		return p.MusicVideoQualityOnMetered, true
+	}
+	return p.MusicVideoQuality, false
+}
 
 // AutomixBarChoices are the longest blends Automix offers, in bars.
 var AutomixBarChoices = []int{4, 8, 16, 32}

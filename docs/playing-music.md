@@ -448,7 +448,8 @@ A song of YouTube Music, a recording of audio, can have an official music video.
 While the picture shows, three more buttons sit beside the video button:
 
 - **Larger view** widens the picture to the width of the page, at its own shape and no taller than the window, with the title, the controls and the lyrics under it. Press it again for the square beside them. The command "Larger view" does the same, and the choice stays for later videos. A phone's now playing sheet has no larger view.
-- **Video quality** opens a menu of the heights the video comes in, from 144p up to 2160p, in a codec your system's web view plays, and **Auto**, which names the height it plays. Settings › Playback › Music videos has the same choice as **Video quality**. The menu hides for a video of one height, and with data saver, which always plays the smallest picture.
+- **Video quality** opens a menu of the heights the video comes in, from 144p up to 2160p, in a codec your system's web view plays, and **Auto**, which names the height it plays. Settings › Playback › Music videos has the same choice as **Video quality**. The menu hides for a video of one height, and with data saver, which plays the smallest picture.
+- **Video quality on mobile data**, on a phone or a tablet, or **on a metered connection** on a computer, under Video quality in Settings: 720p, 480p, 360p or Smallest, or **Same as Video quality**, as at first. A height chosen there plays over such a connection with data saver on too, and the menu beside the video then chooses it, with Same as Video quality in Auto's place.
 - **Lyrics on the video**, on at first, lays the line sung now over the picture's foot, lit word by word where the lyrics have the words' times, with its translation or its Latin letters under it while the lyrics show them, and, for each song's first 5 seconds, the credit of the lyrics, as the lyrics panel writes it. Songs whose lyrics aren't synced show none there. The choice stays for later videos, and applies wherever the picture shows, a phone's sheet too.
 
 How Video quality picks:
@@ -631,7 +632,7 @@ There's no choice of lossless audio, nor of kHz: YouTube Music has no lossless a
 ### Data saver
 
 - It plays the smallest audio YouTube offers for each track, and a live stream's 22 kHz stream. For the few videos that also come in YouTube's stable-volume version, which is no smaller and squeezes the sound, it plays the original.
-- The picture of music videos takes its lowest quality, whatever Video quality says.
+- The picture of music videos takes its lowest quality, whatever Video quality says, unless you chose a height for [the connection](#the-picture-of-music-videos) there is.
 - Tracks play in stereo, with [5.1 surround](audio-engine.md#surround-sound) on too: a 5.1 mix takes 384 kbit/s. One kept in the offline cache still plays.
 
 ## Play audio as your account

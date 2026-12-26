@@ -349,7 +349,13 @@ the row was before 0.5.17, is written still, for an older MixMusic, and
 read of a file without `QualityOnMetered` (`Playback.OnMetered`). A
 phone's best is Normal, as it never asks as the account: its page offers
 no High, and `streamQuality` gives the resolver one quality for both, so
-that the streams found stay as it leaves the Wi-Fi. The moving covers'
+that the streams found stay as it leaves the Wi-Fi. Music videos and the
+music server have such a row of their own (#1620):
+`MusicVideoQualityOnMetered` and `ServerQualityOnMetered`, 0 for the same
+as elsewhere, which `MusicVideoQualityIn` and `ServerQualityIn` read. A
+height chosen there goes before data saver (`videoSaver`), and with a
+quality chosen there, any copy of a server's track the cache keeps plays
+(`meteredCopies`). The moving covers'
 clips wait out a metered connection already.
 
 Spotify's sign-in through the developer API (#899) opens Spotify's page in

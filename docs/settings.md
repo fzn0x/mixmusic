@@ -201,6 +201,7 @@ See [the picture of music videos](playing-music.md#the-picture-of-music-videos).
 
 - **Show the video of music videos**, on the now playing page.
 - **Video quality**: Auto, the default, or a height from 2160p to 144p.
+- **Video quality on a metered connection**, or **on mobile data** on a phone or a tablet (Same as Video quality at first, 720p, 480p, 360p or Smallest).
 - **[Hide music videos](playing-music.md#hiding-music-videos-and-shorts-playlists)**: they don't show where the services list music, and the queue passes over them; one you pick still plays. Off at first.
 - **Hide YouTube Shorts playlists**, out of Home and the search. Off at first.
 - **Hide comments**, on phones and tablets: Now playing shows no [comments](playing-music.md#comments). Off at first.

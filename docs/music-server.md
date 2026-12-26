@@ -81,6 +81,13 @@ plays as a transcode the server makes.
   is. A transcode comes as the server makes it: it plays once it came
   whole, and seeks within it then.
 
+**Server quality on mobile data**, on a phone or a tablet, or **on a
+metered connection** on a computer, chooses a transcode for such a
+connection, as a phone's hotspot: 320, 192 or 128 kbit/s, or **Same as
+Server quality**, as at first. MixMusic changes from one to the other as
+the connection does, from the next track. With one chosen, a track the
+offline cache keeps plays from there meanwhile, at any quality.
+
 A track whose audio came whole, as it does
 while it plays, joins the [offline cache](library.md#the-offline-cache),
 and plays from it from then on, without the server, at the quality it

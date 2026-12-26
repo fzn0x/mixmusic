@@ -404,8 +404,9 @@ videos, or press the video button by the transport while one plays.
   picture. A height chosen in Video quality picks the picture of that
   height, in the first codec that has it, or else the nearest lower one;
   heights are named as YouTube names them, a picture of 1920 × 800 being
-  1080p. With data saver, the smallest. Its stream proxy serves it to the
-  page a part at a time, as the index at the start of the stream tells.
+  1080p. Over a metered connection it's the height chosen for that, if one
+  is. With data saver, else, the smallest. Its stream proxy serves it to
+  the page a part at a time, as the index at the start of the stream tells.
 - **What it costs.** About 3 MB a minute more than the sound at 360p,
   under 1 MB with data saver, about 9 MB at 1080p and 100 MB at 2160p,
   more at 60 frames a second

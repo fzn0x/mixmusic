@@ -214,6 +214,29 @@ sending `AUTOMIX_SETTING_NORMAL` (`youtube.TunerValue`).
   loads its new address from where it is, as 5.1 switches. The choice
   goes once another entry is the current one; a change of the settings'
   Audio language switches an entry no one chose a track of.
+- **Another quality** (`anotherquality.go`, #1619): as the user chooses
+  one, or another format, `QualityChosen` has the app find the current
+  entry's audio in it (`Qualities.AnotherQuality`), `qualitySettles` after
+  the last choice, while the entry plays on. The engine then loads the new
+  address from where the entry is, playing or paused as it is (one that
+  ended, with nothing after it, waits), after a crossfade under way, and
+  not in the entry's last seconds (`qualityLast`), as the next one is
+  ready by then. The part an A-B loop repeats goes on, as it does whenever
+  the engine loads the entry again where it was (`loopOn`), unless the
+  entry waited for the network. An address
+  tells the quality of its stream (`?quality=saver`, none for Normal, and
+  `format=aac`, none for Opus: `streamIn` in the app), as the engine and
+  `withTold` tell two streams apart by it; the proxy goes by the path
+  alone. What can't be found leaves the entry as it plays, and a notice
+  says so: also High that the account is refused (`Resolver.WantsBest`,
+  and `Proxy.Another`, which asks YouTube for the first byte), while an
+  entry at data saver goes on in Normal then, and a dub
+  that only the original is found of. The app looks again once the audio
+  is found, as the song may be kept, or play on a cast device or to a
+  room's guests, by then: it stays. Another entry or audio track, or a
+  stop, drops the search. The next entry is prepared again in any case. A
+  quality that comes with another connection searches nothing
+  (`followQuality`).
 - **Failures** (`failures.go`): the player keeps the last 10 tracks that
   couldn't play, until MixMusic quits (`Failures`, `FailureOf`), and the
   notice of each names its own (`Notice.Failure`). Each holds the steps

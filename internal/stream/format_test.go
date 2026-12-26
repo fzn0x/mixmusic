@@ -310,6 +310,17 @@ func TestProxyPlaysAACOverAnOpusCopy(t *testing.T) {
 	}
 }
 
+// TestAACLeavesAnUnknownCopy plays on a copy whose quality nothing tells, which
+// no stream takes the place of, without a search for its AAC at each play.
+func TestAACLeavesAnUnknownCopy(t *testing.T) {
+	p := raisedTo(t, QualityNormal)
+	inAAC(t, p)
+	p.SetFormat(FormatAAC)
+	if !p.Cache.Put(testID, "audio/webm", []byte("no audio")) || p.Low(testID) {
+		t.Error("a copy of an unknown quality is low")
+	}
+}
+
 // TestStreamInAACIsNotTheCopy tells a song that plays in AAC from the stream
 // from the cache's copy in Opus beside it, once Automatic is chosen as it
 // plays too.

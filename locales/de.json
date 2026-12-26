@@ -3393,7 +3393,7 @@
   "playlistGapCantPlay": "{n, plural, one {{noun, select, mix {# der Einträge dieses Mixes kann hier nicht spielen: {kinds}.} playlist {# der Einträge dieser Playlist kann hier nicht spielen: {kinds}.} other {# der Einträge dieser Liste kann hier nicht spielen: {kinds}.}}} other {{noun, select, mix {# der Einträge dieses Mixes können hier nicht spielen: {kinds}.} playlist {# der Einträge dieser Playlist können hier nicht spielen: {kinds}.} other {# der Einträge dieser Liste können hier nicht spielen: {kinds}.}}}}",
   "playlistGapEpisodes": "{count, plural, one {# Folge} other {# Folgen}}",
   "playlistGapGone": "{count, plural, one {# entfernter oder nicht verfügbarer Eintrag} other {# entfernte oder nicht verfügbare Einträge}}",
-  "playlistGapHidden": "{count, plural, one {# expliziter Song ist} other {# explizite Songs sind}} durch deine Einstellungen ausgeblendet.",
+  "playlistGapHiddenBy": "Durch „{setting}“ in den Einstellungen ausgeblendet: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# lokale Datei} other {# lokale Dateien}}",
   "playlistGapShort": "{noun, select, mix {Nur {n} der {count, plural, one {# Titel} other {# Titel}} dieses Mixes stammen von YouTube Music.} playlist {Nur {n} der {count, plural, one {# Titel} other {# Titel}} dieser Playlist stammen von YouTube Music.} other {Nur {n} der {count, plural, one {# Titel} other {# Titel}} dieser Liste stammen von YouTube Music.}}",
   "playlistImportAskMessage": "Der laufende Import wird beendet, und was er gefunden hat, wird verworfen.",

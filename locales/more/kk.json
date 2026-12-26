@@ -3392,7 +3392,7 @@
   "playlistGapCantPlay": "{n, plural, one {Осы {noun, select, mix {микстің} playlist {ойнату тізімінің} other {тізімнің}} # элементін мұнда ойнату мүмкін емес: {kinds}.} other {Осы {noun, select, mix {микстің} playlist {ойнату тізімінің} other {тізімнің}} # элементін мұнда ойнату мүмкін емес: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# эпизод} other {# эпизод}}",
   "playlistGapGone": "{count, plural, one {# жойылған немесе қолжетімсіз элемент} other {# жойылған немесе қолжетімсіз элемент}}",
-  "playlistGapHidden": "{count, plural, one {# әдепсіз ән} other {# әдепсіз ән}} параметрлеріңіз бойынша жасырылған.",
+  "playlistGapHiddenBy": "Параметрлердегі «{setting}» бойынша жасырылған: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# жергілікті файл} other {# жергілікті файл}}",
   "playlistGapShort": "Осы {noun, select, mix {микстің} playlist {ойнату тізімінің} other {тізімнің}} {count, plural, one {# трегінің} other {# трегінің}} тек {n} YouTube Music-тен келді.",
   "playlistImportAskMessage": "Жүріп жатқан импорт тоқтайды, ал оның тапқаны жойылады.",

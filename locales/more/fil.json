@@ -3392,7 +3392,7 @@
   "playlistGapCantPlay": "{n, plural, one {# sa mga item ng {noun, select, mix {mix} playlist {playlist} other {listahan}} na ito ang hindi mapatugtog dito: {kinds}.} other {# sa mga item ng {noun, select, mix {mix} playlist {playlist} other {listahan}} na ito ang hindi mapatugtog dito: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# episode} other {# episode}}",
   "playlistGapGone": "{count, plural, one {# inalis o hindi available na item} other {# inalis o hindi available na item}}",
-  "playlistGapHidden": "{count, plural, one {# explicit na kanta ang} other {# explicit na kanta ang}} itinago ng mga setting mo.",
+  "playlistGapHiddenBy": "Itinago ng “{setting}” sa mga setting: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# lokal na file} other {# lokal na file}}",
   "playlistGapShort": "{n} lang sa {count, plural, one {# track} other {# track}} ng {noun, select, mix {mix} playlist {playlist} other {listahan}} na ito ang galing sa YouTube Music.",
   "playlistImportAskMessage": "Hihinto ang kasalukuyang import, at mawawala ang mga nahanap nito.",

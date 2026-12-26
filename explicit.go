@@ -119,6 +119,8 @@ type shownList struct {
 	of, shown []media.Track
 	filter    media.Filter
 	asOf      time.Time // the labels it counts
+	// why counts those left out by the reason, once asked (hiddenBy).
+	why map[string]int
 }
 
 // shownPlaylist returns tracks, of the playlist p of key, without those

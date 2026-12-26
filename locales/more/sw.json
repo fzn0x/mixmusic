@@ -3392,7 +3392,7 @@
   "playlistGapCantPlay": "{n, plural, one {Kipengee # cha {noun, select, mix {mchanganyiko huu} playlist {orodha hii ya kucheza} other {orodha hii}} hakiwezi kucheza hapa: {kinds}.} other {Vipengee # vya {noun, select, mix {mchanganyiko huu} playlist {orodha hii ya kucheza} other {orodha hii}} haviwezi kucheza hapa: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {kipindi #} other {vipindi #}}",
   "playlistGapGone": "{count, plural, one {kipengee # kilichoondolewa au kisichopatikana} other {vipengee # vilivyoondolewa au visivyopatikana}}",
-  "playlistGapHidden": "{count, plural, one {Wimbo # wenye maudhui ya watu wazima umefichwa} other {Nyimbo # zenye maudhui ya watu wazima zimefichwa}} na mipangilio yako.",
+  "playlistGapHiddenBy": "Zimefichwa na “{setting}” katika mipangilio: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {faili # la kompyuta hii} other {faili # za kompyuta hii}}",
   "playlistGapShort": "Nyimbo {n} tu kati ya {count, plural, one {wimbo #} other {nyimbo #}} za {noun, select, mix {mchanganyiko huu} playlist {orodha hii ya kucheza} other {orodha hii}} ndizo zimetoka YouTube Music.",
   "playlistImportAskMessage": "Uletaji unaoendelea unasimama, na ulichopata kinaondoka.",

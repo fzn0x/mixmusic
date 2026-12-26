@@ -3393,7 +3393,7 @@
   "playlistGapCantPlay": "{n, plural, one {# elemento {noun, select, mix {desta mestura} playlist {desta lista de reprodución} other {desta lista}} non se pode reproducir aquí: {kinds}.} other {# elementos {noun, select, mix {desta mestura} playlist {desta lista de reprodución} other {desta lista}} non se poden reproducir aquí: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# episodio} other {# episodios}}",
   "playlistGapGone": "{count, plural, one {# elemento eliminado ou non dispoñible} other {# elementos eliminados ou non dispoñibles}}",
-  "playlistGapHidden": "{count, plural, one {# canción explícita está agochada} other {# cancións explícitas están agochadas}} pola túa configuración.",
+  "playlistGapHiddenBy": "Agochados por “{setting}” na configuración: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# ficheiro local} other {# ficheiros locais}}",
   "playlistGapShort": "Só {n} {count, plural, one {da # canción} other {das # cancións}} {noun, select, mix {desta mestura} playlist {desta lista de reprodución} other {desta lista}} viñeron de YouTube Music.",
   "playlistImportAskMessage": "A importación en curso detense e descártase o que atopou.",

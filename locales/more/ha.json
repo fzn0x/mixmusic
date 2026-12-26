@@ -3392,7 +3392,7 @@
   "playlistGapCantPlay": "{n, plural, one {Abu # na wannan {noun, select, mix {haɗin waƙoƙi} playlist {jerin waƙoƙi} other {jeri}} ba zai iya kunnawa a nan ba: {kinds}.} other {Abubuwa # na wannan {noun, select, mix {haɗin waƙoƙi} playlist {jerin waƙoƙi} other {jeri}} ba za su iya kunnawa a nan ba: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {kashi #} other {kashi-kashi #}}",
   "playlistGapGone": "{count, plural, one {abu # da aka cire ko ba ya samuwa} other {abubuwa # da aka cire ko ba sa samuwa}}",
-  "playlistGapHidden": "{count, plural, one {Waƙar batsa # tana ɓoye} other {Waƙoƙin batsa # suna ɓoye}} saboda saitunanka.",
+  "playlistGapHiddenBy": "“{setting}” a cikin saituna ya ɓoye: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {fayil # na kwamfuta} other {fayiloli # na kwamfuta}}",
   "playlistGapShort": "Waƙoƙi {n} kawai daga cikin {count, plural, one {waƙa #} other {waƙoƙi #}} na wannan {noun, select, mix {haɗin waƙoƙi} playlist {jerin waƙoƙi} other {jeri}} suka zo daga YouTube Music.",
   "playlistImportAskMessage": "Shigo da ake yi zai tsaya, kuma abin da ya samu zai tafi.",

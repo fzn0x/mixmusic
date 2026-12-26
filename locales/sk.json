@@ -3393,7 +3393,7 @@
   "playlistGapCantPlay": "{n, plural, one {Tu sa nedá prehrať # položka tohto {noun, select, mix {mixu} playlist {zoznamu skladieb} other {zoznamu}}: {kinds}.} few {Tu sa nedajú prehrať # položky tohto {noun, select, mix {mixu} playlist {zoznamu skladieb} other {zoznamu}}: {kinds}.} many {Tu sa nedá prehrať # položky tohto {noun, select, mix {mixu} playlist {zoznamu skladieb} other {zoznamu}}: {kinds}.} other {Tu sa nedá prehrať # položiek tohto {noun, select, mix {mixu} playlist {zoznamu skladieb} other {zoznamu}}: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# epizóda} few {# epizódy} many {# epizódy} other {# epizód}}",
   "playlistGapGone": "{count, plural, one {# odstránená alebo nedostupná položka} few {# odstránené alebo nedostupné položky} many {# odstránenej alebo nedostupnej položky} other {# odstránených alebo nedostupných položiek}}",
-  "playlistGapHidden": "{count, plural, one {# explicitná skladba je skrytá} few {# explicitné skladby sú skryté} many {# explicitnej skladby je skrytých} other {# explicitných skladieb je skrytých}} vašimi nastaveniami.",
+  "playlistGapHiddenBy": "Skryté voľbou „{setting}“ v nastaveniach: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# lokálny súbor} few {# lokálne súbory} many {# lokálneho súboru} other {# lokálnych súborov}}",
   "playlistGapShort": "Z {count, plural, one {# skladby} few {# skladieb} many {# skladby} other {# skladieb}} tohto {noun, select, mix {mixu} playlist {zoznamu skladieb} other {zoznamu}} pochádza z YouTube Music iba {n}.",
   "playlistImportAskMessage": "Prebiehajúci import sa zastaví a to, čo našiel, sa zahodí.",

@@ -3392,7 +3392,7 @@
   "playlistGapCantPlay": "{n, plural, one {ఈ {noun, select, mix {మిక్స్} playlist {ప్లేలిస్ట్} other {లిస్ట్}}లోని # అంశం ఇక్కడ ప్లే కాదు: {kinds}.} other {ఈ {noun, select, mix {మిక్స్} playlist {ప్లేలిస్ట్} other {లిస్ట్}}లోని # అంశాలు ఇక్కడ ప్లే కావు: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# ఎపిసోడ్} other {# ఎపిసోడ్‌లు}}",
   "playlistGapGone": "{count, plural, one {తీసివేసిన లేదా అందుబాటులో లేని # అంశం} other {తీసివేసిన లేదా అందుబాటులో లేని # అంశాలు}}",
-  "playlistGapHidden": "{count, plural, one {# ఎక్స్‌ప్లిసిట్ పాట మీ సెట్టింగ్‌ల వల్ల దాచబడింది} other {# ఎక్స్‌ప్లిసిట్ పాటలు మీ సెట్టింగ్‌ల వల్ల దాచబడ్డాయి}}.",
+  "playlistGapHiddenBy": "సెట్టింగ్‌లలో “{setting}” వల్ల దాచబడినవి: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# లోకల్ ఫైల్} other {# లోకల్ ఫైల్‌లు}}",
   "playlistGapShort": "ఈ {noun, select, mix {మిక్స్} playlist {ప్లేలిస్ట్} other {లిస్ట్}}లోని {count, plural, one {# ట్రాక్‌లో} other {# ట్రాక్‌లలో}} {n} మాత్రమే YouTube Music నుండి వచ్చాయి.",
   "playlistImportAskMessage": "జరుగుతున్న దిగుమతి ఆగిపోతుంది, అది కనుగొన్నవి పోతాయి.",

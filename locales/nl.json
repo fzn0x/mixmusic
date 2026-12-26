@@ -3393,7 +3393,7 @@
   "playlistGapCantPlay": "{n, plural, one {# item van deze {noun, select, mix {mix} playlist {afspeellijst} other {lijst}} kan hier niet worden afgespeeld: {kinds}.} other {# items van deze {noun, select, mix {mix} playlist {afspeellijst} other {lijst}} kunnen hier niet worden afgespeeld: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# aflevering} other {# afleveringen}}",
   "playlistGapGone": "{count, plural, one {# verwijderd of niet beschikbaar item} other {# verwijderde of niet beschikbare items}}",
-  "playlistGapHidden": "{count, plural, one {# expliciet nummer is} other {# expliciete nummers zijn}} verborgen door je instellingen.",
+  "playlistGapHiddenBy": "Verborgen door “{setting}” in de instellingen: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# lokaal bestand} other {# lokale bestanden}}",
   "playlistGapShort": "Slechts {n} van de {count, plural, one {# nummer} other {# nummers}} van deze {noun, select, mix {mix} playlist {afspeellijst} other {lijst}} kwamen van YouTube Music.",
   "playlistImportAskMessage": "De lopende import stopt en wat die gevonden heeft, verdwijnt.",

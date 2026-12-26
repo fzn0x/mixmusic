@@ -3392,7 +3392,7 @@
   "playlistGapCantPlay": "{n, plural, one {ከዚህ {noun, select, mix {ሚክስ} playlist {ፕሌይሊስት} other {ዝርዝር}} ንጥሎች # እዚህ መጫወት አይችልም፦ {kinds}።} other {ከዚህ {noun, select, mix {ሚክስ} playlist {ፕሌይሊስት} other {ዝርዝር}} ንጥሎች # እዚህ መጫወት አይችሉም፦ {kinds}።}}",
   "playlistGapEpisodes": "{count, plural, one {# ኢፒሶድ} other {# ኢፒሶዶች}}",
   "playlistGapGone": "{count, plural, one {# የተወገደ ወይም የማይገኝ ንጥል} other {# የተወገዱ ወይም የማይገኙ ንጥሎች}}",
-  "playlistGapHidden": "{count, plural, one {# ጸያፍ ዘፈን በቅንብሮችዎ ተደብቋል።} other {# ጸያፍ ዘፈኖች በቅንብሮችዎ ተደብቀዋል።}}",
+  "playlistGapHiddenBy": "በቅንብሮች ውስጥ ባለው “{setting}” የተደበቁ፦ {count}።",
   "playlistGapLocalFiles": "{count, plural, one {# አካባቢያዊ ፋይል} other {# አካባቢያዊ ፋይሎች}}",
   "playlistGapShort": "ከዚህ {noun, select, mix {ሚክስ} playlist {ፕሌይሊስት} other {ዝርዝር}} {count, plural, one {# ትራክ} other {# ትራኮች}} ከYouTube Music የመጡት {n} ብቻ ናቸው።",
   "playlistImportAskMessage": "በሂደት ላይ ያለው ማስመጣት ይቆማል፣ ያገኘውም ይጣላል።",

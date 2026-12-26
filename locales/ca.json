@@ -3393,7 +3393,7 @@
   "playlistGapCantPlay": "{n, plural, one {# element {noun, select, mix {d’aquest mix} playlist {d’aquesta llista de reproducció} other {d’aquesta llista}} no es pot reproduir aquí: {kinds}.} many {# elements {noun, select, mix {d’aquest mix} playlist {d’aquesta llista de reproducció} other {d’aquesta llista}} no es poden reproduir aquí: {kinds}.} other {# elements {noun, select, mix {d’aquest mix} playlist {d’aquesta llista de reproducció} other {d’aquesta llista}} no es poden reproduir aquí: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# episodi} many {# episodis} other {# episodis}}",
   "playlistGapGone": "{count, plural, one {# element eliminat o no disponible} many {# elements eliminats o no disponibles} other {# elements eliminats o no disponibles}}",
-  "playlistGapHidden": "{count, plural, one {# cançó explícita està amagada} many {# cançons explícites estan amagades} other {# cançons explícites estan amagades}} per la teva configuració.",
+  "playlistGapHiddenBy": "Amagats per «{setting}» a la configuració: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# fitxer local} many {# fitxers locals} other {# fitxers locals}}",
   "playlistGapShort": "Només {n} {count, plural, one {de la # cançó} many {de les # cançons} other {de les # cançons}} {noun, select, mix {d’aquest mix} playlist {d’aquesta llista de reproducció} other {d’aquesta llista}} venien de YouTube Music.",
   "playlistImportAskMessage": "La importació en curs s’atura i es descarta el que ha trobat.",

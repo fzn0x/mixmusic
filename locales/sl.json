@@ -3393,7 +3393,7 @@
   "playlistGapCantPlay": "{n, plural, one {# elementa tega {noun, select, mix {miksa} playlist {seznama predvajanja} other {seznama}} tu ni mogoče predvajati: {kinds}.} two {# elementov tega {noun, select, mix {miksa} playlist {seznama predvajanja} other {seznama}} tu ni mogoče predvajati: {kinds}.} few {# elementov tega {noun, select, mix {miksa} playlist {seznama predvajanja} other {seznama}} tu ni mogoče predvajati: {kinds}.} other {# elementov tega {noun, select, mix {miksa} playlist {seznama predvajanja} other {seznama}} tu ni mogoče predvajati: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# epizoda} two {# epizodi} few {# epizode} other {# epizod}}",
   "playlistGapGone": "{count, plural, one {# odstranjen ali nedosegljiv element} two {# odstranjena ali nedosegljiva elementa} few {# odstranjeni ali nedosegljivi elementi} other {# odstranjenih ali nedosegljivih elementov}}",
-  "playlistGapHidden": "{count, plural, one {# eksplicitna pesem je skrita} two {# eksplicitni pesmi sta skriti} few {# eksplicitne pesmi so skrite} other {# eksplicitnih pesmi je skritih}} po vaših nastavitvah.",
+  "playlistGapHiddenBy": "Skrito zaradi »{setting}« v nastavitvah: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# lokalna datoteka} two {# lokalni datoteki} few {# lokalne datoteke} other {# lokalnih datotek}}",
   "playlistGapShort": "Samo {n} od {count, plural, one {# skladbe} two {# skladb} few {# skladb} other {# skladb}} tega {noun, select, mix {miksa} playlist {seznama predvajanja} other {seznama}} je prišlo iz YouTube Music.",
   "playlistImportAskMessage": "Uvoz, ki poteka, se ustavi, in kar je našel, se zavrže.",

@@ -3393,7 +3393,7 @@
   "playlistGapCantPlay": "{n, plural, one {Nie można tu odtworzyć # elementu {noun, select, mix {tego miksu} playlist {tej playlisty} other {tej listy}}: {kinds}.} few {Nie można tu odtworzyć # elementów {noun, select, mix {tego miksu} playlist {tej playlisty} other {tej listy}}: {kinds}.} many {Nie można tu odtworzyć # elementów {noun, select, mix {tego miksu} playlist {tej playlisty} other {tej listy}}: {kinds}.} other {Nie można tu odtworzyć # elementu {noun, select, mix {tego miksu} playlist {tej playlisty} other {tej listy}}: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# odcinek} few {# odcinki} many {# odcinków} other {# odcinka}}",
   "playlistGapGone": "{count, plural, one {# usunięty lub niedostępny element} few {# usunięte lub niedostępne elementy} many {# usuniętych lub niedostępnych elementów} other {# usuniętego lub niedostępnego elementu}}",
-  "playlistGapHidden": "{count, plural, one {# piosenka dla dorosłych jest ukryta} few {# piosenki dla dorosłych są ukryte} many {# piosenek dla dorosłych jest ukrytych} other {# piosenki dla dorosłych jest ukrytych}} przez twoje ustawienia.",
+  "playlistGapHiddenBy": "Ukryte przez „{setting}” w ustawieniach: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# plik lokalny} few {# pliki lokalne} many {# plików lokalnych} other {# pliku lokalnego}}",
   "playlistGapShort": "Z {count, plural, one {# utworu} few {# utworów} many {# utworów} other {# utworu}} {noun, select, mix {tego miksu} playlist {tej playlisty} other {tej listy}} tylko {n} pochodzi z YouTube Music.",
   "playlistImportAskMessage": "Trwający import zostanie zatrzymany, a to, co znalazł, przepadnie.",

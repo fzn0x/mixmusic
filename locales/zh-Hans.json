@@ -3395,7 +3395,7 @@
   "playlistGapCantPlay": "{n, plural, other {{noun, select, mix {此歌单} playlist {此歌单} other {此列表}}中有 # 项无法在这里播放：{kinds}。}}",
   "playlistGapEpisodes": "{count, plural, other {# 个播客单集}}",
   "playlistGapGone": "{count, plural, other {# 项已删除或不可用}}",
-  "playlistGapHidden": "{count, plural, other {# 首含露骨内容的歌曲}}已按你的设置隐藏。",
+  "playlistGapHiddenBy": "已被设置中的“{setting}”隐藏：{count} 项。",
   "playlistGapLocalFiles": "{count, plural, other {# 个本地文件}}",
   "playlistGapShort": "{noun, select, mix {此歌单} playlist {此歌单} other {此列表}}的 {count, plural, other {# 首歌曲}}中，只有 {n} 首来自 YouTube Music。",
   "playlistImportAskMessage": "正在进行的导入会停止，已找到的内容会被丢弃。",

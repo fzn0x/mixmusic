@@ -3392,7 +3392,7 @@
   "playlistGapCantPlay": "{n, plural, other {ဤ{noun, select, mix {မစ်ခ်စ်} playlist {ပလေးလစ်} other {စာရင်း}}၏ အရာ # ခုကို ဤနေရာတွင် မဖွင့်နိုင်ပါ - {kinds}။}}",
   "playlistGapEpisodes": "{count, plural, other {အပိုင်း # ပိုင်း}}",
   "playlistGapGone": "{count, plural, other {ဖယ်ရှားထားသော သို့မဟုတ် မရနိုင်သော အရာ # ခု}}",
-  "playlistGapHidden": "{count, plural, other {ပြင်းထန်သော သီချင်း # ပုဒ်ကို}} သင့်ဆက်တင်များက ဖျောက်ထားသည်။",
+  "playlistGapHiddenBy": "ဆက်တင်များရှိ “{setting}” က ဖျောက်ထားသည်: {count} ခု။",
   "playlistGapLocalFiles": "{count, plural, other {ဒေသတွင်းဖိုင် # ခု}}",
   "playlistGapShort": "ဤ{noun, select, mix {မစ်ခ်စ်} playlist {ပလေးလစ်} other {စာရင်း}}၏ {count, plural, other {သီချင်း # ပုဒ်}}အနက် {n} ပုဒ်သာ YouTube Music မှ ရခဲ့သည်။",
   "playlistImportAskMessage": "လုပ်ဆောင်နေသော တင်သွင်းမှု ရပ်သွားပြီး ၎င်းတွေ့ထားသည်များ ပျောက်သွားပါမည်။",

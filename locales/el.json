@@ -3393,7 +3393,7 @@
   "playlistGapCantPlay": "{n, plural, one {# από τα στοιχεία αυτής της {noun, select, mix {μίξης} playlist {λίστας αναπαραγωγής} other {λίστας}} δεν μπορεί να παίξει εδώ: {kinds}.} other {# από τα στοιχεία αυτής της {noun, select, mix {μίξης} playlist {λίστας αναπαραγωγής} other {λίστας}} δεν μπορούν να παίξουν εδώ: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# επεισόδιο} other {# επεισόδια}}",
   "playlistGapGone": "{count, plural, one {# στοιχείο που αφαιρέθηκε ή δεν είναι διαθέσιμο} other {# στοιχεία που αφαιρέθηκαν ή δεν είναι διαθέσιμα}}",
-  "playlistGapHidden": "{count, plural, one {# τραγούδι με ακατάλληλο περιεχόμενο είναι κρυμμένο} other {# τραγούδια με ακατάλληλο περιεχόμενο είναι κρυμμένα}} από τις ρυθμίσεις σας.",
+  "playlistGapHiddenBy": "Κρυμμένα από το «{setting}» στις ρυθμίσεις: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# τοπικό αρχείο} other {# τοπικά αρχεία}}",
   "playlistGapShort": "Μόνο {n} από {count, plural, one {# κομμάτι} other {τα # κομμάτια}} αυτής της {noun, select, mix {μίξης} playlist {λίστας αναπαραγωγής} other {λίστας}} προήλθαν από το YouTube Music.",
   "playlistImportAskMessage": "Η εισαγωγή σε εξέλιξη σταματά και ό,τι βρήκε απορρίπτεται.",

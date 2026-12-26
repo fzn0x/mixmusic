@@ -3393,7 +3393,7 @@
   "playlistGapCantPlay": "{n, plural, one {# од ставките на {noun, select, mix {овој микс} playlist {оваа плејлиста} other {оваа листа}} не може да се пушти овде: {kinds}.} other {# од ставките на {noun, select, mix {овој микс} playlist {оваа плејлиста} other {оваа листа}} не можат да се пуштат овде: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# епизода} other {# епизоди}}",
   "playlistGapGone": "{count, plural, one {# отстранета или недостапна ставка} other {# отстранети или недостапни ставки}}",
-  "playlistGapHidden": "{count, plural, one {# експлицитна песна е скриена} other {# експлицитни песни се скриени}} од Вашите поставки.",
+  "playlistGapHiddenBy": "Скриено со „{setting}“ во поставките: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# локална датотека} other {# локални датотеки}}",
   "playlistGapShort": "Само {n} од {count, plural, one {# песна} other {# песни}} на {noun, select, mix {овој микс} playlist {оваа плејлиста} other {оваа листа}} дојдоа од YouTube Music.",
   "playlistImportAskMessage": "Увозот во тек запира, а она што го најде се губи.",

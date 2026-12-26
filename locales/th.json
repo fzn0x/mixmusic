@@ -3393,7 +3393,7 @@
   "playlistGapCantPlay": "{n, plural, other {# รายการของ{noun, select, mix {มิกซ์} playlist {เพลย์ลิสต์} other {รายการ}}นี้เล่นที่นี่ไม่ได้: {kinds}}}",
   "playlistGapEpisodes": "{count, plural, other {# ตอน}}",
   "playlistGapGone": "{count, plural, other {# รายการที่ถูกนำออกหรือไม่พร้อมใช้งาน}}",
-  "playlistGapHidden": "{count, plural, other {# เพลงที่มีเนื้อหาไม่เหมาะสม}}ถูกซ่อนตามการตั้งค่าของคุณ",
+  "playlistGapHiddenBy": "ซ่อนตาม “{setting}” ในการตั้งค่า: {count} รายการ",
   "playlistGapLocalFiles": "{count, plural, other {# ไฟล์ในเครื่อง}}",
   "playlistGapShort": "มีเพียง {n} จาก {count, plural, other {# เพลง}}ของ{noun, select, mix {มิกซ์} playlist {เพลย์ลิสต์} other {รายการ}}นี้ที่มาจาก YouTube Music",
   "playlistImportAskMessage": "การนำเข้าที่กำลังทำอยู่จะหยุด และสิ่งที่พบแล้วจะหายไป",

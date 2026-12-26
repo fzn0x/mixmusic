@@ -3393,7 +3393,7 @@
   "playlistGapCantPlay": "{n, plural, one {# елемент цього {noun, select, mix {міксу} playlist {плейлиста} other {списку}} не можна відтворити тут: {kinds}.} few {# елементи цього {noun, select, mix {міксу} playlist {плейлиста} other {списку}} не можна відтворити тут: {kinds}.} many {# елементів цього {noun, select, mix {міксу} playlist {плейлиста} other {списку}} не можна відтворити тут: {kinds}.} other {# елемента цього {noun, select, mix {міксу} playlist {плейлиста} other {списку}} не можна відтворити тут: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# епізод} few {# епізоди} many {# епізодів} other {# епізоду}}",
   "playlistGapGone": "{count, plural, one {# вилучений або недоступний елемент} few {# вилучені або недоступні елементи} many {# вилучених або недоступних елементів} other {# вилученого або недоступного елемента}}",
-  "playlistGapHidden": "{count, plural, one {# пісню з нецензурним вмістом приховано} few {# пісні з нецензурним вмістом приховано} many {# пісень із нецензурним вмістом приховано} other {# пісні з нецензурним вмістом приховано}} вашими налаштуваннями.",
+  "playlistGapHiddenBy": "Приховано параметром «{setting}» у налаштуваннях: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# локальний файл} few {# локальні файли} many {# локальних файлів} other {# локального файла}}",
   "playlistGapShort": "Лише {n} із {count, plural, one {# треку} few {# треків} many {# треків} other {# треку}} цього {noun, select, mix {міксу} playlist {плейлиста} other {списку}} надійшли з YouTube Music.",
   "playlistImportAskMessage": "Поточний імпорт зупиниться, а те, що він знайшов, пропаде.",

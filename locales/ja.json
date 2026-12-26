@@ -3393,7 +3393,7 @@
   "playlistGapCantPlay": "{n, plural, other {この{noun, select, mix {ミックス} playlist {プレイリスト} other {リスト}}の#件は、ここでは再生できません: {kinds}。}}",
   "playlistGapEpisodes": "{count, plural, other {#件のエピソード}}",
   "playlistGapGone": "{count, plural, other {#件の削除済みまたは利用できない項目}}",
-  "playlistGapHidden": "{count, plural, other {#曲の露骨な表現を含む曲}}は、設定により非表示になっています。",
+  "playlistGapHiddenBy": "設定の「{setting}」により非表示：{count}件。",
   "playlistGapLocalFiles": "{count, plural, other {#件のローカルファイル}}",
   "playlistGapShort": "この{noun, select, mix {ミックス} playlist {プレイリスト} other {リスト}}の{count, plural, other {#曲}}のうち、YouTube Musicから取得できたのは{n}曲だけです。",
   "playlistImportAskMessage": "進行中のインポートは停止し、見つかったものは破棄されます。",

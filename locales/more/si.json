@@ -3392,7 +3392,7 @@
   "playlistGapCantPlay": "{n, plural, one {මෙම {noun, select, mix {මිශ්‍රණයේ} playlist {ධාවන ලැයිස්තුවේ} other {ලැයිස්තුවේ}} අයිතම #ක් මෙහි වාදනය කළ නොහැක: {kinds}.} other {මෙම {noun, select, mix {මිශ්‍රණයේ} playlist {ධාවන ලැයිස්තුවේ} other {ලැයිස්තුවේ}} අයිතම #ක් මෙහි වාදනය කළ නොහැක: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {කථාංග #ක්} other {කථාංග #ක්}}",
   "playlistGapGone": "{count, plural, one {ඉවත් කළ හෝ ලබා ගත නොහැකි අයිතම #ක්} other {ඉවත් කළ හෝ ලබා ගත නොහැකි අයිතම #ක්}}",
-  "playlistGapHidden": "{count, plural, one {වැඩිහිටි ගීත #ක්} other {වැඩිහිටි ගීත #ක්}} ඔබේ සැකසීම් මඟින් සඟවා ඇත.",
+  "playlistGapHiddenBy": "සැකසීම්වල “{setting}” මඟින් සඟවා ඇත: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {ස්ථානීය ගොනු #ක්} other {ස්ථානීය ගොනු #ක්}}",
   "playlistGapShort": "මෙම {noun, select, mix {මිශ්‍රණයේ} playlist {ධාවන ලැයිස්තුවේ} other {ලැයිස්තුවේ}} {count, plural, one {ගීත #න්} other {ගීත #න්}} {n}ක් පමණක් YouTube Music වෙතින් පැමිණියේය.",
   "playlistImportAskMessage": "දැනට සිදුවන ආයාතය නවතින අතර, එය සොයාගත් දේ ඉවත් වේ.",

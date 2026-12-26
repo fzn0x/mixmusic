@@ -3393,7 +3393,7 @@
   "playlistGapCantPlay": "{n, plural, other {# mục của {noun, select, mix {mix} playlist {danh sách phát} other {danh sách}} này không phát được ở đây: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, other {# tập}}",
   "playlistGapGone": "{count, plural, other {# mục đã bị gỡ hoặc không khả dụng}}",
-  "playlistGapHidden": "{count, plural, other {# bài hát nhạy cảm}} bị ẩn theo cài đặt của bạn.",
+  "playlistGapHiddenBy": "Bị ẩn theo “{setting}” trong cài đặt: {count}.",
   "playlistGapLocalFiles": "{count, plural, other {# tệp cục bộ}}",
   "playlistGapShort": "Chỉ {n} trong {count, plural, other {# bài hát}} của {noun, select, mix {mix} playlist {danh sách phát} other {danh sách}} này đến từ YouTube Music.",
   "playlistImportAskMessage": "Lần nhập đang chạy sẽ dừng, và những gì nó đã tìm thấy sẽ bị bỏ.",

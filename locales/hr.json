@@ -3393,7 +3393,7 @@
   "playlistGapCantPlay": "{n, plural, one {# stavka ovog {noun, select, mix {miksa} playlist {popisa za reprodukciju} other {popisa}} ne može se ovdje reproducirati: {kinds}.} few {# stavke ovog {noun, select, mix {miksa} playlist {popisa za reprodukciju} other {popisa}} ne mogu se ovdje reproducirati: {kinds}.} other {# stavki ovog {noun, select, mix {miksa} playlist {popisa za reprodukciju} other {popisa}} ne može se ovdje reproducirati: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# epizoda} few {# epizode} other {# epizoda}}",
   "playlistGapGone": "{count, plural, one {# uklonjena ili nedostupna stavka} few {# uklonjene ili nedostupne stavke} other {# uklonjenih ili nedostupnih stavki}}",
-  "playlistGapHidden": "{count, plural, one {# eksplicitna pjesma skrivena je} few {# eksplicitne pjesme skrivene su} other {# eksplicitnih pjesama skriveno je}} vašim postavkama.",
+  "playlistGapHiddenBy": "Skriveno opcijom „{setting}” u postavkama: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# lokalna datoteka} few {# lokalne datoteke} other {# lokalnih datoteka}}",
   "playlistGapShort": "Samo {n} od {count, plural, one {# skladbe} few {# skladbe} other {# skladbi}} ovog {noun, select, mix {miksa} playlist {popisa za reprodukciju} other {popisa}} stiglo je s YouTube Musica.",
   "playlistImportAskMessage": "Uvoz koji je u tijeku zaustavlja se, a ono što je pronašao odbacuje se.",

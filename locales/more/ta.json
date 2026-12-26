@@ -3392,7 +3392,7 @@
   "playlistGapCantPlay": "{n, plural, one {இந்த {noun, select, mix {மிக்ஸின்} playlist {பிளேலிஸ்ட்டின்} other {பட்டியலின்}} உருப்படிகளில் # இங்கே இயங்க முடியாது: {kinds}.} other {இந்த {noun, select, mix {மிக்ஸின்} playlist {பிளேலிஸ்ட்டின்} other {பட்டியலின்}} உருப்படிகளில் # இங்கே இயங்க முடியாது: {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# எபிசோடு} other {# எபிசோடுகள்}}",
   "playlistGapGone": "{count, plural, one {அகற்றப்பட்ட அல்லது கிடைக்காத # உருப்படி} other {அகற்றப்பட்ட அல்லது கிடைக்காத # உருப்படிகள்}}",
-  "playlistGapHidden": "{count, plural, one {# வெளிப்படையான பாடல் உங்கள் அமைப்புகளால் மறைக்கப்பட்டுள்ளது} other {# வெளிப்படையான பாடல்கள் உங்கள் அமைப்புகளால் மறைக்கப்பட்டுள்ளன}}.",
+  "playlistGapHiddenBy": "அமைப்புகளில் “{setting}” மறைத்தவை: {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# உள்ளூர்க் கோப்பு} other {# உள்ளூர்க் கோப்புகள்}}",
   "playlistGapShort": "இந்த {noun, select, mix {மிக்ஸின்} playlist {பிளேலிஸ்ட்டின்} other {பட்டியலின்}} {count, plural, one {# பாடலில்} other {# பாடல்களில்}} {n} மட்டுமே YouTube Music-இலிருந்து வந்தன.",
   "playlistImportAskMessage": "நடந்துகொண்டிருக்கும் இறக்குமதி நின்றுவிடும், அது கண்டறிந்தவை நீக்கப்படும்.",

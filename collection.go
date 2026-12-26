@@ -423,7 +423,7 @@ func (s *shell) playlistBody(id string) {
 			noun = locales.CollectionKindMix()
 		}
 		s.readLine(r, noun)
-		s.gapLine(r, tracks, noun)
+		s.gapLine(key, r, tracks, noun)
 		// The list of all an artist's songs, which Show all opens, says how
 		// many times each played, as their top songs do (#1579).
 		plays := p.Source == media.SourceYouTube && anyPlays(tracks)

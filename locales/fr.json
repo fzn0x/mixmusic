@@ -3393,7 +3393,7 @@
   "playlistGapCantPlay": "{n, plural, one {# élément de {noun, select, mix {ce mix} playlist {cette playlist} other {cette liste}} ne peut pas être lu ici : {kinds}.} many {# d’éléments de {noun, select, mix {ce mix} playlist {cette playlist} other {cette liste}} ne peuvent pas être lus ici : {kinds}.} other {# éléments de {noun, select, mix {ce mix} playlist {cette playlist} other {cette liste}} ne peuvent pas être lus ici : {kinds}.}}",
   "playlistGapEpisodes": "{count, plural, one {# épisode} other {# épisodes} many {# d’épisodes}}",
   "playlistGapGone": "{count, plural, one {# élément supprimé ou indisponible} other {# éléments supprimés ou indisponibles} many {# d’éléments supprimés ou indisponibles}}",
-  "playlistGapHidden": "{count, plural, one {# titre explicite est masqué} other {# titres explicites sont masqués} many {# de titres explicites sont masqués}} par vos réglages.",
+  "playlistGapHiddenBy": "Masqués par « {setting} » dans les réglages : {count}.",
   "playlistGapLocalFiles": "{count, plural, one {# fichier local} other {# fichiers locaux} many {# de fichiers locaux}}",
   "playlistGapShort": "Seuls {n} {count, plural, one {du # titre} many {des # de titres} other {des # titres}} de {noun, select, mix {ce mix} playlist {cette playlist} other {cette liste}} proviennent de YouTube Music.",
   "playlistImportAskMessage": "L’importation en cours s’arrête et ce qu’elle a trouvé est perdu.",

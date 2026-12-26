@@ -3393,7 +3393,7 @@
   "playlistGapCantPlay": "{n, plural, one {Այս {noun, select, mix {միքսի} playlist {երգացանկի} other {ցանկի}} # տարր այստեղ չի կարող նվագարկվել՝ {kinds}։} other {Այս {noun, select, mix {միքսի} playlist {երգացանկի} other {ցանկի}} # տարր այստեղ չի կարող նվագարկվել՝ {kinds}։}}",
   "playlistGapEpisodes": "{count, plural, one {# դրվագ} other {# դրվագ}}",
   "playlistGapGone": "{count, plural, one {# հեռացված կամ անհասանելի տարր} other {# հեռացված կամ անհասանելի տարր}}",
-  "playlistGapHidden": "{count, plural, one {# ոչ նորմատիվ երգ թաքցված է} other {# ոչ նորմատիվ երգ թաքցված են}} Ձեր կարգավորումներով։",
+  "playlistGapHiddenBy": "Թաքցված է կարգավորումների «{setting}» տարբերակով՝ {count}։",
   "playlistGapLocalFiles": "{count, plural, one {# տեղային ֆայլ} other {# տեղային ֆայլ}}",
   "playlistGapShort": "Այս {noun, select, mix {միքսի} playlist {երգացանկի} other {ցանկի}} {count, plural, one {# երգից} other {# երգից}} YouTube Music-ից եկել է միայն {n} երգ։",
   "playlistImportAskMessage": "Ընթացիկ ներմուծումը կդադարի, և այն, ինչ գտել է, կկորի։",

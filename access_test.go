@@ -62,13 +62,15 @@ var accessRules = []accessRule{
 		}
 		return ""
 	})},
-	{name: "each toggle says on or off", waits: "#1597", broken: each(func(a ui.AccessInfo) string {
-		if a.Role == ui.RoleButton && slices.Contains(toggleNames(), a.Name) {
-			return fmt.Sprintf("the toggle %q is a plain button", a.Name)
+	{name: "each toggle says on or off", broken: func(shown []ui.AccessInfo) (out []string) {
+		for _, a := range shown {
+			if a.Role == ui.RoleButton && slices.Contains(toggleNames(), a.Name) && !inPalette(shown, a) {
+				out = append(out, fmt.Sprintf("the toggle %q is a plain button", a.Name))
+			}
 		}
-		return ""
-	})},
-	{name: "each page has one main heading", waits: "#1600", page: true, broken: func(shown []ui.AccessInfo) []string {
+		return out
+	}},
+	{name: "each page has one main heading", page: true, broken: func(shown []ui.AccessInfo) []string {
 		var main []string
 		for _, a := range shown {
 			if a.Role == ui.RoleHeading && a.Level == 1 {
@@ -80,7 +82,7 @@ var accessRules = []accessRule{
 		}
 		return nil
 	}},
-	{name: "each slider has a value in words", waits: "#1601", broken: each(func(a ui.AccessInfo) string {
+	{name: "each slider has a value in words", broken: each(func(a ui.AccessInfo) string {
 		if a.Role == ui.RoleSlider && a.Value == "" {
 			return fmt.Sprintf("the slider %q reads as the number %v", a.Name, a.Now)
 		}
@@ -98,7 +100,23 @@ var accessRules = []accessRule{
 // which only their colour told.
 func toggleNames() []string {
 	return []string{locales.PlayerShuffle(), locales.PlayerRepeatOff(), locales.PlayerRepeatAll(), locales.PlayerRepeatOne(),
-		locales.PlayerQueue(), locales.PlayerSurroundOn(), locales.PlayerSurroundOff()}
+		locales.PlayerQueue(), locales.PanelUpNext(), locales.EpisodeLyrics(), locales.EpisodeDetails(), locales.CommentsTitle(),
+		locales.TrackInfoSurround(), locales.PlayerLike(), locales.PlayerDislike()}
+}
+
+// inPalette reports whether a, of what a window shows, is a row of the
+// palette: a command, which runs once, though it is named as the button that
+// tells whether it is on.
+func inPalette(shown []ui.AccessInfo, a ui.AccessInfo) bool {
+	for {
+		i := slices.IndexFunc(shown, func(p ui.AccessInfo) bool { return p.ID == a.ParentID })
+		if i < 0 {
+			return false
+		}
+		if a = shown[i]; a.Role == ui.RoleDialog {
+			return a.Name == locales.CmdViewPalette()
+		}
+	}
 }
 
 // laidOut is what screen readers read of the window's elements, those a

@@ -72,7 +72,7 @@ func (t Theme) CheckContrast() error {
 				return !slices.ContainsFunc(grounds, func(g color.NRGBA) bool { return colors.Contrast(ink, g) < MinContrast })
 			})
 			if inkReads {
-				fixes = append(fixes, p.ink+" "+hex(ink))
+				fixes = append(fixes, p.ink+" "+Hex(ink))
 			}
 			if p.fills || !inkReads {
 				// A translucent ink changes with the ground under it.
@@ -80,7 +80,7 @@ func (t Theme) CheckContrast() error {
 					return colors.Contrast(colors.Over(shown[p.ink], g), g) >= MinContrast
 				})
 				if ok {
-					fixes = append(fixes, g+" "+hex(ground))
+					fixes = append(fixes, g+" "+Hex(ground))
 				}
 			}
 			err := fmt.Sprintf("%s %s on %s %s has a contrast of %s:1, under %v:1", p.ink, t.Colors[p.ink], g, t.Colors[g], floored(ratio), MinContrast)
@@ -97,5 +97,11 @@ func (t Theme) CheckContrast() error {
 // minimum doesn't show as the minimum.
 func floored(ratio float64) string { return fmt.Sprintf("%.2f", math.Floor(ratio*100)/100) }
 
-// hex is an opaque colour as themes write it.
-func hex(c color.NRGBA) string { return fmt.Sprintf("#%02x%02x%02x", c.R, c.G, c.B) }
+// Hex is a colour as themes write it: #rrggbb, or #rrggbbaa where it lets what
+// is under it through.
+func Hex(c color.NRGBA) string {
+	if c.A < 255 {
+		return fmt.Sprintf("#%02x%02x%02x%02x", c.R, c.G, c.B, c.A)
+	}
+	return fmt.Sprintf("#%02x%02x%02x", c.R, c.G, c.B)
+}

@@ -42,7 +42,7 @@ func TestAACIsHeard(t *testing.T) {
 	}
 	n.choose(t, inFormat(settings.FormatAAC))
 	for _, now := range []bool{true, false} {
-		if src := n.prepares(t, now); src.Cached || src.URL != streamURL(raisedSong) {
+		if src := n.prepares(t, now); src.Cached || src.URL != streamURL(raisedSong)+"?format=aac" {
 			t.Fatalf("in AAC, now %v, it is prepared as %+v", now, src)
 		}
 	}

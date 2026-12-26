@@ -64,6 +64,45 @@ func TestEngineLoopsAPart(t *testing.T) {
 	}
 }
 
+// TestEngineLoopsOnAfterALoad loads the track anew inside the part, as one that
+// goes on in other audio of its own does: it plays from there to the part's end,
+// and repeats the part, the first time after a seek.
+func TestEngineLoopsOnAfterALoad(t *testing.T) {
+	from, to, at := time.Second, 1500*time.Millisecond, 1200*time.Millisecond
+	e, dev := loopTrack(t, 4*time.Second, from, to)
+	again := filepath.Join(t.TempDir(), "again.wav")
+	counting(t, again, 4*time.Second)
+	if err := e.Load(again, Cue{Start: at, LoopFrom: from, LoopTo: to}); err != nil {
+		t.Fatal(err)
+	}
+	if now := e.Position(); now != at {
+		t.Errorf("loaded, it is at %v", now)
+	}
+	buffered(t, e, 0, ringFrames/2)
+	if err := e.Play(); err != nil {
+		t.Fatal(err)
+	}
+	rest, length := int(frames(to-at)), int(frames(to-from))
+	got := dev.play(t, rest+3*length)
+	for f := fadeFrames; f < rest; f++ {
+		if v, want := float64(got[2*f]), countAt(frames(at)+int64(f)); math.Abs(v-want) > 2e-6 {
+			t.Fatalf("frame %d plays %v, want %v", f, v, want)
+		}
+	}
+	// The seek costs the device a few buffers of silence.
+	start, latest := rest, rest+Rate/20
+	for start < latest && math.Abs(float64(got[2*start])-countAt(frames(from))) > 2e-6 {
+		start++
+	}
+	if start == latest {
+		t.Fatal("the part's start doesn't play after its end")
+	}
+	wantLoop(t, got[2*start:], frames(from), int64(length))
+	if f, b, ok := e.Looping(); !ok || f != from || b != to {
+		t.Errorf("Looping is %v, %v, %v", f, b, ok)
+	}
+}
+
 // TestEngineLoopsAPartShorterThanABuffer repeats the shortest part,
 // which is less than the ring the decoder fills ahead, and a part shorter
 // than that isn't played.

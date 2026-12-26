@@ -207,7 +207,8 @@ func (p *Player) PrepareStream(ctx context.Context, track media.Track) (Playback
 	aside := func() bool { return p.a.surroundAside(p.a.settings.Get()) }
 	// The stereo audio of its recording may be downloaded for another
 	// track.
-	stereo := p.a.downloads.Snapshot().HasVideo(key) || p.a.cache.Has(key)
+	downloaded := p.a.downloads.Snapshot().HasVideo(key)
+	stereo := downloaded || p.a.cache.Has(key)
 	if cachedSurround := p.a.cache.Has(stream.SurroundKey(key)); cachedSurround || stereo {
 		surround := p.a.settings.Get().Surround
 		until := time.Now().Add(surroundWait)
@@ -215,6 +216,11 @@ func (p *Player) PrepareStream(ctx context.Context, track media.Track) (Playback
 			if s, signedOut, ok := p.better(ctx, until, track, key); ok {
 				return p.found(src, videoID, s, signedOut), nil
 			}
+		}
+		if stereo && !downloaded {
+			// As its stream was, once that is kept: the engine may hold it.
+			_, mime, _ := p.a.cache.Find(key)
+			src.URL = streamIn(key, p.a.cache.QualityOf(key), mime)
 		}
 		if cachedSurround {
 			src.SurroundURL = surroundStreamURL(key)
@@ -252,7 +258,7 @@ func (p *Player) PrepareStream(ctx context.Context, track media.Track) (Playback
 		// Resolve gives what it found at once.
 		if s, err := p.a.resolver.Resolve(ctx, key); err == nil {
 			key = stream.AudioKey(videoID, s.Track)
-			src.URL = streamURL(key)
+			src.URL = streamIn(key, s.Quality, s.MimeType)
 			if s.Surround != nil && !aside() {
 				src.SurroundURL = surroundStreamURL(key)
 			}
@@ -287,7 +293,7 @@ func (p *Player) found(src PlaybackSource, videoID string, s stream.Stream, sign
 	}
 	// Asked for in a language, the stream found tells the very track.
 	key := stream.AudioKey(videoID, s.Track)
-	src.URL = streamURL(key)
+	src.URL = streamIn(key, s.Quality, s.MimeType)
 	withTracks(&src, s)
 	switch {
 	case signedOut:

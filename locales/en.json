@@ -14749,6 +14749,15 @@
   "playerPlay": "Play",
   "playerPlayWaiting": "Play once the network is back",
   "playerPrevious": "Previous",
+  "playerQualityStays": "Couldn't find {title} in the quality you chose, so it plays on as it was",
+  "@playerQualityStays": {
+    "description": "A notice, after the user chose another audio quality while {title}, a song, plays.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "playerQueue": "Queue",
   "playerRepeatAll": "Repeat: all",
   "playerRepeatOff": "Repeat: off",
@@ -16209,11 +16218,15 @@
   },
   "qualitySheetKept": "This song plays from a copy kept on this device, in the quality it was saved in.",
   "@qualitySheetKept": {
-    "description": "In the Audio quality sheet, under the choices, while the song plays from its download or from the offline cache: a new choice doesn't change this song."
+    "description": "In the Audio quality sheet, under the choices, while the song plays from its download, which a new choice doesn't change, or from the offline cache's copy, which only a better quality does."
   },
   "qualitySheetNext": "A new choice starts with the next song that loads.",
   "@qualitySheetNext": {
-    "description": "In the Audio quality sheet, under the choices of quality: the song that plays goes on as it is."
+    "description": "In the Audio quality sheet, under the choices of quality, while the song that plays goes on as it is: one from the user's music server, a download, a live stream, a song on a cast device, or one that guests listen to in the user's room. Else it is qualitySheetNow."
+  },
+  "qualitySheetNow": "A new choice changes the song that plays too, once its audio is found. A song already loaded in a better quality plays on as it is.",
+  "@qualitySheetNow": {
+    "description": "In the Audio quality sheet, under the choices of quality, while a song streams from YouTube Music: choosing one changes the song from where it is, a few seconds later. All of a song may have come already, in a better quality than the one chosen: it isn't fetched again."
   },
   "qualitySheetSource": "It plays as its source sends it, so there is nothing to choose.",
   "@qualitySheetSource": {

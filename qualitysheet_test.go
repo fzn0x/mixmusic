@@ -13,6 +13,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/audio"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/room/roomtest"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -264,7 +265,7 @@ func TestQualityChoicesOfTheSource(t *testing.T) {
 	own := app.AudioQuality{From: app.FromFile, Codec: "FLAC", Container: "FLAC", SampleRate: 96000, BitDepth: 24, Channels: 2}
 	s, tt := qualityWindow(t, testTracks[0], own, 1280, 1000)
 	openQuality(t, s, tt)
-	if !tt.HasText(locales.QualitySheetFile()) || !tt.HasText("24-bit") || len(chosenRadio(tt)) > 0 || tt.HasText(locales.QualitySheetNext()) {
+	if !tt.HasText(locales.QualitySheetFile()) || !tt.HasText("24-bit") || len(chosenRadio(tt)) > 0 || tt.HasText(locales.QualitySheetNext()) || tt.HasText(locales.QualitySheetNow()) {
 		t.Errorf("a file of the user's: %q", tt.Texts())
 	}
 	// With nothing to play, the sheet still opens, with YouTube Music's choices.
@@ -277,6 +278,72 @@ func TestQualityChoicesOfTheSource(t *testing.T) {
 	if _, ok := tt.AccessByRole(ui.RoleButton, locales.TrackInfoMenuItem()); ok {
 		t.Error("with nothing to play, the sheet links to Track info")
 	}
+}
+
+// TestQualitySheetTellsWhatChanges tells whether a new choice changes the song
+// that plays, by where it plays from (#1619).
+func TestQualitySheetTellsWhatChanges(t *testing.T) {
+	now, next := locales.QualitySheetNow(), locales.QualitySheetNext()
+	tells := func(what string, tt *ui.Tester, want string) {
+		t.Helper()
+		if tt.HasText(now) != (want == now) || tt.HasText(next) != (want == next) {
+			t.Errorf("%s: %q", what, tt.Texts())
+		}
+	}
+	cached, downloaded, cast := youTubeOpus, youTubeOpus, youTubeOpus
+	cached.From, downloaded.From, cast.Device = app.FromCache, app.FromDownload, "Kitchen"
+	server := testTracks[0]
+	server.ID, server.Source = "srv:1", media.SourceServer
+
+	s, tt := qualityWindow(t, server, app.AudioQuality{From: app.FromServer, Codec: "OPUS"}, 1280, 1000)
+	openQuality(t, s, tt)
+	tells("a server's song", tt, next)
+	s.p.PlayTracks([]media.Track{testTracks[0]}, 0)
+	s.settle(t, func(st player.State) bool {
+		cur, _ := st.Current()
+		return cur.Track.ID == testTracks[0].ID && st.Playing && !st.Loading
+	})
+	for _, c := range []struct {
+		name string
+		q    app.AudioQuality
+		want string
+	}{{"a stream", youTubeOpus, now}, {"a download", downloaded, next}, {"a cached song", cached, now}, {"on a cast device", cast, next}} {
+		playsAt(t, s, c.q)
+		drain(s)
+		tt.Frame()
+		tells(c.name, tt, c.want)
+	}
+
+	playsAt(t, s, youTubeOpus)
+	st := s.play.Peek()
+	st.Live = true
+	s.play.Set(st)
+	tt.Frame()
+	tells("a live stream", tt, next)
+
+	s = newTestShell(t)
+	tt = testerOf(t, s, 1280, 1000)
+	openQuality(t, s, tt)
+	tells("nothing", tt, next)
+}
+
+// TestQualitySheetInARoom tells that a choice counts from the next song while
+// guests listen, for whom the one that plays would stop.
+func TestQualitySheetInARoom(t *testing.T) {
+	n := roomtest.New()
+	desk, lap := newSongRoomShell(t, n, "Desk"), newSongRoomShell(t, n, "Lap")
+	dt, lt := testerOf(t, desk, 1280, 1000), tester(t, lap)
+	desk.p.PlayTracks([]media.Track{testTracks[0]}, 0)
+	desk.settle(t, func(st player.State) bool { return st.Playing && !st.Loading })
+	if err := desk.a.Rooms().Start(); err != nil {
+		t.Fatal(err)
+	}
+	openQuality(t, desk, dt)
+	until(t, desk, dt, "the song that plays, with no guest", func() bool { return dt.HasText(locales.QualitySheetNow()) })
+	joinByLink(t, desk, dt, lap, lt)
+	untilBoth(t, desk, dt, lap, lt, "the next song, with a guest", func() bool { return dt.HasText(locales.QualitySheetNext()) })
+	lap.a.Rooms().Leave()
+	untilBoth(t, desk, dt, lap, lt, "the song that plays, the guest gone", func() bool { return dt.HasText(locales.QualitySheetNow()) })
 }
 
 // TestQualityFacts tells the numbers of what plays and where it comes from.

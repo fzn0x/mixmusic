@@ -1,5 +1,7 @@
 package player
 
+import "strings"
+
 // toldSurround is the 5.1 surround audio YouTube told of after a stream
 // was found: the URL of the stream, and that of its 5.1 audio.
 type toldSurround struct{ url, surroundURL string }
@@ -37,7 +39,8 @@ func (p *Player) ForgetSurroundFound() { p.do(func() { p.told = toldSurround{} }
 // when that is of src's stream, which told of none.
 func (p *Player) withTold(src Source) Source {
 	t := p.told
-	if t.url != "" && src.Mode == ModeStream && !src.Live && src.SurroundURL == "" && src.URL == t.url {
+	// The address may tell the stream's quality after its own.
+	if url, _, _ := strings.Cut(src.URL, "?"); t.url != "" && src.Mode == ModeStream && !src.Live && src.SurroundURL == "" && url == t.url {
 		src.SurroundURL = t.surroundURL
 	}
 	return src

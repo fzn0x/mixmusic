@@ -144,6 +144,7 @@ func (r *recorder) Ended()                   { r.add("ended") }
 func (r *recorder) Error(err error)          { r.add("error: " + err.Error()) }
 func (r *recorder) Playing(playing bool)     { r.add(fmt.Sprint("playing ", playing)) }
 func (r *recorder) Buffering(buffering bool) { r.add(fmt.Sprint("buffering ", buffering)) }
+func (r *recorder) Interrupted()             { r.add("interrupted") }
 
 func (r *recorder) has(e string) bool {
 	r.mu.Lock()
@@ -500,7 +501,10 @@ func TestEngineOutputFailures(t *testing.T) {
 		buffered(t, e, 0, 4800)
 		dev.play(t, 4800)
 		dev.failed(fmt.Errorf("output: the phone's audio output stopped: %w", ErrInterrupted))
-		rec.waitFor(t, "playing false")
+		rec.waitFor(t, "interrupted")
+		if !rec.has("playing false") {
+			t.Error("it doesn't tell that it paused")
+		}
 		if !dev.isStopped() {
 			t.Error("the interrupted output wasn't stopped")
 		}

@@ -420,8 +420,9 @@
   another app's audio, stops iOS's engine: the module's `Write` returns
   `ErrInterrupted`, and the stream's failure wraps `output.ErrInterrupted`,
   which `internal/app` passes on as `audio.ErrInterrupted`: the engine
-  pauses with no error, and the next Play opens a new output, which the
-  media session asks once the call ends (#888). A change of the route, as
+  pauses with no error, telling the player why (`InterruptEvents`), and
+  the next Play opens a new output, which the media session asks once the
+  call ends (#888). A change of the route, as
   to headphones, stops the engine too: the module starts it again. MyGo's native
   modules are experimental: a release of MyGo may change the code it
   generates in `internal/phoneaudio`, so go.mod and bun.lock pin MyGo to
@@ -546,11 +547,12 @@
   after B), is repeated as parts passed over are (`skip.go`): the audio
   thread holds the deck still at B and the engine's loop seeks it to A,
   which costs a gap. A seek into the part drops the decoder's loop, and the
-  next jump from B restores it. `ClearLoop` drops the passes ahead with a
+  next jump from B restores it; so it is of a track loaded inside the part
+  (`Cue.LoopFrom`), as the player does when the track goes on in other audio. `ClearLoop` drops the passes ahead with a
   seek. A deck with a loop never counts as played, so a deck armed to
   follow it (gapless) waits, and the player (`internal/player/abloop.go`)
   plans no crossfade or Automix while the loop is set, and clears it on a
-  seek out of the part, Next, Previous or a track that loads. It is not a
+  seek out of the part, Next, Previous or another track. It is not a
   new play: plays and scrobbles count by the track's entry, once.
 - **`internal/audio/usbaudio/usbfs`** (#1209) is the transport of
   MixMusic's own driver of USB DACs, for a DAC that Android lists no

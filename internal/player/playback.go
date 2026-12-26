@@ -169,6 +169,7 @@ func (p *Player) blocksChanged() {
 func (p *Player) halt() {
 	p.loadToken++
 	p.stopReadying()
+	p.stopRequality()
 	p.endWait()
 	p.loaded = false
 	p.stream.Unload()
@@ -450,6 +451,7 @@ func (p *Player) playAt(i int, start time.Duration, autoplay bool) {
 	p.retry = retryState{}
 	p.stereoOnly = false
 	p.stopReadying()
+	p.stopRequality()
 	p.readyURL, p.inSurround = "", false
 	p.endWait()
 	p.atEnd = false
@@ -1046,6 +1048,7 @@ func (p *Player) becomeCurrent(i int, next Item, src Source) {
 	p.retry = retryState{}
 	p.stereoOnly = false
 	p.stopReadying()
+	p.stopRequality()
 	p.readyURL = ""
 	p.endWait()
 	p.markPlayed(next.UID)
@@ -1230,7 +1233,7 @@ func (p *Player) stopAtEnd(ended bool) {
 	}
 	p.s.Playing = false
 	p.s.Position = 0
-	p.atEnd = true
+	p.atEnd, p.paused = true, true
 	// The track ended: the app hears how long it sounded.
 	p.hear()
 	p.tellHeard()
@@ -1458,6 +1461,19 @@ func (p *Player) Error(err error) { p.do(func() { p.onStreamError(err) }) }
 
 // Playing takes in the stream playing or pausing.
 func (p *Player) Playing(playing bool) { p.do(func() { p.onPlaying(playing) }) }
+
+// Interrupted takes in the system interrupting the output, as
+// audio.InterruptEvents: the track is paused, as by the user, so that other
+// audio of it, or its stream tried again, waits for the user to play it.
+func (p *Player) Interrupted() {
+	p.do(func() {
+		if p.loaded {
+			p.paused = true
+		}
+	})
+}
+
+var _ audio.InterruptEvents = (*Player)(nil)
 
 // Buffering takes in the stream waiting for its audio.
 func (p *Player) Buffering(buffering bool) {

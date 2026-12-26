@@ -231,7 +231,11 @@ func atSpeed(speed float64) string {
 }
 
 func (s *fakeStream) Load(url string, cue audio.Cue) error {
-	s.record("load %s %v %v%s", url, cue.Start, cue.Autoplay, atSpeed(cue.Speed))
+	loop := ""
+	if cue.LoopTo > 0 {
+		loop = fmt.Sprintf(" loop %v %v", cue.LoopFrom, cue.LoopTo)
+	}
+	s.record("load %s %v %v%s%s", url, cue.Start, cue.Autoplay, atSpeed(cue.Speed), loop)
 	s.mu.Lock()
 	s.url, s.paused, s.ahead = url, true, ""
 	s.from, s.fresh = cue.Start, cue.Autoplay

@@ -281,6 +281,14 @@ func (s *shell) qualityChoices() {
 		from := s.qualityPlaying().From
 		return from == app.FromDownload || from == app.FromCache
 	}
+	// follows tells that a choice changes the song that plays, as
+	// AnotherQuality finds it (internal/app/anotherquality.go).
+	follows := func() bool {
+		q, st := s.qualityPlaying(), s.play.Get()
+		_, plays := st.Current()
+		s.roomsVer().Get() // guests come and go
+		return plays && !st.Live && q.From != app.FromDownload && q.Device == "" && !s.a.Rooms().Listening()
+	}
 	// Not the choice made, nor what it brings: made again for them, the radio
 	// buttons would lose the focus.
 	type shown struct {
@@ -304,6 +312,7 @@ func (s *shell) qualityChoices() {
 			n.kind = choicesOf(cur.Track, s.qualityPlaying(), s.spotifyPlaysOf(set) != settings.SpotifyPlaybackMatch)
 			return n
 		}, func(n shown) {
+			now := follows
 			switch n.kind {
 			case choicesFile:
 				s.qualityLine(locales.QualitySheetFile())
@@ -320,11 +329,13 @@ func (s *shell) qualityChoices() {
 				return
 			case choicesServer:
 				s.serverQualityChoices(n.metered)
+				now = func() bool { return false }
 			default:
 				s.streamQualityChoices(n.metered)
 			}
 			ui.Show(kept, func() { s.qualityLine(locales.QualitySheetKept()) })
-			s.qualityLine(locales.QualitySheetNext())
+			ui.Show(now, func() { s.qualityLine(locales.QualitySheetNow()) })
+			ui.Show(func() bool { return !now() }, func() { s.qualityLine(locales.QualitySheetNext()) })
 		})
 	})
 	if !onPhone {

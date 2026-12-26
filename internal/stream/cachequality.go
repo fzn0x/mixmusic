@@ -51,7 +51,7 @@ func (c *Cache) standing(q Quality, mime string) int {
 	f := c.format
 	c.mu.Unlock()
 	n := q.rank()
-	if n > 0 && f == FormatAAC && isAAC(mime) {
+	if n > 0 && f == FormatAAC && IsAAC(mime) {
 		n += QualityBest.rank()
 	}
 	return n
@@ -60,9 +60,9 @@ func (c *Cache) standing(q Quality, mime string) int {
 // standingOf is the standing of the copy the cache holds of key, 0 for none.
 func (c *Cache) standingOf(key string) int { return c.standing(c.held(key)) }
 
-// isAAC reports whether mime, the type of YouTube's stereo audio, is of AAC,
+// IsAAC reports whether mime, the type of YouTube's stereo audio, is of AAC,
 // which it serves in MP4.
-func isAAC(mime string) bool { return strings.HasPrefix(mime, "audio/mp4") }
+func IsAAC(mime string) bool { return strings.HasPrefix(mime, "audio/mp4") }
 
 // SetFormat changes the format of the streams found from now on, and of the
 // copies the cache keeps before others.
@@ -217,9 +217,9 @@ func (c *Cache) searched(key string) []keptAs {
 	if aac {
 		slices.SortStableFunc(names, func(a, b keptAs) int {
 			switch {
-			case isAAC(a.mime) == isAAC(b.mime):
+			case IsAAC(a.mime) == IsAAC(b.mime):
 				return 0
-			case isAAC(a.mime):
+			case IsAAC(a.mime):
 				return -1
 			}
 			return 1
@@ -262,8 +262,8 @@ func (p *Proxy) Low(key string) bool {
 		return false
 	}
 	held, mime := p.Cache.held(key)
-	if held != "" && !isAAC(mime) && p.Resolver.Format() == FormatAAC {
-		if s, ok := p.Resolver.Known(key); !ok || isAAC(s.MimeType) {
+	if held != "" && !IsAAC(mime) && p.Resolver.Format() == FormatAAC {
+		if s, ok := p.Resolver.Known(key); !ok || IsAAC(s.MimeType) {
 			return true
 		}
 	}
@@ -275,6 +275,17 @@ func (p *Proxy) Low(key string) bool {
 		return asked == QualityBest && p.Resolver.asksAsAccount(key, asked)
 	}
 	return false
+}
+
+// WantsBest reports whether the user is to have better audio of a video, by its
+// audio key, than YouTube gives everyone, as their account may: also while
+// YouTube refused that account the video, which isn't asked for again soon.
+func (r *Resolver) WantsBest(key string) bool {
+	if r.Quality() != QualityBest {
+		return false
+	}
+	cookies, why := r.accountSession(key, QualityBest, asking{})
+	return cookies != nil || why == accountMarked
 }
 
 // copyAfter is how long the better stream of a song has to start coming, once
@@ -392,7 +403,7 @@ func (p *Proxy) Copy(key string) (path string, ok bool) {
 			return path, true
 		case from != nil:
 			// The copy of what plays, once that came whole.
-			return path, isAAC(mime) == isAAC(from.MimeType) && !p.Cache.Gains(key, from.Quality, from.MimeType)
+			return path, IsAAC(mime) == IsAAC(from.MimeType) && !p.Cache.Gains(key, from.Quality, from.MimeType)
 		}
 	}
 	return path, !p.outdone(key)

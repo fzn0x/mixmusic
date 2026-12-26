@@ -4,8 +4,10 @@ package player
 // starts (A) and ends (B), and the engine plays it over and over until it
 // is cleared (audio.Engine.SetLoop). The player keeps the marks in
 // State.Loop, which the seek bars shade, and clears them as the loop ends:
-// a seek out of the part, Next, Previous, or another track, a track that
-// loads again, or Clear loop.
+// a seek out of the part, Next, Previous, or another track, a wait for the
+// network, or Clear loop.
+// The current track that loads again where it was, in 5.1 or another quality
+// or as its stream broke off, repeats the part on (loopOn).
 //
 // The track never reaches its end while it loops, so what waits for the
 // end waits: gapless joins, Crossfade and Automix aren't planned, and the
@@ -160,6 +162,16 @@ func (p *Player) loopPart(from, to time.Duration) {
 	p.mixSought()
 	p.emit(Progress)
 	p.emit(StateChange)
+}
+
+// loopOn has cue, which loads audio of the current track where it was, repeat
+// the part marked. Where the stream can't, as on a cast device, the marks go.
+func (p *Player) loopOn(cue *audio.Cue) {
+	if _, ok := p.stream.(Looper); !ok || p.s.Live {
+		p.clearLoop()
+	} else if l := p.s.Loop; l.Active() {
+		cue.LoopFrom, cue.LoopTo = l.From, l.To
+	}
 }
 
 // clearLoop clears the marks. A track that repeats a part plays on from

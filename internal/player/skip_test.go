@@ -67,6 +67,8 @@ func TestSkipDisliked(t *testing.T) {
 	h.wait("stopping at d", func(p *Player) bool { return !p.s.Playing && p.s.Index == 3 && p.atEnd })
 	// Repeating, it starts over past them.
 	h.on(func(p *Player) { p.s.Repeat = RepeatAll })
+	h.p.Play()
+	h.wait("d played again", func(p *Player) bool { return !p.atEnd })
 	h.p.Ended()
 	h.wait("a playing as it repeats", playing("a"))
 	h.p.Previous()

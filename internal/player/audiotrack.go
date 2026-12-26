@@ -154,6 +154,7 @@ func (p *Player) switchTrack() {
 		}
 		log.Printf("mixmusic: %s plays in its audio track %q from %s", cur.Track.ID, src.AudioTrack, p.s.Position.Round(time.Second))
 		p.stopReadying()
+		p.stopRequality() // it's in the quality chosen already
 		p.readyURL = ""
 		p.stereoOnly = false
 		p.knowReady(src)

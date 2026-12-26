@@ -198,7 +198,8 @@ func (a *App) heldLow(t media.Track) bool {
 
 // followQuality has the tracks ahead looked at again once the streams are asked
 // for in another quality or format, by the settings s, or over another
-// connection: those the cache holds lower are fetched again.
+// connection: those the cache holds lower are fetched again. The song that plays
+// goes on in what the user chose (anotherquality.go).
 func (a *App) followQuality(s settings.Settings) {
 	now := askedFor{a.resolver.Quality(), a.resolver.Format(), s.AudioAsAccount, a.metered.Load()}
 	f := &a.keptOffline.ahead
@@ -206,6 +207,9 @@ func (a *App) followQuality(s settings.Settings) {
 	defer f.mu.Unlock()
 	if f.asked == now {
 		return
+	}
+	if p := a.goPlayer.Load(); p != nil && f.asked.metered == now.metered {
+		p.QualityChosen()
 	}
 	f.asked = now
 	clear(f.tried)

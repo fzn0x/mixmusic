@@ -645,7 +645,7 @@ func (s *shell) podcastSearch(q string) {
 	}
 	k := &s.lk
 	if len(res.value.Errors) > 0 {
-		ui.Text(strings.Join(res.value.Errors, " · ")).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.Margin(0, 0, 16))
+		s.alertText(strings.Join(res.value.Errors, " · ")).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.Margin(0, 0, 16))
 	}
 	r := s.mergedPodcasts(res)
 	if len(r.Podcasts) > 0 {

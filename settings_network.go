@@ -223,7 +223,7 @@ func (s *shell) proxyAddressRow() {
 	msg := locales.NetworkAddressInvalid(proxyExampleHTTP, proxyExampleSOCKS)
 	s.found("", msg, func() {
 		ui.Show(invalid, func() {
-			ui.Text(msg).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.MaxWidth(720), style.Padding(0, 0, 12))
+			s.alertText(msg).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.MaxWidth(720), style.Padding(0, 0, 12))
 		})
 	})
 }
@@ -421,7 +421,7 @@ func (s *shell) dohRows() {
 	msg := locales.NetworkDoHAddressInvalid(dohExample)
 	s.found("", msg, func() {
 		ui.Show(func() bool { _, err := settings.ParseDoHAddress(typed.text.Get()); return err != nil }, func() {
-			ui.Text(msg).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.MaxWidth(720), style.Padding(0, 0, 12))
+			s.alertText(msg).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.MaxWidth(720), style.Padding(0, 0, 12))
 		})
 	})
 }

@@ -224,7 +224,7 @@ func (s *shell) toolSettings() {
 				})
 			}
 			if g.failed != "" && !f.Found {
-				ui.Text(g.failed).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
+				s.alertText(g.failed).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
 			}
 		}, "video", "lyrics", "share")
 		s.row(locales.ToolSettingsOwnFFmpeg(), "", func() {

@@ -688,14 +688,17 @@ func (k *look) alertFill() style.Color {
 	return k.danger.Alpha(0.12).Over(k.bg)
 }
 
-// alert tells of a problem in a coral panel, with what to do about it.
+// alert tells of a problem in a coral panel, with what to do about it. Screen
+// readers read its title and message as it appears, and not its buttons.
 func (s *shell) alert(title, message string, actions func()) ui.Element {
 	k := &s.lk
 	return ui.Column().Style(style.Padding(16), style.Gap(12), style.Background(k.alertFill()), style.BorderWidth(1), style.BorderColor(k.danger.Alpha(0.45)), style.Radius(k.radiusSm)).Children(func() {
-		ui.Text(title).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
-		if message != "" {
-			ui.Text(message).Style(style.FontSize(k.bodySize()), style.MaxWidth(720))
-		}
+		s.errorAlert(ui.Column().Style(style.Gap(12)), func() string { return strings.TrimSpace(sentenceOf(title) + " " + message) }).Children(func() {
+			ui.Text(title).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
+			if message != "" {
+				ui.Text(message).Style(style.FontSize(k.bodySize()), style.MaxWidth(720))
+			}
+		})
 		if actions != nil {
 			ui.Row().Style(style.Gap(8)).Children(actions)
 		}
@@ -840,9 +843,10 @@ func (s *shell) zoomOf() float32 {
 	return float32(s.zoom)
 }
 
-// loading shows that a page waits for what it shows.
+// loading shows that a page waits for what it shows, a status to screen
+// readers.
 func (s *shell) loading() {
-	ui.Row().Style(style.Padding(24, 0, 24, 0)).Children(func() { ui.Spinner().Label(locales.WidgetsLoading()) })
+	ui.Row().Role(ui.RoleStatus).Busy(true).Style(style.Padding(24, 0, 24, 0)).Children(func() { ui.Spinner().Label(locales.WidgetsLoading()) })
 }
 
 // problem tells why a page can't show what it should, in coral, with a way
@@ -850,7 +854,7 @@ func (s *shell) loading() {
 func (s *shell) problem(err error, retry func()) {
 	k := &s.lk
 	ui.Column().Style(style.Padding(16), style.Gap(12), style.Background(k.alertFill()), style.BorderWidth(1), style.BorderColor(k.danger.Alpha(0.45)), style.Radius(k.radiusSm), style.AlignSelf(style.Stretch)).Children(func() {
-		ui.Text(errorText(err)).Style(style.FontSize(k.bodySize()), style.TextColor(k.text))
+		s.alertText(errorText(err)).Style(style.FontSize(k.bodySize()), style.TextColor(k.text))
 		if retry != nil {
 			s.button("retry", locales.WidgetsTryAgain(), false).OnClick(retry)
 		}

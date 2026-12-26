@@ -644,9 +644,7 @@ func (s *shell) lyricsEditDialog() {
 	s.dialog(open, dialogOptions{key: "lyrics-edit", title: locales.LyricsEditTitle(), width: 640, busy: saving.Peek}, func() {
 		ui.Text(locales.LyricsEditAbout()).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
 		remoteLeavesText(ui.TextArea(text)).Key("lyrics-edit-text").Style(style.Height(320)).Label(locales.LyricsEditLabel()).AutoFocus()
-		ui.Show(func() bool { return problem.Get() != "" }, func() {
-			ui.Text(problem.Get).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
-		})
+		s.problemLine(problem)
 	}, func() {
 		s.dialogButton("lyrics-edit-cancel", locales.LibraryCancel(), false).Disabled(saving.Get).OnClick(func() {
 			s.closeDialog(open)

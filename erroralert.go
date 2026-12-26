@@ -2,11 +2,18 @@ package main
 
 import "github.com/egoist/mygo/ui"
 
-// errorAlert has screen readers read t out, a text that shows words, the
-// problem met, at once as it appears or changes. A computer's reads any alert;
-// MyGo's phones pass on what is announced but not alerts (egoist/mygo#4573),
-// so there it's announced too (#1664). Once a MyGo release reads alerts on
-// phones, the role alone does.
+// alertText is a text that tells of a problem just met, as why a page can't
+// show, which screen readers read out as it appears (errorAlert). What stands
+// for days, as a folder that can't be read, is plain text, read in its turn.
+func (s *shell) alertText(text string) ui.Element {
+	return s.errorAlert(ui.Text(text), func() string { return text })
+}
+
+// errorAlert has screen readers read t out, which shows words, the problem
+// met, at once as it appears or changes. A computer's reads any alert; MyGo's
+// phones pass on what is announced but not alerts (egoist/mygo#4573), so there
+// it's announced too (#1664), while the page it's in shows. Once a MyGo release
+// reads alerts on phones, the role alone does.
 func (s *shell) errorAlert(t ui.Element, words func() string) ui.Element {
 	t.Role(ui.RoleAlert)
 	if !onPhone {
@@ -20,7 +27,14 @@ func (s *shell) errorAlert(t ui.Element, words func() string) ui.Element {
 			c.Post(func() { s.alerting[text]-- })
 		}
 	}
-	ui.Watch(words, func(text, _ string) {
+	pg := s.cur
+	ui.Watch(func() string {
+		// A page the router keeps tells its problem as it shows.
+		if pg != nil && !s.showsPage(pg) {
+			return ""
+		}
+		return words()
+	}, func(text, _ string) {
 		drop(now)
 		if now = text; text == "" {
 			return

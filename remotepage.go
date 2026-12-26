@@ -65,7 +65,7 @@ func (s *shell) remotePage(id string) {
 					ui.Text(text).Style(style.FontSize(k.bodySize()), style.MaxWidth(640))
 				}
 				if v.Problem != "" {
-					ui.Text(v.Problem).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger), style.MaxWidth(640))
+					s.alertText(v.Problem).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger), style.MaxWidth(640))
 				}
 				switch v.Step {
 				case app.RemoteAway:

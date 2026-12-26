@@ -232,7 +232,7 @@ func (s *shell) guestRoom(g app.GuestView) {
 		ui.Text(text).Style(style.FontSize(k.bodySize()), style.MaxWidth(640))
 	}
 	if g.Problem != "" {
-		ui.Text(g.Problem).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger), style.MaxWidth(640))
+		s.alertText(g.Problem).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger), style.MaxWidth(640))
 	}
 	switch g.Step {
 	case app.RoomKnocking:

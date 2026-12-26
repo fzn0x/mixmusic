@@ -87,7 +87,7 @@ func (s *shell) remoteComputersPage() {
 					s.button("remote-add", locales.RemotePhoneAdd(), true).Disabled(func() bool { return v.busy || !typed() }).OnClick(add)
 				})
 				if v.problem != "" {
-					ui.Text(v.problem).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
+					s.alertText(v.problem).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
 				}
 			})
 		})

@@ -84,6 +84,6 @@ func forEach[T any](items func() []T, row func(i int, item T)) {
 func (s *shell) problemLine(problem *ui.Signal[string]) {
 	k := &s.lk
 	ui.Show(func() bool { return problem.Get() != "" }, func() {
-		ui.Text(problem).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
+		s.errorAlert(ui.Text(problem).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger)), problem.Get)
 	})
 }

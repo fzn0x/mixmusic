@@ -53,10 +53,10 @@ func (s *shell) roomReach(h app.HostedRoom) {
 		ui.Text(d).Style(style.FontSize(k.bodySize()), style.MaxWidth(640))
 	}
 	if reach.Problem != "" {
-		ui.Text(reach.Problem).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger), style.MaxWidth(640))
+		s.alertText(reach.Problem).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger), style.MaxWidth(640))
 	}
 	if reach.Moved {
-		ui.Text(locales.RoomReachMoved()).
+		s.alertText(locales.RoomReachMoved()).
 			Style(style.FontSize(k.bodySize()), style.TextColor(k.danger), style.MaxWidth(640))
 	}
 	ui.Row().Style(style.Gap(8)).Children(func() {

@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -56,14 +57,30 @@ func checkPseudo(t *testing.T, where string, texts []string, names ...string) {
 		for _, n := range names {
 			words = strings.ReplaceAll(words, n, "")
 		}
-		// A request's error, to the tests' closed port, is Go's.
-		if english.MatchString(words) && !strings.ContainsAny(txt, "[]") && !strings.Contains(txt, "://") && !pseudoWritten[txt] {
-			t.Errorf("%s shows %q, which no catalog translates", where, txt)
+		parts := []string{words}
+		if namesRow(xa, txt) {
+			// A song's row reads as a list of what it shows (nameRow), and
+			// not as a sentence.
+			parts = strings.Split(words, ", ")
 		}
-		if groups(txt) > 1 && !startsWithAny(txt, pieced) {
-			t.Errorf("%s shows %q, a sentence of pieces: make it one message, with arguments", where, txt)
+		for _, part := range parts {
+			// A request's error, to the tests' closed port, is Go's.
+			if english.MatchString(part) && !strings.ContainsAny(part, "[]") && !strings.Contains(part, "://") && !pseudoWritten[part] {
+				t.Errorf("%s shows %q, which no catalog translates", where, txt)
+			}
+			if groups(part) > 1 && !startsWithAny(part, pieced) {
+				t.Errorf("%s shows %q, a sentence of pieces: make it one message, with arguments", where, txt)
+			}
 		}
 	}
+}
+
+// namesRow reports whether txt, in the words xa, is the name of a song's row,
+// whose last word is the song's service (nameRow).
+func namesRow(xa locales.Messages, txt string) bool {
+	return slices.ContainsFunc([]string{"Spotify", "YouTube Music", xa.FormatThisComputer(), xa.MusicServer()}, func(source string) bool {
+		return strings.HasSuffix(txt, ", "+source)
+	})
 }
 
 // pseudoShell is a test shell with a history: plays of today from both

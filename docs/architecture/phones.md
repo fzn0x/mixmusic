@@ -776,9 +776,14 @@ bar or side panel:
   the recent ones right under the box, then Explore's New and Charts and the
   moods and genres, which it asks YouTube Music for as Explore does, and
   asks again as it opens when they couldn't load (`phoneSearch`).
-- A finger swipes a track's row aside (#912, `trackSwipes`, MyGo's
-  `mobile.SwipeRow`): to the right, Like, or Unlike for a song liked; to
+- A finger swipes a track's row aside (#912, `trackSwipes`,
+  `phoneswipe.go`): to the right, Like, or Unlike for a song liked; to
   the left, Play next and Add to queue. The row closes after its action.
+  It is MyGo's `mobile.SwipeRow` but for where it rests (`phoneRow`): it
+  follows the finger by `pageDrag`, as the now playing sheet does, whose
+  speed comes from when the touches were, not from when they are heard, as
+  phones hand over those of a frame together. A swipe opens the side it
+  lifts on alone, and one of an open row only closes it (#1782).
   While tracks are picked, rows don't swipe, as a tap picks them. The
   computer's Shift swipe and two-finger swipe (#672, `rowswipe.go`) are
   not built on a phone: its rows keep this one.

@@ -5,7 +5,6 @@ import (
 
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/mobile"
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/locales"
@@ -116,15 +115,14 @@ func (s *shell) trackRow(line ui.Element, key string, i int, t media.Track, trac
 			s.trackRowBody(line, key, i, t, tracks, o)
 			return
 		}
-		aside := &mobile.SwipeState{}
-		mobile.SwipeRow(aside, s.trackSwipes(t), func() {
+		phoneRow(s.trackSwipes(t), func(aside *rowAside) {
 			s.trackRowBody(line, key, i, t, tracks, o)
 			// Over its buttons, a tap anywhere on it puts it back, and does
-			// nothing else (#1573): SwipeRow does so itself, but for what
+			// nothing else (#1573): phoneRow does so itself, but for what
 			// takes the tap in the row, which plays the track.
-			ui.Show(aside.Open, func() {
+			ui.Show(aside.open, func() {
 				ui.Box().Key("shut").Style(style.Position(style.Absolute), style.Top(0), style.Bottom(0), style.Left(0), style.Right(0)).
-					OnClick(aside.Close).TabStop(false).AccessHidden(true)
+					OnClick(aside.close).TabStop(false).AccessHidden(true)
 			})
 		}).Key(key + "-swipe-" + count(i) + "-" + t.ID)
 	})
@@ -132,18 +130,18 @@ func (s *shell) trackRow(line ui.Element, key string, i int, t media.Track, trac
 
 // trackSwipes are the actions a finger reveals behind a track's row: going
 // right, like it, or no longer; going left, play it next, or add it to the
-// queue. A long swipe takes the first of its side.
-func (s *shell) trackSwipes(t media.Track) mobile.SwipeOptions {
+// queue.
+func (s *shell) trackSwipes(t media.Track) asideActs {
 	// Short words, for buttons 80 points wide.
 	like := locales.PlayerLike()
 	if s.a.IsLiked(t.ID) {
 		like = locales.SwipeUnlike()
 	}
-	return mobile.SwipeOptions{
-		Leading: []mobile.SwipeAction{{Label: like, OnTap: func() { s.setLiked(t, !s.a.IsLiked(t.ID)) }}},
-		Trailing: []mobile.SwipeAction{
-			{Label: locales.PanelPlayNext(), OnTap: func() { s.playNextTrack(t) }},
-			{Label: locales.PanelAddToQueue(), OnTap: func() { s.queueTrack(t) }},
+	return asideActs{
+		lead: []asideAct{{like, func() { s.setLiked(t, !s.a.IsLiked(t.ID)) }}},
+		trail: []asideAct{
+			{locales.PanelPlayNext(), func() { s.playNextTrack(t) }},
+			{locales.PanelAddToQueue(), func() { s.queueTrack(t) }},
 		},
 	}
 }

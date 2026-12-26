@@ -108,7 +108,7 @@ belongs to its main thread: what finishes elsewhere comes back through
   same gesture and slides nothing, as Windows and Linux send a fling as
   plain scrolling. Arming is hysteresis, on at 80 DIPs and off under 64,
   and letting go runs the side's action only while armed. Phone rows
-  keep `mobile.SwipeRow`.
+  have their own (`phoneRow`).
 - **Taking an entry out of Up next** (`queueundo.go`,
   `internal/player/queue_putback.go`): `TakeEntry` removes it by UID, from
   the queue shown and its own order while shuffled, and reports it with the

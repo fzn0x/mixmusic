@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "Ещё для {title}",
   "tracksOf": "Треки: {title}",
   "tracksPause": "Поставить на паузу: {title}",
+  "tracksPlace": "{place} из {total}",
   "tracksPlay": "Включить {title}",
   "trayMiniPlayer": "Мини-плеер",
   "trayNext": "Далее",

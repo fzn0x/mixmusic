@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "Továbbiak ehhez: {title}",
   "tracksOf": "{title} számai",
   "tracksPause": "{title} szüneteltetése",
+  "tracksPlace": "{place}. a(z) {total} közül",
   "tracksPlay": "{title} lejátszása",
   "trayMiniPlayer": "Minilejátszó",
   "trayNext": "Következő",

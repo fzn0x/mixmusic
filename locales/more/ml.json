@@ -4755,6 +4755,7 @@
   "tracksMoreFor": "{title} എന്നതിനായി കൂടുതൽ",
   "tracksOf": "{title}: പാട്ടുകൾ",
   "tracksPause": "{title} താൽക്കാലികമായി നിർത്തുക",
+  "tracksPlace": "{total}-ൽ {place}",
   "tracksPlay": "{title} പ്ലേ ചെയ്യുക",
   "trayMiniPlayer": "മിനി പ്ലെയർ",
   "trayNext": "അടുത്തത്",

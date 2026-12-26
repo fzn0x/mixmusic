@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "بیشتر برای {title}",
   "tracksOf": "آهنگ‌های {title}",
   "tracksPause": "مکث {title}",
+  "tracksPlace": "{place} از {total}",
   "tracksPlay": "پخش {title}",
   "trayMiniPlayer": "پخش‌کنندهٔ کوچک",
   "trayNext": "بعدی",

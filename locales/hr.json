@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "Više za {title}",
   "tracksOf": "Skladbe: {title}",
   "tracksPause": "Pauziraj {title}",
+  "tracksPlace": "{place} od {total}",
   "tracksPlay": "Reproduciraj {title}",
   "trayMiniPlayer": "Mini player",
   "trayNext": "Sljedeće",

@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "Још за {title}",
   "tracksOf": "Нумере: {title}",
   "tracksPause": "Паузирај {title}",
+  "tracksPlace": "{place} од {total}",
   "tracksPlay": "Пусти {title}",
   "trayMiniPlayer": "Мини плејер",
   "trayNext": "Следећа",

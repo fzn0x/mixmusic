@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "Mer for {title}",
   "tracksOf": "Låter i {title}",
   "tracksPause": "Sett {title} på pause",
+  "tracksPlace": "{place} av {total}",
   "tracksPlay": "Spill {title}",
   "trayMiniPlayer": "Minispiller",
   "trayNext": "Neste",

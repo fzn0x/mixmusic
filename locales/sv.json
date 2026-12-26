@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "Mer för {title}",
   "tracksOf": "Låtar i {title}",
   "tracksPause": "Pausa {title}",
+  "tracksPlace": "{place} av {total}",
   "tracksPlay": "Spela {title}",
   "trayMiniPlayer": "Minispelare",
   "trayNext": "Nästa",

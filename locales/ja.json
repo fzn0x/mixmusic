@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "{title}のその他の操作",
   "tracksOf": "{title}の曲",
   "tracksPause": "{title}を一時停止",
+  "tracksPlace": "{total}件中{place}番目",
   "tracksPlay": "{title}を再生",
   "trayMiniPlayer": "ミニプレーヤー",
   "trayNext": "次へ",

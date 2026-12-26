@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "{title} için daha fazla",
   "tracksOf": "{title} parçaları",
   "tracksPause": "{title} duraklat",
+  "tracksPlace": "{total} içinde {place}.",
   "tracksPlay": "{title} çal",
   "trayMiniPlayer": "Mini oynatıcı",
   "trayNext": "Sonraki",

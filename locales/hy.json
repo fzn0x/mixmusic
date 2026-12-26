@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "Ավելին՝ {title}",
   "tracksOf": "Երգեր՝ {title}",
   "tracksPause": "Դադարեցնել «{title}»",
+  "tracksPlace": "{total}-ից {place}-րդը",
   "tracksPlay": "Նվագարկել «{title}»",
   "trayMiniPlayer": "Մինի նվագարկիչ",
   "trayNext": "Հաջորդը",

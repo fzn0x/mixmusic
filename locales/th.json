@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "เพิ่มเติมสำหรับ {title}",
   "tracksOf": "เพลงของ {title}",
   "tracksPause": "หยุด {title} ชั่วคราว",
+  "tracksPlace": "{place} จาก {total}",
   "tracksPlay": "เล่น {title}",
   "trayMiniPlayer": "มินิเพลเยอร์",
   "trayNext": "ถัดไป",

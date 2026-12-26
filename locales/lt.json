@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "Daugiau apie {title}",
   "tracksOf": "Takeliai: {title}",
   "tracksPause": "Pristabdyti {title}",
+  "tracksPlace": "{place} iš {total}",
   "tracksPlay": "Groti {title}",
   "trayMiniPlayer": "Mini grotuvas",
   "trayNext": "Kitas",

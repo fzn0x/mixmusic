@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "Plus pour {title}",
   "tracksOf": "Titres de {title}",
   "tracksPause": "Mettre {title} en pause",
+  "tracksPlace": "{place} sur {total}",
   "tracksPlay": "Lire {title}",
   "trayMiniPlayer": "Mini-lecteur",
   "trayNext": "Suivant",

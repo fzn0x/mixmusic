@@ -4758,6 +4758,7 @@
   "tracksMoreFor": "{title} 的更多选项",
   "tracksOf": "{title} 的歌曲",
   "tracksPause": "暂停 {title}",
+  "tracksPlace": "第 {place} 项，共 {total} 项",
   "tracksPlay": "播放 {title}",
   "trayMiniPlayer": "迷你播放器",
   "trayNext": "下一首",

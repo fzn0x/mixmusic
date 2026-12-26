@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "Več za {title}",
   "tracksOf": "Skladbe: {title}",
   "tracksPause": "Začasno ustavi {title}",
+  "tracksPlace": "{place} od {total}",
   "tracksPlay": "Predvajaj {title}",
   "trayMiniPlayer": "Mini predvajalnik",
   "trayNext": "Naprej",

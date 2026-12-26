@@ -4755,6 +4755,7 @@
   "tracksMoreFor": "{title} کے لیے مزید",
   "tracksOf": "{title} کے ٹریکس",
   "tracksPause": "{title} روکیں",
+  "tracksPlace": "{total} میں سے {place}",
   "tracksPlay": "{title} چلائیں",
   "trayMiniPlayer": "منی پلیئر",
   "trayNext": "اگلا",

@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "Més per a {title}",
   "tracksOf": "Cançons de {title}",
   "tracksPause": "Posa en pausa {title}",
+  "tracksPlace": "{place} de {total}",
   "tracksPlay": "Reprodueix {title}",
   "trayMiniPlayer": "Minireproductor",
   "trayNext": "Següent",

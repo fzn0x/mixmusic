@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "עוד עבור {title}",
   "tracksOf": "הרצועות של {title}",
   "tracksPause": "השהיית {title}",
+  "tracksPlace": "{place} מתוך {total}",
   "tracksPlay": "השמעת {title}",
   "trayMiniPlayer": "נגן מיני",
   "trayNext": "הבא",

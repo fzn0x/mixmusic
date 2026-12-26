@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "Vairāk: {title}",
   "tracksOf": "Dziesmas: {title}",
   "tracksPause": "Pauzēt {title}",
+  "tracksPlace": "{place}. no {total}",
   "tracksPlay": "Atskaņot {title}",
   "trayMiniPlayer": "Mini atskaņotājs",
   "trayNext": "Nākamā",

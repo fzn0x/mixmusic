@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "Veel: {title}",
   "tracksOf": "Lood: {title}",
   "tracksPause": "Peata: {title}",
+  "tracksPlace": "{place}. kohal, kokku {total}",
   "tracksPlay": "Mängi: {title}",
   "trayMiniPlayer": "Minipleier",
   "trayNext": "Järgmine",

@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "Lainnya untuk {title}",
   "tracksOf": "Lagu {title}",
   "tracksPause": "Jeda {title}",
+  "tracksPlace": "{place} dari {total}",
   "tracksPlay": "Putar {title}",
   "trayMiniPlayer": "Pemutar mini",
   "trayNext": "Berikutnya",

@@ -622,13 +622,7 @@ func (a *App) watchRemote() {
 	if a.remoteKept().Phone && !onPhone {
 		a.startPhone()
 	}
-	go func() {
-		time.Sleep(castFirstBrowse)
-		for {
-			a.browseRemote()
-			time.Sleep(castBrowseEvery)
-		}
-	}()
+	go a.lookEvery(a.browseRemote)
 }
 
 // hostsAtStart reports whether the server starts as MixMusic does: where

@@ -44,20 +44,24 @@ func (a *App) watchNetwork() {
 		go a.online.Check(context.Background())
 	})
 	mygo.Power.OnSuspend(a.suspended)
-	mygo.Power.OnResume(func() {
-		a.voice.away.Store(false)
-		// Sleep may have left the connections kept for reuse dead.
-		if t, ok := http.DefaultTransport.(*http.Transport); ok {
-			t.CloseIdleConnections()
-		}
-		a.proxy.HTTP.CloseIdleConnections()
-		a.online.Kick()
-		if p := a.goPlayer.Load(); p != nil {
-			p.Woke()
-		}
-		// The Discord app may have come meanwhile, on a phone.
-		a.presence.woke()
-	})
+	mygo.Power.OnResume(a.resumed)
+}
+
+// resumed takes in the computer waking, or a phone's app being seen again.
+func (a *App) resumed() {
+	a.voice.away.Store(false)
+	a.sight.found()
+	// Sleep may have left the connections kept for reuse dead.
+	if t, ok := http.DefaultTransport.(*http.Transport); ok {
+		t.CloseIdleConnections()
+	}
+	a.proxy.HTTP.CloseIdleConnections()
+	a.online.Kick()
+	if p := a.goPlayer.Load(); p != nil {
+		p.Woke()
+	}
+	// The Discord app may have come meanwhile, on a phone.
+	a.presence.woke()
 }
 
 // suspended takes in the computer going to sleep: what MixMusic plays
@@ -69,6 +73,7 @@ func (a *App) suspended() {
 	a.cancelMicrophoneTake()
 	if onPhone {
 		a.voice.away.Store(true)
+		a.sight.lost()
 		return
 	}
 	if p := a.goPlayer.Load(); p != nil {

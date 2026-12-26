@@ -319,7 +319,7 @@ func (s *shell) switchOf(on *ui.Signal[bool], label string) ui.Element {
 	if s.rowAbout != "" {
 		sw.Description(s.rowAbout)
 	}
-	return sw
+	return wordRole(sw, ui.RoleSwitch)
 }
 func (s *shell) selectOf(chosen *ui.Signal[string], options []string) ui.Element {
 	return remoteLeaves(unhovered(s.pointerKeys(ui.Select(chosen, options))), false)
@@ -973,7 +973,7 @@ func (s *shell) segmented(key, label string, selected *ui.Signal[int], changed f
 	across := func() bool { return onPhone && line.across.Get() }
 	wraps := func() bool { return !across() && narrow() }
 	seg := ui.SegmentedBase(at)
-	remoteLeaves(seg.Group, false)
+	remoteLeaves(wordRole(seg.Group, ui.RoleRadioGroup), false)
 	// The track clips its segments, so that the chosen one's flood keeps
 	// to its rounded corners.
 	track := style.Of(style.BorderWidth(2), style.BorderColor(k.outline))

@@ -17498,6 +17498,50 @@
   "@reverbTitle": {
     "description": "In Settings › Playback, the title of the reverb's group, the row of its switch, and the switch's name to screen readers: the reverb plays the music in a room."
   },
+  "roleAlert": "alert",
+  "@roleAlert": {
+    "description": "What Windows' screen readers, as Narrator and NVDA, call this kind of thing, after its name: a problem just met, read out at once. A noun, as the system's own screen readers say it."
+  },
+  "roleAlertDialog": "alert dialog",
+  "@roleAlertDialog": {
+    "description": "What Windows' screen readers, as Narrator and NVDA, call this kind of thing, after its name: a dialog that asks before something is done or lost. A noun, as the system's own screen readers say it."
+  },
+  "roleComplementary": "complementary",
+  "@roleComplementary": {
+    "description": "What Windows' screen readers, as Narrator and NVDA, call this kind of thing, after its name: a panel beside the page, as Up next or Lyrics. A noun, as the system's own screen readers say it."
+  },
+  "roleDialog": "dialog",
+  "@roleDialog": {
+    "description": "What Windows' screen readers, as Narrator and NVDA, call this kind of thing, after its name: a dialog. A noun, as the system's own screen readers say it."
+  },
+  "roleHeading": "heading",
+  "@roleHeading": {
+    "description": "What Windows' screen readers, as Narrator and NVDA, call this kind of thing, after its name: the title of a page or of a part of it. A noun, as the system's own screen readers say it."
+  },
+  "roleMain": "main",
+  "@roleMain": {
+    "description": "What Windows' screen readers, as Narrator and NVDA, call this kind of thing, after its name: the page itself, a landmark to jump to. A noun, as the system's own screen readers say it."
+  },
+  "roleMenuButton": "menu button",
+  "@roleMenuButton": {
+    "description": "What Windows' screen readers, as Narrator and NVDA, call this kind of thing, after its name: a button that opens a menu. A noun, as the system's own screen readers say it."
+  },
+  "rolePopup": "popup",
+  "@rolePopup": {
+    "description": "What Windows' screen readers, as Narrator and NVDA, call this kind of thing, after its name: a small panel that opens beside a button, as the speed's or the sleep timer's. A noun, as the system's own screen readers say it."
+  },
+  "roleRadioGroup": "radio group",
+  "@roleRadioGroup": {
+    "description": "What Windows' screen readers, as Narrator and NVDA, call this kind of thing, after its name: choices of which one is on, as the theme's. A noun, as the system's own screen readers say it."
+  },
+  "roleRegion": "region",
+  "@roleRegion": {
+    "description": "What Windows' screen readers, as Narrator and NVDA, call this kind of thing, after its name: a named part of the window to jump to, as the player bar. A noun, as the system's own screen readers say it."
+  },
+  "roleSwitch": "toggle switch",
+  "@roleSwitch": {
+    "description": "What Windows' screen readers, as Narrator and NVDA, call this kind of thing, after its name: a switch that is on or off. A noun, as the system's own screen readers say it."
+  },
   "roomChatEmpty": "No messages yet: say hello to the room.",
   "@roomChatEmpty": {
     "description": "Line of the chat panel while no one has written anything in the room yet."

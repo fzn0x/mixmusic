@@ -7,7 +7,7 @@ import "github.com/egoist/mygo/ui"
 // names a page or a player, 2 for what is under it, as a page's sections and
 // shelves and the title of a panel or a dialog, and 3 for a part of those.
 func heading(t ui.Element, level int) ui.Element {
-	return t.Role(ui.RoleHeading).Level(level)
+	return withRole(t, ui.RoleHeading).Level(level)
 }
 
 // landmark has a computer's screen reader know el, a part of the window, by
@@ -18,5 +18,5 @@ func landmark[V ui.StringValue](el ui.Element, role ui.AccessRole, name V) ui.El
 	if onPhone {
 		return el
 	}
-	return el.Role(role).Label(name)
+	return withRole(el, role).Label(name)
 }

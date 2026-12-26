@@ -871,7 +871,7 @@ func (s *shell) tagSwatches(t library.Tag) {
 	k := &s.lk
 	ground := s.dialogGround()
 	chosen := tagHueOf(t.Color).name
-	ui.Row().Key("tag-colours").Role(ui.RoleRadioGroup).Label(locales.LibraryTagsColour()).Style(style.Wrap(true), style.Gap(6)).Children(func() {
+	withRole(ui.Row().Key("tag-colours"), ui.RoleRadioGroup).Label(locales.LibraryTagsColour()).Style(style.Wrap(true), style.Gap(6)).Children(func() {
 		for _, h := range tagPalette {
 			on := h.name == chosen
 			name := locales.LibraryTagsColourName(h.name)

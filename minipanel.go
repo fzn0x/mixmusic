@@ -325,7 +325,7 @@ func (s *shell) miniPanel(w, room float32) {
 		top = room - high
 	}
 	ui.Box().Key("mini-panel").Style(style.Width(w), style.Height(room), style.NoShrink(true), style.Overflow(style.Clip)).Children(func() {
-		panel := ui.Column().Key("mini-panel-"+m.shown).Style(style.Position(style.Absolute), style.Left(0), style.Top(top), style.Width(w), style.Height(high), style.Background(k.surface), style.BorderColor(k.border)).Role(ui.RoleRegion).Label(s.miniTitle(m.shown))
+		panel := withRole(ui.Column().Key("mini-panel-"+m.shown), ui.RoleRegion).Style(style.Position(style.Absolute), style.Left(0), style.Top(top), style.Width(w), style.Height(high), style.Background(k.surface), style.BorderColor(k.border)).Label(s.miniTitle(m.shown))
 		if m.below {
 			panel.Style(style.BorderWidth(1, 0, 0, 0))
 		} else {
@@ -664,7 +664,7 @@ func (s *shell) miniOutput() {
 // miniSection is a group of the output panel's choices, titled.
 func (s *shell) miniSection(key, title string, choices func()) {
 	k := &s.lk
-	ui.Column().Key(key).Role(ui.RoleRadioGroup).Label(title).Style(style.Padding(6, 0, 0)).Children(func() {
+	withRole(ui.Column().Key(key), ui.RoleRadioGroup).Label(title).Style(style.Padding(6, 0, 0)).Children(func() {
 		ui.Text(k.words(title)).Style(style.FontSize(k.captionSize()), style.FontWeight(style.Weight(k.leadWeight())), style.TextColor(k.muted), style.Padding(2, 8))
 		choices()
 	})

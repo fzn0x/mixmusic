@@ -8,7 +8,7 @@ import "github.com/egoist/mygo/ui"
 // so there it's announced too (#1664). Once a MyGo release reads alerts on
 // phones, the role alone does.
 func (s *shell) errorAlert(t ui.Element, words func() string) ui.Element {
-	t.Role(ui.RoleAlert)
+	withRole(t, ui.RoleAlert)
 	if !onPhone {
 		return t
 	}

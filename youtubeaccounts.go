@@ -213,6 +213,7 @@ func (s *shell) youtubeAccountButton() {
 			return
 		}
 		b.PopoverMenuButton(s.youtubeAccountMenu, ui.PopoverMenuButtonOptions{Placement: ui.Placement{Side: ui.SideBottom, Align: style.End}, Open: open})
+		wordRole(b, ui.RoleMenuButton)
 	})
 }
 

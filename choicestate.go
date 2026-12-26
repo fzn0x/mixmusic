@@ -62,7 +62,7 @@ func (s *shell) tabRow(look style.Attr, wraps bool, end, tabs func()) {
 // On a TV each is a stop: its remote has only arrows, which would never leave
 // the group.
 func (s *shell) asChoices(group ui.Element, label string, o ui.Orientation) ui.Element {
-	group.Role(ui.RoleRadioGroup).Label(label)
+	withRole(group, ui.RoleRadioGroup).Label(label)
 	if !television() {
 		s.oneStop(group, o)
 	}

@@ -147,6 +147,7 @@ func (s *shell) sleepMenu(anchor ui.Element, open *ui.Signal[bool], m *sleepMenu
 		return s.play.Get().SleepLine(time.Now())
 	}
 	ui.PopoverBase(anchor, open, func(panel ui.Element) {
+		wordRole(panel, ui.RolePopup)
 		panel.Style(style.MarginY(8), style.Width(260), style.Padding(6), style.Gap(2),
 			style.Shadow(style.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: -8, Color: style.RGBA(0, 0, 0, 0.55)}),
 			style.TextColor(k.text), style.Font(k.body))

@@ -350,10 +350,9 @@ holds:
   without one shows the theme's own face in its place.
 
 The settings it holds go back to the theme's, so that they don't cover it.
-With [Follow the computer](#follow-the-computers-light-or-dark-mode) on, you
-wear it in the mode the computer is in, and the other mode loses those
-settings too. Where a colour file with one set of colours gave both modes the
-look, you wear it in both.
+With **Follow the computer** on, you wear it in the mode the computer is in,
+and the other mode loses those settings too. Where a colour file with one set
+of colours gave both modes the look, you wear it in both.
 
 The layout, the text size, the [background picture](#a-picture-of-your-own)
 and what a built-in theme does beside its colours, as Aurora's lights and the
@@ -363,9 +362,9 @@ reads, and MixMusic says so.
 
 A look you saved is a card among the others, marked "a saved look". Right-click
 the card to show its file in its folder, or to **delete** it. On a phone, a
-tablet or a TV, the card has a button for that, which shares the file. Where you wear the one deleted,
-the default theme comes back: Mix, or Daylight for the light mode of
-[Follow the computer](#follow-the-computers-light-or-dark-mode). The file is a
+tablet or a TV, the card has a button for that, which shares the file. Where
+you wear the one deleted, the default theme comes back: Mix, or Daylight for
+the light mode of **Follow the computer**. The file is a
 [theme.json](themes.md), to edit or to start a theme of your own from.
 
 ## Density, text size and zoom

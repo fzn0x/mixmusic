@@ -33611,7 +33611,8 @@ func (msgs Messages) LibraryDelete() string {
 // LibraryDeleteItem says "Delete"
 // in the language the app shows.
 //
-// Menu item that deletes a mix or playlist.
+// Menu item that deletes a mix, a playlist, or a theme saved with
+// appearanceSaveLook.
 func LibraryDeleteItem() string {
 	return Catalog.Say("libraryDeleteItem", nil)
 }
@@ -33619,7 +33620,8 @@ func LibraryDeleteItem() string {
 // LibraryDeleteItem says "Delete"
 // in the language of msgs.
 //
-// Menu item that deletes a mix or playlist.
+// Menu item that deletes a mix, a playlist, or a theme saved with
+// appearanceSaveLook.
 func (msgs Messages) LibraryDeleteItem() string {
 	return Catalog.Format(msgs.locale, "libraryDeleteItem", nil)
 }

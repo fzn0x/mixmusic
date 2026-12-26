@@ -26,9 +26,12 @@ type marketLink struct {
 
 // marketFind is how far the marketplace is with the last link: shown is the n
 // of the one it came to the card of, or told that there's none, asked that of
-// the one it asked the registry again for, and had how often the registry had
-// answered by then.
-type marketFind struct{ shown, asked, had int }
+// the one it asked the registry again for, of what it asked, which a change of
+// account replaces, and had how often that had answered by then.
+type marketFind struct {
+	shown, asked, had int
+	of                *loaded[addons.Registry]
+}
 
 // marketLinkOf returns the add-on that target, a page a link asks for, opens
 // the marketplace at, if it names one.
@@ -48,7 +51,8 @@ func marketLinkOf(target string) (marketLink, bool) {
 }
 
 // openMarketAt opens the marketplace at the card of l. What covers the pages
-// closes as another shows, but the marketplace may be there, under it.
+// closes as another shows, but the marketplace may be there, under it, and the
+// command palette, which stays over any page, holds the focus.
 func (s *shell) openMarketAt(l marketLink) {
 	at := s.marketAt()
 	l.n = at.Peek().n + 1
@@ -60,6 +64,7 @@ func (s *shell) openMarketAt(l marketLink) {
 	s.phone.sheetSig().Set(false)
 	s.closeFullPlayer()
 	s.stageOpen().Set(false)
+	s.paletteOpen.Set(false)
 	s.navigate(path)
 }
 
@@ -88,10 +93,11 @@ func (s *shell) marketMisses(reg *loaded[addons.Registry], l marketLink) {
 	f := &s.marketFind
 	switch {
 	case f.shown == l.n:
-	case f.asked != l.n:
-		f.asked, f.had = l.n, reg.answers
+	case f.asked != l.n || f.of != reg:
+		f.asked, f.of, f.had = l.n, reg, reg.answers
 		ui.Current().Post(func() {
 			if reg, ok := s.loads["registry"].(refresher); ok && reg.refresh() {
+				s.refreshTold = false // of the refresh before (refreshFailed)
 				s.loadsChanged()
 			}
 		})

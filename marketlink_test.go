@@ -121,7 +121,7 @@ func TestLinkOpensTheMarketplaceAtACard(t *testing.T) {
 				}
 				s.refresh()
 			}
-			s.loads["registry"] = &loaded[addons.Registry]{done: true, value: marketOf()}
+			s.loads["registry"] = &loaded[addons.Registry]{done: true, answers: 1, value: marketOf()}
 			s.p.PlayTracks(testTracks, 0)
 			s.settle(t, func(st player.State) bool { return st.Playing })
 			tt := testerOf(t, s, c.w, c.h)
@@ -167,7 +167,7 @@ func TestLinkOpensTheMarketplaceAtACard(t *testing.T) {
 func TestLinkToWhatTheMarketplaceMisses(t *testing.T) {
 	s := newTestShell(t)
 	now := marketOf()
-	s.loads["registry"] = &loaded[addons.Registry]{done: true, value: now}
+	s.loads["registry"] = &loaded[addons.Registry]{done: true, answers: 1, value: now}
 	asks := registryAsks(t, s, &now)
 	tt := testerOf(t, s, 1100, 700)
 	show(s, tt, "/library")
@@ -224,7 +224,7 @@ func TestLinkToTheMarketplaceOnceItAnswers(t *testing.T) {
 // left what a link opened it at.
 func TestLinkToTheMarketplaceForgotten(t *testing.T) {
 	s := newTestShell(t)
-	s.loads["registry"] = &loaded[addons.Registry]{done: true, value: marketOf()}
+	s.loads["registry"] = &loaded[addons.Registry]{done: true, answers: 1, value: marketOf()}
 	tt := testerOf(t, s, 1100, 700)
 	opens(s, tt, "/marketplace/themes?theme=theme-13")
 	if got := focusedNow(tt).Name; got != "Theme 13" {
@@ -270,7 +270,7 @@ func TestLinkToTheMarketplaceForgotten(t *testing.T) {
 func TestLinkPastMarketplacesKept(t *testing.T) {
 	s := newTestShell(t)
 	now := marketOf()
-	s.loads["registry"] = &loaded[addons.Registry]{done: true, value: now}
+	s.loads["registry"] = &loaded[addons.Registry]{done: true, answers: 1, value: now}
 	asks := registryAsks(t, s, &now)
 	told := toldOf(t)
 	tt := testerOf(t, s, 1100, 700)
@@ -305,7 +305,7 @@ func TestLinkPastMarketplacesKept(t *testing.T) {
 // after it couldn't be read, when the card waits for it to be.
 func TestLinkMissesOnceTheRegistryAnswers(t *testing.T) {
 	s := newTestShell(t)
-	s.loads["registry"] = &loaded[addons.Registry]{done: true, value: marketOf()}
+	s.loads["registry"] = &loaded[addons.Registry]{done: true, answers: 1, value: marketOf()}
 	var now addons.Registry
 	asks := registryAsks(t, s, &now)
 	told := toldOf(t)
@@ -316,7 +316,13 @@ func TestLinkMissesOnceTheRegistryAnswers(t *testing.T) {
 	s.update(s.touch)
 	drain(s)
 	settle(tt)
-	if *asks != 1 || told[locales.MarketplaceNoTheme()] > 0 {
+	refused := locales.RefreshFailed("no network")
+	if *asks != 1 || told[locales.MarketplaceNoTheme()] > 0 || told[refused] != 1 {
+		t.Errorf("after %d asks nothing answered, the window told %v", *asks, told)
+	}
+	// The same link again asks again, and tells of it again.
+	opens(s, tt, "/marketplace/themes?theme=new")
+	if *asks != 2 || told[locales.MarketplaceNoTheme()] > 0 || told[refused] != 2 {
 		t.Errorf("after %d asks nothing answered, the window told %v", *asks, told)
 	}
 	now = marketOf()
@@ -329,13 +335,87 @@ func TestLinkMissesOnceTheRegistryAnswers(t *testing.T) {
 	}
 }
 
+// TestLinkAsTheLoadsGo tells of a missing add-on though what the window loaded
+// is forgotten before the registry answers, as when an account is signed out.
+func TestLinkAsTheLoadsGo(t *testing.T) {
+	s := newTestShell(t)
+	s.loads["registry"] = &loaded[addons.Registry]{done: true, answers: 3, value: marketOf()}
+	var held []func()
+	was := startLoad
+	startLoad = func(ask func()) {
+		l, ok := s.loads["registry"].(*loaded[addons.Registry])
+		if !ok || !l.asking {
+			was(ask)
+			return
+		}
+		held = append(held, func() {
+			l.value, l.done, l.asking, l.refreshing = marketOf(), true, false, false
+			l.answers++
+			l.changed()
+			s.loadsChanged()
+		})
+	}
+	t.Cleanup(func() { startLoad = was })
+	told := toldOf(t)
+	tt := testerOf(t, s, 1100, 700)
+	show(s, tt, "/library")
+	opens(s, tt, "/marketplace/themes?theme=gone")
+	s.update(s.forgetLoads)
+	drain(s)
+	settle(tt)
+	for len(held) > 0 {
+		if told[locales.MarketplaceNoTheme()] > 0 {
+			t.Fatal("told before the registry answered")
+		}
+		answer := held[0]
+		held = held[1:]
+		s.update(answer)
+		drain(s)
+		settle(tt)
+	}
+	if told[locales.MarketplaceNoTheme()] != 1 {
+		t.Errorf("the window told %v", told)
+	}
+}
+
+// TestLinkUnderTheFullPlayer shows the card of a link opened over the
+// marketplace that a computer's full-screen player, or the command palette,
+// covers.
+func TestLinkUnderTheFullPlayer(t *testing.T) {
+	s := newTestShell(t)
+	s.loads["registry"] = &loaded[addons.Registry]{done: true, answers: 1, value: marketOf()}
+	s.p.PlayTracks(testTracks, 0)
+	s.settle(t, func(st player.State) bool { return st.Playing })
+	tt := testerOf(t, s, 1100, 700)
+	show(s, tt, "/marketplace/themes")
+	s.update(s.openFullPlayer)
+	drain(s)
+	settle(tt)
+	if !s.full.open {
+		t.Fatal("the full-screen player doesn't open")
+	}
+	opens(s, tt, "/marketplace/themes?theme=theme-13")
+	settle(tt)
+	if got := focusedNow(tt).Name; got != "Theme 13" || s.full.open {
+		t.Errorf("under the player, open: %v, the focus is on %q", s.full.open, got)
+	}
+	s.update(func() { s.paletteOpen.Set(true) })
+	drain(s)
+	settle(tt)
+	opens(s, tt, "/marketplace/themes?theme=theme-4")
+	settle(tt)
+	if got := focusedNow(tt).Name; got != "Theme 4" || s.paletteOpen.Peek() {
+		t.Errorf("under the palette, open: %v, the focus is on %q", s.paletteOpen.Peek(), got)
+	}
+}
+
 // TestLinkUnderTheNowPlayingSheet shows the card of a link opened over the
 // marketplace that the now playing sheet, or the full-screen lyrics, cover: no
 // other page shows, for them to close.
 func TestLinkUnderTheNowPlayingSheet(t *testing.T) {
 	asDevice(t, "android", 400, 800)
 	s := newTestShell(t)
-	s.loads["registry"] = &loaded[addons.Registry]{done: true, value: marketOf()}
+	s.loads["registry"] = &loaded[addons.Registry]{done: true, answers: 1, value: marketOf()}
 	s.p.PlayTracks(testTracks, 0)
 	tt := testerOf(t, s, 400, 800)
 	opens(s, tt, "/marketplace/themes?theme=theme-13")

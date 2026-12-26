@@ -3,9 +3,11 @@ package stream
 import (
 	"bytes"
 	"context"
+	"errors"
 	"io"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -38,10 +40,20 @@ func TestAACPicks(t *testing.T) {
 		{FormatID: "251-0", ACodec: "opus", ABR: 130, AudioChannels: 2, Language: "es", LanguagePreference: -1},
 		{FormatID: "251-1", ACodec: "opus", ABR: 130, AudioChannels: 2, Language: "en", LanguagePreference: 10},
 	}
-	for want, ids := range map[string][2]string{"": {"251-1", "251-1"}, "es": {"140-0", "251-0"}} {
-		for i, f := range []Format{FormatAAC, FormatAuto} {
-			if got := selectYTDLP(t, formatsFor(QualityNormal, f, want), tracks); got != ids[i] {
-				t.Errorf("track %q in %q: %s, want %s", want, f, got, ids[i])
+	both := append(slices.Clone(tracks), ytFormat{FormatID: "140-1", ACodec: "mp4a.40.2", ABR: 129, AudioChannels: 2, Language: "en", LanguagePreference: 10})
+	for _, c := range []struct {
+		formats   []ytFormat
+		want      string // the track asked for
+		aac, auto string
+	}{
+		{tracks, "", "251-1", "251-1"},
+		{tracks, "es", "140-0", "251-0"},
+		{both, "", "140-1", "251-1"},
+		{both, "fr", "140-1", "251-1"}, // it has none: the original
+	} {
+		for f, want := range map[Format]string{FormatAAC: c.aac, FormatAuto: c.auto} {
+			if got := selectYTDLP(t, formatsFor(QualityNormal, f, c.want), c.formats); got != want {
+				t.Errorf("track %q in %q: %s, want %s", c.want, f, got, want)
 			}
 		}
 	}
@@ -111,14 +123,17 @@ func TestEveryWayTakesTheFormat(t *testing.T) {
 		}
 	}
 	for _, f := range []Format{FormatAuto, FormatAAC, "flac"} {
+		finds := FormatAuto // and for one it doesn't know
+		if f == FormatAAC {
+			finds = FormatAAC
+		}
 		r.SetFormat(f)
-		want := formatsFor(QualityBest, r.Format(), "")
-		if known := f == FormatAAC; (r.Format() == FormatAAC) != known {
-			t.Errorf("asked for %q, it finds %q", f, r.Format())
+		if got := r.Format(); got != finds {
+			t.Errorf("asked for %q, it finds %q", f, got)
 		}
 		resolve()
 		resolve()
-		if got := ran(); !slices.Equal(got, []string{want}) {
+		if got := ran(); !slices.Equal(got, []string{formatsFor(QualityBest, finds, "")}) {
 			t.Errorf("%q as the account: yt-dlp ran with %q", f, got)
 		}
 		r.SetFormat(f)
@@ -126,25 +141,35 @@ func TestEveryWayTakesTheFormat(t *testing.T) {
 			t.Errorf("%q asked for again finds the stream again", f)
 		}
 	}
-	r.SetFormat(FormatAAC)
-	r.SetAsAccount(false)
-	for name, find := range map[string]func() error{
-		"signed out": func() error { _, err := r.Resolve(context.Background(), testID); return err },
-		"at the start": func() error {
-			r.SetAsAccount(true)
-			_, err := r.ResolveSignedOut(context.Background(), testID)
-			return err
-		},
-	} {
-		r.Forget(testID)
-		if err := find(); err != nil {
+	// The stream a track started with signed out is found again too.
+	for _, f := range []Format{FormatAuto, FormatAAC} {
+		r.SetFormat(f)
+		if _, err := r.ResolveSignedOut(context.Background(), testID); err != nil {
 			t.Fatal(err)
 		}
-		if got := ran(); len(got) != 1 || got[0] != formatsFor(QualityBest, FormatAAC, "") {
-			t.Errorf("%s: yt-dlp ran with %q", name, got)
+		if got := ran(); !slices.Equal(got, []string{formatsFor(QualityBest, f, "")}) {
+			t.Errorf("%q at the start: yt-dlp ran with %q", f, got)
 		}
 	}
 	r.SetAsAccount(false)
+	resolve()
+	if got := ran(); !slices.Equal(got, []string{formatsFor(QualityBest, FormatAAC, "")}) {
+		t.Errorf("signed out: yt-dlp ran with %q", got)
+	}
+	// yt-dlp's full run, once its quick one failed.
+	var runs atomic.Int32
+	y.signedOut = func(ctx context.Context) ([]byte, error) {
+		if runs.Add(1) == 1 {
+			return nil, errors.New("yt-dlp: exit status 1")
+		}
+		return answer(ctx)
+	}
+	r.Forget(testID)
+	resolve()
+	if got := ran(); len(got) != 2 || got[1] != formatsFor(QualityBest, FormatAAC, "") {
+		t.Errorf("signed out, in full: yt-dlp ran with %q", got)
+	}
+	y.signedOut = answer
 	for q, f := range map[Quality]Format{QualityNormal: FormatAAC, QualitySaver: FormatAuto} {
 		if _, err := r.resolveIn(InQuality(context.Background(), q), testID); err != nil {
 			t.Fatal(err)
@@ -201,6 +226,12 @@ func TestCachePutsAACFirst(t *testing.T) {
 		if got := namesIn(t, dir); !slices.Equal(got, []string{testID + step.keeps}) {
 			t.Fatalf("after %s in %q the cache keeps %q", step.mime, step.q, got)
 		}
+	}
+	// Nor does one of an unknown quality go for another in AAC.
+	c.SetFormat(FormatAAC)
+	c.Remove(testID)
+	if c.Put(testID, "audio/mp4", []byte("no audio")); !c.Has(testID) || c.Gains(testID, QualityBest, "audio/mp4") {
+		t.Error("a copy of an unknown quality gives way")
 	}
 }
 

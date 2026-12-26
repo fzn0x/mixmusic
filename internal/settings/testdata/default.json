@@ -340,7 +340,7 @@
   "showOnDiscord": true,
   "discordAppId": "",
   "discordActivity": "listening",
-  "discordMemberLine": "name",
+  "discordMemberShows": "second",
   "discordName": "",
   "discordFirstLine": "{title}",
   "discordSecondLine": "{artist}",

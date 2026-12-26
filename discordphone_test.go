@@ -177,6 +177,7 @@ func TestPhoneDiscordWords(t *testing.T) {
 		withPhoneDiscord(t, true, true, false)
 		builtWith(t, c.built)
 		s := newTestShell(t)
+		s.setPref(func(st *settings.Settings) { st.DiscordMemberLine = settings.DiscordMemberName })
 		tt := testerOf(t, s, 1280, 9000)
 		show(s, tt, "/settings/accounts")
 		for _, text := range []string{c.about, member, locales.DiscordMemberLineNameDevice()} {

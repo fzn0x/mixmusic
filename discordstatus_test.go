@@ -131,8 +131,11 @@ func TestDiscordStatusChoices(t *testing.T) {
 	if _, ok := tt.Find("Competing in"); !ok {
 		t.Errorf("the name's row doesn't follow the activity: %q", tt.Texts())
 	}
-	discordPicked(t, s, tt, "Member list shows", "The second line")
 	if got := s.svc.Preferences.Get().DiscordMemberLine; got != settings.DiscordMemberSecond {
+		t.Errorf("the member list shows %q at first", got)
+	}
+	discordPicked(t, s, tt, "Member list shows", "The first line")
+	if got := s.svc.Preferences.Get().DiscordMemberLine; got != settings.DiscordMemberFirst {
 		t.Errorf("the select saved the member line %q", got)
 	}
 

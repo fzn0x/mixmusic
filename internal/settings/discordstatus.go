@@ -53,7 +53,7 @@ const (
 var DiscordActivities = []string{DiscordListening, DiscordPlaying, DiscordWatching, DiscordCompeting}
 
 // What the member list shows beside the user's name: the application's
-// name, as at first, or the status's first or second line.
+// name, or the status's first or second line, the second at first.
 const (
 	DiscordMemberName   = "name"
 	DiscordMemberFirst  = "first"

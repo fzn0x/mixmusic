@@ -156,9 +156,10 @@ type Desktop struct {
 	// DiscordActivities, DiscordListening at first (#682).
 	DiscordActivity string `json:"discordActivity"`
 	// DiscordMemberLine is what the member list shows beside the user's
-	// name: one of DiscordMemberLines, the application's name at first. An
-	// empty line falls back to the name.
-	DiscordMemberLine string `json:"discordMemberLine"`
+	// name: one of DiscordMemberLines, the second line, the artist's, at
+	// first. An empty line falls back to the name. Its key was
+	// discordMemberLine up to 0.5.15 (UnmarshalJSON).
+	DiscordMemberLine string `json:"discordMemberShows"`
 	// DiscordName is what Discord shows after "Listening to", a template
 	// whose placeholders, as {title}, name the track's. Empty at first,
 	// so Discord shows the application's name.
@@ -261,7 +262,7 @@ func defaultDesktop() Desktop {
 	d.RoomChat = true
 	d.ProxyBypass = DefaultProxyBypass
 	d.DiscordPresence = true
-	d.DiscordActivity, d.DiscordMemberLine = DiscordListening, DiscordMemberName
+	d.DiscordActivity, d.DiscordMemberLine = DiscordListening, DiscordMemberSecond
 	d.DiscordName = DefaultDiscordName
 	d.DiscordLargeText, d.DiscordSmallText = DefaultDiscordLargeText, DefaultDiscordSmallText
 	d.DiscordButtons = [2]DiscordButton{{Link: DiscordLinkTrack}, {Link: DiscordLinkArtist}}
@@ -300,7 +301,7 @@ func (d Desktop) clean() Desktop {
 		d.DiscordAppID = ""
 	}
 	d.DiscordActivity = cleanChoice(d.DiscordActivity, DiscordActivities, DiscordListening)
-	d.DiscordMemberLine = cleanChoice(d.DiscordMemberLine, DiscordMemberLines, DiscordMemberName)
+	d.DiscordMemberLine = cleanChoice(d.DiscordMemberLine, DiscordMemberLines, DiscordMemberSecond)
 	d.DiscordLargeImage, d.DiscordSmallImage = cleanDiscordImage(d.DiscordLargeImage), cleanDiscordImage(d.DiscordSmallImage)
 	d.DiscordLargeURL, d.DiscordSmallURL = cleanDiscordImageURL(d.DiscordLargeURL), cleanDiscordImageURL(d.DiscordSmallURL)
 	d.DiscordLargeText, d.DiscordSmallText = cleanDiscordLine(d.DiscordLargeText), cleanDiscordLine(d.DiscordSmallText)

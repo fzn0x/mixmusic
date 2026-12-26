@@ -322,6 +322,9 @@ func Inspect(data []byte, s Settings) Report {
 		switch {
 		case !known && strings.EqualFold(key, "discordPresence"):
 			// The key of before 0.5.6, which UnmarshalJSON reads.
+		case !known && strings.EqualFold(key, "discordMemberLine") && file["discordMemberShows"] == nil:
+			// The key of up to 0.5.15, which UnmarshalJSON reads where the
+			// one of now isn't there.
 		case !known && strings.EqualFold(key, "youtubeChannel"):
 			// The key of before #684, whose channel the session keeps now
 			// (FormerYouTubeChannel).

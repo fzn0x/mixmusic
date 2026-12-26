@@ -107,7 +107,7 @@ func TestDiscordActivityChoices(t *testing.T) {
 		track := c.track
 		np := NowPlaying{Track: &track, Playing: !c.paused, PositionMs: 60000}
 		if c.want != nil {
-			c.want.StatusDisplay = discord.ShowName
+			c.want.StatusDisplay = discord.ShowState
 		}
 		if got := DiscordActivity(c.d, np, statusNow); !reflect.DeepEqual(got, c.want) {
 			t.Errorf("%s:\n got %+v\nwant %+v", c.name, got, c.want)
@@ -372,7 +372,7 @@ func TestPresenceFollowsTheChoices(t *testing.T) {
 	paused := NowPlaying{Track: &track}
 
 	p.update(desktop(nil), plays)
-	if a, ok := next("playing"); !ok || a == nil || a.Name != "" || a.Details != "Let It Happen" || a.StatusDisplay != discord.ShowName {
+	if a, ok := next("playing"); !ok || a == nil || a.Name != "" || a.Details != "Let It Happen" || a.StatusDisplay != discord.ShowState {
 		t.Fatalf("playing, Discord shows %+v", a)
 	}
 	p.update(desktop(nil), plays)

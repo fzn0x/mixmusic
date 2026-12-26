@@ -614,9 +614,9 @@ While the Discord app runs on your computer, your Discord profile shows
 what you listen to: the title, the artists, the cover and the time left.
 Pausing clears it, and a live stream shows how long it has played. You
 can [choose what it shows](#what-your-discord-status-shows). Discord's
-member list says "Listening to MixMusic" at first, which you can change
-to the song's title or any text, to another activity, or to a line of the
-status. In the release's downloads there's nothing to set up: turn it
+member list shows the artist beside your name at first, which you can
+change to the song's title, to any text with
+[placeholders](#what-your-discord-status-shows), or to MixMusic's name. In the release's downloads there's nothing to set up: turn it
 off with **Show what plays on Discord** in Settings › Desktop. A copy
 built elsewhere needs an application of your own first, as
 [Your own Discord application](#your-own-discord-application) tells.
@@ -670,8 +670,9 @@ wins over MixMusic's in the release's downloads too.
 ### What your Discord status shows
 
 The rows under the preview choose what your profile says. At first it
-says what it always did: the title, the artists, the cover and the time
-left, "Listening to" and the application's name, and a pause clears it.
+says the title, the artists, the cover and the time left, "Listening to"
+and the application's name, with the artists in the member list, and a
+pause clears it.
 On a phone or a tablet, which has no Settings › Desktop, these rows are in
 Settings › Accounts, in the builds made with Discord's Social SDK: the
 APKs for Android, and the release's IPA for iPhone and iPad, once a
@@ -683,7 +684,7 @@ tells.
 |---|---|
 | Activity | What Discord says you do: **Listening** (at first), **Playing**, **Watching** or **Competing**, which Discord writes as "Listening to", "Playing", "Watching" or "Competing in" before the name. They are the four kinds of activity that Discord's [local RPC](https://docs.discord.com/developers/topics/rpc) takes of an application such as MixMusic; the preview's header follows, as "Competing in MixMusic". |
 | Listening to (Playing, Watching, Competing in) | What Discord shows after the activity, using the same placeholders and custom text as the lines below (for example `{title}` for the song's title). Empty at first, so Discord shows the application's name (MixMusic's or your own application ID's). **reset** clears it back to the application's name. |
-| Member list shows | What Discord writes beside your name in the member list: **the application's name** (at first), **the first line** or **the second line**. An empty line shows the application's name. How each looks is up to Discord, which doesn't say; check it on your own Discord. |
+| Member list shows | What Discord writes beside your name in the member list: **the application's name**, **the first line** or **the second line** (at first), which is the artist unless you change it. For a text of your own there, as `{artist} · {title}`, write it in that line, with any of the placeholders below. An empty line shows the application's name. Up to 0.5.15 it was the application's name at first: an update changes it to the second line, unless you had chosen a line or written a name after "Listening to". How each looks is up to Discord, which doesn't say; check it on your own Discord. |
 | First line, Second line | What the two lines say. Type text and placeholders (below). A placeholder at a line's start or end with nothing to show, as the album of a single, takes the separator beside it along. Anything else in braces shows as typed, and the row says so in red. A line holds 128 characters, as many as Discord shows; an empty one shows nothing. **reset** puts back `{title}` or `{artist}`. |
 | Large picture, Small picture | What each picture shows: **the cover** (the large one at first), **the artist's picture** from their page on YouTube Music or Spotify, **the service's badge**, **a link of your own**, or **none** (the small one at first). A link of your own is an `https://` address of up to 256 characters, to an image Discord can read. These two rows replace the **Cover** and **Service badge** switches, and start as you had set them. A picture that is missing, as a file's cover, is left out. The small picture shows on the large one alone: when only the small is there, it takes the large one's place. While paused, the pause badge shows as the small picture. |
 | Large picture's hover text, Small picture's hover text | What each picture says as it is hovered, with the placeholders: `{album}` for the large one and `{service}` for the small one at first. Empty, the picture says nothing. |

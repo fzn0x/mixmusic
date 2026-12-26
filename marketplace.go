@@ -24,7 +24,6 @@ var marketTabs = []string{"themes", "plugins"}
 // the line under them stay as the tabs change (sectionView).
 func (s *shell) marketplacePage(r *ui.Route) {
 	k := &s.lk
-	ui.Watch(s.router.Path, func(path, _ string) { s.leaveMarket(path) })
 	pick, follow := s.sectionPivot("/marketplace", r.Param("tab"), func() []string { return marketTabs })
 	// A refresh asks the registry itself, past the answer the app keeps
 	// for ten minutes.
@@ -62,12 +61,14 @@ func (s *shell) marketplacePage(r *ui.Route) {
 				if marketTabs[max(slices.Index(marketTabs, tab), 0)] == "plugins" {
 					kind, entries = addons.KindPlugin, reg.value.Plugins
 				}
+				// The link is the page's that shows, not of those the router
+				// keeps under it.
 				at := s.marketAt().Get()
-				if at.kind != kind {
+				if at.kind != kind || at.id != "" && !s.cur.showing() {
 					at.id = ""
 				}
 				if at.id != "" && !slices.ContainsFunc(entries, func(e addons.Entry) bool { return e.ID == at.id }) {
-					s.marketMisses(kind, at)
+					s.marketMisses(reg, at)
 				}
 				if len(entries) == 0 {
 					s.emptyLine(locales.MarketplaceNothingHere())

@@ -284,7 +284,13 @@ type pageCtx struct {
 	// sections is set for a page of sections (sectionView), and what is of
 	// it but not of one of them: it shows whichever section does.
 	sections *bool
+	// active is set for a section, and tells whether it shows, rather than
+	// being kept for the user to come back to (showing).
+	active func() bool
 }
+
+// showing tells whether the section shows; what isn't one does.
+func (pg *pageCtx) showing() bool { return pg.active == nil || pg.active() }
 
 // newPage is the page of path, which the shell knows of while it is made.
 func (s *shell) newPage(path string) *pageCtx {
@@ -294,7 +300,7 @@ func (s *shell) newPage(path string) *pageCtx {
 // partOf is a part of pg, made again on its own: what it fetches is the
 // page's until then.
 func (s *shell) partOf(pg *pageCtx) *pageCtx {
-	return s.madePage(&pageCtx{path: pg.path, title: pg.title, named: pg.named, visit: pg.visit, here: pg.here, sections: pg.sections})
+	return s.madePage(&pageCtx{path: pg.path, title: pg.title, named: pg.named, visit: pg.visit, here: pg.here, sections: pg.sections, active: pg.active})
 }
 
 // sectionOf is the section of pg at path, a part of it that shows alone.

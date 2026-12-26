@@ -25,9 +25,10 @@ type marketLink struct {
 }
 
 // marketFind is how far the marketplace is with the last link: shown is the n
-// of the one it came to the card of, or told that there's none, and asked that
-// of the one it asked the registry again for.
-type marketFind struct{ shown, asked int }
+// of the one it came to the card of, or told that there's none, asked that of
+// the one it asked the registry again for, and had how often the registry had
+// answered by then.
+type marketFind struct{ shown, asked, had int }
 
 // marketLinkOf returns the add-on that target, a page a link asks for, opens
 // the marketplace at, if it names one.
@@ -46,7 +47,8 @@ func marketLinkOf(target string) (marketLink, bool) {
 	return l, l.id != ""
 }
 
-// openMarketAt opens the marketplace at the card of l.
+// openMarketAt opens the marketplace at the card of l. What covers the pages
+// closes as another shows, but the marketplace may be there, under it.
 func (s *shell) openMarketAt(l marketLink) {
 	at := s.marketAt()
 	l.n = at.Peek().n + 1
@@ -55,6 +57,9 @@ func (s *shell) openMarketAt(l marketLink) {
 	if l.kind == addons.KindPlugin {
 		path = "/marketplace/plugins"
 	}
+	s.phone.sheetSig().Set(false)
+	s.closeFullPlayer()
+	s.stageOpen().Set(false)
 	s.navigate(path)
 }
 
@@ -67,33 +72,33 @@ func (s *shell) marketAt() *ui.Signal[marketLink] {
 	return s.marketSig
 }
 
-// leaveMarket forgets the link the marketplace was opened at once the user went
-// to path, another page, which the router may keep the marketplace behind:
-// coming back shows it as ever.
+// leaveMarket forgets the link the marketplace was opened at as the user goes to
+// path, another page: coming back shows the marketplace as ever.
 func (s *shell) leaveMarket(path string) {
 	if at := s.marketAt(); path != "/marketplace" && !strings.HasPrefix(path, "/marketplace/") {
 		at.Set(marketLink{n: at.Peek().n})
 	}
 }
 
-// marketMisses tells that the registry, whose entries of kind the marketplace
-// shows, has none that l, the link it was opened at, names. The registry kept
-// may be of before the add-on was in it: it is asked itself first.
-func (s *shell) marketMisses(kind addons.Kind, l marketLink) {
+// marketMisses tells that reg, the registry, has no add-on that l, the link the
+// marketplace was opened at, names. The one kept may be of before the add-on
+// was in it: the registry is asked itself first, and nothing is told until it
+// answers.
+func (s *shell) marketMisses(reg *loaded[addons.Registry], l marketLink) {
 	f := &s.marketFind
 	switch {
-	case f.shown == l.n || s.refreshingKey("registry"):
+	case f.shown == l.n:
 	case f.asked != l.n:
-		f.asked = l.n
+		f.asked, f.had = l.n, reg.answers
 		ui.Current().Post(func() {
 			if reg, ok := s.loads["registry"].(refresher); ok && reg.refresh() {
 				s.loadsChanged()
 			}
 		})
-	default:
+	case reg.answers > f.had:
 		f.shown = l.n
 		missing := locales.MarketplaceNoTheme()
-		if kind == addons.KindPlugin {
+		if l.kind == addons.KindPlugin {
 			missing = locales.MarketplaceNoPlugin()
 		}
 		ui.Current().Post(func() { s.tell(notice(missing)) })

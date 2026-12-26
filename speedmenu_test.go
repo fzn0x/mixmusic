@@ -252,28 +252,50 @@ func TestSpeedMenuDragSavesOnce(t *testing.T) {
 	}
 }
 
-// TestSpeedMenuAfterRefresh reads the settings again before the speed the
-// slider was at is saved: the button shows the speed set, not the one lost.
-func TestSpeedMenuAfterRefresh(t *testing.T) {
+// TestSpeedMenuKeepsSlid has the settings read again, as when the power
+// changes, while a finger holds the slider of the speed button's menu still:
+// the speed stays where the finger has it, with an edit of the settings made
+// meanwhile, and is saved as it lifts.
+func TestSpeedMenuKeepsSlid(t *testing.T) {
+	asDevice(t, "android", 393, 873)
 	s := newTestShell(t)
 	s.p.PlayTracks(testTracks, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
-	tt := tester(t, s)
+	tt := testerOf(t, s, 393, 873)
+	s.openNowSheet()
+	tt.Frame()
+	tt.Advance(time.Second)
 	openSpeedMenu(t, s, tt, 1, "speed of songs")
 	r, ok := tt.Find("Speed of songs")
 	if !ok {
 		t.Fatalf("no slider in the speed's menu: %q", tt.Texts())
 	}
-	tt.ClickAt(pt(r.X+0.6*r.W, r.Y+r.H/2))
-	tt.Frame()
+	x, y := r.X+0.3*r.W, r.Y+r.H/2
+	tt.FingerDown(pt(x, y))
+	tt.FingerMove(pt(x+20, y))
+	tt.FingerMove(pt(x+40, y))
+	tt.Advance(slideSaveAfter + 50*time.Millisecond)
 	slid := s.set.SongSpeed
-	if _, ok := tt.Find(speedButtonLabel(slid)); !ok || slid == 1 {
-		t.Fatalf("slid to %v, the button isn't %q: %q", slid, speedButtonLabel(slid), tt.Texts())
+	if slid <= 1 {
+		t.Fatalf("the finger took the speed to %v", slid)
+	}
+	if _, err := s.svc.Preferences.Update(func(st *settings.Settings) { st.PodcastSpeed = 1.5 }); err != nil {
+		t.Fatal(err)
 	}
 	s.refresh()
 	tt.Frame()
-	if _, ok := tt.Find(speedButtonLabel(s.set.SongSpeed)); !ok {
-		t.Errorf("at %v again, the button isn't %q: %q", s.set.SongSpeed, speedButtonLabel(s.set.SongSpeed), tt.Texts())
+	if s.set.SongSpeed != slid || s.set.PodcastSpeed != 1.5 {
+		t.Errorf("read again, songs play at %v and podcasts at %v, want %v and 1.5", s.set.SongSpeed, s.set.PodcastSpeed, slid)
+	}
+	// In the menu, by the slider, and on the button.
+	if textCount(tt, speedLabel(slid)) < 2 {
+		t.Errorf("at %v, the menu and the button show %q", slid, tt.Texts())
+	}
+	tt.FingerUp(pt(x+40, y))
+	settle(tt)
+	drain(s)
+	if got := s.svc.Preferences.Get(); got.SongSpeed != slid || got.PodcastSpeed != 1.5 {
+		t.Errorf("let go at %v, songs play at %v and podcasts at %v", slid, got.SongSpeed, got.PodcastSpeed)
 	}
 }
 

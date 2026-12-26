@@ -56,8 +56,8 @@ func (s *shell) speedOf() (speed float64, podcasts bool) {
 
 // slidSpeed is the speed of the kind of track that plays, as the slider of
 // the speed button's menu has it, which sets it as it goes: the settings
-// save it once it rests. Any change of them brings it back to s.set's, which
-// may have lost one not saved yet (refresh).
+// save it once it rests, and a finger lifts. It follows s.set's at any
+// change of them.
 func (s *shell) slidSpeed() *ui.Signal[float64] {
 	speed := ui.NewSignal(1.0)
 	ui.WatchFunc(func() float64 {

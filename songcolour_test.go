@@ -308,9 +308,8 @@ func TestCoversStayAsTheyAreMadeAgain(t *testing.T) {
 func TestCoversOutlastTheirRest(t *testing.T) {
 	art := []media.Image{{URL: "https://i.ytimg.com/vi/a/hq.jpg", Width: 600, Height: 600}}
 	for name, cover := range map[string]func(s *shell){
-		"a cover":              func(s *shell) { s.cover("c", art, 100, false) },
-		"a cover made as such": func(s *shell) { s.coverNow("c", art, 100, false) },
-		"a large cover":        func(s *shell) { s.coverLarge("c", art, 100, false) },
+		"a cover":       func(s *shell) { s.cover("c", art, 100, false) },
+		"a large cover": func(s *shell) { s.coverLarge("c", art, 100, false) },
 	} {
 		s := newTestShell(t)
 		s.art = newArtworks(s.update, stageCover{})

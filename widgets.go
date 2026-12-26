@@ -798,25 +798,16 @@ func (s *shell) sourceMark(source media.Source, on bool) ui.Element {
 // for artists. Only what shows in the window loads, as the web
 // interface's lazy images do.
 func (s *shell) cover(key string, images []media.Image, size float32, round bool) ui.Element {
-	return s.coverAt(key, images, size, round, false, false)
-}
-
-// coverNow is cover for one whose artwork loads as it is made, not as it
-// shows, for a list that makes only the rows near the view, or a few: in a
-// scroll view under an ancestor a pose moves, as the search box's popup
-// and the pages of a phone's now playing sheet, MyGo's InView reads false
-// though the cover shows, and it stayed grey (egoist/mygo#4425).
-func (s *shell) coverNow(key string, images []media.Image, size float32, round bool) ui.Element {
-	return s.coverAt(key, images, size, round, false, true)
+	return s.coverAt(key, images, size, round, false)
 }
 
 // coverLarge is cover for a cover shown on its own, as the now playing
 // page shows one: at the largest still its host keeps of it.
 func (s *shell) coverLarge(key string, images []media.Image, size float32, round bool) ui.Element {
-	return s.coverAt(key, images, size, round, true, false)
+	return s.coverAt(key, images, size, round, true)
 }
 
-func (s *shell) coverAt(key string, images []media.Image, size float32, round, large, now bool) ui.Element {
+func (s *shell) coverAt(key string, images []media.Image, size float32, round, large bool) ui.Element {
 	k := &s.lk
 	r := k.radiusSm
 	if round {
@@ -833,9 +824,7 @@ func (s *shell) coverAt(key string, images []media.Image, size float32, round, l
 		}
 		return s.art.get(url, px)
 	}
-	if !now {
-		bitmap = whileInView(frame, s.inSightNow(), func() *ui.Bitmap { return s.art.held(s.artAt(images, size), s.artPixels(size), large) }, bitmap)
-	}
+	bitmap = whileInView(frame, s.inSightNow(), func() *ui.Bitmap { return s.art.held(s.artAt(images, size), s.artPixels(size), large) }, bitmap)
 	frame.Style(style.Background(func() style.Color {
 		if bitmap() == nil {
 			return k.surface3

@@ -319,6 +319,55 @@ func TestFingerScrollsFromSlider(t *testing.T) {
 	}
 }
 
+// shortDrags are the ways of a finger, along and off a slider, that MyGo alone
+// gives to the page under it, where that scrolls: it turns back, or slopes,
+// before it went 16 DIPs along, and twice as far as off.
+var shortDrags = map[string][][2]float32{
+	"turned back soon": {{6, 0}, {10, 1}, {14, 2}, {10, 5}, {4, 9}, {0, 10}, {-10, 11}, {-40, 12}},
+	"at a slope":       {{5, 3}, {9, 6}, {14, 10}, {22, 15}, {40, 20}, {60, 22}},
+	"off it soon":      {{6, 0}, {12, 1}, {13, 5}, {13, 9}, {13, 12}, {30, 12}},
+}
+
+// TestFingerKeepsSliderShort is TestFingerKeepsSlider of short and sloping
+// drags, as a thumb sets a slider by a little.
+func TestFingerKeepsSliderShort(t *testing.T) {
+	for name, path := range shortDrags {
+		t.Run(name, func(t *testing.T) {
+			asDevice(t, "android", 393, 873)
+			s := newTestShell(t)
+			tt := testerOf(t, s, 393, 873)
+			tt.SetInsets(24, 0, 24, 0)
+			show(s, tt, "/settings/playback")
+			settle(tt)
+			label := locales.PitchOfSongs()
+			reveal(tt, label)
+			settle(tt)
+			a, ok := tt.AccessByRole(ui.RoleSlider, label)
+			if !ok {
+				t.Fatalf("no slider: %q", tt.Texts())
+			}
+			bar := a.Bounds
+			x, y := bar.X+bar.W/2, bar.Y+bar.H/2
+			tt.FingerDown(pt(x, y))
+			tt.Advance(120 * time.Millisecond)
+			for _, p := range path {
+				tt.FingerMove(pt(x+p[0], y+p[1]))
+				tt.Advance(30 * time.Millisecond)
+				want := float64(p[0]/(bar.W-20)) * (pitchSliderMax - pitchSliderMin)
+				if got := s.set.Pitch; math.Abs(got-want) > pitchSliderStep*1.01 {
+					t.Errorf("the finger %+v along and %+v off: %v, want about %v", p[0], p[1], got, want)
+				}
+				if now, _ := tt.AccessByRole(ui.RoleSlider, label); now.Bounds != bar || s.slideHolds == 0 {
+					t.Fatalf("the finger %+v along and %+v off: the slider went from %v to %v, held by %d", p[0], p[1], bar, now.Bounds, s.slideHolds)
+				}
+			}
+			last := path[len(path)-1]
+			tt.FingerUp(pt(x+last[0], y+last[1]))
+			settle(tt)
+		})
+	}
+}
+
 // TestFingerSliderLocks locks the speed's slider while a finger drags it
 // below its line, as a live stream that starts does: it goes back to the
 // speed set, and the finger sets none.

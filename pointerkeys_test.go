@@ -365,7 +365,8 @@ func TestRecordSpace(t *testing.T) {
 // click, and buttons keeping the focus where it was would leave it in the
 // search box. The palette's rows and the dialogs' buttons are in dialogs,
 // where the window's shortcuts wait, as is what is behind a dialog's panel; the sliders keep the focus for their
-// arrows (#38), and the mini player runs no shortcuts.
+// arrows (#38), the mini player runs no shortcuts, and the X of a phone's
+// search box leaves the finger typing in it.
 func TestControlsLeaveSpace(t *testing.T) {
 	raw := regexp.MustCompile(`ui\.(ButtonBase|Switch|Checkbox|Select|Link|ColorWell|SegmentedBase|CollapsibleBase|Collapsible)\(`)
 	files, err := filepath.Glob("*.go")
@@ -388,7 +389,7 @@ func TestControlsLeaveSpace(t *testing.T) {
 			case strings.Contains(line, ".KeepFocus()") && name != "mini.go" && !strings.Contains(line, "ui.Slider(") && !strings.Contains(line, "ui.SliderBase(") &&
 				!strings.Contains(line, "s.slider(") && !strings.Contains(line, "s.stepSlider(") && !(name == "dialog.go" && strings.Contains(line, "ui.Box()")) &&
 				!strings.Contains(line, "s.seekSlider(") && !strings.Contains(line, "s.remoteSeekSlider(") &&
-				!strings.Contains(line, "s.pitchSlider("):
+				!strings.Contains(line, "s.pitchSlider(") && !strings.Contains(line, `"search-clear"`):
 				t.Errorf("%s keeps the focus off a control: %s", at, strings.TrimSpace(line))
 			}
 		}

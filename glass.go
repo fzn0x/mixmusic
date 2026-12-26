@@ -561,7 +561,7 @@ func (s *shell) glassGround() bool {
 // keepsClear has e, a control of a page, or a text with links, come out from
 // under the bars as the keyboard's focus reaches it, or a link in it: MyGo
 // scrolls it into the page's box, which runs under them. It follows the focus
-// rather than take OnFocus, which holds one function, the control's own.
+// within e, as OnFocus tells of e's own, not of a link's.
 func (s *shell) keepsClear(e ui.Element) ui.Element {
 	if !s.underBars() {
 		return e

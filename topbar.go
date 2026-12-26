@@ -264,7 +264,10 @@ func (s *shell) searchField() {
 		holds := ui.NewMemo(func() bool { return text.Get() != "" || cb.Input.Composing() })
 		ui.Show(func() bool { return !holds.Get() }, s.identifyButton)
 		ui.Show(holds.Get, func() {
-			s.iconButton("search-clear", "close", locales.TopbarSearchClear(), false, 16).Style(style.Width(28), style.Height(28), style.HitSlop(4, 8)).OnClick(func() {
+			s.iconButton("search-clear", "close", locales.TopbarSearchClear(), false, 16).Style(style.Width(28), style.Height(28), style.HitSlop(4, 8)).KeepFocus().OnClick(func() {
+				// A finger's tap leaves the focus in the box (KeepFocus), and the
+				// keyboard up: MyGo takes it off as the button goes away. A
+				// screen reader's click may come from elsewhere.
 				s.searchBox.Focus()
 				// What is composed goes too, which text doesn't hold.
 				cb.Input.ReplaceText(0, 1<<30, "")

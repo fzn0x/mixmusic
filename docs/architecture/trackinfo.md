@@ -61,12 +61,15 @@ resolver and the engine hold.
   channels, where it comes from, and what the output plays. The dialog's
   rows read it, and `Short` and `Long` word it the same everywhere: "Opus
   130 kbit/s", and "Opus, 131 kbit/s, 48 kHz, stereo". The full-screen
-  lyrics and the full-screen player show it in badges (`qualitybadge.go`,
-  #1731): `qualityMarks` gives the icons, of `internal/qualityart`, and the
-  words, and `qualityCard` the numbers under the pointer, or after a tap.
+  player shows it in badges (`qualitybadge.go`, #1731): `qualityMarks` gives
+  the icons, of `internal/qualityart`, and the words, and `qualityCard` the
+  numbers under the pointer.
 - **The Audio quality sheet** (#1607, `qualitysheet.go`) opens from the badge
-  as a button (`qualityButton`), on the now playing page, a phone's sheet and
-  the player bar, and from the palette. It reads no file: `NowQuality` gives
+  as a button (`qualityButton`), on the now playing page, a phone's sheet, the
+  player bar and the full-screen lyrics (`stageQuality`), whose ink it takes
+  (`badgeInks`), and from the palette. The floating lyrics' badge (#1608) is in
+  another window: it asks the main one for the sheet
+  (`app.AudioQualityPath`). It reads no file: `NowQuality` gives
   the audio, and `Player.NowPlays` what the engine and the output make of it,
   which `outputLine` words. `choicesOf` tells which choices a source has.
   They set `Quality`, or `QualityOnMetered` while `App.Metered` says so, which

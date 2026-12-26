@@ -58,6 +58,15 @@ in a `floating`.
   for the first 5 seconds of the song, which the toolbar shows too. An
   episode shows its chapter, from its details; a track without timed
   lyrics, its title and artists, with the lyrics panel's note.
+- **The quality's badge** (#1608) is in the toolbar, after its buttons, while
+  `LyricsQuality` is on: the player bar's (`barBadgeButton`), which shows
+  where the strip has room for it beside the credit, whole. The toolbar starts
+  at a place that only the strip's width sets, not in the middle of what it
+  holds: its buttons stay under the pointer as the badge and the credit change
+  with the song. The strip's shell follows the quality for it
+  (`followQuality`). A click has the main
+  window show the Audio quality sheet: the strip is too low for it, and never
+  has the keyboard.
 - **The places that switch it** (`settings_floatinglyrics.go`,
   `floatinglyricsplaces.go`): its rows in Settings › On the desktop, the
   commands `view.floatingLyrics` and `view.floatingLyricsLock`, which are

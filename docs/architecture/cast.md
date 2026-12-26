@@ -105,7 +105,8 @@ on FCast receivers.
   tells `Ended` as its device goes on by itself, and the player moves on
   as at the end of any track.
 - **The app** (`internal/app/cast*.go`) looks for devices a few seconds
-  after start, then every 45 s and as the cast menu opens, and lists those
+  after start, then every 45 s and as the cast menu opens, though not on a
+  phone in the background (`lookEvery`, `sight.go`), and lists those
   seen in the last 3 minutes. `castOut` turns the player's stream commands
   into the session's, one after another beside the player's goroutine, and
   the device's statuses into the engine's events: the position moves on

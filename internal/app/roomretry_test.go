@@ -1,6 +1,7 @@
 package app
 
 import (
+	"net"
 	"testing"
 	"time"
 
@@ -41,4 +42,41 @@ func TestRoomGuestTriesForAQuarterHour(t *testing.T) {
 	if d := time.Since(start); d < 850*time.Millisecond {
 		t.Fatalf("the guest gave up after %v: %v at the speed of the room", d, d*1000)
 	}
+}
+
+// TestRoomGuestFindsAMovedHost drops a phone in the background off a room
+// whose host has another address since the phone found it: it looks for the
+// host anew, though nothing else looks for rooms there (lookEvery), and is
+// back in the room (#1776).
+func TestRoomGuestFindsAMovedHost(t *testing.T) {
+	was, wasPhone := roomRetry, onPhone
+	roomRetry, onPhone = 20*time.Millisecond, true
+	t.Cleanup(func() { roomRetry, onPhone = was, wasPhone })
+	n := roomtest.New()
+	desk := newRoomApp(t, n, "Desk")
+	lap := newRoomApp(t, n, "Lap")
+	if err := desk.Rooms().Start(); err != nil {
+		t.Fatal(err)
+	}
+	joinRoom(t, lap, desk)
+	lap.suspended()
+	// Where the phone found the host, no one answers any more.
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := ln.Addr().String()
+	ln.Close()
+	id := desk.opts.Remote.Identity.Fingerprint().ID()
+	lap.room.mu.Lock()
+	f, ok := lap.room.found[id]
+	f.found.Addr, f.found.Others = old, nil
+	lap.room.found[id] = f
+	lap.room.mu.Unlock()
+	if !ok {
+		t.Fatal("the phone never found the host")
+	}
+	desk.ln.kill()
+	untilGuest(t, lap.App, "away", func(v GuestView) bool { return v.Step == RoomAway })
+	untilGuest(t, lap.App, "back in the room", func(v GuestView) bool { return v.Step == RoomIn })
 }

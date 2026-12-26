@@ -160,13 +160,7 @@ func (a *App) closeRooms() {
 // every castBrowseEvery, as for cast devices, and has a guest that dropped
 // off try again at once as the computer wakes.
 func (a *App) watchRooms() {
-	go func() {
-		time.Sleep(castFirstBrowse)
-		for {
-			a.browseRooms()
-			time.Sleep(castBrowseEvery)
-		}
-	}()
+	go a.lookEvery(a.browseRooms)
 	mygo.Power.OnResume(a.roomsWoke)
 }
 

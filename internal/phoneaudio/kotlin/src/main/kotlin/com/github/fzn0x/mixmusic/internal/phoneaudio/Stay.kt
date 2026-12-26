@@ -23,6 +23,29 @@ internal const val STAY_PAUSED = 30_000L
 // don't let the music back in the foreground then either.
 internal const val STAY_HELD = 60 * 60_000L
 
+// STAY_LEFT is how long it runs on, out of the foreground, once the user
+// swiped it away from Recent Apps while music played, and then paused it:
+// long enough for Play, in the notification or on headphones, to go on after
+// a break. Past it, MixMusic ends, as it does at once when it is swiped away
+// paused: Android 11 and older let an app in the background run, and use the
+// battery, until they need its memory (#1776).
+internal const val STAY_LEFT = 10 * 60_000L
+
+// LEFT_LOOK is how often it looks whether that time is over. It counts the
+// time awake alone, so that it wakes no phone that sleeps: MixMusic ends
+// within a minute of the next time the phone is awake.
+internal const val LEFT_LOOK = 60_000L
+
+// LEFT_LATE is how late such a look comes on a phone that is only busy.
+private const val LEFT_LATE = 5_000L
+
+// endsLeft is whether MixMusic, swiped away, ends at now, which is to end at
+// due, at a look that came late: not when that is long, as Android froze it
+// meanwhile. Frozen, it uses no battery, and what thawed it may be a press
+// on Play that is still on its way: it ends at the next look, if it is still
+// not frozen then.
+internal fun endsLeft(due: Long, now: Long, late: Long): Boolean = now >= due && late < LEFT_LATE
+
 /** Why MixMusic stays in the foreground, and how long: null for as long as that is so. */
 internal enum class Stay(val leavesAfter: Long?) {
     /** Music plays, or loads to play. */

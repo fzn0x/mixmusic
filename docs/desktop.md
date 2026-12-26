@@ -442,6 +442,12 @@ cover, the title and the artists, and takes their buttons:
   controls and passes its media keys to. In the Flatpak, it shows under the
   Flatpak's name. Setting the speed (rate) over MPRIS sets MixMusic's
   [speed](playing-music.md#speed).
+- **Android**: the media notification, which Quick Settings and the lock
+  screen show as well. Swipe MixMusic away from the recent apps while music
+  plays, and it plays on from there. Once you pause, it ends about ten
+  minutes later, or as the phone next wakes after that, to save the
+  battery, unless you play on or open it. Newer versions of Android stop it
+  in the background instead, where it uses no battery and Play goes on.
 
 The covers there come from the
 [covers MixMusic keeps](library.md#the-offline-cache) on disk, so a cover

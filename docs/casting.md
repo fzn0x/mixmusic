@@ -26,7 +26,8 @@ MixMusic plays on one.
 
 MixMusic looks for devices a few seconds after it starts, then every 45
 seconds, and again as you open the cast menu: Google Cast devices and FCast
-receivers by mDNS, DLNA renderers by SSDP. A device stays listed for three
+receivers by mDNS, DLNA renderers by SSDP. On a phone or tablet it looks
+only while you see it, not in the background. A device stays listed for three
 minutes after it was last seen.
 
 On a phone, tablet or TV the cast button is in the now playing sheet, beside

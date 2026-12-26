@@ -376,6 +376,8 @@ type App struct {
 	sung *sungTracker
 	// voice says what screen readers read out (say.go).
 	voice voice
+	// sight tells whether a phone's MixMusic can be seen (sight.go).
+	sight sight
 	// radio is what plays of internet radio (radio.go).
 	radio radioState
 	// goPlayer is the player, once the main window opened, and queue its

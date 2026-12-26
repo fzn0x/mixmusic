@@ -86,6 +86,38 @@ internal class PlaybackSession : Session {
         // plays it on by itself, and a press on Play stays for it again.
         if (stay == Stay.WAITING) last?.let { showNow(it) }
         PlaybackService.leave()
+        if (left) endLater()
+    }
+
+    // left tells that the user swiped MixMusic away from Recent Apps while
+    // it stayed to play, and that no screen of it showed since. It ends then
+    // STAY_LEFT after it left the foreground, at endAt, unless music plays
+    // again or a screen shows (#1776). endAt counts the phone's sleep too,
+    // in which nothing of an app runs, and lookAt, when it looks next whether
+    // that is due, the time awake alone.
+    private var left = false
+    private var endAt = 0L
+    private var lookAt = 0L
+    private val endLeft = Runnable {
+        val late = SystemClock.uptimeMillis() - lookAt
+        if (endsLeft(endAt, SystemClock.elapsedRealtime(), late)) PlaybackService.quit(ctx) else lookLater()
+    }
+
+    private fun endLater() {
+        endAt = SystemClock.elapsedRealtime() + STAY_LEFT
+        lookLater()
+    }
+
+    private fun lookLater() {
+        main.removeCallbacks(endLeft)
+        lookAt = SystemClock.uptimeMillis() + LEFT_LOOK
+        main.postAtTime(endLeft, lookAt)
+    }
+
+    // leftToPlay takes in that the user swiped MixMusic away while it stays
+    // to play.
+    internal fun leftToPlay() {
+        left = true
     }
 
     // playsOn tells, from any thread, whether MixMusic stays to play, or to
@@ -103,10 +135,14 @@ internal class PlaybackSession : Session {
 
     // seen has a track that waits, or plays with its service refused, stay
     // in the foreground again once MixMusic is on the screen, where Android
-    // lets it: the player tells nothing new then.
+    // lets it: the player tells nothing new then. And MixMusic is no longer
+    // left once a screen of it shows.
     private val seen = object : Application.ActivityLifecycleCallbacks {
         override fun onActivityCreated(activity: Activity, state: Bundle?) {}
-        override fun onActivityStarted(activity: Activity) {}
+        override fun onActivityStarted(activity: Activity) {
+            left = false
+            main.removeCallbacks(endLeft)
+        }
         override fun onActivityResumed(activity: Activity) = stayAgain()
         override fun onActivityPaused(activity: Activity) {}
         override fun onActivityStopped(activity: Activity) {}
@@ -180,6 +216,7 @@ internal class PlaybackSession : Session {
             // it. Paused after it left, it stays out.
             stay = next
             stays = stays || next.playsOn
+            if (next.playsOn) main.removeCallbacks(endLeft)
             stayAwake(stays && next != Stay.HELD)
             if (stays) next.leavesAfter?.let { main.postDelayed(leave, it) }
         }
@@ -215,6 +252,7 @@ internal class PlaybackSession : Session {
         stay = Stay.NONE
         stays = false
         main.removeCallbacks(leave)
+        main.removeCallbacks(endLeft)
         resumeOnGain = false
         last = null
         session?.let {
@@ -441,23 +479,18 @@ class PlaybackService : Service() {
     }
 
     // The user swiped the app away from Recent Apps. While music plays,
-    // the notification is what the swipe leaves running, as it always did.
-    // Paused or stopped, nothing is left to keep: the session and the
-    // notification end, and so does the process, as the app's state was
-    // saved as it went to the background (App.saveAsSuspended), so that the
-    // next start is a fresh one and not the last screen again (#1242). A
-    // USB DAC MixMusic's driver still holds, for the next track, or for the
-    // second a paused stream plays silence, goes back to Android first, the
-    // stream stopped, half a second at most: what doesn't, the next start
-    // gives back (#1209).
+    // the notification is what the swipe leaves running, as it always did,
+    // until a while after the music stops (STAY_LEFT). Paused or stopped,
+    // nothing is left to keep, and MixMusic ends at once (quit).
     override fun onTaskRemoved(rootIntent: Intent?) {
         super.onTaskRemoved(rootIntent)
         val session = PlaybackSession.current
-        if (session?.playsOn == true) return
-        if (session != null) session.end() else hide(this)
+        if (session?.playsOn == true) {
+            session.leftToPlay()
+            return
+        }
         stopSelf()
-        if (UsbDacs.claimed.get() > 0) UsbDacs.quitNow()
-        Process.killProcess(Process.myPid())
+        quit(this)
     }
 
     override fun onDestroy() {
@@ -505,14 +538,24 @@ class PlaybackService : Service() {
             instance?.let { detach(it) }
         }
 
-        // detach takes s out of the foreground, leaving its notification.
-        private fun detach(s: Service) {
-            if (Build.VERSION.SDK_INT >= 33) {
-                s.stopForeground(Service.STOP_FOREGROUND_DETACH)
-            } else {
-                @Suppress("DEPRECATION")
-                s.stopForeground(false)
-            }
+        // detach takes s out of the foreground, leaving its notification,
+        // which stays as Android ends the service: Android 8 and later end
+        // one of an app in the background within minutes.
+        private fun detach(s: Service) = s.stopForeground(Service.STOP_FOREGROUND_DETACH)
+
+        // quit ends MixMusic, which the user swiped away: the session and the
+        // notification, and the process, as the app's state was saved as it
+        // went to the background (App.saveAsSuspended), and the queue as
+        // it moved on since, so that the next start is a fresh one and not
+        // the last screen again (#1242). A USB DAC MixMusic's driver still
+        // holds, for the next track, or for the second a paused stream plays
+        // silence, goes back to Android first, the stream stopped, half a
+        // second at most: what doesn't, the next start gives back (#1209).
+        fun quit(ctx: Context) {
+            val session = PlaybackSession.current
+            if (session != null) session.end() else hide(ctx)
+            if (UsbDacs.claimed.get() > 0) UsbDacs.quitNow()
+            Process.killProcess(Process.myPid())
         }
 
         // hide ends the service and takes its notification away.

@@ -67,7 +67,8 @@ record of its address on the asker's network. It tells neither the code
 nor what plays. It answers on a socket `dnssd`'s `Keep` keeps working, as
 remote control's announcement does: a room opened before macOS let
 MixMusic use the local network is found once the user lets it (#725). The others look for rooms as they look for cast devices:
-a few seconds after start, every 45 s, and as the devices menu opens.
+a few seconds after start, every 45 s, but on a phone in the background,
+and as the devices menu opens.
 A host asked on several networks, as on a VPN's too, tells its address
 on each, which the guest keeps, its own network's first
 ([Finding the computers](remote.md#finding-the-computers)), and tries
@@ -217,7 +218,9 @@ moved, where it moved, as its old host reached it. It tries after 1 s,
 then twice as long each time up to 32 s, 15 times, and at once as its
 computer wakes, 32 times: about 15 minutes, as long as the host keeps
 its place, after a sleep or a change of network on either side. The room
-ended, for it, once it ran out of tries.
+ended, for it, once it ran out of tries. From its second try on it looks
+for the host anew first, as that may have another address by now, and a
+guest on a phone in the background looks for no rooms otherwise.
 
 The host removes a guest, which is told so (`ended`, `removed`), and joins
 again only by the code or the link; or blocks it, by its key, which can't

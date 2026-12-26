@@ -442,6 +442,7 @@ func (a *App) comeBack(g *guestRoom) {
 	r := &a.room
 	r.mu.Lock()
 	ok := r.guest == g && g.step == RoomAway && g.hasKey
+	again := g.tries > 1
 	r.mu.Unlock()
 	if !ok {
 		return
@@ -451,7 +452,13 @@ func (a *App) comeBack(g *guestRoom) {
 		a.comeBackLater(g)
 		return
 	}
-	f, found := a.foundRoom(g.id, true)
+	if again {
+		// No one answered where it was found before: it may have another
+		// address by now, and a phone in the background looks for no rooms
+		// by itself (lookEvery).
+		a.browseRooms()
+	}
+	f, found := a.foundRoom(g.id, !again)
 	if !found && g.hint != "" {
 		// Where the room moved, as its old host reached it.
 		f, found = room.Found{ID: g.id, Addr: g.hint}, true

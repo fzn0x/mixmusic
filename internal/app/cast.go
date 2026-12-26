@@ -105,16 +105,11 @@ func castDeviceOf(d cast.Device) CastDevice {
 }
 
 // watchCast looks for cast devices a moment after start, then every
-// castBrowseEvery, and stops the cast device's receiver as MixMusic quits.
+// castBrowseEvery (lookEvery), and stops the cast device's receiver as
+// MixMusic quits.
 func (a *App) watchCast() {
 	a.OnFlush(a.quitCasting)
-	go func() {
-		time.Sleep(castFirstBrowse)
-		for {
-			a.browseCast()
-			time.Sleep(castBrowseEvery)
-		}
-	}()
+	go a.lookEvery(a.browseCast)
 }
 
 // browseCast looks for cast devices once, unless a look is under way, and

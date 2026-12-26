@@ -54,16 +54,21 @@ func (a *App) downloadPlays(ctx context.Context, key string) bool {
 // heldKey returns the audio key a video plays in when want, a track or a
 // language, is asked for, as MixMusic knows it without the network: of
 // the track the resolver found of it, while it holds that stream, else of
-// one a download or the cache holds; false when it knows none.
+// one a download or the cache holds, else its original, when that is what the
+// resolver found; false when it knows none.
 func (a *App) heldKey(videoID, want string) (string, bool) {
 	wantKey := stream.AudioKey(videoID, want)
-	if s, ok := a.resolver.Known(wantKey); ok {
+	s, known := a.resolver.Known(wantKey)
+	if known && s.Track != "" {
 		return stream.AudioKey(videoID, s.Track), true
 	}
 	if a.downloads.Snapshot().HasVideo(wantKey) {
 		return wantKey, true
 	}
-	return a.cache.FindTrack(videoID, want)
+	if key, ok := a.cache.FindTrack(videoID, want); ok {
+		return key, true
+	}
+	return videoID, known
 }
 
 // trackKey returns the audio key a video plays in when want is asked for:

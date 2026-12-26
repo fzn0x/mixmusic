@@ -619,7 +619,7 @@ func New(opts Options) (*App, error) {
 	a.proxy.Seen = a.online.Seen
 	a.youtubeStore = newYouTubeStore(opts.DataDir)
 	a.openYouTube()
-	a.proxy.Cache = a.cache
+	a.proxy.Cache, a.proxy.Upgrades, a.proxy.Closed = a.cache, a.playsBetter, a.songClosed
 	a.matcher = match.New(a.youtube, matches)
 	a.labels = newLabelCache(a.youtube.MadeWithAI, aiLabels, time.Now)
 	userAgent := a.userAgent()
@@ -693,6 +693,7 @@ func (a *App) apply(s settings.Settings) {
 	a.resolver.SetAsAccount(s.AudioAsAccount && !onPhone)
 	a.resolver.SetAsAccountWhenAsked(s.AudioAsAccountWhenAsked && !onPhone)
 	a.applyCache(s)
+	a.followQuality(s)
 	// The line sung in the media controls goes with its settings at once.
 	defer func() {
 		a.showControls()

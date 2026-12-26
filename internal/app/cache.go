@@ -188,14 +188,16 @@ func (a *App) trackCacheKeys(t media.Track, now *player.Source, snap *stream.Cac
 	}
 	plays := video
 	if want := set.AudioLanguage; want != "" {
+		// As heldKey tells.
 		wantKey := stream.AudioKey(video, want)
-		if st, ok := a.knownStream(wantKey); ok {
+		st, known := a.knownStream(wantKey)
+		if known && st.Track != "" {
 			plays = stream.AudioKey(video, st.Track)
 		} else if a.downloads != nil && a.downloads.Snapshot().HasVideo(wantKey) {
 			plays = wantKey
 		} else if found, ok := snap.FindTrack(video, want); ok {
 			plays = found
-		} else {
+		} else if !known {
 			plays = wantKey
 		}
 	}

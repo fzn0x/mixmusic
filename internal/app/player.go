@@ -210,6 +210,12 @@ func (p *Player) PrepareStream(ctx context.Context, track media.Track) (Playback
 	stereo := p.a.downloads.Snapshot().HasVideo(key) || p.a.cache.Has(key)
 	if cachedSurround := p.a.cache.Has(stream.SurroundKey(key)); cachedSurround || stereo {
 		surround := p.a.settings.Get().Surround
+		until := time.Now().Add(surroundWait)
+		if !surround || !cachedSurround {
+			if s, signedOut, ok := p.better(ctx, until, track, key); ok {
+				return p.found(src, videoID, s, signedOut), nil
+			}
+		}
 		if cachedSurround {
 			src.SurroundURL = surroundStreamURL(key)
 		}
@@ -218,7 +224,7 @@ func (p *Player) PrepareStream(ctx context.Context, track media.Track) (Playback
 		// answers, for up to surroundWait: else it plays what is held,
 		// and the answer, which comes on, is there for its next play.
 		if surround && !cachedSurround && !offline && !aside() {
-			ask, cancel := context.WithTimeout(ctx, surroundWait)
+			ask, cancel := context.WithDeadline(ctx, until)
 			if s, err := p.a.resolveStream(ask, key); err == nil && s.Surround != nil {
 				src.SurroundURL = surroundStreamURL(key)
 			}
@@ -269,12 +275,18 @@ func (p *Player) PrepareStream(ctx context.Context, track media.Track) (Playback
 	if err != nil {
 		return PlaybackSource{}, err
 	}
+	return p.found(src, videoID, s, signedOut), nil
+}
+
+// found is src as s plays, a stream found of a video, signed out as a track
+// starts (ResolveFirst) or not.
+func (p *Player) found(src PlaybackSource, videoID string, s stream.Stream, signedOut bool) PlaybackSource {
 	p.a.downloads.SetLive(videoID, s.Live)
 	if s.Live {
-		return liveSource(src, videoID), nil
+		return liveSource(src, videoID)
 	}
 	// Asked for in a language, the stream found tells the very track.
-	key = stream.AudioKey(videoID, s.Track)
+	key := stream.AudioKey(videoID, s.Track)
 	src.URL = streamURL(key)
 	withTracks(&src, s)
 	switch {
@@ -284,7 +296,7 @@ func (p *Player) PrepareStream(ctx context.Context, track media.Track) (Playback
 		// is found on, is the next play's, in 5.1 when YouTube has some
 		// (#955).
 		src.URL = signedOutURL(key)
-	case s.Surround != nil && !aside():
+	case s.Surround != nil && !p.a.surroundAside(p.a.settings.Get()):
 		src.SurroundURL = surroundStreamURL(key)
 	}
 	if s.Measured {
@@ -294,7 +306,7 @@ func (p *Player) PrepareStream(ctx context.Context, track media.Track) (Playback
 		// YouTube holds yt-dlp's stream back.
 		p.a.loudness.learn(key)
 	}
-	return src, nil
+	return src
 }
 
 // surroundWait bounds how long a track cached in stereo waits, with 5.1

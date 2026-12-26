@@ -159,7 +159,7 @@ func (a *App) dislikeGoPlayer(p *player.Player, t media.Track, disliked bool) {
 type playerServices struct{ a *App }
 
 func playerSource(src PlaybackSource) player.Source {
-	return player.Source{Mode: player.Mode(src.Mode), URL: src.URL, SurroundURL: src.SurroundURL, Track: src.Track, Live: src.Live, File: src.File,
+	return player.Source{Mode: player.Mode(src.Mode), URL: src.URL, SurroundURL: src.SurroundURL, Track: src.Track, Live: src.Live, File: src.File, Cached: src.Cached,
 		AudioTracks: src.AudioTracks, AudioTrack: src.AudioTrack}
 }
 
@@ -283,6 +283,7 @@ func (s playerServices) SaveVolume(v float64) {
 }
 
 func (s playerServices) Report(now player.Now) {
+	s.a.songPlays(now)
 	np := NowPlaying{
 		Track:      now.Track,
 		Playing:    now.Playing,

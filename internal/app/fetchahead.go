@@ -7,13 +7,16 @@ package app
 // record (lyricskept.go), so that they play without the network when
 // their turn comes. Tracks that play without it already aren't fetched,
 // nor live streams, nor those the settings pass over as made with AI or
-// hide as explicit. A fetch the queue no longer needs stops; one that
+// hide as explicit. One the cache holds at a lower quality than the settings
+// ask for is fetched again, and so is one heard from such a copy, once it plays
+// no more (betteraudio.go). A fetch the queue no longer needs stops; one that
 // fails isn't tried again ahead, and the track loads at its turn. With
 // the cache off, only the next track is readied. On a metered connection
 // nothing is fetched ahead, the next track neither, unless Fetch ahead on
 // metered connections allows it.
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"io"
@@ -38,8 +41,9 @@ var (
 	// errPassedOver is why a track isn't fetched ahead: the settings pass
 	// it over, as made with AI, or hide it, as explicit.
 	errPassedOver = errors.New("the settings pass it over")
-	// errHeldAhead is why a track asked for in a language isn't fetched
-	// ahead: the cache holds the track found in it already.
+	// errHeldAhead is why a track isn't fetched ahead: the cache holds the
+	// audio found already, as of one asked for in a language, or in a quality
+	// as good, or its copy can't be replaced now.
 	errHeldAhead = errors.New("the offline cache holds it already")
 )
 
@@ -54,6 +58,23 @@ type aheadFetches struct {
 	// turn.
 	tried   map[string]bool
 	running bool
+	// started is the song asked to play last, when the cache holds a lower copy
+	// of it, heard are those heard without their better audio, to fetch after
+	// those ahead, and asked is what the streams were last asked for in
+	// (betteraudio.go).
+	started *startedLow
+	heard   []toFetch
+	asked   askedFor
+	// changes counts what may leave more to fetch, and looked is the count
+	// nextAhead last looked at.
+	changes, looked int
+}
+
+// toFetch is a track to fetch into the cache: as the settings have it play, or
+// of the audio key key.
+type toFetch struct {
+	track media.Track
+	key   string
 }
 
 var _ player.FetchesAhead = playerServices{}
@@ -93,40 +114,56 @@ func (a *App) fetchAhead(tracks []media.Track) {
 	if f.current != "" && !wanted(f.current) {
 		f.cancel()
 	}
-	if !f.running && len(tracks) > 0 {
+	a.lookAhead(f)
+}
+
+// lookAhead has what is there to fetch looked at, as it changed, by the fetches
+// under way, or new ones. Its caller holds f.mu.
+func (a *App) lookAhead(f *aheadFetches) {
+	f.changes++
+	if !f.running && len(f.want)+len(f.heard) > 0 {
 		f.running = true
 		go a.fetchInTurn()
 	}
 }
 
-// fetchInTurn fetches the tracks wanted, one at a time, aheadGap apart,
-// until none is left to fetch.
+// fetchInTurn fetches the tracks wanted, one at a time, aheadGap apart, then
+// the better audio of those heard from a lower copy, until none is left to
+// fetch.
 func (a *App) fetchInTurn() {
 	f := &a.keptOffline.ahead
 	var last time.Time
 	for {
-		t, ok := a.nextAhead()
+		next, ok := a.nextAhead()
 		if !ok {
-			return
+			if a.stopAhead() {
+				return
+			}
+			continue
 		}
 		if wait := time.Until(last.Add(aheadGap)); wait > 0 {
 			time.Sleep(wait)
 		}
+		t, ahead := next.track, next.key == ""
 		f.mu.Lock()
-		if !slices.ContainsFunc(f.want, func(w media.Track) bool { return w.ID == t.ID }) {
+		if ahead && !slices.ContainsFunc(f.want, func(w media.Track) bool { return w.ID == t.ID }) {
 			f.mu.Unlock()
 			continue // no longer wanted meanwhile
 		}
 		ctx, cancel := context.WithCancel(context.Background())
-		f.current, f.cancel = t.ID, cancel
+		if ahead {
+			f.current, f.cancel = t.ID, cancel
+		}
+		asked := f.asked
 		f.mu.Unlock()
 		last = time.Now()
-		err := a.fetchOneAhead(ctx, t)
+		err := a.fetchOneAhead(ctx, next)
 		stopped := ctx.Err() != nil
 		cancel()
 		f.mu.Lock()
 		f.current, f.cancel = "", nil
-		if !stopped {
+		// In another quality since, it's looked at again.
+		if ahead && !stopped && f.asked == asked {
 			if f.tried == nil {
 				f.tried = map[string]bool{}
 			}
@@ -139,39 +176,53 @@ func (a *App) fetchInTurn() {
 	}
 }
 
-// nextAhead returns the first track wanted that still waits to be fetched:
-// none tried, nor one that plays without the network already. It tells false,
-// and the fetches stop, once there's none.
-func (a *App) nextAhead() (media.Track, bool) {
+// nextAhead returns the first track wanted that still waits to be fetched: none
+// tried, nor one that plays without the network already, unless from a lower
+// copy. Else it takes the first heard from a lower copy that plays no more. It
+// tells false when there's none.
+func (a *App) nextAhead() (toFetch, bool) {
 	f := &a.keptOffline.ahead
-	for {
-		f.mu.Lock()
-		want, tried := slices.Clone(f.want), maps.Clone(f.tried)
-		f.mu.Unlock()
-		for _, t := range want {
-			if !tried[t.ID] && !a.playsOffline(t) {
-				return t, true
-			}
+	f.mu.Lock()
+	want, tried, heard := slices.Clone(f.want), maps.Clone(f.tried), slices.Clone(f.heard)
+	f.looked = f.changes
+	f.mu.Unlock()
+	for _, t := range want {
+		if !tried[t.ID] && (!a.playsOffline(t) || a.heldLow(t)) {
+			return toFetch{track: t}, true
 		}
-		f.mu.Lock()
-		// Others may have come meanwhile: they're looked at.
-		if slices.EqualFunc(want, f.want, func(x, y media.Track) bool { return x.ID == y.ID }) {
-			f.running = false
-			f.mu.Unlock()
-			return media.Track{}, false
-		}
-		f.mu.Unlock()
 	}
+	for _, h := range heard {
+		if a.mayReplace(h.key) && !a.proxy.Playing(stream.SignedOutPath(h.key)) && a.lowCopy(h.key) {
+			f.mu.Lock()
+			f.heard = slices.DeleteFunc(f.heard, func(g toFetch) bool { return g.key == h.key })
+			f.mu.Unlock()
+			return h, true
+		}
+	}
+	return toFetch{}, false
 }
 
-// fetchOneAhead fetches the audio of t whole into the offline cache, and
+// stopAhead ends the fetches, unless more came since nextAhead looked.
+func (a *App) stopAhead() bool {
+	f := &a.keptOffline.ahead
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.running = f.looked != f.changes
+	return !f.running
+}
+
+// fetchOneAhead fetches the audio of next whole into the offline cache, and
 // has its lyrics kept in its record: of its recording, for a Spotify
 // track, which may take finding it.
-func (a *App) fetchOneAhead(ctx context.Context, t media.Track) error {
+func (a *App) fetchOneAhead(ctx context.Context, next toFetch) error {
+	t, key := next.track, next.key
 	if a.hidesExplicit(t) {
 		return errPassedOver
 	}
-	video := a.keptVideo(t)
+	video, _ := stream.SplitKey(key)
+	if video == "" {
+		video = a.keptVideo(t)
+	}
 	if video == "" && t.Source == media.SourceSpotify && a.matcher != nil {
 		yt, err := a.matcher.Match(ctx, t)
 		if err != nil {
@@ -184,14 +235,14 @@ func (a *App) fetchOneAhead(ctx context.Context, t media.Track) error {
 	}
 	// In the settings' Audio language: the track held or found of it, else
 	// the one the stream found in it is of (#663).
-	key := video
-	if want := a.audioLanguage(); want != "" {
+	if want := a.audioLanguage(); key == "" && want != "" {
 		var ok bool
 		if key, ok = a.heldKey(video, want); !ok {
 			key = stream.AudioKey(video, want)
 		}
 	}
-	if a.downloads.Snapshot().HasVideo(key) || a.cache.Has(key) {
+	key = cmp.Or(key, video)
+	if a.downloads.Snapshot().HasVideo(key) || a.cache.Has(key) && !a.lowCopy(key) {
 		return nil
 	}
 	if a.resolver.Live(key) {
@@ -209,26 +260,37 @@ func (a *App) fetchOneAhead(ctx context.Context, t media.Track) error {
 		Abort()
 	}
 	// The cache keeps it by the audio key of the track found, which it may
-	// hold already, as a video's original of no track in the language.
-	at := key
+	// hold already, as a video's original of no track in the language, or in
+	// a quality as good. A copy in the language stays when what is found isn't.
+	at, replaces := key, false
 	begin := func(s stream.Stream) (int64, error) {
-		if at = stream.AudioKey(video, s.Track); at != key && a.cache.Has(at) {
+		at = stream.AudioKey(video, s.Track)
+		replaces = a.cache.Has(at)
+		if at != key && a.cache.Has(key) || !a.cache.Gains(at, s.Quality) || replaces && !a.mayReplace(at) {
 			return 0, errHeldAhead
 		}
-		c := a.cache.Begin(at, s.MimeType, s.Size)
+		c := a.cache.BeginIn(at, s.MimeType, s.Size, s.Quality)
 		if c == nil {
 			return 0, errNoRoom
 		}
 		kept = c
 		return 0, nil
 	}
-	_, err := a.proxy.Download(ctx, key, begin, writerTo(func(p []byte) (int, error) { return kept.Write(p) }), nil)
-	if errors.Is(err, errHeldAhead) {
-		return nil
+	// The copy it would replace may start to play meanwhile, or the connection
+	// turn metered.
+	write := func(p []byte) (int, error) {
+		if replaces && !a.mayReplace(at) {
+			return 0, errHeldAhead
+		}
+		return kept.Write(p)
 	}
+	_, err := a.proxy.Download(ctx, key, begin, writerTo(write), nil)
 	if err != nil {
 		if kept != nil {
 			kept.Abort()
+		}
+		if errors.Is(err, errHeldAhead) {
+			return nil
 		}
 		if errors.Is(err, stream.ErrLive) {
 			a.downloads.SetLive(video, true)

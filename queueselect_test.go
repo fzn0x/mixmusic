@@ -245,19 +245,20 @@ func sheetText(tt *ui.Tester, name string) (ui.Rect, bool) {
 }
 
 // TestSelectQueueEntriesByKeys selects entries of Up next from the
-// keyboard: the menu key on an entry's play button opens its menu, whose
-// Select starts the selection; Tab reaches the other entries' check boxes,
-// which Space ticks, and the bar's buttons.
+// keyboard: the menu key on an entry opens its menu, whose Select starts the
+// selection; the arrows go to another entry and to its check box, which Space
+// ticks, and Tab to the bar's buttons.
 func TestSelectQueueEntriesByKeys(t *testing.T) {
 	s, tt := savingShell(t)
-	tabTo(t, tt, locales.PanelPlayTrack(testTracks[3].Title), "")
+	focusRow(t, s, tt, testTracks[3].Title)
 	tt.Key(0, ui.KeyContextMenu)
 	tt.Frame()
 	if err := tt.ChooseMenuItem(locales.TrackSelectItem()); err != nil {
 		t.Fatalf("%v: the menu key opened %q", err, tt.Menu())
 	}
 	tt.Frame()
-	tabTo(t, tt, locales.TrackSelectRow(testTracks[5].Title), "")
+	focusRow(t, s, tt, testTracks[5].Title)
+	goInRow(t, s, tt, locales.TrackSelectRow(testTracks[5].Title))
 	tt.Key(0, ui.KeySpace)
 	tt.Frame()
 	if got := queueTitles(s); !slices.Equal(got, titles(3, 5)) {

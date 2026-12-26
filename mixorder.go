@@ -41,7 +41,7 @@ type rowPart int
 
 const (
 	rowNone rowPart = iota
-	rowLead         // the play button
+	rowLine         // the row itself
 	rowMenu         // the menu's button
 )
 
@@ -93,7 +93,7 @@ func dragOrder[T any](s *shell, el ui.Element, line func(d T) orderLine, drop fu
 // another's. A line of the accent on the row the pointer drags it over
 // shows where it goes: above, from below it, and below, from above. The keys
 // move the track of the list at at (trackListOptions).
-func (s *shell) movable(row ui.Element, key, at string, i int, tracks []media.Track, move func(from, to int) bool) {
+func (s *shell) movable(line, row ui.Element, key, at string, i int, tracks []media.Track, move func(from, to int) bool) {
 	// With Shift held as the drag starts the row slides instead
 	// (rowswipe.go), and nothing is dragged.
 	c := ui.Current()
@@ -113,8 +113,8 @@ func (s *shell) movable(row ui.Element, key, at string, i int, tracks []media.Tr
 		}
 		return lineBottom
 	}, func(d rowDrag) { move(d.index, i) })
-	row.OnShortcut(ui.Alt, ui.KeyUp, func() { s.shiftIn(at, i, tracks, -1, rowLead, move) })
-	row.OnShortcut(ui.Alt, ui.KeyDown, func() { s.shiftIn(at, i, tracks, 1, rowLead, move) })
+	line.OnShortcut(ui.Alt, ui.KeyUp, func() { s.shiftIn(at, i, tracks, -1, rowLine, move) })
+	line.OnShortcut(ui.Alt, ui.KeyDown, func() { s.shiftIn(at, i, tracks, 1, rowLine, move) })
 }
 
 // playlistMove is how the page of key moves the tracks of p, as read in

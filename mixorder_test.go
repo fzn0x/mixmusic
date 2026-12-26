@@ -98,11 +98,10 @@ func TestDragInMix(t *testing.T) {
 }
 
 // TestMoveInMixWithKeys moves a track of a mix with Alt+Down and Alt+Up
-// from its play button, which keeps the focus on the track as it moves.
+// from its row, which keeps the focus as it moves.
 func TestMoveInMixWithKeys(t *testing.T) {
 	s, tt, id := mixPage(t)
-	lead := "Play " + testTracks[0].Title
-	focusOn(t, tt, lead)
+	focusRow(t, s, tt, testTracks[0].Title)
 	for range 2 {
 		tt.Key(ui.Alt, ui.KeyDown)
 		drain(s)
@@ -112,7 +111,7 @@ func TestMoveInMixWithKeys(t *testing.T) {
 	if got, want := mixOrder(t, s, id), []int{1, 2, 0, 3}; !slices.Equal(got, want) {
 		t.Errorf("after Alt+Down twice, the mix holds %v, want %v", got, want)
 	}
-	if info, _ := tt.AccessNamed(lead); !info.Focused {
+	if !rowHasFocus(tt, testTracks[0].Title) {
 		t.Errorf("the focus didn't follow the track down")
 	}
 	tt.Key(ui.Alt, ui.KeyUp)

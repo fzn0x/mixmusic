@@ -40,14 +40,13 @@ func TestQueueMoveKeys(t *testing.T) {
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	tt := tester(t, s)
 	title := testTracks[1].Title
-	art := locales.PanelPlayTrack(title)
-	focusOn(t, tt, art)
+	focusRow(t, s, tt, title)
 	tt.Announcements()
 	press := func(key ui.Key, told string, want ...int) {
 		t.Helper()
 		tt.Key(ui.Alt, key)
 		queueGoes(t, s, tt, want...)
-		if a, _ := tt.AccessNamed(art); !a.Focused {
+		if !rowHasFocus(tt, title) {
 			t.Errorf("the focus didn't follow the entry to %v", want)
 		}
 		if got := tt.Announcements(); told != "" && !slices.Contains(got, told) || told == "" && len(got) > 0 {
@@ -81,14 +80,14 @@ func TestQueueMoveKeysScroll(t *testing.T) {
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	tt := tester(t, s)
 	art := locales.PanelPlayTrack("Song 1")
-	focusOn(t, tt, art)
+	focusRow(t, s, tt, "Song 1")
 	for i := 2; i <= 40; i++ {
 		tt.Key(ui.Alt, ui.KeyDown)
 		s.settle(t, func(st player.State) bool { return st.Queue[i].Track.ID == "yt:long1" })
 		settle(tt)
 		r, ok := tt.Find(art)
-		if a, _ := tt.AccessNamed(art); !ok || !a.Focused || r.Y < 0 || r.Y+r.H > 820 {
-			t.Fatalf("at place %d the entry is at %+v (found %v), focused %v", i, r, ok, a.Focused)
+		if on := rowHasFocus(tt, "Song 1"); !ok || !on || r.Y < 0 || r.Y+r.H > 820 {
+			t.Fatalf("at place %d the entry is at %+v (found %v), focused %v", i, r, ok, on)
 		}
 	}
 }
@@ -141,7 +140,7 @@ func TestMixMoveMenu(t *testing.T) {
 		t.Helper()
 		tt.Announcements()
 		title := testTracks[i].Title
-		focusOn(t, tt, locales.TracksPlay(title))
+		focusRow(t, s, tt, title)
 		if err := tt.RightClick(title); err != nil {
 			t.Fatal(err)
 		}
@@ -154,7 +153,7 @@ func TestMixMoveMenu(t *testing.T) {
 		if got := mixOrder(t, s, id); !slices.Equal(got, want) {
 			t.Errorf("%s on %s leaves the mix as %v, not %v", item, title, got, want)
 		}
-		if a, _ := tt.AccessNamed(locales.TracksPlay(title)); !a.Focused {
+		if !rowHasFocus(tt, title) {
 			t.Errorf("%s on %s leaves the focus elsewhere", item, title)
 		}
 		if told, got := locales.ArrangeMoved(title, place, 4), tt.Announcements(); !slices.Contains(got, told) {
@@ -206,7 +205,7 @@ func TestLongMixMoves(t *testing.T) {
 	tt := tester(t, s)
 	id := longMix(t, s, tt, 80)
 	lead := locales.TracksPlay("Song 3")
-	focusOn(t, tt, lead)
+	focusRow(t, s, tt, "Song 3")
 	at := func(place int) {
 		t.Helper()
 		drain(s)
@@ -215,8 +214,8 @@ func TestLongMixMoves(t *testing.T) {
 			t.Fatalf("the track is at place %d, not %d", got, place)
 		}
 		r, ok := tt.Find(lead)
-		if a, _ := tt.AccessNamed(lead); !ok || !a.Focused || r.Y < 0 || r.Y+r.H > 820 || s.moves.focus != rowNone {
-			t.Fatalf("moved to %d, the track is at %+v (found %v), focused %v, waited for %v", place, r, ok, a.Focused, s.moves.focus)
+		if on := rowHasFocus(tt, "Song 3"); !ok || !on || r.Y < 0 || r.Y+r.H > 820 || s.moves.focus != rowNone {
+			t.Fatalf("moved to %d, the track is at %+v (found %v), focused %v, waited for %v", place, r, ok, on, s.moves.focus)
 		}
 		if box, ok := tt.Find("Search this mix"); ok && r.Y < box.Y+box.H && box.Y < r.Y+r.H {
 			t.Fatalf("moved to %d, the track is at %+v, under the search at %+v", place, r, box)
@@ -246,7 +245,7 @@ func TestLongMixMoves(t *testing.T) {
 	if got := mixPlace(t, s, id, "Song 25"); got != 0 || s.pageY() != y {
 		t.Fatalf("right-clicked, the track is at place %d, and the page went from %v to %v", got, y, s.pageY())
 	}
-	focusOn(t, tt, lead)
+	focusRow(t, s, tt, "Song 3")
 	toTheTop("Song 3")
 	at(0)
 }
@@ -264,16 +263,15 @@ func TestSpotifyMoveKeepsFocus(t *testing.T) {
 	}
 	p.TrackCount = len(p.Tracks)
 	s, tt := collabShell(t, signedInTo(false, true), p)
-	lead := locales.TracksPlay("Song 3")
-	focusOn(t, tt, lead)
+	focusRow(t, s, tt, "Song 3")
 	tt.Key(ui.Alt, ui.KeyDown)
 	drain(s)
 	settle(tt)
 	if !s.keeping[collabKey(p.ID)] {
 		t.Fatal("Spotify answered already")
 	}
-	if got := focusedName(tt); got != lead || s.moves.focus != rowNone {
-		t.Errorf("while Spotify answers, the focus is on %q, waited for %v", got, s.moves.focus)
+	if !rowHasFocus(tt, "Song 3") || s.moves.focus != rowNone {
+		t.Errorf("while Spotify answers, the focus is on %q, waited for %v", focusedName(tt), s.moves.focus)
 	}
 	const search = "Search this playlist"
 	focusOn(t, tt, search)
@@ -294,7 +292,8 @@ func TestTVMixMoves(t *testing.T) {
 	tt := testerOf(t, s, 960, 540)
 	id := longMix(t, s, tt, 30)
 	more := locales.TracksMoreFor("Song 1")
-	focusOn(t, tt, more)
+	focusRow(t, s, tt, "Song 1")
+	goInRow(t, s, tt, more)
 	press := func(name string) {
 		t.Helper()
 		for range 40 {
@@ -401,7 +400,14 @@ func TestMiniQueueMoves(t *testing.T) {
 	click(t, s, tt, "Queue")
 	f.settle(t, s)
 	name := locales.MiniPanelPlay(testTracks[2].Title)
-	tabTo(t, tt, name, "")
+	tabTo(t, tt, locales.MiniPanelPlaying(testTracks[0].Title), "")
+	for range 2 {
+		tt.Key(0, ui.KeyDown)
+		tt.Frame()
+	}
+	if !tt.Focused(name) {
+		t.Fatalf("Down twice goes to %q, not %q", focusedName(tt), name)
+	}
 	tt.Announcements()
 	tt.Key(ui.Alt, ui.KeyUp)
 	queueGoes(t, s, tt, 0, 2, 1, 3, 4, 5)

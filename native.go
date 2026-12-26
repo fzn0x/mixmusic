@@ -482,6 +482,8 @@ type shell struct {
 	tools map[string]*trackTool
 	// moves is what the keys moved last in a mix (mixorder.go).
 	moves rowMoves
+	// rowsLast is the list whose rows had the focus last (rowkeys.go).
+	rowsLast *rowStops
 	// picks are the tracks selected in a track list, which the bar above
 	// the player bar acts on (trackselect.go).
 	picks trackPicks

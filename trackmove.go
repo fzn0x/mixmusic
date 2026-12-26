@@ -69,27 +69,27 @@ func (s *shell) shiftIn(at string, i int, tracks []media.Track, by int, focus ro
 	ui.Current().Announce(locales.ArrangeMoved(tracks[i].Title, to+1, len(tracks)))
 }
 
-// movedHere has row, that of the track at i of the list at at, take the focus
-// if the track just moved there: with lead, its play button, whose keys move it
-// on, or with more, its menu's, where the menu moved it on a phone or a TV, for
-// the next press to open it again. The page scrolls to it. A page may be made
+// movedHere has line, the row of the track at i of the list at at, take the
+// focus if the track just moved there: the row itself, whose keys move it on, or
+// more, its menu's button, where the menu moved it on a phone or a TV, for the
+// next press to open it again. The page scrolls to it. A page may be made
 // again before the frame that shows it, so the move is told done only there. The
 // list may take no move by then, as one on Spotify while Spotify answers.
-func (s *shell) movedHere(row, lead, more ui.Element, at string, i int) {
+func (s *shell) movedHere(line, more ui.Element, at string, i int) {
 	here := func() bool { return s.moves.focus != rowNone && s.moves.list == at && s.moves.index == i }
 	if !here() {
 		return
 	}
-	to := lead
+	to := line
 	if s.moves.focus == rowMenu {
 		to = more
 	}
 	s.focusMoved(to)
 	safe := ui.Current().SafeArea()
 	ui.AfterFrame(func() {
-		if here() && row.LayoutBounds().H > 0 {
+		if here() && line.LayoutBounds().H > 0 {
 			s.moves.focus = rowNone
-			s.pageToRow(row, safe.Peek().Top)
+			s.pageToRow(line, safe.Peek().Top)
 		}
 	})
 }

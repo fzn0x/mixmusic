@@ -681,10 +681,10 @@ func (s *shell) bringClear(pg *pageHere, top, bottom float32) {
 // under them, and what they hid would go by unseen. root sees the input before
 // the page does.
 func (s *shell) pageKeys(root ui.Element) {
+	s.focusIn = root.FocusWithin
 	if !s.underBars() {
 		return
 	}
-	s.focusIn = root.FocusWithin
 	c := ui.Current()
 	ui.AfterFrame(func() {
 		s.frames++

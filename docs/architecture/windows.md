@@ -206,6 +206,21 @@ belongs to its main thread: what finishes elsewhere comes back through
   as a link far down another section opens it; one that Back shows again
   goes back to where it was, which its page keeps.
 
+- **The keys of a list of rows** (`rowkeys.go`, #1603). A list of songs or
+  episodes, Up next and the mini player's queue are each one stop of Tab
+  (`rowStops`). MyGo's lists make the rows near what shows only, so
+  the list keeps the row that has the focus made (`List.Keep`), and has one
+  far off made before it goes there (`goTo`). It scrolls to it after the
+  frame that laid it out (`laidOut`), clear of the top bar, what is pinned
+  under it, the player bar and the bar of the tracks selected. Tab comes back
+  to the row it left, or to the first that shows. The rows are known by their
+  keys, a track's ID or an entry's (`place`): a page made again takes up where
+  the list of the same name was (`shell.rowsLast`), at the track that had the
+  focus wherever it is now, or at the one that took its place (`near`). So does
+  an entry of the queue made as another row, which has the focus given back
+  (`regain`). In a row, Left and Right go through
+  its buttons, which Tab passes by (`TabIndex`), and the ring is drawn inside
+  the row, as the list clips it (`rowRing`).
 - **Sorting by plays and putting a mix in order.** A list of tracks
   sorted by plays (`trackplays.go`) counts them from the play log
   (`Collection.PlayCounts`), and sorts again once the library's version
@@ -213,8 +228,8 @@ belongs to its main thread: what finishes elsewhere comes back through
   whole, move their tracks while they show in their own order
   (`mixorder.go`): a row drags its place (`Element.Drag`), as the queue's
   entries do, and the row it's dropped on takes it; Alt+Up and Alt+Down,
-  from the focus inside a row (`OnShortcut`), move it a place, and its
-  play button takes the focus at its new place. The page shows the new
+  from the focus on a row (`OnShortcut`), move it a place, and it keeps
+  the focus at its new place. The page shows the new
   order at once, in the playlist as read (`playlistRead`). A mix is saved
   with `MoveInPlaylist`; YouTube Music hears of each move after the one
   before, as `ACTION_MOVE_VIDEO_BEFORE`, by the entries' places in the

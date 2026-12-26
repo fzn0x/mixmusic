@@ -73,6 +73,9 @@ var idRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,63}$`)
 // ID of an application of theirs. Those settings show what plays now,
 // unless the user had pasted an ID and turned it off. Settings from before
 // MixMusic asked which services to show (#951) never ask: they keep both.
+// Up to 0.5.15, Discord's member list showed the application's name until
+// the user chose a line: it shows the second line now, unless they chose
+// another, or wrote a name of their own, which it goes on showing (#1697).
 func (s *Settings) UnmarshalJSON(data []byte) error {
 	type plain Settings
 	if err := json.Unmarshal(data, (*plain)(s)); err != nil {
@@ -83,6 +86,8 @@ func (s *Settings) UnmarshalJSON(data []byte) error {
 		Before  *bool `json:"discordPresence"`
 		Now     *bool `json:"showOnDiscord"`
 		Offered *bool `json:"servicesOffered"`
+		Member  any   `json:"discordMemberShows"`
+		Line    any   `json:"discordMemberLine"`
 	}
 	if json.Unmarshal(data, &keys) != nil {
 		return nil
@@ -92,6 +97,14 @@ func (s *Settings) UnmarshalJSON(data []byte) error {
 	}
 	if keys.Offered == nil {
 		s.ServicesOffered = true
+	}
+	if keys.Member == nil {
+		switch line, _ := keys.Line.(string); {
+		case line != "" && line != DiscordMemberName:
+			s.DiscordMemberLine = line
+		case strings.TrimSpace(s.DiscordName) != "":
+			s.DiscordMemberLine = DiscordMemberName
+		}
 	}
 	return nil
 }

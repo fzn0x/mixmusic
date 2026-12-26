@@ -161,7 +161,7 @@ func (s *shell) trackInfoBody(t media.Track, l *loaded[app.TrackInfo]) {
 		ui.Text(locales.TrackInfoReading()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		return
 	case l.err != nil:
-		ui.Text(errorText(l.err)).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
+		s.alertText(errorText(l.err)).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
 		return
 	}
 	s.infoRows(trackFacts(t, l.value))

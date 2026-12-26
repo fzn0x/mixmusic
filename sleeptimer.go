@@ -268,7 +268,7 @@ func (s *shell) sleepField(open *ui.Signal[bool], m *sleepMenuState) {
 		s.sleepChip("sleep-start", locales.SleepStart()).OnClick(start)
 	})
 	ui.Show(m.bad, func() {
-		ui.Text(locales.SleepMinutesInvalid(settings.MaxSleepMinutes)).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.Padding(0, 10, 4))
+		s.alertText(locales.SleepMinutesInvalid(settings.MaxSleepMinutes)).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.Padding(0, 10, 4))
 	})
 }
 

@@ -544,16 +544,50 @@ func (s *shell) palette() {
 		// moved is set as the keys move the choice, which comes into view
 		// then: the wheel can scroll it away.
 		moved := false
+		// reads is set from when the arrows move the choice until the user
+		// types: screen readers read the command chosen meanwhile, the field's
+		// active descendant, and the field as the user types.
+		reads := ui.NewSignal(false)
 		step := func(d int) {
 			at.Set(min(max(at.Peek()+d, 0), max(len(found.Peek())-1, 0)))
 			moved = true
+			reads.Set(true)
 		}
 		run := func(cmd command) {
 			s.paletteOpen.Set(false)
 			cmd.run()
 		}
-		s.keyboard(ui.TextInputBase(query), fieldFind).Placeholder(k.sentence(locales.CmdPalettePlaceholder())).
-			OnChange(func() { at.Set(0) }).
+		// Screen readers hear how many commands what was typed found, once the
+		// typing pauses, or that Enter opens a link: not the searches, which are
+		// there for any words.
+		var tells func()
+		quiet := func() {
+			if tells != nil {
+				tells()
+				tells = nil
+			}
+		}
+		ui.OnCleanup(quiet)
+		c := ui.Current()
+		var field ui.Element
+		typed := func() {
+			at.Set(0)
+			reads.Set(false)
+			field.ActiveDescendant(ui.Element{})
+			quiet()
+			if strings.TrimSpace(query.Peek()) != "" {
+				tells = c.After(tellAfter, func() {
+					f := found.Peek()
+					if len(f) > 0 && f[0].id == "link" {
+						c.Announce(f[0].title)
+						return
+					}
+					c.Announce(locales.SettingsMatches(max(len(f)-2, 0)))
+				})
+			}
+		}
+		field = s.keyboard(ui.TextInputBase(query), fieldFind).Placeholder(k.sentence(locales.CmdPalettePlaceholder())).
+			OnChange(typed).
 			OnSubmit(func() {
 				if f := found.Peek(); len(f) > 0 {
 					run(f[min(max(at.Peek(), 0), len(f)-1)])
@@ -575,7 +609,7 @@ func (s *shell) palette() {
 		// The list gives up room in a window too short for it, and
 		// scrolls: a column keeps its content's height, but for this.
 		ui.Column().Style(style.MaxHeight(420), style.MinHeight(0)).Children(func() {
-			ui.ScrollView().Style(style.MaxHeight(420)).Children(func() {
+			ui.ScrollView().Role(ui.RoleListBox).Label(locales.CmdViewPalette()).Style(style.MaxHeight(420)).Children(func() {
 				ui.For(rows, func(r paletteRow) string { return r.cmd.id + "\x00" + strconv.Itoa(r.at) }, func(r paletteRow) {
 					on := func() bool { return chosen() == r.at }
 					ink := func() style.Color {
@@ -585,7 +619,13 @@ func (s *shell) palette() {
 						return k.text
 					}
 					row := ui.ButtonBase().Key("palette-"+r.cmd.id).Style(style.Height(36), style.Padding(0, 12, 0, 12), style.Gap(12), style.Justify(style.SpaceBetween), style.Cursor(style.CursorPointer),
-						s.hover(style.Background(k.hover)), style.When(on, style.Background(k.accent))).Label(r.cmd.title)
+						s.hover(style.Background(k.hover)), style.When(on, style.Background(k.accent))).Label(r.cmd.title).
+						Role(ui.RoleOption).Checked(on)
+					ui.Effect(func() {
+						if reads.Get() && on() {
+							field.ActiveDescendant(row)
+						}
+					})
 					ui.Watch(on, func(now, _ bool) {
 						if now && moved {
 							moved = false
@@ -598,6 +638,9 @@ func (s *shell) palette() {
 						ui.Text(cmd.group).Style(style.FontSize(k.captionSize()), style.TextColor(func() style.Color { return ink().Alpha(0.6) }), style.Width(72), style.NoShrink(true), style.SingleLine(true))
 						ui.Text(cmd.title).Style(style.FontSize(k.bodySize()), style.TextColor(ink), style.SingleLine(true), style.Grow(1), style.MinWidth(0))
 						if keys {
+							if mods, key, ok := parseShortcut(s.shortcutOf(cmd)); ok {
+								row.KeyShortcuts(mods, key)
+							}
 							ui.Text(shortcutLabel(s.shortcutOf(cmd))).Style(style.FontSize(k.captionSize()), style.TextColor(func() style.Color { return ink().Alpha(0.7) }))
 						}
 					})

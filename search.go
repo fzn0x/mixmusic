@@ -178,7 +178,7 @@ func (s *shell) searchPage(q string) {
 				}).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted)).Style(style.Margin(0, 0, 16))
 			}
 			if len(res.value.Errors) > 0 {
-				ui.Text(strings.Join(res.value.Errors, " · ")).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger)).Style(style.Margin(0, 0, 16))
+				s.alertText(strings.Join(res.value.Errors, " · ")).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger)).Style(style.Margin(0, 0, 16))
 			}
 			r := s.shownResults(mergeResults(res.value, at))
 			if order == sortMostPlayed {

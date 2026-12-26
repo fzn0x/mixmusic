@@ -692,14 +692,33 @@ func (k *look) alertFill() style.Color {
 	return k.danger.Alpha(0.12).Over(k.bg)
 }
 
-// alert tells of a problem in a coral panel, with what to do about it.
+// alert tells of a problem in a coral panel, with what to do about it. Screen
+// readers read it in its turn, as many stand for days, and a page would talk
+// over the user each time it opens: alertMet is for one just met.
 func (s *shell) alert(title, message string, actions func()) ui.Element {
+	return s.alertPanel(title, message, actions, false)
+}
+
+// alertMet is alert for what the user just asked for, as a sign-in, that failed:
+// screen readers read its title and message as it appears, and not its buttons.
+func (s *shell) alertMet(title, message string, actions func()) ui.Element {
+	return s.alertPanel(title, message, actions, true)
+}
+
+// alertPanel is the panel of alert, or of alertMet while met.
+func (s *shell) alertPanel(title, message string, actions func(), met bool) ui.Element {
 	k := &s.lk
 	return ui.Column().Style(style.Padding(16), style.Gap(12), style.Background(k.alertFill()), style.BorderWidth(1), style.BorderColor(k.danger.Alpha(0.45)), style.Radius(k.radiusSm)).Children(func() {
-		ui.Text(title).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
-		if message != "" {
-			ui.Text(message).Style(style.FontSize(k.bodySize()), style.MaxWidth(720))
+		words := ui.Column().Style(style.Gap(12))
+		if met {
+			s.errorAlert(words, func() string { return strings.TrimSpace(sentenceOf(title) + " " + message) })
 		}
+		words.Children(func() {
+			ui.Text(title).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
+			if message != "" {
+				ui.Text(message).Style(style.FontSize(k.bodySize()), style.MaxWidth(720))
+			}
+		})
 		if actions != nil {
 			ui.Row().Style(style.Gap(8)).Children(actions)
 		}
@@ -844,9 +863,10 @@ func (s *shell) zoomOf() float32 {
 	return float32(s.zoom)
 }
 
-// loading shows that a page waits for what it shows.
+// loading shows that a page waits for what it shows, a status to screen
+// readers.
 func (s *shell) loading() {
-	ui.Row().Style(style.Padding(24, 0, 24, 0)).Children(func() { ui.Spinner().Label(locales.WidgetsLoading()) })
+	ui.Row().Role(ui.RoleStatus).Style(style.Padding(24, 0, 24, 0)).Children(func() { ui.Spinner().Label(locales.WidgetsLoading()) })
 }
 
 // problem tells why a page can't show what it should, in coral, with a way
@@ -854,7 +874,7 @@ func (s *shell) loading() {
 func (s *shell) problem(err error, retry func()) {
 	k := &s.lk
 	ui.Column().Style(style.Padding(16), style.Gap(12), style.Background(k.alertFill()), style.BorderWidth(1), style.BorderColor(k.danger.Alpha(0.45)), style.Radius(k.radiusSm), style.AlignSelf(style.Stretch)).Children(func() {
-		ui.Text(errorText(err)).Style(style.FontSize(k.bodySize()), style.TextColor(k.text))
+		s.alertText(errorText(err)).Style(style.FontSize(k.bodySize()), style.TextColor(k.text))
 		if retry != nil {
 			s.button("retry", locales.WidgetsTryAgain(), false).OnClick(retry)
 		}

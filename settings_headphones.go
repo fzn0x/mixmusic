@@ -221,7 +221,7 @@ func (s *shell) headphonesDialog() {
 				status(locales.EqualizerHeadphonesLoading())
 			case hp.failed != nil && hp.list == nil:
 				ui.Row().Style(style.Gap(12), style.Align(style.Center), style.NoShrink(true)).Children(func() {
-					ui.Text(locales.EqualizerHeadphonesListFailed(errorText(hp.failed))).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.Grow(1), style.MinWidth(0))
+					s.alertText(locales.EqualizerHeadphonesListFailed(errorText(hp.failed))).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.Grow(1), style.MinWidth(0))
 					s.dialogButton("headphones-again", locales.EqualizerHeadphonesTryAgain(), false).OnClick(func() {
 						s.loadHeadphones()
 					})

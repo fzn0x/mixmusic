@@ -316,16 +316,28 @@ func (s *shell) proxyTestRow() {
 	if tested && !running {
 		about = proxyTestSaid(ck)
 	}
+	s.proxyTestTold(ck, running)
 	s.row(locales.NetworkTest(), about, func() {
 		label := locales.NetworkTestButton()
 		if running {
 			label = locales.NetworkTesting()
 		}
 		s.button("proxy-test", label, false).Label(locales.NetworkTest()).Disabled(running).OnClick(func() {
+			s.proxyAsked = true
 			s.a.TestProxy()
 			s.touch()
 		})
 	}, "proxy test connection check internet youtube")
+}
+
+// proxyTestTold has screen readers hear what the test the user asked for found,
+// ck, once it no longer runs: the row that shows it is made again, and says
+// nothing by itself.
+func (s *shell) proxyTestTold(ck sysproxy.Check, running bool) {
+	if s.proxyAsked && !running {
+		s.proxyAsked = false
+		ui.Current().Announce(proxyTestSaid(ck))
+	}
 }
 
 // proxyTestSaid tells what Test connection found: connected, and how fast;

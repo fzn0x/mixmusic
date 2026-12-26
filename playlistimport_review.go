@@ -377,7 +377,7 @@ func (s *shell) importReplaceDialog() {
 				case now.searching:
 					s.loading()
 				case now.err != nil:
-					ui.Text(errorText(now.err)).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger))
+					s.alertText(errorText(now.err)).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger))
 				case len(now.results) == 0 && now.searched != "":
 					s.emptyLine(locales.PlaylistImportReplaceNone(now.searched))
 				}

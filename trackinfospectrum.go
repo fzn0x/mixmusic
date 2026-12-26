@@ -209,7 +209,7 @@ func (s *shell) trackSpectrum(info app.TrackInfo) {
 		ui.Text(k.sentence(locales.TrackInfoSpectrogram())).Style(style.FontSize(k.smallSize()), style.FontWeight(style.Weight(k.leadWeight())))
 		switch {
 		case e.err != nil:
-			ui.Text(spectrumError(e.err)).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
+			s.alertText(spectrumError(e.err)).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
 		case e.result == nil:
 			ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
 				ui.Text(locales.TrackInfoSpectrogramReading()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Shrink(1), style.MinWidth(0))

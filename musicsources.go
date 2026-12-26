@@ -47,7 +47,7 @@ func (s *shell) musicSourceSection(src app.PluginMusicSource, q, pivot string) {
 	if res.err != nil {
 		if pivot == "all" || pivot == "songs" {
 			title()
-			ui.Text(errorText(res.err)).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.Margin(0, 0, 48))
+			s.alertText(errorText(res.err)).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.Margin(0, 0, 48))
 		}
 		return
 	}

@@ -50,6 +50,7 @@
   - [Make a theme](#make-a-theme)
   - [Make a plugin](#make-a-plugin)
   - [Share it](#share-it)
+- [Accessibility](#accessibility)
 - [Credits](#credits)
 - [Contributing](#contributing)
 - [License](#license)
@@ -207,6 +208,15 @@ Once it is merged, CI publishes it to the
 [registry branch](https://github.com/fzn0x/mixmusic/tree/registry), and it
 shows up in everyone's marketplace. [community/README.md](community/README.md)
 has the details.
+
+## Accessibility
+
+MixMusic aims for WCAG 2.2 AA. Each control has a name for screen readers and
+is within the keyboard's reach, the window zooms to 200%, and animations stop
+while your system asks for less motion. It isn't there yet:
+[docs/accessibility.md](docs/accessibility.md) tells what works, what doesn't
+yet, and how to begin by ear. If something keeps you from using MixMusic,
+[tell us](https://github.com/fzn0x/mixmusic/issues/new?template=accessibility.yml).
 
 ## Credits
 

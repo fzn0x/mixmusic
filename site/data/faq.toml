@@ -98,6 +98,16 @@ the rest.
 '''
 
 [[questions]]
+question = "Does MixMusic work with a screen reader?"
+answer = '''
+It's made to: each control has a name, a song is read in one go, and the
+keyboard reaches everything. It aims for WCAG 2.2 AA and isn't there yet.
+[Accessibility](@/docs/accessibility/index.md) tells what a person has
+tried on each system, how to begin by ear, and how to report what stops
+you.
+'''
+
+[[questions]]
 question = "How do I report a problem?"
 answer = '''
 In MixMusic, Settings › About › Report a problem opens a new issue on

@@ -257,6 +257,63 @@ func TestPitchMenu(t *testing.T) {
 	}
 }
 
+// TestPitchMenuDrag drags the pitch's slider of the speed button's menu with
+// a finger on a phone: the number beside it follows the finger, where it
+// changed once the finger lifted (#1750).
+func TestPitchMenuDrag(t *testing.T) {
+	asDevice(t, "android", 393, 873)
+	s := playing(t)
+	tt := testerOf(t, s, 393, 873)
+	s.openNowSheet()
+	tt.Frame()
+	tt.Advance(time.Second)
+	openSpeedMenu(t, s, tt, 1, "speed of songs")
+	slider := func() ui.AccessInfo {
+		a, ok := tt.AccessByRole(ui.RoleSlider, "Pitch of songs")
+		if !ok {
+			t.Fatalf("no slider of the pitch: %q", tt.Texts())
+		}
+		return a
+	}
+	r := slider().Bounds
+	x, y := r.X+r.W/2, r.Y+r.H/2
+	tt.FingerDown(pt(x, y))
+	for i := range 5 {
+		tt.FingerMove(pt(x+float32(i+1)*7, y+float32(i)*3))
+		tt.Advance(50 * time.Millisecond)
+		now := s.set.Pitch
+		if now <= 0 {
+			t.Fatalf("move %d of the finger leaves the pitch at %v", i, now)
+		}
+		// The presets show whole numbers of their own.
+		want := 1
+		if slices.Contains(pitchPresets, now) {
+			want = 2
+		}
+		if got := textCount(tt, pitchNumber(now)); got != want {
+			t.Errorf("at %v, the menu shows %d of %q, want %d: %q", now, got, pitchNumber(now), want, tt.Texts())
+		}
+		if got := slider().Value; got != pitchWords(now) {
+			t.Errorf("at %v, the slider reads %q", now, got)
+		}
+	}
+	// The settings read again lose what isn't saved yet: so does the number.
+	s.refresh()
+	tt.Frame()
+	if got := slider().Value; got != pitchWords(s.set.Pitch) {
+		t.Errorf("at %v again, the slider reads %q", s.set.Pitch, got)
+	}
+	tt.FingerMove(pt(x+30, y+12))
+	tt.Advance(50 * time.Millisecond)
+	held := s.set.Pitch
+	tt.FingerUp(pt(x+30, y+12))
+	settle(tt)
+	drain(s)
+	if got := s.svc.Preferences.Get().Pitch; got != held {
+		t.Errorf("let go at %v, %v is saved", held, got)
+	}
+}
+
 // TestPitchMenuLive opens the speed button's menu of a live stream, which
 // takes a pitch: its speed is dimmed, its pitch not.
 func TestPitchMenuLive(t *testing.T) {

@@ -195,6 +195,38 @@ func TestCoverLyricsFit(t *testing.T) {
 	}
 }
 
+// TestCoverLyricsSettle has what the cover gives up settle, in a page of every
+// height, for a cover and for lower pictures, as each layout measures the last
+// one's sizes in whole pixels: the picture's shape too, which that rounds.
+func TestCoverLyricsSettle(t *testing.T) {
+	const side = 300
+	round := func(v float32) float32 { return float32(math.Round(float64(v))) }
+	for _, shape := range []float32{1, 3.0 / 4, 9.0 / 16, 0.42} {
+		for _, tall := range []float32{0, 68, 76.4} {
+			for room := float32(60); room <= 480; room += 0.25 {
+				for _, start := range []coverLyricsRoom{{show: true}, {}, {show: true, cut: 56, bare: 36}} {
+					r, seen := start, []coverLyricsRoom{}
+					for range 16 {
+						cut := r.bare
+						if r.show {
+							cut = r.cut
+						}
+						long := max(side-cut, coverLyricsLeast)
+						high := round(long * shape)
+						// The room around it is rounded as well, by where it ends.
+						around := room + (round(high/3) - high/3)
+						r = r.fit(around, side, high/long, tall)
+						seen = append(seen, r)
+					}
+					if a, b := seen[14], seen[15]; a != b {
+						t.Fatalf("a room of %v, shape %v, lyrics %v high, from %+v: it goes on between %+v and %+v", room, shape, tall, start, a, b)
+					}
+				}
+			}
+		}
+	}
+}
+
 // TestCoverLyricsNextSong shows the lyrics of the next song too, which come
 // after it starts, and keeps their room while they do, so that the title
 // stays where it was; and gives it back to a song that has none.

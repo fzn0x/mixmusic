@@ -41,34 +41,43 @@ type coverLyricsRoom struct {
 // has for both, whatever the cover gives up now. The badge's row, which the
 // room is without, comes on top of what the cover gives up for the lyrics.
 func (r coverLyricsRoom) fit(room, side, shape, tall float32) coverLyricsRoom {
-	badge, most := qualitySlotTall/shape, side-coverLyricsLeast
-	bare, _ := cutFor(r.bare, room, side, shape, min(badge, most))
-	was := float32(-1)
+	badge, least := qualitySlotTall/shape, side-coverLyricsLeast
+	bare, _ := cutFor(r.bare, room, side, shape, min(badge, least))
+	was, most := float32(-1), min(coverLyricsCut+badge, least)
 	if r.show {
-		was = r.cut
+		// Those that show stay for a step more: the picture's shape is measured
+		// in whole pixels, another at another size, so that a cut on the edge
+		// would have them come and go.
+		was, most = r.cut, most+cutStep+cutRounding
 	}
-	cut, fits := cutFor(was, room-tall, side, shape, min(coverLyricsCut+badge, most))
+	cut, fits := cutFor(was, room-tall, side, shape, most)
 	if !fits {
 		return coverLyricsRoom{bare: bare}
 	}
 	return coverLyricsRoom{show: true, cut: cut, bare: bare}
 }
 
+// cutStep is the step the cover gives up its side by, and cutRounding what
+// sizes measured in the screen's pixels are off by.
+const cutStep, cutRounding = 4, 1
+
 // cutFor is what a cover of side, shape as high as that, gives up of it to fit
 // room, most at most, and whether it fits then. The cut goes by whole steps;
 // was, the one now, stays while it does, or -1 for none, as sizes come rounded
 // to the screen's pixels, and what a cut changes must not change it again.
 func cutFor(was, room, side, shape, most float32) (cut float32, fits bool) {
-	const step, rounding = 4, 1
 	spare := func(cut float32) float32 { return room - shape*(side-cut) }
-	if s := spare(was); was >= 0 && was <= most && s >= -rounding && (was == 0 || s < (step+rounding)*shape) {
+	if s := spare(was); was >= 0 && was <= most && s >= -cutRounding && (was == 0 || s < (cutStep+cutRounding)*shape) {
 		return was, true
 	}
-	cut = max(0, float32(math.Ceil(float64(-spare(0)/shape/step)))*step)
-	if cut > most {
-		return max(0, most), false
+	cut = max(0, float32(math.Ceil(float64(-spare(0)/shape/cutStep)))*cutStep)
+	if cut <= most {
+		return cut, true
 	}
-	return cut, true
+	if was >= 0 && max(was-most, most-was) <= cutRounding {
+		return was, false
+	}
+	return max(0, most), false
 }
 
 // coverLyricsSizes are the sizes of the line sung and of the next one,

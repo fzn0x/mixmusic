@@ -15,7 +15,11 @@ MixMusic's repository on GitHub.
 - **get more themes** in [Settings › Appearance](look-and-feel.md#themes) ›
   Theme, or **get plugins** in [Settings › Plugins](settings.md#plugins);
 - **Marketplace** in the [command palette](settings.md#the-command-palette)
-  (<kbd>Ctrl</kbd> <kbd>K</kbd>, <kbd>⌘</kbd> <kbd>K</kbd> on macOS).
+  (<kbd>Ctrl</kbd> <kbd>K</kbd>, <kbd>⌘</kbd> <kbd>K</kbd> on macOS);
+- a [link](desktop.md#mixmusic-links) to one theme or plugin, as
+  `mixmusic://marketplace/themes?theme=paper-mint`. The marketplace opens at
+  its card, which has the keyboard's focus and an edge in your accent colour.
+  A link never installs anything: you choose **install** there.
 
 Its two pivots, **themes** and **plugins**, say how many of each there
 are. Each add-on has a card: a preview (a theme's own ground and tile

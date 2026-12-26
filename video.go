@@ -319,6 +319,9 @@ type videoView struct {
 	// their cover, and played those whose picture the user asked for while
 	// the system asks for less motion.
 	broken, played map[string]bool
+	// unloaded holds those of broken whose stream didn't load, which are
+	// asked for again once the network is back.
+	unloaded map[string]bool
 	// want is what the frame built wants the page to do, built whether it
 	// built the picture, and shown whether the frame before did; sent is
 	// what the page was told last, and lastSrc the picture it plays, of
@@ -399,7 +402,7 @@ func (s *shell) inSight() func() bool {
 }
 
 // changed has the sleeve that shows the picture made again, and gone what
-// could show it, as none does from now on.
+// could show it, as none does from now on, or one may again.
 func (v *videoView) changed() { v.ver.Set(v.ver.Peek() + 1) }
 func (v *videoView) gone()    { v.off.Set(v.off.Peek() + 1) }
 
@@ -673,6 +676,10 @@ func (s *shell) videoSleeveOf(t, rec media.Track, boxW, boxH float32, larger boo
 		case src == nil:
 			if res != nil && res.done {
 				s.videoFailed(rec, errorText(res.err))
+				if v.unloaded == nil {
+					v.unloaded = map[string]bool{}
+				}
+				v.unloaded[rec.ID] = true
 			}
 			return
 		}
@@ -806,6 +813,15 @@ func (s *shell) askVideosAgain() {
 			s.forget(key)
 		}
 	}
+	v := &s.video
+	if len(v.unloaded) == 0 {
+		return
+	}
+	for id := range v.unloaded {
+		delete(v.broken, id)
+	}
+	clear(v.unloaded)
+	v.gone()
 }
 
 // videoKey is the key of the stream of the picture of the recording id,
@@ -1106,7 +1122,10 @@ func (s *shell) videoBroke(rec media.Track, src app.VideoSource, why string) {
 	// The picture that broke doesn't stand in while the lower one loads.
 	v.lastSrc = nil
 	log.Printf("mixmusic: the picture of %s at %dp doesn't play: %s; it steps down to %dp", rec.ID, src.Lines, why, lower)
-	s.tell(notice(locales.VideoQualityStepped(heightLabel(src.Lines), heightLabel(lower))))
+	// Unless another height, chosen for the connection there is now, takes over.
+	if chosen, _ := s.set.MusicVideoQualityIn(s.metered.Peek()); chosen == from.chosen {
+		s.tell(notice(locales.VideoQualityStepped(heightLabel(src.Lines), heightLabel(lower))))
+	}
 }
 
 // heightLabel names a height of the pictures of music videos, as 1080p.

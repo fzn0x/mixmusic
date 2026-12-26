@@ -377,6 +377,55 @@ func TestPictureFollowsTheConnection(t *testing.T) {
 	}
 }
 
+// TestPictureThatDidNotLoad shows the picture once the network is back, of a
+// video that kept its cover as its first stream didn't load, and not of one the
+// page couldn't play (#1620).
+func TestPictureThatDidNotLoad(t *testing.T) {
+	s, tt, src, track := qualityShell(t, []int{360, 144}, false)
+	holdLoads(t)
+	// Nothing of it plays yet.
+	s.video.lastSrc, s.video.lastTrack = nil, ""
+	key := squareVideoKey(s, track)
+	s.forget(key)
+	drain(s)
+	tt.Frame()
+	l, ok := s.loads[key].(*loaded[app.VideoSource])
+	if !ok {
+		t.Fatalf("the picture wasn't asked for: %v", loadKeys(s.loads))
+	}
+	l.done, l.err = true, player.ErrOffline
+	l.changed()
+	drain(s)
+	tt.Frame()
+	if _, shows := s.videoTrack(); shows {
+		t.Fatal("a picture that didn't load shows")
+	}
+	off := s.video.off.Peek()
+	s.followNetwork(true)
+	if s.video.off.Peek() == off {
+		t.Error("the network is back, and what could show the picture isn't told")
+	}
+	drain(s)
+	tt.Frame()
+	again, ok := s.loads[key].(*loaded[app.VideoSource])
+	if !ok || again == l {
+		t.Fatalf("the network is back, and the picture isn't asked for again: %v", loadKeys(s.loads))
+	}
+	again.done, again.value = true, *src
+	again.changed()
+	drain(s)
+	tt.Frame()
+	if s.video.want.src == nil {
+		t.Error("the picture loaded, and the cover stays")
+	}
+	s.videoFailed(track, "the picture's data doesn't decode")
+	s.followNetwork(true)
+	drain(s)
+	if _, shows := s.videoTrack(); shows {
+		t.Error("the network is back, and a picture that doesn't play shows")
+	}
+}
+
 // TestPictureBreaksWhileAnotherLoads steps down from the height a picture played
 // at, not from the one that loads to take its place (#1620).
 func TestPictureBreaksWhileAnotherLoads(t *testing.T) {
@@ -391,6 +440,9 @@ func TestPictureBreaksWhileAnotherLoads(t *testing.T) {
 	s.videoTold(videoStatus{Src: src.Src, Failed: "the picture's data doesn't decode"})
 	if ask := s.videoAskOf(track, false); ask.lines != 720 {
 		t.Errorf("on the metered connection, it asks for %dp", ask.lines)
+	}
+	if drain(s); len(notesSeen[s]) > 0 {
+		t.Errorf("it tells of the height that doesn't play there: %+v", notesSeen[s])
 	}
 	s.metered.Set(false)
 	if ask := s.videoAskOf(track, false); ask.lines != 144 {

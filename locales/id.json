@@ -3833,7 +3833,7 @@
   "roleMenuButton": "tombol menu",
   "rolePopup": "jendela sembul",
   "roleRadioGroup": "grup tombol radio",
-  "roleRegion": "wilayah",
+  "roleRegion": "area",
   "roleSwitch": "sakelar",
   "roomChatEmpty": "Belum ada pesan: sapa semua orang di ruang.",
   "roomChatFrom": "{who, select, you {Anda} host {{name}, tuan rumah} other {{name}}} · {time, time, short}",

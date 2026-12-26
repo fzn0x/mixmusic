@@ -70,8 +70,22 @@ func TestRolesSpeakTheLanguage(t *testing.T) {
 		settle(tt)
 		walked("the panel " + panel)
 	}
+	s.paletteOpen.Set(true)
+	settle(tt)
+	walked("the palette")
+	s.paletteOpen.Set(false)
+	settle(tt)
+	s.ask("Titel", "Frage", "Ja", func() {})
+	settle(tt)
+	walked("a question")
+	s.asking.Set(nil)
+	settle(tt)
+	click(t, s, tt, "Geschwindigkeit")
+	settle(tt)
+	walked("the speed's panel")
 	for role, want := range map[ui.AccessRole]string{ui.RoleSwitch: "Umschalter", ui.RoleMain: "Hauptinhalt", ui.RoleHeading: roleWord(ui.RoleHeading),
-		ui.RoleRadioGroup: roleWord(ui.RoleRadioGroup), ui.RoleComplementary: roleWord(ui.RoleComplementary)} {
+		ui.RoleRadioGroup: roleWord(ui.RoleRadioGroup), ui.RoleComplementary: roleWord(ui.RoleComplementary),
+		ui.RoleMenuButton: "Menüschaltfläche", ui.RoleDialog: "Dialogfeld", ui.RoleAlertDialog: "Warndialog", ui.RolePopup: "Popup"} {
 		if met[role] != want {
 			t.Errorf("role %d is called %q on the pages, not %q", role, met[role], want)
 		}
@@ -100,7 +114,10 @@ func TestRolesHaveWords(t *testing.T) {
 	// What MyGo makes with such a role, which its caller words.
 	makes := map[string]string{"Switch": "RoleSwitch", "SwitchBase": "RoleSwitch", "SegmentedBase": "RoleRadioGroup", "Segmented": "RoleRadioGroup",
 		"RadioGroup": "RoleRadioGroup", "PopoverBase": "RolePopup", "PopoverMenuButton": "RoleMenuButton", "MenuButton": "RoleMenuButton",
-		"MenuButtonBase": "RoleMenuButton", "Popover": "RolePopup"}
+		"MenuButtonBase": "RoleMenuButton", "Popover": "RolePopup", "Menu": "RoleMenuButton", "MenuBase": "RoleMenuButton",
+		"Dialog": "RoleDialog", "DialogBase": "RoleDialog", "DialogFor": "RoleDialog", "AlertDialog": "RoleAlertDialog", "ColorWell": "RolePopup"}
+	// The panel of a colour well is MyGo's, out of the app's reach.
+	beyond := map[string]bool{"colorWellOf": true}
 	fset := token.NewFileSet()
 	for _, e := range entries {
 		name := e.Name()
@@ -138,7 +155,7 @@ func TestRolesHaveWords(t *testing.T) {
 				return true
 			})
 			for role, at := range made {
-				if !worded[role] {
+				if !worded[role] && !beyond[fn.Name.Name] {
 					t.Errorf("%s: MyGo gives this %s, and %s has no wordRole for it", fset.Position(at), role, fn.Name.Name)
 				}
 			}

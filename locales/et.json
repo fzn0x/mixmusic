@@ -3833,7 +3833,7 @@
   "roleMenuButton": "menüünupp",
   "rolePopup": "hüpikaken",
   "roleRadioGroup": "raadionuppude rühm",
-  "roleRegion": "piirkond",
+  "roleRegion": "ala",
   "roleSwitch": "lüliti",
   "roomChatEmpty": "Sõnumeid veel pole: tervita ruumi.",
   "roomChatFrom": "{who, select, you {Sina} host {{name}, host} other {{name}}} · {time, time, short}",

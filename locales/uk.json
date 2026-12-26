@@ -3834,7 +3834,7 @@
   "rolePopup": "спливаюче вікно",
   "roleRadioGroup": "група перемикачів",
   "roleRegion": "область",
-  "roleSwitch": "вимикач",
+  "roleSwitch": "кнопка-перемикач",
   "roomChatEmpty": "Повідомлень ще немає: привітайтеся з кімнатою.",
   "roomChatFrom": "{who, select, you {Ви} host {{name}, ведучий} other {{name}}} · {time, time, short}",
   "roomChatHidden": "Чат і реакції приховано.",

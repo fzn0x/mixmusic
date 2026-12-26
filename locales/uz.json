@@ -3833,7 +3833,7 @@
   "roleMenuButton": "menyu tugmasi",
   "rolePopup": "qalqib chiquvchi oyna",
   "roleRadioGroup": "radio tugmalar guruhi",
-  "roleRegion": "soha",
+  "roleRegion": "qism",
   "roleSwitch": "yoqib-oʻchirgich",
   "roomChatEmpty": "Hozircha xabarlar yoʻq: xonaga salom bering.",
   "roomChatFrom": "{who, select, you {Siz} host {{name}, boshqaruvchi} other {{name}}} · {time, time, short}",

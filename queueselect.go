@@ -214,11 +214,9 @@ func (s *shell) queuePickBar() {
 							}
 						})
 					}
-					s.button("queue-picks-mix", locales.TrackSelectAddMix(), false).Label(locales.TrackSelectAddMixLabel()).
-						Menu(func(m *ui.Menu) { s.mixItems(m, tracks) })
+					s.menuOn(s.button("queue-picks-mix", locales.TrackSelectAddMix(), false).Label(locales.TrackSelectAddMixLabel()), func(m *ui.Menu) { s.mixItems(m, tracks) })
 					if s.signedIn(media.SourceYouTube) || s.signedIn(media.SourceSpotify) {
-						s.button("queue-picks-playlist", locales.QueueSelectAddPlaylist(), false).Label(locales.QueueSelectAddPlaylistLabel()).
-							Menu(func(m *ui.Menu) { s.servicePlaylistMenus(m, tracks) })
+						s.menuOn(s.button("queue-picks-playlist", locales.QueueSelectAddPlaylist(), false).Label(locales.QueueSelectAddPlaylistLabel()), func(m *ui.Menu) { s.servicePlaylistMenus(m, tracks) })
 					}
 					s.button("queue-picks-remove", locales.QueueSelectRemove(), false).Label(locales.QueueSelectRemoveLabel()).OnClick(func() {
 						s.p.RemoveEntries(uids)

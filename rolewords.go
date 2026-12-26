@@ -12,8 +12,9 @@ import (
 // in the app's language. On Windows MyGo gives those roles their words in
 // English alone (egoist/mygo#4580), and the other systems have words of their
 // own. Once a MyGo release has them in the window's language, this file can go.
-// Tests set it. Where a landmark is told by its kind, as Narrator's list of them
-// does, MyGo's own "region" and "complementary" stay.
+// Tests set it. Two of MyGo's own stay: "region" and "complementary" where a
+// landmark is told by its kind, as Narrator's list of them does, and "popup" of
+// the panel that a colour well opens, which MyGo makes (colorWellOf).
 var wordsRoles = runtime.GOOS == "windows"
 
 // withRole gives e the role role, and its word (wordRole). The roles that

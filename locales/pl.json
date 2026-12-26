@@ -3833,7 +3833,7 @@
   "roleMenuButton": "przycisk menu",
   "rolePopup": "wyskakujące okienko",
   "roleRadioGroup": "grupa przycisków opcji",
-  "roleRegion": "region",
+  "roleRegion": "obszar",
   "roleSwitch": "przełącznik",
   "roomChatEmpty": "Nie ma jeszcze wiadomości: przywitaj się z pokojem.",
   "roomChatFrom": "{who, select, you {Ty} host {{name}, gospodarz} other {{name}}} · {time, time, short}",

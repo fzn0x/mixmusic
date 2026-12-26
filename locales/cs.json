@@ -3834,7 +3834,7 @@
   "rolePopup": "vyskakovací panel",
   "roleRadioGroup": "skupina přepínačů",
   "roleRegion": "oblast",
-  "roleSwitch": "vypínač",
+  "roleSwitch": "přepínací tlačítko",
   "roomChatEmpty": "Zatím žádné zprávy: pozdravte místnost.",
   "roomChatFrom": "{who, select, you {Vy} host {{name}, hostitel} other {{name}}} · {time, time, short}",
   "roomChatHidden": "Chat a reakce jsou skryté.",

@@ -3834,7 +3834,7 @@
   "rolePopup": "всплывающее окно",
   "roleRadioGroup": "группа переключателей",
   "roleRegion": "область",
-  "roleSwitch": "выключатель",
+  "roleSwitch": "кнопка-переключатель",
   "roomChatEmpty": "Сообщений пока нет: поздоровайтесь с комнатой.",
   "roomChatFrom": "{who, select, you {Вы} host {{name}, ведущий} other {{name}}} · {time, time, short}",
   "roomChatHidden": "Чат и реакции скрыты.",

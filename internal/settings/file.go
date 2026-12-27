@@ -35,6 +35,7 @@ func Decode(data []byte) (Settings, error) {
 		// the other keys: nothing of it is kept.
 		return Settings{}, fileError(text, err)
 	}
+	s.Volume = volumeOn(system, s.Volume)
 	return s.Clean(), nil
 }
 

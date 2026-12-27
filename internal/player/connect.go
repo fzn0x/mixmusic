@@ -158,6 +158,9 @@ type connectEngine struct {
 	sounds bool
 	// volume sends the device the volumes asked, in turn (setVolume).
 	volume volumeSends
+	// most is the loudest the device is set to, or 0 for any
+	// (Player.DeviceAtMost).
+	most float64
 }
 
 // volumeSends sends a device the volume asked last, one call at a time:
@@ -337,6 +340,9 @@ func (c *connectEngine) seek(t time.Duration) {
 func (c *connectEngine) setVolume(v float64) {
 	if c.track == nil {
 		return
+	}
+	if c.most > 0 {
+		v = min(v, c.most)
 	}
 	s := &c.volume
 	s.mu.Lock()

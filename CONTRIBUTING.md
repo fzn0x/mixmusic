@@ -59,7 +59,7 @@ tells. To link yours into a build instead, set `DISCORD_APP_ID` to its ID
 for `.github/scripts/build.sh` or `.github/scripts/android-build.sh`,
 which pass it on as
 `MYGO_LDFLAGS="-X github.com/fzn0x/mixmusic/internal/settings.DefaultDiscordAppID=<ID>"`;
-`bun run build` takes that `MYGO_LDFLAGS` as it is, and `bun run dev` none.
+`bun run build` takes that `MYGO_LDFLAGS`, and `bun run dev` none.
 Never commit an application's ID.
 
 For phones and tablets, `mygo doctor` says which tools a computer

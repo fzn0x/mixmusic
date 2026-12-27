@@ -22,16 +22,19 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
-// TestMacBuildTakesReleaseUpdates builds for Macs, whose app takes the updates
-// of the release's, for both chips (#1805), and for others, whose own flags
-// stay as they are.
+// TestMacBuildTakesReleaseUpdates runs `bun run build` for Macs, whose app
+// takes the updates of the release's, for both chips (#1805), and for others,
+// whose own flags stay as they are.
 func TestMacBuildTakesReleaseUpdates(t *testing.T) {
 	bun, err := exec.LookPath("bun")
-	if err != nil {
-		t.Skip("no Bun")
+	if err == nil {
+		_, err = os.Stat("../../node_modules/mygo-cli")
 	}
-	if _, err := os.Stat("../../node_modules/mygo-cli"); err != nil {
-		t.Skip("bun install wasn't run")
+	if err != nil {
+		if os.Getenv("CI") != "" {
+			t.Fatal(err)
+		}
+		t.Skip("bun install wasn't run: ", err)
 	}
 	self, err := os.Executable()
 	if err != nil {
@@ -42,22 +45,27 @@ func TestMacBuildTakesReleaseUpdates(t *testing.T) {
 	if runtime.GOOS == "darwin" {
 		own = flag
 	}
-	for _, c := range []struct{ args, set, want string }{
-		{"", "", own},
-		{"-skip-dmg", "-X a.b=c", strings.TrimSpace("-X a.b=c " + own)},
-		{"-platform darwin/arm64", "", flag},
-		{"--platform=darwin/amd64 -debug", "-X a.b=c", "-X a.b=c " + flag},
-		{"-platform linux/amd64 -platform darwin/arm64,darwin/amd64", "", flag},
-		{"-platform darwin/arm64,linux/amd64", "-X a.b=c", "-X a.b=c"},
-		{"-platform windows/amd64", "", ""},
-		{"-platform ios/arm64", "-I x", "-I x"},
-		{"-platform", "", ""},
+	for _, c := range []struct {
+		args      []string
+		set, want string
+	}{
+		{nil, "", own},
+		{[]string{"-skip-dmg", "-o", "out"}, "-X a.b=c", strings.TrimSpace("-X a.b=c " + own)},
+		{[]string{"-platform", "darwin/arm64"}, "", flag},
+		{[]string{"-platform", "darwin/arm64,"}, "", flag},
+		{[]string{"--platform=darwin/amd64", "-debug"}, "-X a.b=c", "-X a.b=c " + flag},
+		{[]string{"-platform", "linux/amd64", "-platform", "darwin/arm64,darwin/amd64"}, "", flag},
+		{[]string{"-platform", "darwin/arm64,linux/amd64"}, "-X a.b=c", "-X a.b=c"},
+		{[]string{"-platform", "windows/amd64"}, "", ""},
+		{[]string{"-platform", "ios/arm64"}, "-I x", "-I x"},
+		{[]string{"-platform"}, "", ""},
 	} {
-		cmd := exec.Command(bun, append([]string{"build.js"}, strings.Fields(c.args)...)...)
+		cmd := exec.Command(bun, append([]string{"run", "--silent", "build", "--"}, c.args...)...)
+		cmd.Dir = filepath.Join("..", "..")
 		cmd.Env = append(os.Environ(), asMyGo+"=1", "MYGO_CLI_BINARY="+self, "MYGO_LDFLAGS="+c.set)
 		out, err := cmd.CombinedOutput()
-		if want := fmt.Sprintf("%q %q", append([]string{"build"}, strings.Fields(c.args)...), c.want); err != nil || string(out) != want {
-			t.Errorf("bun run build %s, with the flags %q, ran mygo %s (%v), not %s", c.args, c.set, out, err, want)
+		if want := fmt.Sprintf("%q %q", append([]string{"build"}, c.args...), c.want); err != nil || string(out) != want {
+			t.Errorf("bun run build %q, with the flags %q, ran mygo %s (%v), not %s", c.args, c.set, out, err, want)
 		}
 	}
 }

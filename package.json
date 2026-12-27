@@ -8,7 +8,7 @@
   "author": "MixMusic contributors",
   "scripts": {
     "dev": "mygo dev",
-    "build": "bun tools/ownbuild/build.js",
+    "build": "node tools/ownbuild/build.js",
     "build:plugins": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit"
   },

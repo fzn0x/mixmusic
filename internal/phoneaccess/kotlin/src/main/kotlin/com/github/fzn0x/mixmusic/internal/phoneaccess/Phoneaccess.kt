@@ -9,6 +9,7 @@ import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
 import dev.mygo.*
@@ -33,6 +34,10 @@ private class ServiceReader : Reader {
 
     override fun land(win: View, x: Double, y: Double) {
         val surface = surfaceOf(win) ?: return
+        // Without a finger's exploring, as for Switch Access, no service goes
+        // where one is, and MyGo would take it for a mouse.
+        val services = surface.context.getSystemService(AccessibilityManager::class.java)
+        if (services?.isTouchExplorationEnabled != true) return
         val density = surface.resources.displayMetrics.density
         // A finger that explores the screen there, for a moment: the services
         // know MyGo's elements alone, whose ids it keeps.
@@ -52,6 +57,9 @@ private class ServiceReader : Reader {
 
 /** In ms, how long the window glides there (readGlide in readalong.go), and MyGo may put off telling of what moved, 100, and a few frames. */
 private const val GLIDE = 300L
+
+/** In ms, how soon the reader goes to what a finger exploring the screen got to, at most. */
+private const val FOLLOWS = 1000L
 
 /** The view in v that MyGo draws in. */
 private fun surfaceOf(v: View): View? {
@@ -86,17 +94,23 @@ private class Scrolls(private val turn: (Boolean) -> Unit) : View.AccessibilityD
 /** Tells went of the elements of surface that the screen reader goes to. */
 private class Follows(private val surface: View, private val went: (Stop) -> Unit) : View.AccessibilityDelegate() {
     // While a finger explores the screen, what is under it stays there. As it
-    // goes from one element to another, MyGo tells of the new one before it
-    // tells that the finger left the one before.
+    // goes from one element to another, MyGo tells of the new one, and then at
+    // once that the finger left the one before: another is set in between. Of an
+    // element that went, as a line of the lyrics does, it never tells that. So
+    // the reader going somewhere a while after the finger got to an element, at
+    // entered, is a swipe.
     var landing = false
     private var exploring = false
     private var another = false
+    private var entered = 0L
 
     override fun onRequestSendAccessibilityEvent(host: ViewGroup, child: View, event: AccessibilityEvent): Boolean {
         if (child === surface) when (event.eventType) {
             AccessibilityEvent.TYPE_VIEW_HOVER_ENTER -> {
                 another = exploring
                 exploring = true
+                entered = SystemClock.uptimeMillis()
+                surface.post { another = false }
             }
             AccessibilityEvent.TYPE_VIEW_HOVER_EXIT -> {
                 if (!another) {
@@ -105,7 +119,10 @@ private class Follows(private val surface: View, private val went: (Stop) -> Uni
                 }
                 another = false
             }
-            AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED -> if (!exploring) tell()
+            AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED -> if (!exploring || SystemClock.uptimeMillis() - entered > FOLLOWS) {
+                exploring = false
+                tell()
+            }
             // MyGo tells that the view changed, for which the services let go of
             // it alone: TalkBack went by where its elements were before, and
             // skipped those that came into view since.

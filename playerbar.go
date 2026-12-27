@@ -674,9 +674,10 @@ func (s *shell) holdBar(b seekBar, slider func() ui.Element) {
 //   - Past the slop, a finger drags the innermost element that drags along
 //     its way (DragAxis): the slider across, before the now playing sheet's
 //     pages do, and the sheet down (#1038).
-//   - MyGo asks which one with each move, by where the finger is from where
-//     it went down, so one that went across and comes back, a little down,
-//     went to the sheet (#1222). Once it went across, the box around the
+//   - Over a page that scrolls, MyGo gives it to the slider for good only
+//     past 16 DIPs across, and twice as far as down, so one that went across
+//     and comes back before that, a little down, or goes at a slope, went to
+//     the page (#1222, fingerKeeps). Once it went across, the box around the
 //     slider, which has the finger's other moves then, drags down: it takes
 //     the finger there from the slider, and drives the bar as it does.
 //   - A drag goes on while the track loads again, as when its stream broke

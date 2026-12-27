@@ -94,7 +94,8 @@ func sought(s *shell) { s.p.Await() }
 // goes, until it lifts, where it seeks (#1222). Back over where it went
 // down, a little down or up, the finger went to the sheet, which went down
 // with it, or on a shorter phone to the page, which scrolled: the drag
-// ended, and the bar went back to where the track played.
+// ended, and the bar went back to where the track played. So did a short or
+// a sloping drag there (shortDrags).
 func TestPhoneSeekHoldsTheFinger(t *testing.T) {
 	for _, d := range []struct {
 		name   string
@@ -105,37 +106,51 @@ func TestPhoneSeekHoldsTheFinger(t *testing.T) {
 		{"a tall phone, in the sheet", 393, 873, false, 1},
 		{"a short phone, on a page that scrolls", 360, 560, true, -1},
 	} {
-		t.Run(d.name, func(t *testing.T) {
-			s, tt, bar := seekSheet(t, d.w, d.h, d.insets, testTracks[0])
-			x, y := bar.X+bar.W/2, bar.Y+bar.H/2
-			tt.FingerDown(pt(x, y))
-			mid := s.seekSig().Peek()
-			// Across, back over where it went down and past it, and across
-			// again, a little further down, or up, all along.
-			var at float64
-			for _, p := range [][2]float32{{12, 2}, {24, 4}, {48, 6}, {24, 8}, {2, 12}, {-24, 12}, {-48, 12}, {-10, 14}, {60, 14}} {
-				tt.FingerMove(pt(x+p[0], y+d.dy*p[1]))
-				tt.Advance(16 * time.Millisecond)
-				now, _ := tt.Find(locales.PlayerSeek())
-				switch at = s.seekSig().Peek(); {
-				case !s.seeking:
-					t.Fatalf("at %+.0f, %+.0f from where it went down, the finger let go of the bar, at %.1f s",
-						p[0], d.dy*p[1], s.seekSig().Peek())
-				case p[0] > 4 && at <= mid, p[0] < -4 && at >= mid:
-					t.Fatalf("at %+.0f across, the bar is at %.1f s, from %.1f s", p[0], at, mid)
-				case !s.phone.sheet.Peek() || s.phone.pages.Peek() != sheetPlaying || abs32(now.Y-bar.Y) > 0.5:
-					t.Fatalf("at %+.0f, %+.0f, the sheet open %v at page %d, the bar went from %v to %v",
-						p[0], d.dy*p[1], s.phone.sheet.Peek(), s.phone.pages.Peek(), bar.Y, now.Y)
-				}
-			}
-			tt.FingerUp(pt(x+60, y+d.dy*14))
-			settle(tt)
-			drain(s)
-			sought(s)
-			if got := s.p.State().Position.Seconds(); got < at-1 || got > at+1 || !s.phone.sheet.Peek() {
-				t.Errorf("let go at %.1f s, the track is at %.1f s, the sheet open %v", at, got, s.phone.sheet.Peek())
-			}
-		})
+		// Across, back over where it went down and past it, and across
+		// again, a little further down, or up, all along.
+		paths := map[string][][2]float32{"": {{12, 2}, {24, 4}, {48, 6}, {24, 8}, {2, 12}, {-24, 12}, {-48, 12}, {-10, 14}, {60, 14}}}
+		for name, path := range shortDrags {
+			paths[", "+name] = path
+		}
+		for name, path := range paths {
+			t.Run(d.name+name, func(t *testing.T) {
+				holdsTheFinger(t, d.w, d.h, d.insets, d.dy, path)
+			})
+		}
+	}
+}
+
+// holdsTheFinger is TestPhoneSeekHoldsTheFinger's drag along path, whose
+// moves off the bar go dy's way.
+func holdsTheFinger(t *testing.T, w, h int, insets bool, dy float32, path [][2]float32) {
+	t.Helper()
+	s, tt, bar := seekSheet(t, w, h, insets, testTracks[0])
+	x, y := bar.X+bar.W/2, bar.Y+bar.H/2
+	tt.FingerDown(pt(x, y))
+	mid := s.seekSig().Peek()
+	var at float64
+	for _, p := range path {
+		tt.FingerMove(pt(x+p[0], y+dy*p[1]))
+		tt.Advance(16 * time.Millisecond)
+		now, _ := tt.Find(locales.PlayerSeek())
+		switch at = s.seekSig().Peek(); {
+		case !s.seeking:
+			t.Fatalf("at %+.0f, %+.0f from where it went down, the finger let go of the bar, at %.1f s",
+				p[0], dy*p[1], s.seekSig().Peek())
+		case p[0] > 4 && at <= mid, p[0] < -4 && at >= mid:
+			t.Fatalf("at %+.0f across, the bar is at %.1f s, from %.1f s", p[0], at, mid)
+		case !s.phone.sheet.Peek() || s.phone.pages.Peek() != sheetPlaying || abs32(now.Y-bar.Y) > 0.5:
+			t.Fatalf("at %+.0f, %+.0f, the sheet open %v at page %d, the bar went from %v to %v",
+				p[0], dy*p[1], s.phone.sheet.Peek(), s.phone.pages.Peek(), bar.Y, now.Y)
+		}
+	}
+	last := path[len(path)-1]
+	tt.FingerUp(pt(x+last[0], y+dy*last[1]))
+	settle(tt)
+	drain(s)
+	sought(s)
+	if got := s.p.State().Position.Seconds(); got < at-1 || got > at+1 || !s.phone.sheet.Peek() {
+		t.Errorf("let go at %.1f s, the track is at %.1f s, the sheet open %v", at, got, s.phone.sheet.Peek())
 	}
 }
 

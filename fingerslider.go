@@ -71,13 +71,14 @@ func (s *shell) stepSlider(v *ui.Signal[float64], lo, hi, step float64, around .
 // fingerKeeps returns the slider of v that build makes, which goes as o
 // says, and has a finger that drags it keep it until it lifts.
 //
-// At each move MyGo asks anew which way a finger went from where it landed.
-// One that comes back past there a little higher or lower goes down the
-// page, so the page took it, and the slider went back to where the finger
-// landed (#1575). So once a finger went along the slider, the box around it
-// takes the finger where it goes the other way, and sets the slider as the
-// slider does, as the player's seek bar has it (holdSeek). A finger that
-// goes down the page at first scrolls it as before.
+// MyGo gives a finger to what it drags for good only once it went 16 DIPs
+// along it, and twice as far as across it, where the page under it scrolls.
+// Until then a finger that comes back a little higher or lower, or goes along
+// at a slope, goes down the page, which took it, and the slider went back to
+// where the finger landed (#1575). So once a finger went along the slider,
+// past touchSlop, the box around it takes the finger where it goes the other
+// way, and sets the slider as the slider does, as the player's seek bar has it
+// (holdSeek). A finger that goes down the page at first scrolls it as before.
 func (s *shell) fingerKeeps(v *ui.Signal[float64], o slide, build func() ui.Element, around ...style.Attr) ui.Element {
 	rtl := !o.up && lineWay() == ui.RightToLeft
 	if !onPhone {

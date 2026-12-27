@@ -85,7 +85,7 @@ func (s *shell) sortSelect(q, pivot string, scope int) string {
 		labels[i] = sortLabel(o)
 	}
 	shown := ui.NewSignal(sortLabel(*chosen))
-	s.selectOf(shown, labels).Key("sort").Style(style.Width(170)).Label(locales.TrackToolsSortBy()).OnChange(func() {
+	s.selectOf(shown, labels).Key("sort").Style(s.lk.wideField(170)).Label(locales.TrackToolsSortBy()).OnChange(func() {
 		if i := slices.Index(labels, shown.Peek()); i >= 0 {
 			*chosen = options[i]
 			s.touch()

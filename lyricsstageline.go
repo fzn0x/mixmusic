@@ -187,7 +187,7 @@ type stageLineView struct {
 // the line keeps over it and under it: over it, with the ball on, enough for
 // the ball, which a style of more room has already, or nearly.
 func (s *shell) stageLineRoom(st lyricStyle, scale, spacing float32, ball bool) (size, over, under float32) {
-	size = s.lk.size(st.size*float32(s.set.LyricsSize)) * scale
+	size = s.lk.headSize(st.size*float32(s.set.LyricsSize)) * scale
 	spacing = max(spacing, 1)
 	under = st.room * size * spacing
 	over = under

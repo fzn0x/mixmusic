@@ -12,7 +12,6 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -35,7 +34,7 @@ func (s *shell) audioLanguageRow() {
 	}
 	s.row(title, locales.AudioLanguageDescription(), func() {
 		chosen := ui.NewSignal(name)
-		s.selectOf(chosen, labels).Key("audio-language").Style(style.Width(260)).Label(title).OnChange(func() {
+		s.selectOf(chosen, labels).Key("audio-language").Style(s.lk.wideField(260)).Label(title).OnChange(func() {
 			if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 				s.set.AudioLanguage = codes[i]
 				s.save()

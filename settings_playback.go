@@ -135,7 +135,7 @@ func (s *shell) deviceRow() {
 			first = labels[i]
 		}
 		chosen := ui.NewSignal(first)
-		s.selectOf(chosen, labels).Key("device").Style(style.Width(220)).Label(locales.PlaybackDevice()).OnChange(func() {
+		s.selectOf(chosen, labels).Key("device").Style(s.lk.wideField(220)).Label(locales.PlaybackDevice()).OnChange(func() {
 			if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 				s.setDevice(ids[i])
 			}

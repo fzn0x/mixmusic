@@ -178,7 +178,7 @@ func (s *shell) spotifyAccount(sp app.SpotifyAccount) {
 						s.set.SpotifyClientID = id
 						s.save()
 					})
-					in.Placeholder(locales.AccountSettingsCharsPlaceholder()).Style(style.Width(260)).Label(locales.AccountsClientID())
+					in.Placeholder(locales.AccountSettingsCharsPlaceholder()).Style(s.lk.wideField(260)).Label(locales.AccountsClientID())
 				})
 				label := locales.AccountSettingsSignInSpotify()
 				if s.signingIn == "spotify" {
@@ -250,12 +250,12 @@ func (s *shell) spotifyCookieSignIn(busy bool) {
 		if len(sc.names) > 0 {
 			s.row(locales.AccountSettingsSpotifyImportTitle(), locales.AccountSettingsSpotifyImportDesc(), func() {
 				chosen := ui.NewSignal(sc.browser)
-				s.selectOf(chosen, sc.names).Key("spotify-browser").Style(style.Width(200)).Label(locales.AccountSettingsYouTubeBrowser()).OnChange(func() {
+				s.selectOf(chosen, sc.names).Key("spotify-browser").Style(s.lk.wideField(200)).Label(locales.AccountSettingsYouTubeBrowser()).OnChange(func() {
 					sc.browser = chosen.Peek()
 				})
 			})
 			s.row(locales.AccountSettingsYouTubeProfileTitle(), locales.AccountSettingsYouTubeProfileDesc(), func() {
-				s.keyboard(ui.TextInput(sc.profile), fieldCode).Placeholder(k.sentence(locales.AccountSettingsYouTubeProfilePlaceholder())).Key("spotify-profile").Style(style.Width(260)).Label(locales.AccountSettingsYouTubeProfileTitle())
+				s.keyboard(ui.TextInput(sc.profile), fieldCode).Placeholder(k.sentence(locales.AccountSettingsYouTubeProfilePlaceholder())).Key("spotify-profile").Style(s.lk.wideField(260)).Label(locales.AccountSettingsYouTubeProfileTitle())
 			})
 			ui.Row().Style(style.Padding(12, 0)).Children(func() {
 				label := locales.AccountSettingsSpotifyImportButton()
@@ -424,12 +424,12 @@ func (s *shell) youtubeCookieSignIn(busy bool) {
 		s.row(locales.AccountSettingsYouTubeImportTitle(), locales.AccountSettingsYouTubeImportDesc(), func() {
 			// Wide enough for "Chromium (Flatpak)".
 			chosen := ui.NewSignal(yc.browser)
-			s.selectOf(chosen, yc.names).Key("youtube-browser").Style(style.Width(200)).Label(locales.AccountSettingsYouTubeBrowser()).OnChange(func() {
+			s.selectOf(chosen, yc.names).Key("youtube-browser").Style(s.lk.wideField(200)).Label(locales.AccountSettingsYouTubeBrowser()).OnChange(func() {
 				yc.browser = chosen.Peek()
 			})
 		})
 		s.row(locales.AccountSettingsYouTubeProfileTitle(), locales.AccountSettingsYouTubeProfileDesc(), func() {
-			s.keyboard(ui.TextInput(yc.profile), fieldCode).Placeholder(k.sentence(locales.AccountSettingsYouTubeProfilePlaceholder())).Key("youtube-profile").Style(style.Width(260)).Label(locales.AccountSettingsYouTubeProfileTitle())
+			s.keyboard(ui.TextInput(yc.profile), fieldCode).Placeholder(k.sentence(locales.AccountSettingsYouTubeProfilePlaceholder())).Key("youtube-profile").Style(s.lk.wideField(260)).Label(locales.AccountSettingsYouTubeProfileTitle())
 		})
 		ui.Row().Style(style.Padding(12, 0)).Children(func() {
 			label := locales.AccountSettingsYouTubeImportButton()
@@ -557,7 +557,7 @@ func (s *shell) youtubeChannels() {
 	}
 	chosen := ui.NewSignal(current0)
 	s.row(title, about, func() {
-		s.selectOf(chosen, labels).Key("channel").Style(style.Width(260)).Label(title).OnChange(func() {
+		s.selectOf(chosen, labels).Key("channel").Style(s.lk.wideField(260)).Label(title).OnChange(func() {
 			switch i := slices.Index(labels, chosen.Peek()); {
 			case i < 0:
 			case list[i].Unswitchable:
@@ -697,10 +697,10 @@ func (s *shell) lastfmAccount(lf app.LastfmAccount) {
 				}
 			})
 			s.row(locales.AccountSettingsAPIKey(), "", func() {
-				s.keyboard(ui.TextInput(lfKey.text), fieldCode).Placeholder(locales.AccountSettingsCharsPlaceholder()).Key("lastfm-key").Style(style.Width(260)).Label(locales.AccountSettingsAPIKey())
+				s.keyboard(ui.TextInput(lfKey.text), fieldCode).Placeholder(locales.AccountSettingsCharsPlaceholder()).Key("lastfm-key").Style(s.lk.wideField(260)).Label(locales.AccountSettingsAPIKey())
 			})
 			s.row(locales.AccountSettingsSharedSecret(), "", func() {
-				s.keyboard(ui.TextInput(lfSecret.text), fieldCode).Password(true).Placeholder(locales.AccountSettingsCharsPlaceholder()).Key("lastfm-secret").Style(style.Width(260)).Label(locales.AccountSettingsSharedSecret())
+				s.keyboard(ui.TextInput(lfSecret.text), fieldCode).Password(true).Placeholder(locales.AccountSettingsCharsPlaceholder()).Key("lastfm-secret").Style(s.lk.wideField(260)).Label(locales.AccountSettingsSharedSecret())
 			})
 			busy := s.signingIn == "lastfm"
 			label := locales.AccountSettingsConnectButton()
@@ -733,7 +733,7 @@ func (s *shell) steps(steps ...func()) {
 	ui.Column().Style(style.Gap(8), style.Padding(12, 0)).Children(func() {
 		for i, step := range steps {
 			ui.Row().Style(style.Gap(10), style.Align(style.Start)).Children(func() {
-				ui.Textf("%d.", i+1).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.Width(20), style.NoShrink(true))
+				ui.Textf("%d.", i+1).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.Width(k.wide(20)), style.NoShrink(true))
 				s.linkedText(func() { step() }).Style(style.FontSize(k.bodySize()), style.Grow(1), style.MinWidth(0))
 			})
 		}

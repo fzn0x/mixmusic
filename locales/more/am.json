@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "መጠቆሚያ",
   "appearanceOpenThemesFolder": "የገጽታዎች ፎልደርን ክፈት",
   "appearanceTextSize": "የጽሑፍ መጠን",
+  "appearanceTextSizeOfSystem": "{own} የስርዓቱ የጽሑፍ መጠን፣ እሱም {system} ነው",
   "appearanceThemeBuiltIn": "አብሮ የተሠራ",
   "appearanceThemeBy": "በ{author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {ብርሃን} dark {ጨለማ} other {{scheme}}})",

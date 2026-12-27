@@ -64,7 +64,7 @@ func (s *shell) librefmConnect() {
 			first = labels[1]
 		}
 		chosen := ui.NewSignal(first)
-		s.selectOf(chosen, labels).Key("librefm-server").Style(style.Width(260)).Label(locales.ListenBrainzSettingsServerLabel()).OnChange(func() {
+		s.selectOf(chosen, labels).Key("librefm-server").Style(s.lk.wideField(260)).Label(locales.ListenBrainzSettingsServerLabel()).OnChange(func() {
 			f.other = chosen.Peek() == labels[1]
 			s.touch()
 		})
@@ -72,7 +72,7 @@ func (s *shell) librefmConnect() {
 	addr := s.librefmDraft(librefmAddressKey)
 	if f.other {
 		s.row(locales.LibrefmSettingsAddress(), "", func() {
-			s.keyboard(ui.TextInput(addr.text).Placeholder("https://gnufm.example.com"), fieldURL).Key(librefmAddressKey).Style(style.Width(260)).Label(locales.LibrefmSettingsAddress())
+			s.keyboard(ui.TextInput(addr.text).Placeholder("https://gnufm.example.com"), fieldURL).Key(librefmAddressKey).Style(s.lk.wideField(260)).Label(locales.LibrefmSettingsAddress())
 		})
 		ui.Show(func() bool { return plainHTTP(addr.text.Get()) }, s.librefmWarning)
 	}
@@ -86,10 +86,10 @@ func (s *shell) librefmConnect() {
 	key, secret := s.librefmDraft(librefmKeyKey), s.librefmDraft(librefmSecretKey)
 	if f.own {
 		s.row(locales.AccountSettingsAPIKey(), "", func() {
-			s.keyboard(ui.TextInput(key.text).Placeholder(locales.AccountSettingsCharsPlaceholder()), fieldCode).Key(librefmKeyKey).Style(style.Width(260)).Label(locales.AccountSettingsAPIKey())
+			s.keyboard(ui.TextInput(key.text).Placeholder(locales.AccountSettingsCharsPlaceholder()), fieldCode).Key(librefmKeyKey).Style(s.lk.wideField(260)).Label(locales.AccountSettingsAPIKey())
 		})
 		s.row(locales.AccountSettingsSharedSecret(), "", func() {
-			s.keyboard(ui.TextInput(secret.text).Password(true).Placeholder(locales.AccountSettingsCharsPlaceholder()), fieldCode).Key(librefmSecretKey).Style(style.Width(260)).Label(locales.AccountSettingsSharedSecret())
+			s.keyboard(ui.TextInput(secret.text).Password(true).Placeholder(locales.AccountSettingsCharsPlaceholder()), fieldCode).Key(librefmSecretKey).Style(s.lk.wideField(260)).Label(locales.AccountSettingsSharedSecret())
 		})
 	}
 	own, other := f.own, f.other

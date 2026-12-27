@@ -214,8 +214,8 @@ func (s *shell) infoRows(rows []infoRow) {
 	k := &s.lk
 	ui.Column().Style(style.Gap(8)).Children(func() {
 		for _, r := range rows {
-			ui.Row().Style(style.Gap(16), style.Align(style.Start)).Children(func() {
-				ui.Text(r.label).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Width(112), style.NoShrink(true))
+			ui.Row().Style(style.Gap(16), style.Align(style.Start), s.stacked(2)).Children(func() {
+				ui.Text(r.label).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Width(k.wide(112)), style.NoShrink(true))
 				v := ui.Text(r.value).Style(style.FontSize(k.smallSize()), style.Grow(1), style.Shrink(1), style.MinWidth(0)).Selectable()
 				if r.problem {
 					v.Style(style.TextColor(k.danger))

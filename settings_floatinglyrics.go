@@ -107,7 +107,7 @@ func (s *shell) floatingColorControl() {
 		at = 2
 	}
 	chosen := ui.NewSignal(labels[at])
-	s.selectOf(chosen, labels).Style(style.Width(200)).Key("floating-lyrics-color").Label(locales.LibraryTagsColour()).OnChange(func() {
+	s.selectOf(chosen, labels).Style(s.lk.wideField(200)).Key("floating-lyrics-color").Label(locales.LibraryTagsColour()).OnChange(func() {
 		switch slices.Index(labels, chosen.Peek()) {
 		case 0:
 			s.set.FloatingLyricsColor = ""

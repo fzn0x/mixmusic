@@ -9,8 +9,6 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/room"
 	"github.com/fzn0x/mixmusic/locales"
-
-	"github.com/egoist/mygo/style"
 )
 
 // roomRows are the rows of Settings › Desktop › Listen with friends that
@@ -52,7 +50,7 @@ func (s *shell) roomPortRow() {
 			s.set.RoomPort = p
 			s.save()
 		})
-		in.Placeholder(locales.RoomSettingsPortPlaceholder()).Style(style.Width(160)).Label(locales.RoomSettingsPortLabel())
+		in.Placeholder(locales.RoomSettingsPortPlaceholder()).Style(s.lk.wideField(160)).Label(locales.RoomSettingsPortLabel())
 	}, "port forward router listen with friends room internet")
 }
 
@@ -71,7 +69,7 @@ func (s *shell) roomAddressRow() {
 			s.save()
 			s.a.Rooms().ReachAgain()
 		})
-		in.Placeholder(locales.RoomSettingsAddressPlaceholder()).Style(style.Width(220)).Label(
+		in.Placeholder(locales.RoomSettingsAddressPlaceholder()).Style(s.lk.wideField(220)).Label(
 			locales.RoomSettingsAddressLabel())
 	}, "address vpn tailscale invite internet router listen with friends room")
 }

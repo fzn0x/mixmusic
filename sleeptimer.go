@@ -102,7 +102,7 @@ func (s *shell) sleepButton(room *outputSlot) {
 			return label()
 		})
 		tip.Children(func() {
-			b := s.buttonBase().Key("sleep").Style(style.Height(32), style.MinWidth(32), style.Padding(0, 6, 0, 6), style.Radius(k.round(32)), style.Cursor(style.CursorPointer),
+			b := s.buttonBase().Key("sleep").Style(k.oneLine(32), style.MinWidth(32), style.Padding(0, 6, 0, 6), style.Cursor(style.CursorPointer),
 				style.TextColor(k.muted), s.hover(style.Background(k.hover), style.TextColor(k.text)), style.Pressed(style.Background(k.press)),
 				style.When(open, style.Background(k.hover), style.TextColor(k.text)), style.When(on, style.TextColor(k.accent)), s.pressLook(0.9, 0)).Label(label).
 				Expanded(open)
@@ -154,7 +154,7 @@ func (s *shell) sleepMenu(anchor ui.Element, open *ui.Signal[bool], m *sleepMenu
 	}
 	ui.PopoverBase(anchor, open, func(panel ui.Element) {
 		wordRole(panel, ui.RolePopup)
-		panel.Style(style.MarginY(8), style.Width(260), style.Padding(6), style.Gap(2),
+		panel.Style(style.MarginY(8), style.Width(s.lk.wide(260)), style.Padding(6), style.Gap(2),
 			style.Shadow(style.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: -8, Color: style.RGBA(0, 0, 0, 0.55)}),
 			style.TextColor(k.text), style.Font(k.body))
 		s.menuFace(panel)
@@ -218,7 +218,7 @@ func (s *shell) sleepMenu(anchor ui.Element, open *ui.Signal[bool], m *sleepMenu
 // of what the timer does. The caller gives it what a click does.
 func (s *shell) sleepItem(key, label string, on func() bool) ui.Element {
 	k := &s.lk
-	b := s.buttonBase().Key(key).Style(style.Height(32), style.Padding(0, 10, 0, 10), style.Gap(10), style.Radius(k.radiusSm), style.Justify(style.Start), style.Align(style.Center), style.Cursor(style.CursorPointer),
+	b := s.buttonBase().Key(key).Style(style.Height(k.tall(32, k.smallSize())), style.Padding(0, 10, 0, 10), style.Gap(10), style.Radius(k.radiusSm), style.Justify(style.Start), style.Align(style.Center), style.Cursor(style.CursorPointer),
 		style.Pressed(style.Background(k.press)), s.hover(style.Background(k.hover))).Label(label).Role(ui.RoleMenuItemRadio).Checked(on)
 	b.Children(func() {
 		ui.Box().Style(style.Width(16), style.Height(16), style.NoShrink(true)).Children(func() {
@@ -235,7 +235,7 @@ func (s *shell) sleepItem(key, label string, on func() bool) ui.Element {
 // min. The caller gives it what a click does.
 func (s *shell) sleepChip(key, label string) ui.Element {
 	k := &s.lk
-	b := s.buttonBase().Key(key).Style(style.Height(28), style.Padding(0, 10, 0, 10), style.Radius(k.round(28)), style.BorderWidth(k.line), style.BorderColor(k.border), style.Cursor(style.CursorPointer),
+	b := s.buttonBase().Key(key).Style(k.oneLine(28), style.Padding(0, 10, 0, 10), style.BorderWidth(k.line), style.BorderColor(k.border), style.Cursor(style.CursorPointer),
 		style.Pressed(style.Background(k.press)), s.hover(style.Background(k.hover))).Label(label)
 	b.Children(func() {
 		ui.Text(label).Style(style.FontSize(k.smallSize()), style.FontFeatures("tnum"), style.SingleLine(true), style.NoShrink(true))
@@ -301,7 +301,7 @@ func (s *shell) sleepTracks(open *ui.Signal[bool], m *sleepMenuState, on func() 
 // sleepItemOf is sleepItem whose label changes.
 func (s *shell) sleepItemOf(key string, label func() string, on func() bool) ui.Element {
 	k := &s.lk
-	b := s.buttonBase().Key(key).Style(style.Height(32), style.Padding(0, 10, 0, 10), style.Gap(10), style.Radius(k.radiusSm), style.Justify(style.Start), style.Align(style.Center), style.Cursor(style.CursorPointer),
+	b := s.buttonBase().Key(key).Style(style.Height(k.tall(32, k.smallSize())), style.Padding(0, 10, 0, 10), style.Gap(10), style.Radius(k.radiusSm), style.Justify(style.Start), style.Align(style.Center), style.Cursor(style.CursorPointer),
 		style.Pressed(style.Background(k.press)), s.hover(style.Background(k.hover))).Label(label).Role(ui.RoleMenuItemRadio).Checked(on)
 	b.Children(func() {
 		ui.Box().Style(style.Width(16), style.Height(16), style.NoShrink(true)).Children(func() {
@@ -443,12 +443,12 @@ func (s *shell) bedtimeTimes(key, day string, w *settings.BedtimeWindow) {
 	k := &s.lk
 	ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
 		from, to := ui.NewSignal(dayTime(w.From)), ui.NewSignal(dayTime(w.To))
-		s.selectOf(from, dayTimes(from.Peek())).Key(key + "-from").Style(style.Width(96)).Label(locales.SleepBedtimeStartLabel(day)).OnChange(func() {
+		s.selectOf(from, dayTimes(from.Peek())).Key(key + "-from").Style(s.lk.wideField(96)).Label(locales.SleepBedtimeStartLabel(day)).OnChange(func() {
 			w.From = from.Peek()
 			s.save()
 		})
 		ui.Text(locales.SleepBedtimeTo()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
-		s.selectOf(to, dayTimes(to.Peek())).Key(key + "-to").Style(style.Width(96)).Label(locales.SleepBedtimeEndLabel(day)).OnChange(func() {
+		s.selectOf(to, dayTimes(to.Peek())).Key(key + "-to").Style(s.lk.wideField(96)).Label(locales.SleepBedtimeEndLabel(day)).OnChange(func() {
 			w.To = to.Peek()
 			s.save()
 		})

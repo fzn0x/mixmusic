@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "balon explicativ",
   "appearanceOpenThemesFolder": "deschide folderul de teme",
   "appearanceTextSize": "Dimensiunea textului",
+  "appearanceTextSizeOfSystem": "{own} din dimensiunea textului sistemului, care este {system}",
   "appearanceThemeBuiltIn": "integrată",
   "appearanceThemeBy": "de {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {luminoasă} dark {întunecată} other {{scheme}}})",

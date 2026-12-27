@@ -38,7 +38,7 @@ func (s *shell) countrySelect(key string) ui.Element {
 	// The signal says that the settings changed; s.set has the country the
 	// user just chose before the signal does.
 	ui.Watch(func() string { s.prefs.Get(); return labelOf(s.set.YouTubeCountry) }, func(now, _ string) { chosen.Set(now) })
-	return s.selectOf(chosen, labels).Key(key).Style(style.Width(260)).Label(locales.AccountSettingsYouTubeCountryTitle()).OnChange(func() {
+	return s.selectOf(chosen, labels).Key(key).Style(s.lk.wideField(260)).Label(locales.AccountSettingsYouTubeCountryTitle()).OnChange(func() {
 		if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 			s.set.YouTubeCountry = codes[i]
 			s.save()

@@ -291,6 +291,7 @@
   "appearanceLongTitlesTooltip": "提示卡片",
   "appearanceOpenThemesFolder": "打开主题文件夹",
   "appearanceTextSize": "文字大小",
+  "appearanceTextSizeOfSystem": "系统文字大小（{system}）的 {own}",
   "appearanceThemeBuiltIn": "内置",
   "appearanceThemeBy": "作者：{author}",
   "appearanceThemeChoice": "{name}（{scheme, select, light {浅色} dark {深色} other {{scheme}}}）",

@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "opis",
   "appearanceOpenThemesFolder": "otvori mapu tema",
   "appearanceTextSize": "Veličina teksta",
+  "appearanceTextSizeOfSystem": "{own} veličine teksta u sustavu, koja je {system}",
   "appearanceThemeBuiltIn": "ugrađena",
   "appearanceThemeBy": "autor: {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {svijetla} dark {tamna} other {{scheme}}})",

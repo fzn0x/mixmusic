@@ -1,8 +1,8 @@
 package main
 
 import (
-	"fmt"
 	"maps"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -150,11 +150,22 @@ func (s *shell) accentRows() {
 
 func init() { addSettings(colorTypeRows, 40, (*shell).textSizeRow) }
 
-// textSizeRow scales the text.
+// textSizeRow scales the text, on top of the system's text size, which its
+// words tell where that isn't 100%. The slider ends where the two together are
+// the largest (textScale): past there it would change nothing.
 func (s *shell) textSizeRow() {
-	s.row(locales.AppearanceTextSize(), fmt.Sprintf("%d%%", int(s.set.FontScale*100+0.5)), func() {
-		scale := ui.NewSignal(s.set.FontScale)
-		s.stepSlider(scale, 0.85, 1.3, 0.05).Key("font-scale").Style(style.Width(200)).Label(locales.AppearanceTextSize()).
+	system, most := systemTextScale(), settings.MaxFontScale
+	about := percent(s.set.FontScale)
+	if system != 1 {
+		about = locales.AppearanceTextSizeOfSystem(about, percent(system))
+	}
+	if system > 1 {
+		steps := math.Ceil((settings.MaxFontScale/system-settings.MinFontScale)/settings.FontScaleStep - 1e-6)
+		most = settings.MinFontScale + max(steps, 3)*settings.FontScaleStep // 100% at least
+	}
+	s.row(locales.AppearanceTextSize(), about, func() {
+		scale := ui.NewSignal(min(s.set.FontScale, most))
+		s.stepSlider(scale, settings.MinFontScale, most, settings.FontScaleStep).Key("font-scale").Style(style.Width(200)).Label(locales.AppearanceTextSize()).
 			Value(func() string { return percentOf(scale.Get()) }).OnPress(s.slideHold()).OnChange(func() {
 			s.set.FontScale = scale.Peek()
 			s.saveSoon("font-scale")
@@ -234,7 +245,7 @@ func (s *shell) themeSelect(key, label string, id *string) {
 		}
 	}
 	chosen := ui.NewSignal(current)
-	s.selectOf(chosen, labels).Key(key).Style(style.Width(220)).Label(label).OnChange(func() {
+	s.selectOf(chosen, labels).Key(key).Style(s.lk.wideField(220)).Label(label).OnChange(func() {
 		if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 			*id = themes[i].ID
 			s.save()
@@ -248,7 +259,7 @@ func (s *shell) themeCard(t addons.Theme, current bool) {
 	k := &s.lk
 	id, name := t.ID, t.Name
 	tk := s.cardLook(id)
-	card := s.buttonBase().Key("theme-"+id).Style(style.Width(200), style.Height(124), style.Direction(style.Vertical), style.Align(style.Start), style.Justify(style.SpaceBetween), style.Padding(14), style.Background(tk.bg), style.BorderWidth(k.line), style.BorderColor(tk.border), style.Cursor(style.CursorPointer)).Label(name)
+	card := s.buttonBase().Key("theme-"+id).Style(style.Width(k.wide(200)), style.MaxWidth(style.Percent(100)), style.MinHeight(124), style.Gap(4), style.Direction(style.Vertical), style.Align(style.Start), style.Justify(style.SpaceBetween), style.Padding(14), style.Background(tk.bg), style.BorderWidth(k.line), style.BorderColor(tk.border), style.Cursor(style.CursorPointer)).Label(name)
 	if k.cards {
 		card.Style(style.Radius(k.radiusSm))
 	}
@@ -258,7 +269,7 @@ func (s *shell) themeCard(t addons.Theme, current bool) {
 	card.Description(themeBy(t))
 	s.asChoice(card, func() bool { return current }, func() { s.chooseTheme(id) })
 	card.Children(func() {
-		ui.Text(name).Style(style.FontSize(k.size(1.5)), style.FontWeight(style.Weight(tk.titleWeight())), style.Font(tk.display), style.TextColor(tk.text), style.SingleLine(true))
+		ui.Text(name).Style(style.FontSize(24*k.heads()), style.FontWeight(style.Weight(tk.titleWeight())), style.Font(tk.display), style.TextColor(tk.text), k.shortLine())
 		ui.Row().Style(style.Gap(4)).Children(func() {
 			for i := range 4 {
 				ui.Box().Style(style.Width(22), style.Height(22), style.Background(tk.tile(i)))
@@ -410,7 +421,7 @@ func (s *shell) themeOption(th addons.Theme, o addons.Option) {
 				}
 			}
 			chosen := ui.NewSignal(current)
-			s.selectOf(chosen, labels).Key(key).Style(style.Width(200)).Label(label).OnChange(func() {
+			s.selectOf(chosen, labels).Key(key).Style(s.lk.wideField(200)).Label(label).OnChange(func() {
 				if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 					set(o.Choices[i].Value)
 				}

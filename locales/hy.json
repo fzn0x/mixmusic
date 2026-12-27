@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "հուշում",
   "appearanceOpenThemesFolder": "բացել թեմաների թղթապանակը",
   "appearanceTextSize": "Տեքստի չափ",
+  "appearanceTextSizeOfSystem": "Համակարգի տեքստի չափի {own}-ը, որը {system} է",
   "appearanceThemeBuiltIn": "ներկառուցված",
   "appearanceThemeBy": "հեղինակ՝ {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {լուսավոր} dark {մուգ} other {{scheme}}})",

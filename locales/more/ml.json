@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "ടൂൾടിപ്പ്",
   "appearanceOpenThemesFolder": "തീമുകളുടെ ഫോൾഡർ തുറക്കുക",
   "appearanceTextSize": "ടെക്സ്റ്റ് വലുപ്പം",
+  "appearanceTextSizeOfSystem": "സിസ്റ്റത്തിന്റെ ടെക്സ്റ്റ് വലുപ്പത്തിന്റെ {own}, അത് {system} ആണ്",
   "appearanceThemeBuiltIn": "ബിൽറ്റ്-ഇൻ",
   "appearanceThemeBy": "{author} നിർമ്മിച്ചത്",
   "appearanceThemeChoice": "{name} ({scheme, select, light {ഇളം} dark {ഇരുണ്ട} other {{scheme}}})",

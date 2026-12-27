@@ -4512,6 +4512,26 @@ func (msgs Messages) AppearanceTextSize() string {
 	return Catalog.Format(msgs.locale, "appearanceTextSize", nil)
 }
 
+// AppearanceTextSizeOfSystem says "{own} of the system's text size, which is {system}"
+// in the language the app shows.
+//
+// Under Text size in Settings, while the system's own text size isn't 100%.
+// own is the size chosen here and system the system's, both percentages, as
+// 110% and 150%: the text shows at the two multiplied.
+func AppearanceTextSizeOfSystem(own string, system string) string {
+	return Catalog.Say("appearanceTextSizeOfSystem", map[string]any{"own": own, "system": system})
+}
+
+// AppearanceTextSizeOfSystem says "{own} of the system's text size, which is {system}"
+// in the language of msgs.
+//
+// Under Text size in Settings, while the system's own text size isn't 100%.
+// own is the size chosen here and system the system's, both percentages, as
+// 110% and 150%: the text shows at the two multiplied.
+func (msgs Messages) AppearanceTextSizeOfSystem(own string, system string) string {
+	return Catalog.Format(msgs.locale, "appearanceTextSizeOfSystem", map[string]any{"own": own, "system": system})
+}
+
 // AppearanceThemeBuiltIn says "built in"
 // in the language the app shows.
 func AppearanceThemeBuiltIn() string {

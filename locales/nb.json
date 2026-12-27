@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "verktøytips",
   "appearanceOpenThemesFolder": "åpne temamappen",
   "appearanceTextSize": "Tekststørrelse",
+  "appearanceTextSizeOfSystem": "{own} av systemets tekststørrelse, som er {system}",
   "appearanceThemeBuiltIn": "innebygd",
   "appearanceThemeBy": "av {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {lys} dark {mørk} other {{scheme}}})",

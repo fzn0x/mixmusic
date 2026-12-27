@@ -295,8 +295,8 @@ func (s *shell) tagDialog() {
 			ui.Text(about).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
 			ui.Column().Style(style.Gap(12)).Children(func() {
 				field := func(key, label string, value *ui.Signal[string], width float32, focus bool) {
-					ui.Row().Style(style.Gap(16), style.Align(style.Center)).Children(func() {
-						ui.Text(label).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Width(112), style.NoShrink(true))
+					ui.Row().Style(style.Gap(16), style.Align(style.Center), s.stacked(4)).Children(func() {
+						ui.Text(label).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Width(k.wide(112)), style.NoShrink(true))
 						in := ui.TextInput(value).OnSubmit(save)
 						s.field(in.Element).Key("tags-"+key).Label(label).Style(style.Width(width), style.Shrink(1), style.MinWidth(0))
 						if focus {
@@ -346,7 +346,7 @@ func (s *shell) tagCover(e *tagEditor) {
 	k := &s.lk
 	some := func() bool { return e.cover.Get().picture != nil }
 	ui.Row().Style(style.Gap(16), style.Align(style.Center)).Children(func() {
-		ui.Text(locales.LocalTagsCover()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Width(112), style.NoShrink(true))
+		ui.Text(locales.LocalTagsCover()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Width(k.wide(112)), style.NoShrink(true))
 		ui.DynamicOn(e.cover.Get, func(cv tagCovering) {
 			if cv.picture != nil {
 				s.cover("tags-cover-art", []media.Image{{URL: cv.url}}, 72, false)

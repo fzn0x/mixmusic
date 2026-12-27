@@ -1075,6 +1075,18 @@
   },
   "appearanceOpenThemesFolder": "open themes folder",
   "appearanceTextSize": "Text size",
+  "appearanceTextSizeOfSystem": "{own} of the system's text size, which is {system}",
+  "@appearanceTextSizeOfSystem": {
+    "description": "Under Text size in Settings, while the system's own text size isn't 100%. own is the size chosen here and system the system's, both percentages, as 110% and 150%: the text shows at the two multiplied.",
+    "placeholders": {
+      "own": {
+        "type": "String"
+      },
+      "system": {
+        "type": "String"
+      }
+    }
+  },
   "appearanceThemeBuiltIn": "built in",
   "appearanceThemeBy": "by {author}",
   "@appearanceThemeBy": {

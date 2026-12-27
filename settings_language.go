@@ -6,7 +6,6 @@ import (
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/i18n"
-	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/locales"
@@ -35,7 +34,7 @@ func (s *shell) languageSettings() {
 				first = names[i]
 			}
 			chosen := ui.NewSignal(first)
-			s.selectOf(chosen, names).Key("language").Style(style.Width(220)).Label(locales.LanguageTitle()).OnChange(func() {
+			s.selectOf(chosen, names).Key("language").Style(s.lk.wideField(220)).Label(locales.LanguageTitle()).OnChange(func() {
 				if i := slices.Index(names, chosen.Peek()); i >= 0 {
 					mygo.App.SetLocale(tags[i])
 				}

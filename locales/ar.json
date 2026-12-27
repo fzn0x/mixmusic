@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "تلميح",
   "appearanceOpenThemesFolder": "فتح مجلد المظاهر",
   "appearanceTextSize": "حجم النص",
+  "appearanceTextSizeOfSystem": "{own} من حجم النص في النظام، وهو {system}",
   "appearanceThemeBuiltIn": "مدمج",
   "appearanceThemeBy": "من {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {فاتح} dark {داكن} other {{scheme}}})",

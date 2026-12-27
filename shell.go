@@ -138,6 +138,13 @@ func (s *shell) followWindow() {
 	ui.Watch(func() at { return at{size.Get(), c.Zoom(), s.prefs.Get().Zoom} }, func(v, _ at) {
 		s.applyZoom(v.size.Width, v.size.Height, v.zoom)
 	})
+	// Where larger text leaves the pages a phone's room (crowded), or no longer,
+	// their rows are made again, with the columns there is room for.
+	ui.Watch(func() bool { w := s.paneWidth(); return w > 0 && s.crowded() }, func(now, was bool) {
+		if now != was {
+			s.touchFreed()
+		}
+	})
 	// The phone's system stack and the screen's turns follow the full-screen
 	// lyrics too, which take the whole screen.
 	type window struct {

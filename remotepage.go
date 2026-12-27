@@ -118,7 +118,7 @@ func (s *shell) remoteCodeEntry(id, name string) {
 	ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
 		in := s.keyboard(ui.TextInput(code), fieldDigits).Placeholder("000 000")
 		in.OnSubmit(pair)
-		in.Key("remote-code").Style(style.Width(160)).Label(locales.RemotePageCode())
+		in.Key("remote-code").Style(s.lk.wideField(160)).Label(locales.RemotePageCode())
 		s.focusMoved(in.Element)
 		s.button("remote-code-pair", locales.RemotePagePair(), true).Disabled(func() bool {
 			_, ok := remote.CodeValue(code.Get())
@@ -142,13 +142,13 @@ func (s *shell) remotePlayer(id string, v app.RemoteView) {
 		ui.Text(locales.RemotePageNothing(v.Computer.Name)).Style(style.FontSize(k.bodySize()))
 	} else {
 		t := *st.Track
-		ui.Row().Style(style.Gap(20), style.Align(style.Center)).Children(func() {
+		ui.Row().Style(style.Gap(20), style.Align(style.Center), style.When(s.crowded, style.Wrap(true), style.GapY(12))).Children(func() {
 			var art []media.Image
 			if t.Artwork != "" {
 				art = []media.Image{{URL: t.Artwork}}
 			}
 			s.cover("remote-cover", art, 120, false)
-			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(4)).Children(func() {
+			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.When(s.crowded, style.Basis(k.wide(90))), style.Gap(4)).Children(func() {
 				ui.Text(t.Title).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
 				line := strings.Join(t.Artists, ", ")
 				if t.Album != "" {
@@ -246,7 +246,7 @@ func (s *shell) remoteProgress(id string, v app.RemoteView) {
 		}
 	})
 	ui.Row().Direction(ui.LeftToRight).Style(style.Gap(8), style.Width(style.Fill), style.MaxWidth(640)).Children(func() {
-		besideBar(ui.Text(func() string { return clock(time.Duration(at.Get() * float64(time.Second))) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(44), style.TextAlign(style.End)))
+		besideBar(ui.Text(func() string { return clock(time.Duration(at.Get() * float64(time.Second))) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(k.wide(44)), style.TextAlign(style.End)))
 		label := locales.PlayerSeek()
 		if st.Live {
 			label = locales.PlayerNoSeeking()
@@ -285,7 +285,7 @@ func (s *shell) remoteProgress(id string, v app.RemoteView) {
 				send()
 			}
 		})
-		ui.Text(clockLength(dur)).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(44))
+		ui.Text(clockLength(dur)).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(k.wide(44)))
 	})
 }
 

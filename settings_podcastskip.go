@@ -3,7 +3,6 @@ package main
 import (
 	"slices"
 
-	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -35,7 +34,7 @@ func (s *shell) skipRow(key, title, description string, v *int) {
 			labels[i] = locales.ComputerSkipShorterSeconds(seconds)
 		}
 		chosen := ui.NewSignal(labels[max(slices.Index(choices, *v), 0)])
-		s.selectOf(chosen, labels).Key(key).Style(style.Width(120)).Label(title).OnChange(func() {
+		s.selectOf(chosen, labels).Key(key).Style(s.lk.wideField(120)).Label(title).OnChange(func() {
 			if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 				*v = choices[i]
 				s.save()

@@ -3,7 +3,6 @@ package main
 import (
 	"slices"
 
-	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -91,7 +90,7 @@ func (s *shell) qualitySelect(key, label string, qualities []settings.Quality, n
 		names[i] = qualityName(q)
 	}
 	chosen := ui.NewSignal(names[slices.Index(qualities, s.shownQuality(now))])
-	s.selectOf(chosen, names).Style(style.Width(260)).Key(key).Label(label).OnChange(func() {
+	s.selectOf(chosen, names).Style(s.lk.wideField(260)).Key(key).Label(label).OnChange(func() {
 		choose(qualities[slices.Index(names, chosen.Peek())])
 		s.save()
 	})
@@ -156,7 +155,7 @@ func (s *shell) streamFormatRow() {
 	names := []string{locales.AudioFormatAutomatic(), "AAC"}
 	chosen := ui.NewSignal(names[max(0, slices.Index(formats, s.set.StreamFormat))])
 	s.row(title, locales.AudioFormatAbout(), func() {
-		s.selectOf(chosen, names).Style(style.Width(260)).Key("stream-format").Label(title).OnChange(func() {
+		s.selectOf(chosen, names).Style(s.lk.wideField(260)).Key("stream-format").Label(title).OnChange(func() {
 			s.set.StreamFormat = formats[slices.Index(names, chosen.Peek())]
 			s.save()
 		})

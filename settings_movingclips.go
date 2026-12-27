@@ -4,7 +4,6 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -48,7 +47,7 @@ func (s *shell) movingClipsRow() {
 		what = locales.MovingClipsUnlimitedDesc()
 	}
 	s.row(locales.MovingClipsSize(), what, func() {
-		s.selectOf(chosen, labels).Key("moving-covers-size").Style(style.Width(160)).Label(locales.MovingClipsSize()).OnChange(func() {
+		s.selectOf(chosen, labels).Key("moving-covers-size").Style(s.lk.wideField(160)).Label(locales.MovingClipsSize()).OnChange(func() {
 			if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 				s.set.MovingCoversMB = sizes[i]
 				s.save()

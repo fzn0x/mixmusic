@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "kidokezo",
   "appearanceOpenThemesFolder": "fungua folda ya mandhari",
   "appearanceTextSize": "Ukubwa wa maandishi",
+  "appearanceTextSizeOfSystem": "{own} ya ukubwa wa maandishi wa mfumo, ambao ni {system}",
   "appearanceThemeBuiltIn": "iliyojengewa ndani",
   "appearanceThemeBy": "na {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {mwangaza} dark {giza} other {{scheme}}})",

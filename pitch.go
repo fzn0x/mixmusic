@@ -175,13 +175,13 @@ func (s *shell) pitchRows() {
 			s.pitchStep("pitch-menu-down", -1, locked)
 			s.pitchSlider("pitch-slider", locales.PitchOfSongs(), pitch, locked, style.Grow(1)).KeepFocus().Style(style.Grow(1), style.MinWidth(0))
 			s.pitchStep("pitch-menu-up", 1, locked)
-			ui.Text(func() string { return pitchNumber(pitch.Get()) }).Style(style.FontSize(k.smallSize()), style.FontFeatures("tnum"), style.TextColor(k.muted), style.Width(40), style.TextAlign(style.End), style.SingleLine(true))
+			ui.Text(func() string { return pitchNumber(pitch.Get()) }).Style(style.FontSize(k.smallSize()), style.FontFeatures("tnum"), style.TextColor(k.muted), style.Width(k.wide(40)), style.TextAlign(style.End), style.SingleLine(true))
 		})
 		ui.Row().Style(style.Gap(2), style.Padding(2, 6, 4)).Children(func() {
 			for _, p := range pitchPresets {
 				label := pitchNumber(p)
 				on := func() bool { return p == pitch.Get() }
-				b := s.buttonBase().Key("pitch-preset-"+strconv.FormatFloat(p, 'f', -1, 64)).Style(style.Height(26), style.Grow(1), style.MinWidth(0), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer)).
+				b := s.buttonBase().Key("pitch-preset-"+strconv.FormatFloat(p, 'f', -1, 64)).Style(style.Height(k.tall(26, k.smallSize())), style.Grow(1), style.MinWidth(0), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer)).
 					Label(pitchWords(p)).Role(ui.RoleMenuItemRadio).Checked(on).Disabled(locked)
 				if !locked {
 					b.Style(style.When(on, style.Background(k.hover)), s.hover(style.Background(k.hover)), style.Pressed(style.Background(k.press)))

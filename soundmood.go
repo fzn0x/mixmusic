@@ -122,7 +122,7 @@ func (s *shell) moodRows(open *ui.Signal[bool]) {
 			return ""
 		})
 		tip.Children(func() {
-			b := s.buttonBase().Key("mood-"+string(m)).Style(style.Height(32), style.Padding(0, 10, 0, 10), style.Gap(10), style.Radius(k.radiusSm), style.Justify(style.Start), style.Align(style.Center), style.Cursor(style.CursorPointer),
+			b := s.buttonBase().Key("mood-"+string(m)).Style(style.Height(k.tall(32, k.smallSize())), style.Padding(0, 10, 0, 10), style.Gap(10), style.Radius(k.radiusSm), style.Justify(style.Start), style.Align(style.Center), style.Cursor(style.CursorPointer),
 				style.Pressed(style.Background(k.press)), s.hover(style.Background(k.hover)), style.When(locked, style.Opacity(0.45))).Label(label).Role(ui.RoleMenuItemRadio).Checked(on).
 				Disabled(locked)
 			b.OnClick(func() {

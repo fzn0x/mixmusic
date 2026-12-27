@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "Kurzinfo",
   "appearanceOpenThemesFolder": "Designordner öffnen",
   "appearanceTextSize": "Textgröße",
+  "appearanceTextSizeOfSystem": "{own} der Textgröße des Systems, die {system} beträgt",
   "appearanceThemeBuiltIn": "integriert",
   "appearanceThemeBy": "von {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {hell} dark {dunkel} other {{scheme}}})",

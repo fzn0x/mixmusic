@@ -84,7 +84,7 @@ func (s *shell) transcriptRow(i int, tr lyrics.Lyrics, limit time.Duration, said
 	}
 	row.Children(func() {
 		if tr.Synced {
-			ui.Text(when).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Width(48), style.NoShrink(true))
+			ui.Text(when).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Width(k.wide(48)), style.NoShrink(true))
 		}
 		ui.Text(line.Text).Style(style.FontSize(k.bodySize()), style.TextColor(func() style.Color {
 			if said.Get() == at {

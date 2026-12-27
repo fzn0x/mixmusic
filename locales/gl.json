@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "consello",
   "appearanceOpenThemesFolder": "abrir o cartafol de temas",
   "appearanceTextSize": "Tamaño do texto",
+  "appearanceTextSizeOfSystem": "{own} do tamaño do texto do sistema, que é {system}",
   "appearanceThemeBuiltIn": "integrado",
   "appearanceThemeBy": "de {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {claro} dark {escuro} other {{scheme}}})",

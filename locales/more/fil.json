@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "tooltip",
   "appearanceOpenThemesFolder": "buksan ang folder ng mga tema",
   "appearanceTextSize": "Laki ng teksto",
+  "appearanceTextSizeOfSystem": "{own} ng laki ng teksto ng system, na {system}",
   "appearanceThemeBuiltIn": "built in",
   "appearanceThemeBy": "ni {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {maliwanag} dark {madilim} other {{scheme}}})",

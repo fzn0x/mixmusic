@@ -134,7 +134,7 @@ func (s *shell) faceSelect(key, label string, name *string) {
 func (s *shell) faceMenu(label, first string, own []string, name *string) ui.Element {
 	file := locales.AppearanceTypefaceFile()
 	picked := ui.NewSignal(cmp.Or(*name, first))
-	return s.selectOf(picked, faceChoices(first, file, *name, own)).Style(style.Width(220)).Label(label).OnChange(func() {
+	return s.selectOf(picked, faceChoices(first, file, *name, own)).Style(s.lk.wideField(220)).Label(label).OnChange(func() {
 		chosen := picked.Peek()
 		switch chosen {
 		case file:

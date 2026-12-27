@@ -185,7 +185,7 @@ func (s *shell) moreButton(key, text, label string, onClick func()) {
 func (s *shell) moreButtonOf(key, text, label string) ui.Element {
 	k := &s.lk
 	shown := k.sentence(k.words(text))
-	b := s.buttonBase().Key(key).Style(style.Height(32), style.Padding(0, 14, 0, 14), style.Radius(k.round(32)), style.Cursor(style.CursorPointer), s.pressLook(0.95, 0.97)).Label(label)
+	b := s.buttonBase().Key(key).Style(k.oneLine(32), style.Padding(0, 14, 0, 14), style.Cursor(style.CursorPointer), s.pressLook(0.95, 0.97)).Label(label)
 	ink := k.text
 	switch {
 	case k.tonal:

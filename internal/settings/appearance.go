@@ -104,6 +104,15 @@ const (
 // settings list them.
 var Grounds = []Ground{GroundTheme, GroundColor, GroundGradient, GroundBlur, GroundBlurGradient, GroundLights, GroundDrifting, GroundMoving}
 
+// The text sizes, Appearance.FontScale: from the smallest to the largest, in
+// steps. The largest is also the most the text shows at, with the size the
+// system asks for (#1614): what the pages have room for.
+const (
+	MinFontScale  = 0.85
+	MaxFontScale  = 2.0
+	FontScaleStep = 0.05
+)
+
 // maxFontName bounds the length of the families of TextFont, TitleFont and
 // LyricsFont, in bytes.
 const maxFontName = 256
@@ -162,7 +171,8 @@ type Appearance struct {
 	// TitleFont is the family of the titles, in place of the theme's, as
 	// TextFont is of the text.
 	TitleFont string `json:"titleFont"`
-	// FontScale scales the text, from 0.85 to 1.3.
+	// FontScale scales the text, from MinFontScale to MaxFontScale, of the
+	// size the system asks for.
 	FontScale float64 `json:"fontScale"`
 	// Zoom scales the whole interface, one of ZoomSteps: the text, which
 	// FontScale scales too, and everything else.
@@ -284,7 +294,7 @@ func (a Appearance) clean(d Appearance) Appearance {
 	if !slices.Contains(Grounds, a.NowPlayingGround) {
 		a.NowPlayingGround = GroundTheme
 	}
-	if a.FontScale < 0.85 || a.FontScale > 1.3 {
+	if a.FontScale < MinFontScale || a.FontScale > MaxFontScale {
 		a.FontScale = d.FontScale
 	}
 	a.Zoom = zoomStep(a.Zoom, d.Zoom)

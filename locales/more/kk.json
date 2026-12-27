@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "қалқымалы кеңес",
   "appearanceOpenThemesFolder": "тақырыптар қалтасын ашу",
   "appearanceTextSize": "Мәтін өлшемі",
+  "appearanceTextSizeOfSystem": "Жүйедегі мәтін өлшемінің {own}, ол {system}",
   "appearanceThemeBuiltIn": "кірістірілген",
   "appearanceThemeBy": "авторы: {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {жарық} dark {қараңғы} other {{scheme}}})",

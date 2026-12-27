@@ -15,6 +15,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // headingStyle is how titles are set.
@@ -99,6 +100,7 @@ func designOf(l settings.Layout) layoutDesign {
 // layoutOf sets the layout design d in k, scaled by the density; k.radius
 // is the theme's.
 func (k *look) layoutOf(d layoutDesign) {
+	k.leading = k.lineOf()
 	k.radiusSm = k.radius * 0.6
 	if d.radius > 0 {
 		k.radius, k.radiusSm = d.radius, d.small
@@ -123,12 +125,117 @@ func (k *look) layoutOf(d layoutDesign) {
 		k.row = max(40, scale(k.row, 52, 40))
 		k.rail, k.player, k.gutter = scale(k.rail, 248, 224), scale(k.player, 92, 80), scale(k.gutter, 40, 28)
 	}
+	// A row holds a title over a smaller line, and the player bar the two over
+	// what plays next.
+	k.row = k.tall(k.row, k.rowText()...)
+	k.player = k.tall(k.player, k.bodySize(), k.smallSize(), k.captionSize())
+	if k.large() {
+		// Room for the names of the pages in the rail.
+		k.rail += 100 * (k.scale - 1.3)
+	}
 	if k.phone {
 		// A phone's screen is some 360 to 430 DIPs wide: the pages keep
 		// a narrow margin, and the covers leave room for a second one
 		// beside the first.
 		k.gutter, k.gap, k.cover = phoneGutter, min(k.gap, 12), min(k.cover, 148)
 	}
+}
+
+// lineTall is how many times its size a line of text is tall in the faces of
+// the interface, and lineOf in k's, the text's and the titles', which are
+// taller where the user chose such a face (typeface.go), or a script is.
+const lineTall = 1.35
+
+func (k *look) lineOf() float32 {
+	if k.scale <= 1 {
+		return lineTall
+	}
+	const size = 100
+	tall := float32(lineTall)
+	for _, face := range []string{k.body, k.display} {
+		tall = max(tall, ui.ShapeText(locales.NowPlayingTitle(), style.Of(style.Font(face), style.FontSize(size)), 0).Height/size)
+	}
+	return tall
+}
+
+// tall is h, the height of an element that holds lines of text of the sizes
+// lines, or more once the text is larger than there is room for: what h leaves
+// around the text at its usual size stays, up to 6 DIPs (#1614).
+func (k *look) tall(h float32, lines ...float32) float32 {
+	var text float32
+	for _, size := range lines {
+		text += k.leading * size
+	}
+	spare := min(max(h-text/k.scale, 0), 6)
+	return max(h, float32(math.Round(float64(text+spare))))
+}
+
+// oneLine is the height of a button of one small line, h or more (tall), and
+// its corners.
+func (k *look) oneLine(h float32) style.Attr {
+	h = k.tall(h, k.smallSize())
+	return style.Of(style.Height(h), style.Radius(k.round(h)))
+}
+
+// wide is w, the width of a column of figures, wider as the text is larger,
+// and wideField that of a control of words, as a select, which takes no more
+// than there is.
+func (k *look) wide(w float32) float32 { return w * max(k.scale, 1) }
+
+func (k *look) wideField(w float32) style.Attr {
+	return style.Of(style.Width(k.wide(w)), style.MaxWidth(style.Percent(100)))
+}
+
+// large tells whether the text is so large that names go on over a second
+// line rather than end short.
+func (k *look) large() bool { return k.scale > 1.3 }
+
+// shortLine is how a name shows where it has little room: on one line, or on
+// two once the text is large. rowName is it in a row of a list, whose names
+// have less room on a phone alone, and rowText the lines a row holds then.
+func (k *look) shortLine() style.Attr {
+	if k.large() {
+		return style.MaxLines(2)
+	}
+	return style.SingleLine(true)
+}
+
+// wholeLines is how words of MixMusic's own show where a usual size leaves them
+// at most lines: all of them once the text is large.
+func (k *look) wholeLines(lines int) style.Attr {
+	switch {
+	case k.large():
+		return style.Attr{}
+	case lines == 1:
+		return style.SingleLine(true)
+	}
+	return style.MaxLines(lines)
+}
+
+func (k *look) rowName() style.Attr {
+	if k.phone {
+		return k.shortLine()
+	}
+	return style.SingleLine(true)
+}
+
+func (k *look) rowText() []float32 {
+	if k.phone && k.large() {
+		return []float32{k.bodySize(), k.bodySize(), k.smallSize()}
+	}
+	return []float32{k.bodySize(), k.smallSize()}
+}
+
+// topTall is the height of the top bar, over the search box.
+func (k *look) topTall() float32 { return max(48, k.tall(36, k.bodySize())+8) }
+
+// flowing is a row that keeps its width, but for larger text, which has it go on
+// over more lines rather than past the end of the one it's in.
+func (k *look) flowing() style.Attr {
+	if k.scale <= 1 {
+		return style.NoShrink(true)
+	}
+	return style.Of(style.NoShrink(true), style.Wrap(true), style.GapY(8), style.MaxWidth(style.Percent(100)))
 }
 
 // round is the corner radius of a control of height h: a pill's, or the
@@ -281,9 +388,17 @@ func (k *look) scrimRadius() float32 {
 
 // bigSize is the size of the large words of an empty page, as "nothing
 // playing": Tiles' 3.5rem, or Material's display small.
+// They grow little on a phone, whose width their longest word takes already.
 func (k *look) bigSize() float32 {
-	if k.headings == headingsLight {
-		return k.size(3.5)
+	most, rem := float32(2), float32(2.25)
+	if k.phone {
+		most = 1.25
 	}
-	return k.size(2.25)
+	if k.headings == headingsLight {
+		rem = 3.5
+		if k.phone {
+			most = 1.05
+		}
+	}
+	return rem * 16 * min(k.heads(), most)
 }

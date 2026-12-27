@@ -10,7 +10,6 @@ import (
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/i18n"
-	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -219,7 +218,7 @@ func (s *shell) zoomRow() {
 			}
 		}
 		picked := ui.NewSignal(chosen)
-		s.selectOf(picked, labels).Key("zoom").Style(style.Width(120)).Label(locales.MenuZoomLabel()).OnChange(func() {
+		s.selectOf(picked, labels).Key("zoom").Style(s.lk.wideField(120)).Label(locales.MenuZoomLabel()).OnChange(func() {
 			for i, l := range labels {
 				if l == picked.Peek() {
 					s.setZoom(settings.ZoomSteps[i])

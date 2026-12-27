@@ -253,7 +253,7 @@ func (s *shell) miniParts(root ui.Element, f miniFrame) {
 			// leaves the transport.
 			side := min(part, max(w-miniRoom, 0))
 			s.miniPicture(side, part, miniArt, part, nil)
-			s.miniBody(w - side)
+			s.miniBody(w-side, part)
 			seekLine()
 		})
 	}
@@ -327,18 +327,34 @@ func (s *shell) miniPicture(w, h, px, pic float32, over func()) {
 	})
 }
 
-// miniBody is what the mini player shows beside its artwork, w wide: the
-// title with the window's buttons, the artists and the time with the
+// miniBody is what the mini player shows beside its artwork, w wide and part
+// high: the title with the window's buttons, the artists and the time with the
 // panels' buttons, and the transport.
-func (s *shell) miniBody(w float32) {
+func (s *shell) miniBody(w, part float32) {
 	ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Padding(2, 0, miniSeekRoom-4), style.PaddingStart(12), style.PaddingEnd(4), style.Gap(4), style.Justify(style.Center)).
 		Children(func() {
 			ui.Column().Style(style.MinWidth(0)).Children(func() {
-				s.miniTitleRow(true)
-				s.miniLineRow()
+				title, line := s.miniBarText(part)
+				s.miniTitleRow(title, true)
+				s.miniLineRow(line)
 			})
 			s.miniControls(w - 16)
 		})
+}
+
+// miniBarText are the sizes of a bar's title and of the line under it, in a
+// player part high: larger text grows as far as it leaves the transport its
+// place over the progress, which it would cover in a low bar.
+func (s *shell) miniBarText(part float32) (title, line float32) {
+	k := &s.lk
+	title, line = k.headSize(miniTitleRem), k.smallSize()
+	if k.scale <= 1 {
+		return title, line
+	}
+	// The transport is 40 high, and 20 stays around and between them.
+	fit := min((part-60)/k.leading/(title+line), 1)
+	usual := 16 * float32(miniTitleRem)
+	return max(title*fit, usual), max(line*fit, line/k.scale)
 }
 
 // miniNowPlaying is the title and the artists of what plays, or the words
@@ -362,12 +378,15 @@ func (s *shell) miniWords(st player.State) (title, line string, ok bool) {
 	return title, line, ok
 }
 
-// miniTitleRow is the title of what plays, with the window's buttons after
-// it when buttons is set.
-func (s *shell) miniTitleRow(buttons bool) {
+// miniTitleRem is the size of the title of a bar and of a card, in rem.
+const miniTitleRem = 1.25
+
+// miniTitleRow is the title of what plays, in text of size, with the window's
+// buttons after it when buttons is set.
+func (s *shell) miniTitleRow(size float32, buttons bool) {
 	k := &s.lk
 	ui.Row().Style(style.Gap(2), style.Align(style.Center), style.MinWidth(0)).Children(func() {
-		ui.Text(func() string { title, _, _ := s.miniWords(s.play.Get()); return title }).Style(style.FontSize(k.size(1.25)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.LetterSpacing(k.tracking(-0.02, k.size(1.25))), style.SingleLine(true), style.Grow(1), style.MinWidth(0), style.PaddingEnd(6))
+		ui.Text(func() string { title, _, _ := s.miniWords(s.play.Get()); return title }).Style(style.FontSize(size), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.LetterSpacing(k.tracking(-0.02, size)), style.SingleLine(true), style.Grow(1), style.MinWidth(0), style.PaddingEnd(6))
 		if buttons {
 			s.miniWindowButtons(26, 15)
 		}
@@ -391,23 +410,28 @@ func (s *shell) miniWindowButtons(size, glyph float32, look ...style.Attr) {
 	})
 }
 
-// miniLineRow is the artists of what plays and the time, with the panels'
-// buttons.
-func (s *shell) miniLineRow() {
+// miniLineRow is the artists of what plays, in text of size, and the time,
+// with the panels' buttons.
+func (s *shell) miniLineRow(size float32) {
 	k := &s.lk
+	caption := size * k.captionSize() / k.smallSize()
 	cur, ok := s.st.Current()
 	ui.Row().Style(style.Gap(6), style.Align(style.Center), style.MinWidth(0)).Children(func() {
 		if ok {
 			s.sourceMark(cur.Track.Source, false)
 		}
-		ui.Text(func() string { _, line, _ := s.miniWords(s.play.Get()); return line }).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true), style.Grow(1), style.MinWidth(0))
+		ui.Text(func() string { _, line, _ := s.miniWords(s.play.Get()); return line }).Style(style.FontSize(size), style.TextColor(k.muted), style.SingleLine(true), style.Grow(1), style.MinWidth(0))
 		switch {
 		case ok && s.st.Live:
-			ui.Text(k.sentence(locales.PlayerLive())).Style(style.FontSize(k.captionSize()), style.TextColor(k.accent), style.NoShrink(true), style.SingleLine(true))
+			ui.Text(k.sentence(locales.PlayerLive())).Style(style.FontSize(caption), style.TextColor(k.accent), style.NoShrink(true), style.SingleLine(true))
 		case ok:
 			besideBar(ui.Text(func() string {
+				if k.large() {
+					// The artists need the room of the length.
+					return clock(s.pos.Get())
+				}
 				return clock(s.pos.Get()) + " / " + clockLength(miniDurationOf(s.play.Get()))
-			}).Direction(ui.LeftToRight).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.NoShrink(true), style.SingleLine(true)))
+			}).Direction(ui.LeftToRight).Style(style.FontSize(caption), style.TextColor(k.muted), style.FontFeatures("tnum"), style.NoShrink(true), style.SingleLine(true)))
 		}
 		s.miniPanelButtons()
 	})

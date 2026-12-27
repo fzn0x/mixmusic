@@ -70,7 +70,7 @@ func (s *shell) eqPresetRow() {
 			// As narrow as a phone, the menu gives up width to Save as…
 			// beside it, which would run past the row's end (#1117).
 			chosen := ui.NewSignal(current)
-			s.selectOf(chosen, labels).Style(style.Width(200), style.MinWidth(120), style.Shrink(1)).Key("eq-preset").Label(locales.EqualizerPreset()).OnChange(func() {
+			s.selectOf(chosen, labels).Style(s.lk.wideField(200), style.MinWidth(120), style.Shrink(1)).Key("eq-preset").Label(locales.EqualizerPreset()).OnChange(func() {
 				s.chooseEqPreset(slices.Index(labels, chosen.Peek()))
 			})
 			s.button("eq-save-as", locales.EqualizerSaveAs(), false).OnClick(func() {

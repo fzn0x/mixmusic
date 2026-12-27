@@ -57,6 +57,17 @@ the parts, `windowedit.go` the editor, `windowedge.go` the edges.
   assistive technology, 16 px for an arrow, the limits for Home and End,
   and a double click for the layout's width. It writes `sidebarWidth` and
   `panelWidth` while it drags, and saves them as the pointer lets go.
+- **The text's size** (`textScale`, `native.go`): Settings' own times the
+  system's (`mygo.Theme.Preferences().TextScale`, `systemTextScale`), at most
+  200%. `Theme.OnUpdated` makes the look again as the system's changes. MyGo
+  scales its default themes by it too, but MixMusic's look is a theme of its
+  own, so nothing grows twice. The measures that follow it are in `layout.go`:
+  a height that holds lines is `tall`, a width of figures `wide`, a text box's
+  `wideField`, and past 130% (`large`) names take two lines. Headings grow less
+  (`heads`, `headSize`). `crowded` tells that the main pane is narrower than
+  400 DIPs times the size: what stands side by side then goes one under another
+  (`stacked`, `flowing`), and `followWindow` makes the pages' rows again as it
+  changes. An element that holds text has no height of its own but by these.
 - **Phones.** A phone's window has no sidebar and none of this
   (`phoneWindow`): its tabs keep their own order, and Settings leaves the
   group out.

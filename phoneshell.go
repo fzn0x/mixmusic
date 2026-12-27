@@ -187,7 +187,7 @@ func (s *shell) phoneShell() {
 // where the system shows no bar of its own: the way back, and once the
 // page scrolled its head away, the head, small.
 func (s *shell) phoneTopBar() {
-	ui.Row().Key("phone-top").Style(mygostyle.Height(48), mygostyle.NoShrink(true), mygostyle.Padding(0, 8, 0, 8), mygostyle.Gap(4), mygostyle.Align(mygostyle.Center)).Children(func() {
+	ui.Row().Key("phone-top").Style(mygostyle.Height(s.lk.tall(48, s.lk.bodySize())), mygostyle.NoShrink(true), mygostyle.Padding(0, 8, 0, 8), mygostyle.Gap(4), mygostyle.Align(mygostyle.Center)).Children(func() {
 		s.iconButton("back", "back", locales.TopbarBack(), false, 18).OnClick(func() {
 			s.router.Back()
 		})
@@ -325,7 +325,7 @@ func (s *shell) phonePlayerBar() {
 	playing := ui.NewMemo(func() bool { _, ok := s.play.Get().Current(); return ok })
 	busy := s.busyOpacity()
 	bar.Children(func() {
-		ui.Row().Style(mygostyle.Height(phoneBar), mygostyle.PaddingStart(8), mygostyle.PaddingEnd(4), mygostyle.Gap(4), mygostyle.Align(mygostyle.Center)).Children(func() {
+		ui.Row().Style(mygostyle.MinHeight(k.tall(phoneBar, k.bodySize(), k.smallSize())), mygostyle.PaddingStart(8), mygostyle.PaddingEnd(4), mygostyle.Gap(4), mygostyle.Align(mygostyle.Center)).Children(func() {
 			ui.Show(playing.Get, func() {
 				// The song that plays: made again as it changes.
 				ui.DynamicOn(s.curEntry.Get, func(entryNow) {
@@ -343,7 +343,7 @@ func (s *shell) phonePlayerBar() {
 					open.Children(func() {
 						s.cover("phone-cover", t.Artwork, phoneArt, false)
 						ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(2)).Children(func() {
-							ui.Text(t.Title).Style(mygostyle.FontSize(k.bodySize()), mygostyle.SingleLine(true), mygostyle.MinWidth(0))
+							ui.Text(t.Title).Style(mygostyle.FontSize(k.bodySize()), k.rowName(), mygostyle.MinWidth(0))
 							ui.Text(func() string {
 								s.play.Get()
 								s.prefs.Get()
@@ -351,10 +351,13 @@ func (s *shell) phonePlayerBar() {
 							}).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(k.muted), mygostyle.SingleLine(true), mygostyle.MinWidth(0))
 						})
 					})
-					s.likeButton("phone-like", t, 20)
+					// Large text takes its room: the sheet the bar opens has it too.
+					if !k.large() {
+						s.likeButton("phone-like", t, 20)
+					}
 				})
 			}, func() {
-				ui.Text(k.words(locales.PlayerPickSomething())).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(k.muted), mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Padding(0, 8, 0, 8), mygostyle.SingleLine(true))
+				ui.Text(k.words(locales.PlayerPickSomething())).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(k.muted), mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Padding(0, 8, 0, 8), k.wholeLines(1))
 			})
 			// A private session's mark (privatesession.go).
 			s.privateMark(20)
@@ -481,7 +484,7 @@ func (s *shell) moreRow(key, label string, svg *ui.SVG, path string) {
 	})
 	row.Children(func() {
 		ui.Icon(svg).Style(mygostyle.FontSize(20), mygostyle.TextColor(k.text))
-		ui.Text(k.words(label)).Style(mygostyle.FontSize(k.bodySize()), mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.SingleLine(true))
+		ui.Text(k.words(label)).Style(mygostyle.FontSize(k.bodySize()), mygostyle.Grow(1), mygostyle.MinWidth(0), k.shortLine())
 		ui.Icon(lineIcon("chevronRight")).Style(mygostyle.FontSize(16), mygostyle.TextColor(k.muted), mygostyle.NoShrink(true))
 	})
 }

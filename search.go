@@ -364,7 +364,7 @@ func (s *shell) searchChips(searches []string) ui.Element {
 	k := &s.lk
 	return ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
 		for i, q := range searches {
-			chip := s.buttonBase().Key("recent-"+count(i)).Style(style.Height(34), style.MaxWidth(style.Percent(100)), style.Padding(0, 14, 0, 14), style.Radius(k.round(34)), style.Cursor(style.CursorPointer)).Label(q)
+			chip := s.buttonBase().Key("recent-"+count(i)).Style(k.oneLine(34), style.MaxWidth(style.Percent(100)), style.Padding(0, 14, 0, 14), style.Cursor(style.CursorPointer)).Label(q)
 			if k.tonal {
 				chip.Style(style.Background(k.surface2), s.hover(style.Background(k.surface3)))
 			} else {

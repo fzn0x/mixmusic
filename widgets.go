@@ -386,12 +386,17 @@ func (s *shell) styledButton(b ui.Element, label string, primary bool) ui.Elemen
 		look = style.Of(style.BorderWidth(2), style.BorderColor(k.outline), style.TextColor(k.text), s.hover(style.Background(k.hover)),
 			style.Pressed(style.Background(k.text), style.BorderColor(k.text), style.TextColor(k.bg)))
 	}
-	b.Style(style.Height(40), style.PaddingX(24), style.Radius(k.round(40)), style.Cursor(style.CursorPointer), style.AlignSelf(style.Start),
+	h := k.tall(40, k.bodySize())
+	b.Style(style.Height(h), style.PaddingX(24), style.Radius(k.round(h)), style.Cursor(style.CursorPointer), style.AlignSelf(style.Start),
 		look, s.pressLook(0.94, 0.97)).Label(label)
 	// The label keeps its width: the button's, made of it, may round a
 	// fraction of a pixel short of it, and cut its last letter.
+	// As a large text leaves the pane little room, one longer than it goes on
+	// over lines.
+	b.Style(style.When(s.crowded, style.Height(style.Auto), style.MinHeight(h), style.MaxWidth(style.Percent(100)), style.Shrink(1), style.PaddingY(4)))
 	b.Children(func() {
-		ui.Text(k.sentence(label)).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.NoShrink(true), k.labelAttr())
+		ui.Text(k.sentence(label)).Style(style.FontSize(k.bodySize()), style.SingleLine(func() bool { return !s.crowded() }), style.NoShrink(func() bool { return !s.crowded() }), k.labelAttr(),
+			style.When(s.crowded, style.MinWidth(0), style.TextAlign(style.Center)))
 	})
 	if k.tonal && !primary {
 		k.rimmed(b)
@@ -464,15 +469,19 @@ func (s *shell) pageHeaderOf(title string, pivots []string, counts []int, select
 	}
 	// The size of the word, and how much of it fits the pane, follow the
 	// window's width.
+	// Selawik Light at the page word's tracking is about 0.47em a letter.
+	letter := float32(0.47)
+	if k.large() {
+		letter = 0.57 // no word of a large text ends short
+	}
 	size := func() float32 {
 		pane := s.paneWidth() - 2*k.gutter
-		return min(max(56, 0.14*(pane+2*k.gutter)), 144) * k.scale
+		return min(max(56, 0.14*(pane+2*k.gutter)), 144) * k.heads()
 	}
 	fitOf := func() float32 {
 		pane := s.paneWidth() - 2*k.gutter
 		sz := size()
-		// Selawik Light at the page word's tracking is about 0.47em a letter.
-		natural := 0.47 * sz * float32(utf8.RuneCountInString(prompt+word))
+		natural := letter * sz * float32(utf8.RuneCountInString(prompt+word))
 		fit := float32(1)
 		if natural > pane && natural > 0 {
 			fit = pane / natural
@@ -481,7 +490,7 @@ func (s *shell) pageHeaderOf(title string, pivots []string, counts []int, select
 	}
 	wrap := func() bool {
 		pane := s.paneWidth() - 2*k.gutter
-		natural := 0.47 * size() * float32(utf8.RuneCountInString(prompt+word))
+		natural := letter * size() * float32(utf8.RuneCountInString(prompt+word))
 		return natural > 0 && pane/natural < 0.45
 	}
 	// letters set the title, or, for its glow, its blur's ink.
@@ -523,6 +532,16 @@ func (s *shell) pageHeaderOf(title string, pivots []string, counts []int, select
 			letters(false)
 		}
 		if len(pivots) > 0 && selected != nil {
+			long := 0
+			for _, p := range pivots {
+				long = max(long, utf8.RuneCountInString(p))
+			}
+			pivot := func() float32 {
+				if !k.large() {
+					return k.pivotSize()
+				}
+				return min(k.pivotSize(), (s.paneWidth()-2*k.gutter)/(letter*float32(long)))
+			}
 			s.tabRow(style.Gap(0.66*k.pivotSize()), true, end, func() {
 				for i, p := range pivots {
 					p := k.words(p)
@@ -536,7 +555,7 @@ func (s *shell) pageHeaderOf(title string, pivots []string, counts []int, select
 					s.rowHover(b, hovered)
 					faint := func() bool { return !on() && !hovered.Get() }
 					b.Children(func() {
-						ui.Text(p).Style(style.FontSize(k.pivotSize()), style.FontWeight(300), style.Font(k.display), style.LetterSpacing(-0.02*k.pivotSize()), style.SingleLine(true))
+						ui.Text(p).Style(style.FontSize(pivot), style.FontWeight(300), style.Font(k.display), style.LetterSpacing(func() float32 { return -0.02 * pivot() }), style.SingleLine(true))
 						if i < len(counts) && counts[i] >= 0 {
 							ui.Text(count(counts[i])).Style(style.FontSize(k.captionSize()), style.FontFeatures("tnum"), style.AlignSelf(style.Start), style.Margin(6, 0, 0), style.MarginStart(3),
 								style.When(faint, style.TextColor(k.faint(0.38, 4.5))))
@@ -559,13 +578,16 @@ func (s *shell) plainHeader(title string, pivots []string, counts []int, selecte
 	if k.headings == headingsBold {
 		letter, leading = 0.52, 1.0
 	}
+	if k.large() {
+		letter *= 1.2 // no word of a large text ends short
+	}
 	size := func() float32 {
 		window := s.paneWidth()
 		sz := min(max(36, 0.045*window), 57)
 		if k.headings == headingsBold {
 			sz = min(max(40, 0.06*window), 76)
 		}
-		return sz * k.scale
+		return sz * k.heads()
 	}
 	ratio := func() float32 {
 		pane := s.paneWidth() - 2*k.gutter
@@ -622,7 +644,7 @@ func (s *shell) chipsWith(pivots []string, counts []int, selected *ui.Signal[int
 	// chip cut in two tells there are more, and leaves room over and under
 	// the chips for the ring of the one with the focus.
 	ring, edge := s.lk.theme.FocusRingOffset+s.lk.theme.FocusRingWidth, s.lk.gutter
-	ui.ScrollView().Key("chip-line").Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.NoShrink(true), style.Height(32+2*ring),
+	ui.ScrollView().Key("chip-line").Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.NoShrink(true), style.Height(s.lk.tall(32, s.lk.smallSize())+2*ring),
 		style.Margin(-ring, -edge), style.Padding(ring, edge)).TrackScroll(line).Children(func() {
 		s.chipsRow(pivots, counts, end, selected, func(i int) {
 			s.chipChosen = at
@@ -638,7 +660,7 @@ func (s *shell) chipsRow(pivots []string, counts []int, end func(), selected *ui
 	s.tabRow(style.Of(style.Gap(8), style.Align(style.Center)), row != chipsLine, end, func() {
 		for i, p := range pivots {
 			on := func() bool { return selected.Get() == i }
-			b := s.buttonBase().Key("pivot-"+p).Style(style.Height(32), style.Padding(0, 16, 0, 16), style.Gap(6), style.Radius(k.round(32)), style.Cursor(style.CursorPointer),
+			b := s.buttonBase().Key("pivot-"+p).Style(k.oneLine(32), style.Padding(0, 16, 0, 16), style.Gap(6), style.Cursor(style.CursorPointer),
 				style.Background(k.surface2), style.TextColor(k.text), s.hover(style.Background(k.surface2.Mix(k.text, 0.08))), style.Pressed(style.Background(k.surface3)),
 				s.hoverWhile(on, style.Background(k.selected)), style.When(on, style.Background(k.selected), style.TextColor(k.selectedText), style.Pressed(style.Background(k.selected))),
 				s.pressLook(0.95, 0)).Label(p)
@@ -668,22 +690,22 @@ func (s *shell) sectionTitle(title string) { s.sectionHead(title, nil) }
 func (s *shell) sectionHead(title string, links func()) (t ui.Element) {
 	k := &s.lk
 	if k.headings != headingsLight {
-		size := 22 * k.scale
+		size := 22 * k.heads()
 		if k.headings == headingsBold {
-			size = 24 * k.scale
+			size = 24 * k.heads()
 		}
-		ui.Row().Style(style.Margin(0, 0, 12), style.Gap(16)).Children(func() {
-			t = heading(ui.Text(title).Style(style.FontSize(size), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.LetterSpacing(k.tracking(-0.02, size)), style.TextColor(k.text), style.SingleLine(true), style.Grow(1), style.MinWidth(0)), 2)
+		ui.Row().Style(style.Margin(0, 0, 12), style.Gap(16), style.When(s.crowded, style.Wrap(true), style.GapY(4))).Children(func() {
+			t = heading(ui.Text(title).Style(style.FontSize(size), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.LetterSpacing(k.tracking(-0.02, size)), style.TextColor(k.text), style.SingleLine(func() bool { return !s.crowded() }), style.Grow(1), style.MinWidth(0), style.When(s.crowded, style.Basis(style.Auto))), 2)
 			if links != nil {
-				ui.Row().Style(style.Gap(16), style.NoShrink(true)).Children(links)
+				ui.Row().Style(style.Gap(16), k.flowing()).Children(links)
 			}
 		})
 		return t
 	}
-	ui.Row().Style(style.Margin(0, 0, 16), style.Padding(0, 0, 8), style.Gap(16), style.Align(style.End), style.BorderColor(k.rule), style.BorderWidth(0, 0, k.line, 0)).Children(func() {
-		t = heading(ui.Text(k.words(title)).Style(style.FontSize(k.titleSize()), style.FontWeight(300), style.Font(k.display), style.LetterSpacing(-0.02*k.titleSize()), style.TextColor(k.text), style.SingleLine(true), style.Grow(1), style.MinWidth(0)), 2)
+	ui.Row().Style(style.Margin(0, 0, 16), style.Padding(0, 0, 8), style.Gap(16), style.Align(style.End), style.BorderColor(k.rule), style.BorderWidth(0, 0, k.line, 0), style.When(s.crowded, style.Wrap(true), style.GapY(4))).Children(func() {
+		t = heading(ui.Text(k.words(title)).Style(style.FontSize(k.titleSize()), style.FontWeight(300), style.Font(k.display), style.LetterSpacing(-0.02*k.titleSize()), style.TextColor(k.text), style.SingleLine(func() bool { return !s.crowded() }), style.Grow(1), style.MinWidth(0), style.When(s.crowded, style.Basis(style.Auto))), 2)
 		if links != nil {
-			ui.Row().Style(style.Gap(16), style.NoShrink(true), style.Padding(0, 0, 4)).Children(links)
+			ui.Row().Style(style.Gap(16), k.flowing(), style.Padding(0, 0, 4)).Children(links)
 		}
 	})
 	return t
@@ -746,7 +768,7 @@ func (s *shell) alertPanel(title, message string, actions func(), met bool) ui.E
 			}
 		})
 		if actions != nil {
-			ui.Row().Style(style.Gap(8)).Children(actions)
+			ui.Row().Style(style.Gap(8), style.Wrap(true)).Children(actions)
 		}
 	})
 }
@@ -929,6 +951,22 @@ func (s *shell) paneWidth() float32 {
 	return max(w, 200)
 }
 
+// stacked puts what stands side by side in a row one under another, gap apart,
+// while the text leaves it too little room (crowded).
+func (s *shell) stacked(gap float32) style.Attr {
+	return style.When(s.crowded, style.Direction(style.Vertical), style.Align(style.Stretch), style.Gap(gap))
+}
+
+// crowded tells whether larger text leaves the main pane the room for words
+// of a phone's or less, so that what stands side by side goes one under
+// another as on a phone. Read in a binding, it follows the pane's width.
+func (s *shell) crowded() bool { return s.crowdedIn(400) }
+
+// crowdedIn is crowded for words that need a pane w wide at their usual size.
+func (s *shell) crowdedIn(w float32) bool {
+	return s.lk.scale > 1 && s.paneWidth() < w*s.lk.scale
+}
+
 // panelWidth is the side panel's width: see paneWidths.
 func (s *shell) panelWidth() float32 { return s.paneWidths().panel }
 
@@ -1007,8 +1045,10 @@ func (s *shell) segmented(key, label string, selected *ui.Signal[int], changed f
 	// the track run past the screen's edge (#1117). On a phone a segment is
 	// no narrower than its longest word, which its share broke in two, as
 	// "Spoti" and "fy" (#1651): four or more, and fewer whose words don't
-	// fit side by side, keep to one line, which a finger scrolls across.
-	narrow := func() bool { return size.Get().Width < phoneWidth }
+	// fit side by side, keep to one line, which a finger scrolls across. Large
+	// text has a computer's segments go on over more lines, each as wide as its
+	// label, as a mouse's wheel has no way across one.
+	narrow := func() bool { return size.Get().Width < phoneWidth || s.crowded() }
 	// MyGo's segmented control chooses with its own index, of the segments
 	// it made: the options left out make it apart from selected's.
 	var shown []int
@@ -1021,7 +1061,8 @@ func (s *shell) segmented(key, label string, selected *ui.Signal[int], changed f
 	ui.Watch(selected.Get, func(v, _ int) { at.Set(slicesIndex(shown, v)) })
 	line := s.segmentLine(s.pagePath+" "+key, len(shown))
 	across := func() bool { return onPhone && line.across.Get() }
-	wraps := func() bool { return !across() && narrow() }
+	flows := !onPhone && k.large()
+	wraps := func() bool { return !flows && !across() && narrow() }
 	seg := ui.SegmentedBase(at)
 	remoteLeaves(wordRole(seg.Group, ui.RoleRadioGroup), false)
 	// The track clips its segments, so that the chosen one's flood keeps
@@ -1030,15 +1071,19 @@ func (s *shell) segmented(key, label string, selected *ui.Signal[int], changed f
 	if k.tonal {
 		track = style.Background(k.surface2)
 	}
-	seg.Group.Key(key).Style(style.Radius(k.round(34)), style.Overflow(style.Clip), style.NoShrink(true), track,
+	tall := k.tall(34, k.smallSize())
+	seg.Group.Key(key).Style(style.Radius(k.round(tall)), style.Overflow(style.Clip), style.NoShrink(true), track,
 		style.Height(func() style.Length {
-			if wraps() {
+			if flows || wraps() {
 				return style.Auto
 			}
-			return 34
+			return style.Px(tall)
 		}),
-		style.When(func() bool { return across() || narrow() }, style.MaxWidth(style.Percent(100))), style.When(wraps, style.MinHeight(34)),
+		style.When(func() bool { return across() || narrow() }, style.MaxWidth(style.Percent(100))), style.When(wraps, style.MinHeight(tall)),
 		style.When(across, style.Overflow(style.ScrollX))).Label(label)
+	if flows {
+		seg.Group.Style(style.Wrap(true), style.MaxWidth(style.Percent(100)), style.MinHeight(tall))
+	}
 	parts := make([]ui.Element, len(shown))
 	if onPhone {
 		// Its bar is thin, to stay under the words.
@@ -1055,13 +1100,16 @@ func (s *shell) segmented(key, label string, selected *ui.Signal[int], changed f
 				style.When(wraps, style.Shrink(1), style.PaddingY(4))).Label(l)
 			// A computer's narrow window breaks a word too long for its
 			// segment's share: a mouse's wheel has no way across a line.
-			if onPhone {
+			switch {
+			case flows:
+				part.Style(style.Grow(1), style.Basis(style.Auto), style.Height(tall))
+			case onPhone:
 				part.Style(style.When(wraps, style.PaddingX(8)))
-			} else {
+			default:
 				part.Style(style.When(wraps, style.MinWidth(0)))
 			}
 			if k.pill {
-				part.Style(style.Radius(17))
+				part.Style(style.Radius(tall / 2))
 			}
 			if k.strong {
 				// The track would clip a ring around it, and the one chosen is as

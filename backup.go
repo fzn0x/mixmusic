@@ -160,7 +160,7 @@ func (s *shell) backupSettings() {
 		}
 		s.rowWith(locales.BackupAutoTitle(), describe, func() {
 			every := ui.NewSignal(backupEveryName(s.set.BackupEvery))
-			s.selectOf(every, names).Key("backup-every").Style(style.Width(240)).Label(locales.BackupAutoTitle()).OnChange(func() {
+			s.selectOf(every, names).Key("backup-every").Style(s.lk.wideField(240)).Label(locales.BackupAutoTitle()).OnChange(func() {
 				if i := slices.Index(names, every.Peek()); i >= 0 {
 					s.setBackupEvery(backupEvery[i], st.Folder)
 				}
@@ -184,7 +184,7 @@ func (s *shell) backupSettings() {
 		}
 		s.row(locales.BackupKeepTitle(), locales.BackupKeepAbout(), func() {
 			keep := ui.NewSignal(backupKeepName(s.set.BackupKeep))
-			s.selectOf(keep, keeps).Key("backup-keep").Style(style.Width(240)).Label(locales.BackupKeepTitle()).OnChange(func() {
+			s.selectOf(keep, keeps).Key("backup-keep").Style(s.lk.wideField(240)).Label(locales.BackupKeepTitle()).OnChange(func() {
 				if i := slices.Index(keeps, keep.Peek()); i >= 0 {
 					s.set.BackupKeep = settings.BackupKeeps[i]
 					s.save()
@@ -672,7 +672,7 @@ func (s *shell) restoreFolders(v *restoreView) {
 			chosen := ui.NewSignal(cmp.Or(v.folders.Peek()[from], none))
 			ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
 				ui.Text(from).Style(style.FontSize(k.smallSize()), style.Grow(1), style.MinWidth(0), style.MaxLines(2))
-				s.selectOf(chosen, options).Key("restore-folder-" + count(i)).Style(style.Width(260)).Label(locales.BackupRestoreFolderFor(from)).OnChange(func() {
+				s.selectOf(chosen, options).Key("restore-folder-" + count(i)).Style(s.lk.wideField(260)).Label(locales.BackupRestoreFolderFor(from)).OnChange(func() {
 					to := chosen.Peek()
 					if to == none {
 						to = ""

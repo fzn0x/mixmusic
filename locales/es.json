@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "etiqueta",
   "appearanceOpenThemesFolder": "abrir la carpeta de temas",
   "appearanceTextSize": "Tamaño del texto",
+  "appearanceTextSizeOfSystem": "{own} del tamaño del texto del sistema, que es {system}",
   "appearanceThemeBuiltIn": "integrado",
   "appearanceThemeBy": "de {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {claro} dark {oscuro} other {{scheme}}})",

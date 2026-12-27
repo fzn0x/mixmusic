@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "टूलटिप",
   "appearanceOpenThemesFolder": "थीम फ़ोल्डर खोलें",
   "appearanceTextSize": "टेक्स्ट का आकार",
+  "appearanceTextSizeOfSystem": "सिस्टम के टेक्स्ट आकार का {own}, जो {system} है",
   "appearanceThemeBuiltIn": "बिल्ट-इन",
   "appearanceThemeBy": "{author} की",
   "appearanceThemeChoice": "{name} ({scheme, select, light {लाइट} dark {डार्क} other {{scheme}}})",

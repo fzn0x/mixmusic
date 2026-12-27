@@ -3,7 +3,6 @@ package main
 import (
 	"slices"
 
-	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -25,7 +24,7 @@ func (s *shell) networkRescanRow() {
 	s.row(locales.ComputerNetworkRescan(), locales.ComputerNetworkRescanAbout(), func() {
 		chosen := labels[max(slices.Index(choices, s.set.NetworkRescan), 0)]
 		pick := ui.NewSignal(chosen)
-		s.selectOf(pick, labels).Key("computer-network-rescan").Style(style.Width(160)).Label(locales.ComputerNetworkRescan()).OnChange(func() {
+		s.selectOf(pick, labels).Key("computer-network-rescan").Style(s.lk.wideField(160)).Label(locales.ComputerNetworkRescan()).OnChange(func() {
 			if i := slices.Index(labels, pick.Peek()); i >= 0 {
 				s.set.NetworkRescan = choices[i]
 				s.save()

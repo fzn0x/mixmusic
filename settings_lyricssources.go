@@ -73,7 +73,7 @@ func (s *shell) lyricsSourcesRow() {
 	}
 	s.show(func() {
 		ui.Column().Key("lyrics-sources").Style(style.Gap(4), style.Padding(14, 0)).Children(func() {
-			ui.Row().Style(style.Gap(24), style.Margin(0, 0, 8)).Children(func() {
+			ui.Row().Style(style.Gap(24), style.Margin(0, 0, 8), s.stacked(12)).Children(func() {
 				ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(4)).Children(func() {
 					ui.Text(locales.LyricsSourcesTitle()).Style(style.FontSize(k.bodySize()))
 					ui.Text(s.lyricsSourcesAbout()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
@@ -180,7 +180,7 @@ func (s *shell) lyricsSourceRow(i int, order []settings.LyricsSource, on int) {
 				if src.Off {
 					ink = k.muted
 				}
-				ui.Text(text.name).Style(style.FontSize(k.bodySize()), style.TextColor(ink), style.SingleLine(true), style.MinWidth(0))
+				ui.Text(text.name).Style(style.FontSize(k.bodySize()), style.TextColor(ink), k.wholeLines(1), style.MinWidth(0))
 				ui.Text(text.sent).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			})
 		})
@@ -254,7 +254,7 @@ func (s *shell) captionLanguageRow() {
 			}
 		}
 		chosen := ui.NewSignal(first)
-		s.selectOf(chosen, options).Key("caption-language").Style(style.Width(220)).Label(locales.LyricsCaptionLanguage()).OnChange(func() {
+		s.selectOf(chosen, options).Key("caption-language").Style(s.lk.wideField(220)).Label(locales.LyricsCaptionLanguage()).OnChange(func() {
 			s.set.LyricsCaptionLanguage = ""
 			if i := slices.Index(options, chosen.Peek()); i > 0 {
 				s.set.LyricsCaptionLanguage = translateLanguages[i-1].code

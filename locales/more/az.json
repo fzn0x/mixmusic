@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "ipucu",
   "appearanceOpenThemesFolder": "temalar qovluğunu aç",
   "appearanceTextSize": "Mətn ölçüsü",
+  "appearanceTextSizeOfSystem": "Sistemin mətn ölçüsünün {own}-i, o isə {system}",
   "appearanceThemeBuiltIn": "daxili",
   "appearanceThemeBy": "müəllif: {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {açıq} dark {tünd} other {{scheme}}})",

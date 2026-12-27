@@ -622,7 +622,7 @@ func (s *shell) palette() {
 						}
 						return k.text
 					}
-					row := ui.ButtonBase().Key("palette-"+r.cmd.id).Style(style.Height(36), style.Padding(0, 12, 0, 12), style.Gap(12), style.Justify(style.SpaceBetween), style.Cursor(style.CursorPointer),
+					row := ui.ButtonBase().Key("palette-"+r.cmd.id).Style(style.Height(k.tall(36, k.bodySize())), style.Padding(0, 12, 0, 12), style.Gap(12), style.Justify(style.SpaceBetween), style.Cursor(style.CursorPointer),
 						s.hover(style.Background(k.hover)), style.When(on, style.Background(k.accent))).Label(r.cmd.title).
 						Role(ui.RoleOption).Checked(on)
 					ui.Effect(func() {
@@ -639,7 +639,7 @@ func (s *shell) palette() {
 					cmd := r.cmd
 					row.OnClick(func() { run(cmd) })
 					row.Children(func() {
-						ui.Text(cmd.group).Style(style.FontSize(k.captionSize()), style.TextColor(func() style.Color { return ink().Alpha(k.quiet(0.6)) }), style.Width(72), style.NoShrink(true), style.SingleLine(true))
+						ui.Text(cmd.group).Style(style.FontSize(k.captionSize()), style.TextColor(func() style.Color { return ink().Alpha(k.quiet(0.6)) }), style.Width(k.wide(72)), style.NoShrink(true), style.SingleLine(true))
 						ui.Text(cmd.title).Style(style.FontSize(k.bodySize()), style.TextColor(ink), style.SingleLine(true), style.Grow(1), style.MinWidth(0))
 						if keys {
 							if mods, key, ok := parseShortcut(s.shortcutOf(cmd)); ok {

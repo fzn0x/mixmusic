@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "도구 설명",
   "appearanceOpenThemesFolder": "테마 폴더 열기",
   "appearanceTextSize": "글자 크기",
+  "appearanceTextSizeOfSystem": "시스템 글자 크기({system})의 {own}",
   "appearanceThemeBuiltIn": "기본 제공",
   "appearanceThemeBy": "제작: {author}",
   "appearanceThemeChoice": "{name}({scheme, select, light {라이트} dark {다크} other {{scheme}}})",

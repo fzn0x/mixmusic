@@ -180,7 +180,7 @@ func discordHeader(activity, name string) string {
 func (s *shell) discordPick(key, title, description, words, current string, values, labels []string, save func(string)) {
 	chosen := ui.NewSignal(labels[max(slices.Index(values, current), 0)])
 	s.row(title, description, func() {
-		s.selectOf(chosen, labels).Key(key).Style(style.Width(240)).Label(title).OnChange(func() {
+		s.selectOf(chosen, labels).Key(key).Style(s.lk.wideField(240)).Label(title).OnChange(func() {
 			if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 				save(values[i])
 				s.save()
@@ -246,7 +246,7 @@ func (s *shell) discordLinkRow(key, title string, link *string, limit int, hint,
 			*link = v
 			s.save()
 		})
-		in.Placeholder(hint).MaxLength(limit).Style(style.Width(260)).Label(title)
+		in.Placeholder(hint).MaxLength(limit).Style(s.lk.wideField(260)).Label(title)
 	}, "discord status link url "+lower(title))
 }
 
@@ -324,7 +324,7 @@ func (s *shell) discordTemplateRow(key, title string, line *string, def, emptyPl
 			*line = v
 			s.save()
 		})
-		in.Placeholder(emptyPlaceholder).MaxLength(limit).Style(style.Width(260)).Label(locales.DiscordLineLabel(title))
+		in.Placeholder(emptyPlaceholder).MaxLength(limit).Style(s.lk.wideField(260)).Label(locales.DiscordLineLabel(title))
 	}, words)
 }
 

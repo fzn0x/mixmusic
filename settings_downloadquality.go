@@ -3,7 +3,6 @@ package main
 import (
 	"slices"
 
-	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -56,7 +55,7 @@ func (s *shell) downloadQualityRow() {
 			at = slices.Index(qualities, settings.DownloadNormal)
 		}
 		chosen := ui.NewSignal(names[at])
-		s.selectOf(chosen, names).Style(style.Width(260)).Key("download-quality").Label(title).OnChange(func() {
+		s.selectOf(chosen, names).Style(s.lk.wideField(260)).Key("download-quality").Label(title).OnChange(func() {
 			s.set.DownloadQuality = qualities[slices.Index(names, chosen.Peek())]
 			s.save()
 		})

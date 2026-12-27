@@ -574,10 +574,10 @@ func (s *shell) liveProgress() {
 	k := &s.lk
 	s.seeking, s.seekBy, s.seekLoad = false, nil, ""
 	ui.Row().Direction(ui.LeftToRight).Style(style.Gap(8), style.Width(style.Fill), style.MaxWidth(640)).Children(func() {
-		ui.Text(k.sentence(locales.PlayerLive())).Style(style.FontSize(k.captionSize()), style.TextColor(k.accent), style.Width(44), style.TextAlign(style.End))
+		ui.Text(k.sentence(locales.PlayerLive())).Style(style.FontSize(k.captionSize()), style.TextColor(k.accent), style.Width(k.wide(44)), style.TextAlign(style.End))
 		edge := ui.NewSignal(1.0)
 		ui.Slider(edge, 0, 1).Key("seek").Style(style.Grow(1), style.MinWidth(0)).Label(locales.PlayerNoSeeking()).Value(locales.PlayerLive()).Disabled(true)
-		ui.Box().Style(style.Width(44))
+		ui.Box().Style(style.Width(k.wide(44)))
 	})
 }
 
@@ -603,13 +603,13 @@ func (s *shell) seekProgress() {
 	at, dur := b.at, b.dur
 	ui.Row().Direction(ui.LeftToRight).Style(style.Gap(8), style.Width(style.Fill), style.MaxWidth(640)).Children(func() {
 		s.automixCountdown()
-		besideBar(ui.Text(func() string { return clock(time.Duration(at.Get() * float64(time.Second))) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(44), style.TextAlign(style.End)))
+		besideBar(ui.Text(func() string { return clock(time.Duration(at.Get() * float64(time.Second))) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(k.wide(44)), style.TextAlign(style.End)))
 		s.holdBar(b, func() ui.Element {
 			most := func() float64 { return max(dur.Get().Seconds(), 1) }
 			return s.tellsPlace(s.seekSlider(at, most).Style(style.Grow(1), style.MinWidth(0)).KeepFocus().
 				Label(locales.PlayerSeek()), at, most, func(at float64) string { return seekWords(at, dur.Get()) })
 		})
-		ui.Text(func() string { return clockLength(dur.Get()) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(44))
+		ui.Text(func() string { return clockLength(dur.Get()) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(k.wide(44)))
 	})
 }
 
@@ -976,7 +976,7 @@ func (s *shell) surroundButton() {
 		}
 		return locales.PlayerSurroundOff()
 	}
-	b := s.buttonBase().Key("surround").Style(style.Height(32), style.Padding(0, 6, 0, 6), style.Radius(k.round(32)), style.Cursor(style.CursorPointer),
+	b := s.buttonBase().Key("surround").Style(k.oneLine(32), style.Padding(0, 6, 0, 6), style.Cursor(style.CursorPointer),
 		style.TextColor(k.muted), s.hover(style.Background(k.hover), style.TextColor(k.text)), style.Pressed(style.Background(k.press)),
 		style.When(on, style.TextColor(k.accent)), s.hoverWhile(on, style.TextColor(k.accent)), s.pressLook(0.9, 0)).Label(locales.TrackInfoSurround()).Tooltip(tip)
 	b.Children(func() {

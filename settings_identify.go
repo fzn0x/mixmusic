@@ -83,20 +83,20 @@ func (s *shell) identifyKeyForm() {
 		if service == app.IdentifyAudD {
 			s.identifyStep(locales.IdentifySettingsAudDSteps(), "dashboard.audd.io", "https://dashboard.audd.io/")
 			s.row(locales.IdentifySettingsToken(), "", func() {
-				s.keyboard(ui.TextInput(token.text), fieldCode).Password(true).Key(identifyTokenKey).Style(style.Width(260)).Label(locales.IdentifySettingsToken())
+				s.keyboard(ui.TextInput(token.text), fieldCode).Password(true).Key(identifyTokenKey).Style(s.lk.wideField(260)).Label(locales.IdentifySettingsToken())
 			})
 			return
 		}
 		s.identifyStep(locales.IdentifySettingsACRSteps(), "console.acrcloud.com", "https://console.acrcloud.com/")
 		s.row(locales.IdentifySettingsHost(), "", func() {
 			s.keyboard(ui.TextInput(host.text), fieldURL).Placeholder("identify-eu-west-1.acrcloud.com").
-				Key(identifyHostKey).Style(style.Width(260)).Label(locales.IdentifySettingsHost())
+				Key(identifyHostKey).Style(s.lk.wideField(260)).Label(locales.IdentifySettingsHost())
 		})
 		s.row(locales.IdentifySettingsAccessKey(), "", func() {
-			s.keyboard(ui.TextInput(access.text), fieldCode).Key(identifyAccessKey).Style(style.Width(260)).Label(locales.IdentifySettingsAccessKey())
+			s.keyboard(ui.TextInput(access.text), fieldCode).Key(identifyAccessKey).Style(s.lk.wideField(260)).Label(locales.IdentifySettingsAccessKey())
 		})
 		s.row(locales.IdentifySettingsAccessSecret(), "", func() {
-			s.keyboard(ui.TextInput(secret.text), fieldCode).Password(true).Key(identifySecretKey).Style(style.Width(260)).Label(locales.IdentifySettingsAccessSecret())
+			s.keyboard(ui.TextInput(secret.text), fieldCode).Password(true).Key(identifySecretKey).Style(s.lk.wideField(260)).Label(locales.IdentifySettingsAccessSecret())
 		})
 	})
 	ui.Row().Style(style.Padding(12, 0)).Children(func() {

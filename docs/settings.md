@@ -84,7 +84,7 @@ See [full-screen lyrics](lyrics.md#full-screen-lyrics).
   - With **Under the player bar too**.
   - **The moving cover follows the beat**, behind the full-screen lyrics too. Off at first.
 - **[Zoom](look-and-feel.md#density-text-size-and-zoom)**.
-- **Text size**.
+- **[Text size](look-and-feel.md#the-text-size-of-your-system)**, on top of your system's.
 - **[Typeface](look-and-feel.md#typeface)**.
 - **Density**.
 - **Icons only in the sidebar**, which a phone leaves out.

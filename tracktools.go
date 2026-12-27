@@ -128,7 +128,7 @@ func (s *shell) trackToolsWith(key, noun string, tracks []media.Track, opts trac
 	}
 	view := tool.viewOf(tracks, plays)
 	row, pin := s.pinRow(key + "-tools")
-	row.Style(style.Gap(12)).Children(func() {
+	row.Style(style.Gap(12), style.When(s.crowded, style.Wrap(true))).Children(func() {
 		s.filterBox(key+"-search", locales.TrackToolsSearchPlaceholder(noun), locales.TrackToolsSearchLabel(noun), tool.text, false, func() { tool.text.Set("") })
 		s.trackSortSelect(key, noun, tool, opts)
 		if strings.TrimSpace(query) != "" {
@@ -179,7 +179,7 @@ func (s *shell) trackSortSelect(key, noun string, tool *trackTool, opts trackToo
 		options = append(slices.Clone(labels), locales.TrackToolsReverse())
 	}
 	chosen := ui.NewSignal(labels[at])
-	s.selectOf(chosen, options).Key(key + "-sort").Style(style.Width(180)).Label(locales.TrackToolsSortBy()).OnChange(func() {
+	s.selectOf(chosen, options).Key(key + "-sort").Style(s.lk.wideField(180)).Label(locales.TrackToolsSortBy()).OnChange(func() {
 		switch i := slices.Index(options, chosen.Peek()); {
 		case opts.reverse && i == len(options)-1:
 			tool.reverse = !tool.reverse
@@ -201,7 +201,7 @@ func (s *shell) trackSortSelect(key, noun string, tool *trackTool, opts trackToo
 // input.
 func (s *shell) filterBox(key, placeholder, label string, query *ui.Signal[string], focus bool, clear func()) *ui.TextInputElement {
 	k := &s.lk
-	box := ui.Row().Style(style.Height(36), style.Width(320), style.Shrink(1), style.MinWidth(160), style.Gap(8), style.Padding(0, 12, 0, 12), style.Radius(k.round(36)), style.Cursor(style.CursorText))
+	box := ui.Row().Style(style.Height(k.tall(36, k.bodySize())), style.Width(320), style.Shrink(1), style.MinWidth(160), style.Gap(8), style.Padding(0, 12, 0, 12), style.Radius(k.round(k.tall(36, k.bodySize()))), style.Cursor(style.CursorText))
 	if s.phone.on {
 		// From its own width, as what grows starts from none: what doesn't
 		// fit beside it goes to the next line.

@@ -428,7 +428,7 @@ func (s *shell) lyricsSwitches(t media.Track, ly lyrics.Lyrics, lang, where stri
 			case by != "":
 				tip = locales.LyricsTranslatorTip(s.svc.Catalog.LyricsTranslatorName(by))
 			}
-			ui.Row().Style(style.Gap(12), style.Align(style.Center), style.NoShrink(true)).Children(func() {
+			ui.Row().Style(style.Gap(12), style.Align(style.Center), s.lk.flowing()).Children(func() {
 				s.lyricsSwitch("lyrics-translate-"+where, locales.LyricsTranslate(), locales.LyricsTranslateLyrics(), tip, x.translate, func(on bool) {
 					if hasEmbeddedTrans {
 						if s.lyricsView.embeddedOff == nil {
@@ -478,7 +478,7 @@ func (s *shell) lyricsSwitches(t media.Track, ly lyrics.Lyrics, lang, where stri
 		}
 		// The switch and its ways go on one line. Japanese is romaji, kept
 		// as "ja" though MixMusic couldn't tell the lyrics' language.
-		ui.Row().Style(style.Gap(16), style.Align(style.Center), style.NoShrink(true)).Children(func() {
+		ui.Row().Style(style.Gap(16), style.Align(style.Center), s.lk.flowing()).Children(func() {
 			as, tip := lang, locales.LyricsRomanizeTip()
 			switch {
 			case x.ja:
@@ -577,7 +577,7 @@ func (s *shell) lyricsSettings() {
 				}
 			}
 			sel := ui.NewSignal(chosen)
-			s.selectOf(sel, options).Key("translate-to").Style(style.Width(220)).Label(locales.LyricsSettingsTranslate()).OnChange(func() {
+			s.selectOf(sel, options).Key("translate-to").Style(s.lk.wideField(220)).Label(locales.LyricsSettingsTranslate()).OnChange(func() {
 				s.set.LyricsTranslateTo = ""
 				if i := slices.Index(options, sel.Peek()); i > 0 {
 					s.set.LyricsTranslateTo = translateLanguages[i-1].code

@@ -89,7 +89,7 @@ func (s *shell) nowSheetContent() {
 		})
 		// As tall as a chip: the chips' row, which wraps, measures for
 		// the scroller's width.
-		chips := ui.ScrollView().Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.Grow(1), style.MinWidth(0), style.Height(32)).Key("sheet-chips")
+		chips := ui.ScrollView().Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.Grow(1), style.MinWidth(0), style.Height(s.lk.tall(32, s.lk.smallSize()))).Key("sheet-chips")
 		scroll := ui.NewScrollState()
 		ui.Watch(pg.Get, func(page, _ int) {
 			scroll.ScrollTo(scroll.MaxX()*float32(page)/float32(pages-1), 0, ui.Smooth)

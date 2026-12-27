@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "työkaluvihje",
   "appearanceOpenThemesFolder": "avaa teemakansio",
   "appearanceTextSize": "Tekstin koko",
+  "appearanceTextSizeOfSystem": "{own} järjestelmän tekstin koosta, joka on {system}",
   "appearanceThemeBuiltIn": "sisäänrakennettu",
   "appearanceThemeBy": "tekijä {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {vaalea} dark {tumma} other {{scheme}}})",

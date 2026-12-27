@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "petua alat",
   "appearanceOpenThemesFolder": "buka folder tema",
   "appearanceTextSize": "Saiz teks",
+  "appearanceTextSizeOfSystem": "{own} daripada saiz teks sistem, iaitu {system}",
   "appearanceThemeBuiltIn": "terbina dalam",
   "appearanceThemeBy": "oleh {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {cerah} dark {gelap} other {{scheme}}})",

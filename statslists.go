@@ -140,7 +140,7 @@ func (s *shell) statsFilter(artists []library.ArtistPlays) {
 	if len(s.statsArtists) > 0 {
 		fill, lit = k.selected, k.selected
 	}
-	b := s.buttonBase().Key("stats-filter").Style(style.Height(32), style.Padding(0, 16, 0, 16), style.Radius(k.round(32)), style.Cursor(style.CursorPointer), style.AlignSelf(style.Start),
+	b := s.buttonBase().Key("stats-filter").Style(k.oneLine(32), style.Padding(0, 16, 0, 16), style.Cursor(style.CursorPointer), style.AlignSelf(style.Start),
 		style.Background(fill), s.hover(style.Background(lit))).Label(label)
 	s.menuOn(b, func(m *ui.Menu) {
 		m.Item(locales.StatsFilterAll()).Checked(len(s.statsArtists) == 0).OnClick(func() {
@@ -286,10 +286,10 @@ func (s *shell) statsShowAll(key, what string, rows []statsRow) {
 	for i := range order {
 		order[i] = i
 	}
-	columns := []ui.TableColumn{{Title: "#", Width: 48, Align: style.End}, {Title: what},
-		{Title: locales.StatsColPlays(), Width: 80, Align: style.End}, {Title: locales.StatsColMinutes(), Width: 90, Align: style.End}}
-	row := k.theme.Space(8)
-	ui.Table(order, func(i int) int { return i }, columns, func(i, col int) {
+	columns := []ui.TableColumn{{Title: "#", Width: k.column(48), Align: style.End}, {Title: what},
+		{Title: locales.StatsColPlays(), Width: k.column(80), Align: style.End}, {Title: locales.StatsColMinutes(), Width: k.column(90), Align: style.End}}
+	row := k.tableRow()
+	table := ui.Table(order, func(i int) int { return i }, columns, func(i, col int) {
 		r := rows[i]
 		switch col {
 		case 0:
@@ -305,8 +305,10 @@ func (s *shell) statsShowAll(key, what string, rows []statsRow) {
 		case 3:
 			ui.Text(numeral(r.minutes)).Style(style.FontFeatures("tnum"))
 		}
-	}).Key("stats-table-"+key).
-		Style(style.Height(row*float32(min(n, 12)+1)+1), style.Margin(8, 0, 0))
+	})
+	table.Key("stats-table-"+key).
+		Style(style.Height(row*float32(min(n, 12))+k.theme.Space(8)+1), style.Margin(8, 0, 0))
+	tableRows(k, table)
 	ui.Box().Style(style.Margin(8, 0, 40)).Children(func() {
 		s.link("stats-top-"+key, locales.StatsShowTop(statsTop), func() {
 			delete(s.statsAll, key)

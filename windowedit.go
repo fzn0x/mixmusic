@@ -195,13 +195,13 @@ func (s *shell) hideButton(a arrangement, e settings.Arranged) {
 func (s *shell) arrangeFixedRow(a arrangement, e settings.Arranged, label string, sub []string) {
 	k := &s.lk
 	padStart, gap, leadW := arrangeLead()
-	row := ui.Row().Key(a.list+"-row-"+e.Key).Style(style.Height(rowHeight(sub)), style.PaddingStart(padStart), style.PaddingEnd(8), style.Gap(gap), style.Radius(k.radiusSm), style.Background(k.surface2)).Label(label)
+	row := ui.Row().Key(a.list+"-row-"+e.Key).Style(k.arrangedRow(sub), style.PaddingStart(padStart), style.PaddingEnd(8), style.Gap(gap), style.Radius(k.radiusSm), style.Background(k.surface2)).Label(label)
 	row.Children(func() {
 		ui.Box().Style(style.Width(leadW), style.Height(16), style.NoShrink(true))
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
-			ui.Text(e.Title).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.MinWidth(0))
+			ui.Text(e.Title).Style(style.FontSize(k.bodySize()), k.wholeLines(1), style.MinWidth(0))
 			for _, line := range sub {
-				ui.Text(line).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
+				ui.Text(line).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), k.wholeLines(1))
 			}
 		})
 		s.hideButton(a, e)

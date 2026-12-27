@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "ટૂલટિપ",
   "appearanceOpenThemesFolder": "થીમ ફોલ્ડર ખોલો",
   "appearanceTextSize": "ટેક્સ્ટનું કદ",
+  "appearanceTextSizeOfSystem": "સિસ્ટમના ટેક્સ્ટ કદના {own}, જે {system} છે",
   "appearanceThemeBuiltIn": "બિલ્ટ-ઇન",
   "appearanceThemeBy": "{author} દ્વારા",
   "appearanceThemeChoice": "{name} ({scheme, select, light {લાઇટ} dark {ડાર્ક} other {{scheme}}})",

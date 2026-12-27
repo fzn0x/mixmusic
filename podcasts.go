@@ -482,19 +482,28 @@ func (s *shell) episodeRow(line ui.Element, key string, i int, episodes []media.
 			})
 		})
 		ui.Column().Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Gap(4)).AccessHidden(true).Children(func() {
-			ui.Text(t.Title).Style(style.FontSize(k.bodySize()), style.TextColor(ink), style.MaxLines(1), style.MinWidth(0))
+			ui.Text(t.Title).Style(style.FontSize(k.bodySize()), style.TextColor(ink), k.rowName(), style.MinWidth(0))
 			ui.Text(strings.Join(facts, " · ")).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.SingleLine(true), style.MinWidth(0))
 		})
 		ui.Dynamic(func() { s.sourceMark(t.Source, current()).AccessHidden(true) })
 		ui.Dynamic(func() {
 			s.downloadMarkWith(key+"-dl-"+count(i), t, current(), offlineMarkOptions{reserve: o.markRoom})
 		})
+		// The length's column, which is no wider on a phone: large text leaves
+		// it out there, as a track's row does (tracks.go).
+		slot := k.wide(64)
+		if s.phone.on {
+			slot = 64
+		}
 		// Under the pointer, the queue's button takes the length's place
 		// (queuebutton.go).
 		ui.Show(func() bool { return s.queueButtonShows(key, hov.Get()) }, func() {
-			s.rowQueueButton(key+"-queue-"+count(i), t, 64, s.episodeRowHeight())
+			s.rowQueueButton(key+"-queue-"+count(i), t, slot, s.episodeRowHeight())
 		}, func() {
-			ui.Text(rowLength(t)).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.FontFeatures("tnum"), style.Width(64), style.TextAlign(style.End), style.NoShrink(true)).AccessHidden(true)
+			if s.phone.on && k.large() {
+				return
+			}
+			ui.Text(rowLength(t)).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.FontFeatures("tnum"), style.Width(slot), style.TextAlign(style.End), style.NoShrink(true)).AccessHidden(true)
 		})
 		if o.remove {
 			remove := s.iconButton(key+"-remove-"+count(i), "close", locales.PodcastsRemoveTitle(t.Title), false, 16)

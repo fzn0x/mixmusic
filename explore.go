@@ -100,14 +100,18 @@ func (s *shell) moodGrid(key string, under float32, tiles func()) {
 }
 
 func (s *shell) moodColumns() int {
-	return max(2, int(s.paneWidth()-2*s.lk.gutter)/180)
+	least := 2
+	if s.crowded() {
+		least = 1
+	}
+	return max(least, int((s.paneWidth()-2*s.lk.gutter)/s.lk.wide(180)))
 }
 
 // moodTile is a flat tile of title, label telling what it opens, which
 // runs onClick.
 func (s *shell) moodTile(key string, tone int, title, label string, onClick func()) {
 	k := &s.lk
-	t := s.buttonBase().Key(key).Style(style.Height(96), style.Padding(12), style.Align(style.Start), style.Justify(style.Start), style.Background(k.tile(tone)), style.Radius(k.radius), style.Cursor(style.CursorPointer),
+	t := s.buttonBase().Key(key).Style(style.Height(k.tall(72, k.size(1.375), k.size(1.375))+24), style.Padding(12), style.Align(style.Start), style.Justify(style.Start), style.Background(k.tile(tone)), style.Radius(k.radius), style.Cursor(style.CursorPointer),
 		s.pressLook(0.97, 0.97)).Label(label)
 	t.OnClick(onClick)
 	t.Children(func() {

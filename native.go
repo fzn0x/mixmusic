@@ -64,6 +64,8 @@ func Open(a *app.App, hidden bool) *mygo.Window {
 	s.keepPlace()
 	s.offerServices()
 	s.useMenuBar()
+	// Another script's lines may be taller (lineOf).
+	s.stop = append(s.stop, mygo.App.OnLocaleChanged(func(string) { s.update(s.restyle) }))
 	s.watchMemory()
 	s.useKeypad()
 	s.usePlugins()
@@ -806,13 +808,15 @@ func (s *shell) refresh() {
 // shows. The appearance is set straight to the file's mode then, never to
 // the computer's first, which would make the title bar flicker.
 func (s *shell) restyle() {
+	set := s.worn()
+	set.FontScale = s.textScale()
 	var file colorfile.Colors
 	if s.colorsFromFile() {
 		file = s.colorFile.Colors
 	}
 	dark, one := fileMode(file)
 	if s.oneMode = one; one {
-		s.lk = newLook(s.worn(), s.inv.Themes, dark, s.artColor, file)
+		s.lk = newLook(set, s.inv.Themes, dark, s.artColor, file)
 		if s.lk.dark {
 			setAppearance(mygo.ThemeDark)
 		} else {
@@ -822,7 +826,7 @@ func (s *shell) restyle() {
 		if s.set.FollowSystem {
 			setAppearance(mygo.ThemeSystem)
 		}
-		s.lk = newLook(s.worn(), s.inv.Themes, isDark(), s.artColor, file)
+		s.lk = newLook(set, s.inv.Themes, isDark(), s.artColor, file)
 		switch {
 		case s.set.FollowSystem:
 		case s.lk.dark:
@@ -1030,6 +1034,17 @@ func (s *shell) offerCrashReport() {
 // isDark reports whether the computer is in dark mode. It asks MyGo's main
 // loop, which tests don't run.
 var isDark = func() bool { return mygo.Theme.IsDark() }
+
+// systemTextScale is how many times larger than usual the system asks for
+// text to be: 1 on a Mac, which has no such setting. It asks MyGo's main
+// loop, which tests don't run.
+var systemTextScale = func() float64 { return mygo.Theme.Preferences().TextScale }
+
+// textScale is how large the text shows: the size of the settings, of the one
+// the system asks for, up to the largest the pages have room for (#1614).
+func (s *shell) textScale() float64 {
+	return min(s.set.FontScale*systemTextScale(), settings.MaxFontScale)
+}
 
 // setAppearance gives the windows' own parts, their title bars and the
 // system's menus, a light or dark appearance, or the computer's. Once set,

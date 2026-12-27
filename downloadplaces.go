@@ -10,7 +10,6 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -39,7 +38,7 @@ func (s *shell) downloadPlaceRow(st downloads.Status) {
 	chosen := ui.NewSignal(current)
 	title := locales.DownloadSettingsPlace()
 	s.row(title, locales.DownloadSettingsPlaceDesc(), func() {
-		s.selectOf(chosen, labels).Key("download-place").Style(style.Width(240)).Label(title).Disabled(s.movingDownloads || s.cache.moving).OnChange(func() {
+		s.selectOf(chosen, labels).Key("download-place").Style(s.lk.wideField(240)).Label(title).Disabled(s.movingDownloads || s.cache.moving).OnChange(func() {
 			if chosen.Peek() == current {
 				return
 			}

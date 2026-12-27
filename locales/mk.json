@@ -289,6 +289,7 @@
   "appearanceLongTitlesTooltip": "совет",
   "appearanceOpenThemesFolder": "отвори ја папката со теми",
   "appearanceTextSize": "Големина на текстот",
+  "appearanceTextSizeOfSystem": "{own} од големината на текстот на системот, која е {system}",
   "appearanceThemeBuiltIn": "вградена",
   "appearanceThemeBy": "од {author}",
   "appearanceThemeChoice": "{name} ({scheme, select, light {светла} dark {темна} other {{scheme}}})",

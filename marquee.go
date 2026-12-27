@@ -142,7 +142,7 @@ func (s *shell) hoverScrollText(key, text string, size float32, weight int, colo
 // hoverTextAs is hoverScrollText in mode, one of the settings' LongTitles.
 func (s *shell) hoverTextAs(mode, key, text string, size float32, weight int, color style.Color, hovered func() bool) {
 	c := ui.Current()
-	t := ui.Text(text).Key("mq-"+key).Style(style.FontSize(size), style.SingleLine(true), style.MinWidth(0))
+	t := ui.Text(text).Key("mq-"+key).Style(style.FontSize(size), s.lk.rowName(), style.MinWidth(0))
 	if weight > 0 {
 		t.Style(style.FontWeight(style.Weight(weight)))
 	}

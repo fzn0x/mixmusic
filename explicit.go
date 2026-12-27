@@ -222,7 +222,7 @@ func (s *shell) artistLineLive(key string, t media.Track, ink func() style.Color
 	ui.Row().Style(style.MinWidth(0), style.Gap(k.smallSize()/4)).Children(func() {
 		s.artistLinksLive(key, t.Artists, ink, true)
 		ui.Text("·").Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.NoShrink(true)).AccessHidden(true)
-		ui.Text(s.hiddenNote(t)).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true), style.NoShrink(true)).AccessHidden(true)
+		ui.Text(s.hiddenNote(t)).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true), style.NoShrink(!k.large()), style.MinWidth(0)).AccessHidden(true)
 	})
 }
 

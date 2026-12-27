@@ -247,11 +247,11 @@ func (s *shell) homeTileEditRow(t homeToggle) {
 	k := &s.lk
 	sub := homeSourceLabel(t.source)
 	padStart, gap, leadW := arrangeLead()
-	ui.Row().Key("home-row-"+t.key).Style(style.Height(56), style.PaddingStart(padStart), style.PaddingEnd(8), style.Gap(gap), style.Radius(k.radiusSm), style.Background(k.surface2)).Label(locales.HomeEditRowLabel(t.title, sub)).Children(func() {
+	ui.Row().Key("home-row-"+t.key).Style(k.arrangedRow([]string{sub}), style.PaddingStart(padStart), style.PaddingEnd(8), style.Gap(gap), style.Radius(k.radiusSm), style.Background(k.surface2)).Label(locales.HomeEditRowLabel(t.title, sub)).Children(func() {
 		ui.Box().Style(style.Width(leadW), style.Height(16), style.NoShrink(true))
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
-			ui.Text(t.title).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.MinWidth(0))
-			ui.Text(sub).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
+			ui.Text(t.title).Style(style.FontSize(k.bodySize()), k.wholeLines(1), style.MinWidth(0))
+			ui.Text(sub).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), k.wholeLines(1))
 		})
 		s.iconButton("home-hide-"+t.key, "close", locales.HomeEditHide(t.title), false, 16).OnClick(func() {
 			t.set(true)
@@ -266,10 +266,10 @@ func (s *shell) homeTileHiddenRow(t homeToggle) {
 	c := ui.Current()
 	k := &s.lk
 	sub := homeSourceLabel(t.source)
-	ui.Row().Key("home-hidden-"+t.key).Style(style.Height(56), style.PaddingStart(16), style.PaddingEnd(8), style.Gap(12)).Children(func() {
+	ui.Row().Key("home-hidden-"+t.key).Style(k.arrangedRow([]string{sub}), style.PaddingStart(16), style.PaddingEnd(8), style.Gap(12)).Children(func() {
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
-			ui.Text(t.title).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.SingleLine(true), style.MinWidth(0))
-			ui.Text(sub).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
+			ui.Text(t.title).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), k.wholeLines(1), style.MinWidth(0))
+			ui.Text(sub).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), k.wholeLines(1))
 		})
 		s.button("home-show-"+t.key, locales.HomeEditShow(), false).Label(locales.HomeEditShowTitle(t.title)).OnClick(func() {
 			t.set(false)
@@ -303,7 +303,7 @@ func (s *shell) arrangeRow(a arrangement, i int, e settings.Arranged, label stri
 	k := &s.lk
 	// gripping is whether the grip, on phones, drags the row.
 	gripping := ui.NewSignal(false)
-	row := ui.Row().Key(a.list+"-row-"+e.Key).Style(style.Height(rowHeight(sub)), style.PaddingEnd(8), style.Radius(k.radiusSm), style.Background(k.surface2),
+	row := ui.Row().Key(a.list+"-row-"+e.Key).Style(k.arrangedRow(sub), style.PaddingEnd(8), style.Radius(k.radiusSm), style.Background(k.surface2),
 		s.hover(style.Background(k.surface2.Mix(k.text, 0.06))), style.When(gripping.Get, style.Opacity(0.4))).Label(label).Focusable()
 	s.keepsClear(row)
 	if onPhone {
@@ -340,7 +340,7 @@ func (s *shell) arrangeRow(a arrangement, i int, e settings.Arranged, label stri
 	}
 	row.Children(func() {
 		if onPhone {
-			grip := ui.Box().Key(a.list+"-grip-"+e.Key).Style(style.Width(44), style.Height(rowHeight(sub)), style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Cursor(style.CursorGrab),
+			grip := ui.Box().Key(a.list+"-grip-"+e.Key).Style(style.Width(44), style.Height(k.rowHeight(sub)), style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Cursor(style.CursorGrab),
 				style.When(gripping.Get, style.Background(k.surface3), style.Radius(k.radiusSm)))
 			// A finger moving on it drags at once, without holding it first,
 			// as what drags along the way the page scrolls does.
@@ -351,9 +351,9 @@ func (s *shell) arrangeRow(a arrangement, i int, e settings.Arranged, label stri
 			s.grip()
 		}
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
-			ui.Text(e.Title).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.MinWidth(0))
+			ui.Text(e.Title).Style(style.FontSize(k.bodySize()), k.wholeLines(1), style.MinWidth(0))
 			for _, line := range sub {
-				ui.Text(line).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
+				ui.Text(line).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), k.wholeLines(1))
 			}
 		})
 		// The button keeps the focus, not the row, so OK again moves it on.
@@ -399,11 +399,11 @@ func (s *shell) moveButtons(key string, i, n int, step func(by int)) {
 // anything.
 func (s *shell) arrangeHiddenRow(a arrangement, e settings.Arranged, sub []string) {
 	k := &s.lk
-	ui.Row().Key(a.list+"-hidden-"+e.Key).Style(style.Height(rowHeight(sub)), style.PaddingStart(16), style.PaddingEnd(8), style.Gap(12)).Children(func() {
+	ui.Row().Key(a.list+"-hidden-"+e.Key).Style(k.arrangedRow(sub), style.PaddingStart(16), style.PaddingEnd(8), style.Gap(12)).Children(func() {
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
-			ui.Text(e.Title).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.SingleLine(true), style.MinWidth(0))
+			ui.Text(e.Title).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), k.wholeLines(1), style.MinWidth(0))
 			for _, line := range sub {
-				ui.Text(line).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
+				ui.Text(line).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), k.wholeLines(1))
 			}
 		})
 		s.button(a.list+"-show-"+e.Key, locales.HomeEditShow(), false).Label(locales.HomeEditShowTitle(e.Title)).OnClick(func() {
@@ -413,12 +413,21 @@ func (s *shell) arrangeHiddenRow(a arrangement, e settings.Arranged, sub []strin
 }
 
 // rowHeight is the height of a row of an arranged list with the lines sub
-// under its title: 56, and 72 for two.
-func rowHeight(sub []string) float32 {
+// under its title: 56, and 72 for two, or more for larger text.
+func (k *look) rowHeight(sub []string) float32 {
 	if len(sub) > 1 {
-		return 72
+		return k.tall(72, k.bodySize(), k.smallSize(), k.smallSize())
 	}
-	return 56
+	return k.tall(56, k.bodySize(), k.smallSize())
+}
+
+// arrangedRow gives a row of an arranged list its height (rowHeight), and more
+// where its lines go on over others, as large text does.
+func (k *look) arrangedRow(sub []string) style.Attr {
+	if k.large() {
+		return style.Of(style.MinHeight(k.rowHeight(sub)), style.PaddingY(6))
+	}
+	return style.Height(k.rowHeight(sub))
 }
 
 // grip is the dots that tell a row drags.

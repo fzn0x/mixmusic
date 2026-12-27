@@ -178,7 +178,10 @@ what each of these gets.
   the release made for their system, or a smaller delta from the version
   before. Each is signed with MixMusic's key, whose public half is built
   into the app: a file whose signature doesn't match is never installed.
-  The new version runs once MixMusic restarts.
+  The new version runs once MixMusic restarts. A version that needs a
+  newer system than the one before it names its files anew, so that no
+  copy on an older system installs it: MixMusic then says so, and opens
+  the version's page for you to download it once.
 - **When GitHub's download address fails.** MixMusic first reads the
   update's feed at GitHub's address of the latest release's files. When
   that fails, as when GitHub answers a 504 Gateway Timeout, it asks
@@ -190,7 +193,8 @@ what each of these gets.
   way: the check for a new version already asks GitHub's API.
 - **Copies that can't replace their own files**, the `.deb`, the `.rpm`,
   the AppImage and the Flatpak, still look for new versions, and offer the
-  new version's file for you to install.
+  new version's file for you to install, or its page when its files are
+  named anew.
 
 ### yt-dlp and the JavaScript runtime
 

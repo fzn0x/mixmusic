@@ -4785,6 +4785,7 @@
   "updatesBuildPacman": "AUR-paketti",
   "updatesBuildPortable": "siirrettävä",
   "updatesBuildRpm": ".rpm-paketti",
+  "updatesByHand": "MixMusic ei voi asentaa tätä versiota itse: lataa se sen sivulta, joka kertoo, missä järjestelmissä se toimii. Kirjastosi ja asetuksesi säilyvät.",
   "updatesCantReplace": "tämä MixMusicin kopio ei voi korvata omia tiedostojaan: lataa sen sijaan uusi versio",
   "updatesCheckAbout": "Käynnistyksessä ja muutaman tunnin välein GitHubin julkaisuista.{asks}{last}",
   "updatesCheckAgain": "tarkista uudelleen",

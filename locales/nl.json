@@ -4785,6 +4785,7 @@
   "updatesBuildPacman": "AUR-pakket",
   "updatesBuildPortable": "draagbaar",
   "updatesBuildRpm": ".rpm-pakket",
+  "updatesByHand": "MixMusic kan deze versie niet zelf installeren: download hem van zijn pagina, waar staat op welke systemen hij werkt. Je bibliotheek en instellingen blijven.",
   "updatesCantReplace": "deze kopie van MixMusic kan haar eigen bestanden niet vervangen: download in plaats daarvan de nieuwe versie",
   "updatesCheckAbout": "Bij het starten en om de paar uur, uit de releases op GitHub.{asks}{last}",
   "updatesCheckAgain": "opnieuw controleren",

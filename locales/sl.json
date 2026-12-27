@@ -4785,6 +4785,7 @@
   "updatesBuildPacman": "paket AUR",
   "updatesBuildPortable": "prenosna",
   "updatesBuildRpm": "paket .rpm",
+  "updatesByHand": "MixMusic te različice ne more namestiti sam: prenesite jo z njene strani, ki pove, v katerih sistemih deluje. Vaša knjižnica in nastavitve ostanejo.",
   "updatesCantReplace": "ta izvod MixMusic ne more zamenjati lastnih datotek: namesto tega prenesite novo različico",
   "updatesCheckAbout": "Ob zagonu in vsakih nekaj ur, iz izdaj na GitHubu.{asks}{last}",
   "updatesCheckAgain": "preveri znova",

@@ -388,9 +388,12 @@ func buildName(kind string) (name string, ok bool) {
 	return "", false
 }
 
+// updatesOf is whether this copy updates itself, and how. Tests set it.
+var updatesOf = func(s *shell) app.UpdateStatus { return s.svc.System.Updates() }
+
 // releaseRow tells whether a newer version is out, and installs it, or
-// offers its download where this copy can't replace itself; once one is
-// installed, it restarts MixMusic.
+// offers its download where this copy can't replace itself, or finds none
+// of its files in the release; once one is installed, it restarts MixMusic.
 func (s *shell) releaseRow(u app.UpdateStatus) {
 	// An iPhone's copy has its updates from outside MixMusic (noReleases).
 	if u.Kind == "ios" {
@@ -424,14 +427,15 @@ func (s *shell) releaseRow(u app.UpdateStatus) {
 	case rel.Newer:
 		date, err := time.Parse(time.RFC3339, rel.Date)
 		dated := err == nil
+		itself := installsItself(u, rel)
 		var describe string
 		switch {
-		case dated && !u.Enabled:
-			describe = locales.UpdatesOutSinceHow(date.Local(), replacing(u.Kind, rel.File))
+		case dated && !itself:
+			describe = locales.UpdatesOutSinceHow(date.Local(), byHand(u, rel))
 		case dated:
 			describe = locales.UpdatesOutSince(date.Local())
-		case !u.Enabled:
-			describe = replacing(u.Kind, rel.File)
+		case !itself:
+			describe = byHand(u, rel)
 		}
 		// A TV's row is found by the address's words too, as the address is.
 		rowWords := words
@@ -443,8 +447,9 @@ func (s *shell) releaseRow(u app.UpdateStatus) {
 			if rel.Page != "" {
 				s.button("release-notes", locales.UpdatesWhatsNew(), false).OnClick(func() { s.openExternal(rel.Page) })
 			}
+			address, download := downloadOf(u, rel)
 			switch {
-			case u.Enabled:
+			case itself:
 				label := locales.UpdatesInstallVersion(rel.Version)
 				switch {
 				case s.updating && s.updateTotal > 0:
@@ -455,9 +460,9 @@ func (s *shell) releaseRow(u app.UpdateStatus) {
 				s.button("release-install", label, true).Disabled(s.updating).OnClick(func() {
 					s.installUpdate()
 				})
-			case rel.Download != "" && !onTVBuild():
-				s.button("release-download", downloadLabel(u.Kind), true).OnClick(func() {
-					s.openExternal(rel.Download)
+			case address != "" && !onTVBuild():
+				s.button("release-download", download, true).OnClick(func() {
+					s.openExternal(address)
 				})
 			}
 		}, rowWords)
@@ -483,8 +488,11 @@ var onTVBuild = func() bool { return tvBuild }
 // tells where that fails: a TV mostly has no browser, and a computer may
 // have no default one (#1291).
 func (s *shell) openExternal(address string) {
-	go func() { s.opened(s.svc.System.OpenExternal(address)) }()
+	go func() { s.opened(openAddress(s, address)) }()
 }
+
+// openAddress opens a web page in the default browser. Tests set it.
+var openAddress = func(s *shell, address string) error { return s.svc.System.OpenExternal(address) }
 
 // opened tells the user where opening an address failed, from any
 // goroutine.
@@ -556,6 +564,45 @@ func downloadLabel(kind string) string {
 	return locales.UpdatesDownloadAny()
 }
 
+// installsItself tells whether the copy of u puts rel in its own place:
+// it can replace itself, and the release has the update files for it.
+func installsItself(u app.UpdateStatus, rel app.Release) bool { return u.Enabled && !rel.ByHand }
+
+// byHand tells how rel takes the place of the copy of u, which doesn't
+// install it itself.
+func byHand(u app.UpdateStatus, rel app.Release) string {
+	if u.Enabled || fromPage(u, rel) {
+		return locales.UpdatesByHand()
+	}
+	return replacing(u.Kind, rel.File)
+}
+
+// fromPage tells whether the copy of u, which a file of each release
+// replaces, finds none of its files in rel, as when they are named anew for
+// a newer system than its own: the release's page has them all, and tells
+// the systems they run on (#1810).
+func fromPage(u app.UpdateStatus, rel app.Release) bool {
+	if rel.Download != "" {
+		return false
+	}
+	switch u.Kind {
+	case "installer", "portable", "app", "archive", "deb", "rpm", "appimage", "flatpak":
+		return true
+	}
+	return u.Enabled
+}
+
+// downloadOf is the address of rel's download for the copy of u, which
+// doesn't install it itself, and its button's label: the release's page
+// where the copy finds none of its files (fromPage), and "" when there is
+// nothing to download.
+func downloadOf(u app.UpdateStatus, rel app.Release) (address, label string) {
+	if fromPage(u, rel) {
+		return rel.Page, locales.UpdatesDownloadAny()
+	}
+	return rel.Download, downloadLabel(u.Kind)
+}
+
 // replacing tells how file, a release's download, takes the place of a
 // copy of kind, which can't replace itself.
 func replacing(kind, file string) string {
@@ -613,7 +660,8 @@ func replacing(kind, file string) string {
 }
 
 // updateOffer offers a new version: to install it, where this copy
-// replaces itself, or else to download the file that replaces it.
+// replaces itself and the release has its update file, or else to download
+// the file that replaces it.
 func (s *shell) updateOffer() {
 	k := &s.lk
 	dialogOf(s.offering, func(offer *app.Release, open *ui.Signal[bool]) {
@@ -624,7 +672,7 @@ func (s *shell) updateOffer() {
 // offerDialog is the dialog of offer, while open: its body and its actions
 // follow the download as it goes (touch).
 func (s *shell) offerDialog(k *look, offer *app.Release, open *ui.Signal[bool]) {
-	u := s.svc.System.Updates()
+	u := updatesOf(s)
 	// Closed, by Escape, while it doesn't download, it is put off.
 	ui.Watch(open.Get, func(on, was bool) {
 		if !on && was && !s.updating {
@@ -639,10 +687,10 @@ func (s *shell) offerDialog(k *look, offer *app.Release, open *ui.Signal[bool]) 
 				ui.Text(offer.Notes).Style(style.FontSize(k.bodySize()), style.MaxLines(8), style.MaxWidth(520))
 			}
 			var hint string
-			if u.Enabled {
+			if installsItself(u, *offer) {
 				hint = locales.UpdateOfferHaveAuto(s.svc.System.Info().Version)
 			} else {
-				hint = locales.UpdateOfferHave(s.svc.System.Info().Version, replacing(u.Kind, offer.File))
+				hint = locales.UpdateOfferHave(s.svc.System.Info().Version, byHand(u, *offer))
 			}
 			ui.Text(hint).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(520))
 			if offer.Download != "" && onTVBuild() {
@@ -681,14 +729,15 @@ func (s *shell) offerDialog(k *look, offer *app.Release, open *ui.Signal[bool]) 
 		s.dialogButton("offer-later", locales.UpdateOfferLater(), false).AutoFocus().OnClick(func() {
 			s.dismissOffer(false)
 		})
+		address, download := downloadOf(u, *offer)
 		switch {
-		case u.Enabled:
+		case installsItself(u, *offer):
 			s.dialogButton("offer-install", locales.UpdateOfferInstall(offer.Version), true).OnClick(func() {
 				s.installUpdate()
 			})
-		case offer.Download != "" && !onTVBuild():
-			s.dialogButton("offer-download", downloadLabel(u.Kind), true).OnClick(func() {
-				s.openExternal(offer.Download)
+		case address != "" && !onTVBuild():
+			s.dialogButton("offer-download", download, true).OnClick(func() {
+				s.openExternal(address)
 			})
 		}
 	}
@@ -728,9 +777,21 @@ func (s *shell) installUpdate() {
 			s.touch()
 			if err != nil {
 				s.tell(noticeOf(err))
+				if errors.Is(err, app.ErrByHand) {
+					s.offerByHand()
+				}
 				return
 			}
 			s.updated = version
 		})
 	}()
+}
+
+// offerByHand offers the version that just came out in place of the one
+// whose install failed, as this copy can't install it: About asks for it
+// again, and the offer has its download.
+func (s *shell) offerByHand() {
+	s.refetch("release")
+	s.offer = s.svc.System.UpdateOffer()
+	s.offering.Set(s.offer)
 }

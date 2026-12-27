@@ -4784,6 +4784,7 @@
   "updatesBuildPacman": "AUR पॅकेज",
   "updatesBuildPortable": "पोर्टेबल",
   "updatesBuildRpm": ".rpm पॅकेज",
+  "updatesByHand": "MixMusic ही आवृत्ती स्वतः इंस्टॉल करू शकत नाही: ती कोणत्या सिस्टिमवर चालते हे सांगणाऱ्या तिच्या पेजवरून डाउनलोड करा. तुमची लायब्ररी आणि सेटिंग्ज राहतात.",
   "updatesCantReplace": "MixMusic ची ही प्रत स्वतःच्या फाइल्स बदलू शकत नाही: त्याऐवजी नवीन आवृत्ती डाउनलोड करा",
   "updatesCheckAbout": "सुरुवातीला आणि दर काही तासांनी, GitHub वरील रिलीजमधून.{asks}{last}",
   "updatesCheckAgain": "पुन्हा तपासा",

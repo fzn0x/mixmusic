@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -13,6 +14,7 @@ import (
 
 	"github.com/egoist/mygo"
 	"github.com/fzn0x/mixmusic/internal/store"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 func TestNewerVersion(t *testing.T) {
@@ -258,6 +260,70 @@ func TestLatestRelease(t *testing.T) {
 	}
 }
 
+// TestReleaseByHand tells a release whose update files are named for a
+// newer system than this copy looks for, as 0.5.15's were for 0.5.14's
+// (#1810), from one that has this copy's, and from one whose update files
+// aren't there yet.
+func TestReleaseByHand(t *testing.T) {
+	own := "update-" + updateTarget(runtime.GOOS, "arm64") + ".json"
+	for _, c := range []struct {
+		name  string
+		files []string
+		want  bool
+	}{
+		{"this copy's file", []string{"SHA256SUMS", own, "update-plan9-arm64.json"}, false},
+		{"other files alone", []string{"SHA256SUMS", "update-plan9-arm64.json"}, true},
+		{"no update file yet", []string{"SHA256SUMS", "mixmusic-9.9.9-windows-arm64-setup.exe"}, false},
+	} {
+		var assets []string
+		for _, f := range c.files {
+			assets = append(assets, `{"name": "`+f+`", "browser_download_url": "https://example.com/`+f+`"}`)
+		}
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			w.Write([]byte(`{"tag_name": "v9.9.9", "assets": [` + strings.Join(assets, ",") + `]}`))
+		}))
+		r, err := latestRelease(context.Background(), srv.Client(), srv.URL, "installer", "arm64", "0.5.14")
+		srv.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if r.ByHand != c.want {
+			t.Errorf("%s: ByHand = %v, want %v", c.name, r.ByHand, c.want)
+		}
+	}
+}
+
+// TestInstallFindsNoFile tells a copy whose install failed that the newest
+// version, out since it was offered an older one, has no update file for
+// it, and offers that version in its place, with its page (#1810). Where
+// the release has none at all yet, the first failure stands.
+func TestInstallFindsNoFile(t *testing.T) {
+	files := ""
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Write([]byte(`{"tag_name": "v9.9.9", "html_url": "https://example.com/v9.9.9", "assets": [` + files + `]}`))
+	}))
+	defer srv.Close()
+	defer func(was string) { releasesAPI = was }(releasesAPI)
+	releasesAPI = srv.URL
+	a := &App{opts: Options{Version: "0.5.14"}, offer: &Release{Version: "0.5.17"}}
+	sys := &System{a}
+	failed := errors.New("GET update.json: 404 Not Found")
+	if _, err := a.checkTagged(context.Background(), failed); !errors.Is(err, failed) || errors.Is(err, ErrByHand) {
+		t.Errorf("with no update file yet, the install fails with %v", err)
+	}
+	if o := sys.UpdateOffer(); o == nil || o.Version != "0.5.17" {
+		t.Errorf("with no update file yet, the offer is %+v", o)
+	}
+	files = `{"name": "update-plan9-arm64.json", "browser_download_url": "https://example.com/u"}`
+	_, err := a.checkTagged(context.Background(), failed)
+	if !errors.Is(err, ErrByHand) || !errors.Is(err, failed) || ErrorWords(err) != locales.UpdatesByHand() {
+		t.Errorf("without this copy's file, the install fails with %v, which says %q", err, ErrorWords(err))
+	}
+	if o := sys.UpdateOffer(); o == nil || o.Version != "9.9.9" || !o.ByHand || o.Page != "https://example.com/v9.9.9" {
+		t.Errorf("without this copy's file, the offer is %+v", o)
+	}
+}
+
 // TestLatestReleaseRefusesBetas: a pre-release, as the betas of beta.yml
 // are, is never offered as the newest version (#1281).
 func TestLatestReleaseRefusesBetas(t *testing.T) {
@@ -365,6 +431,7 @@ func TestDecideUpdate(t *testing.T) {
 		{"asks", newer, updatePrefs{AutomaticChecks: &on}, "", true, updateOffer},
 		{"installs without asking", newer, updatePrefs{AutomaticDownloads: true}, "", true, updateInstall},
 		{"offers a copy that cannot install", newer, updatePrefs{AutomaticDownloads: true}, "", false, updateOffer},
+		{"offers a version without its update file", Release{Version: "0.5.0", Newer: true, ByHand: true}, updatePrefs{AutomaticDownloads: true}, "", true, updateOffer},
 		{"installed already", newer, updatePrefs{}, "0.5.0", true, updateNothing},
 		{"newer than the one installed", newer, updatePrefs{}, "0.4.1", true, updateOffer},
 		{"skipped", newer, updatePrefs{SkippedVersion: "0.5.0"}, "", true, updateNothing},

@@ -4785,6 +4785,7 @@
   "updatesBuildPacman": "חבילת AUR",
   "updatesBuildPortable": "ניידת",
   "updatesBuildRpm": "חבילת .rpm",
+  "updatesByHand": "MixMusic לא יכולה להתקין את הגרסה הזו בעצמה: יש להוריד אותה מהדף שלה, שמציין באילו מערכות היא פועלת. הספרייה וההגדרות שלך נשארות.",
   "updatesCantReplace": "העותק הזה של MixMusic לא יכול להחליף את הקבצים של עצמו: במקום זאת, יש להוריד את הגרסה החדשה",
   "updatesCheckAbout": "בהפעלה ובכל כמה שעות, מהגרסאות ב-GitHub.{asks}{last}",
   "updatesCheckAgain": "בדיקה מחדש",

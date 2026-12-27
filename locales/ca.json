@@ -4785,6 +4785,7 @@
   "updatesBuildPacman": "paquet d’AUR",
   "updatesBuildPortable": "portàtil",
   "updatesBuildRpm": "paquet .rpm",
+  "updatesByHand": "MixMusic no pot instal·lar aquesta versió per si sol: baixa-la de la seva pàgina, que diu en quins sistemes funciona. La teva biblioteca i la configuració es queden.",
   "updatesCantReplace": "aquesta còpia de MixMusic no pot substituir els seus propis fitxers: baixa la versió nova",
   "updatesCheckAbout": "A l’inici i cada poques hores, a partir de les versions de GitHub.{asks}{last}",
   "updatesCheckAgain": "torna a comprovar",

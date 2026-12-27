@@ -4785,6 +4785,7 @@
   "updatesBuildPacman": "AUR paketas",
   "updatesBuildPortable": "nešiojama",
   "updatesBuildRpm": ".rpm paketas",
+  "updatesByHand": "MixMusic negali pati įdiegti šios versijos: atsisiųskite ją iš jos puslapio, kuriame nurodyta, kuriose sistemose ji veikia. Jūsų biblioteka ir nustatymai lieka.",
   "updatesCantReplace": "ši MixMusic kopija negali pakeisti savo failų: verčiau atsisiųskite naują versiją",
   "updatesCheckAbout": "Paleidžiant ir kas kelias valandas, iš GitHub leidimų.{asks}{last}",
   "updatesCheckAgain": "patikrinti iš naujo",

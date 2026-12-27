@@ -4784,6 +4784,7 @@
   "updatesBuildPacman": "AUR paketi",
   "updatesBuildPortable": "portativ",
   "updatesBuildRpm": ".rpm paketi",
+  "updatesByHand": "MixMusic bu versiyanı özü quraşdıra bilmir: onu hansı sistemlərdə işlədiyini deyən səhifəsindən endirin. Kitabxananız və ayarlarınız qalır.",
   "updatesCantReplace": "MixMusic'in bu nüsxəsi öz fayllarını əvəz edə bilmir: əvəzində yeni versiyanı endirin",
   "updatesCheckAbout": "Başlanğıcda və hər neçə saatdan bir, GitHub'dakı buraxılışlardan.{asks}{last}",
   "updatesCheckAgain": "yenidən yoxla",

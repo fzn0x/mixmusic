@@ -4784,6 +4784,7 @@
   "updatesBuildPacman": "kifurushi cha AUR",
   "updatesBuildPortable": "inayobebeka",
   "updatesBuildRpm": "kifurushi cha .rpm",
+  "updatesByHand": "MixMusic haiwezi kusakinisha toleo hili yenyewe: lipakue kutoka ukurasa wake, unaoeleza linafanya kazi kwenye mifumo gani. Maktaba yako na mipangilio yako vinabaki.",
   "updatesCantReplace": "nakala hii ya MixMusic haiwezi kubadilisha faili zake yenyewe: badala yake, pakua toleo jipya",
   "updatesCheckAbout": "Wakati wa kuanza na kila baada ya saa chache, kutoka kwenye matoleo kwenye GitHub.{asks}{last}",
   "updatesCheckAgain": "angalia tena",

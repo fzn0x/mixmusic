@@ -4785,6 +4785,7 @@
   "updatesBuildPacman": "حزمة AUR",
   "updatesBuildPortable": "محمول",
   "updatesBuildRpm": "حزمة rpm.",
+  "updatesByHand": "لا يستطيع MixMusic تثبيت هذا الإصدار بنفسه: نزّله من صفحته، التي تذكر الأنظمة التي يعمل عليها. تبقى مكتبتك وإعداداتك.",
   "updatesCantReplace": "لا تستطيع نسخة MixMusic هذه استبدال ملفاتها: نزّل الإصدار الجديد بدلًا من ذلك",
   "updatesCheckAbout": "عند البدء وكل بضع ساعات، من إصدارات GitHub.{asks}{last}",
   "updatesCheckAgain": "التحقق مرة أخرى",

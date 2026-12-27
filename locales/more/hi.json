@@ -4784,6 +4784,7 @@
   "updatesBuildPacman": "AUR पैकेज",
   "updatesBuildPortable": "पोर्टेबल",
   "updatesBuildRpm": ".rpm पैकेज",
+  "updatesByHand": "MixMusic यह संस्करण खुद इंस्टॉल नहीं कर सकता: इसे इसके पेज से डाउनलोड करें, जो बताता है कि यह किन सिस्टम पर चलता है। आपकी लाइब्रेरी और सेटिंग बनी रहती हैं।",
   "updatesCantReplace": "MixMusic की यह कॉपी अपनी फ़ाइलें खुद नहीं बदल सकती: इसके बजाय नया संस्करण डाउनलोड करें",
   "updatesCheckAbout": "शुरू होने पर और हर कुछ घंटों में, GitHub पर रिलीज़ से।{asks}{last}",
   "updatesCheckAgain": "फिर से जाँचें",

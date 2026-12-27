@@ -4785,6 +4785,7 @@
   "updatesBuildPacman": "AUR 套件",
   "updatesBuildPortable": "可攜式",
   "updatesBuildRpm": ".rpm 套件",
+  "updatesByHand": "MixMusic 無法自行安裝此版本：請從它的頁面下載，頁面上寫明了它可在哪些系統上執行。你的音樂庫和設定會保留。",
   "updatesCantReplace": "這份 MixMusic 無法取代自己的檔案：請改為下載新版本",
   "updatesCheckAbout": "啟動時以及每隔幾個小時，會從 GitHub 上的發行版本檢查。{asks}{last}",
   "updatesCheckAgain": "再次檢查",

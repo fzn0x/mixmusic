@@ -4784,6 +4784,7 @@
   "updatesBuildPacman": "የAUR ጥቅል",
   "updatesBuildPortable": "ተንቀሳቃሽ",
   "updatesBuildRpm": ".rpm ጥቅል",
+  "updatesByHand": "MixMusic ይህን ስሪት በራሱ መጫን አይችልም፦ በየትኞቹ ሲስተሞች ላይ እንደሚሠራ ከሚናገረው ገጹ ያውርዱት። ቤተ-መጻሕፍትዎና ቅንብሮችዎ ይቀራሉ።",
   "updatesCantReplace": "ይህ የMixMusic ቅጂ የራሱን ፋይሎች መተካት አይችልም፦ በምትኩ አዲሱን ስሪት ያውርዱ",
   "updatesCheckAbout": "ሲጀምርና በየጥቂት ሰዓታት፣ በGitHub ላይ ካሉ ልቀቶች።{asks}{last}",
   "updatesCheckAgain": "እንደገና ፈትሽ",

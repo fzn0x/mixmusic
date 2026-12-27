@@ -4784,6 +4784,7 @@
   "updatesBuildPacman": "fakitin AUR",
   "updatesBuildPortable": "mai ɗaukuwa",
   "updatesBuildRpm": "fakitin .rpm",
+  "updatesByHand": "MixMusic ba zai iya shigar da wannan sigar da kansa ba: zazzage ta daga shafinta, wanda ke faɗin tsarin da take aiki a kansu. Ɗakin waƙoƙinka da saitunanka suna nan.",
   "updatesCantReplace": "wannan kwafin MixMusic ba zai iya maye gurbin fayilolinsa ba: maimakon haka, zazzage sabuwar sigar",
   "updatesCheckAbout": "A farawa da kuma bayan kowane ƴan saʼoʼi, daga fitarwa a GitHub.{asks}{last}",
   "updatesCheckAgain": "sake dubawa",

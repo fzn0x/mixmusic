@@ -74379,6 +74379,28 @@ func (msgs Messages) UpdatesBuildRpm() string {
 	return Catalog.Format(msgs.locale, "updatesBuildRpm", nil)
 }
 
+// UpdatesByHand says "MixMusic can't install this version by itself: download it from its page, which tells the systems it runs on. Your li…"
+// in the language the app shows.
+//
+// In Settings › About under a new version, in the window that offers it,
+// and as a toast: the release has no update file for this copy, as MixMusic
+// came to need a newer version of the system. A button beside it opens the
+// release's page on GitHub, or its download.
+func UpdatesByHand() string {
+	return Catalog.Say("updatesByHand", nil)
+}
+
+// UpdatesByHand says "MixMusic can't install this version by itself: download it from its page, which tells the systems it runs on. Your li…"
+// in the language of msgs.
+//
+// In Settings › About under a new version, in the window that offers it,
+// and as a toast: the release has no update file for this copy, as MixMusic
+// came to need a newer version of the system. A button beside it opens the
+// release's page on GitHub, or its download.
+func (msgs Messages) UpdatesByHand() string {
+	return Catalog.Format(msgs.locale, "updatesByHand", nil)
+}
+
 // UpdatesCantReplace says "this copy of MixMusic can't replace its own files: download the new version instead"
 // in the language the app shows.
 //

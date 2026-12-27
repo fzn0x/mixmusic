@@ -2270,6 +2270,7 @@
   "loudnessEven": "Volume uniforme",
   "loudnessEvenDesc": "Porta i brani a un unico livello, in base alla misura di YouTube per ciascuno, ai tag del file stesso o alla misura di MixMusic, così nessuno spicca: quelli forti si abbassano, quelli a basso volume si alzano, di 6 dB al massimo.",
   "loudnessEvenDescSpotify": "Porta i brani a un unico livello, in base alla misura di YouTube per ciascuno, ai tag del file stesso o alla misura di MixMusic, così nessuno spicca: quelli forti si abbassano, quelli a basso volume si alzano, di 6 dB al massimo. Spotify riproduce i propri brani al proprio volume.",
+  "loudnessEvenOff": " Disattivalo per sentire ogni brano al suo volume originale, senza normalizzazione del volume.",
   "loudnessLevel": "Livello di volume",
   "loudnessLevelDesc": "Il livello, in LKFS, a cui si portano i brani. Un livello più basso abbassa più brani, e di più. Uno più alto ne alza di più, di 6 dB al massimo.",
   "loudnessLevelling": "Livellamento del volume",

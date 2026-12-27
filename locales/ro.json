@@ -2270,6 +2270,7 @@
   "loudnessEven": "Volum uniform",
   "loudnessEvenDesc": "Aduce piesele la un singur nivel, după măsurarea YouTube pentru fiecare, după etichetele fișierului însuși sau după măsurarea MixMusic, ca niciuna să nu iasă în evidență: cele tari sunt reduse, iar cele line sunt ridicate cu cel mult 6 dB.",
   "loudnessEvenDescSpotify": "Aduce piesele la un singur nivel, după măsurarea YouTube pentru fiecare, după etichetele fișierului însuși sau după măsurarea MixMusic, ca niciuna să nu iasă în evidență: cele tari sunt reduse, iar cele line sunt ridicate cu cel mult 6 dB. Spotify își redă piesele la volumul lui sonor.",
+  "loudnessEvenOff": " Dezactivează-l ca să auzi fiecare piesă la volumul ei original, fără normalizarea volumului.",
   "loudnessLevel": "Nivel de volum",
   "loudnessLevelDesc": "Nivelul, în LKFS, la care sunt aduse piesele. Un nivel mai scăzut reduce mai multe piese și mai mult. Unul mai ridicat ridică mai multe piese, cu cel mult 6 dB.",
   "loudnessLevelling": "Egalizarea volumului",

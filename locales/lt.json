@@ -2270,6 +2270,7 @@
   "loudnessEven": "Vienodas garsumas",
   "loudnessEvenDesc": "Suveda takelius į vieną lygį pagal YouTube kiekvieno jų matavimą, paties failo žymas arba MixMusic atliktą jo matavimą, kad nė vienas neišsiskirtų: garsūs patildomi, tylūs pagarsinami ne daugiau nei 6 dB.",
   "loudnessEvenDescSpotify": "Suveda takelius į vieną lygį pagal YouTube kiekvieno jų matavimą, paties failo žymas arba MixMusic atliktą jo matavimą, kad nė vienas neišsiskirtų: garsūs patildomi, tylūs pagarsinami ne daugiau nei 6 dB. Spotify savo takelius groja savo garsumu.",
+  "loudnessEvenOff": " Išjunkite, kad kiekvieną dainą girdėtumėte jos pradiniu garsumu, be garsumo normalizavimo.",
   "loudnessLevel": "Garsumo lygis",
   "loudnessLevelDesc": "Lygis LKFS, iki kurio suvedami takeliai. Žemesnis lygis patildo daugiau takelių ir stipriau. Aukštesnis pagarsina daugiau takelių, ne daugiau nei 6 dB.",
   "loudnessLevelling": "Garsumo išlyginimas",

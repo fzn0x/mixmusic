@@ -2270,6 +2270,7 @@
   "loudnessEven": "Pantay na lakas",
   "loudnessEvenDesc": "Dinadala ang mga track sa iisang antas, ayon sa sukat ng YouTube sa bawat isa, sa mga tag mismo ng file, o sa sukat ng MixMusic dito, para walang bumulaga: hinihinaan ang mga malakas, itinataas ang mga mahina nang hanggang 6 dB lang.",
   "loudnessEvenDescSpotify": "Dinadala ang mga track sa iisang antas, ayon sa sukat ng YouTube sa bawat isa, sa mga tag mismo ng file, o sa sukat ng MixMusic dito, para walang bumulaga: hinihinaan ang mga malakas, itinataas ang mga mahina nang hanggang 6 dB lang. Pinapatugtog ng Spotify ang sarili nitong mga track sa sarili nitong lakas.",
+  "loudnessEvenOff": " I-off ito para marinig ang bawat kanta sa orihinal nitong lakas, nang walang loudness normalization.",
   "loudnessLevel": "Antas ng lakas",
   "loudnessLevelDesc": "Ang antas, sa LKFS, na pinagdadalhan ng mga track. Mas mababang antas, mas maraming track ang hinihinaan at mas malaki. Mas mataas na antas, mas maraming track ang itinataas, hanggang 6 dB lang.",
   "loudnessLevelling": "Pagpapantay ng volume",

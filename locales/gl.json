@@ -2270,6 +2270,7 @@
   "loudnessEven": "Sonoridade uniforme",
   "loudnessEvenDesc": "Leva as cancións a un só nivel, segundo a medida de YouTube de cada unha, as etiquetas do propio ficheiro ou a medida de MixMusic, para que ningunha destaque: as fortes báixanse e as baixas súbense, 6 dB como máximo.",
   "loudnessEvenDescSpotify": "Leva as cancións a un só nivel, segundo a medida de YouTube de cada unha, as etiquetas do propio ficheiro ou a medida de MixMusic, para que ningunha destaque: as fortes báixanse e as baixas súbense, 6 dB como máximo. Spotify reproduce as súas propias cancións coa súa propia sonoridade.",
+  "loudnessEvenOff": " Desactívao para escoitar cada canción ao seu volume orixinal, sen normalización do volume.",
   "loudnessLevel": "Nivel de sonoridade",
   "loudnessLevelDesc": "O nivel, en LKFS, ao que se levan as cancións. Un nivel máis baixo baixa máis cancións e máis. Un máis alto sobe máis cancións, 6 dB como máximo.",
   "loudnessLevelling": "Nivelación do volume",

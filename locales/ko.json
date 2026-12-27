@@ -2270,6 +2270,7 @@
   "loudnessEven": "균일한 음량",
   "loudnessEvenDesc": "YouTube가 측정한 곡별 음량, 파일 자체의 태그, 또는 MixMusic의 측정값을 기준으로 곡을 하나의 수준으로 맞춰 튀는 곡이 없게 합니다. 큰 곡은 낮추고, 조용한 곡은 최대 6 dB까지 높입니다.",
   "loudnessEvenDescSpotify": "YouTube가 측정한 곡별 음량, 파일 자체의 태그, 또는 MixMusic의 측정값을 기준으로 곡을 하나의 수준으로 맞춰 튀는 곡이 없게 합니다. 큰 곡은 낮추고, 조용한 곡은 최대 6 dB까지 높입니다. Spotify는 자체 음량으로 곡을 재생합니다.",
+  "loudnessEvenOff": " 끄면 음량 정규화 없이 모든 곡을 원래 음량으로 들을 수 있습니다.",
   "loudnessLevel": "음량 수준",
   "loudnessLevelDesc": "곡을 맞추는 기준 수준으로, 단위는 LKFS입니다. 수준이 낮을수록 더 많은 곡을 더 크게 낮추고, 높을수록 더 많은 곡을 최대 6 dB까지 높입니다.",
   "loudnessLevelling": "음량 평준화",

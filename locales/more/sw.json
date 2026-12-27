@@ -2270,6 +2270,7 @@
   "loudnessEven": "Sauti iliyosawazishwa",
   "loudnessEvenDesc": "Huleta nyimbo kwenye kiwango kimoja, kutokana na kipimo cha YouTube cha kila wimbo, lebo za faili lenyewe au kipimo cha MixMusic, ili hakuna unaojitokeza: hupunguza zenye sauti kubwa, huongeza zenye sauti ndogo kwa hadi 6 dB.",
   "loudnessEvenDescSpotify": "Huleta nyimbo kwenye kiwango kimoja, kutokana na kipimo cha YouTube cha kila wimbo, lebo za faili lenyewe au kipimo cha MixMusic, ili hakuna unaojitokeza: hupunguza zenye sauti kubwa, huongeza zenye sauti ndogo kwa hadi 6 dB. Spotify hucheza nyimbo zake kwa ukubwa wake wa sauti.",
+  "loudnessEvenOff": " Izime ili kusikia kila wimbo kwa sauti yake ya asili, bila kusawazisha sauti.",
   "loudnessLevel": "Kiwango cha sauti",
   "loudnessLevelDesc": "Kiwango, katika LKFS, ambacho nyimbo huletwa hadi. Kiwango cha chini hupunguza nyimbo nyingi zaidi, na kwa kiasi kikubwa. Kiwango cha juu huongeza nyimbo nyingi zaidi, kwa hadi 6 dB.",
   "loudnessLevelling": "Usawazishaji wa sauti",

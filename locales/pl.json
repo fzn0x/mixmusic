@@ -2270,6 +2270,7 @@
   "loudnessEven": "Wyrównana głośność",
   "loudnessEvenDesc": "Sprowadza utwory do jednego poziomu, według pomiaru YouTube dla każdego, tagów samego pliku albo pomiaru MixMusic, żeby żaden nie wybijał się z tła: głośne ścisza, a ciche podgłaśnia o najwyżej 6 dB.",
   "loudnessEvenDescSpotify": "Sprowadza utwory do jednego poziomu, według pomiaru YouTube dla każdego, tagów samego pliku albo pomiaru MixMusic, żeby żaden nie wybijał się z tła: głośne ścisza, a ciche podgłaśnia o najwyżej 6 dB. Spotify odtwarza swoje utwory z własną głośnością.",
+  "loudnessEvenOff": " Wyłącz, aby słyszeć każdy utwór z jego oryginalną głośnością, bez normalizacji głośności.",
   "loudnessLevel": "Poziom głośności",
   "loudnessLevelDesc": "Poziom w LKFS, do którego sprowadzane są utwory. Niższy poziom ścisza więcej utworów i mocniej. Wyższy podgłaśnia więcej utworów, o najwyżej 6 dB.",
   "loudnessLevelling": "Wyrównywanie głośności",

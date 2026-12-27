@@ -2270,6 +2270,7 @@
   "loudnessEven": "Ühtlane valjus",
   "loudnessEvenDesc": "Toob lood ühele tasemele, YouTube'i mõõtmise, faili enda siltide või MixMusicu mõõtmise järgi, et ükski ei hüppaks esile: valjud tehakse vaiksemaks, vaiksed valjemaks kuni 6 dB võrra.",
   "loudnessEvenDescSpotify": "Toob lood ühele tasemele, YouTube'i mõõtmise, faili enda siltide või MixMusicu mõõtmise järgi, et ükski ei hüppaks esile: valjud tehakse vaiksemaks, vaiksed valjemaks kuni 6 dB võrra. Spotify mängib oma lugusid oma valjusega.",
+  "loudnessEvenOff": " Lülita see välja, et kuulda iga lugu selle algse valjusega, ilma valjuse normaliseerimiseta.",
   "loudnessLevel": "Valjuse tase",
   "loudnessLevelDesc": "Tase LKFS-ides, milleni lood viiakse. Madalam tase vaigistab rohkem lugusid ja rohkem. Kõrgem teeb rohkem lugusid valjemaks, kuni 6 dB võrra.",
   "loudnessLevelling": "Helitugevuse ühtlustamine",

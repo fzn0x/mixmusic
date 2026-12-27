@@ -2270,6 +2270,7 @@
   "loudnessEven": "Ujednačena glasnoća",
   "loudnessEvenDesc": "Dovodi skladbe na jednu razinu, prema YouTubeovoj mjeri svake od njih, prema oznakama same datoteke ili prema MixMusicovoj mjeri, tako da nijedna ne iskače: glasne stišava, a tihe pojačava najviše za 6 dB.",
   "loudnessEvenDescSpotify": "Dovodi skladbe na jednu razinu, prema YouTubeovoj mjeri svake od njih, prema oznakama same datoteke ili prema MixMusicovoj mjeri, tako da nijedna ne iskače: glasne stišava, a tihe pojačava najviše za 6 dB. Spotify reproducira vlastite skladbe vlastitom glasnoćom.",
+  "loudnessEvenOff": " Isključite je da biste svaku pjesmu čuli u izvornoj glasnoći, bez normalizacije glasnoće.",
   "loudnessLevel": "Razina glasnoće",
   "loudnessLevelDesc": "Razina u LKFS-u na koju se skladbe dovode. Niža razina stišava više skladbi i jače. Viša pojačava više skladbi, najviše za 6 dB.",
   "loudnessLevelling": "Izravnavanje glasnoće",

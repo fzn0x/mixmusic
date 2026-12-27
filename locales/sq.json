@@ -2270,6 +2270,7 @@
   "loudnessEven": "Volum i njëtrajtshëm",
   "loudnessEvenDesc": "I sjell këngët në një nivel, sipas matjes së YouTube për secilën, etiketave të vetë skedarit ose matjes së MixMusic, që asnjë të mos spikasë: të fortat i ul, ndërsa të qetat i ngre me më së shumti 6 dB.",
   "loudnessEvenDescSpotify": "I sjell këngët në një nivel, sipas matjes së YouTube për secilën, etiketave të vetë skedarit ose matjes së MixMusic, që asnjë të mos spikasë: të fortat i ul, ndërsa të qetat i ngre me më së shumti 6 dB. Spotify i luan këngët e veta me volumin e vet.",
+  "loudnessEvenOff": " Çaktivizojeni për ta dëgjuar çdo këngë me volumin e saj origjinal, pa normalizim të volumit.",
   "loudnessLevel": "Niveli i volumit",
   "loudnessLevelDesc": "Niveli, në LKFS, te i cili sillen këngët. Një nivel më i ulët ul më shumë këngë dhe më tepër. Një nivel më i lartë ngre më shumë këngë, me më së shumti 6 dB.",
   "loudnessLevelling": "Barazimi i volumit",

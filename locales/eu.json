@@ -2270,6 +2270,7 @@
   "loudnessEven": "Ozentasun berdina",
   "loudnessEvenDesc": "Pistak maila bakar batera eramaten ditu, YouTube-k bakoitzari neurtutakoaren arabera, fitxategiaren etiketen arabera edo MixMusic-ek neurtutakoaren arabera, bat ere nabarmentzen ez dadin: ozenak jaisten ditu, eta baxuak igo, gehienez 6 dB.",
   "loudnessEvenDescSpotify": "Pistak maila bakar batera eramaten ditu, YouTube-k bakoitzari neurtutakoaren arabera, fitxategiaren etiketen arabera edo MixMusic-ek neurtutakoaren arabera, bat ere nabarmentzen ez dadin: ozenak jaisten ditu, eta baxuak igo, gehienez 6 dB. Spotify-k bere pistak bere ozentasunean erreproduzitzen ditu.",
+  "loudnessEvenOff": " Desaktibatu hau kanta bakoitza jatorrizko bolumenean entzuteko, ozentasunaren normalizaziorik gabe.",
   "loudnessLevel": "Ozentasun-maila",
   "loudnessLevelDesc": "Pistak eramaten diren maila, LKFS unitatetan. Maila baxuagoak pista gehiago jaisten ditu, eta gehiago. Altuagoak pista gehiago igotzen ditu, gehienez 6 dB.",
   "loudnessLevelling": "Bolumen-berdinketa",

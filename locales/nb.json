@@ -2270,6 +2270,7 @@
   "loudnessEven": "Jevn lydstyrke",
   "loudnessEvenDesc": "Bringer låter til ett nivå, ut fra YouTubes mål for hver av dem, filens egne tagger eller MixMusics mål for den, så ingen stikker seg ut: høye skrus ned, og stille skrus opp med høyst 6 dB.",
   "loudnessEvenDescSpotify": "Bringer låter til ett nivå, ut fra YouTubes mål for hver av dem, filens egne tagger eller MixMusics mål for den, så ingen stikker seg ut: høye skrus ned, og stille skrus opp med høyst 6 dB. Spotify spiller sine egne låter med sin egen lydstyrke.",
+  "loudnessEvenOff": " Slå det av for å høre hver låt med dens opprinnelige lydstyrke, uten normalisering av lydstyrken.",
   "loudnessLevel": "Lydstyrkenivå",
   "loudnessLevelDesc": "Nivået, i LKFS, som låter bringes til. Et lavere nivå skrur ned flere låter, og mer. Et høyere skrur opp flere, med høyst 6 dB.",
   "loudnessLevelling": "Jevning av volum",

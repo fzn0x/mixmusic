@@ -2270,6 +2270,7 @@
   "loudnessEven": "均一なラウドネス",
   "loudnessEvenDesc": "YouTubeによる各曲の測定値、ファイル自身のタグ、またはMixMusicの測定値をもとに、曲を同じレベルにそろえて、突出しないようにします。大きい曲は下げ、小さい曲は最大6 dBまで上げます。",
   "loudnessEvenDescSpotify": "YouTubeによる各曲の測定値、ファイル自身のタグ、またはMixMusicの測定値をもとに、曲を同じレベルにそろえて、突出しないようにします。大きい曲は下げ、小さい曲は最大6 dBまで上げます。Spotifyの曲は、Spotify自身のラウドネスで再生されます。",
+  "loudnessEvenOff": "オフにすると、ラウドネスの正規化（ノーマライズ）なしで、どの曲も元の音量で再生されます。",
   "loudnessLevel": "ラウドネスレベル",
   "loudnessLevelDesc": "曲をそろえる先のレベルです。単位はLKFSです。低いレベルほど多くの曲を大きく下げ、高いレベルほど多くの曲を上げます。上げる幅は最大6 dBです。",
   "loudnessLevelling": "音量の平準化",

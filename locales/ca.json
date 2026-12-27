@@ -2270,6 +2270,7 @@
   "loudnessEven": "Volum uniforme",
   "loudnessEvenDesc": "Porta les cançons a un mateix nivell, segons la mesura que YouTube fa de cadascuna, les etiquetes del mateix fitxer o la mesura que MixMusic en fa, perquè cap destaqui: les fortes es baixen i les baixes es pugen, com a màxim 6 dB.",
   "loudnessEvenDescSpotify": "Porta les cançons a un mateix nivell, segons la mesura que YouTube fa de cadascuna, les etiquetes del mateix fitxer o la mesura que MixMusic en fa, perquè cap destaqui: les fortes es baixen i les baixes es pugen, com a màxim 6 dB. Spotify reprodueix les seves cançons amb el seu propi volum.",
+  "loudnessEvenOff": " Desactiva-ho per escoltar cada cançó al seu volum original, sense normalització del volum.",
   "loudnessLevel": "Nivell de volum",
   "loudnessLevelDesc": "El nivell, en LKFS, al qual es porten les cançons. Un nivell més baix en baixa més i més. Un de més alt en puja més, com a màxim 6 dB.",
   "loudnessLevelling": "Anivellament del volum",

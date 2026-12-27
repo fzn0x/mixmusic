@@ -2270,6 +2270,7 @@
   "loudnessEven": "Enakomerna glasnost",
   "loudnessEvenDesc": "Skladbe izenači na eno raven, glede na meritev YouTube za vsako, lastne oznake datoteke ali meritev MixMusic, da nobena ne izstopa: glasne zmanjša, tihe pa ojača za največ 6 dB.",
   "loudnessEvenDescSpotify": "Skladbe izenači na eno raven, glede na meritev YouTube za vsako, lastne oznake datoteke ali meritev MixMusic, da nobena ne izstopa: glasne zmanjša, tihe pa ojača za največ 6 dB. Spotify svoje skladbe predvaja z lastno glasnostjo.",
+  "loudnessEvenOff": " Izklopite jo, če želite vsako skladbo slišati v izvirni glasnosti, brez normalizacije glasnosti.",
   "loudnessLevel": "Raven glasnosti",
   "loudnessLevelDesc": "Raven v LKFS, na katero se skladbe izenačijo. Nižja raven zmanjša več skladb in bolj. Višja ojača več skladb, a za največ 6 dB.",
   "loudnessLevelling": "Izravnava glasnosti",

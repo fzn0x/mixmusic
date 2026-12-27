@@ -2270,6 +2270,7 @@
   "loudnessEven": "Egyenletes hangerő",
   "loudnessEvenDesc": "A számokat egy szintre hozza, a YouTube mérése, a fájl saját címkéi vagy a MixMusic mérése alapján, így egyik sem emelkedik ki: a hangosakat halkítja, a halkakat legfeljebb 6 dB-lel hangosítja.",
   "loudnessEvenDescSpotify": "A számokat egy szintre hozza, a YouTube mérése, a fájl saját címkéi vagy a MixMusic mérése alapján, így egyik sem emelkedik ki: a hangosakat halkítja, a halkakat legfeljebb 6 dB-lel hangosítja. A Spotify a saját számait a saját hangerején játssza.",
+  "loudnessEvenOff": " Kapcsolja ki, ha minden dalt az eredeti hangerején, hangerő-normalizálás nélkül szeretne hallani.",
   "loudnessLevel": "Hangerőszint",
   "loudnessLevelDesc": "A szint LKFS-ben, amelyre a számokat hozza. Az alacsonyabb szint több számot halkít, és jobban. A magasabb több számot hangosít, legfeljebb 6 dB-lel.",
   "loudnessLevelling": "Hangerő-kiegyenlítés",

@@ -2270,6 +2270,7 @@
   "loudnessEven": "Âm lượng đồng đều",
   "loudnessEvenDesc": "Đưa các bài hát về cùng một mức, dựa trên số đo của YouTube cho từng bài, thẻ của chính tệp hoặc số đo của MixMusic, để không bài nào nổi bật quá mức: bài lớn tiếng được hạ xuống, bài nhỏ tiếng được nâng lên tối đa 6 dB.",
   "loudnessEvenDescSpotify": "Đưa các bài hát về cùng một mức, dựa trên số đo của YouTube cho từng bài, thẻ của chính tệp hoặc số đo của MixMusic, để không bài nào nổi bật quá mức: bài lớn tiếng được hạ xuống, bài nhỏ tiếng được nâng lên tối đa 6 dB. Spotify phát các bài của nó ở độ lớn riêng.",
+  "loudnessEvenOff": " Tắt đi để nghe mỗi bài hát ở âm lượng gốc, không chuẩn hóa âm lượng.",
   "loudnessLevel": "Mức âm lượng",
   "loudnessLevelDesc": "Mức, tính bằng LKFS, mà các bài hát được đưa về. Mức thấp hạ nhiều bài hơn và hạ sâu hơn. Mức cao nâng nhiều bài hơn, tối đa 6 dB.",
   "loudnessLevelling": "Cân chỉnh âm lượng",

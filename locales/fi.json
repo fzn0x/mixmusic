@@ -2270,6 +2270,7 @@
   "loudnessEven": "Tasainen äänekkyys",
   "loudnessEvenDesc": "Tuo kappaleet yhteen tasoon YouTuben jokaisesta mittaaman arvon, tiedoston omien tunnisteiden tai MixMusicin mittauksen perusteella, jotta mikään ei erotu: kovat hiljennetään ja hiljaiset vahvistetaan enintään 6 dB.",
   "loudnessEvenDescSpotify": "Tuo kappaleet yhteen tasoon YouTuben jokaisesta mittaaman arvon, tiedoston omien tunnisteiden tai MixMusicin mittauksen perusteella, jotta mikään ei erotu: kovat hiljennetään ja hiljaiset vahvistetaan enintään 6 dB. Spotify toistaa omat kappaleensa omalla äänekkyydellään.",
+  "loudnessEvenOff": " Poista se käytöstä, jos haluat kuulla jokaisen kappaleen alkuperäisellä äänenvoimakkuudella, ilman äänekkyyden normalisointia.",
   "loudnessLevel": "Äänekkyystaso",
   "loudnessLevelDesc": "Taso LKFS-yksiköissä, johon kappaleet tuodaan. Matalampi taso hiljentää useampia kappaleita ja enemmän. Korkeampi vahvistaa useampia kappaleita, enintään 6 dB.",
   "loudnessLevelling": "Äänenvoimakkuuden tasaus",

@@ -2270,6 +2270,7 @@
   "loudnessEven": "Jednotná hlasitost",
   "loudnessEvenDesc": "Srovná skladby na jednu úroveň podle měření hlasitosti každé z nich na YouTube, podle značek samotného souboru nebo podle měření MixMusic, aby žádná nevyčnívala: hlasité ztiší, tiché zesílí nejvýše o 6 dB.",
   "loudnessEvenDescSpotify": "Srovná skladby na jednu úroveň podle měření hlasitosti každé z nich na YouTube, podle značek samotného souboru nebo podle měření MixMusic, aby žádná nevyčnívala: hlasité ztiší, tiché zesílí nejvýše o 6 dB. Spotify přehrává své skladby s vlastní hlasitostí.",
+  "loudnessEvenOff": " Vypněte ji, chcete-li slyšet každou skladbu v původní hlasitosti, bez normalizace hlasitosti.",
   "loudnessLevel": "Úroveň hlasitosti",
   "loudnessLevelDesc": "Úroveň v LKFS, na kterou se skladby srovnají. Nižší úroveň ztiší více skladeb a výrazněji. Vyšší jich více zesílí, nejvýše o 6 dB.",
   "loudnessLevelling": "Vyrovnání hlasitosti",

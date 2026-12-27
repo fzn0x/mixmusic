@@ -37867,6 +37867,30 @@ func (msgs Messages) LoudnessEvenDescSpotify() string {
 	return Catalog.Format(msgs.locale, "loudnessEvenDescSpotify", nil)
 }
 
+// LoudnessEvenOff says " Turn it off to hear every song at its original volume, without loudness normalization."
+// in the language the app shows.
+//
+// In Settings › Playback › Sound, after loudnessEvenDesc or
+// loudnessEvenDescSpotify, with the space before it where the language has
+// one: what turning Even loudness off does. Use the words by which the
+// language names loudness normalization, as people search the settings for
+// them.
+func LoudnessEvenOff() string {
+	return Catalog.Say("loudnessEvenOff", nil)
+}
+
+// LoudnessEvenOff says " Turn it off to hear every song at its original volume, without loudness normalization."
+// in the language of msgs.
+//
+// In Settings › Playback › Sound, after loudnessEvenDesc or
+// loudnessEvenDescSpotify, with the space before it where the language has
+// one: what turning Even loudness off does. Use the words by which the
+// language names loudness normalization, as people search the settings for
+// them.
+func (msgs Messages) LoudnessEvenOff() string {
+	return Catalog.Format(msgs.locale, "loudnessEvenOff", nil)
+}
+
 // LoudnessLevel says "Loudness level"
 // in the language the app shows.
 //

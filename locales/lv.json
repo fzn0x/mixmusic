@@ -2270,6 +2270,7 @@
   "loudnessEven": "Vienmērīgs skaļums",
   "loudnessEvenDesc": "Nogādā dziesmas līdz vienam līmenim pēc YouTube mērījuma katrai dziesmai, faila paša tagiem vai MixMusic veiktā mērījuma, lai neviena neizceltos: skaļās tiek pieklusinātas, klusās pastiprinātas ne vairāk kā par 6 dB.",
   "loudnessEvenDescSpotify": "Nogādā dziesmas līdz vienam līmenim pēc YouTube mērījuma katrai dziesmai, faila paša tagiem vai MixMusic veiktā mērījuma, lai neviena neizceltos: skaļās tiek pieklusinātas, klusās pastiprinātas ne vairāk kā par 6 dB. Spotify savas dziesmas atskaņo ar savu skaļumu.",
+  "loudnessEvenOff": " Izslēdz to, lai katru dziesmu dzirdētu tās sākotnējā skaļumā, bez skaļuma normalizācijas.",
   "loudnessLevel": "Skaļuma līmenis",
   "loudnessLevelDesc": "Līmenis LKFS, līdz kuram tiek nogādātas dziesmas. Zemāks līmenis pieklusina vairāk dziesmu un spēcīgāk. Augstāks pastiprina vairāk dziesmu, ne vairāk kā par 6 dB.",
   "loudnessLevelling": "Skaļuma izlīdzināšana",

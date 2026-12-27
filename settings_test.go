@@ -379,6 +379,7 @@ func TestAppearance(t *testing.T) {
 // and that Spotify's own tracks keep their loudness.
 func TestEvenLoudness(t *testing.T) {
 	const line = "Brings tracks to one level, from YouTube's measure of each, or a file's own tags or MixMusic's measure of it, so none jumps out: loud ones are turned down, quiet ones up by 6 dB at most."
+	const off = " Turn it off to hear every song at its original volume, without loudness normalization."
 	const spotify = " Spotify plays its own tracks at its own loudness."
 	s := newTestShell(t)
 	tt := testerOf(t, s, 1280, 3200)
@@ -386,8 +387,8 @@ func TestEvenLoudness(t *testing.T) {
 		mode settings.SpotifyPlayback
 		says string
 	}{
-		{settings.SpotifyPlaybackMatch, line},
-		{settings.SpotifyPlaybackConnect, line + spotify},
+		{settings.SpotifyPlaybackMatch, line + off},
+		{settings.SpotifyPlaybackConnect, line + off + spotify},
 	} {
 		mode, says := c.mode, c.says
 		st := s.svc.Preferences.Get()
@@ -397,7 +398,7 @@ func TestEvenLoudness(t *testing.T) {
 		}
 		s.refresh()
 		show(s, tt, "/settings/playback")
-		if !tt.HasText(says) || says == line && tt.HasText(spotify[1:]) {
+		if !tt.HasText(says) || says == line+off && tt.HasText(spotify[1:]) {
 			t.Errorf("with Spotify %s, the row doesn't say %q: %q", mode, says, tt.Texts())
 		}
 	}
@@ -410,7 +411,10 @@ func TestEvenLoudness(t *testing.T) {
 	// The row's title shows "Even loudness" too: the switch is to its
 	// right, beside the title or halfway down the row.
 	title, _ := tt.Find("Even loudness")
-	desc, _ := tt.Find(line + spotify)
+	desc, ok := tt.Find(line + off + spotify)
+	if !ok {
+		t.Fatalf("the row doesn't say what turning it off does: %q", tt.Texts())
+	}
 	for x := title.X + title.W; x < 1280 && s.svc.Preferences.Get().Loudness; x += 6 {
 		for _, y := range []float32{title.Y + title.H/2, (title.Y + desc.Y + desc.H) / 2} {
 			if s.svc.Preferences.Get().Loudness {

@@ -75,7 +75,7 @@ func soundNotes(t *testing.T, s *shell, tt *ui.Tester, name string, sp app.Spoti
 	signedInAs(s, sp)
 	tt.Frame()
 	for _, note := range [][2]string{
-		{locales.LoudnessEvenDesc(), locales.LoudnessEvenDescSpotify()},
+		{evenDescription(false), evenDescription(true)},
 		{locales.SkipSilenceDesc(), locales.SkipSilenceDescSpotify()},
 	} {
 		want, not := note[0], note[1]

@@ -2270,6 +2270,7 @@
   "loudnessEven": "Kekerasan suara merata",
   "loudnessEvenDesc": "Membawa lagu ke satu tingkat, berdasarkan ukuran YouTube untuk tiap lagu, tag file itu sendiri, atau ukuran MixMusic, agar tidak ada yang mencolok: yang keras diturunkan, yang pelan dinaikkan paling banyak 6 dB.",
   "loudnessEvenDescSpotify": "Membawa lagu ke satu tingkat, berdasarkan ukuran YouTube untuk tiap lagu, tag file itu sendiri, atau ukuran MixMusic, agar tidak ada yang mencolok: yang keras diturunkan, yang pelan dinaikkan paling banyak 6 dB. Spotify memutar lagunya sendiri dengan kekerasan suaranya sendiri.",
+  "loudnessEvenOff": " Matikan untuk mendengar setiap lagu pada volume aslinya, tanpa normalisasi kekerasan suara.",
   "loudnessLevel": "Tingkat kekerasan suara",
   "loudnessLevelDesc": "Tingkat, dalam LKFS, tempat lagu dibawa. Tingkat lebih rendah menurunkan lebih banyak lagu dan lebih jauh. Tingkat lebih tinggi menaikkan lebih banyak lagu, paling banyak 6 dB.",
   "loudnessLevelling": "Penyetaraan volume",

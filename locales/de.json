@@ -2270,6 +2270,7 @@
   "loudnessEven": "Gleichmäßige Lautstärke",
   "loudnessEvenDesc": "Bringt Titel auf einen Pegel, nach der Messung von YouTube für jeden, nach den Tags der Datei selbst oder nach der Messung von MixMusic, damit keiner heraussticht: Laute werden gesenkt, leise um höchstens 6 dB angehoben.",
   "loudnessEvenDescSpotify": "Bringt Titel auf einen Pegel, nach der Messung von YouTube für jeden, nach den Tags der Datei selbst oder nach der Messung von MixMusic, damit keiner heraussticht: Laute werden gesenkt, leise um höchstens 6 dB angehoben. Spotify spielt seine eigenen Titel mit seiner eigenen Lautstärke.",
+  "loudnessEvenOff": " Schalte es aus, um jeden Titel in seiner ursprünglichen Lautstärke zu hören, ohne Lautstärkenormalisierung.",
   "loudnessLevel": "Lautstärkepegel",
   "loudnessLevelDesc": "Der Pegel in LKFS, auf den Titel gebracht werden. Ein niedrigerer Pegel senkt mehr Titel und stärker. Ein höherer hebt mehr Titel an, um höchstens 6 dB.",
   "loudnessLevelling": "Dynamikausgleich",

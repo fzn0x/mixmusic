@@ -2270,6 +2270,7 @@
   "loudnessEven": "Kenyaringan sekata",
   "loudnessEvenDesc": "Membawa lagu kepada satu aras, berdasarkan ukuran YouTube bagi setiap lagu, atau tag fail itu sendiri atau ukuran MixMusic terhadapnya, supaya tiada yang tiba-tiba terlalu kuat: yang kuat direndahkan, yang perlahan dinaikkan paling banyak 6 dB.",
   "loudnessEvenDescSpotify": "Membawa lagu kepada satu aras, berdasarkan ukuran YouTube bagi setiap lagu, atau tag fail itu sendiri atau ukuran MixMusic terhadapnya, supaya tiada yang tiba-tiba terlalu kuat: yang kuat direndahkan, yang perlahan dinaikkan paling banyak 6 dB. Spotify memainkan lagunya sendiri pada kenyaringannya sendiri.",
+  "loudnessEvenOff": " Matikannya untuk mendengar setiap lagu pada kelantangan asalnya, tanpa penormalan kenyaringan.",
   "loudnessLevel": "Aras kenyaringan",
   "loudnessLevelDesc": "Aras, dalam LKFS, yang menjadi sasaran lagu. Aras lebih rendah merendahkan lebih banyak lagu dan lebih jauh. Aras lebih tinggi menaikkan lebih banyak lagu, paling banyak 6 dB.",
   "loudnessLevelling": "Perataan kelantangan",

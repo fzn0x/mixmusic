@@ -11075,6 +11075,10 @@
   "@loudnessEvenDescSpotify": {
     "description": "loudnessEvenDesc, while Spotify plays Spotify's tracks itself: the same sentence, then one that says Spotify keeps its own loudness for them."
   },
+  "loudnessEvenOff": " Turn it off to hear every song at its original volume, without loudness normalization.",
+  "@loudnessEvenOff": {
+    "description": "In Settings › Playback › Sound, after loudnessEvenDesc or loudnessEvenDescSpotify, with the space before it where the language has one: what turning Even loudness off does. Use the words by which the language names loudness normalization, as people search the settings for them."
+  },
   "loudnessLevel": "Loudness level",
   "@loudnessLevel": {
     "description": "In Settings › Playback › Sound, in the Even loudness row while it is on: the label of the choice of the level, in LKFS (a unit of loudness: keep it), that tracks are brought to: −20, −14, −11 or −7 LKFS."

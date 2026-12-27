@@ -2270,6 +2270,7 @@
   "loudnessEven": "Gelijke luidheid",
   "loudnessEvenDesc": "Brengt nummers naar één niveau, op basis van de meting van YouTube, de eigen tags van een bestand of de meting van MixMusic, zodat er geen uitspringt: harde nummers gaan zachter, stille gaan luider, hoogstens 6 dB.",
   "loudnessEvenDescSpotify": "Brengt nummers naar één niveau, op basis van de meting van YouTube, de eigen tags van een bestand of de meting van MixMusic, zodat er geen uitspringt: harde nummers gaan zachter, stille gaan luider, hoogstens 6 dB. Spotify speelt zijn eigen nummers af op zijn eigen luidheid.",
+  "loudnessEvenOff": " Zet het uit om elk nummer op zijn oorspronkelijke volume te horen, zonder normalisatie van de luidheid.",
   "loudnessLevel": "Luidheidsniveau",
   "loudnessLevelDesc": "Het niveau, in LKFS, waarnaar nummers worden gebracht. Bij een lager niveau gaan meer nummers omlaag, en verder. Bij een hoger niveau gaan meer nummers omhoog, hoogstens 6 dB.",
   "loudnessLevelling": "Volume nivelleren",

@@ -111,7 +111,11 @@ func TestSettingsFindMatches(t *testing.T) {
 		{"bass", []string{"Preset"}, []string{"Crossfade", "pre dB"}},
 		{"preamp", []string{"Equalizer", "pre dB"}, []string{"Preset", "Crossfade"}},
 		{palette, []string{"Command palette"}, []string{"Like what plays"}},
-		{"normalize", []string{"Volume levelling"}, []string{"Crossfade"}},
+		{"normalize", []string{"Even loudness", "Volume levelling"}, []string{"Crossfade"}},
+		// Other apps' names for turning Even loudness off (#1811).
+		{"disable loudness normalization", []string{"Even loudness"}, []string{"Volume levelling", "Crossfade"}},
+		{"louder", []string{"Even loudness"}, []string{"Crossfade"}},
+		{"drc", []string{"Even loudness"}, []string{"Crossfade"}},
 		{"surround", []string{"Play 5.1 surround when a track has it"}, []string{"Volume levelling", "Crossfade"}},
 		{"5.1", []string{"Play 5.1 surround when a track has it"}, []string{"Volume levelling", "Crossfade"}},
 		{"speakers", []string{"Play 5.1 surround when a track has it"}, []string{"Volume levelling"}},

@@ -2270,6 +2270,7 @@
   "loudnessEven": "平均音量",
   "loudnessEvenDesc": "依 YouTube 對每首曲目的量測、檔案本身的標籤或 MixMusic 的量測，將曲目調整到同一水準，避免任何一首突然變大聲：較大聲的調降，較小聲的調升，最多調升 6 dB。",
   "loudnessEvenDescSpotify": "依 YouTube 對每首曲目的量測、檔案本身的標籤或 MixMusic 的量測，將曲目調整到同一水準，避免任何一首突然變大聲：較大聲的調降，較小聲的調升，最多調升 6 dB。Spotify 以它自己的音量播放自家的曲目。",
+  "loudnessEvenOff": "關閉後，每首歌曲都以原始音量播放，不做響度標準化。",
   "loudnessLevel": "音量水準",
   "loudnessLevelDesc": "將曲目調整到的水準，單位為 LKFS。水準越低，調降的曲目越多、幅度越大；水準越高，調升的曲目越多，最多調升 6 dB。",
   "loudnessLevelling": "音量平衡",

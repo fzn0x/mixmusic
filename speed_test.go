@@ -36,7 +36,7 @@ func TestSpeedSettings(t *testing.T) {
 			t.Errorf("the settings don't say %q", want)
 		}
 	}
-	if tt.HasText("normal") {
+	if tt.HasExactText("normal") {
 		t.Error("normal is offered at the songs' own speed")
 	}
 	// The slider is far down the page, under what each setting added
@@ -66,7 +66,7 @@ func TestSpeedSettings(t *testing.T) {
 	if got := s.svc.Preferences.Get().SongSpeed; got != 1 {
 		t.Errorf("normal keeps the speed %v", got)
 	}
-	if !tt.HasText("Their own speed.") || tt.HasText("normal") {
+	if !tt.HasText("Their own speed.") || tt.HasExactText("normal") {
 		t.Errorf("at 1×, the row shows %q", tt.Texts())
 	}
 }

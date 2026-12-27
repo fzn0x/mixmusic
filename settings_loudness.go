@@ -16,28 +16,13 @@ func init() { addSettings(soundRows, 30, (*shell).loudnessRow) }
 // loudnessRow brings tracks to one level, loud ones down and quiet ones up
 // (#656), in Settings › Playback › Sound.
 func (s *shell) loudnessRow() {
-	mode := s.spotifyPlays()
-	spotify := mode == settings.SpotifyPlaybackConnect || mode == settings.SpotifyPlaybackHere && spotifyPlaysHere
-	s.row(locales.LoudnessEven(), evenDescription(spotify), func() {
+	even := locales.LoudnessEvenDesc()
+	if mode := s.spotifyPlays(); mode == settings.SpotifyPlaybackConnect || mode == settings.SpotifyPlaybackHere && spotifyPlaysHere {
+		even = locales.LoudnessEvenDescSpotify()
+	}
+	s.row(locales.LoudnessEven(), even, func() {
 		s.toggle(func(st *settings.Settings) *bool { return &st.Loudness }, locales.LoudnessEven()).Key("loudness")
 	}, "disable normalize normalization loudness volume louder quiet drc")
-}
-
-// evenDescription tells what Even loudness does, and what turning it off
-// does, before what Spotify does of the tracks it plays itself, spotify:
-// after it, the words would read as turning Spotify off.
-func evenDescription(spotify bool) string {
-	even, off := locales.LoudnessEvenDesc(), locales.LoudnessEvenOff()
-	if !spotify {
-		return even + off
-	}
-	// Every language's words for Spotify go on from those without
-	// (TestEvenLoudnessGoesOn); a translation of the user's may not.
-	with := locales.LoudnessEvenDescSpotify()
-	if plays, ok := strings.CutPrefix(with, even); ok {
-		return even + off + plays
-	}
-	return with + off
 }
 
 func init() { addSettings(soundRows, 35, (*shell).loudnessLevelRow) }

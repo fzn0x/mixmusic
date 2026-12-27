@@ -11067,17 +11067,13 @@
     "description": "The description under Keep albums' dynamics (loudnessAlbums), in Settings › Playback › Sound."
   },
   "loudnessEven": "Even loudness",
-  "loudnessEvenDesc": "Brings tracks to one level, from YouTube's measure of each, or a file's own tags or MixMusic's measure of it, so none jumps out: loud ones are turned down, quiet ones up by 6 dB at most.",
+  "loudnessEvenDesc": "Brings tracks to one level, from YouTube's measure of each, or a file's own tags or MixMusic's measure of it, so none jumps out: loud ones are turned down, quiet ones up by 6 dB at most. Turn it off to hear every song at its original volume, without loudness normalization.",
   "@loudnessEvenDesc": {
     "description": "In Settings › Playback › Sound, under the title Even loudness (loudnessEven): what the switch does. It turns tracks louder than the level down to it, and quieter ones up to it, but by 6 dB at most."
   },
-  "loudnessEvenDescSpotify": "Brings tracks to one level, from YouTube's measure of each, or a file's own tags or MixMusic's measure of it, so none jumps out: loud ones are turned down, quiet ones up by 6 dB at most. Spotify plays its own tracks at its own loudness.",
+  "loudnessEvenDescSpotify": "Brings tracks to one level, from YouTube's measure of each, or a file's own tags or MixMusic's measure of it, so none jumps out: loud ones are turned down, quiet ones up by 6 dB at most. Turn it off to hear every song at its original volume, without loudness normalization. Spotify plays its own tracks at its own loudness.",
   "@loudnessEvenDescSpotify": {
     "description": "loudnessEvenDesc, while Spotify plays Spotify's tracks itself: the same sentence, then one that says Spotify keeps its own loudness for them."
-  },
-  "loudnessEvenOff": " Turn it off to hear every song at its original volume, without loudness normalization.",
-  "@loudnessEvenOff": {
-    "description": "In Settings › Playback › Sound, after loudnessEvenDesc or loudnessEvenDescSpotify, with the space before it where the language has one: what turning Even loudness off does. Use the words by which the language names loudness normalization, as people search the settings for them."
   },
   "loudnessLevel": "Loudness level",
   "@loudnessLevel": {

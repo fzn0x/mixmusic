@@ -535,6 +535,7 @@ func TestFingerPassesFaintLyrics(t *testing.T) {
 			t.Fatalf("line %d doesn't show, %d from the one sung", c.line, c.line-sung)
 		}
 		tap(s, tt, row.Bounds.X+row.Bounds.W/2, row.Bounds.Y+row.Bounds.H/2)
+		s.settle(t, nil)
 		if at := s.p.State().Position; at < time.Duration(c.plays)*3*time.Second || at >= time.Duration(c.plays+1)*3*time.Second {
 			t.Errorf("a tap on line %d plays the song from %v", c.line, at)
 		}

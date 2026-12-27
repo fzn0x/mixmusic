@@ -22,7 +22,7 @@ func (s *shell) loudnessRow() {
 	}
 	s.row(locales.LoudnessEven(), even, func() {
 		s.toggle(func(st *settings.Settings) *bool { return &st.Loudness }, locales.LoudnessEven()).Key("loudness")
-	})
+	}, "disable normalize normalization loudness volume louder quiet drc")
 }
 
 func init() { addSettings(soundRows, 35, (*shell).loudnessLevelRow) }

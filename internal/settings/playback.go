@@ -296,7 +296,7 @@ type Playback struct {
 	// first, as speech covers the music.
 	ReadTracks bool `json:"readTracks"`
 	ReadLyrics bool `json:"readLyrics"`
-	// Volume is from 0 to 1.
+	// Volume is from 0 to 1, firstVolume at first.
 	Volume float64 `json:"volume"`
 }
 
@@ -327,7 +327,7 @@ func defaultPlayback() Playback {
 	p.Identify = defaultIdentify()
 	p.Equalizer = defaultEqualizer()
 	p.VolumeCurve = volume.Natural
-	p.Volume = 0.8
+	p.Volume = firstVolume(system)
 	return p
 }
 
@@ -340,6 +340,34 @@ func defaultSpotifyPlayback(goos string) SpotifyPlayback {
 		return SpotifyPlaybackHere
 	}
 	return SpotifyPlaybackConnect
+}
+
+// ComputerVolume is the volume of a new install on a computer, and was
+// everywhere up to 0.5.16.
+const ComputerVolume = 0.8
+
+// system is the system MixMusic runs on, whose first volume the settings
+// have. Tests set it.
+var system = runtime.GOOS
+
+// firstVolume is the volume of a new install on goos. A phone, a tablet and
+// a TV have buttons of their own for it, and a phone shows none of
+// MixMusic's, so it is full there: 0.8, 3.9 dB down, played every song
+// quieter than other apps do, with nothing to turn it up (#1811).
+func firstVolume(goos string) float64 {
+	if goos == "android" || goos == "ios" {
+		return 1
+	}
+	return ComputerVolume
+}
+
+// volumeOn is the volume v of a settings.json read on goos: a computer's
+// first volume, which nobody chose, is goos's own.
+func volumeOn(goos string, v float64) float64 {
+	if math.Abs(v-ComputerVolume) < 1e-9 {
+		return firstVolume(goos)
+	}
+	return v
 }
 
 // clean is p with every value in its range, and d's in place of values

@@ -26,6 +26,9 @@ import (
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/internal/volume"
 )
 
 // screenSize gives the size of the device's screen, in points, once MyGo
@@ -62,6 +65,8 @@ type orientationState struct {
 	// wait stops the next try to read the screen's size, while MyGo can't
 	// tell it yet.
 	wait func()
+	// full is set once fullVolume looked at the screen.
+	full bool
 }
 
 // screenWait is how long MixMusic waits before it asks for the screen's
@@ -87,9 +92,32 @@ func (s *shell) turnScreen(w, h float32) {
 		s.orient.wait = ui.Current().After(screenWait, func() { s.turnScreen(w, h) })
 		return
 	}
+	s.fullVolume(min(sw, sh))
 	s.orient.size, s.orient.stage = [2]float32{w, h}, stage
 	if o := orientationsOf(sw, sh, stage); o != s.orient.asked {
 		s.orient.asked = o
 		setOrientations(o)
 	}
+}
+
+// fullVolume turns the volume all the way up on a phone, whose screen's
+// smaller side is narrow, as MixMusic starts: it shows no slider for it, as
+// a tablet or a computer does, and what turned it down would keep it down
+// for good, as a computer's backup restored there in 0.5.15 or 0.5.16, or a
+// room's host whose volume it followed (#1811). The phone's own buttons turn
+// it down. A Spotify Connect speaker plays no louder than it did.
+func (s *shell) fullVolume(narrow int) {
+	if s.orient.full {
+		return // a foldable closed as it plays stays as loud as it was
+	}
+	s.orient.full = true
+	v := s.p.State().Volume
+	if narrow >= phoneWidth || v == 1 {
+		return
+	}
+	speaker := volume.Of(settings.ComputerVolume)
+	if v > 0 {
+		speaker = min(speaker, v)
+	}
+	s.p.FullVolume(speaker)
 }

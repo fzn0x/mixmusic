@@ -115,7 +115,7 @@ func (b *Backup) Stage(dataDir string, c Choice) (err error) {
 		}
 	}
 	if chosen(Settings) || chosen(Addons) {
-		staged, err := settingsHere(dataDir, files, chosen(Settings), chosen(Addons))
+		staged, err := settingsHere(dataDir, files, b.Manifest.System, chosen(Settings), chosen(Addons))
 		if err != nil {
 			return err
 		}
@@ -353,13 +353,13 @@ func mergeHere(dataDir, files string) error {
 	return nil
 }
 
-// settingsHere makes the settings of the folder files, a backup's, keep
-// the values of this computer's settings, of the data folder dataDir,
-// that belong to it, with the plugins here switched on, or none once the
+// settingsHere makes the settings of the folder files, a backup's made on
+// the system from, keep the values of this computer's settings, of the data
+// folder dataDir, that belong to it, with the plugins here switched on, or none once the
 // add-ons are restored: plugins come back switched off, to be trusted
 // again. With the add-ons restored but not the settings, it stages the
 // settings here with no plugin on. It tells whether it staged settings.
-func settingsHere(dataDir, files string, withSettings, withAddons bool) (bool, error) {
+func settingsHere(dataDir, files, from string, withSettings, withAddons bool) (bool, error) {
 	here := settings.Default()
 	data, err := store.ReadFile(filepath.Join(dataDir, "settings.json"))
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
@@ -390,6 +390,11 @@ func settingsHere(dataDir, files string, withSettings, withAddons bool) (bool, e
 			return false, &Error{Problem: Damaged, Entry: "settings.json", Err: err}
 		}
 		s = KeepLocal(s, here)
+		if ownVolume(from) {
+			// Full on a phone, whose buttons turn it down, it would start a
+			// computer all the way up (#1811).
+			s.Volume = here.Volume
+		}
 	}
 	if withAddons {
 		s.EnabledPlugins = []string{}
@@ -403,7 +408,7 @@ func settingsHere(dataDir, files string, withSettings, withAddons bool) (bool, e
 // whether Home's offer of a missing yt-dlp was dismissed, the colour file, the output device and the Spotify device, the network
 // settings (the proxy, the version of IP and DNS over HTTPS: a computer's
 // proxy, as 127.0.0.1:7890, would govern a phone with no row to undo it,
-// #1290), and the plugins switched on.
+// #1290), the plugins switched on, and, on a phone, the volume.
 func KeepLocal(s, here settings.Settings) settings.Settings {
 	s = keepDevice(s, here)
 	s.EnabledPlugins = slices.Clone(here.EnabledPlugins)
@@ -439,8 +444,17 @@ func keepDevice(s, here settings.Settings) settings.Settings {
 	s.Proxy, s.ProxyAddress, s.ProxyUser = here.Proxy, here.ProxyAddress, here.ProxyUser
 	s.ProxyBypass, s.ProxyDirectStreams = here.ProxyBypass, here.ProxyDirectStreams
 	s.IPVersion, s.DoH, s.DoHAddress = here.IPVersion, here.DoH, here.DoHAddress
+	// A computer's volume, turned down there, would hold a phone's down,
+	// which has no slider to turn it up again (#1811).
+	if ownVolume(runtimeGOOS) {
+		s.Volume = here.Volume
+	}
 	return s
 }
+
+// ownVolume tells whether the devices of goos, phones, tablets and TVs, set
+// their volume by buttons of their own, beside MixMusic's.
+func ownVolume(goos string) bool { return goos == "android" || goos == "ios" }
 
 // keepDeviceNow gives the settings a restore staged, at staged, this
 // device's own settings as they are in the data folder dataDir now, as

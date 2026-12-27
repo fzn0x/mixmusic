@@ -35,7 +35,8 @@ ask for them.
   library is merged with this one's for Add to my library
   (`library.MergeData`, `library.MergePlays`), and the settings keep this
   computer's folders, tools, devices and network settings, with no plugin on
-  (`backup.KeepLocal`). `restore/next/plan.json`, written last, lists the
+  (`backup.KeepLocal`), and its volume where it or the backup's device is a
+  phone, a tablet or a TV (`ownVolume`, #1811). `restore/next/plan.json`, written last, lists the
   paths it replaces. MixMusic restarts, and `main` calls `backup.Apply`
   before `app.New` opens anything: each path moves to `restore/aside`,
   and the staged one into its place; should one fail, all move back.

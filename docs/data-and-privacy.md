@@ -500,6 +500,8 @@ recent apps and open it again to swap it in.
   its yt-dlp and JavaScript runtime, its colours, its output device and
   its Spotify device, and its network settings (the proxy, the IP version
   and DNS over HTTPS), so a computer's proxy never lands on a phone.
+  A phone, a tablet or a TV keeps its own volume, and a computer that
+  restores one of theirs does too.
   Plugins come back switched off, for you to trust
   them again. Sign in to your accounts again on another computer: sign-ins
   stay in the credential store of the computer they were made on.

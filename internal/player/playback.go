@@ -252,6 +252,26 @@ func (p *Player) SetVolume(v float64) { p.do(func() { p.setVolume(v) }) }
 // count.
 func (p *Player) ChangeVolume(by float64) { p.do(func() { p.setVolume(p.s.Volume + by) }) }
 
+// DeviceAtMost has a Spotify Connect device play no louder than v, from 0 to
+// 1, until the volume is set here, or MixMusic starts again. On a phone, the
+// volume is full at first, and the phone's buttons turn down what the phone
+// plays, not a speaker elsewhere: the sleep timer's fade, which starts and
+// ends at the volume, would turn that up all the way (#1811).
+func (p *Player) DeviceAtMost(v float64) { p.do(func() { p.connect.most = v }) }
+
+// FullVolume turns the volume all the way up where nobody chose to: a
+// Spotify Connect device plays no louder than device (DeviceAtMost). A cast
+// device's volume, its own, stays.
+func (p *Player) FullVolume(device float64) {
+	p.do(func() {
+		if p.out.Stream != nil {
+			return
+		}
+		p.connect.most = device
+		p.volumeTo(1)
+	})
+}
+
 // ToggleMute mutes or unmutes.
 func (p *Player) ToggleMute() {
 	p.do(func() {
@@ -1267,10 +1287,19 @@ func (p *Player) previous() {
 	}
 }
 
+// setVolume sets the volume the user chose, a Spotify Connect device's too.
 func (p *Player) setVolume(v float64) {
 	if math.IsNaN(v) {
 		return
 	}
+	if p.out.Stream == nil {
+		p.connect.most = 0
+	}
+	p.volumeTo(v)
+}
+
+// volumeTo plays at the volume v, and keeps it in the settings.
+func (p *Player) volumeTo(v float64) {
 	v = min(max(v, 0), 1)
 	if v < 1e-9 {
 		v = 0 // the steps down, of 0.05, end a hair above it

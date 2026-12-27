@@ -720,6 +720,19 @@ lists do. The face does what a tap on the row did: it plays a track of a
 mix ordered by hand or of a computer's queue, opens a mix's tile or a
 tag, and turns a source of lyrics on or off.
 
+A phone shows no volume of MixMusic's, as its buttons set the system's, so
+the player's is full there, and a tablet's and a TV's at first
+(`firstVolume` in `internal/settings/playback.go`, #1811). Up to 0.5.16 it
+was a computer's 0.8, 3.9 dB down: a settings.json that still has it reads
+as full (`volumeOn`). A phone goes to full at each start (`fullVolume` in
+`orientation.go`), whatever a backup or a room's host left it at, and so
+does a foldable that starts folded, as its screen is a phone's then. A
+restored backup leaves the volume alone (`ownVolume` in `internal/backup`).
+A Spotify Connect device, whose volume the sleep timer's fade and the mute
+set, plays no louder for all this: 0.8 at most after each start at full,
+until the volume is set in MixMusic (`Player.DeviceAtMost`,
+`Player.FullVolume`).
+
 A phone never quits an app either: the user leaves it, and the system may
 end it in the background without a word, so that the handlers of a quit
 never run (#886). MyGo tells the app's going to the background as the

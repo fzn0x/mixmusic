@@ -16,6 +16,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/store"
 	"github.com/fzn0x/mixmusic/internal/tools"
+	"github.com/fzn0x/mixmusic/internal/volume"
 )
 
 // GoPlayer returns the native interface's player, or nil while the web
@@ -49,6 +50,7 @@ func (a *App) startGoPlayer() (*player.Player, error) {
 	if spotifyPlaysHere {
 		p.SpotifyHere(hereDevice{&a.here})
 	}
+	a.speakerAtFirst(p)
 	l := newListener()
 	a.listen.Store(l)
 	p.Subscribe(func(player.Event) { l.follow(p.State()) })
@@ -62,6 +64,15 @@ func (a *App) startGoPlayer() (*player.Player, error) {
 	}
 	a.applyEngine(a.settings.Get().Clean())
 	return p, nil
+}
+
+// speakerAtFirst has a Spotify Connect speaker that p plays on stay where a
+// computer's first volume has it, on a phone, a tablet or a TV whose own
+// volume is full, as it is at first (#1811).
+func (a *App) speakerAtFirst(p *player.Player) {
+	if onPhone && a.settings.Get().Volume == 1 {
+		p.DeviceAtMost(volume.Of(settings.ComputerVolume))
+	}
 }
 
 // applyEngine gives the engine the sound of the settings: the equalizer

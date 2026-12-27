@@ -23,13 +23,11 @@ import dev.mygo.*
 fun makeReader(): Reader = ServiceReader()
 
 private class ServiceReader : Reader {
-    private var follows: Follows? = null
-
     override fun follow(win: View, went: (Stop) -> Unit, turn: (Boolean) -> Unit) {
         val surface = surfaceOf(win)
         val parent = surface?.parent as? ViewGroup ?: throw NativeUnsupportedException()
         surface.setAccessibilityDelegate(Scrolls(turn))
-        parent.setAccessibilityDelegate(Follows(surface, went).also { follows = it })
+        parent.setAccessibilityDelegate(Follows(surface, went))
     }
 
     override fun land(win: View, x: Double, y: Double) {
@@ -42,7 +40,6 @@ private class ServiceReader : Reader {
         // A finger that explores the screen there, for a moment: the services
         // know MyGo's elements alone, whose ids it keeps.
         surface.postDelayed({
-            follows?.landing = true
             for (action in intArrayOf(MotionEvent.ACTION_HOVER_ENTER, MotionEvent.ACTION_HOVER_EXIT)) {
                 val now = SystemClock.uptimeMillis()
                 val event = MotionEvent.obtain(now, now, action, (x * density).toFloat(), (y * density).toFloat(), 0)
@@ -50,7 +47,6 @@ private class ServiceReader : Reader {
                 surface.dispatchGenericMotionEvent(event)
                 event.recycle()
             }
-            follows?.landing = false
         }, GLIDE)
     }
 }
@@ -98,10 +94,11 @@ private class Follows(private val surface: View, private val went: (Stop) -> Uni
     // once that the finger left the one before: another is set in between. Of an
     // element that went, as a line of the lyrics does, it never tells that. So
     // the reader going somewhere a while after the finger got to an element, at
-    // entered, is a swipe.
-    var landing = false
+    // entered, is a swipe. The reader may also get there only once the finger
+    // left, and is where it was till then: reached is set once it did.
     private var exploring = false
     private var another = false
+    private var reached = false
     private var entered = 0L
 
     override fun onRequestSendAccessibilityEvent(host: ViewGroup, child: View, event: AccessibilityEvent): Boolean {
@@ -109,19 +106,23 @@ private class Follows(private val surface: View, private val went: (Stop) -> Uni
             AccessibilityEvent.TYPE_VIEW_HOVER_ENTER -> {
                 another = exploring
                 exploring = true
+                reached = false
                 entered = SystemClock.uptimeMillis()
                 surface.post { another = false }
             }
             AccessibilityEvent.TYPE_VIEW_HOVER_EXIT -> {
                 if (!another) {
                     exploring = false
-                    if (!landing) tell()
+                    if (reached) tell()
                 }
                 another = false
             }
-            AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED -> if (!exploring || SystemClock.uptimeMillis() - entered > FOLLOWS) {
-                exploring = false
-                tell()
+            AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED -> {
+                reached = true
+                if (!exploring || SystemClock.uptimeMillis() - entered > FOLLOWS) {
+                    exploring = false
+                    tell()
+                }
             }
             // MyGo tells that the view changed, for which the services let go of
             // it alone: TalkBack went by where its elements were before, and

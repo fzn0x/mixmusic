@@ -34,6 +34,13 @@ func lineAt(t *testing.T, tt *ui.Tester, text string) ui.Rect {
 	return r
 }
 
+// drawnLines has the tester find the lines of a phone's lyrics as they are drawn,
+// and not their rows, which tell a screen reader the same words.
+func drawnLines(t *testing.T) {
+	lyricsRowsTell = false
+	t.Cleanup(func() { lyricsRowsTell = true })
+}
+
 // nearly tells whether a and b are within 1% of each other.
 func nearly(a, b float32) bool { return a-b < 0.01*max(a, b, 1) && b-a < 0.01*max(a, b, 1) }
 

@@ -315,6 +315,7 @@ func (s *shell) dayChart(st library.Stats) {
 			})
 			table.Style(style.Height(row*float32(min(n, 10))+k.theme.Space(8)+1), style.MaxWidth(520), style.Margin(8, 0, 0))
 			tableRows(k, table)
+			s.readsInner(table.Rows.Element)
 		})
 	})
 }

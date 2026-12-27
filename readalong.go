@@ -63,9 +63,10 @@ type readRoom struct {
 	// across is set for one that scrolls sideways: rtl, from its right.
 	across, rtl bool
 	// inner is set for one inside of another (readsInner), over for one over all
-	// the rest (readsOver), and aside for one beside the pages, which the now
-	// playing sheet covers as it does them.
-	inner, over, aside bool
+	// the rest (readsOver), options for one over those too (readsOptions), and
+	// aside for one beside the pages, which the now playing sheet covers as it
+	// does them.
+	inner, over, options, aside bool
 	// went runs as the reader goes to something in it, or nil.
 	went func()
 	// scroll is where it scrolled, and window how large its window is.
@@ -115,9 +116,13 @@ func (s *shell) readsIn(box ui.Element) { s.readRoom(readRoom{box: box}) }
 // around it: that scrolls once box is at its end.
 func (s *shell) readsInner(box ui.Element) { s.readRoom(readRoom{box: box, inner: true}) }
 
-// readsOver is readsIn of box, of a dialog or a select's options, say: while it
-// is made, nothing under it scrolls.
+// readsOver is readsIn of box, of a dialog, say: while it is made, nothing under
+// it scrolls. readsOptions is it for a select's options, which lie over a dialog
+// too.
 func (s *shell) readsOver(box ui.Element) { s.readRoom(readRoom{box: box, over: true}) }
+func (s *shell) readsOptions(box ui.Element) {
+	s.readRoom(readRoom{box: box, over: true, options: true})
+}
 
 // readsAcross is readsIn of box, which scrolls sideways, as a shelf.
 func (s *shell) readsAcross(box ui.Element) {
@@ -191,7 +196,8 @@ func (s *shell) readable(across bool) []readRoom {
 		return r.on != nil && r.on != shown || !r.over && (stage || sheet && (r.on != nil || r.aside))
 	})
 	over := slices.ContainsFunc(rooms, func(r readRoom) bool { return r.over })
-	rooms = slices.DeleteFunc(rooms, func(r readRoom) bool { return r.across != across || over && !r.over })
+	options := slices.ContainsFunc(rooms, func(r readRoom) bool { return r.options })
+	rooms = slices.DeleteFunc(rooms, func(r readRoom) bool { return r.across != across || over && !r.over || options && !r.options })
 	slices.SortStableFunc(rooms, func(a, b readRoom) int {
 		one, other := a.box.Bounds(), b.box.Bounds()
 		return cmp.Compare(one.W*one.H, other.W*other.H)
@@ -260,6 +266,9 @@ func (s *shell) readerWent(to phoneaccess.Stop) {
 			}
 		}
 	}
+	// amid is set where it is in the middle of a list inside of the next room,
+	// which has what comes before it and after it.
+	amid := false
 	for _, r := range rooms {
 		box, end := s.clearBox(r), at.Y+at.H
 		if to.Holds {
@@ -272,10 +281,16 @@ func (s *shell) readerWent(to phoneaccess.Stop) {
 		if r.page() && pinnedOver(r.on, at.Y+at.H-box.Y) {
 			return
 		}
+		if amid && at.Y-landIn >= box.Y && end+landIn <= box.Y+box.H {
+			// The page around that list would go back as the list scrolls on.
+			continue
+		}
 		// A list at its end leaves the rest to the page around it.
-		if r.turn(clearOf(at.Y, end, box.Y, box.Y+box.H)) != 0 {
+		by := clearOf(at.Y, end, box.Y, box.Y+box.H)
+		if r.turn(by) != 0 {
 			return
 		}
+		amid = by == 0
 	}
 }
 

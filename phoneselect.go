@@ -14,7 +14,7 @@ const manyOptions = 50
 // phoneSelect is MyGo's Select, look and all, made of its parts on a phone or a
 // tablet: MyGo keeps the box its own scrolls in to itself, and the options past
 // the screen's edge are nothing a screen reader gets to, unless they scroll
-// along with it (readsOver).
+// along with it (readsOptions).
 func (s *shell) phoneSelect(chosen *ui.Signal[string], options []string) ui.Element {
 	// MyGo's corners are made for a theme's Radius of 6.
 	round := func(r float32) style.Attr { return style.Radius(max(r+s.lk.theme.Radius-6, 0)) }
@@ -47,13 +47,13 @@ func (s *shell) phoneSelect(chosen *ui.Signal[string], options []string) ui.Elem
 	}
 	options = slices.Clone(options)
 	sel.Popup(func(panel ui.Element) {
-		panel.Style(style.Padding(4), round(8), style.MinWidth(max(el.Bounds().W, 160)), style.Background(style.Palette.Background), style.BorderWidth(1),
+		panel.Style(style.Padding(4), round(8), style.Background(style.Palette.Background), style.BorderWidth(1),
 			style.BorderColor(style.Palette.Border), style.Shadow(style.BoxShadow{Y: 6, Blur: 20, Color: style.RGBA(0, 0, 0, 0.16)}))
 		if len(options) > manyOptions {
-			s.readsOver(sel.Items(options, option).Element)
+			s.readsOptions(sel.Items(options, option).Element)
 			return
 		}
-		s.readsOver(panel.Style(style.Overflow(style.Scroll)))
+		s.readsOptions(panel.Style(style.Overflow(style.Scroll)))
 		for _, o := range options {
 			option(o, sel.Item(o))
 		}

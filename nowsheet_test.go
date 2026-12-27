@@ -460,6 +460,7 @@ func sheetLyricsAt(t *testing.T, sec int) (s *shell, tt *ui.Tester, at func(sec 
 // words starting where the line sung's do, and the next line sung grows
 // to its size as the song reaches it, rather than jumps.
 func TestPhoneLyricsRank(t *testing.T) {
+	drawnLines(t)
 	_, tt, at := sheetLyricsAt(t, 20)
 	box := func(n int) ui.Rect {
 		t.Helper()

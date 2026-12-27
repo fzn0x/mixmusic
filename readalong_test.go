@@ -13,6 +13,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/library"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/phoneaccess"
 	"github.com/fzn0x/mixmusic/internal/player"
@@ -34,6 +35,9 @@ type talkBack struct {
 	// rowsHold is set where nothing presses the rows, which only take the focus:
 	// the tester doesn't tell.
 	rowsHold bool
+	// rowsPress is set where something presses them, though they never take the
+	// focus.
+	rowsPress bool
 }
 
 // readWith has the window of s follow a screen reader.
@@ -51,8 +55,14 @@ func (r *talkBack) onlyHolds(a ui.AccessInfo) bool {
 		ui.RoleImage, ui.RolePopUpButton, ui.RoleTab, ui.RoleMenuButton, ui.RoleToggleButton, ui.RoleDisclosure, ui.RoleColorWell,
 		ui.RoleMenuItem, ui.RoleMenuItemCheckBox, ui.RoleMenuItemRadio:
 		return false
+	case ui.RoleGroup, ui.RoleList, ui.RoleTable:
+		return true
+	case ui.RoleListItem, ui.RoleRow:
+		if r.rowsHold || r.rowsPress {
+			return r.rowsHold
+		}
 	}
-	return a.Role == ui.RoleGroup || a.Role == ui.RoleListItem && r.rowsHold || !a.Focusable
+	return !a.Focusable
 }
 
 // shown are the elements it goes to, in order: those that show, but for groups
@@ -447,34 +457,112 @@ func TestReaderGoesThroughLyrics(t *testing.T) {
 }
 
 // TestReaderHoldsLyrics has lyrics that the reader goes on in stay there as the
-// song goes on to its next line, as they do for a finger that scrolls them.
+// song goes on to its next line, as they do for a finger that scrolls them, and
+// the reader where it is in them, in the sheet and over the whole screen. Each
+// line is read once.
 func TestReaderHoldsLyrics(t *testing.T) {
 	asDevice(t, "android", 390, 844)
 	ly := longLyrics(60, true)
-	s, tt := coverSheet(t, 390, 844, "Low Tide", ly)
-	s.phone.pageSig().Set(sheetLyrics)
-	drain(s)
-	settle(tt)
-	s.p.PlayTracks([]media.Track{testTracks[0]}, 0)
-	s.settle(t, func(st player.State) bool { return st.Playing })
-	sungAtTime(t, s, tt, time.Second)
-	r := readWith(t, s, tt)
-	r.starts(ly.Lines[1].Text)
-	for range 14 {
-		r.swipe(false)
-	}
-	was := r.places()
-	sungAtTime(t, s, tt, 4*time.Second)
-	tt.Advance(500 * time.Millisecond)
-	moved := false
-	for sc, y := range r.places() {
-		moved = moved || y > 0
-		if y != was[sc] {
-			t.Errorf("as the next line was sung, the lyrics went from %v to %v", was[sc], y)
+	for _, c := range []struct{ stage, turns bool }{{false, false}, {true, false}, {false, true}} {
+		s, tt := coverSheet(t, 390, 844, "Low Tide", ly)
+		if c.stage {
+			s.toggleStage()
+		} else {
+			s.phone.pageSig().Set(sheetLyrics)
+		}
+		drain(s)
+		settle(tt)
+		s.p.PlayTracks([]media.Track{testTracks[0]}, 0)
+		s.settle(t, func(st player.State) bool { return st.Playing })
+		sungAtTime(t, s, tt, time.Second)
+		r := readWith(t, s, tt)
+		r.rowsPress = true
+		if c.turns {
+			// By the gestures alone, as with Switch Access, which goes nowhere.
+			for range 2 {
+				s.update(func() { s.readerTurns(false) })
+				drain(s)
+				tt.Advance(time.Second)
+			}
+		} else {
+			r.starts(ly.Lines[1].Text)
+			for i := range 14 {
+				if name := r.swipe(false); name != ly.Lines[2+i].Text {
+					t.Errorf("%+v: past line %d, it read %q", c, 1+i, name)
+				}
+			}
+		}
+		was := r.places()
+		sungAtTime(t, s, tt, 4*time.Second)
+		tt.Advance(500 * time.Millisecond)
+		moved := false
+		for sc, y := range r.places() {
+			moved = moved || y > 0
+			if y != was[sc] {
+				t.Errorf("%+v: as the next line was sung, the lyrics went from %v to %v", c, was[sc], y)
+			}
+		}
+		if !moved {
+			t.Errorf("%+v: the lyrics didn't scroll along with the reader", c)
+		}
+		if !c.turns && !slices.ContainsFunc(r.shown(), func(a ui.AccessInfo) bool { return a.ID == r.at }) {
+			t.Errorf("%+v: as the next line was sung, what the reader was at went", c)
 		}
 	}
-	if !moved {
-		t.Error("the lyrics didn't scroll along with the reader")
+}
+
+// TestFingerPassesFaintLyrics taps where a line of the full-screen lyrics is too
+// far from the one sung to show, which does nothing, and one that shows, which
+// plays the song from there: the lines' rows are pressed by a screen reader alone.
+func TestFingerPassesFaintLyrics(t *testing.T) {
+	asDevice(t, "android", 390, 844)
+	ly := longLyrics(60, true)
+	s, tt := coverSheet(t, 390, 844, "Low Tide", ly)
+	s.toggleStage()
+	s.p.PlayTracks([]media.Track{testTracks[0]}, 0)
+	s.settle(t, func(st player.State) bool { return st.Playing })
+	const sung = 20
+	sungAtTime(t, s, tt, sung*3*time.Second)
+	tt.Advance(time.Second)
+	st := lyricStyleOf(s.set.LyricsStyle)
+	faint := 1
+	for st.depthAt(faint, false).opacity > 0 {
+		faint++
+	}
+	for _, c := range []struct{ line, plays int }{{sung + faint, sung}, {sung + 1, sung + 1}} {
+		row, ok := tt.AccessByRole(ui.RoleListItem, ly.Lines[c.line].Text)
+		if !ok || row.Bounds.H == 0 {
+			t.Fatalf("line %d doesn't show, %d from the one sung", c.line, c.line-sung)
+		}
+		tap(s, tt, row.Bounds.X+row.Bounds.W/2, row.Bounds.Y+row.Bounds.H/2)
+		if at := s.p.State().Position; at < time.Duration(c.plays)*3*time.Second || at >= time.Duration(c.plays+1)*3*time.Second {
+			t.Errorf("a tap on line %d plays the song from %v", c.line, at)
+		}
+	}
+}
+
+// TestReaderPresses presses an element as a screen reader does, which clicks it
+// with no pointer on it, and by a finger.
+func TestReaderPresses(t *testing.T) {
+	presses := 0
+	tt := ui.NewTester(func() {
+		readerPresses(ui.Box().Style(style.Size(100)).Focusable().AutoFocus(), func() { presses++ })
+	}, 200, 200)
+	tt.Frame()
+	finger := func() {
+		tt.FingerDown(pt(50, 50))
+		tt.FingerUp(pt(50, 50))
+		tt.Frame()
+	}
+	finger()
+	if presses != 0 {
+		t.Error("a finger pressed it")
+	}
+	tt.Key(0, ui.KeyEnter)
+	finger()
+	tt.Key(0, ui.KeyEnter)
+	if presses != 2 {
+		t.Errorf("of two presses, it took %d", presses)
 	}
 }
 
@@ -552,6 +640,55 @@ func TestReaderGoesThroughInner(t *testing.T) {
 	}
 }
 
+// TestReaderGoesThroughTables swipes through the tables of Stats, which scroll by
+// themselves in the page, and on to what is under them, and back.
+func TestReaderGoesThroughTables(t *testing.T) {
+	asDevice(t, "android", 412, 915)
+	var rows []statsRow
+	st := library.Stats{}
+	for i := range 40 {
+		rows = append(rows, statsRow{name: fmt.Sprintf("Tune %d", i), plays: 50 - i, minutes: 1040 - i})
+		st.Daily = append(st.Daily, library.DayPlays{Date: fmt.Sprintf("2026-%02d-%02d", 1+i/28, 1+i%28), Plays: 1, Minutes: 1001 + i})
+	}
+	for what, table := range map[string]func(s *shell){
+		"songs": func(s *shell) { s.statsShowAll("tracks", "Song", rows) },
+		"days":  func(s *shell) { s.dayChart(st) },
+	} {
+		s := newTestShell(t)
+		s.statsAll = map[string]bool{"tracks": true}
+		s.statsTableOpen().Set(true)
+		tt := newTester(t, s, func() {
+			s.inPage(s.newPage("/"), func() {
+				s.pageScroll(func() {
+					ui.Text("Above").Style(style.Height(40), style.NoShrink(true))
+					table(s)
+					for i := range 30 {
+						ui.Text(fmt.Sprintf("Under %d", i)).Style(style.Height(40), style.NoShrink(true))
+					}
+				})
+			})
+		}, 412, 915)
+		settle(tt)
+		r := readWith(t, s, tt)
+		r.rowsHold = true
+		r.starts("Above")
+		// Each row's minutes are its own.
+		minutes := func(name string) bool { return len(name) == 5 && strings.HasPrefix(name, "1,0") }
+		var want []string
+		for i := range 40 {
+			want = append(want, numeral(1040-i))
+		}
+		got := r.reads(false, "Under 9", minutes)
+		if !slices.Equal(got, want) {
+			t.Errorf("%s: it read %q", what, got)
+		}
+		slices.Reverse(want)
+		if got := r.reads(true, "Above", minutes); !slices.Equal(got, want) {
+			t.Errorf("%s: back, it read %q", what, got)
+		}
+	}
+}
+
 // TestReaderGoesThroughDialog swipes through a dialog whose body is longer than
 // the screen, to its last line and the buttons under it, while the page behind
 // it stays.
@@ -587,6 +724,44 @@ func TestReaderGoesThroughDialog(t *testing.T) {
 	}
 	if y := s.pageY(); page == 0 || y != page {
 		t.Errorf("the page behind it scrolled from %v to %v", page, y)
+	}
+}
+
+// TestReaderGoesThroughDialogOptions swipes through the options of a select in a
+// dialog lower than they are, on and back.
+func TestReaderGoesThroughDialogOptions(t *testing.T) {
+	asDevice(t, "android", 412, 915)
+	var options []string
+	for i := range 45 {
+		options = append(options, fmt.Sprintf("Option %d", i))
+	}
+	s := newTestShell(t)
+	open := ui.NewSignal(false)
+	testerOf(t, s, 412, 915)
+	tt := newTester(t, s, func() {
+		s.view()
+		s.dialog(open, dialogOptions{key: "low", title: "Low"}, func() {
+			s.selectOf(ui.NewSignal(options[0]), options).Label("Pick").Style(s.lk.wideField(260))
+			for i := range 8 {
+				ui.Text(fmt.Sprintf("Line %d", i)).Style(style.Height(24))
+			}
+		}, func() { s.dialogButton("done", "Done", true) })
+	}, 412, 915)
+	show(s, tt, "/")
+	open.Set(true)
+	drain(s)
+	settle(tt)
+	clickRole(t, s, tt, ui.RolePopUpButton, "Pick")
+	settle(tt)
+	r := readWith(t, s, tt)
+	r.starts(options[0])
+	if got := r.all(false); !slices.Equal(got, options[1:]) {
+		t.Errorf("past the first option, it read %q", got)
+	}
+	for i := len(options) - 2; i >= 0; i-- {
+		if name := r.swipe(true); name != options[i] {
+			t.Fatalf("back from %q, it read %q", options[i+1], name)
+		}
 	}
 }
 
@@ -716,6 +891,15 @@ func TestReaderTurnsPages(t *testing.T) {
 	second := turn(false)
 	if first == "" || second == "" || first == second {
 		t.Errorf("two turns landed on %q and %q", first, second)
+	}
+	// A swipe right after a turn, to the last song in view, goes on.
+	s.readerTurns(false)
+	drain(s)
+	tt.Advance(time.Second)
+	songs := slices.DeleteFunc(r.shown(), func(a ui.AccessInfo) bool { return !isLantern(a.Name) || a.Bounds.H < a.UnclippedBounds.H })
+	was := s.pageY()
+	if r.goTo(songs[len(songs)-1]); s.pageY() <= was {
+		t.Errorf("at the last song in view, the page stayed at %v", was)
 	}
 	// The page itself and what it holds, which a service may go to as what it
 	// was at went out of view, hold still.

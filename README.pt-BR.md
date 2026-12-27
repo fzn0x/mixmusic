@@ -52,6 +52,7 @@
   - [Crie um tema](#crie-um-tema)
   - [Crie um plugin](#crie-um-plugin)
   - [Compartilhe](#compartilhe)
+- [Acessibilidade](#acessibilidade)
 - [Créditos](#créditos)
 - [Contribuindo](#contribuindo)
 - [Licença](#licença)
@@ -196,6 +197,15 @@ Depois que ele for integrado, o CI o publica na
 [branch registry](https://github.com/fzn0x/mixmusic/tree/registry), e ele
 aparece no marketplace de todo mundo.
 [community/README.md](community/README.md) traz os detalhes.
+
+## Acessibilidade
+
+O MixMusic busca atender às WCAG 2.2 AA. Cada controle tem um nome para os
+leitores de tela e pode ser alcançado pelo teclado, a janela amplia até 200%,
+e as animações param enquanto o seu sistema pede menos movimento. Ele ainda não
+chegou lá: [Acessibilidade](docs/accessibility.md) conta o que funciona, o que ainda não, e como
+começar só de ouvido. Se algo impede você de usar o MixMusic,
+[conte para nós](https://github.com/fzn0x/mixmusic/issues/new?template=accessibility.yml).
 
 ## Créditos
 

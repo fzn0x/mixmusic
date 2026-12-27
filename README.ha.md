@@ -52,6 +52,7 @@
   - [Yi jigo](#yi-jigo)
   - [Yi plugin](#yi-plugin)
   - [Raba shi](#raba-shi)
+- [Sauƙin amfani ga kowa](#sauƙin-amfani-ga-kowa)
 - [Yabo](#yabo)
 - [Gudummawa](#gudummawa)
 - [Lasisi](#lasisi)
@@ -194,6 +195,15 @@ Da zarar an haɗa shi, CI yana buga shi a
 [reshen registry](https://github.com/fzn0x/mixmusic/tree/registry), kuma
 yana fitowa a kasuwar kowa. [community/README.md](community/README.md)
 yana da cikakkun bayanai.
+
+## Sauƙin amfani ga kowa
+
+MixMusic yana nufin cika WCAG 2.2 AA. Kowane maɓalli yana da suna ga mai karanta
+allo, kuma ana iya kai masa da allon madannai. Taga tana girma har zuwa 200%, kuma
+motsin hotuna yana tsayawa yayin da naʼurarka take neman ƙarancin motsi. Bai kai can ba
+tukuna: [Sauƙin amfani ga kowa](docs/accessibility.md) yana faɗin abin da ke aiki, abin da bai yi ba
+tukuna, da yadda za a fara ta hanyar ji kawai. Idan wani abu yana hana ka amfani da
+MixMusic, [gaya mana](https://github.com/fzn0x/mixmusic/issues/new?template=accessibility.yml).
 
 ## Yabo
 

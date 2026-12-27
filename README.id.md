@@ -52,6 +52,7 @@
   - [Membuat tema](#membuat-tema)
   - [Membuat plugin](#membuat-plugin)
   - [Bagikan](#bagikan)
+- [Aksesibilitas](#aksesibilitas)
 - [Kredit](#kredit)
 - [Berkontribusi](#berkontribusi)
 - [Lisensi](#lisensi)
@@ -196,6 +197,16 @@ Setelah digabungkan, CI akan menerbitkannya ke
 [branch registry](https://github.com/fzn0x/mixmusic/tree/registry), dan
 karya Anda akan muncul di marketplace semua orang. Detailnya ada di
 [community/README.md](community/README.md).
+
+## Aksesibilitas
+
+MixMusic ditujukan untuk memenuhi WCAG 2.2 AA. Setiap kontrol punya nama untuk
+pembaca layar dan bisa dicapai dengan papan ketik, jendelanya bisa diperbesar
+sampai 200%, dan animasi berhenti selama sistem Anda meminta gerakan
+yang lebih sedikit. MixMusic belum sepenuhnya sampai ke sana:
+[Aksesibilitas](docs/accessibility.md) menjelaskan apa yang sudah berfungsi, apa yang belum, dan
+cara memulai dengan mendengarkan. Kalau ada yang menghalangi Anda memakai
+MixMusic, [beri tahu kami](https://github.com/fzn0x/mixmusic/issues/new?template=accessibility.yml).
 
 ## Kredit
 

@@ -185,6 +185,16 @@
     "where": "structured data Question.name"
   },
   {
+    "text": "It's made to: each control has a name, a song is read in one go, and the keyboard reaches everything. It aims for WCAG 2.2 AA and isn't there yet. \u003ca href=\"https://mixmusic.functionx.dev/docs/accessibility/\"\u003eAccessibility\u003c/a\u003e tells what a person has tried on each system, how to begin by ear, and how to report what stops you.",
+    "kind": "text",
+    "where": "structured data Answer.text"
+  },
+  {
+    "text": "Does MixMusic work with a screen reader?",
+    "kind": "text",
+    "where": "structured data Question.name"
+  },
+  {
     "text": "In MixMusic, Settings › About › Report a problem opens a new issue on GitHub in your browser, with your version, system, tools, theme and plugins filled in; nothing goes until you send it. Open logs folder, beside it, shows the log to attach, once you've read it. Or open an \u003ca rel=\"external\" href=\"https://github.com/fzn0x/mixmusic/issues\"\u003eissue\u003c/a\u003e yourself. \u003ca href=\"https://mixmusic.functionx.dev/docs/troubleshooting/\"\u003eTroubleshooting\u003c/a\u003e covers the common problems first.",
     "kind": "text",
     "where": "structured data Answer.text"
@@ -1291,6 +1301,16 @@
   },
   {
     "text": "Build it, check it, open a pull request",
+    "kind": "text",
+    "where": "#open-source span"
+  },
+  {
+    "text": "Accessibility",
+    "kind": "text",
+    "where": "#open-source strong"
+  },
+  {
+    "text": "What works, and how to report a barrier",
     "kind": "text",
     "where": "#open-source span"
   },

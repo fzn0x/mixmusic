@@ -52,6 +52,7 @@
   - [制作主题](#制作主题)
   - [制作插件](#制作插件)
   - [分享作品](#分享作品)
+- [无障碍](#无障碍)
 - [致谢](#致谢)
 - [参与贡献](#参与贡献)
 - [许可证](#许可证)
@@ -178,6 +179,10 @@ MixMusic 需要 macOS 13 或更高版本；在 Linux 上需要 GTK 4.14 和 WebK
 4. 提交一个 pull request，并附上截图。
 
 合并之后，CI 会把它发布到 [registry 分支](https://github.com/fzn0x/mixmusic/tree/registry)，它就会出现在所有人的市场中。详情见 [community/README.md](community/README.md)。
+
+## 无障碍
+
+MixMusic 以 WCAG 2.2 AA 为目标。每个控件都有供屏幕阅读器朗读的名称，也都能用键盘到达；窗口最大可放大到 200%；系统要求减少动态效果时，动画会停止。目前还没有完全达到目标：[无障碍](docs/accessibility.md) 说明了哪些可用、哪些还不可用，以及如何只靠听来上手。如果有什么妨碍你使用 MixMusic，请[告诉我们](https://github.com/fzn0x/mixmusic/issues/new?template=accessibility.yml)。
 
 ## 致谢
 

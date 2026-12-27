@@ -34,6 +34,11 @@ Bun, and the commands below that name `mygo` run it so:
 go run github.com/egoist/mygo/cmd/mygo@$(go list -m -f '{{.Version}}' github.com/egoist/mygo) dev
 ```
 
+On a Mac, `bun run build` makes an app for that Mac's chip alone, and tells it
+to take the updates of the release's app, which is for both
+([tools/ownbuild](tools/ownbuild)). A build that Go runs isn't told so, and
+refuses them.
+
 MyGo needs no C compiler or development packages: it loads the system's
 libraries as the app runs. On Linux, that is GTK 4.14 or later, WebKitGTK
 6.0 and a Vulkan driver, with PulseAudio (or PipeWire's) or ALSA for sound

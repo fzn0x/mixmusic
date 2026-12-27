@@ -21766,7 +21766,7 @@
   },
   "tracksPlace": "{place} of {total}",
   "@tracksPlace": {
-    "description": "Read out to screen readers on a phone after a row of a list of tracks or episodes, or of the queue: {place} is where the row is in the list, from 1, and {total} how many rows the list has.",
+    "description": "Read out to screen readers on a phone, a tablet or a TV after a row of a list of tracks or episodes, or of the queue: {place} is where the row is in the list, from 1, and {total} how many rows the list has.",
     "placeholders": {
       "place": {
         "type": "int"

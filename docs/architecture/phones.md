@@ -1037,8 +1037,11 @@ along with TalkBack (`readalong.go`, #1665): `internal/phoneaccess`, a native
 module in Kotlin, hears on the parent of MyGo's view which element TalkBack
 goes to, and `readerWent` scrolls once that is in the first or the last 30% of
 what scrolls it, as far as the other side of the middle, so that the next ones
-show before the user swipes on. While a finger explores the screen nothing
-moves until it lifts, and a row pinned under the top bar never scrolls the page.
+show before the user swipes on. A shelf goes along only with what lies in it: the
+elements around it are as wide as the page. While a finger explores the screen
+nothing moves until it lifts, and a row pinned under the top bar never scrolls
+the page. Synced lyrics stay where the reader has them for as long as a finger's
+scroll holds them (`readRoom.went`).
 TalkBack's own gestures to scroll, Switch Access and Voice Access scroll by the
 view's two actions (`readerTurns`), and TalkBack then goes to the first row that
 came into view, or the last, which the module points at with a hover, as a
@@ -1048,14 +1051,18 @@ of the view, or TalkBack goes by where they were and skips some.
 
 What scrolls tells it where it's made, with `readsIn`, `readsAcross` for what
 goes sideways, as a shelf, `readsInner` for a list that scrolls inside of what
-scrolls, as a room's chat, or `readsOver` in a dialog or a menu, under which
-nothing scrolls: do so for each `ui.ScrollView`, and each `ui.List`
-that scrolls by itself. `TestReaderGoesThroughPages` and those beside it swipe
-through pages, a shelf, a dialog and the queue as TalkBack does, and fail for
-what a swipe can't reach. A row's place in its list, "3 of 40", is its value on
-phones (`placeRow`), as MyGo gives `PositionInSet` to computers alone. A TV's
-remote moves the focus itself, and none of this runs there. Once MyGo's lists
-scroll for TalkBack, the module goes.
+scrolls, as a room's chat, or `readsOver` in a dialog or a popover, under which
+nothing scrolls: do so for each `ui.ScrollView`, and each `ui.List` that scrolls
+by itself. A select on a phone is `phoneSelect`, MyGo's look on MyGo's parts, as
+MyGo keeps the box of its own options to itself. It keeps that of its menus too,
+so a menu longer than the screen doesn't go along. `TestReaderGoesThroughPages`
+and those beside it swipe through pages, shelves, a dialog, a select, lyrics and
+the queue as TalkBack does, and fail for what a swipe can't reach.
+
+A row's place in its list, "3 of 40", is its value on phones, tablets and TVs
+(`placeRow`), as MyGo gives `PositionInSet` to computers alone. Nothing else of
+this is on iPhones, which the module isn't for (#1666), or on TVs, whose remote
+moves the focus itself. Once MyGo's lists scroll for TalkBack, the module goes.
 
 ## Configuration
 

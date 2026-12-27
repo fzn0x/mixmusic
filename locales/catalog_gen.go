@@ -73994,9 +73994,9 @@ func (msgs Messages) TracksPause(title string) string {
 // TracksPlace says "{place} of {total}"
 // in the language the app shows.
 //
-// Read out to screen readers on a phone after a row of a list of tracks or
-// episodes, or of the queue: {place} is where the row is in the list, from
-// 1, and {total} how many rows the list has.
+// Read out to screen readers on a phone, a tablet or a TV after a row of a
+// list of tracks or episodes, or of the queue: {place} is where the row is
+// in the list, from 1, and {total} how many rows the list has.
 func TracksPlace(place int, total int) string {
 	return Catalog.Say("tracksPlace", map[string]any{"place": place, "total": total})
 }
@@ -74004,9 +74004,9 @@ func TracksPlace(place int, total int) string {
 // TracksPlace says "{place} of {total}"
 // in the language of msgs.
 //
-// Read out to screen readers on a phone after a row of a list of tracks or
-// episodes, or of the queue: {place} is where the row is in the list, from
-// 1, and {total} how many rows the list has.
+// Read out to screen readers on a phone, a tablet or a TV after a row of a
+// list of tracks or episodes, or of the queue: {place} is where the row is
+// in the list, from 1, and {total} how many rows the list has.
 func (msgs Messages) TracksPlace(place int, total int) string {
 	return Catalog.Format(msgs.locale, "tracksPlace", map[string]any{"place": place, "total": total})
 }

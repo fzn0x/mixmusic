@@ -4755,6 +4755,7 @@
   "tracksMoreFor": "{title}-க்கு மேலும்",
   "tracksOf": "{title}: பாடல்கள்",
   "tracksPause": "{title}-ஐ இடைநிறுத்து",
+  "tracksPlace": "{total} இல் {place}",
   "tracksPlay": "{title}-ஐ இயக்கு",
   "trayMiniPlayer": "சிறு பிளேயர்",
   "trayNext": "அடுத்தது",

@@ -520,7 +520,7 @@ func (v *commentsView) commentRows() []commentRow {
 func (s *shell) commentsList(where string, t media.Track) {
 	v := &s.commentsView
 	ver := s.commentsVer()
-	ui.List(func() []commentRow {
+	list := ui.List(func() []commentRow {
 		ver.Get()
 		return v.commentRows()
 	}, commentRow.key, func(r commentRow, _ ui.ListRow) {
@@ -540,6 +540,7 @@ func (s *shell) commentsList(where string, t media.Track) {
 		}
 	}).Key("comments-"+where+"-"+v.video).Label(locales.CommentsTitle()).
 		Style(style.Grow(1), style.MinHeight(0), style.Padding(0, 0, 16))
+	s.readsIn(list)
 }
 
 // commentsFoot is the foot of the list: a spinner while a page comes, and

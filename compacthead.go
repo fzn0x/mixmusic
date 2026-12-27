@@ -30,6 +30,8 @@ type pageHere struct {
 	// the bars it runs under (underBars).
 	content ui.Element
 	view    float32
+	// scrolls is the page's scroll container.
+	scrolls ui.Element
 	// made is the shell's look the page was made in (madeAt), and at how
 	// far it scrolled there.
 	made int
@@ -172,7 +174,8 @@ func (s *shell) showPage(page ui.Element) *ui.ScrollState {
 		}
 	})
 	sp.hold(path, pg)
-	s.cur.here = pg
+	s.cur.here, pg.scrolls = pg, page
+	s.readsIn(page)
 	size := page.Size()
 	ui.Watch(func() float32 { in := s.pageInsets(); return size.Get().Height - in.Top - in.Bottom }, func(v, _ float32) {
 		if v > 0 {

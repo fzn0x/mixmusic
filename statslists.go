@@ -309,6 +309,7 @@ func (s *shell) statsShowAll(key, what string, rows []statsRow) {
 	table.Key("stats-table-"+key).
 		Style(style.Height(row*float32(min(n, 12))+k.theme.Space(8)+1), style.Margin(8, 0, 0))
 	tableRows(k, table)
+	s.readsInner(table.Rows.Element)
 	ui.Box().Style(style.Margin(8, 0, 40)).Children(func() {
 		s.link("stats-top-"+key, locales.StatsShowTop(statsTop), func() {
 			delete(s.statsAll, key)

@@ -4755,6 +4755,7 @@
   "tracksMoreFor": "Zaidi kwa {title}",
   "tracksOf": "Nyimbo za {title}",
   "tracksPause": "Sitisha {title}",
+  "tracksPlace": "{place} kati ya {total}",
   "tracksPlay": "Cheza {title}",
   "trayMiniPlayer": "Kicheza kidogo",
   "trayNext": "Unaofuata",

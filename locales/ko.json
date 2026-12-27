@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "{title} 더보기",
   "tracksOf": "{title}의 곡",
   "tracksPause": "{title} 일시정지",
+  "tracksPlace": "{total}개 중 {place}번째",
   "tracksPlay": "{title} 재생",
   "trayMiniPlayer": "미니 플레이어",
   "trayNext": "다음",

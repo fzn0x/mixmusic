@@ -4755,6 +4755,7 @@
   "tracksMoreFor": "{title} အတွက် နောက်ထပ်",
   "tracksOf": "{title} ၏ သီချင်းများ",
   "tracksPause": "{title} ကို ခဏရပ်ရန်",
+  "tracksPlace": "{total} ခုအနက် {place} ခုမြောက်",
   "tracksPlay": "{title} ကို ဖွင့်ရန်",
   "trayMiniPlayer": "မီနီပလေယာ",
   "trayNext": "နောက်တစ်ပုဒ်",

@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "Meer voor {title}",
   "tracksOf": "Nummers van {title}",
   "tracksPause": "{title} pauzeren",
+  "tracksPlace": "{place} van {total}",
   "tracksPlay": "{title} afspelen",
   "trayMiniPlayer": "Miniplayer",
   "trayNext": "Volgende",

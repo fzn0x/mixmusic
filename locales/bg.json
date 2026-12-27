@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "Още за {title}",
   "tracksOf": "Песни от {title}",
   "tracksPause": "Пауза на {title}",
+  "tracksPlace": "{place} от {total}",
   "tracksPlay": "Пускане на {title}",
   "trayMiniPlayer": "Мини плейър",
   "trayNext": "Напред",

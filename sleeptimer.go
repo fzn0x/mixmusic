@@ -163,7 +163,9 @@ func (s *shell) sleepMenu(anchor ui.Element, open *ui.Signal[bool], m *sleepMenu
 			// MyGo keeps the menu inside the window: in one too short for
 			// it, its rows scroll under the title, rather than run over the
 			// player bar.
-			ui.ScrollView().Key("sleep-rows").Style(style.Shrink(1), style.MinHeight(0), style.Gap(2)).Children(func() {
+			rows := ui.ScrollView().Key("sleep-rows").Style(style.Shrink(1), style.MinHeight(0), style.Gap(2))
+			s.readsOver(rows)
+			rows.Children(func() {
 				ui.Show(func() bool { return line() != "" }, func() {
 					ui.Text(line).Label(told).Style(style.FontSize(k.bodySize()), style.FontFeatures("tnum"), style.TextColor(k.accent), style.Padding(2, 10, 6))
 					ui.Row().Style(style.Gap(6), style.Wrap(true), style.Padding(0, 6, 4)).Children(func() {

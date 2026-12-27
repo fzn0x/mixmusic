@@ -98,6 +98,7 @@ func TestLyricsContrastInvariants(t *testing.T) {
 // words and inactive lines on both light and dark themes, and that a
 // finished resting line matches the upcoming line below it (#1245).
 func TestPhoneLyricsWordContrastNotInverted(t *testing.T) {
+	drawnLines(t)
 	lines := []lyrics.Line{
 		{TimeMs: 0, Text: "Paper sails", Words: []lyrics.Word{word("Paper", 0, 500), word("sails", 500, 900)}},
 		{TimeMs: 1000, Text: "Lanterns drifting home", Words: []lyrics.Word{word("Lanterns", 1000, 2000), word("drifting", 2000, 3000), word("home", 3000, 4000)}},

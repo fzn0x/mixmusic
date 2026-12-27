@@ -4755,6 +4755,7 @@
   "tracksMoreFor": "Higit pa para sa {title}",
   "tracksOf": "Mga track ng {title}",
   "tracksPause": "I-pause ang {title}",
+  "tracksPlace": "{place} sa {total}",
   "tracksPlay": "I-play ang {title}",
   "trayMiniPlayer": "Mini player",
   "trayNext": "Susunod",

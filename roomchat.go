@@ -248,6 +248,7 @@ func (s *shell) roomChat() {
 		atEnd := sc.Y() >= sc.MaxY()
 		log := ui.ScrollView().Key("room-chat-log").TrackScroll(sc).Style(style.MaxHeight(360), style.MaxWidth(720), style.Gap(12))
 		s.keysScroll(log, sc)
+		s.readsInner(log)
 		log.Children(func() {
 			for _, l := range ch.Lines {
 				s.roomChatLine(l, ch)

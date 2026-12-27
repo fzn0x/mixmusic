@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"strings"
 	"time"
 
 	mygostyle "github.com/egoist/mygo/style"
@@ -250,11 +251,13 @@ func (s *shell) queueEntries() {
 			if i < 0 {
 				return
 			}
-			ui.Effect(func() {
+			place := func() (at, of int) {
 				// By its UID: MyGo doesn't tell a row with the focus of its index.
 				q := s.play.Get().Queue
-				r.Element().PositionInSet(slices.IndexFunc(q, func(it player.Item) bool { return it.UID == l.uid })+1, len(q))
-			})
+				return slices.IndexFunc(q, func(it player.Item) bool { return it.UID == l.uid }) + 1, len(q)
+			}
+			ui.Effect(func() { r.Element().PositionInSet(place()) })
+			placeRow(r.Element(), place)
 			n.row(r.Element(), l.uid, r.Index)
 			if !l.gap {
 				s.queueRow(r.Element(), q[i], l.kind)
@@ -264,6 +267,7 @@ func (s *shell) queueEntries() {
 		}
 	}).EstimatedRowHeight(k.queueRow()).Style(mygostyle.Grow(1), mygostyle.MinHeight(0), mygostyle.Padding(func() mygostyle.Edges { return mygostyle.Pad(0, 12, foot(), 12) })).Label(locales.PanelUpNext())
 	n.own, n.reveal = &list.Element, list.Reveal
+	s.readsIn(list.Element)
 	n.hold(list.Element, func(i int) { list.Keep(func() []int { return []int{i} }) })
 	// The headings are lines of the list, and no entries of it.
 	ui.Effect(func() { list.PositionInSet(0, len(s.play.Get().Queue)) })
@@ -858,6 +862,21 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 				}
 				s.lyricsKeysRow(keys, r.Element(), l.i, o.stage != nil, sung)
 			}
+			// On a phone the line's row tells its words and is pressed, and what is
+			// in it is out of a screen reader's way: that is made again as the song
+			// goes on, and a reader in it lost its place in the lyrics.
+			told := onPhone && lyricsRowsTell && !television() && !picking && l.i < len(ly.Lines)
+			if told {
+				text, roman, meaning := x.line(l.i, ly.Lines[l.i].Text)
+				lyricsRowTold(r.Element(), text, roman, meaning)
+				if synced {
+					readerPresses(r.Element(), func() {
+						if !s.st.Loading {
+							s.seekLine(ly.Lines[l.i], shift)
+						}
+					})
+				}
+			}
 			row := ui.Column().OnScroll(scrolled)
 			if rip != nil {
 				rip.add(l.i, row)
@@ -876,7 +895,7 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 				// break, changes, and moves from the look it had to its new one.
 				was := &lineWas{}
 				// Its menu is on a box around it, the same in every view (lyricscopy.go).
-				s.contextMenu(ui.Column(), func(m *ui.Menu) { s.lyricsCopyItems(m, ly, x, i) }).Children(func() {
+				s.contextMenu(ui.Column(), func(m *ui.Menu) { s.lyricsCopyItems(m, ly, x, i) }).AccessHidden(told).Children(func() {
 					ui.DynamicOn(state.Get, func(st lyricState) {
 						s.lyricLineBody(lyricLineOf{
 							was: was, o: o, t: t, ly: ly, x: x, f: f, i: i, st: st, synced: synced, finding: st.finding, picking: picking, ball: ball,
@@ -892,6 +911,7 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 	list.Key("lyrics-" + where + "-" + t.ID).Label(locales.EpisodeLyrics())
 	view.list = list
 	s.innerScroller(column, list.Element)
+	s.readRoom(readRoom{box: list.Element, over: o.stage != nil, went: view.read})
 	// A list made anew scrolls to the line sung, wherever the one before
 	// was (a translation that lands makes it again).
 	view.scrolled = -1
@@ -975,6 +995,37 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 			}
 			list.ScrollTo(active, mygostyle.Center)
 		})
+	})
+}
+
+// lyricsRowsTell is off in tests that look for a line as it is drawn, whose row
+// has its name.
+var lyricsRowsTell = true
+
+// lyricsRowTold has row tell a screen reader what its line of the lyrics shows:
+// text, that in Latin letters, and its translation, "" for one it has none of.
+func lyricsRowTold(row ui.Element, text, roman, meaning string) {
+	if text == "" {
+		text = "♪"
+	}
+	row.Label(strings.Join(slices.DeleteFunc([]string{text, roman, meaning}, func(part string) bool { return part == "" }), ", "))
+}
+
+// readerPresses runs press as a screen reader presses e. A finger presses what
+// is in e, where it takes one.
+func readerPresses(e ui.Element, press func()) {
+	c, finger := ui.Current(), false
+	e.OnPress(func(down bool) {
+		if down {
+			finger = true
+			return
+		}
+		// Its click comes right after.
+		c.Post(func() { finger = false })
+	}).OnClick(func() {
+		if !finger {
+			press()
+		}
 	})
 }
 

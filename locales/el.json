@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "Περισσότερα για το {title}",
   "tracksOf": "Κομμάτια: {title}",
   "tracksPause": "Παύση του {title}",
+  "tracksPlace": "{place} από {total}",
   "tracksPlay": "Αναπαραγωγή του {title}",
   "trayMiniPlayer": "Μίνι πρόγραμμα αναπαραγωγής",
   "trayNext": "Επόμενο",

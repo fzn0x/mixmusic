@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "Mai multe pentru {title}",
   "tracksOf": "Piese din {title}",
   "tracksPause": "Pune pe pauză {title}",
+  "tracksPlace": "{place} din {total}",
   "tracksPlay": "Redă {title}",
   "trayMiniPlayer": "Mini player",
   "trayNext": "Următoarea",

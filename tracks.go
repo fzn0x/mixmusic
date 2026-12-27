@@ -88,6 +88,7 @@ func (s *shell) trackList(key string, tracks []media.Track, o trackListOptions) 
 				if of > len(part) {
 					r.Element().PositionInSet(o.before+it.i+1, of)
 				}
+				placeRow(r.Element(), func() (int, int) { return o.before + it.i + 1, of })
 				n.row(r.Element(), it.t.ID, func() int { return it.i })
 				s.trackRow(r.Element(), key, it.i, it.t, tracks, o)
 			}).RowHeight(k.row).MadeWhileShown(func(trackItem) bool { return true }).Label(cmp.Or(o.name, locales.DownloadsTracks()))

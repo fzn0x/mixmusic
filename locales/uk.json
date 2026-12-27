@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "Ще для {title}",
   "tracksOf": "Треки: {title}",
   "tracksPause": "Призупинити {title}",
+  "tracksPlace": "{place} із {total}",
   "tracksPlay": "Відтворити {title}",
   "trayMiniPlayer": "Міні-плеєр",
   "trayNext": "Наступний",

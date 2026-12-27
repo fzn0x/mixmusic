@@ -33,6 +33,8 @@ func (s *shell) view() {
 	s.shortcuts()
 	// A TV's remote moves the focus by its arrows (tvremote.go).
 	s.remoteKeys()
+	// And it goes along with a phone's screen reader (readalong.go).
+	s.followReader()
 	// What was told before the window, as at its start.
 	s.toastSoon()
 	// Nor does what is under the window's parts have a background, for the

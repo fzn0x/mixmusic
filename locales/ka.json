@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "მეტი: {title}",
   "tracksOf": "ტრეკები: {title}",
   "tracksPause": "პაუზა: {title}",
+  "tracksPlace": "{total}-დან {place}-ე",
   "tracksPlay": "დაკვრა: {title}",
   "trayMiniPlayer": "მინი-ფლეერი",
   "trayNext": "შემდეგი",

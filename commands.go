@@ -613,7 +613,9 @@ func (s *shell) palette() {
 		// The list gives up room in a window too short for it, and
 		// scrolls: a column keeps its content's height, but for this.
 		ui.Column().Style(style.MaxHeight(420), style.MinHeight(0)).Children(func() {
-			ui.ScrollView().Role(ui.RoleListBox).Label(locales.CmdViewPalette()).Style(style.MaxHeight(420)).Children(func() {
+			list := ui.ScrollView().Role(ui.RoleListBox).Label(locales.CmdViewPalette()).Style(style.MaxHeight(420))
+			s.readsOver(list)
+			list.Children(func() {
 				ui.For(rows, func(r paletteRow) string { return r.cmd.id + "\x00" + strconv.Itoa(r.at) }, func(r paletteRow) {
 					on := func() bool { return chosen() == r.at }
 					ink := func() style.Color {

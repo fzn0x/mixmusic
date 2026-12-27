@@ -4755,6 +4755,7 @@
   "tracksMoreFor": "{title} साठी आणखी",
   "tracksOf": "{title} चे ट्रॅक",
   "tracksPause": "{title} पॉझ करा",
+  "tracksPlace": "{total} पैकी {place}",
   "tracksPlay": "{title} प्ले करा",
   "trayMiniPlayer": "मिनी प्लेयर",
   "trayNext": "पुढील",

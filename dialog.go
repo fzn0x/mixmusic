@@ -176,6 +176,7 @@ func (s *shell) dialog(open *ui.Signal[bool], o dialogOptions, body, actions fun
 			focusable := false
 			scrolls := ui.ScrollView()
 			remoteScrolls(scrolls, sc)
+			s.readsOver(scrolls)
 			scrolls.Key(o.key + "-body").Style(style.Margin(0, 4, 0, 4)).TrackScroll(sc).
 				Label(func() string {
 					if over() || focusable {

@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "Lisää kohteelle {title}",
   "tracksOf": "Kappaleet: {title}",
   "tracksPause": "Keskeytä {title}",
+  "tracksPlace": "{place} / {total}",
   "tracksPlay": "Toista {title}",
   "trayMiniPlayer": "Minisoitin",
   "trayNext": "Seuraava",

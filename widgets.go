@@ -338,7 +338,12 @@ func (s *shell) checkboxOf(on *ui.Signal[bool], label string) ui.Element {
 	return tellsOn(s.pointerKeys(ui.Checkbox(on, label)), on)
 }
 func (s *shell) selectOf(chosen *ui.Signal[string], options []string) ui.Element {
-	el := remoteLeaves(unhovered(s.pointerKeys(ui.Select(chosen, options))), false)
+	var el ui.Element
+	if onPhone && !television() {
+		el = unhovered(s.pointerKeys(s.phoneSelect(chosen, options)))
+	} else {
+		el = remoteLeaves(unhovered(s.pointerKeys(ui.Select(chosen, options))), false)
+	}
 	s.lk.outlined(el)
 	return el
 }
@@ -644,8 +649,10 @@ func (s *shell) chipsWith(pivots []string, counts []int, selected *ui.Signal[int
 	// chip cut in two tells there are more, and leaves room over and under
 	// the chips for the ring of the one with the focus.
 	ring, edge := s.lk.theme.FocusRingOffset+s.lk.theme.FocusRingWidth, s.lk.gutter
-	ui.ScrollView().Key("chip-line").Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.NoShrink(true), style.Height(s.lk.tall(32, s.lk.smallSize())+2*ring),
-		style.Margin(-ring, -edge), style.Padding(ring, edge)).TrackScroll(line).Children(func() {
+	chips := ui.ScrollView().Key("chip-line").Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.NoShrink(true), style.Height(s.lk.tall(32, s.lk.smallSize())+2*ring),
+		style.Margin(-ring, -edge), style.Padding(ring, edge)).TrackScroll(line)
+	s.readsAcross(chips)
+	chips.Children(func() {
 		s.chipsRow(pivots, counts, end, selected, func(i int) {
 			s.chipChosen = at
 			selected.Set(i)
@@ -1078,6 +1085,7 @@ func (s *shell) segmented(key, label string, selected *ui.Signal[int], changed f
 		// Its bar is thin, to stay under the words.
 		seg.Group.TrackScroll(line.scroll).ScrollbarStyle(ui.ScrollbarStyle{ThumbWidth: 2})
 		line.follow(seg.Group, parts, at)
+		s.readsAcross(seg.Group)
 	}
 	seg.Group.Children(func() {
 		for n, i := range shown {

@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "المزيد لـ {title}",
   "tracksOf": "أغاني {title}",
   "tracksPause": "إيقاف {title} مؤقتًا",
+  "tracksPlace": "{place} من {total}",
   "tracksPlay": "تشغيل {title}",
   "trayMiniPlayer": "المشغّل المصغّر",
   "trayNext": "التالي",

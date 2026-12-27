@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "Gehiago: {title}",
   "tracksOf": "Pistak: {title}",
   "tracksPause": "Pausatu {title}",
+  "tracksPlace": "{total} artean {place}.",
   "tracksPlay": "Erreproduzitu {title}",
   "trayMiniPlayer": "Erreproduzitzaile txikia",
   "trayNext": "Hurrengoa",

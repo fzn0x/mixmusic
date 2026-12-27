@@ -4756,6 +4756,7 @@
   "tracksMoreFor": "Më shumë për {title}",
   "tracksOf": "Këngët e {title}",
   "tracksPause": "Ndalo përkohësisht {title}",
+  "tracksPlace": "{place} nga {total}",
   "tracksPlay": "Luaj {title}",
   "trayMiniPlayer": "Luajtësi i vogël",
   "trayNext": "Tjetra",

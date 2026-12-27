@@ -4785,6 +4785,7 @@
   "updatesBuildPacman": "بستهٔ AUR",
   "updatesBuildPortable": "قابل‌حمل",
   "updatesBuildRpm": "بستهٔ .rpm",
+  "updatesByHand": "MixMusic نمی‌تواند این نسخه را خودش نصب کند: آن را از صفحه‌اش دانلود کنید که می‌گوید روی کدام سیستم‌ها کار می‌کند. کتابخانه و تنظیمات شما می‌مانند.",
   "updatesCantReplace": "این نسخهٔ MixMusic نمی‌تواند فایل‌های خودش را جایگزین کند: به‌جای آن نسخهٔ تازه را دانلود کنید",
   "updatesCheckAbout": "هنگام شروع و هر چند ساعت، از انتشارهای GitHub.{asks}{last}",
   "updatesCheckAgain": "بررسی دوباره",

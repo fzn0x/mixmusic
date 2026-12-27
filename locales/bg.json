@@ -4785,6 +4785,7 @@
   "updatesBuildPacman": "AUR пакет",
   "updatesBuildPortable": "преносима",
   "updatesBuildRpm": ".rpm пакет",
+  "updatesByHand": "MixMusic не може да инсталира тази версия сам: изтеглете я от страницата ѝ, която казва на кои системи работи. Библиотеката и настройките Ви остават.",
   "updatesCantReplace": "това копие на MixMusic не може да замени собствените си файлове: вместо това изтеглете новата версия",
   "updatesCheckAbout": "При стартиране и на всеки няколко часа, от изданията в GitHub.{asks}{last}",
   "updatesCheckAgain": "провери отново",

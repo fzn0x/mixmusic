@@ -510,7 +510,7 @@ settings.json or the backups, which belong to computers.
 #### MixMusic
 
 - The **Version**, with the system and how this copy was [installed](getting-started.md#install).
-- Whether a newer version is out, with **what's new** and **install** (or its download, for a copy that can't replace itself).
+- Whether a newer version is out, with **what's new** and **install** (or its download, for a copy that can't replace itself; or its page, to download it from, for a version that needs a newer system than the one before it did).
 - The folder your [data](data-and-privacy.md#where-mixmusic-keeps-its-data) lives in. A phone, a tablet or a TV leaves it out: it keeps its data where no file manager shows it.
 - **source code**, **contribute**, **report a problem** and **open logs folder** (see [Troubleshooting](troubleshooting.md)). A phone, a tablet or a TV has **save the log** in place of open logs folder: it asks where to save `mixmusic.log`.
 

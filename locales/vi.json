@@ -4785,6 +4785,7 @@
   "updatesBuildPacman": "gói AUR",
   "updatesBuildPortable": "bản di động",
   "updatesBuildRpm": "gói .rpm",
+  "updatesByHand": "MixMusic không thể tự cài đặt phiên bản này: hãy tải xuống từ trang của phiên bản, nơi cho biết nó chạy trên những hệ thống nào. Thư viện và cài đặt của bạn vẫn giữ nguyên.",
   "updatesCantReplace": "bản MixMusic này không thể thay các tệp của chính nó: thay vào đó, hãy tải phiên bản mới xuống",
   "updatesCheckAbout": "Khi khởi động và cứ vài giờ một lần, từ các bản phát hành trên GitHub.{asks}{last}",
   "updatesCheckAgain": "kiểm tra lại",

@@ -4785,6 +4785,7 @@
   "updatesBuildPacman": "AUR pakotne",
   "updatesBuildPortable": "pārnēsājama",
   "updatesBuildRpm": ".rpm pakotne",
+  "updatesByHand": "MixMusic nevar pats instalēt šo versiju: lejupielādē to no tās lapas, kurā norādīts, kādās sistēmās tā darbojas. Tava bibliotēka un iestatījumi paliek.",
   "updatesCantReplace": "šī MixMusic kopija nevar aizstāt savus failus: tā vietā lejupielādē jauno versiju",
   "updatesCheckAbout": "Startējot un ik pēc dažām stundām, no izdevumiem vietnē GitHub.{asks}{last}",
   "updatesCheckAgain": "pārbaudīt vēlreiz",

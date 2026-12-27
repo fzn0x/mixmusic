@@ -4785,6 +4785,7 @@
   "updatesBuildPacman": "paket AUR",
   "updatesBuildPortable": "portabel",
   "updatesBuildRpm": "paket .rpm",
+  "updatesByHand": "MixMusic tidak bisa memasang versi ini sendiri: unduh dari halamannya, yang memberi tahu di sistem mana versi ini berjalan. Pustaka dan pengaturan Anda tetap ada.",
   "updatesCantReplace": "salinan MixMusic ini tidak bisa mengganti file-nya sendiri: unduh versi baru sebagai gantinya",
   "updatesCheckAbout": "Saat dimulai dan setiap beberapa jam, dari rilis di GitHub.{asks}{last}",
   "updatesCheckAgain": "periksa lagi",

@@ -22,8 +22,12 @@ import (
 	"github.com/fzn0x/mixmusic/locales"
 )
 
-// releasesAPI answers with the newest release of MixMusic.
-const releasesAPI = "https://api.github.com/repos/fzn0x/mixmusic/releases/latest"
+// releasesAPI answers with the newest release of MixMusic. Tests set it.
+var releasesAPI = "https://api.github.com/repos/fzn0x/mixmusic/releases/latest"
+
+// ErrByHand is why InstallUpdate failed where the newest version has no
+// update file for this copy (Release.ByHand): System.UpdateOffer has it.
+var ErrByHand = errors.New("the newest version has no update file for this copy")
 
 // releaseDownloads is where the newest release's files are, by name.
 const releaseDownloads = "https://github.com/fzn0x/mixmusic/releases/latest/download/"
@@ -186,12 +190,13 @@ const (
 // decideUpdate tells what to do of release r, under the user's choices p,
 // when installed is the version installed to run at the next start and
 // canInstall tells whether this copy can replace itself: install it when
-// the user chose so, else offer it, unless they skipped it.
+// the user chose so and the release has the files for it, else offer it,
+// unless they skipped it.
 func decideUpdate(r Release, p updatePrefs, installed string, canInstall bool) updateAction {
 	switch {
 	case !r.Newer || r.Version == installed:
 		return updateNothing
-	case p.AutomaticDownloads && canInstall:
+	case p.AutomaticDownloads && canInstall && !r.ByHand:
 		return updateInstall
 	case r.Version == p.SkippedVersion:
 		return updateNothing
@@ -320,6 +325,11 @@ type Release struct {
 	Download string `json:"download"`
 	// File is the name of that file.
 	File string `json:"file"`
+	// ByHand is set where the release has update files, but none for copies
+	// on this system: their names change as MixMusic comes to need a newer
+	// one (updateTarget). A copy that replaces itself can't install such a
+	// version, and offers its download, or its page (#1810).
+	ByHand bool `json:"byHand"`
 	// manifest is the address of the release's update manifest for this
 	// platform, update-<target>.json (updateTarget), under the release's
 	// own tag; "" when the release has none.
@@ -372,12 +382,17 @@ func (a *App) installUpdate(ctx context.Context, progress func(done, total int64
 // is .../releases/latest/download/, a redirect that GitHub can fail alone:
 // on 2026-11-08 it answered 504 Gateway Timeout for hours while the
 // release's address and the API worked (#412). It returns failed when the
-// API doesn't tell the release's manifest.
+// API doesn't tell the release's manifest, and ErrByHand, once it offers
+// the release, where that has none for this copy.
 func (a *App) checkTagged(ctx context.Context, failed error) (*mygo.Update, error) {
 	log.Printf("mixmusic: checking for updates again, at the release's address: %v", failed)
 	apiCtx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	r, err := latestRelease(apiCtx, http.DefaultClient, releasesAPI, a.releaseKind(), runtime.GOARCH, a.version())
 	cancel()
+	if err == nil && r.ByHand {
+		a.offerUpdate(r)
+		return nil, wordedLater(ErrByHand.Error()+": download it from its page", locales.UpdatesByHand, errors.Join(ErrByHand, failed))
+	}
 	if err != nil || r.manifest == "" {
 		return nil, failed
 	}
@@ -486,11 +501,16 @@ func latestRelease(ctx context.Context, client *http.Client, api, kind, arch, ru
 			}
 		}
 	}
+	others := false
 	for _, a := range gh.Assets {
 		if a.Name == "update-"+updateTarget(runtime.GOOS, arch)+".json" {
 			r.manifest = a.URL
+		} else if strings.HasPrefix(a.Name, "update-") && strings.HasSuffix(a.Name, ".json") {
+			others = true
 		}
 	}
+	// A release with no update file at all may still get them.
+	r.ByHand = others && r.manifest == ""
 	return r, nil
 }
 

@@ -4785,6 +4785,7 @@
   "updatesBuildPacman": "balíček AUR",
   "updatesBuildPortable": "přenosná verze",
   "updatesBuildRpm": "balíček .rpm",
+  "updatesByHand": "MixMusic nemůže tuto verzi nainstalovat sám: stáhněte si ji z její stránky, která uvádí, na kterých systémech běží. Vaše knihovna a nastavení zůstanou.",
   "updatesCantReplace": "tato kopie MixMusic nemůže nahradit vlastní soubory: stáhněte si místo toho novou verzi",
   "updatesCheckAbout": "Při spuštění a každých pár hodin, z vydání na GitHubu.{asks}{last}",
   "updatesCheckAgain": "zkontrolovat znovu",

@@ -4785,6 +4785,7 @@
   "updatesBuildPacman": "AUR პაკეტი",
   "updatesBuildPortable": "პორტატული",
   "updatesBuildRpm": ".rpm პაკეტი",
+  "updatesByHand": "MixMusic ამ ვერსიას თავად ვერ დააინსტალირებს: ჩამოტვირთეთ მისი გვერდიდან, სადაც წერია, რომელ სისტემებზე მუშაობს. თქვენი ბიბლიოთეკა და პარამეტრები რჩება.",
   "updatesCantReplace": "MixMusic-ის ეს ასლი საკუთარ ფაილებს ვერ ცვლის: სანაცვლოდ ჩამოტვირთეთ ახალი ვერსია",
   "updatesCheckAbout": "გაშვებისას და ყოველ რამდენიმე საათში, GitHub-ის რელიზებიდან.{asks}{last}",
   "updatesCheckAgain": "ხელახლა შემოწმება",

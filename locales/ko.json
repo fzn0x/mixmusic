@@ -4785,6 +4785,7 @@
   "updatesBuildPacman": "AUR 패키지",
   "updatesBuildPortable": "포터블",
   "updatesBuildRpm": ".rpm 패키지",
+  "updatesByHand": "MixMusic이 이 버전을 직접 설치할 수 없습니다. 어떤 시스템에서 실행되는지 알려 주는 이 버전의 페이지에서 다운로드하세요. 보관함과 설정은 그대로 유지됩니다.",
   "updatesCantReplace": "이 MixMusic은 자체 파일을 교체할 수 없습니다. 대신 새 버전을 다운로드하세요",
   "updatesCheckAbout": "시작할 때와 몇 시간마다 GitHub의 릴리스에서 확인합니다.{asks}{last}",
   "updatesCheckAgain": "다시 확인",

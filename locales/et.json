@@ -4785,6 +4785,7 @@
   "updatesBuildPacman": "AUR pakett",
   "updatesBuildPortable": "kaasaskantav",
   "updatesBuildRpm": ".rpm pakett",
+  "updatesByHand": "MixMusic ei saa seda versiooni ise paigaldada: laadi see alla selle lehelt, mis ütleb, millistes süsteemides see töötab. Sinu meediateek ja seaded jäävad.",
   "updatesCantReplace": "see MixMusicu koopia ei saa oma faile asendada: laadi hoopis alla uus versioon",
   "updatesCheckAbout": "Käivitamisel ja iga paari tunni tagant, GitHubi väljaannetest.{asks}{last}",
   "updatesCheckAgain": "kontrolli uuesti",

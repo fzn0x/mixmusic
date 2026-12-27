@@ -4784,6 +4784,7 @@
   "updatesBuildPacman": "AUR පැකේජය",
   "updatesBuildPortable": "අතේ ගෙන යා හැකි",
   "updatesBuildRpm": ".rpm පැකේජය",
+  "updatesByHand": "MixMusic හට මෙම අනුවාදය තනිවම ස්ථාපනය කළ නොහැක: එය ක්‍රියා කරන පද්ධති පවසන එහි පිටුවෙන් බාගන්න. ඔබේ පුස්තකාලය සහ සැකසීම් රැඳේ.",
   "updatesCantReplace": "MixMusic හි මෙම පිටපතට එහිම ගොනු ප්‍රතිස්ථාපනය කළ නොහැක: ඒ වෙනුවට නව අනුවාදය බාගන්න",
   "updatesCheckAbout": "ආරම්භයේදී සහ පැය කිහිපයකට වරක්, GitHub හි නිකුතුවලින්.{asks}{last}",
   "updatesCheckAgain": "නැවත පරීක්ෂා කරන්න",

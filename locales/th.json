@@ -4785,6 +4785,7 @@
   "updatesBuildPacman": "แพ็กเกจ AUR",
   "updatesBuildPortable": "แบบพกพา",
   "updatesBuildRpm": "แพ็กเกจ .rpm",
+  "updatesByHand": "MixMusic ติดตั้งเวอร์ชันนี้เองไม่ได้: ให้ดาวน์โหลดจากหน้าของเวอร์ชันนี้ ซึ่งบอกว่าใช้งานได้บนระบบใดบ้าง คลังเพลงและการตั้งค่าของคุณจะยังอยู่",
   "updatesCantReplace": "MixMusic ชุดนี้แทนที่ไฟล์ของตัวเองไม่ได้: ให้ดาวน์โหลดเวอร์ชันใหม่แทน",
   "updatesCheckAbout": "ตอนเริ่มและทุกไม่กี่ชั่วโมง จากรุ่นที่ออกบน GitHub{asks}{last}",
   "updatesCheckAgain": "ตรวจสอบอีกครั้ง",

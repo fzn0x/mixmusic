@@ -4785,6 +4785,7 @@
   "updatesBuildPacman": "AUR paketea",
   "updatesBuildPortable": "eramangarria",
   "updatesBuildRpm": ".rpm paketea",
+  "updatesByHand": "MixMusic-ek ezin du bertsio hau bere kabuz instalatu: deskargatu bere orritik, han esaten baita zein sistematan dabilen. Zure liburutegia eta ezarpenak geratzen dira.",
   "updatesCantReplace": "MixMusic-en kopia honek ezin ditu bere fitxategiak ordeztu: deskargatu bertsio berria horren ordez",
   "updatesCheckAbout": "Abiaraztean eta ordu batzuetik behin, GitHub-eko kaleratzeetatik.{asks}{last}",
   "updatesCheckAgain": "egiaztatu berriro",

@@ -4785,6 +4785,7 @@
   "updatesBuildPacman": "AUR-csomag",
   "updatesBuildPortable": "hordozható",
   "updatesBuildRpm": ".rpm csomag",
+  "updatesByHand": "A MixMusic nem tudja magától telepíteni ezt a verziót: töltse le az oldaláról, amely megmondja, milyen rendszereken fut. A könyvtár és a beállítások megmaradnak.",
   "updatesCantReplace": "a MixMusic ezen példánya nem tudja lecserélni a saját fájljait: töltse le inkább az új verziót",
   "updatesCheckAbout": "Indításkor és néhány óránként, a GitHubon lévő kiadásokból.{asks}{last}",
   "updatesCheckAgain": "újraellenőrzés",

@@ -21876,6 +21876,10 @@
   "updatesBuildPacman": "AUR package",
   "updatesBuildPortable": "portable",
   "updatesBuildRpm": ".rpm package",
+  "updatesByHand": "MixMusic can't install this version by itself: download it from its page, which tells the systems it runs on. Your library and settings stay.",
+  "@updatesByHand": {
+    "description": "In Settings › About under a new version, in the window that offers it, and as a toast: the release has no update file for this copy, as MixMusic came to need a newer version of the system. A button beside it opens the release's page on GitHub, or its download."
+  },
   "updatesCantReplace": "this copy of MixMusic can't replace its own files: download the new version instead",
   "@updatesCantReplace": {
     "description": "Why an update didn't install, as a toast: this copy, as a package of the system's, doesn't update itself."

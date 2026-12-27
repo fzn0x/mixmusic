@@ -146,6 +146,7 @@ Settings › Playback; its details stay in Settings › About.
   Flatpak, which brings its own.
 - **macOS 12 or older does not start it.** MixMusic 0.5.15 and later need
   macOS 13 or later; 0.5.14 is the last for older Macs.
+- **MixMusic 0.5.14 or older doesn't update on macOS or Linux,** and says `update-darwin-universal.json: 404 Not Found`, or the same of a `update-linux-` file. Later versions need macOS 13, or GTK 4.14 with WebKitGTK 6.0, so they don't install over a copy that may run on an older system. If yours has what they need, [download MixMusic](getting-started.md#install) once and install it over the copy you have: your library and settings stay, and later versions update as before. A `.deb`, an `.rpm` or an AppImage of 0.5.14 shows no 404: it names no file to install, and needs the same. After 0.5.16, MixMusic says so itself when a version needs this, and its button opens the version's page.
 - **Linux x64 copy on 0.5.6 does not start, or does not update.** 0.5.6's x64 downloads, the `.deb`, the `.rpm`, the AppImage and the archive, asked for a program loader that only NixOS has, so they started only there. 0.5.7 and later ask for the system's. A copy that updated itself to 0.5.6 can't update on its own: install the newest version from the [release page](https://github.com/fzn0x/mixmusic/releases/latest), or run `install.sh` of the archive again. Your settings and library in `~/.config/MixMusic` are kept.
 - **macOS cannot check the app,** as it is not notarized yet: open it from
   System Settings › Privacy & Security › Open Anyway, as

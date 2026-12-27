@@ -33,7 +33,7 @@ func aboutDescriptionWords(dataDir string, gpl bool) string {
 func (s *shell) mixmusicSettings() {
 	k := &s.lk
 	info := s.svc.System.Info()
-	u := s.svc.System.Updates()
+	u := updatesOf(s)
 	s.group("MixMusic", func() {
 		version := "MixMusic " + info.Version + " · " + info.Platform + " " + info.Arch
 		if build, ok := buildName(u.Kind); ok {

@@ -4784,6 +4784,7 @@
   "updatesBuildPacman": "AUR na package",
   "updatesBuildPortable": "portable",
   "updatesBuildRpm": ".rpm na package",
+  "updatesByHand": "Hindi kayang i-install ng MixMusic ang bersyong ito nang mag-isa: i-download ito mula sa pahina nito, na nagsasabi kung saang mga system ito gumagana. Mananatili ang library at mga setting mo.",
   "updatesCantReplace": "hindi kayang palitan ng kopyang ito ng MixMusic ang sarili nitong mga file: i-download na lang ang bagong bersyon",
   "updatesCheckAbout": "Sa simula at kada ilang oras, mula sa mga release sa GitHub.{asks}{last}",
   "updatesCheckAgain": "suriin ulit",

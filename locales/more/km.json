@@ -4784,6 +4784,7 @@
   "updatesBuildPacman": "កញ្ចប់ AUR",
   "updatesBuildPortable": "ចល័ត",
   "updatesBuildRpm": "កញ្ចប់ .rpm",
+  "updatesByHand": "MixMusic មិនអាចដំឡើងកំណែនេះដោយខ្លួនឯងបានទេ៖ សូមទាញយកវាពីទំព័ររបស់វា ដែលប្រាប់ពីប្រព័ន្ធដែលវាដំណើរការ។ បណ្ណាល័យ និងការកំណត់របស់អ្នកនៅដដែល។",
   "updatesCantReplace": "ច្បាប់ចម្លង MixMusic នេះមិនអាចជំនួសឯកសាររបស់ខ្លួនបានទេ៖ ជំនួសវិញ សូមទាញយកកំណែថ្មី",
   "updatesCheckAbout": "នៅពេលចាប់ផ្ដើម និងរៀងរាល់ពីរបីម៉ោង ពីការចេញផ្សាយនៅលើ GitHub។{asks}{last}",
   "updatesCheckAgain": "ពិនិត្យម្ដងទៀត",

@@ -12,9 +12,13 @@ import (
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/phoneaccess"
+	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/youtube"
 	"github.com/fzn0x/mixmusic/locales"
+	"github.com/fzn0x/mixmusic/lyrics"
 )
 
 // talkBack goes through the window of s as Android's TalkBack does: from each
@@ -27,6 +31,9 @@ type talkBack struct {
 	at uint64
 	// lands is where the window had it go.
 	lands []ui.Point
+	// rowsHold is set where nothing presses the rows, which only take the focus:
+	// the tester doesn't tell.
+	rowsHold bool
 }
 
 // readWith has the window of s follow a screen reader.
@@ -36,15 +43,23 @@ func readWith(t *testing.T, s *shell, tt *ui.Tester) *talkBack {
 	return r
 }
 
-// onlyHolds tells that a, which TalkBack goes to by its name, holds others.
-func onlyHolds(a ui.AccessInfo) bool {
-	return slices.Contains([]ui.AccessRole{ui.RoleList, ui.RoleGroup, ui.RoleRadioGroup, ui.RoleDialog}, a.Role)
+// onlyHolds tells that a is one that the module takes to hold others: nothing
+// presses it, and Android has no class of its own for its role.
+func (r *talkBack) onlyHolds(a ui.AccessInfo) bool {
+	switch a.Role {
+	case ui.RoleText, ui.RoleButton, ui.RoleCheckBox, ui.RoleRadio, ui.RoleSwitch, ui.RoleSlider, ui.RoleProgress, ui.RoleTextField,
+		ui.RoleImage, ui.RolePopUpButton, ui.RoleTab, ui.RoleMenuButton, ui.RoleToggleButton, ui.RoleDisclosure, ui.RoleColorWell,
+		ui.RoleMenuItem, ui.RoleMenuItemCheckBox, ui.RoleMenuItemRadio:
+		return false
+	}
+	return a.Role == ui.RoleGroup || a.Role == ui.RoleListItem && r.rowsHold || !a.Focusable
 }
 
-// shown are the elements it goes to, in order: those that show and have a name.
+// shown are the elements it goes to, in order: those that show, but for groups
+// without a name, which MyGo leaves out.
 func (r *talkBack) shown() []ui.AccessInfo {
 	return slices.DeleteFunc(r.tt.AccessAll(), func(a ui.AccessInfo) bool {
-		return a.Name == "" || a.Bounds.W <= 0 || a.Bounds.H <= 0
+		return a.Role == ui.RoleGroup && a.Name == "" && a.Value == "" || a.Bounds.W <= 0 || a.Bounds.H <= 0
 	})
 }
 
@@ -52,28 +67,76 @@ func (r *talkBack) shown() []ui.AccessInfo {
 func (r *talkBack) goTo(a ui.AccessInfo) {
 	r.at = a.ID
 	b := a.UnclippedBounds
-	r.s.readerWent(phoneaccess.Stop{X: float64(b.X), Y: float64(b.Y), W: float64(b.W), H: float64(b.H), Holds: onlyHolds(a)})
+	r.s.update(func() {
+		r.s.readerWent(phoneaccess.Stop{X: float64(b.X), Y: float64(b.Y), W: float64(b.W), H: float64(b.H), Holds: r.onlyHolds(a)})
+	})
 	drain(r.s)
 	r.tt.Advance(time.Second)
 }
 
-// swipe has it go to the next element, or the one before, and returns its name,
-// "" where there is none.
+// swipe has it go to the next element with a name, or the one before, by way of
+// those without one, and returns its name, "" where there is none.
 func (r *talkBack) swipe(back bool) string {
 	r.t.Helper()
-	shown := r.shown()
-	i := slices.IndexFunc(shown, func(a ui.AccessInfo) bool { return a.ID == r.at })
-	if i < 0 {
-		r.t.Fatalf("what the reader is at went out of view: %q", r.tt.Texts())
+	for {
+		shown := r.shown()
+		i := slices.IndexFunc(shown, func(a ui.AccessInfo) bool { return a.ID == r.at })
+		if i < 0 {
+			r.t.Fatalf("what the reader is at went out of view: %q", r.tt.Texts())
+		}
+		if i++; back {
+			i -= 2
+		}
+		if i < 0 || i >= len(shown) {
+			return ""
+		}
+		if r.goTo(shown[i]); shown[i].Name != "" {
+			return shown[i].Name
+		}
 	}
-	if i++; back {
-		i -= 2
+}
+
+// all has it swipe on, or back, to the last element there is, and returns the
+// names it read.
+func (r *talkBack) all(back bool) (names []string) {
+	r.t.Helper()
+	for name := r.swipe(back); name != ""; name = r.swipe(back) {
+		if names = append(names, name); len(names) > 2000 {
+			r.t.Fatalf("it goes on and on: %q", names[1980:])
+		}
 	}
-	if i < 0 || i >= len(shown) {
-		return ""
+	return names
+}
+
+// turn has it scroll by a screen, on or back, and go to what is where the window
+// has it land, and returns that: ok is false where nothing scrolled.
+func (r *talkBack) turn(back bool) (on ui.AccessInfo, ok bool) {
+	r.t.Helper()
+	r.lands = nil
+	r.s.update(func() { r.s.readerTurns(back) })
+	drain(r.s)
+	r.tt.Advance(time.Second)
+	if len(r.lands) == 0 {
+		return ui.AccessInfo{}, false
 	}
-	r.goTo(shown[i])
-	return shown[i].Name
+	at := r.lands[0]
+	for _, a := range r.shown() {
+		// The last one there is the innermost.
+		if b := a.Bounds; at.X >= b.X && at.X < b.X+b.W && at.Y >= b.Y && at.Y < b.Y+b.H {
+			on, ok = a, true
+		}
+	}
+	if !ok {
+		r.t.Fatalf("back %v, nothing shows at %v", back, at)
+	}
+	was := r.places()
+	r.goTo(on)
+	for sc, y := range r.places() {
+		if y != was[sc] {
+			r.t.Errorf("back %v, it scrolled on from %v to %v as it landed on %q", back, was[sc], y, on.Name)
+		}
+	}
+	return on, true
 }
 
 // starts has it go to the element named name.
@@ -215,10 +278,7 @@ func TestReaderGoesThroughShelf(t *testing.T) {
 		settle(tt)
 		r := readWith(t, s, tt)
 		r.goTo(r.shown()[0])
-		var seen []string
-		for name := r.swipe(false); name != ""; name = r.swipe(false) {
-			seen = append(seen, name)
-		}
+		seen := r.all(false)
 		for _, shelf := range shelves {
 			for i := range 9 {
 				name := fmt.Sprintf("%s %d", shelf, i)
@@ -226,6 +286,227 @@ func TestReaderGoesThroughShelf(t *testing.T) {
 					t.Errorf("way %v, it never got to %q", way, name)
 				}
 			}
+		}
+	}
+}
+
+// TestReaderGoesThroughHome swipes through Home, whose shelves lie in elements as
+// wide as the page: going to those leaves each shelf at its start.
+func TestReaderGoesThroughHome(t *testing.T) {
+	asDevice(t, "android", 412, 915)
+	s := newTestShell(t)
+	tt := testerOf(t, s, 412, 915)
+	var shelves []media.Shelf
+	var want []string
+	for i := range 4 {
+		sh := media.Shelf{Key: fmt.Sprintf("sh%d", i), Source: media.SourceYouTube, Title: fmt.Sprintf("Shelf %d", i)}
+		for j := range 9 {
+			al := media.Album{ID: fmt.Sprintf("yt:al%d-%d", i, j), Title: fmt.Sprintf("Album %d-%d", i, j)}
+			sh.Items, want = append(sh.Items, media.Item{Kind: media.ItemAlbum, Album: &al}), append(want, al.Title)
+		}
+		shelves = append(shelves, sh)
+	}
+	s.loads["home:youtube"] = &loaded[[]media.Shelf]{done: true, value: shelves}
+	show(s, tt, "/")
+	settle(tt)
+	r := readWith(t, s, tt)
+	for _, a := range r.shown() {
+		if r.onlyHolds(a) {
+			r.goTo(a)
+		}
+	}
+	for _, room := range s.read.rooms {
+		if x := room.scroll.X(); x != 0 {
+			t.Errorf("as the reader went to what holds it, a shelf scrolled to %v", x)
+		}
+	}
+	s.pageScrolled().ScrollTo(0, 0)
+	drain(s)
+	settle(tt)
+	r.goTo(r.shown()[0])
+	var got []string
+	for _, name := range r.all(false) {
+		if album, _, _ := strings.Cut(name, ","); strings.HasPrefix(album, "Album ") && !slices.Contains(got, album) {
+			got = append(got, album)
+		}
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("it read %q", got)
+	}
+}
+
+// TestReaderGoesThroughSegments swipes to the last of a phone's segments, which
+// scroll across as they are wider than the screen.
+func TestReaderGoesThroughSegments(t *testing.T) {
+	asDevice(t, "android", 360, 740)
+	s := newTestShell(t)
+	labels := []string{"Everything", "Downloaded", "Recommended", "Subscribed", "Unlistened"}
+	tt := newTester(t, s, func() {
+		s.inPage(s.newPage("/"), func() {
+			s.pageScroll(func() { s.segmented("kinds", "Kinds", ui.NewSignal(0), nil, labels...) })
+		})
+	}, 360, 740)
+	settle(tt)
+	r := readWith(t, s, tt)
+	for i, l := range labels {
+		labels[i] = s.lk.words(l)
+	}
+	r.starts(labels[0])
+	if got := r.all(false); !slices.Equal(got, labels[1:]) {
+		t.Errorf("past the first segment, it read %q", got)
+	}
+}
+
+// TestReaderGoesThroughOptions swipes through the options of selects longer than
+// the screen, on and back, over a page that would scroll. MyGo makes the ones in
+// view alone of a very long one.
+func TestReaderGoesThroughOptions(t *testing.T) {
+	asDevice(t, "android", 412, 915)
+	for _, n := range []int{45, 80} {
+		var options []string
+		for i := range n {
+			options = append(options, fmt.Sprintf("Option %d", i))
+		}
+		s := newTestShell(t)
+		tt := newTester(t, s, func() {
+			s.inPage(s.newPage("/"), func() {
+				s.pageScroll(func() {
+					for i := range 60 {
+						if ui.Text(fmt.Sprintf("Line %d", i)).Style(style.Height(40), style.NoShrink(true)); i == 8 {
+							s.selectOf(ui.NewSignal(options[0]), options).Label("Pick")
+						}
+					}
+				})
+			})
+		}, 412, 915)
+		settle(tt)
+		scrollBy(tt, 90)
+		page := s.pageY()
+		clickRole(t, s, tt, ui.RolePopUpButton, "Pick")
+		settle(tt)
+		r := readWith(t, s, tt)
+		r.starts(options[0])
+		if got := r.all(false); !slices.Equal(got, options[1:]) {
+			t.Errorf("past the first of %d options, it read %q", n, got)
+		}
+		back := []string{options[n-1]}
+		for back[len(back)-1] != options[0] {
+			back = append(back, r.swipe(true))
+		}
+		if slices.Reverse(back); !slices.Equal(back, options) {
+			t.Errorf("back through %d options, it read %q", n, back)
+		}
+		if a, ok := r.turn(false); !ok || !strings.HasPrefix(a.Name, "Option ") {
+			t.Errorf("of %d options, the gesture landed on %q", n, a.Name)
+		}
+		if page == 0 || s.pageY() != page {
+			t.Errorf("under %d options, the page scrolled from %v to %v", n, page, s.pageY())
+		}
+	}
+}
+
+// longLyrics are lyrics of n lines, 3 seconds apart where synced.
+func longLyrics(n int, synced bool) lyrics.Lyrics {
+	ly := lyrics.Lyrics{Synced: synced}
+	for i := range n {
+		ly.Lines = append(ly.Lines, lyrics.Line{Text: fmt.Sprintf("Line number %d of the song", i)})
+		if synced {
+			ly.Lines[i].TimeMs = i * 3000
+		}
+	}
+	return ly
+}
+
+// TestReaderGoesThroughLyrics swipes through a song's lyrics, in the sheet and
+// over the whole screen.
+func TestReaderGoesThroughLyrics(t *testing.T) {
+	asDevice(t, "android", 390, 844)
+	ly := longLyrics(60, false)
+	s, tt := coverSheet(t, 390, 844, "Low Tide", ly)
+	for _, stage := range []bool{false, true} {
+		if stage {
+			s.toggleStage()
+		} else {
+			s.phone.pageSig().Set(sheetLyrics)
+		}
+		drain(s)
+		settle(tt)
+		tt.Advance(time.Second)
+		r := readWith(t, s, tt)
+		r.starts(ly.Lines[0].Text)
+		got := 1
+		for _, name := range r.all(false) {
+			if got < len(ly.Lines) && name == ly.Lines[got].Text {
+				got++
+			}
+		}
+		if got != len(ly.Lines) {
+			t.Errorf("over the whole screen %v, it read %d lines of %d", stage, got, len(ly.Lines))
+		}
+	}
+}
+
+// TestReaderHoldsLyrics has lyrics that the reader goes on in stay there as the
+// song goes on to its next line, as they do for a finger that scrolls them.
+func TestReaderHoldsLyrics(t *testing.T) {
+	asDevice(t, "android", 390, 844)
+	ly := longLyrics(60, true)
+	s, tt := coverSheet(t, 390, 844, "Low Tide", ly)
+	s.phone.pageSig().Set(sheetLyrics)
+	drain(s)
+	settle(tt)
+	s.p.PlayTracks([]media.Track{testTracks[0]}, 0)
+	s.settle(t, func(st player.State) bool { return st.Playing })
+	sungAtTime(t, s, tt, time.Second)
+	r := readWith(t, s, tt)
+	r.starts(ly.Lines[1].Text)
+	for range 14 {
+		r.swipe(false)
+	}
+	was := r.places()
+	sungAtTime(t, s, tt, 4*time.Second)
+	tt.Advance(500 * time.Millisecond)
+	moved := false
+	for sc, y := range r.places() {
+		moved = moved || y > 0
+		if y != was[sc] {
+			t.Errorf("as the next line was sung, the lyrics went from %v to %v", was[sc], y)
+		}
+	}
+	if !moved {
+		t.Error("the lyrics didn't scroll along with the reader")
+	}
+}
+
+// TestReaderTurnsComments scrolls a song's comments by the gestures, on and back:
+// their rows, which nothing presses, hold still as the reader lands on them.
+func TestReaderTurnsComments(t *testing.T) {
+	asDevice(t, "android", 390, 844)
+	threads := fakeThreads(1, 40)
+	for i := range threads {
+		text := strings.Repeat(threads[i].Text+" goes on. ", 12)
+		threads[i].Text, threads[i].Parts = text, []media.TextRun{{Text: text}}
+	}
+	withComments(t, &fakeComments{
+		pages: map[string]youtube.VideoPage{"1": {VideoID: "1", Comments: "top"}},
+		lists: map[string]youtube.CommentsPage{"top": {Count: 40, Comments: threads}},
+	})
+	s, tt := sheetShell(t)
+	tapOn(t, s, tt, s.lk.words(locales.CommentsTitle()))
+	settle(tt)
+	until(t, s, tt, "comments", func() bool { return tt.HasText(threads[1].Text) })
+	settle(tt)
+	r := readWith(t, s, tt)
+	r.rowsHold = true
+	for _, back := range []bool{false, true} {
+		turns, rows := 0, 0
+		for a, ok := r.turn(back); ok; a, ok = r.turn(back) {
+			if turns++; r.onlyHolds(a) {
+				rows++
+			}
+		}
+		if turns < 3 || rows == 0 {
+			t.Errorf("back %v, the comments scrolled %d times, to %d rows", back, turns, rows)
 		}
 	}
 }
@@ -264,11 +545,7 @@ func TestReaderGoesThroughInner(t *testing.T) {
 	r := readWith(t, s, tt)
 	r.starts("Above 0")
 	for _, back := range []bool{false, true} {
-		got := []string{want[0]}
-		for name := r.swipe(back); name != ""; name = r.swipe(back) {
-			got = append(got, name)
-		}
-		if !slices.Equal(got, want) {
+		if got := append([]string{want[0]}, r.all(back)...); !slices.Equal(got, want) {
 			t.Errorf("back %v, it read %q", back, got)
 		}
 		slices.Reverse(want)
@@ -352,6 +629,62 @@ func TestReaderGoesThroughQueue(t *testing.T) {
 	}
 }
 
+// TestReaderLeavesRail swipes through Up next on a tablet, whose sheet covers the
+// list of playlists beside the pages: that stays where it is.
+func TestReaderLeavesRail(t *testing.T) {
+	asDevice(t, "android", 800, 1000)
+	var tracks []media.Track
+	for i := range 40 {
+		tracks = append(tracks, testTrack(fmt.Sprintf("yt:q%02d", i), fmt.Sprintf("Song %02d", i), "Someone", "Album", media.SourceYouTube))
+	}
+	s := newTestShellWith(t, nil, func(a *app.App) player.Services { return testPlayer{a: a} }, player.Saved{Tracks: tracks})
+	for i := range 30 {
+		if _, err := s.svc.Collection.CreatePlaylist(fmt.Sprintf("Mix %d", i), "", nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tt := testerOf(t, s, 800, 1000)
+	show(s, tt, "/settings")
+	s.toggleRail()
+	s.layout.Set(s.layout.Peek() + 1)
+	drain(s)
+	settle(tt)
+	beside := func() (y, most float32) {
+		for _, room := range s.read.rooms {
+			if room.aside {
+				return room.scroll.Y(), room.scroll.MaxY()
+			}
+		}
+		t.Fatal("no list of playlists beside the pages")
+		return 0, 0
+	}
+	if _, most := beside(); most == 0 {
+		t.Fatal("the list of playlists has nothing to scroll")
+	}
+	s.openNowSheet()
+	drain(s)
+	settle(tt)
+	s.phone.pageSig().Set(sheetQueue)
+	drain(s)
+	settle(tt)
+	r := readWith(t, s, tt)
+	for _, a := range r.shown() {
+		if strings.HasPrefix(a.Name, "Song 03") {
+			r.goTo(a)
+			break
+		}
+	}
+	last := ""
+	for _, name := range r.all(false) {
+		if strings.HasPrefix(name, "Song ") {
+			last, _, _ = strings.Cut(name, ",")
+		}
+	}
+	if y, _ := beside(); last != "Song 39" || y != 0 {
+		t.Errorf("it read as far as %q, and the list beside the pages went to %v", last, y)
+	}
+}
+
 // TestReaderTurnsPages scrolls an album by the gestures of a screen reader, and
 // of the services that press for the user: by most of a screen, after which the
 // reader goes to the first song that came into view, or back, the last. It lands
@@ -364,35 +697,16 @@ func TestReaderTurnsPages(t *testing.T) {
 	tt := testerOf(t, s, 412, 915)
 	show(s, tt, "/album/al-x")
 	r := readWith(t, s, tt)
-	// turn scrolls on, or back, and returns the song the reader lands on, once
-	// the window went along with it.
+	// turn returns the song that the reader lands on, new to the screen.
 	turn := func(back bool) string {
 		t.Helper()
 		was := r.shown()
-		r.lands = nil
-		s.readerTurns(back)
-		drain(s)
-		tt.Advance(time.Second)
-		if len(r.lands) == 0 {
-			return ""
+		a, ok := r.turn(back)
+		if slices.ContainsFunc(was, func(old ui.AccessInfo) bool { return ok && old.ID == a.ID && old.Bounds.H == a.Bounds.H }) {
+			t.Errorf("back %v, it landed on %q, which showed already", back, a.Name)
 		}
-		at := r.lands[0]
-		for _, a := range r.shown() {
-			if b := a.Bounds; a.Role == ui.RoleListItem && at.Y >= b.Y && at.Y < b.Y+b.H {
-				if slices.ContainsFunc(was, func(old ui.AccessInfo) bool { return old.ID == a.ID && old.Bounds.H == a.Bounds.H }) {
-					t.Errorf("back %v, it landed on %q, which showed already", back, a.Name)
-				}
-				y := s.pageY()
-				r.goTo(a)
-				if s.pageY() != y {
-					t.Errorf("back %v, the page scrolled on from %v to %v as it landed on %q", back, y, s.pageY(), a.Name)
-				}
-				song, _, _ := strings.Cut(a.Name, ",")
-				return song
-			}
-		}
-		t.Fatalf("back %v, no song shows at %v", back, at)
-		return ""
+		song, _, _ := strings.Cut(a.Name, ",")
+		return song
 	}
 	view := s.hereNow().scrolls.Bounds().H
 	first := turn(false)
@@ -422,6 +736,19 @@ func TestReaderTurnsPages(t *testing.T) {
 	}
 	if turn(false); len(r.lands) != 0 {
 		t.Errorf("at the end, the reader went to %v", r.lands)
+	}
+	// With less than a row left, it lands on what is there, not on the bars.
+	box := s.hereNow().scrolls.Bounds()
+	for _, back := range []bool{false, true} {
+		s.pageScrolled().ScrollTo(0, 8)
+		if !back {
+			s.pageScrolled().ScrollTo(0, s.pageScrolled().MaxY()-8)
+		}
+		drain(s)
+		tt.Advance(time.Second)
+		if r.turn(back); len(r.lands) != 1 || r.lands[0].Y <= box.Y || r.lands[0].Y >= box.Y+box.H {
+			t.Errorf("back %v, 8 from the page's end, the reader went to %v, not in %v", back, r.lands, box)
+		}
 	}
 	for range 12 {
 		s.readerTurns(true)

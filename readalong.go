@@ -5,8 +5,8 @@ package main
 // container that scrolls, so past the last row in view it went on to the
 // player bar. So the window goes along with it: whatever TalkBack goes to
 // comes clear of the edges of what scrolls it, for the next one that way to
-// show in time: the page, a list, a dialog, a sheet, a menu, or a shelf
-// sideways. The gestures that scroll by a screen, and Switch Access and Voice
+// show in time: the page, a list, a dialog, a sheet, a select's options, or a
+// shelf sideways. The gestures that scroll by a screen, and Switch Access and Voice
 // Access, scroll the same.
 
 import (
@@ -49,10 +49,11 @@ type readState struct {
 	land func(at ui.Point)
 	// rooms are the scrollers made, which readsIn and readsAcross told of.
 	rooms []readRoom
-	// at is what the reader went to last, in the window, and lands is set from
-	// land until it went there.
-	at    ui.Rect
-	lands bool
+	// at is what the reader went to last, in the window, and landing is set from
+	// land until it went to lands, or to something else in what scrolled.
+	at      ui.Rect
+	lands   ui.Point
+	landing bool
 }
 
 // readRoom is a scroller, on the page on, nil for one over the pages.
@@ -61,11 +62,15 @@ type readRoom struct {
 	on  *pageHere
 	// across is set for one that scrolls sideways: rtl, from its right.
 	across, rtl bool
-	// inner is set for one inside of another (readsInner), and over for one
-	// over all the rest (readsOver).
-	inner, over bool
-	// scroll is where it scrolled.
+	// inner is set for one inside of another (readsInner), over for one over all
+	// the rest (readsOver), and aside for one beside the pages, which the now
+	// playing sheet covers as it does them.
+	inner, over, aside bool
+	// went runs as the reader goes to something in it, or nil.
+	went func()
+	// scroll is where it scrolled, and window how large its window is.
 	scroll *ui.ScrollState
+	window ui.Reader[ui.Size]
 }
 
 // followReader has the window go along with the phone's screen reader, from
@@ -76,9 +81,9 @@ func (s *shell) followReader() {
 		return
 	}
 	s.read.started = true
-	win := s.win
+	win, made := s.win, newReader
 	go func() {
-		r, err := newReader()
+		r, err := made()
 		if err == nil {
 			err = r.Follow(win, func(at phoneaccess.Stop) { s.update(func() { s.readerWent(at) }) },
 				func(back bool) { s.update(func() { s.readerTurns(back) }) })
@@ -110,8 +115,8 @@ func (s *shell) readsIn(box ui.Element) { s.readRoom(readRoom{box: box}) }
 // around it: that scrolls once box is at its end.
 func (s *shell) readsInner(box ui.Element) { s.readRoom(readRoom{box: box, inner: true}) }
 
-// readsOver is readsIn of box, of a dialog or a menu: while it is made, nothing
-// under it scrolls.
+// readsOver is readsIn of box, of a dialog or a select's options, say: while it
+// is made, nothing under it scrolls.
 func (s *shell) readsOver(box ui.Element) { s.readRoom(readRoom{box: box, over: true}) }
 
 // readsAcross is readsIn of box, which scrolls sideways, as a shelf.
@@ -126,7 +131,7 @@ func (s *shell) readRoom(r readRoom) {
 	if s.cur != nil {
 		r.on = s.cur.here
 	}
-	r.scroll = ui.NewScrollState()
+	r.scroll, r.window = ui.NewScrollState(), ui.Current().Size()
 	r.box.TrackScroll(r.scroll)
 	rd := &s.read
 	rd.rooms = append(rd.rooms, r)
@@ -171,15 +176,19 @@ func pinnedOver(pg *pageHere, foot float32) bool {
 
 // readable are the scrollers up and down that the reader gets to, or those
 // across, the smallest first: what lies under a dialog, a menu, the now playing
-// sheet or the full-screen lyrics stays. A phone's menu is MyGo's, which scrolls
-// it itself.
+// sheet or the full-screen lyrics stays, as do the sheet's pages beside the one
+// that shows. A phone's menu is MyGo's, which keeps its box to itself.
 func (s *shell) readable(across bool) []readRoom {
 	if s.phoneMenu().dims.Peek() {
 		return nil
 	}
 	shown, sheet, stage := s.hereNow(), s.phone.sheetSig().Peek(), s.stageOpen().Peek()
 	rooms := slices.DeleteFunc(slices.Clone(s.read.rooms), func(r readRoom) bool {
-		return r.on != nil && r.on != shown || !r.over && (stage || sheet && r.on != nil)
+		size := r.window.Peek()
+		if part := partIn(r.box.Bounds(), ui.Rect{W: size.Width, H: size.Height}); part.W == 0 || part.H == 0 {
+			return true
+		}
+		return r.on != nil && r.on != shown || !r.over && (stage || sheet && (r.on != nil || r.aside))
 	})
 	over := slices.ContainsFunc(rooms, func(r readRoom) bool { return r.over })
 	rooms = slices.DeleteFunc(rooms, func(r readRoom) bool { return r.across != across || over && !r.over })
@@ -223,22 +232,37 @@ func partIn(a, b ui.Rect) ui.Rect {
 func (s *shell) readerWent(to phoneaccess.Stop) {
 	at := ui.Rect{X: float32(to.X), Y: float32(to.Y), W: float32(to.W), H: float32(to.H)}
 	s.read.at = at
-	if s.read.lands && !to.Holds {
-		// It has just scrolled there.
-		s.read.lands = false
+	rooms := s.roomsOf(at, false)
+	if to.Holds && len(rooms) > 0 && at.Y <= s.clearBox(rooms[0]).Y {
+		// The page itself, or a list scrolled through: the services come to it
+		// after they scrolled, which would go back.
 		return
 	}
-	for _, r := range s.roomsOf(at, true) {
-		box := s.clearBox(r)
-		if r.turn(clearOf(at.X, at.X+at.W, box.X, box.X+box.W)) != 0 {
-			break
+	for _, r := range rooms {
+		if r.went != nil {
+			r.went()
 		}
 	}
-	for _, r := range s.roomsOf(at, false) {
+	if rd := &s.read; rd.landing && len(rooms) > 0 {
+		rd.landing = false
+		// It has just scrolled there. A pixel of the screen may be less than one.
+		if p := rd.lands; p.X >= at.X-1 && p.X <= at.X+at.W+1 && p.Y >= at.Y-1 && p.Y <= at.Y+at.H+1 {
+			return
+		}
+	}
+	if !to.Holds {
+		// What holds a shelf is as wide as the page: its tiles alone tell where
+		// along it the reader is.
+		for _, r := range s.roomsOf(at, true) {
+			box := s.clearBox(r)
+			if r.turn(clearOf(at.X, at.X+at.W, box.X, box.X+box.W)) != 0 {
+				break
+			}
+		}
+	}
+	for _, r := range rooms {
 		box, end := s.clearBox(r), at.Y+at.H
 		if to.Holds {
-			// The page itself, or a list scrolled through: the services come to it
-			// after they scrolled, which would go back.
 			if at.Y <= box.Y {
 				return
 			}
@@ -271,8 +295,8 @@ func clearOf(start, end, from, to float32) float32 {
 }
 
 // readerTurns scrolls what the reader is at on by a screen, or back: the page,
-// or the sheet over it, where nothing around it scrolls. The reader goes to the first of what
-// comes into view, or the last. It would go to the first or the last of the
+// or the sheet over it, where nothing around it scrolls. The reader goes to the
+// first of what comes into view, or the last. It would go to the first or the last of the
 // whole window itself, whose tabs come last, as what it was at is out of view.
 func (s *shell) readerTurns(back bool) {
 	at := s.read.at
@@ -291,13 +315,18 @@ func (s *shell) readerTurns(back bool) {
 		if by = r.turn(by); by == 0 {
 			continue
 		}
-		to := ui.Point{X: box.X + box.W/2, Y: box.Y + box.H - by + landIn}
-		if back {
-			to.Y = box.Y - by - landIn
+		if r.went != nil {
+			r.went()
 		}
-		if s.read.land != nil {
-			s.read.lands = true
-			s.read.land(to)
+		// Near its end, less than landIn may have come into view.
+		in := min(landIn, max(by, -by)/2)
+		to := ui.Point{X: box.X + box.W/2, Y: box.Y + box.H - by + in}
+		if back {
+			to.Y = box.Y - by - in
+		}
+		if rd := &s.read; rd.land != nil {
+			rd.landing, rd.lands = true, to
+			rd.land(to)
 		}
 		return
 	}

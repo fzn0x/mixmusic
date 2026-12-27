@@ -895,7 +895,7 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 	list.Key("lyrics-" + where + "-" + t.ID).Label(locales.EpisodeLyrics())
 	view.list = list
 	s.innerScroller(column, list.Element)
-	s.readsIn(list.Element)
+	s.readRoom(readRoom{box: list.Element, over: o.stage != nil, went: view.read})
 	// A list made anew scrolls to the line sung, wherever the one before
 	// was (a translation that lands makes it again).
 	view.scrolled = -1

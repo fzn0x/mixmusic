@@ -17,16 +17,26 @@ belongs to its main thread: what finishes elsewhere comes back through
   MyGo tells screen readers a button alone, never what it holds, so they
   can't be inside it. The box takes the hover, the menu and the drag of a
   tile that moves.
-- **Rows** (`rowname.go`). A screen reader reads a row of songs, episodes or
-  the queue once: `nameRow` names MyGo's item of the list with the words the
-  row shows and those its colours and marks tell (`rowState`), and what the
-  row shows of them is hidden (`AccessHidden`), but for its buttons and
+- **Rows** (`rowname.go`). A row of songs, episodes or the queue has one name
+  for screen readers, which read it once on phones, tablets and TVs: `nameRow`
+  names MyGo's item of the list with the words the row shows and those its
+  colours and marks tell (`rowState`), and what the row shows of them is hidden (`AccessHidden`), but for its buttons and
   links. What is added to a row goes in its name too, or stays an element
   with a name of its own. On phones and tablets the artists' links are
   hidden as well, and no stop of Tab (`linksInRows`), as a screen reader
   there meets each part of a row after the row itself (egoist/mygo#4578):
   the row's menu goes to each of them, and a double tap on the row does what
   a finger's tap does (`pressRow`).
+  On a computer a row reads as a button, named by the title and the artists
+  alone (`rowButton`, #1821). MyGo tells of a button and never of what it
+  holds, so the row can't be one itself: it keeps the keyboard's focus and its
+  full name, and gives assistive technology's focus to a button in it
+  (`ActiveDescendant`), which lies over the row and lets the pointer through.
+  The name stays the same as the song plays, as NVDA says each change of the
+  focused element's name; what changes goes in the description, whose changes
+  it doesn't say. The cover that plays the row is the pointer's alone there
+  (`rowPlay`). A row of the mini player's queue is a button that holds none, so
+  it takes the focus itself.
 - **Messages** (`messages.go`). MixMusic draws the toasts itself, in MyGo's
   look, to keep their buttons (`messageButtons`): Go to the last message
   gives the focus to the newest, the lowest on the window.

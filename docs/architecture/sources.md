@@ -34,7 +34,8 @@ sources of music plugins add (#918) take it too, as
   size and no ranges: a read past what came waits for it, and its end,
   which `Seek` from the end waits for, is where it stopped. Once the
   audio came whole from its start, `Options.Keep` is given it, with the
-  type its first bytes tell, for the offline cache.
+  type its first bytes tell, for the offline cache. With `Options.Once` it
+  downloads the audio once, from its start, wherever its views read.
 - **`internal/subsonic`** is a client of the Subsonic API, version
   1.16.1, and OpenSubsonic's additions, in JSON. Each call signs in with
   a salted token, `t` the MD5 of the password and `s`, a salt of 12 hex
@@ -119,9 +120,9 @@ sources of music plugins add (#918) take it too, as
 Not yet: seeking within a transcode by `timeOffset`, where OpenSubsonic's
 `transcodeOffset` extension offers it, which would have the engine open
 a track again at a time; the engine's decoders read a file's length from
-its end, so a transcode plays once it came whole. Casting a server's
-tracks, Listen with friends, and the server's own playlists edited from
-MixMusic.
+its end, so a transcode plays once it came whole. Listen with friends, and
+the server's own playlists edited from MixMusic. Casting is told in
+[Casting](cast.md).
 
 ## Radio
 

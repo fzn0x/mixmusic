@@ -122,6 +122,27 @@ on FCast receivers.
   floating-point samples, which are refused, with why (`googleBeyond`).
   The library's other kinds, Apple Lossless, AIFF, `.aac`, WebM and
   Matroska, aren't cast.
+- **The user's music server** (`castsourced.go`, #1819): a track of it goes
+  by the same formats and bounds, as the server tells them of its file:
+  the copy the offline cache plays, else the stream Server quality asks
+  for, else, where the device plays neither, an MP3 the server makes
+  (`sources.Transcoder`), which takes no call to ask for and doesn't join
+  the cache. MixMusic fetches it and serves it (`castSong`), so that
+  neither the server's address nor the sign-in reaches the device, nor the
+  address of the cover, which comes through the artwork store. Each
+  request of a file reads its own part of it, by ranges
+  (`sources.Ranged`). A transcode, or the file of a server that answers no
+  ranges, is fetched once for all the requests (`sources.Reader` with
+  `Options.Once`, each with a `View`), and held in memory while the track
+  is cast or queued: a request waits up to 5 s for it to come whole, for
+  its length and for seeking, and gets it as it comes after that; one of a
+  part past its start waits as long as it takes. One the server drops is
+  cut short, not ended. A copy the cache lets go of while it is cast goes
+  on from the server, asked then for the same quality (`castSong.source`).
+  What Server quality asks for joins the offline cache once it came whole.
+  Tracks queued ahead need the server's word of their file first: it is
+  asked of 10 at once beside the player, and the device's queue is brought
+  in line then (`castSourcedAhead`).
 - **The device's queue** (`castqueue.go`): `castOut` is the player's
   `Queuer`. Its load of a track on a device with a queue (`castQueue`:
   Google Cast, FCast v4) loads the entries after it too, but for a track

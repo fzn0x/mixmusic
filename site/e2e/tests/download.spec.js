@@ -87,6 +87,9 @@ test.describe("on an Android phone", () => {
     await expect(buttons).toHaveCount(2);
     for (const button of await buttons.all()) {
       await expect(button).toHaveAttribute("href", `${RELEASES}v9.9.9/mixmusic-9.9.9${mains.android}`);
+      // Its words change once it has been in the window (morph.js), which the
+      // scroll through the page as it loads can go past too fast for.
+      await button.scrollIntoViewIfNeeded();
       await expect(button).toHaveText(/Download for Android/);
     }
     expect(seen.console).toEqual([]);

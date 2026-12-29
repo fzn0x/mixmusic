@@ -7,8 +7,8 @@ MixMusic puts both services in one window: one search looks through YouTube Musi
 
 ## Install
 
-[The website](https://mixmusic.functionx.dev/#download) has a button for
-each system, which downloads its file. Or take it from the
+[The website](https://mixmusic.functionx.dev/#download) has a button that
+downloads the file for macOS, Windows, Linux and Android. Or take it from the
 [latest release](https://github.com/fzn0x/mixmusic/releases/latest):
 
 - **macOS 13 and later**, on Apple silicon or Intel: `mixmusic-<version>-macos13-universal.dmg`. Open it and move MixMusic into your Applications folder. Or let [Homebrew](https://brew.sh) install it, and `brew upgrade` update it:

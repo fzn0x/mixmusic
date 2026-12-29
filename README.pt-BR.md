@@ -125,7 +125,7 @@ Se a sua música está dividida entre o YouTube Music e o Spotify, você costuma
 
 ## Instalação
 
-Baixe o arquivo para o seu sistema na [última versão](https://github.com/fzn0x/mixmusic/releases/latest). O guia [Getting started](docs/getting-started.md) (em inglês) diz qual arquivo escolher. O [site](https://mixmusic.functionx.dev/pt-br/#download) tem um botão para cada sistema, que baixa o arquivo certo. No Android, `mixmusic-<version>-android.apk` funciona em qualquer celular.
+Baixe o arquivo para o seu sistema na [última versão](https://github.com/fzn0x/mixmusic/releases/latest). O guia [Getting started](docs/getting-started.md) (em inglês) diz qual arquivo escolher. O [site](https://mixmusic.functionx.dev/pt-br/#download) tem um botão que baixa o arquivo para macOS, Windows, Linux e Android. No Android, `mixmusic-<version>-android.apk` funciona em qualquer celular.
 
 O MixMusic precisa do macOS 13 ou mais recente e, no Linux, do GTK 4.14 com WebKitGTK 6.0: Ubuntu 24.04, Debian 13 e Fedora 40 ou mais novos, e não Ubuntu 22.04, Debian 12 nem Linux Mint 21. O Flatpak traz as próprias bibliotecas.
 

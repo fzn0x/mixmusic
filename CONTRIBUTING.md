@@ -329,10 +329,11 @@ gh workflow run release.yml --ref <branch> -f tag=v<version> -f dry_run=true
 
 The [website](site/templates/index.html)'s download buttons take the files of
 the release that the template's `version` names, or, when GitHub's API
-tells another as the latest, of that one. A release's pull request sets
-`version` to its own: until that release is published, the API still tells
-the one before, whose files are there. The files' names are those of the
-[release notes](.github/release-notes.md), which the site's checks compare.
+tells another as the latest, of that one. Once a release is published, set
+`version` to it, for when the API does not answer, and the same number in
+the two texts of `site/i18n` that say it; not before, as its files aren't
+there yet. The files' names are those of the
+[release notes](.github/release-notes.md), which a test compares.
 
 The release has four APKs for Android phones and tablets, one of every
 chip and one of each chip, and four of the TV build, signed with

@@ -125,7 +125,7 @@ Idan waƙoƙinka sun rabu tsakanin YouTube Music da Spotify, yawanci kana buƙat
 
 ## Shigarwa
 
-Zazzage fayil ɗin tsarinka daga [sabuwar fitarwa](https://github.com/fzn0x/mixmusic/releases/latest). [Getting started](docs/getting-started.md) (da Turanci) yana faɗin wane fayil za ka zaɓa. [Shafin yanar gizo](https://mixmusic.functionx.dev/ha/#download) yana da maɓalli na kowane tsari, wanda ke zazzage fayil ɗinsa. A Android, `mixmusic-<version>-android.apk` yana aiki a kowace waya.
+Zazzage fayil ɗin tsarinka daga [sabuwar fitarwa](https://github.com/fzn0x/mixmusic/releases/latest). [Getting started](docs/getting-started.md) (da Turanci) yana faɗin wane fayil za ka zaɓa. [Shafin yanar gizo](https://mixmusic.functionx.dev/ha/#download) yana da maɓalli da ke zazzage fayil na macOS, Windows, Linux da Android. A Android, `mixmusic-<version>-android.apk` yana aiki a kowace waya.
 
 MixMusic yana bukatar macOS 13 ko sabo, kuma a Linux GTK 4.14 tare da WebKitGTK 6.0: Ubuntu 24.04, Debian 13 da Fedora 40 ko sababbi, ba Ubuntu 22.04, Debian 12 ko Linux Mint 21 ba. Flatpak yana zuwa da laburarensa.
 

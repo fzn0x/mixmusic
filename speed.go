@@ -170,6 +170,7 @@ func (s *shell) speedButton() {
 func (s *shell) speedMenu(anchor ui.Element, open *ui.Signal[bool], speed *ui.Signal[float64], why *ui.Memo[string]) {
 	k := &s.lk
 	title := func() string { _, podcasts := s.speedOf(); return speedTitle(podcasts) }
+	s.overHeads(open)
 	ui.PopoverBase(anchor, open, func(panel ui.Element) {
 		wordRole(panel, ui.RolePopup)
 		panel.Style(style.MarginY(8), style.Width(s.lk.wide(220)), style.Padding(6), style.Gap(2),

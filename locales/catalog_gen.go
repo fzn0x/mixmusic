@@ -12207,6 +12207,28 @@ func (msgs Messages) CmdGoHome() string {
 	return Catalog.Format(msgs.locale, "cmdGoHome", nil)
 }
 
+// CmdGoNextHeading says "Next heading"
+// in the language the app shows.
+//
+// A command of the palette and of Settings › Shortcuts: it moves the
+// keyboard's focus to the next heading of the window, as a page's title or
+// a section's, which a screen reader reads. Use the word that screen
+// readers have for a heading.
+func CmdGoNextHeading() string {
+	return Catalog.Say("cmdGoNextHeading", nil)
+}
+
+// CmdGoNextHeading says "Next heading"
+// in the language of msgs.
+//
+// A command of the palette and of Settings › Shortcuts: it moves the
+// keyboard's focus to the next heading of the window, as a page's title or
+// a section's, which a screen reader reads. Use the word that screen
+// readers have for a heading.
+func (msgs Messages) CmdGoNextHeading() string {
+	return Catalog.Format(msgs.locale, "cmdGoNextHeading", nil)
+}
+
 // CmdGoNowPlaying says "Now playing"
 // in the language the app shows.
 func CmdGoNowPlaying() string {
@@ -12217,6 +12239,28 @@ func CmdGoNowPlaying() string {
 // in the language of msgs.
 func (msgs Messages) CmdGoNowPlaying() string {
 	return Catalog.Format(msgs.locale, "cmdGoNowPlaying", nil)
+}
+
+// CmdGoPreviousHeading says "Previous heading"
+// in the language the app shows.
+//
+// A command of the palette and of Settings › Shortcuts: it moves the
+// keyboard's focus to the previous heading of the window, as a page's title
+// or a section's, which a screen reader reads. Use the word that screen
+// readers have for a heading.
+func CmdGoPreviousHeading() string {
+	return Catalog.Say("cmdGoPreviousHeading", nil)
+}
+
+// CmdGoPreviousHeading says "Previous heading"
+// in the language of msgs.
+//
+// A command of the palette and of Settings › Shortcuts: it moves the
+// keyboard's focus to the previous heading of the window, as a page's title
+// or a section's, which a screen reader reads. Use the word that screen
+// readers have for a heading.
+func (msgs Messages) CmdGoPreviousHeading() string {
+	return Catalog.Format(msgs.locale, "cmdGoPreviousHeading", nil)
 }
 
 // CmdGroupAddons says "add-ons"

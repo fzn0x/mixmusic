@@ -3420,7 +3420,15 @@
     "description": "A command of the command palette, which asks for a backup's file to restore."
   },
   "cmdGoHome": "Go home",
+  "cmdGoNextHeading": "Next heading",
+  "@cmdGoNextHeading": {
+    "description": "A command of the palette and of Settings › Shortcuts: it moves the keyboard's focus to the next heading of the window, as a page's title or a section's, which a screen reader reads. Use the word that screen readers have for a heading."
+  },
   "cmdGoNowPlaying": "Now playing",
+  "cmdGoPreviousHeading": "Previous heading",
+  "@cmdGoPreviousHeading": {
+    "description": "A command of the palette and of Settings › Shortcuts: it moves the keyboard's focus to the previous heading of the window, as a page's title or a section's, which a screen reader reads. Use the word that screen readers have for a heading."
+  },
   "cmdGroupAddons": "add-ons",
   "cmdGroupGoTo": "go to",
   "cmdGroupLyrics": "lyrics",

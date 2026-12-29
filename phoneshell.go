@@ -311,6 +311,8 @@ func (s *shell) focusSearch() {
 func (s *shell) phonePlayerBar() {
 	k := &s.lk
 	bar := ui.Column().Key("phone-player").Style(mygostyle.NoShrink(true), mygostyle.Overflow(mygostyle.Clip))
+	s.heads.bar = bar
+	ui.AfterFrame(headsLaidOut)
 	if k.floating {
 		shade := 0.16
 		if k.dark {

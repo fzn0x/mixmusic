@@ -194,17 +194,19 @@ func (s *shell) shortcutSettings() {
 	for _, g := range groups {
 		s.group(g, func() {
 			for _, cmd := range byGroup[g] {
-				current := s.shortcutOf(cmd)
+				current := s.shortcutsLabel(cmd)
 				// The search finds a command by its keys too.
 				var keys []string
 				if s.find.sifting() {
-					keys = []string{shortcutWords(current)}
+					for _, k := range s.shortcutsOf(cmd) {
+						keys = append(keys, shortcutWords(k))
+					}
 				}
 				s.row(cmd.title, "", func() {
 					// The row's keys follow the recording, which no other row
 					// shows.
 					ui.DynamicOn(func() bool { return s.recording.Get() == cmd.id }, func(recording bool) {
-						label, ink, action, edit := shortcutLabel(current), k.muted, locales.ShortcutsChange(), "change"
+						label, ink, action, edit := current, k.muted, locales.ShortcutsChange(), "change"
 						switch {
 						case recording:
 							label, ink, action, edit = locales.ShortcutsRecording(), k.accent, locales.ShortcutsCancel(), "cancel"

@@ -99,8 +99,9 @@ func (s *shell) rowStops(name string, rows func() []string, height float32) *row
 	if was := s.rowsLast; was != nil && was.name == name && was.visit == n.visit {
 		n.at, n.seen, n.shown, n.keyed = was.at, was.seen, was.shown, was.keyed
 		to := n.place()
-		// The user may have gone on to something else meanwhile.
-		if was.inside && !(was.gone && s.focusIn != nil && ui.Untrack(s.focusIn)) {
+		// The user may have gone on to something else meanwhile, as to a heading
+		// of the list, which keeps the focus (headsHeld).
+		if was.inside && !headsHeld[n.c] && !(was.gone && s.focusIn != nil && ui.Untrack(s.focusIn)) {
 			if to < 0 {
 				to = n.near(was.at)
 			}
@@ -425,13 +426,47 @@ func (n *rowStops) next(i, by int) int {
 	return to
 }
 
+// fromHeading goes from a heading of the list that has the focus (toHeading) to
+// the row under it, by Tab, which would leave the list, or Down, and to the row
+// above it by Up. It reports whether it took the key. A click on a heading
+// leaves the arrows to the window, as one on a row does.
+func (n *rowStops) fromHeading(ev ui.KeyEvent) bool {
+	h := headingFocused()
+	if h == nil || ev.Mods != 0 || ev.Key != ui.KeyTab && (ev.Key != ui.KeyDown && ev.Key != ui.KeyUp || !ui.Untrack(h.el.FocusVisible)) {
+		return false
+	}
+	y, keys := h.el.LayoutBounds().Y, n.keys()
+	above, under := -1, -1
+	for _, x := range n.made {
+		switch i := n.placeOf(x, keys); {
+		case i < 0:
+		case x.line.LayoutBounds().Y < y:
+			above = max(above, i)
+		case under < 0 || i < under:
+			under = i
+		}
+	}
+	to := under
+	if ev.Key == ui.KeyUp {
+		to = above
+	}
+	if to < 0 {
+		return ev.Key != ui.KeyTab // the arrows would set the volume
+	}
+	n.goTo(to)
+	return true
+}
+
 // key moves the focus among the rows, and reports whether it took the key.
 func (n *rowStops) key(ev ui.KeyEvent) bool {
 	st := n.focused()
+	if st == nil {
+		return n.fromHeading(ev)
+	}
 	tv := television()
 	// A TV's remote points at nothing: a menu that closed gives the focus back
 	// without its ring.
-	if st == nil || ev.Mods != 0 || n.s.pointed && !tv {
+	if ev.Mods != 0 || n.s.pointed && !tv {
 		return false
 	}
 	i := n.placeOf(st, n.keys())

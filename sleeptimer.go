@@ -152,6 +152,7 @@ func (s *shell) sleepMenu(anchor ui.Element, open *ui.Signal[bool], m *sleepMenu
 		left, _ := st.SleepLeft(now)
 		return st.SleepLine(now.Add(left - steadyLeft(left)))
 	}
+	s.overHeads(open)
 	ui.PopoverBase(anchor, open, func(panel ui.Element) {
 		wordRole(panel, ui.RolePopup)
 		panel.Style(style.MarginY(8), style.Width(s.lk.wide(260)), style.Padding(6), style.Gap(2),

@@ -549,6 +549,9 @@ type shell struct {
 	// themeCommands choose the themes, made once for the add-ons.
 	plainKeys     []plainKey
 	themeCommands []command
+	// heads is where the keys that go from heading to heading go from
+	// (headings.go).
+	heads headKeys
 	// keyboardSeen is set once a phone or a tablet has a keyboard
 	// attached, which its keys told (#898).
 	keyboardSeen bool
@@ -710,6 +713,7 @@ func (s *shell) follow(stop ...func()) {
 		s.svc.Downloads.OnNetwork(func(online bool) { s.update(func() { s.followNetwork(online) }) }),
 		s.followListChecks(),
 		mygo.Theme.OnUpdated(func() { s.update(s.restyle) }),
+		func() { delete(headsHeld, s.heads.in) },
 	)
 	s.stop = append(s.stop, stop...)
 	s.win.OnClosed(func() {

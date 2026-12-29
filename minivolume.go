@@ -74,6 +74,7 @@ func (s *shell) miniVolume() {
 			b.Focus()
 		}
 	})
+	s.overHeads(open)
 	ui.PopoverBase(b, open, func(panel ui.Element) {
 		wordRole(panel, ui.RolePopup)
 		panel.Style(style.MarginY(4), style.Padding(4, 10),

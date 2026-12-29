@@ -15,3 +15,8 @@ import _ "embed"
 //
 //go:embed mark.svg
 var Mark []byte
+
+// Tray is the tray's icon, a PNG.
+//
+//go:embed tray.png
+var Tray []byte

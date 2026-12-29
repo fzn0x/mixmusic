@@ -327,10 +327,12 @@ a release's do: without it, as in a fork, they fail.
 gh workflow run release.yml --ref <branch> -f tag=v<version> -f dry_run=true
 ```
 
-The [website](site/templates/index.html)'s download buttons open the latest
-release, and the page reads the latest version from GitHub's API. Once the
-release is published, set the two `data-version` spans to it, for when the
-API does not answer.
+The [website](site/templates/index.html)'s download buttons take the files of
+the release that the template's `version` names, or of a newer one that
+GitHub's API tells. Once the release is published, set `version` to it, for
+when the API does not answer: before, its files aren't there. The files'
+names are those of the [release notes](.github/release-notes.md), which the
+site's checks compare.
 
 The release has four APKs for Android phones and tablets, one of every
 chip and one of each chip, and four of the TV build, signed with

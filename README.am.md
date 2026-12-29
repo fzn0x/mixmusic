@@ -134,7 +134,7 @@
 
 ## ጫን
 
-ለሲስተምዎ የሚሆነውን ፋይል ከ[የቅርብ ጊዜ ልቀት](https://github.com/fzn0x/mixmusic/releases/latest) ያውርዱ። የትኛውን ፋይል እንደሚመርጡ [Getting started](docs/getting-started.md) (በእንግሊዝኛ) ይነግርዎታል።
+ለሲስተምዎ የሚሆነውን ፋይል ከ[የቅርብ ጊዜ ልቀት](https://github.com/fzn0x/mixmusic/releases/latest) ያውርዱ። የትኛውን ፋይል እንደሚመርጡ [Getting started](docs/getting-started.md) (በእንግሊዝኛ) ይነግርዎታል። [ድረ-ገጹ](https://mixmusic.functionx.dev/am/#download) ለእያንዳንዱ ሲስተም ፋይሉን የሚያወርድ አዝራር አለው። በAndroid ላይ `mixmusic-<version>-android.apk` በሁሉም ስልኮች ላይ ይሠራል።
 
 MixMusic macOS 13 ወይም ከዚያ በኋላ ያለውን ይፈልጋል፤ በLinux ላይ ደግሞ GTK 4.14 ከ WebKitGTK 6.0 ጋር፦ Ubuntu 24.04፣ Debian 13 እና Fedora 40 ወይም አዳዲሶቹ፣ Ubuntu 22.04፣ Debian 12 ወይም Linux Mint 21 አይደሉም። Flatpak የራሱን ላይብረሪዎች ይዞ ይመጣል።
 

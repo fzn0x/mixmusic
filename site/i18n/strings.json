@@ -1125,7 +1125,7 @@
     "where": "h2#download-title"
   },
   {
-    "text": "Free for macOS, Windows, Linux, Android, iPhone and iPad. Version \u003cspan data-version=\"\"\u003e0.5.16\u003c/span\u003e; every file is on the GitHub releases page.",
+    "text": "Free for macOS, Windows, Linux, Android, iPhone and iPad. Version \u003cspan data-version=\"\"\u003e0.5.16\u003c/span\u003e; every file is on \u003ca href=\"https://github.com/fzn0x/mixmusic/releases/latest\"\u003ethe GitHub releases page\u003c/a\u003e.",
     "kind": "html",
     "where": "#download p"
   },
@@ -1150,7 +1150,7 @@
     "where": "#download p"
   },
   {
-    "text": "Get it on GitHub",
+    "text": "Download for macOS",
     "kind": "text",
     "where": "#download span"
   },
@@ -1165,9 +1165,24 @@
     "where": "#download p"
   },
   {
-    "text": "Installer · portable zip",
+    "text": "Download for Windows",
     "kind": "text",
-    "where": "#download p"
+    "where": "#download span"
+  },
+  {
+    "text": "Installer for Arm",
+    "kind": "text",
+    "where": "#download a"
+  },
+  {
+    "text": "Portable zip",
+    "kind": "text",
+    "where": "#download a"
+  },
+  {
+    "text": "Portable zip for Arm",
+    "kind": "text",
+    "where": "#download a"
   },
   {
     "text": "Linux",
@@ -1180,9 +1195,9 @@
     "where": "#download p"
   },
   {
-    "text": ".deb · .rpm · AppImage · Flatpak · .tar.gz with an install script",
+    "text": "Download the .deb",
     "kind": "text",
-    "where": "#download p"
+    "where": "#download span"
   },
   {
     "text": "Android",
@@ -1198,6 +1213,21 @@
     "text": ".apk, which your browser installs, or a file manager on a TV",
     "kind": "text",
     "where": "#download p"
+  },
+  {
+    "text": "Download for Android",
+    "kind": "text",
+    "where": "#download span"
+  },
+  {
+    "text": "For Android TV and Google TV",
+    "kind": "text",
+    "where": "#download a"
+  },
+  {
+    "text": "Smaller files, if you know your chip",
+    "kind": "text",
+    "where": "#download summary"
   },
   {
     "text": "Get it on Obtainium",

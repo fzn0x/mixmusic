@@ -946,7 +946,6 @@
   }
 
   // The visitor's system names the download buttons and marks its card.
-  // The buttons all open the latest release, where every file is.
   const os = mac
     ? "mac"
     : /Win/.test(platform)
@@ -968,17 +967,34 @@
     $$("[data-download-label]").forEach((label) => say(label, text("download_for", "Download for {os}", { os: names[os] })));
   }
   $(`.system[data-os="${os}"]`)?.classList.add("is-yours");
+  // The buttons at the top and the end take the file of that card's button.
+  // On Linux, whose file depends on the distribution, on an iPhone or iPad
+  // and anywhere else, they lead to the cards.
+  const takeFile = () => {
+    const file = os !== "linux" && $(`.system[data-os="${os}"] .btn[data-file]`);
+    if (file) $$("[data-download]").forEach((button) => (button.href = file.href));
+  };
+  takeFile();
   if (mac) {
     $$("kbd[data-mod]").forEach((k) => (k.textContent = "⌘"));
     $$("[data-mod-hint]").forEach((k) => (k.textContent = "⌘K"));
   }
 
-  // The latest release's version, when it is newer than the page's.
+  // The latest release's version and files, when they aren't the page's. A
+  // file that release lacks, as the APKs may be, stays the page's.
+  const built = $("[data-version]")?.textContent.trim();
   fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: "application/vnd.github+json" } })
     .then((res) => (res.ok ? res.json() : null))
     .then((rel) => {
       const version = String(rel?.tag_name || "").replace(/^v/, "");
-      if (version) $$("[data-version]").forEach((v) => v.textContent.trim() !== version && say(v, version));
+      if (!version || version === built) return;
+      $$("[data-version]").forEach((v) => say(v, version));
+      const files = new Map((Array.isArray(rel.assets) ? rel.assets : []).map((a) => [a.name, String(a.browser_download_url)]));
+      $$("a[data-file]").forEach((link) => {
+        const file = files.get(link.href.split("/").pop().replace(built, version));
+        if (file?.startsWith(`https://github.com/${REPO}/releases/download/`)) link.href = file;
+      });
+      takeFile();
     })
     .catch(() => {});
 })();

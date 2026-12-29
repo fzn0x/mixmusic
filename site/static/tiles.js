@@ -162,17 +162,19 @@
     card: "By ear and by keyboard",
     art: (card) => {
       const songs = [["Neon Tide", "Kaori Ume", "#52e4ea"], ["Slow Static", "Mira Vale", "#7769d3"], ["Paper Planets", "Velvet Ferries", "#ec8051"]];
+      const says = (i, more = "") => `${songs[i][0]}, ${songs[i][1]}, button${more}, ${i + 1} of ${songs.length}`;
+      // The longest line stands unseen under the others, so that the card
+      // is as high in each step where it wraps.
       const el = put(card, art("ear", `
         <div class="ta-songs"><span class="ta-focus"></span>${songs.map(([n, a, c]) => `<div class="ta-row"><span class="ta-cover" style="--tint: ${c}"></span><span class="ta-text"><strong>${n}</strong><small>${a}</small></span></div>`).join("")}</div>
-        <p class="ta-heard"><span class="ta-pill is-accent" data-key></span><span data-heard></span></p>`));
+        <p class="ta-heard"><span class="ta-pill is-accent" data-key></span><span class="ta-says"><span class="ta-room">${says(2, ", playing")}</span><span data-heard></span></span></p>`));
       const ring = q(el, ".ta-focus");
       const key = q(el, "[data-key]");
       const heard = q(el, "[data-heard]");
-      const to = (i, pressed, more = "") => () => {
-        const [name, artist] = songs[i];
+      const to = (i, pressed, more) => () => {
         ring.style.setProperty("--at", i);
         key.textContent = pressed;
-        heard.textContent = `${name}, ${artist}, button${more}, ${i + 1} of ${songs.length}`;
+        heard.textContent = says(i, more);
       };
       return {
         rest: () => snap(el, to(0, "Tab")),

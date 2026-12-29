@@ -203,7 +203,10 @@
 .ta-ear .ta-songs .ta-text { display: flex; align-items: baseline; gap: 8px; }
 .ta-ear .ta-focus { position: absolute; z-index: 1; top: 0; left: 0; right: 0; height: 38px; border-radius: 10px; box-shadow: inset 0 0 0 2px var(--ta-ink); transform: translateY(calc(var(--at, 0) * 100%)); transition: transform 320ms var(--ta-ease); }
 .ta-ear .ta-heard { display: flex; align-items: center; gap: 10px; margin: 0; padding: 7px 10px 7px 7px; border-radius: 10px; background: var(--ta-panel); font-size: 0.8125rem; font-weight: 500; }
-.ta-ear .ta-heard .ta-pill { flex: none; min-width: 30px; justify-content: center; }
+.ta-ear .ta-heard .ta-pill { flex: none; min-width: 54px; justify-content: center; }
+.ta-ear .ta-says { display: grid; }
+.ta-ear .ta-says > * { grid-area: 1 / 1; align-self: center; }
+.ta-ear .ta-room { visibility: hidden; }
 
 /* Internet radio: a dial tuned from station to station. */
 .ta-radio { gap: 12px; padding: 18px; }

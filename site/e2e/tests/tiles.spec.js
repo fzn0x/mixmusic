@@ -183,6 +183,30 @@ const faint = (selectors) => {
   });
 };
 
+// The longest line wraps on a phone, the shorter ones don't. The lines are
+// put there by the test, at once, so that it needs no wait for a round.
+test("the picture of what a screen reader reads keeps its height", async ({ page }) => {
+  await load(page, "/");
+  const art = card(page, "By ear and by keyboard").locator(".tile-act");
+  for (const width of [320, 390, 412, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    const heights = await art.evaluate((el) => {
+      const [key, heard] = [el.querySelector("[data-key]"), el.querySelector("[data-heard]")];
+      return [
+        ["Tab", "Neon Tide, Kaori Ume, button, 1 of 3"],
+        ["↓", "Slow Static, Mira Vale, button, 2 of 3"],
+        ["↓", "Paper Planets, Velvet Ferries, button, 3 of 3"],
+        ["Enter", "Paper Planets, Velvet Ferries, button, playing, 3 of 3"],
+      ].map(([pressed, line]) => {
+        key.textContent = pressed;
+        heard.textContent = line;
+        return el.offsetHeight;
+      });
+    });
+    expect(new Set(heights).size, `heights at ${width}px: ${heights}`).toBe(1);
+  }
+});
+
 test("on a touch screen the cards play on their own too", async ({ browser, browserName, baseURL }) => {
   test.skip(browserName !== "chromium", "only Chromium takes mobile emulation");
   test.skip(test.info().project.use.reducedMotion === "reduce", "under reduced motion nothing plays");

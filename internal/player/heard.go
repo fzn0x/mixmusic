@@ -106,6 +106,9 @@ func (p *Player) heardEntry() {
 		uid, track = cur.UID, cur.Track
 	}
 	if uid == p.sounding.uid {
+		if !p.sounding.counted {
+			p.sounding.track = track // a music video that became its song
+		}
 		return
 	}
 	p.tellHeard()

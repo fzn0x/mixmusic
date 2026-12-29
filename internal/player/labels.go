@@ -159,8 +159,7 @@ func (p *Player) check(m *move, i int) {
 			p.passOver(m, entry, p.s.Queue[at].Skip)
 			p.step(m, at+m.dir)
 		default:
-			p.playAt(at, 0, !m.paused)
-			p.passing.movedTo = p.loadToken
+			p.moveTo(m, at)
 		}
 	})
 }

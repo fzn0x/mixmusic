@@ -60,11 +60,13 @@ func (p *Player) tellAhead() {
 	if _, has := p.s.Current(); has {
 		n = a.Ahead() - 1
 	}
-	want := p.aheadEntries(n)
+	want, asks := p.aheadEntries(n)
 	if p.s.Position <= prefetchAfter {
 		want = slices.DeleteFunc(want, func(t media.Track) bool {
 			return !slices.ContainsFunc(p.toldAhead, func(u media.Track) bool { return u.ID == t.ID })
 		})
+	} else {
+		p.songsAhead(asks)
 	}
 	if slices.EqualFunc(want, p.toldAhead, func(x, y media.Track) bool { return x.ID == y.ID }) {
 		return
@@ -76,15 +78,15 @@ func (p *Player) tellAhead() {
 // aheadEntries are the tracks of up to n entries after the next one, in
 // the order the queue plays them: around to its start when it repeats it,
 // never the current one, nor those it passes over, nor those not fetched
-// whole (fetchesWhole).
-func (p *Player) aheadEntries(n int) []media.Track {
+// whole (fetchesWhole). asks are those of them that are music videos whose
+// songs are to be found first (song.go).
+func (p *Player) aheadEntries(n int) (tracks []media.Track, asks []Item) {
 	q := p.s.Queue
 	if n <= 0 || p.s.Repeat == RepeatOne || p.s.Index < 0 || p.s.Index >= len(q) {
-		return nil
+		return nil, nil
 	}
-	var out []media.Track
 	seen := 0 // the entries the queue plays after the current one
-	for step := 1; step < len(q) && len(out) < n; step++ {
+	for step := 1; step < len(q) && len(tracks)+len(asks) < n; step++ {
 		j := p.s.Index + step
 		if j >= len(q) {
 			if p.s.Repeat != RepeatAll {
@@ -93,17 +95,24 @@ func (p *Player) aheadEntries(n int) []media.Track {
 			j -= len(q)
 		}
 		it := q[j]
-		if it.Skip != "" {
+		if it.Skip != "" || p.skippedSong(it) != nil {
 			continue
 		}
 		seen++
-		if seen == 1 || !p.fetchesWhole(it.Track) ||
-			slices.ContainsFunc(out, func(t media.Track) bool { return t.ID == it.Track.ID }) {
-			continue // the next one, readied on the engine's other deck
+		t, known := p.fetched(it)
+		switch {
+		case seen == 1: // the next one, readied on the engine's other deck
+		case !p.fetchesWhole(t), slices.ContainsFunc(tracks, func(u media.Track) bool { return u.ID == t.ID }):
+		case known:
+			tracks = append(tracks, t)
+		default:
+			// One that couldn't be found takes no place: its turn asks again.
+			if comes, asked := p.askedSongs()[it.UID]; comes || !asked {
+				asks = append(asks, it)
+			}
 		}
-		out = append(out, it.Track)
 	}
-	return out
+	return tracks, asks
 }
 
 // fetchesWhole reports whether t may be fetched whole ahead: a track of

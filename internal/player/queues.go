@@ -154,12 +154,18 @@ func (p *Player) queueFrom(saved Saved) queueState {
 	}
 	radio := marks(saved.Radio, n)
 	chosen := marks(saved.Chosen, n)
+	asVideo := marks(saved.AsVideo, n)
+	listedSongs := marks(saved.ListedSongs, n)
 	items := make([]Item, n)
 	for i, t := range saved.Tracks {
 		items[i] = p.item(t, radio[i])
 		if chosen[i] {
 			items[i].Chosen, items[i].Skip = true, p.keptSkip(t)
 		}
+		if other, ok := saved.Others[i]; ok {
+			items[i].Other, items[i].ListedSong = &other, listedSongs[i]
+		}
+		items[i].AsVideo = asVideo[i]
 	}
 	q.index = min(max(saved.Index, 0), n-1)
 	// The current entry plays on, as it was: the queue passes over a
@@ -183,6 +189,10 @@ func (p *Player) queueFrom(saved Saved) queueState {
 		q.unshuffled = ordered(items, saved.Order)
 	}
 	q.queue = items
+	if p.videos {
+		// The settings may show the pictures of music videos since (song.go).
+		return p.shownHeld(q)
+	}
 	return q
 }
 

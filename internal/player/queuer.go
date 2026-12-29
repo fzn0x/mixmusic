@@ -81,7 +81,8 @@ func sameAhead(a, b Ahead) bool {
 // queued returns the current entry's UID, and the entries the queue moves
 // on to by itself after it, up to maxQueued: past those it passes over,
 // round it on repeat all, the current one again and again on repeat one.
-// They stop before one whose label a move would check first, which the
+// They stop before a music video whose song isn't known yet (song.go), or
+// one whose label a move would check first, which the
 // player would pass over for want of the network, which a Spotify device
 // plays, or which was prepared as a live stream, which plays from its live
 // edge as its turn comes, and where the sleep timer stops the music.
@@ -124,9 +125,14 @@ func (p *Player) queued() (string, []Ahead) {
 			i %= len(q)
 		}
 		it := q[i]
-		if it.Skip != "" || p.hides(it.Track) {
+		if it.Skip != "" || p.hides(it.Track) || p.skippedSong(it) != nil {
 			continue
 		}
+		t, known := p.fetched(it)
+		if !known {
+			return cur.UID, ahead
+		}
+		it.Track = t
 		if !it.Chosen && p.checks(it.Track) {
 			switch p.knownLabel(it.Track) {
 			case LabelAI:

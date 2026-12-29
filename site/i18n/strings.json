@@ -1075,6 +1075,16 @@
     "where": "#customize button"
   },
   {
+    "text": "Near-black glass with white text and a violet accent, made for the Glass layout.",
+    "kind": "text",
+    "where": "#customize button @data-desc"
+  },
+  {
+    "text": "Glass Dark",
+    "kind": "text",
+    "where": "#customize button"
+  },
+  {
     "text": "Summer-sky blues and cel colours, with speed lines that streak when the track changes.",
     "kind": "text",
     "where": "#customize button @data-desc"

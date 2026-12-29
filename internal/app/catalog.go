@@ -489,7 +489,7 @@ func (c *Catalog) onlineLyrics(ctx context.Context, track media.Track, asked *ly
 	}
 	q := lyricsQuery(track)
 	q.VideoID = c.videoID(track)
-	seen := c.a.lyricsTiming.version.Load()
+	seen := c.a.timingSeen(ctx, track)
 	l, err := c.askLyrics(ctx, track, q, set, asked, seen)
 	if err != nil {
 		// A track LRCLIB was too busy to look everywhere for, or that a

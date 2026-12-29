@@ -32,6 +32,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -193,7 +194,7 @@ func (a *App) OnLyricsTimed(fn func(trackID string)) (cancel func()) {
 // times, with videoNote, when they don't.
 func (c *Catalog) videoLyrics(ctx context.Context, video, song media.Track, l lyrics.Lyrics) lyrics.Lyrics {
 	if c.a.settings.Get().LyricsTimeVideos {
-		switch k, state := c.a.videoTiming(video, song); state {
+		switch k, state := c.a.videoTiming(ctx, video, song); state {
 		case timingFound:
 			l = l.Shifted(k.shift(), k.speed())
 			l.Note = timedNote(k.shift(), k.speed())
@@ -218,15 +219,53 @@ func (c *Catalog) videoLyrics(ctx context.Context, video, song media.Track, l ly
 // starts when nothing is known of it. A measurement asked for while
 // another runs waits for it while the other's video plays, and the other
 // gives way else; one that waited gives way to it.
-func (a *App) videoTiming(video, song media.Track) (keptTiming, timingState) {
-	return a.timingFor(video.ID, video, song)
+func (a *App) videoTiming(ctx context.Context, video, song media.Track) (keptTiming, timingState) {
+	return a.timingFor(ctx, video.ID, video, song)
+}
+
+// noTiming marks a context whose lookups start no measurement.
+type noTiming struct{}
+
+// withoutTiming has the lookups of ctx show the timing known of a music
+// video, and measure none. Their lyrics aren't kept, for the next lookup to
+// measure it.
+func withoutTiming(ctx context.Context) context.Context {
+	return context.WithValue(ctx, noTiming{}, true)
+}
+
+// timingSeen is the timing's version for lyricsStay of t, or, for a lookup
+// that measures none though a later one will, one that never stays: that of
+// withoutTiming, and of a music video whose measurement failed a while ago.
+func (a *App) timingSeen(ctx context.Context, t media.Track) int64 {
+	if ctx.Value(noTiming{}) != nil || t.Video && a.timingHeld(t.ID) {
+		return -1
+	}
+	return a.lyricsTiming.version.Load()
+}
+
+// timingHeld reports whether a measurement of the music video trackID
+// failed, and waits to be tried again.
+func (a *App) timingHeld(trackID string) bool {
+	_, video, err := media.ParseID(trackID)
+	if err != nil {
+		return false
+	}
+	t := &a.lyricsTiming
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	for key, until := range t.held {
+		if strings.HasPrefix(key, video+" ") && time.Now().Before(until) {
+			return true
+		}
+	}
+	return false
 }
 
 // timingFor is videoTiming for the track trackID, whose lyrics or picture
 // are told of as the measurement ends and which the measurement gives way
 // for once it no longer plays: the video's, for its lyrics, or the song's,
 // for its picture (#686).
-func (a *App) timingFor(trackID string, video, song media.Track) (keptTiming, timingState) {
+func (a *App) timingFor(ctx context.Context, trackID string, video, song media.Track) (keptTiming, timingState) {
 	_, videoID, err := media.ParseID(video.ID)
 	_, songID, err2 := media.ParseID(song.ID)
 	if err != nil || err2 != nil || !stream.ValidVideoID(videoID) || !stream.ValidVideoID(songID) {
@@ -235,7 +274,7 @@ func (a *App) timingFor(trackID string, video, song media.Track) (keptTiming, ti
 	playing := a.playingID()
 	t := &a.lyricsTiming
 	t.mu.Lock()
-	k, state, dropped := a.timingLocked(videoID+" "+songID, trackID, videoID, songID, playing)
+	k, state, dropped := a.timingLocked(videoID+" "+songID, trackID, videoID, songID, playing, ctx.Value(noTiming{}) == nil)
 	told := t.told
 	t.mu.Unlock()
 	if dropped != nil {
@@ -248,8 +287,9 @@ func (a *App) timingFor(trackID string, video, song media.Track) (keptTiming, ti
 }
 
 // timingLocked is videoTiming of the timing of key, with t.mu held, which
-// returns the measurement that waited and gives way, if any.
-func (a *App) timingLocked(key, trackID, videoID, songID, playing string) (keptTiming, timingState, *timingRun) {
+// returns the measurement that waited and gives way, if any. It starts one
+// only where measure is set.
+func (a *App) timingLocked(key, trackID, videoID, songID, playing string, measure bool) (keptTiming, timingState, *timingRun) {
 	t := &a.lyricsTiming
 	a.loadTimings()
 	now := time.Now()
@@ -264,7 +304,7 @@ func (a *App) timingLocked(key, trackID, videoID, songID, playing string) (keptT
 			return keptTiming{}, timingUnderWay, nil
 		}
 	}
-	if until, ok := t.held[key]; ok && now.Before(until) || t.closed {
+	if until, ok := t.held[key]; ok && now.Before(until) || t.closed || !measure {
 		return keptTiming{}, timingNone, nil
 	}
 	open := t.open

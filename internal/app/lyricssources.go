@@ -121,25 +121,11 @@ func (c *Catalog) askLyrics(ctx context.Context, track media.Track, q lyrics.Que
 	var errs []error
 	defer func() { asked.chose(chosen, false) }()
 	for _, s := range c.a.sourceOrder(set) {
-		ask := c.lookupOf(s.Key)
-		if s.Off || ask == nil {
+		if s.Off || c.lookupOf(s.Key) == nil {
 			continue
 		}
-		l, err := ask(c, ctx, track, q)
-		if err == nil && !track.Video {
-			// Whichever source gave them, synced lyrics that run past the
-			// track are of a longer version (a music video's are timed to
-			// it, lyricsvideo.go).
-			l = l.FitEnd(q.Duration)
-		}
-		if l.OtherVersion && !l.Synced && l.Note == "" {
-			l.Note = locales.LyricsVersionNotSynced()
-		}
-		asked.put(s.Key, lyricsAnswer{l: l, err: err, seen: seen})
+		l, err := c.askSource(ctx, track, q, s.Key, asked, seen)
 		if err != nil {
-			if !lyricsNone(err) && !errors.Is(err, lyrics.ErrNotFoundYet) {
-				log.Printf("mixmusic: the lyrics of %s, on %s: %v", track.ID, s.Key, err)
-			}
 			errs = append(errs, err)
 			continue
 		}
@@ -160,6 +146,31 @@ func (c *Catalog) askLyrics(ctx context.Context, track media.Track, q lyrics.Que
 		best.Note = note
 	}
 	return best, nil
+}
+
+// askSource asks the source key for the lyrics of track, as askLyrics does,
+// and keeps its answer in asked.
+func (c *Catalog) askSource(ctx context.Context, track media.Track, q lyrics.Query, key string, asked *lyricsAsked, seen int64) (lyrics.Lyrics, error) {
+	ask := c.lookupOf(key)
+	if ask == nil {
+		// A plugin's source that went since.
+		return lyrics.Lyrics{}, errNotAsked
+	}
+	l, err := ask(c, ctx, track, q)
+	if err == nil && !track.Video {
+		// Whichever source gave them, synced lyrics that run past the
+		// track are of a longer version (a music video's are timed to
+		// it, lyricsvideo.go).
+		l = l.FitEnd(q.Duration)
+	}
+	if l.OtherVersion && !l.Synced && l.Note == "" {
+		l.Note = locales.LyricsVersionNotSynced()
+	}
+	asked.put(key, lyricsAnswer{l: l, err: err, seen: seen})
+	if err != nil && !lyricsNone(err) && !errors.Is(err, lyrics.ErrNotFoundYet) {
+		log.Printf("mixmusic: the lyrics of %s, on %s: %v", track.ID, key, err)
+	}
+	return l, err
 }
 
 // betterLyrics reports whether the lyrics l, of a source asked after

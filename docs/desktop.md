@@ -492,7 +492,8 @@ Media keys, and turning it off puts the plain artist or title back at once.
   show. Their lines never reach them, no other source's lines stand in for
   them, and those tracks keep their plain title and artist there. As
   MixMusic asks Better Lyrics and Unison first, many tracks stay plain
-  while the switch is on.
+  while the switch is on. Phones and tablets show another source's line
+  instead (below).
 - A new line sends only text: the cover stays. At most one line shows a
   second on Windows, macOS and phones, and two on Linux; the lines in
   between are skipped, and the last one shows.
@@ -500,12 +501,34 @@ Media keys, and turning it off puts the plain artist or title back at once.
   `xesam:asText`, for lyrics that ask for no credit.
 - **Car and headset screens** show the line only where the system passes the
   media controls on over Bluetooth (AVRCP), as BlueZ's `mpris-proxy` does on
-  Linux. Phones' lock screens and notifications show it as well, with
-  **Show the lyric line on the lock screen** in Settings › Playback ›
-  Lyrics, which is the same setting.
+  Linux.
 - The lyrics are looked up for every track that plays while the switch is
   on, not only while a lyrics view is open, from the same sources and memory
   cache as the [lyrics panel](lyrics.md#where-lyrics-show).
+
+#### On phones and tablets
+
+The notification of the music, the lock screen, and the screens of
+headphones and cars show the line sung too, with **Show lyrics in the
+notification and on the lock screen** in Settings › Playback › Lyrics. It is
+on at first there, and a setting of its own: a backup made on a computer
+doesn't turn it off. A TV has the switch too. **In place of** chooses the artist or the title, as on a
+computer.
+
+Where the lyrics panel's lyrics ask for a linked credit, which a
+notification can't show, the line comes from the next of your
+[sources](lyrics.md#choose-and-order-the-sources) that asks for none and has
+synced lyrics, such as LRCLIB or QQ Music. The lyrics panel keeps its own,
+so the two may word a line differently. A track no such source has synced
+lyrics of keeps its plain title and artist, and so does one whose lyrics you
+[picked](lyrics.md#pick-another-source) or edited, where those ask for a
+linked credit: another source's may be of the wrong song. A source you turned
+off is never asked.
+
+With data saver on, or over mobile data and other metered connections, the
+line of a [music video](lyrics.md#music-videos) whose lyrics weren't timed to
+it before keeps the song's times, or stays out where the video is longer: the
+notification reads no audio to time them.
 
 ### The taskbar thumbnail on Windows
 

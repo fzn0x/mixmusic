@@ -288,7 +288,7 @@ See [translating lyrics](lyrics.md#translate).
   - **Other lines** (Unchanged, Dim or Blur).
   - **Show duet singers apart**, on at first.
   - **Audio quality badge** in the full-screen lyrics and the floating lyrics, on at first.
-- **[Show the lyric line on the lock screen](desktop.md#lyrics-in-the-media-controls)**, on phones and tablets only (computers have it in Settings › Desktop): the line sung in place of the artist or the title, chosen with **In place of**. Off at first.
+- **[Show lyrics in the notification and on the lock screen](desktop.md#on-phones-and-tablets)**, on phones and tablets only (computers have [Show lyrics in media controls](desktop.md#lyrics-in-the-media-controls) in Settings › Desktop): the line sung in place of the artist or the title, chosen with **In place of**. On at first.
 - **[MixMusic's mark](lyrics.md#a-video-of-the-lines)** on the cards and videos of Share lines, on at first.
 
 #### Screen reader

@@ -7,7 +7,7 @@ Lyrics come from Better Lyrics, Unison, lrc.red, Spotify, LRCLIB, QQ Music, YouT
 
 ## Where lyrics show
 
-The line sung now can show in the [system's media controls](desktop.md#lyrics-in-the-media-controls) too, with **Show lyrics in media controls** in Settings › Desktop, but not lyrics whose source asks for a linked credit.
+The line sung now can show in the [system's media controls](desktop.md#lyrics-in-the-media-controls) too, with **Show lyrics in media controls** in Settings › Desktop, but not lyrics whose source asks for a linked credit. A phone's [music notification and lock screen](desktop.md#on-phones-and-tablets) show it at first, from another source where the credit needs a link.
 
 - **The lyrics panel** opens at the right of the window, beside the page you're on, from the Lyrics button by the player (beside Queue), or with Ctrl+Shift+L (⇧⌘L on macOS). The same keys or button close it.
 - **The now playing page** shows them larger, under the player: open it from the cover in the player bar, the card at the foot of the sidebar, or Alt+4 (⌥4).
@@ -95,7 +95,7 @@ Settings › Playback › Lyrics lists the sources under **Lyrics sources**, in 
 
 When the lyrics are wrong, belong to another version of the song, or are plain while another source has them timed, pick another. Above the lyrics, in the panel and on the now playing page, beside Synced and Plain text, **source** names where they come from (shown as **Automatic (LRCLIB)** and the like while Automatic is chosen), and opens a menu of every source that is on in [Lyrics sources](#choose-and-order-the-sources), in their order. It shows under "No lyrics found for this track." too.
 
-- **What each source answered** shows under its name: Showing, for the lyrics that show; Found, with how they're timed (word by word, by line, or not timed) and their number of lines; Not found; Can't be reached; or Not asked yet, for a source MixMusic didn't need, as one before it had synced lyrics.
+- **What each source answered** shows under its name: Showing, for the lyrics that show; Found, with how they're timed (word by word, by line, or not timed) and their number of lines; Not found; Can't be reached; or Not asked yet, for a source MixMusic didn't need, as one before it had synced lyrics. On a phone, some after it may have answered too, for the line of the [music's notification](desktop.md#on-phones-and-tablets).
 - **A video** lists each caption track its uploader wrote, by its language, in place of YouTube captions, once the captions were asked.
 - **Pick a source that found lyrics,** and they show at once. **Pick one not asked yet,** and MixMusic asks it then: no source gets the track unless the lookup or you ask it. One that couldn't be reached is asked again.
 - **The pick is kept** for the track in `lyrics-picks/`, in the [data folder](data-and-privacy.md#the-data-folder), for 10,000 tracks, the least used going past that. A source you switch off since shows MixMusic's own choice until you switch it on again.

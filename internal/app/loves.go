@@ -73,12 +73,13 @@ func (a *App) lastfmLovesRefused(lf *scrobbles) {
 	a.mu.Unlock()
 	if !told {
 		log.Printf("mixmusic: Last.fm takes loves only from an API key whose account has Last.fm Pro: no more are sent")
-		tellLoves(a, player.Notice{Message: locales.LastfmLovesProRequired()})
+		tellScrobbles(a, player.Notice{Message: locales.LastfmLovesProRequired()})
 	}
 }
 
-// tellLoves has the windows tell n, through the player, once it's there.
-var tellLoves = func(a *App, n player.Notice) {
+// tellScrobbles has the windows tell n, of a scrobbling service, through the
+// player, once it's there.
+var tellScrobbles = func(a *App, n player.Notice) {
 	if p := a.goPlayer.Load(); p != nil {
 		p.Tell(n)
 	}

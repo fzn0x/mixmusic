@@ -36535,6 +36535,28 @@ func (msgs Messages) ListenBrainzSettingsForm() string {
 	return Catalog.Format(msgs.locale, "listenBrainzSettingsForm", nil)
 }
 
+// ListenBrainzSettingsHeld says "Your token is fine. Go to {link}, then try again."
+// in the language the app shows.
+//
+// In Settings › Accounts › ListenBrainz, under the title
+// listenBrainzSettingsNoEmail or listenBrainzSettingsPaused, with a try
+// again button under it. {link} is the address of the page that verifies
+// the email address, or of the one to contact the team, a link.
+func ListenBrainzSettingsHeld(link string) string {
+	return Catalog.Say("listenBrainzSettingsHeld", map[string]any{"link": link})
+}
+
+// ListenBrainzSettingsHeld says "Your token is fine. Go to {link}, then try again."
+// in the language of msgs.
+//
+// In Settings › Accounts › ListenBrainz, under the title
+// listenBrainzSettingsNoEmail or listenBrainzSettingsPaused, with a try
+// again button under it. {link} is the address of the page that verifies
+// the email address, or of the one to contact the team, a link.
+func (msgs Messages) ListenBrainzSettingsHeld(link string) string {
+	return Catalog.Format(msgs.locale, "listenBrainzSettingsHeld", map[string]any{"link": link})
+}
+
 // ListenBrainzSettingsHint says "MixMusic keeps your token {where}, with the connection."
 // in the language the app shows.
 func ListenBrainzSettingsHint(where string) string {
@@ -36607,6 +36629,28 @@ func (msgs Messages) ListenBrainzSettingsNewTokenPlaceholder() string {
 	return Catalog.Format(msgs.locale, "listenBrainzSettingsNewTokenPlaceholder", nil)
 }
 
+// ListenBrainzSettingsNoEmail says "{name} takes your listens only once your email address is verified"
+// in the language the app shows.
+//
+// In Settings › Accounts › ListenBrainz, the title of an alert, and a
+// toast as it happens: the server accepts the user token, but refuses the
+// listens of an account whose email address isn't verified. {name} is
+// ListenBrainz, or the host of a server of the user's.
+func ListenBrainzSettingsNoEmail(name string) string {
+	return Catalog.Say("listenBrainzSettingsNoEmail", map[string]any{"name": name})
+}
+
+// ListenBrainzSettingsNoEmail says "{name} takes your listens only once your email address is verified"
+// in the language of msgs.
+//
+// In Settings › Accounts › ListenBrainz, the title of an alert, and a
+// toast as it happens: the server accepts the user token, but refuses the
+// listens of an account whose email address isn't verified. {name} is
+// ListenBrainz, or the host of a server of the user's.
+func (msgs Messages) ListenBrainzSettingsNoEmail(name string) string {
+	return Catalog.Format(msgs.locale, "listenBrainzSettingsNoEmail", map[string]any{"name": name})
+}
+
 // ListenBrainzSettingsNoLongerAccepts says "{name} no longer accepts this token"
 // in the language the app shows.
 func ListenBrainzSettingsNoLongerAccepts(name string) string {
@@ -36641,6 +36685,28 @@ func ListenBrainzSettingsOtherTitle(other string) string {
 // in the language of msgs.
 func (msgs Messages) ListenBrainzSettingsOtherTitle(other string) string {
 	return Catalog.Format(msgs.locale, "listenBrainzSettingsOtherTitle", map[string]any{"other": other})
+}
+
+// ListenBrainzSettingsPaused says "{name} paused your account, and takes no listens from it"
+// in the language the app shows.
+//
+// In Settings › Accounts › ListenBrainz, the title of an alert, and a
+// toast as it happens: the server accepts the user token, but its team
+// paused the account. {name} is ListenBrainz, or the host of a server of
+// the user's.
+func ListenBrainzSettingsPaused(name string) string {
+	return Catalog.Say("listenBrainzSettingsPaused", map[string]any{"name": name})
+}
+
+// ListenBrainzSettingsPaused says "{name} paused your account, and takes no listens from it"
+// in the language of msgs.
+//
+// In Settings › Accounts › ListenBrainz, the title of an alert, and a
+// toast as it happens: the server accepts the user token, but its team
+// paused the account. {name} is ListenBrainz, or the host of a server of
+// the user's.
+func (msgs Messages) ListenBrainzSettingsPaused(name string) string {
+	return Catalog.Format(msgs.locale, "listenBrainzSettingsPaused", map[string]any{"name": name})
 }
 
 // ListenBrainzSettingsPlain says "Plain http works only on your local network, and your token travels to the server unencrypted: anyone on the network …"

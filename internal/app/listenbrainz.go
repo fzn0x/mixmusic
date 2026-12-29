@@ -90,6 +90,11 @@ type ListenBrainzAccount struct {
 	Plain bool `json:"plain,omitempty"`
 	// Expired is set when the server no longer accepts the token.
 	Expired bool `json:"expired,omitempty"`
+	// NoEmail and Paused are set when the server accepts the token but takes
+	// no listens of the account: one without a verified email address, or one
+	// MetaBrainz paused. ListenBrainzRetry tries again (#1840).
+	NoEmail bool `json:"noEmail,omitempty"`
+	Paused  bool `json:"paused,omitempty"`
 	// Waiting is how many listens wait to be sent.
 	Waiting int `json:"waiting,omitempty"`
 	// Other is the name of another user, whose token the user gave while
@@ -139,6 +144,7 @@ func (a *App) listenbrainzAccount() ListenBrainzAccount {
 	}
 	acc := ListenBrainzAccount{Connected: true, Name: l.name, Server: l.creds.Server, Expired: l.expired, Waiting: l.scrobbler.Waiting()}
 	acc.Plain = strings.HasPrefix(l.creds.server(), "http:")
+	acc.NoEmail, acc.Paused = errors.Is(l.held, listenbrainz.ErrNoEmail), errors.Is(l.held, listenbrainz.ErrPaused)
 	if l.other != nil {
 		acc.Other = l.other.Name
 	}
@@ -235,8 +241,35 @@ func (a *App) listenbrainzSwitch(l *brainzScrobbles, c listenbrainzCredentials) 
 	}
 	l.scrobbler.SetSession(c.Token)
 	a.mu.Lock()
-	l.name, l.creds, l.expired, l.other = c.Name, c, false, nil
+	l.name, l.creds, l.expired, l.held, l.other = c.Name, c, false, nil, nil
 	a.mu.Unlock()
+	notify()
+	return nil
+}
+
+// heldText tells that the service named name takes no plays of the account, for
+// what err says.
+func heldText(err error, name string) string {
+	if errors.Is(err, listenbrainz.ErrPaused) {
+		return locales.ListenBrainzSettingsPaused(name)
+	}
+	return locales.ListenBrainzSettingsNoEmail(name)
+}
+
+// ListenBrainzRetry sends the listens waiting again, once the user sorted out
+// why the server took none of their account (NoEmail, Paused): what it says to
+// that comes back as before.
+func (s *Accounts) ListenBrainzRetry(ctx context.Context) error {
+	s.a.mu.Lock()
+	l := s.a.listenbrainz.conn
+	if l == nil || l.held == nil {
+		s.a.mu.Unlock()
+		return nil
+	}
+	l.held = nil
+	token := l.creds.Token
+	s.a.mu.Unlock()
+	l.scrobbler.SetSession(token)
 	notify()
 	return nil
 }

@@ -17,9 +17,12 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/listenbrainz"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/scrobble"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/spotify"
 	"github.com/fzn0x/mixmusic/internal/youtube"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 const lbToken = "0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0"
@@ -125,9 +128,12 @@ func TestListenBrainzServers(t *testing.T) {
 // fakeBrainz is a ListenBrainz server that takes the token "good" alone,
 // and keeps the listens it took.
 type fakeBrainz struct {
-	mu      sync.Mutex
-	srv     *httptest.Server
-	token   string
+	mu    sync.Mutex
+	srv   *httptest.Server
+	token string
+	// refuses is what it says to the listens of an account it takes none
+	// from, "" while it takes them.
+	refuses string
 	listens []string
 	loves   []string
 	types   []string
@@ -164,6 +170,11 @@ func newFakeBrainz(t *testing.T) *fakeBrainz {
 		case "/1/validate-token":
 			io.WriteString(w, `{"code": 200, "message": "Token valid.", "user_name": "ann", "valid": true}`)
 		case "/1/submit-listens":
+			if f.refuses != "" {
+				w.WriteHeader(http.StatusUnauthorized)
+				io.WriteString(w, `{"code": 401, "error": "`+f.refuses+`"}`)
+				return
+			}
 			f.types = append(f.types, body.ListenType)
 			if body.ListenType == "playing_now" {
 				io.WriteString(w, `{"recording_msid": "msid-`+body.Payload[0].Track.Title+`", "status": "ok"}`)
@@ -242,6 +253,75 @@ func TestListenBrainzSendsAndKeeps(t *testing.T) {
 	}
 	if c, _ := a.listenbrainz.store.Load(); c.Token != "newer" || c.Server != f.srv.URL {
 		t.Errorf("kept %+v", c)
+	}
+}
+
+// TestListenBrainzTakesNoListens keeps the listens of an account the server
+// takes none from, though it accepts the token: it says why, once, with the
+// loves going on, and trying again sends them once it takes them (#1840).
+func TestListenBrainzTakesNoListens(t *testing.T) {
+	for _, c := range []struct {
+		refuses         string
+		noEmail, paused bool
+		says            string
+	}{
+		{"The listens were rejected because your MetaBrainz account does not have a verified email address.", true, false, locales.ListenBrainzSettingsNoEmail("ListenBrainz")},
+		{"User account is paused and is currently not accepting listens.", false, true, locales.ListenBrainzSettingsPaused("ListenBrainz")},
+	} {
+		f := newFakeBrainz(t)
+		f.refuses = c.refuses
+		a, acc, _ := brainzApp(t)
+		a.settings = testSettings(t, func(s *settings.Settings) { s.ListenBrainzLoves = true })
+		a.listenbrainz.validate = nil // the fake server answers
+		var mu sync.Mutex
+		var told []string
+		was := tellScrobbles
+		tellScrobbles = func(_ *App, n player.Notice) {
+			mu.Lock()
+			defer mu.Unlock()
+			told = append(told, n.Message)
+		}
+		t.Cleanup(func() { tellScrobbles = was })
+		ctx := context.Background()
+		if _, err := acc.ListenBrainzLogin(ctx, "good", f.srv.URL); err != nil {
+			t.Fatal(err)
+		}
+		l := a.listenbrainz.conn
+		l.client.Gap = 0
+		held := func() bool { got := a.listenbrainzAccount(); return got.NoEmail || got.Paused }
+		l.scrobbler.SetQueue([]scrobble.Play{{Track: scrobble.Track{Artist: "A", Title: "One"}, Start: time.Unix(1_790_000_000, 0)}})
+		a.sendScrobbles(&l.scrobbling)
+		eventually(t, "the listens refused", held)
+		if got := a.listenbrainzAccount(); got.NoEmail != c.noEmail || got.Paused != c.paused || got.Expired || got.Waiting != 1 {
+			t.Errorf("%q: account = %+v", c.refuses, got)
+		}
+		eventually(t, "the refusal told", func() bool { mu.Lock(); defer mu.Unlock(); return len(told) == 1 && told[0] == c.says })
+
+		// The loves of the account go on.
+		a.sendLoves(ctx, media.Track{ID: "yt:known", Source: media.SourceYouTube, Title: "Known", Artists: []media.Ref{{Name: "A"}}, DurationMs: 200_000}, true)
+		f.mu.Lock()
+		if len(f.loves) != 1 {
+			t.Errorf("%q: loves %q", c.refuses, f.loves)
+		}
+		f.mu.Unlock()
+
+		// Nothing changed there: it says so again.
+		if err := acc.ListenBrainzRetry(ctx); err != nil {
+			t.Fatal(err)
+		}
+		eventually(t, "the listens refused again", held)
+
+		f.mu.Lock()
+		f.refuses = ""
+		f.mu.Unlock()
+		if err := acc.ListenBrainzRetry(ctx); err != nil {
+			t.Fatal(err)
+		}
+		eventually(t, "the listen going", func() bool { got, _ := f.took(); return len(got) == 1 })
+		eventually(t, "the queue emptied", func() bool { return a.listenbrainzAccount().Waiting == 0 })
+		if held() {
+			t.Errorf("%q: account = %+v", c.refuses, a.listenbrainzAccount())
+		}
 	}
 }
 

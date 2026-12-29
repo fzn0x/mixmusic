@@ -90,6 +90,8 @@ func (s *shell) listenbrainzConnected(lb app.ListenBrainzAccount) {
 				})
 			}).Style(style.Margin(12, 0))
 		})
+	} else if lb.NoEmail || lb.Paused {
+		s.listenbrainzHeld(lb)
 	} else if lb.Expired {
 		title, text := locales.ListenBrainzSettingsNoLongerAccepts(listenbrainzName(lb)), listenbrainzExpiredText(lb)
 		s.found(title, text, func() {
@@ -132,6 +134,27 @@ func (s *shell) listenbrainzConnected(lb app.ListenBrainzAccount) {
 				})
 			})
 		})
+	})
+}
+
+// listenbrainzHeld says why the server takes no listens of the account, though
+// it accepts the token, where to sort it out, and tries again (#1840).
+func (s *shell) listenbrainzHeld(lb app.ListenBrainzAccount) {
+	title, addr := locales.ListenBrainzSettingsNoEmail(listenbrainzName(lb)), "metabrainz.org/profile"
+	if lb.Paused {
+		title, addr = locales.ListenBrainzSettingsPaused(listenbrainzName(lb)), "metabrainz.org/contact"
+	}
+	s.found(title, locales.ListenBrainzSettingsHeld(addr), func() {
+		s.alert(title, "", func() {
+			ui.Column().Style(style.Gap(12)).Children(func() {
+				s.linkedText(func() {
+					inlineMessage(locales.ListenBrainzSettingsHeld(mark(0, addr)), func(text string) { s.linkOf(text, "https://"+addr) })
+				}).Style(style.FontSize(s.lk.bodySize()), style.MaxWidth(720))
+				s.button("listenbrainz-retry", locales.WidgetsTryAgain(), true).OnClick(func() {
+					s.account("", "", s.svc.Accounts.ListenBrainzRetry)
+				})
+			})
+		}).Style(style.Margin(12, 0))
 	})
 }
 

@@ -296,8 +296,14 @@ func (s *shell) syncService(src media.Source) {
 		ld, _ := s.loads[ak].(*loaded[media.Album])
 		read := ld != nil && ld.done
 		if read && ld.err == nil {
-			l.setStamped(libsearch.Part{Key: part, Kind: libsearch.KindAlbum, Name: a.Title},
-				partStamp{of: ld, at: ld.answers, size: len(ld.value.Tracks)}, ld.value.Tracks)
+			tracks := ld.value.Tracks
+			stamp := partStamp{of: ld, at: ld.answers, size: len(tracks)}
+			if len(ld.value.Videos) > 0 {
+				// They follow the album's download too.
+				tracks = s.albumTracks(ld.value)
+				_, stamp.sum = l.hashTracks(tracks)
+			}
+			l.setStamped(libsearch.Part{Key: part, Kind: libsearch.KindAlbum, Name: a.Title}, stamp, tracks)
 		} else if !read {
 			l.dropPart(part)
 			l.unread = append(l.unread, libraryUnread{key: ak, read: func() {

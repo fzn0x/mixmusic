@@ -698,7 +698,7 @@ func (s *shell) playAlbum(id string) {
 	album := s.albumToPlay(id)
 	s.playCollection(func(ctx context.Context) ([]media.Track, error) {
 		a, err := album(ctx)
-		return a.Tracks, err
+		return s.svc.Downloads.Snapshot().AlbumTracks(a), err
 	})
 }
 

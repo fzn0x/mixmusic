@@ -2,6 +2,7 @@ package youtube
 
 import (
 	"context"
+	"strings"
 
 	"github.com/fzn0x/mixmusic/internal/media"
 )
@@ -37,9 +38,11 @@ func parseAlbum(n node, browseID string) (media.Album, error) {
 	// Each row's place is its number, from 1, the rows MixMusic leaves out
 	// counted.
 	album.Tracks = []media.Track{}
+	var songs []string // of each of Tracks (songOfRow)
 	for i, row := range shelf.get("contents").list() {
 		for _, t := range tracksOf(parseItems([]node{row})) {
 			t.TrackNumber = i + 1
+			songs = append(songs, songOfRow(row.get("musicResponsiveListItemRenderer")))
 			album.Tracks = append(album.Tracks, t)
 		}
 	}
@@ -65,9 +68,32 @@ func parseAlbum(n node, browseID string) (media.Album, error) {
 			t.Artwork = album.Artwork
 		}
 		album.Explicit = album.Explicit || t.Explicit
+		// A row gives its song's length, and may play the song's music video,
+		// which has a length and a sound of its own: the album has the song.
+		if id := media.ID(media.SourceYouTube, songs[i]); t.Video && songs[i] != "" && id != t.ID {
+			if album.Videos == nil {
+				album.Videos = map[string]media.Track{}
+			}
+			album.Videos[id] = *t
+			t.ID, t.URL = id, "https://music.youtube.com/watch?v="+songs[i]
+			t.Video, t.VideoType = false, ""
+		}
 	}
 	if album.TrackCount == 0 {
 		album.TrackCount = len(album.Tracks)
 	}
 	return album, nil
+}
+
+// songOfRow returns the video ID of the song of an album's row, which the
+// song credits in its menu name whatever the row plays, or "" for a row
+// without them.
+func songOfRow(row node) string {
+	for _, item := range row.get("menu", "menuRenderer", "items").list() {
+		id := item.get("menuNavigationItemRenderer", "navigationEndpoint", "browseEndpoint", "browseId").str()
+		if song, ok := strings.CutPrefix(id, "MPTC"); ok {
+			return song
+		}
+	}
+	return ""
 }

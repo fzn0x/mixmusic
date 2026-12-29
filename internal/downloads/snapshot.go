@@ -224,6 +224,23 @@ func (s *Snapshot) Collection(id string) (CollectionView, bool) {
 	return s.collections[i], true
 }
 
+// AlbumTracks returns the tracks of an album, the music videos that its
+// download lists in the place of songs (Album.Videos) among them: they play
+// from the download, and their songs would download beside them.
+func (s *Snapshot) AlbumTracks(a media.Album) []media.Track {
+	c, held := s.Collection("album:" + a.ID)
+	if !held || len(a.Videos) == 0 {
+		return a.Tracks
+	}
+	out := slices.Clone(a.Tracks)
+	for i, t := range out {
+		if v, ok := a.Videos[t.ID]; ok && slices.Contains(c.Tracks, v.ID) && !slices.Contains(c.Tracks, t.ID) {
+			out[i] = v
+		}
+	}
+	return out
+}
+
 // Missing counts the tracks, of those a collection holds now, that its
 // download doesn't hold: those added to it since, but live streams, which
 // it leaves out.
@@ -449,6 +466,12 @@ func (m *Manager) publish() {
 			case Failed:
 				v.Failed++
 			}
+		}
+		// An album none of whose downloads is left, each removed or cancelled,
+		// isn't downloaded: it would keep the music videos it was downloaded
+		// as (AlbumTracks), with no download to remove for its songs.
+		if c.Kind == "album" && v.Kept+v.Waiting+v.Failed == 0 {
+			continue
 		}
 		s.byID[c.ID] = len(s.collections)
 		s.collections = append(s.collections, v)

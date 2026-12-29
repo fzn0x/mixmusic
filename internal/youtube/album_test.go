@@ -69,3 +69,34 @@ func TestAlbumTrackNumbers(t *testing.T) {
 		t.Errorf("numbers %v without the second row, not %v", got, want)
 	}
 }
+
+// TestAlbumHasSongs reads an album whose rows play its songs' music videos,
+// with the songs' lengths: E85 lasts 2:34, and its video 2:59 (#1833). Its
+// tracks are the songs, which the credits in the rows' menus name, and
+// Videos has what the rows play. A row that names no other song stays as it
+// is.
+func TestAlbumHasSongs(t *testing.T) {
+	a, err := parseAlbum(fixture(t, "album-videos"), "MPREb_0qKgjprFIXF")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(a.Tracks) != 3 || len(a.Videos) != 2 {
+		t.Fatalf("%d tracks, %d videos", len(a.Tracks), len(a.Videos))
+	}
+	for i, want := range []struct{ title, song, video string }{{"E85", "VrLwRDOVQ6U", "rVD-zV6ctoM"}, {"Body", "JiNxvNtlBPM", "Y92toVGxfqs"}} {
+		s := a.Tracks[i]
+		if s.Title != want.title || s.ID != "yt:"+want.song || s.URL != "https://music.youtube.com/watch?v="+want.song || s.Video || s.VideoType != "" {
+			t.Errorf("track %d = %q %s %s, a video: %v %q", i, s.Title, s.ID, s.URL, s.Video, s.VideoType)
+		}
+		v := a.Videos[s.ID]
+		if v.ID != "yt:"+want.video || !v.MusicVideo() || v.TrackNumber != i+1 || v.Album == nil || len(v.Artwork) == 0 {
+			t.Errorf("the video of %s = %+v", s.Title, v)
+		}
+	}
+	if first := a.Tracks[0]; first.DurationMs != 154000 || !first.Explicit || first.TrackNumber != 1 || first.Album == nil || first.Plays == 0 {
+		t.Errorf("the first track = %+v", first)
+	}
+	if last := a.Tracks[2]; last.ID != "yt:Ppa3f4X8qQg" || !last.Video {
+		t.Errorf("the row without credits = %s, a video: %v", last.ID, last.Video)
+	}
+}

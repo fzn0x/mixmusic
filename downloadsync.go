@@ -7,6 +7,8 @@ package main
 // downloadsadded.go).
 
 import (
+	"slices"
+
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/downloads"
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -51,6 +53,36 @@ func (s *shell) syncDownload(d *downloadHead) {
 	case got.Started > 0:
 		s.tell(notice(locales.DownloadSyncStarted(got.Started, collectionTitle(d.c))))
 	}
+}
+
+// albumMemo is the tracks an album's page showed last, of the answer whose
+// first track is of.
+type albumMemo struct {
+	of     *media.Track
+	tracks []media.Track
+}
+
+// albumTracks is the tracks of an album as its page shows them, as its
+// download holds them (Snapshot.AlbumTracks): the same slice while they
+// stay the same, as syncMemo and missingMemo tell answers apart by it.
+func (s *shell) albumTracks(a media.Album) []media.Track {
+	tracks := s.kept.AlbumTracks(a)
+	if len(tracks) == 0 {
+		return tracks
+	}
+	if m := s.albumMemos[a.ID]; m.of == &a.Tracks[0] && sameTracks(m.tracks, tracks) {
+		return m.tracks
+	}
+	if s.albumMemos == nil {
+		s.albumMemos = map[string]albumMemo{}
+	}
+	s.albumMemos[a.ID] = albumMemo{of: &a.Tracks[0], tracks: tracks}
+	return tracks
+}
+
+// sameTracks tells whether a and b hold the same tracks, by their IDs.
+func sameTracks(a, b []media.Track) bool {
+	return slices.EqualFunc(a, b, func(a, b media.Track) bool { return a.ID == b.ID })
 }
 
 func init() {

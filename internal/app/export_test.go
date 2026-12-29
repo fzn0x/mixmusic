@@ -189,3 +189,18 @@ func TestExportAlbumsOffline(t *testing.T) {
 		t.Errorf("asked %d times", asked)
 	}
 }
+
+// TestExportNumbersVideos numbers a track downloaded as the music video that
+// its album's page had in the song's place (#1833) by that song's row, not
+// by another of its title.
+func TestExportNumbersVideos(t *testing.T) {
+	p := albumPages{get: func(context.Context, string) (media.Album, error) {
+		return media.Album{Tracks: []media.Track{{ID: "yt:a", Title: "Interlude"}, {ID: "yt:b", Title: "Slow Ferry"}, {ID: "yt:c", Title: "Interlude"}},
+			Videos: map[string]media.Track{"yt:c": {ID: "yt:v", Title: "Interlude"}}}, nil
+	}}
+	var tg tagwrite.Tags
+	p.fill(context.Background(), media.Track{ID: "yt:v", Title: "Interlude", Album: &media.Ref{ID: "yt:x"}}, &tg)
+	if tg.Track != 3 {
+		t.Errorf("the video of the third track is tagged %d", tg.Track)
+	}
+}

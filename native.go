@@ -571,6 +571,7 @@ type shell struct {
 	// came of.
 	missingMemos        map[string]missingMemo
 	syncMemos           map[string]syncMemo // the pages their downloads took the tracks of last
+	albumMemos          map[string]albumMemo
 	downloadsOf         string
 	downloadsList       downloadsView
 	movingDownloads     bool

@@ -39,7 +39,12 @@
   a list that has more ends in an item with the token of the next: a
   playlist sorted by Top voted wraps it in a `commandExecutorCommand`,
   beside a command that refreshes the votes, and `continuationToken`
-  reads either (#626). Below a
+  reads either (#626). An
+  album's page may have the music video of each song in its place, with
+  the song's length: the song credits in the row's menu (`MPTC` and the
+  song's video ID) name the song, which `Album` takes, and `Videos` has
+  what it replaced; an album downloaded with those keeps them
+  (`Snapshot.AlbumTracks`, #1833). Below a
   playlist the user owns, YouTube Music suggests songs to add, five at a
   time: the playlist's `Suggest` is the token of the first, and each
   answer has the token of a refresh, for the next (`PlaylistSuggestions`).

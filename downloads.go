@@ -315,9 +315,15 @@ func (s *shell) downloadAlbum(id string) {
 				s.tell(noticeOf(err))
 				return
 			}
-			s.downloadCollection(albumDownload(a))
+			s.downloadAlbumOf(a)
 		})
 	}()
+}
+
+// downloadAlbumOf downloads the album a, as its page would.
+func (s *shell) downloadAlbumOf(a media.Album) {
+	a.Tracks = s.kept.AlbumTracks(a)
+	s.downloadCollection(albumDownload(a))
 }
 
 func (s *shell) downloadPlaylist(id string) {

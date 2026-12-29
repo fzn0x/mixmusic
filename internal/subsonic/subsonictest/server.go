@@ -39,6 +39,14 @@ type Server struct {
 	// NoTokens refuses tokens, as a server checking passwords with LDAP
 	// does (error 41).
 	NoTokens bool
+	// NoRanges answers a range of a file with the whole of it, as a server
+	// without them does.
+	NoRanges bool
+	// Hold, when set, holds back a transcode after its first half, until it
+	// closes or the request ends, as a slow server does. Drop, when set, ends
+	// the connection after that half, once Hold closed.
+	Hold chan struct{}
+	Drop bool
 	// Songs, Playlists (by name, of song IDs) are its library.
 	Songs     []Song
 	Playlists map[string][]string
@@ -47,6 +55,9 @@ type Server struct {
 	starred map[string]bool
 	calls   []Call
 }
+
+// Transcode is the audio of a transcode the server makes, of any song.
+var Transcode = append([]byte("ID3\x04"), bytes.Repeat([]byte{9}, 2048)...)
 
 // Call is a call the server answered: its method, and its parameters
 // without the sign-in.
@@ -230,13 +241,30 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		}
 		if q.Get("format") == "raw" {
 			w.Header().Set("Content-Type", song.ContentType)
+			if s.NoRanges {
+				w.Header().Set("Content-Length", strconv.Itoa(len(song.Data)))
+				w.Write(song.Data)
+				return
+			}
 			http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(song.Data))
 			return
 		}
 		// A transcode, as it is made: no size, no ranges.
 		w.Header().Set("Content-Type", "audio/mpeg")
-		w.Write([]byte("ID3\x04"))
-		w.Write(bytes.Repeat([]byte{9}, 2048))
+		w.Write(Transcode[:len(Transcode)/2])
+		if s.Hold != nil {
+			w.(http.Flusher).Flush()
+			select {
+			case <-s.Hold:
+			case <-r.Context().Done():
+				return
+			}
+		}
+		if s.Drop {
+			w.(http.Flusher).Flush()
+			panic(http.ErrAbortHandler)
+		}
+		w.Write(Transcode[len(Transcode)/2:])
 	case "getCoverArt":
 		w.Header().Set("Content-Type", "image/png")
 		w.Write(pixel)

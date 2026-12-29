@@ -56,6 +56,7 @@ type Reader struct {
 	cancel      context.CancelFunc
 	interrupted func() bool
 	keep        func(data []byte, mime string)
+	once        bool
 
 	mu   sync.Mutex
 	cond *sync.Cond
@@ -102,6 +103,9 @@ type Options struct {
 	// with its content type, which its first bytes tell, beside the
 	// reader: the reader's Close waits for it to return.
 	Keep func(data []byte, mime string)
+	// Once has the audio downloaded once, from its start, however far apart
+	// its views read (View), though the source answers byte ranges.
+	Once bool
 }
 
 // Open starts downloading the audio of s with client, and returns once the
@@ -109,7 +113,7 @@ type Options struct {
 // the network's error when it didn't answer.
 func Open(ctx context.Context, client *http.Client, s Stream, o Options) (*Reader, error) {
 	ctx, cancel := context.WithCancel(ctx)
-	r := &Reader{client: client, s: s, ctx: ctx, cancel: cancel, interrupted: o.Interrupted, keep: o.Keep, size: -1, ranges: s.Original}
+	r := &Reader{client: client, s: s, ctx: ctx, cancel: cancel, interrupted: o.Interrupted, keep: o.Keep, once: o.Once, size: -1, ranges: s.Original}
 	r.cond = sync.NewCond(&r.mu)
 	r.mu.Lock()
 	d := r.fetch(0)
@@ -380,36 +384,72 @@ func (r *Reader) reach(off int64) int64 {
 func (r *Reader) Read(b []byte) (int, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	n, err := r.read(b, r.pos, r.stopped)
+	r.pos += int64(n)
+	return n, err
+}
+
+// stopped is why the Reader's own reads wait no longer, or nil.
+func (r *Reader) stopped() error {
+	if r.interrupted != nil && r.interrupted() {
+		return ErrInterrupted
+	}
+	return nil
+}
+
+// read reads the audio from pos, waiting for bytes that haven't come yet
+// until stopped tells why to wait no longer. Its caller holds mu.
+func (r *Reader) read(b []byte, pos int64, stopped func() error) (int, error) {
 	for {
 		if r.closed {
 			return 0, errClosed
 		}
-		if r.size >= 0 && r.pos >= r.size {
+		if r.size >= 0 && pos >= r.size {
 			return 0, io.EOF
 		}
-		i := sort.Search(len(r.spans), func(i int) bool { return r.spans[i].end() > r.pos })
-		if i < len(r.spans) && r.spans[i].off <= r.pos {
+		i := sort.Search(len(r.spans), func(i int) bool { return r.spans[i].end() > pos })
+		if i < len(r.spans) && r.spans[i].off <= pos {
 			sp := r.spans[i]
-			n := copy(b, sp.data[r.pos-sp.off:])
-			r.pos += int64(n)
-			return n, nil
+			return copy(b, sp.data[pos-sp.off:]), nil
 		}
 		if r.err != nil {
 			return 0, r.err
 		}
-		if r.interrupted != nil && r.interrupted() {
-			return 0, ErrInterrupted
+		if err := stopped(); err != nil {
+			return 0, err
 		}
 		d := r.dl
 		switch {
-		case r.ranges && (d == nil || r.pos < d.start || r.pos > d.at+jumpAhead):
-			r.fetch(r.pos)
+		case r.ranges && !r.once && (d == nil || pos < d.start || pos > d.at+jumpAhead):
+			r.fetch(pos)
 		case d == nil:
-			// A transcode that ended before pos.
+			// A transcode, or what is downloaded once, that ended before pos.
 			return 0, io.EOF
 		}
 		r.cond.Wait()
 	}
+}
+
+// whole waits until the size of the audio is known, as that of a transcode
+// is once it came whole, or until stopped tells why to wait no longer. Its
+// caller holds mu.
+func (r *Reader) whole(stopped func() error) (int64, error) {
+	for r.size < 0 {
+		if r.closed {
+			return 0, errClosed
+		}
+		if r.err != nil {
+			return 0, r.err
+		}
+		if err := stopped(); err != nil {
+			return 0, err
+		}
+		if r.dl == nil {
+			return 0, errors.New("sources: the size is unknown")
+		}
+		r.cond.Wait()
+	}
+	return r.size, nil
 }
 
 // Seek moves where Read reads. The end of a transcode is waited for.
@@ -421,20 +461,11 @@ func (r *Reader) Seek(offset int64, whence int) (int64, error) {
 	case io.SeekCurrent:
 		offset += r.pos
 	case io.SeekEnd:
-		for r.size < 0 {
-			switch {
-			case r.closed:
-				return 0, errClosed
-			case r.err != nil:
-				return 0, r.err
-			case r.interrupted != nil && r.interrupted():
-				return 0, ErrInterrupted
-			case r.dl == nil:
-				return 0, errors.New("sources: the size is unknown")
-			}
-			r.cond.Wait()
+		size, err := r.whole(r.stopped)
+		if err != nil {
+			return 0, err
 		}
-		offset += r.size
+		offset += size
 	default:
 		return 0, errors.New("sources: invalid whence")
 	}

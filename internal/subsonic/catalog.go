@@ -280,21 +280,31 @@ func (c *Client) Stream(ctx context.Context, songID string, q sources.Quality) (
 	}
 	song := out.Song
 	suffix := strings.ToLower(song.Suffix)
-	authorize := func(req *http.Request) { c.Authorize(req) }
 	original := playable(song) && (q == sources.Original || song.BitRate > 0 && int(song.BitRate) <= int(q))
 	if original {
-		return sources.Stream{URL: c.address("stream", url.Values{"id": {songID}, "format": {"raw"}}), Authorize: authorize,
-			Original: true, Format: suffix, Bitrate: int(song.BitRate), SampleRate: int(song.SamplingRate)}, nil
+		return sources.Stream{URL: c.address("stream", url.Values{"id": {songID}, "format": {"raw"}}),
+			Authorize: func(req *http.Request) { c.Authorize(req) },
+			Original:  true, Format: suffix, Bitrate: int(song.BitRate), SampleRate: int(song.SamplingRate), BitDepth: int(song.BitDepth)}, nil
 	}
+	if q == sources.Original || q >= sources.High {
+		return c.MP3(songID, q), nil
+	}
+	return c.transcode(songID, "opus", q), nil
+}
+
+// MP3 is a transcode of a song to MP3 at q, at 320 kbit/s for Original,
+// which the server may make of another kind it knows better.
+func (c *Client) MP3(songID string, q sources.Quality) sources.Stream {
 	if q == sources.Original {
 		q = sources.High
 	}
-	format := "opus"
-	if q >= sources.High {
-		format = "mp3"
-	}
+	return c.transcode(songID, "mp3", q)
+}
+
+// transcode is a song's audio as the server makes it of format, at q.
+func (c *Client) transcode(songID, format string, q sources.Quality) sources.Stream {
 	return sources.Stream{URL: c.address("stream", url.Values{"id": {songID}, "format": {format}, "maxBitRate": {strconv.Itoa(int(q))}}),
-		Authorize: authorize, Format: format, Bitrate: int(q)}, nil
+		Authorize: func(req *http.Request) { c.Authorize(req) }, Format: format, Bitrate: int(q)}
 }
 
 // playable reports whether the engine plays song's file: of a kind it

@@ -45,6 +45,15 @@ type Source interface {
 	Stream(ctx context.Context, id string, q Quality) (Stream, error)
 }
 
+// Transcoder is a Source that makes a track's audio anew as MP3, for what
+// plays no file of its kind, as a cast device.
+type Transcoder interface {
+	// MP3 is a transcode of the track of id to MP3, at q, the best it makes
+	// for Original. It asks the source nothing: a track it doesn't have
+	// fails as its audio is asked for.
+	MP3(id string, q Quality) Stream
+}
+
 // Shelves is a Source with shelves of its own, which its pivot of the
 // library shows after the user's lists: the albums added last, played
 // last and most, as a music server tells them. A shelf comes with its Key,
@@ -114,12 +123,13 @@ type Stream struct {
 	// made.
 	Original bool
 	// Format names the file's kind, as its extension, "flac" or "mp3";
-	// Bitrate is in kbit/s and SampleRate in Hz, as the source tells
-	// them: 0 when it doesn't. Of a transcode, Bitrate is the most it
-	// asked for.
+	// Bitrate is in kbit/s, SampleRate in Hz and BitDepth in bits, as the
+	// source tells them: 0 when it doesn't, or, of BitDepth, when the kind
+	// has none. Of a transcode, Bitrate is the most it asked for.
 	Format     string
 	Bitrate    int
 	SampleRate int
+	BitDepth   int
 	// NoCache forbids keeping the track's audio in the offline cache, for
 	// services whose terms disallow offline copies.
 	NoCache bool

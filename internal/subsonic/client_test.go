@@ -11,6 +11,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -245,7 +246,21 @@ func TestStream(t *testing.T) {
 			t.Errorf("Stream(%s, %d) = %+v", tc.id, tc.q, s)
 		}
 	}
+	// An MP3 of any song, which asks the server nothing.
+	before := len(srv.Calls())
+	for q, kbps := range map[sources.Quality]string{sources.Original: "320", sources.High: "320", sources.Low: "128"} {
+		if s := c.MP3("s1", q); s.Original || s.Format != "mp3" || signed(s.URL) ||
+			!strings.Contains(s.URL, "format=mp3") || !strings.Contains(s.URL, "maxBitRate="+kbps) || strconv.Itoa(s.Bitrate) != kbps {
+			t.Errorf("MP3(s1, %d) = %+v", q, s)
+		}
+	}
+	if n := len(srv.Calls()); n != before {
+		t.Errorf("an MP3's address took %d calls", n-before)
+	}
 	s, _ := c.Stream(ctx, "s1", sources.Original)
+	if s.SampleRate != 44100 || s.BitDepth != 16 {
+		t.Errorf("the file is of %d Hz and %d bits", s.SampleRate, s.BitDepth)
+	}
 	r, err := sources.Open(ctx, srv.Client(), s, sources.Options{})
 	if err != nil {
 		t.Fatal(err)

@@ -79,6 +79,7 @@ type stream struct {
 	Codec      string `json:"Codec"`
 	BitRate    int    `json:"BitRate"`
 	SampleRate int    `json:"SampleRate"`
+	BitDepth   int    `json:"BitDepth"`
 }
 
 // items is a BaseItemDtoQueryResult: a page of a list, and how long the
@@ -363,31 +364,42 @@ func (c *Client) Stream(ctx context.Context, songID string, q sources.Quality) (
 	if err != nil {
 		return sources.Stream{}, err
 	}
-	container, codec, bitrate, rate := fileOf(it)
-	authorize := func(req *http.Request) { c.Authorize(req) }
-	path := "/Audio/" + url.PathEscape(songID) + "/stream"
+	container, codec, bitrate, rate, bits := fileOf(it)
 	playable := sources.Playable(container) && codec != "alac"
 	if playable && (q == sources.Original || bitrate > 0 && bitrate <= int(q)) {
-		return sources.Stream{URL: c.address(path, url.Values{"static": {"true"}}), Authorize: authorize, Original: true,
-			Format: container, Bitrate: bitrate, SampleRate: rate}, nil
+		return sources.Stream{URL: c.address(audioOf(songID), url.Values{"static": {"true"}}), Authorize: func(req *http.Request) { c.Authorize(req) },
+			Original: true, Format: container, Bitrate: bitrate, SampleRate: rate, BitDepth: bits}, nil
 	}
+	if q == sources.Original || q >= sources.High {
+		return c.MP3(songID, q), nil
+	}
+	return c.transcode(songID, "ogg", "opus", q), nil
+}
+
+// MP3 is a transcode of a song to MP3 at q, at 320 kbit/s for Original.
+func (c *Client) MP3(songID string, q sources.Quality) sources.Stream {
 	if q == sources.Original {
 		q = sources.High
 	}
-	format := url.Values{"container": {"ogg"}, "audioCodec": {"opus"}}
-	name := "opus"
-	if q >= sources.High {
-		format, name = url.Values{"container": {"mp3"}, "audioCodec": {"mp3"}}, "mp3"
-	}
-	format.Set("audioBitRate", strconv.Itoa(int(q)*1000))
-	format.Set("maxAudioChannels", "2")
-	format.Set("deviceId", c.creds.DeviceID)
-	return sources.Stream{URL: c.address(path, format), Authorize: authorize, Format: name, Bitrate: int(q)}, nil
+	return c.transcode(songID, "mp3", "mp3", q)
 }
 
+// transcode is a song's audio as the server makes it of codec, in
+// container, at q.
+func (c *Client) transcode(songID, container, codec string, q sources.Quality) sources.Stream {
+	v := url.Values{"container": {container}, "audioCodec": {codec}, "audioBitRate": {strconv.Itoa(int(q) * 1000)},
+		"maxAudioChannels": {"2"}, "deviceId": {c.creds.DeviceID}}
+	return sources.Stream{URL: c.address(audioOf(songID), v), Authorize: func(req *http.Request) { c.Authorize(req) },
+		Format: codec, Bitrate: int(q)}
+}
+
+// audioOf is the path of a song's audio.
+func audioOf(songID string) string { return "/Audio/" + url.PathEscape(songID) + "/stream" }
+
 // fileOf tells of an item's file: its kind, its codec, its bitrate in
-// kbit/s and its sample rate, as its media source and audio stream tell.
-func fileOf(it item) (container, codec string, kbps, rate int) {
+// kbit/s, its sample rate and its bit depth, as its media source and audio
+// stream tell.
+func fileOf(it item) (container, codec string, kbps, rate, bits int) {
 	container = strings.ToLower(it.Container)
 	streams := it.MediaStreams
 	if len(it.MediaSources) > 0 {
@@ -400,7 +412,7 @@ func fileOf(it item) (container, codec string, kbps, rate int) {
 	}
 	for _, s := range streams {
 		if s.Type == "Audio" {
-			codec, rate = strings.ToLower(s.Codec), s.SampleRate
+			codec, rate, bits = strings.ToLower(s.Codec), s.SampleRate, s.BitDepth
 			if kbps == 0 {
 				kbps = s.BitRate / 1000
 			}
@@ -411,7 +423,7 @@ func fileOf(it item) (container, codec string, kbps, rate int) {
 	if strings.Contains(container, "mp4") || strings.Contains(container, "m4a") {
 		container = "m4a"
 	}
-	return container, codec, kbps, rate
+	return container, codec, kbps, rate, bits
 }
 
 // tracks are the songs of items.

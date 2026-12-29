@@ -22,7 +22,7 @@ import (
 // Song is a song of the library, with the bytes of its file.
 type Song struct {
 	ID, Name, AlbumID, Album, ArtistID, Artist, Container, Codec string
-	Index, Seconds, Kbps, SampleRate                             int
+	Index, Seconds, Kbps, SampleRate, BitDepth                   int
 	Data                                                         []byte
 }
 
@@ -61,7 +61,7 @@ func New(user, password string) *Server {
 	s := &Server{User: user, Password: password, favorites: map[string]bool{}, played: map[string]string{}}
 	s.Songs = []Song{
 		{ID: "a1", Name: "BrownSmoke", AlbumID: "al1", Album: "Colorsmoke EP", ArtistID: "ar1", Artist: "Synthetic", Container: "flac", Codec: "flac",
-			Index: 1, Seconds: 304, Kbps: 880, SampleRate: 44100, Data: append([]byte("fLaC"), bytes.Repeat([]byte{1}, 4096)...)},
+			Index: 1, Seconds: 304, Kbps: 880, SampleRate: 44100, BitDepth: 16, Data: append([]byte("fLaC"), bytes.Repeat([]byte{1}, 4096)...)},
 		{ID: "a2", Name: "GreySmoke", AlbumID: "al1", Album: "Colorsmoke EP", ArtistID: "ar1", Artist: "Synthetic", Container: "mp3", Codec: "mp3",
 			Index: 2, Seconds: 180, Kbps: 320, SampleRate: 44100, Data: append([]byte("ID3\x04"), bytes.Repeat([]byte{2}, 4096)...)},
 		{ID: "a3", Name: "Old Tape", AlbumID: "al2", Album: "Archive", ArtistID: "ar1", Artist: "Synthetic", Container: "mov,mp4,m4a,3gp,3g2,mj2", Codec: "alac",
@@ -247,13 +247,17 @@ func (s *Server) item(id string) (map[string]any, bool) {
 
 // song is a song as a BaseItemDto, with its media source.
 func (s *Server) song(song Song) map[string]any {
+	var depth any // null for a codec with none
+	if song.BitDepth > 0 {
+		depth = song.BitDepth
+	}
 	return map[string]any{"Id": song.ID, "Name": song.Name, "Type": "Audio", "MediaType": "Audio", "Album": song.Album, "AlbumId": song.AlbumID,
 		"AlbumPrimaryImageTag": "t-" + song.AlbumID, "Artists": []string{song.Artist}, "ArtistItems": []any{map[string]any{"Name": song.Artist, "Id": song.ArtistID}},
 		"AlbumArtist": song.Artist, "RunTimeTicks": int64(song.Seconds) * 10000000, "IndexNumber": song.Index, "ParentIndexNumber": 1,
 		"ProductionYear": 2007, "Container": song.Container, "ImageTags": map[string]string{},
 		"UserData": map[string]any{"IsFavorite": s.Favorite(song.ID), "PlayCount": 8, "Played": true},
 		"MediaSources": []any{map[string]any{"Container": song.Container, "Size": len(song.Data), "Bitrate": song.Kbps * 1000,
-			"MediaStreams": []any{map[string]any{"Type": "Audio", "Codec": song.Codec, "SampleRate": song.SampleRate, "BitRate": song.Kbps * 1000}}}}}
+			"MediaStreams": []any{map[string]any{"Type": "Audio", "Codec": song.Codec, "SampleRate": song.SampleRate, "BitRate": song.Kbps * 1000, "BitDepth": depth}}}}}
 }
 
 // album is an album as a BaseItemDto.

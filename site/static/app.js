@@ -270,7 +270,7 @@
           c.classList.toggle("is-current", on);
           c.setAttribute("aria-pressed", String(on));
         });
-        const named = { name: chip.dataset.name };
+        const named = { name: chip.textContent.trim() };
         show(src(chip), layout ? text("gallery_layout", "MixMusic's home page in the {name} layout and the Mix theme.", named) : text("gallery_theme", "MixMusic's home page in the {name} theme and the Blend layout.", named));
         name.textContent = layout ? text("gallery_name_layout", "{name}, in the Mix theme", named) : text("gallery_name_theme", "{name}, in the Blend layout", named);
         desc.textContent = chip.dataset.desc;

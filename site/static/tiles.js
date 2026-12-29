@@ -75,6 +75,115 @@
 
   const acts = [];
 
+  // The song in another quality, as the badge beside it tells: what it
+  // streams, and what an hour of it takes.
+  acts.push({
+    card: "Audio quality",
+    art: (card) => {
+      const levels = [["Data saver", 50, 22], ["Normal", 130, 58], ["High", 256, 115]];
+      const el = put(card, art("quality", `
+        <div class="ta-row"><span class="ta-cover"></span><span class="ta-text"><strong>Neon Tide</strong><small>Kaori Ume</small></span><span class="ta-pill is-accent" data-badge></span></div>
+        ${seg(levels.map(([name]) => name))}
+        <div class="ta-bar"><i></i></div>
+        <p class="ta-hour"><small>An hour of music</small><strong data-hour></strong></p>`));
+      const control = q(el, ".ta-seg");
+      const badge = q(el, "[data-badge]");
+      const hour = q(el, "[data-hour]");
+      const bar = q(el, ".ta-bar");
+      const show = (i) => {
+        const [, rate, size] = levels[i];
+        segTo(control, i);
+        badge.textContent = `Opus ${rate} kbit/s`;
+        hour.textContent = `${size} MB`;
+        bar.style.setProperty("--ta-fill", size / 115);
+      };
+      const to = (i) => () => {
+        show(i);
+        pop(badge);
+      };
+      return {
+        rest: () => snap(el, () => {
+          show(1);
+          badge.classList.remove("is-pop");
+        }),
+        steps: [[1300, to(2)], [1900, to(0)]],
+        again: [[0, to(1)]],
+      };
+    },
+  });
+
+  // Panes of glass over a cover's colours, which go over to the next
+  // song's.
+  acts.push({
+    card: "The Glass layout",
+    art: (card) => {
+      const songs = [["Neon Tide", "#52e4ea", "#5181ec"], ["Slow Static", "#7769d3", "#cf6e74"], ["Paper Planets", "#e99453", "#d96472"]];
+      const el = put(card, art("glass", `
+        ${songs.map(([, a, b]) => `<span class="ta-wash" style="--a: ${a}; --b: ${b}"></span>`).join("")}
+        <div class="ta-panes"><i></i><i></i><i></i><i></i></div>
+        <p class="ta-dock"><span class="ta-cover"></span><strong data-song></strong>${use("i-pause", 14)}</p>`));
+      const washes = qa(el, ".ta-wash");
+      const cover = q(el, ".ta-dock .ta-cover");
+      const name = q(el, "[data-song]");
+      const play = (i) => () => {
+        washes.forEach((w, j) => w.classList.toggle("is-shown", j === i));
+        name.textContent = songs[i][0];
+        cover.style.setProperty("--tint", songs[i][1]);
+      };
+      return {
+        rest: () => snap(el, play(0)),
+        steps: [[1700, play(1)], [2300, play(2)]],
+        again: [[0, play(0)]],
+      };
+    },
+  });
+
+  // Track info, line by line: who made the song, then a concert to come.
+  acts.push({
+    card: "Song credits",
+    art: (card) => {
+      const lines = [["Written by", "Kaori Ume"], ["Produced by", "Mira Vale"], ["Label", "Paper Boat"], ["Released", "14 March 2025"]];
+      const el = put(card, art("credits", `
+        <p class="ta-head">Neon Tide</p>
+        <dl>${lines.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+        <p class="ta-gig"><span class="ta-text"><strong>Harbor Hall</strong><small>12 June, Kaori Ume</small></span><span class="ta-pill is-accent">Tickets</span></p>`));
+      const rows = [...qa(el, "dl div"), q(el, ".ta-gig")];
+      const show = (n) => rows.forEach((r, i) => r.classList.toggle("is-in", i < n));
+      return {
+        rest: () => snap(el, () => show(0)),
+        steps: [[500, () => show(1)], ...each(rows.length - 1, 260, (i) => show(i + 1))],
+      };
+    },
+  });
+
+  // The focus going down a list by the arrows, and what a screen reader
+  // reads of each song.
+  acts.push({
+    card: "By ear and by keyboard",
+    art: (card) => {
+      const songs = [["Neon Tide", "Kaori Ume", "#52e4ea"], ["Slow Static", "Mira Vale", "#7769d3"], ["Paper Planets", "Velvet Ferries", "#ec8051"]];
+      const says = (i, more = "") => `${songs[i][0]}, ${songs[i][1]}, button${more}, ${i + 1} of ${songs.length}`;
+      // The longest line stands unseen under the others, so that the card
+      // is as high in each step where it wraps.
+      const el = put(card, art("ear", `
+        <div class="ta-songs"><span class="ta-focus"></span>${songs.map(([n, a, c]) => `<div class="ta-row"><span class="ta-cover" style="--tint: ${c}"></span><span class="ta-text"><strong>${n}</strong><small>${a}</small></span></div>`).join("")}</div>
+        <p class="ta-heard"><span class="ta-pill is-accent" data-key></span><span class="ta-says"><span class="ta-room">${says(2, ", playing")}</span><span data-heard></span></span></p>`));
+      const ring = q(el, ".ta-focus");
+      const key = q(el, "[data-key]");
+      const heard = q(el, "[data-heard]");
+      const to = (i, pressed, more) => () => {
+        ring.style.setProperty("--at", i);
+        key.textContent = pressed;
+        heard.textContent = says(i, more);
+      };
+      return {
+        rest: () => snap(el, to(0, "Tab")),
+        steps: [[1500, to(1, "↓")], [1500, to(2, "↓")], [1500, to(2, "Enter", ", playing")]],
+        again: [[0, to(0, "Home")]],
+      };
+    },
+  });
+
   // A dial tuned from station to station, and the song each has on air.
   const glided = (el, name, to, ms) => {
     el.style.setProperty("--glide", `${ms}ms`);
@@ -513,8 +622,8 @@
   acts.push({
     card: "Layouts",
     art: (card) => {
-      const looks = ["blend", "expressive", "crate", "tiles"];
-      const el = put(card, art("layouts", `${seg(["Blend", "Expressive", "Crate", "Tiles"])}
+      const looks = ["blend", "expressive", "crate", "glass"];
+      const el = put(card, art("layouts", `${seg(["Blend", "Expressive", "Crate", "Glass"])}
         <div class="ta-looks">${looks.map((l) => `<span class="ta-look" data-l="${l}"><i class="s"></i><i class="h"></i>${'<i class="c"></i>'.repeat(6)}<i class="p"></i></span>`).join("")}</div>`));
       const control = q(el, ".ta-seg");
       const sketches = qa(el, ".ta-look");

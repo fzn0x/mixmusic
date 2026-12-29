@@ -11312,7 +11312,7 @@
   "lyricsFullScreen": "Full-screen lyrics",
   "lyricsInNotificationAbout": "Shows the line being sung on the lock screen, in the notification and on headphone and car screens, in place of the artist or the title, as you choose below. Lyrics whose source asks for a linked credit stay out, and those tracks show the line from another source, where one has it. MixMusic looks up the lyrics of every track that plays.",
   "@lyricsInNotificationAbout": {
-    "description": "Under Show lyrics in the notification and on the lock screen (lyricsInNotificationTitle), in Settings › Playback › Lyrics, on a phone or a tablet: what the switch does. A computer's desktopSettingsLyricsControlsAbout says nothing of another source, as its media controls show no line of one."
+    "description": "Under Show lyrics in the notification and on the lock screen (lyricsInNotificationTitle), in Settings › Playback › Lyrics, on an iPhone or an iPad: what the switch does. Android has lyricsInNotificationAboutAndroid. A computer's desktopSettingsLyricsControlsAbout says nothing of another source, as its media controls show no line of one."
   },
   "lyricsInNotificationAboutAndroid": "Shows the line being sung on the lock screen and in the notification, in place of the title. Headphones, cars and other apps still get the song's title and artist. Lyrics whose source asks for a linked credit stay out, and those tracks show the line from another source, where one has it. MixMusic looks up the lyrics of every track that plays.",
   "@lyricsInNotificationAboutAndroid": {

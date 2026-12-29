@@ -38841,8 +38841,9 @@ func (msgs Messages) LyricsFullScreen() string {
 // in the language the app shows.
 //
 // Under Show lyrics in the notification and on the lock screen
-// (lyricsInNotificationTitle), in Settings › Playback › Lyrics, on a
-// phone or a tablet: what the switch does. A computer's
+// (lyricsInNotificationTitle), in Settings › Playback › Lyrics, on an
+// iPhone or an iPad: what the switch does. Android has
+// lyricsInNotificationAboutAndroid. A computer's
 // desktopSettingsLyricsControlsAbout says nothing of another source, as its
 // media controls show no line of one.
 func LyricsInNotificationAbout() string {
@@ -38853,8 +38854,9 @@ func LyricsInNotificationAbout() string {
 // in the language of msgs.
 //
 // Under Show lyrics in the notification and on the lock screen
-// (lyricsInNotificationTitle), in Settings › Playback › Lyrics, on a
-// phone or a tablet: what the switch does. A computer's
+// (lyricsInNotificationTitle), in Settings › Playback › Lyrics, on an
+// iPhone or an iPad: what the switch does. Android has
+// lyricsInNotificationAboutAndroid. A computer's
 // desktopSettingsLyricsControlsAbout says nothing of another source, as its
 // media controls show no line of one.
 func (msgs Messages) LyricsInNotificationAbout() string {

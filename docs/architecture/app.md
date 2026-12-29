@@ -63,8 +63,9 @@
   (`controlslyrics.go`), by the answers the lookup kept, with a setting of
   its own that is on at first (`linesInControls`).
 - **`internal/nowplaying`** shows what the engine plays in the system's media
-  controls, with the line sung in the place of the artist or the title
-  (`Info.Line`, shown as text alone, at most one in `LineGap` of the system), and passes on what they ask: Now Playing on macOS, through
+  controls, with the line sung in the place of the artist or the title, or
+  beside both on Android (`Info.Line`, `LineApart`, shown as text alone, at
+  most one in `LineGap` of the system), and passes on what they ask: Now Playing on macOS, through
   MediaPlayer, and an MPRIS player on Linux, served by GIO's GDBus, both
   called with purego, and the SystemMediaTransportControls of a hidden
   window on Windows, reached through WinRT without cgo. It downloads

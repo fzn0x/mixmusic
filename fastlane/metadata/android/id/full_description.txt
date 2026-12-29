@@ -5,12 +5,14 @@ MixMusic memutar YouTube Music dan Spotify dalam satu aplikasi, dengan satu penc
 • Podcast, radio internet, lagu di ponsel Anda, dan server musik Anda sendiri: Navidrome, server Subsonic lain, atau Jellyfin
 • Unduhan, untuk didengarkan offline
 • Crossfade, volume suara merata, equalizer 10 band, dan pengatur waktu tidur
+• Kualitas audio pilihan Anda, dan kualitas lain saat memakai data seluler
 • Musik tetap berjalan saat layar terkunci, dengan kontrol di layar kunci dan notifikasi
 • Casting ke perangkat Chromecast, DLNA, dan FCast
 
 <b>Lirik dan tampilan</b>
 • Lirik tersinkron, dengan terjemahan
 • Tema terang dan gelap, dan lebih banyak lagi dari komunitas
+• Kontras tinggi, teks hingga 200%, dan setiap tombol bernama untuk pembaca layar
 • Lebih dari 60 bahasa
 
 <b>Spotify</b>

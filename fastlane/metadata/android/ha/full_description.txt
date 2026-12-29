@@ -5,12 +5,14 @@ MixMusic yana kunna YouTube Music da Spotify a manhaja ɗaya, da bincike guda ɗ
 • Podcast, rediyon intanet, waƙoƙin da ke wayarka, da sabar waƙoƙinka ta kanka: Navidrome, wasu sabobin Subsonic ko Jellyfin
 • Abubuwan zazzagewa, don saurare ba tare da intanet ba
 • Sauyawa a hankali, ƙara iri ɗaya, mai daidaita sauti mai madaurai 10 da lokacin barci
+• Ingancin sauti da ka zaɓa, da wani dabam a bayanan wayar hannu
 • Kiɗa yana ci gaba ko da an kulle allo, da maɓallan sarrafawa a allon kulle da cikin sanarwa
 • Yin cast zuwa naʼurorin Chromecast, DLNA da FCast
 
 <b>Kalmomin waƙa da kamanni</b>
 • Kalmomin waƙa masu daidaita da waƙar, tare da fassara
 • Jigogi masu haske da masu duhu, da ƙari daga alʼumma
+• Babban bambancin haske, rubutu har zuwa 200%, da sunan kowane maɓalli ga masu karanta allo
 • Harsuna fiye da 60
 
 <b>Spotify</b>

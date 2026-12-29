@@ -32435,7 +32435,8 @@ func (msgs Messages) IdentifyErrorNoSoundServer() string {
 // in the language the app shows.
 //
 // Why a take named no song: no answer came from the service. {service} is
-// AudD or ACRCloud.
+// AudD or ACRCloud. Also why the switch between a song and its music video
+// found neither: {service} is YouTube Music then.
 func IdentifyErrorOffline(service string) string {
 	return Catalog.Say("identifyErrorOffline", map[string]any{"service": service})
 }
@@ -32444,7 +32445,8 @@ func IdentifyErrorOffline(service string) string {
 // in the language of msgs.
 //
 // Why a take named no song: no answer came from the service. {service} is
-// AudD or ACRCloud.
+// AudD or ACRCloud. Also why the switch between a song and its music video
+// found neither: {service} is YouTube Music then.
 func (msgs Messages) IdentifyErrorOffline(service string) string {
 	return Catalog.Format(msgs.locale, "identifyErrorOffline", map[string]any{"service": service})
 }
@@ -48407,6 +48409,46 @@ func (msgs Messages) NotifyUnliked() string {
 	return Catalog.Format(msgs.locale, "notifyUnliked", nil)
 }
 
+// NowNoSong says "YouTube Music has no song of this video"
+// in the language the app shows.
+//
+// A notice after the listener chose Song in the switch between a song and
+// its music video, for an official music video that YouTube Music has no
+// audio recording of: the video's sound plays on, with its cover.
+func NowNoSong() string {
+	return Catalog.Say("nowNoSong", nil)
+}
+
+// NowNoSong says "YouTube Music has no song of this video"
+// in the language of msgs.
+//
+// A notice after the listener chose Song in the switch between a song and
+// its music video, for an official music video that YouTube Music has no
+// audio recording of: the video's sound plays on, with its cover.
+func (msgs Messages) NowNoSong() string {
+	return Catalog.Format(msgs.locale, "nowNoSong", nil)
+}
+
+// NowNoVideo says "YouTube Music has no official video of this song"
+// in the language the app shows.
+//
+// A notice after the listener chose Video in the switch between a song and
+// its music video, for a song that has no official music video: the song
+// plays on.
+func NowNoVideo() string {
+	return Catalog.Say("nowNoVideo", nil)
+}
+
+// NowNoVideo says "YouTube Music has no official video of this song"
+// in the language of msgs.
+//
+// A notice after the listener chose Video in the switch between a song and
+// its music video, for a song that has no official music video: the song
+// plays on.
+func (msgs Messages) NowNoVideo() string {
+	return Catalog.Format(msgs.locale, "nowNoVideo", nil)
+}
+
 // NowPlayingEmpty says "Play a track and it fills this page, with its lyrics."
 // in the language the app shows.
 func NowPlayingEmpty() string {
@@ -48465,6 +48507,24 @@ func NowPlayingWaiting() string {
 // in the language of msgs.
 func (msgs Messages) NowPlayingWaiting() string {
 	return Catalog.Format(msgs.locale, "nowPlayingWaiting", nil)
+}
+
+// NowSongOrVideo says "Song or music video"
+// in the language the app shows.
+//
+// What a screen reader calls the switch of the now playing page between a
+// song and its official music video. Its two choices are Song and Video.
+func NowSongOrVideo() string {
+	return Catalog.Say("nowSongOrVideo", nil)
+}
+
+// NowSongOrVideo says "Song or music video"
+// in the language of msgs.
+//
+// What a screen reader calls the switch of the now playing page between a
+// song and its official music video. Its two choices are Song and Video.
+func (msgs Messages) NowSongOrVideo() string {
+	return Catalog.Format(msgs.locale, "nowSongOrVideo", nil)
 }
 
 // OnTopNoLonger says "MixMusic no longer stays on top"

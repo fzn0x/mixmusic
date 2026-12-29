@@ -277,6 +277,7 @@ func parseListItem(item node) (media.Item, bool) {
 
 	if videoID != "" {
 		t := newTrack(videoID, title, watch, b, thumbs, isExplicit(item))
+		nameSong(t, item)
 		t.EntryID = item.get("playlistItemData", "playlistSetVideoId").str()
 		// Its menu offers to take it out of the playlist, as YouTube Music
 		// does to a collaborator for the tracks they added alone.
@@ -304,7 +305,9 @@ func parseTwoRowItem(r node) (media.Item, bool) {
 		return parseEpisodeCard(r, title)
 	}
 	if watch := nav.get("watchEndpoint"); watch.get("videoId").str() != "" {
-		return media.Item{Kind: media.ItemTrack, Track: newTrack(watch.get("videoId").str(), title, watch, b, thumbs, isExplicit(r))}, true
+		t := newTrack(watch.get("videoId").str(), title, watch, b, thumbs, isExplicit(r))
+		nameSong(t, r)
+		return media.Item{Kind: media.ItemTrack, Track: t}, true
 	}
 	it, ok := browseItem(pageType(nav), nav.get("browseEndpoint", "browseId").str(), title, b, thumbs)
 	markFromMenu(it, r.get("menu"))

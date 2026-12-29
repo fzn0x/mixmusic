@@ -291,6 +291,13 @@ func (p *Player) playsOffline() bool {
 	return ok && has && k.PlaysOffline(cur.Track)
 }
 
+// playsKept reports whether the entry plays without the network, as the app
+// tells of the track its turn plays (song.go).
+func (p *Player) playsKept(k Offline, it Item) bool {
+	t, _ := p.fetched(it)
+	return k.PlaysOffline(t)
+}
+
 // playsOfflineFrom returns the first entry, from the one at i on, or from
 // the one after it when after, that plays without the network, in the
 // order the queue plays: around to its start when it repeats, and past
@@ -316,7 +323,7 @@ func (p *Player) playsOfflineFrom(i int, after bool) (int, bool) {
 		if after && j == i {
 			return -1, false // around the whole queue
 		}
-		if q[j].Skip == "" && k.PlaysOffline(q[j].Track) {
+		if q[j].Skip == "" && p.playsKept(k, q[j]) {
 			return j, true
 		}
 	}
@@ -348,7 +355,7 @@ func (p *Player) skipOffline(i int, autoplay bool) bool {
 // network is known to be gone, the first from it that plays without it,
 // rather than one that can't load.
 func (p *Player) offlineFrom(i int) int {
-	if k, ok := p.kept(); ok && k.Offline() && !k.PlaysOffline(p.s.Queue[i].Track) {
+	if k, ok := p.kept(); ok && k.Offline() && !p.playsKept(k, p.s.Queue[i]) {
 		if j, ok := p.playsOfflineFrom(i, false); ok {
 			return j
 		}

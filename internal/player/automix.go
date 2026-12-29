@@ -132,13 +132,13 @@ type mixKey struct {
 }
 
 // waitingMix is a blend that waits for its time: into the entry of uid,
-// whose stream src the engine plays at url, over fade, told during the
-// load of token.
+// while it is of track, whose stream src the engine plays at url, over fade,
+// told during the load of token.
 type waitingMix struct {
-	uid, url string
-	src      Source
-	fade     time.Duration
-	token    int
+	uid, track, url string
+	src             Source
+	fade            time.Duration
+	token           int
 }
 
 // mixer returns the app's Mixer, if its services have it.
@@ -301,11 +301,12 @@ func (p *Player) measureSecond(m Mixer, next Item) {
 		if second.Skip != "" {
 			continue
 		}
-		if spoken(second.Track) || p.mix.second == second.UID || !o.PlaysOffline(second.Track) {
+		if spoken(second.Track) || p.mix.second == second.UID || !p.playsKept(o, second) {
 			return
 		}
 		p.mix.second = second.UID
-		await(p, func(ctx context.Context) (Source, error) { return p.svc.Prepare(ctx, second.Track) }, func(src Source, err error) {
+		t, _ := p.fetched(second)
+		await(p, func(ctx context.Context) (Source, error) { return p.svc.Prepare(ctx, t) }, func(src Source, err error) {
 			if err == nil && src.Mode == ModeStream && !src.Live && src.URL != "" {
 				p.measure(m, src, src.audio(p.surround), automix.Start)
 			}
@@ -456,7 +457,7 @@ func (p *Player) mixCue(plan automix.Plan, next Item, at bool) audio.Cue {
 // engine waits to start, until it tells Mixed: a load meanwhile, which
 // calls it off, or a seek, lets it go.
 func (p *Player) awaitMix(next Item, src Source, url string, fade time.Duration) {
-	w := &waitingMix{uid: next.UID, url: url, src: src, fade: fade, token: p.loadToken}
+	w := &waitingMix{uid: next.UID, track: next.Track.ID, url: url, src: src, fade: fade, token: p.loadToken}
 	p.mix.waiting = w
 	var check func()
 	check = func() {
@@ -491,7 +492,7 @@ func (p *Player) onMixed(url string) {
 	p.mix.waiting = nil
 	p.after(w.fade, p.fadeEnded)
 	i := p.indexOf(w.uid)
-	if i < 0 || p.s.Queue[i].Skip != "" {
+	if i < 0 || p.s.Queue[i].Skip != "" || p.s.Queue[i].Track.ID != w.track {
 		p.onEnded()
 		return
 	}

@@ -116,9 +116,20 @@ type Item struct {
 	// over it otherwise.
 	Chosen bool
 	// Tags counts the changes of what its track says since it was queued,
-	// as its file's tags, or what a station has on air (Retagged): what
-	// shows the entry is made again with it.
+	// as its file's tags, or what a station has on air (Retagged), or a
+	// music video that became its song: what shows the entry is made again
+	// with it.
 	Tags int
+	// Other is the official music video the song Track stands for, or the
+	// song of the video Track is, nil for an entry that never changed
+	// between them (song.go).
+	Other *media.Track
+	// AsVideo is set for a music video that plays itself, as the user chose
+	// it, or as its song couldn't play.
+	AsVideo bool
+	// ListedSong is set for an entry with Other whose list held the song: the
+	// user chose its video, and it doesn't go back to that by itself.
+	ListedSong bool
 }
 
 // Why the queue passes over an entry, while the settings skip those:
@@ -331,6 +342,12 @@ type Saved struct {
 	Unplayed []int `json:"unplayed,omitempty"`
 	// Chosen holds the indexes of the entries the user chose to play.
 	Chosen []int `json:"chosen,omitempty"`
+	// Others holds, by their index, the Other of the entries that have one,
+	// AsVideo the indexes of the music videos that play themselves, and
+	// ListedSongs those of the entries whose list held the song.
+	Others      map[int]media.Track `json:"others,omitempty"`
+	AsVideo     []int               `json:"asVideo,omitempty"`
+	ListedSongs []int               `json:"listedSongs,omitempty"`
 }
 
 // ErrOffline is why a track can't play while the network is gone. The
@@ -657,6 +674,11 @@ type Player struct {
 	// hideVideos is whether the settings hide music videos, which the queue
 	// passes over unless chosen (videos.go).
 	hideVideos bool
+	// videos is whether the settings show the picture of music videos,
+	// which play as their songs otherwise, and songs the lookups of those
+	// of the entries ahead (song.go).
+	videos bool
+	songs  songAsks
 	// passing is what the player keeps of passing over entries as it moves
 	// on.
 	passing passState
@@ -747,7 +769,7 @@ func New(svc Services, stream Stream, device Device, saved Saved) *Player {
 	st := svc.Settings()
 	p.s = State{Index: -1, Repeat: RepeatOff, Volume: volume.Of(st.Volume), Speed: 1}
 	p.spotifyMode, p.skipDisliked, p.skipAI = st.SpotifyPlays(), st.SkipDisliked, st.SkipAI
-	p.hideExplicit, p.hideVideos = st.HideExplicit, st.HideMusicVideos
+	p.hideExplicit, p.hideVideos, p.videos = st.HideExplicit, st.HideMusicVideos, st.MusicVideos
 	p.parts.settings = st.SkipParts
 	p.surround = st.Surround
 	p.track.language = st.AudioLanguage

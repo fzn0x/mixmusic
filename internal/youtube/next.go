@@ -73,7 +73,9 @@ func parsePanelVideo(v node) (media.Track, bool) {
 		b.duration = parseDuration(v.get("lengthText").text())
 	}
 	watch := v.get("navigationEndpoint", "watchEndpoint")
-	return *newTrack(videoID, v.get("title").text(), watch, b, artwork(thumbnailList(v)), isExplicit(v)), true
+	t := newTrack(videoID, v.get("title").text(), watch, b, artwork(thumbnailList(v)), isExplicit(v))
+	nameSong(t, v)
+	return *t, true
 }
 
 // Lyrics returns the plain lyrics of a track and where they come from,

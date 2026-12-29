@@ -486,7 +486,21 @@ func (s *shell) fullControls(t media.Track, width float32, fade func() float32) 
 				}
 			}
 		})
-		s.qualitySlot("full-quality", k.muted)
+		s.island(func() {
+			if !s.hasOther() {
+				s.qualitySlot("full-quality", k.muted)
+				return
+			}
+			// The switch keeps the middle as the quality comes beside it.
+			side := func(fn func()) {
+				ui.Row().Style(style.Grow(1), style.Basis(style.Px(0)), style.MinWidth(0)).Children(fn)
+			}
+			ui.Row().Style(style.Width(style.Fill), style.Gap(12), style.Align(style.Center)).Children(func() {
+				side(func() {})
+				s.songOrVideo("full-song-or-video")
+				side(func() { s.qualitySlot("full-quality", k.muted) })
+			})
+		})
 		s.progress()
 		ui.Row().Style(style.GapX(16), style.GapY(8), style.Wrap(true), style.Justify(style.Center), style.Align(style.Center)).Children(func() {
 			ui.Row().Children(func() {

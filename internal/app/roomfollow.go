@@ -27,10 +27,11 @@ type follower struct {
 
 	mu sync.Mutex
 	// entry is the host's entry the guest's player holds, of the track
-	// trackID here, and ready the track change to tell the host it has
-	// ready, once loaded. note tells why the host's track doesn't play
-	// here, while it doesn't.
+	// hostID there and trackID here, and ready the track change to tell the
+	// host it has ready, once loaded. note tells why the host's track
+	// doesn't play here, while it doesn't.
 	entry   string
+	hostID  string
 	trackID string
 	ready   int64
 	note    string
@@ -209,7 +210,7 @@ func (f *follower) take(p *player.Player, entry string, q remote.QueueTrack, at 
 	t, ok := a.roomTrack(q)
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	f.entry, f.trackID, f.note, f.ready = entry, "", "", 0
+	f.entry, f.hostID, f.trackID, f.note, f.ready = entry, q.ID, "", "", 0
 	f.keep.Reset()
 	switch {
 	case !ok:
@@ -277,14 +278,17 @@ func (f *follower) align(s *room.Session, p *player.Player) {
 		}
 	}
 	f.mu.Lock()
-	same := st.Entry == f.entry
+	// An entry of the host's may go on in another recording, as a song in its
+	// music video. As a track change starts, a host before 0.5.17 may tell the
+	// track before with the new entry: the guest readied the right one.
+	same := st.Entry == f.entry && (st.Starts || st.Track == nil || st.Track.ID == f.hostID)
 	f.mu.Unlock()
 	if same {
 		return
 	}
 	if st.Entry == "" || st.Track == nil {
 		f.mu.Lock()
-		f.entry, f.trackID, f.note, f.ready = "", "", "", 0
+		f.entry, f.hostID, f.trackID, f.note, f.ready = "", "", "", "", 0
 		f.mu.Unlock()
 		p.Pause()
 		return

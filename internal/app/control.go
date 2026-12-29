@@ -251,7 +251,7 @@ func (h controlHost) Do(c overlay.Command) error {
 			p.SetRepeat(repeatNamed(c.Repeat))
 		}
 	case "track":
-		if !slices.ContainsFunc(st.Queue, func(it player.Item) bool { return it.Track.ID == c.ID }) {
+		if !slices.ContainsFunc(st.Queue, func(it player.Item) bool { return it.Holds(c.ID) }) {
 			return overlay.ErrNoTrack
 		}
 		p.PlayID(c.ID)

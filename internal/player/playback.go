@@ -37,7 +37,7 @@ func (p *Player) PlayAt(i int) {
 func (p *Player) PlayID(id string) {
 	p.do(func() {
 		for i, it := range p.s.Queue {
-			if it.Track.ID == id {
+			if it.Holds(id) {
 				p.choose(i)
 				p.playAt(i, 0, true)
 				return
@@ -99,7 +99,7 @@ func (p *Player) disliked(id string, disliked bool) {
 	q := slices.Clone(p.s.Queue)
 	changed := false
 	for i, it := range q {
-		if it.Track.ID != id {
+		if !it.Holds(id) {
 			continue
 		}
 		was := it
@@ -123,7 +123,7 @@ func (p *Player) disliked(id string, disliked bool) {
 	}
 	p.s.Queue = q
 	p.emit(QueueChange)
-	if cur, ok := p.s.Current(); ok && cur.Track.ID == id && cur.Skip != "" {
+	if cur, ok := p.s.Current(); ok && cur.Holds(id) && cur.Skip != "" {
 		p.leave()
 	}
 }
@@ -318,6 +318,7 @@ func (p *Player) settingsChanged(s settings.Settings, session bool) {
 		}
 		// The queue passes over explicit songs while they're hidden.
 		p.hideChanged(s)
+		p.videosChanged(s.MusicVideos)
 		p.partSettings(s.SkipParts)
 		was, now := p.spotifyMode, s.SpotifyPlays()
 		// A sign-in or sign-out that moves Spotify onto Connect or off it
@@ -458,7 +459,12 @@ func (p *Player) playAt(i int, start time.Duration, autoplay bool) {
 		return
 	}
 	p.clearLoop()
-	entry := p.s.Queue[i]
+	// A music video plays as its song, at once where the app knows it.
+	was := p.s.Queue[i].Track.ID
+	entry := p.becomes(i)
+	if entry.Track.ID != was {
+		start = startIn(entry.Track, start)
+	}
 	if cur, ok := p.s.Current(); !ok || cur.UID != entry.UID {
 		p.s.Live = false // until its stream is found
 		// An episode that becomes current goes on where the user left it.
@@ -503,6 +509,12 @@ func (p *Player) playAt(i int, start time.Duration, autoplay bool) {
 	p.unsounded = false
 	p.emit(TrackChange)
 	p.report()
+	p.asSong(token, entry, start, func(entry Item, start time.Duration) { p.prepareNow(token, p.s.Index, entry, start, autoplay) })
+}
+
+// prepareNow finds what entry, the current one at i, plays from, for the load
+// of token, and plays it from start, or holds it there.
+func (p *Player) prepareNow(token, i int, entry Item, start time.Duration, autoplay bool) {
 	chosen := p.chosenFor(entry.UID)
 	await(p, func(ctx context.Context) (Source, error) { return p.svc.Prepare(chosen(PlayingNow(ctx)), entry.Track) }, func(src Source, err error) {
 		if token != p.loadToken {
@@ -513,6 +525,9 @@ func (p *Player) playAt(i int, start time.Duration, autoplay bool) {
 				return
 			}
 			if errors.Is(err, ErrOffline) && p.skipOffline(i, autoplay) || p.passOverDown(err, i, autoplay) {
+				return
+			}
+			if !errors.Is(err, ErrOffline) && p.backToVideo(token, entry, start, autoplay, err) {
 				return
 			}
 			if !p.offline(err, start, autoplay) {
@@ -802,7 +817,7 @@ func (p *Player) retryStream(why error) {
 		tries = len(retryWaits)
 	}
 	if r.n >= tries {
-		if p.standIn(p.loadToken, entry, p.s.Position, !p.paused, why) {
+		if p.standIn(p.loadToken, entry, p.s.Position, !p.paused, why) || p.backToVideo(p.loadToken, entry, p.s.Position, !p.paused, why) {
 			return
 		}
 		p.failWith(why, failOptions{paused: p.paused})
@@ -904,7 +919,10 @@ func (p *Player) onProgress() {
 		p.countHeard(track)
 	}
 	next, hasNext := p.s.UpNext()
-	if hasNext && next.UID != entry.UID && p.prepared != next.UID && pos > prepareAfter {
+	// A music video that plays next is made ready once the song it plays as
+	// is known.
+	other := hasNext && next.UID != entry.UID && !(pos > prepareAfter && p.songAhead(next))
+	if other && p.prepared != next.UID && pos > prepareAfter {
 		// Finding the next track's stream costs a request; downloading its
 		// audio waits until this track has played a while, so that skipping
 		// through a queue doesn't download every track.
@@ -915,6 +933,7 @@ func (p *Player) onProgress() {
 			case p.hidesFound(next.Track, src):
 				// Its recording is explicit: it's passed over in turn.
 				p.markExplicit(next.Track.ID)
+			case !p.still(next):
 			default:
 				p.lookUp(src) // its parts, as its stream is found
 				// How it plays tells whether an album plays straight on
@@ -931,7 +950,7 @@ func (p *Player) onProgress() {
 	}
 	// On a metered connection the app may have nothing fetched ahead: the
 	// next track loads at its turn then (fetchahead.go).
-	if hasNext && next.UID != entry.UID && p.prefetched != next.UID && pos > prefetchAfter && p.retry.n == 0 && p.readiesNext() {
+	if other && p.prefetched != next.UID && pos > prefetchAfter && p.retry.n == 0 && p.readiesNext() {
 		p.prefetched = next.UID
 		p.prefetch(entry, next)
 	}
@@ -941,7 +960,7 @@ func (p *Player) onProgress() {
 	// Automix, move it once they're measured (automix.go).
 	fade := p.svc.Settings().Fade()
 	if fade > 0 && p.s.Source != nil && p.s.Source.Mode == ModeStream &&
-		hasNext && next.UID != entry.UID && dur > 0 && p.mayStart(next) &&
+		other && dur > 0 && p.mayStart(next) &&
 		!spoken(entry.Track) && !spoken(next.Track) && !p.gapless(entry, next) && !p.looping() {
 		p.fadeOrMix(entry, next, pos, dur, fade)
 	} else {
@@ -969,7 +988,7 @@ func (p *Player) preload(next Item) {
 		// A live stream isn't: what the engine would hold of it would be
 		// behind its live edge by then. Nor is an episode, which the
 		// engine would hold whole beside the track that plays.
-		if err == nil && src.Mode == ModeStream && src.URL != "" && !src.Live && !spoken(next.Track) {
+		if err == nil && src.Mode == ModeStream && src.URL != "" && !src.Live && !spoken(next.Track) && p.still(next) {
 			url := src.audio(p.surround)
 			p.partsFor(url, src)
 			p.holdAhead(next.UID, src, url)
@@ -1034,9 +1053,11 @@ func (p *Player) fadeTo(next Item, fade time.Duration, plan *automix.Plan) {
 			p.markExplicit(next.Track.ID)
 		}
 		i := p.indexOf(next.UID)
-		if i < 0 || p.s.Queue[i].Skip != "" {
+		if i < 0 || p.s.Queue[i].Skip != "" || !p.still(next) {
 			p.crossfading = p.crossfading && !waits
-			return // gone, labeled or found explicit meanwhile: it's passed over in turn
+			// Gone, labeled or found explicit meanwhile, it's passed over in
+			// turn, and as another track (song.go), it plays in turn.
+			return
 		}
 		if waits {
 			url := p.nextAudio(src)
@@ -1434,6 +1455,18 @@ func savedOf(st State, unshuffled []Item, played map[string]bool) Saved {
 		}
 		if it.Chosen {
 			saved.Chosen = append(saved.Chosen, i)
+		}
+		if it.Other != nil {
+			if saved.Others == nil {
+				saved.Others = map[int]media.Track{}
+			}
+			saved.Others[i] = *it.Other
+		}
+		if it.AsVideo {
+			saved.AsVideo = append(saved.AsVideo, i)
+		}
+		if it.ListedSong {
+			saved.ListedSongs = append(saved.ListedSongs, i)
 		}
 		if i < saved.Index && !played[it.UID] {
 			saved.Unplayed = append(saved.Unplayed, i)

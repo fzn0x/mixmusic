@@ -107,6 +107,9 @@ type Track struct {
 	// VideoOfficial or VideoUser, or another, as a podcast's episode. It is
 	// empty for tracks kept before MixMusic read it.
 	VideoType string `json:"videoType,omitempty"`
+	// SongID is the ID of the song of an official music video, where the
+	// video's row names it in the song credits of its menu.
+	SongID string `json:"songId,omitempty"`
 	// Plays is how many times the track played, as its service counts
 	// them: a song's plays on YouTube Music, a video's views, and a track's
 	// plays on Spotify for a sign-in with its website's session, as Spotify
@@ -172,6 +175,12 @@ func (t Track) MusicVideo() bool {
 		return t.Video
 	}
 	return false
+}
+
+// OfficialVideo reports whether the track is an artist's official music video
+// on YouTube Music, which may have a song: the recording it is the video of.
+func (t Track) OfficialVideo() bool {
+	return t.Source == SourceYouTube && t.VideoType == VideoOfficial
 }
 
 // ArtistNames returns the names of the track's artists, joined by commas.

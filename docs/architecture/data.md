@@ -53,7 +53,8 @@ cover the desktop's media controls show (`now-playing/`), matches, how loud
 YouTube measured the tracks played (`loudness.json`), the videos YouTube
 labels as made with AI, for 30 days, the latest 5,000 (`ai-labels.json`), where the songs
 of music videos start in them (`lyrics-timing.json`), the music videos
-found for songs (`song-videos.json`), where songs start
+found for songs (`song-videos.json`) and the songs found for music videos
+(`video-songs.json`), where songs start
 and end past their silence, and their beats and key there
 (`mixpoints.json`, `internal/automix`), the releases of
 the artists followed (`releases.json`), the dictionary of

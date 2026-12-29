@@ -351,7 +351,7 @@ func TestPrepareStartsAllAtOneMoment(t *testing.T) {
 	for _, s := range sessions {
 		waitFor(t, "the start", func() bool {
 			st, _ := s.State()
-			return st.Entry == "e2" && st.Starts && st.At == at && st.Seq == seq && st.Playing
+			return st.Entry == "e2" && st.Track != nil && st.Track.ID == "yt:e2" && st.Starts && st.At == at && st.Seq == seq && st.Playing
 		})
 	}
 	// One that never tells is waited for Gate.

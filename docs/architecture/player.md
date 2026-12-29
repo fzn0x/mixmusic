@@ -173,6 +173,28 @@ sending `AUTOMIX_SETTING_NORMAL` (`youtube.TunerValue`).
   is the next or the one before of its album, neither the radio's, asks
   the engine to play it at its album's loudness (`Cue.Album`): as it
   loads, as it is preloaded (in `join`), and as it is crossfaded into.
+- **The songs of music videos** (`song.go`, #1836): while the settings don't
+  show the pictures of music videos, an official one becomes its song in the
+  queue, and keeps the video (`Item.Other`), which the rows of its list still
+  match (`Item.Holds`, `shell.playsNow`). The app knows the song from before
+  (`Songs.KnownSong`) or looks for it (`SongOf`): the next entry's before it
+  is made ready (`songAhead`), those Fetch ahead covers one at a time
+  (`songsAhead`), else at its turn, which waits for the answer (`asSong`).
+  What the player asks of an entry ahead, as whether it plays without the
+  network, it asks of the song (`fetched`). The queue passes over a video
+  whose song it passes over, as one the user disliked (`skippedSong`,
+  `passBy`): the entry becomes that song then too, so that what lifts the skip
+  finds it. `PlayAs` goes on in the other recording
+  from where the current one is, as the Song and Video switch asks
+  (`songorvideo.go` of the window), and so does a change of the setting
+  (`videosChanged`), which takes the entries after it back to their videos, in
+  the queues held aside too (`shownHeld`), but not those whose list held the
+  song (`Item.ListedSong`).
+  An entry that changes is made ready again (`unready`), as the engine may
+  hold the other's audio. A song that can't play goes back to its video
+  (`backToVideo`), which `Item.AsVideo` keeps. The app finds the pairs
+  (`internal/app/videosong.go`), and none for a guest of a room, who plays
+  what the host does, or for a video that is downloaded.
 - **The next track on the next sample** (`follow.go`, #600): the next
   entry's audio the player preloads (`holdAhead`) is armed to follow the
   current track on the engine's other deck, at its kind's speed, and at

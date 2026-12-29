@@ -68,28 +68,32 @@ var (
 // pairsKept is how many songs the file keeps at most, the latest.
 const pairsKept = 1000
 
-// keptPair is a song's music video, as the file keeps it.
+// keptPair is a song's music video, or a music video's song (videosong.go), as
+// the file keeps it.
 type keptPair struct {
 	// At is when it was looked up, in Unix seconds.
 	At int64 `json:"at"`
-	// Video is the music video, nil for a song that has none.
+	// Video is the music video, nil for a song that has none, and Song the
+	// song, nil for a video that has none.
 	Video *media.Track `json:"video,omitempty"`
+	Song  *media.Track `json:"song,omitempty"`
 	// Hidden is the user's choice of the cover for this song.
 	Hidden bool `json:"hidden,omitempty"`
 }
 
 func (k keptPair) fresh(now time.Time) bool {
 	keep := unpairedFor
-	if k.Video != nil {
+	if k.Video != nil || k.Song != nil {
 		keep = pairedFor
 	}
 	return now.Sub(time.Unix(k.At, 0)) < keep
 }
 
-// songVideos holds the pairs found.
-type songVideos struct {
-	// find looks a song's video up: YouTube Music's.
-	find func(ctx context.Context, song media.Track) (media.Track, error)
+// pairs holds the pairs found one way: the videos of songs, or the songs of
+// videos, in a file of the cache folder.
+type pairs struct {
+	// find looks one up, which tests set: YouTube Music's.
+	find func(ctx context.Context, t media.Track) (media.Track, error)
 
 	mu     sync.Mutex
 	loaded bool
@@ -135,10 +139,9 @@ func (p *Player) SongVideo(ctx context.Context, song media.Track) (SongVideo, er
 // SetSongVideoHidden keeps the user's choice of the cover, or of the
 // picture, for a song.
 func (p *Player) SetSongVideoHidden(songID string, hidden bool) {
-	a := p.a
-	sv := &a.songVideos
+	sv := &p.a.songVideos
 	sv.mu.Lock()
-	a.loadPairs()
+	sv.load(p.a.pairsFile(songVideosFile))
 	k, ok := sv.kept[songID]
 	if !ok {
 		sv.mu.Unlock()
@@ -149,72 +152,120 @@ func (p *Player) SetSongVideoHidden(songID string, hidden bool) {
 	save := sv.latest(time.Now())
 	file := sv.file
 	sv.mu.Unlock()
-	a.savePairs(file, save)
+	savePairs(file, save)
 }
 
 // pairOf returns the pair kept for song, or looks its video up and keeps
-// what it found. A lookup that fails keeps nothing, and the song is left
-// alone for pairHold.
+// what it found.
 func (a *App) pairOf(ctx context.Context, song media.Track) (keptPair, error) {
-	sv := &a.songVideos
+	return a.songVideos.of(ctx, a.pairsFile(songVideosFile), song, a.youtube.VideoOf, func(k *keptPair, video *media.Track) { k.Video = video })
+}
+
+// of returns the pair kept for t, or looks it up with find and keeps what it
+// found, as set puts it in the pair. A lookup that fails keeps nothing, and t
+// is left alone for pairHold.
+func (sv *pairs) of(ctx context.Context, path string, t media.Track, find func(context.Context, media.Track) (media.Track, error), set func(*keptPair, *media.Track)) (keptPair, error) {
 	sv.mu.Lock()
-	a.loadPairs()
+	sv.load(path)
 	now := time.Now()
-	if k, ok := sv.kept[song.ID]; ok && k.fresh(now) {
+	if k, ok := sv.kept[t.ID]; ok && k.fresh(now) {
 		sv.mu.Unlock()
 		return k, nil
 	}
-	if until, ok := sv.held[song.ID]; ok && now.Before(until) {
+	if until, ok := sv.held[t.ID]; ok && now.Before(until) {
 		sv.mu.Unlock()
 		return keptPair{}, ErrNoSongVideo
 	}
-	find := sv.find
-	if find == nil {
-		find = a.youtube.VideoOf
+	if sv.find != nil {
+		find = sv.find
 	}
-	prev := sv.kept[song.ID]
+	prev := sv.kept[t.ID]
 	sv.mu.Unlock()
 
-	video, err := find(ctx, song)
+	found, err := find(ctx, t)
 	sv.mu.Lock()
 	now = time.Now()
 	k := keptPair{At: now.Unix(), Hidden: prev.Hidden}
 	switch {
 	case err == nil:
-		k.Video = &video
+		set(&k, &found)
 	case errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded):
 		sv.mu.Unlock()
 		return keptPair{}, err
 	case errors.Is(err, youtube.ErrNotFound):
 	default:
 		maps.DeleteFunc(sv.held, func(_ string, until time.Time) bool { return now.After(until) })
-		sv.held[song.ID] = now.Add(pairHold)
+		sv.held[t.ID] = now.Add(pairHold)
 		sv.mu.Unlock()
-		log.Printf("mixmusic: looking up the music video of %s: %v", song.ID, err)
+		log.Printf("mixmusic: looking up the song or the music video of %s: %v", t.ID, err)
 		return keptPair{}, ErrNoSongVideo
 	}
-	sv.kept[song.ID] = k
+	sv.kept[t.ID] = k
 	save := sv.latest(now)
 	file := sv.file
 	sv.mu.Unlock()
-	a.savePairs(file, save)
+	savePairs(file, save)
 	return k, nil
 }
 
-// loadPairs reads the pairs kept, once. Its caller holds sv.mu.
-func (a *App) loadPairs() {
-	sv := &a.songVideos
+// known returns the pair kept for the track id, unless it is to be looked up
+// again. It also reports a lookup that failed a moment ago as known, of nothing.
+func (sv *pairs) known(path, id string) (keptPair, bool) {
+	sv.mu.Lock()
+	defer sv.mu.Unlock()
+	sv.load(path)
+	now := time.Now()
+	if k, ok := sv.kept[id]; ok && k.fresh(now) {
+		return k, true
+	}
+	until, held := sv.held[id]
+	return keptPair{}, held && now.Before(until)
+}
+
+// keep keeps k as the pair of the track id.
+func (sv *pairs) keep(path, id string, k keptPair) {
+	sv.mu.Lock()
+	sv.load(path)
+	sv.kept[id] = k
+	save := sv.latest(time.Now())
+	file := sv.file
+	sv.mu.Unlock()
+	savePairs(file, save)
+}
+
+// again has the track id looked up at once though its lookup failed a moment
+// ago.
+func (sv *pairs) again(id string) {
+	sv.mu.Lock()
+	defer sv.mu.Unlock()
+	delete(sv.held, id)
+}
+
+// songVideosFile keeps the videos of songs, in the cache folder.
+const songVideosFile = "song-videos.json"
+
+// pairsFile is the path of the file of pairs called name, "" in a test's app,
+// which keeps them in memory.
+func (a *App) pairsFile(name string) string {
+	if a.opts.CacheDir == "" {
+		return ""
+	}
+	return filepath.Join(a.opts.CacheDir, name)
+}
+
+// load reads the pairs kept at path, once. Its caller holds sv.mu.
+func (sv *pairs) load(path string) {
 	if sv.loaded {
 		return
 	}
 	sv.loaded = true
 	sv.kept, sv.held = map[string]keptPair{}, map[string]time.Time{}
-	if a.opts.CacheDir == "" {
-		return // a test's app keeps them in memory
+	if path == "" {
+		return
 	}
-	f, err := store.Open(filepath.Join(a.opts.CacheDir, "song-videos.json"), map[string]keptPair{})
+	f, err := store.Open(path, map[string]keptPair{})
 	if err != nil {
-		log.Printf("mixmusic: reading the music videos of songs: %v", err)
+		log.Printf("mixmusic: reading %s: %v", filepath.Base(path), err)
 		return
 	}
 	sv.file = f
@@ -222,18 +273,18 @@ func (a *App) loadPairs() {
 }
 
 // savePairs writes what latest returned, when there is a file.
-func (a *App) savePairs(f *store.File[map[string]keptPair], pairs map[string]keptPair) {
+func savePairs(f *store.File[map[string]keptPair], kept map[string]keptPair) {
 	if f == nil {
 		return
 	}
-	if err := f.Set(pairs); err != nil {
-		log.Printf("mixmusic: keeping the music videos of songs: %v", err)
+	if err := f.Set(kept); err != nil {
+		log.Printf("mixmusic: keeping the songs and their music videos: %v", err)
 	}
 }
 
 // latest returns the pairs to keep: the fresh ones, pairsKept of them at
 // most, the latest. Its caller holds sv.mu.
-func (sv *songVideos) latest(now time.Time) map[string]keptPair {
+func (sv *pairs) latest(now time.Time) map[string]keptPair {
 	maps.DeleteFunc(sv.kept, func(_ string, k keptPair) bool { return !k.fresh(now) })
 	keys := slices.Collect(maps.Keys(sv.kept))
 	slices.SortFunc(keys, func(a, b string) int { return cmp.Compare(sv.kept[b].At, sv.kept[a].At) })

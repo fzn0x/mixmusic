@@ -9420,7 +9420,7 @@
   },
   "identifyErrorOffline": "{service} didn't answer. Check your connection, and try again.",
   "@identifyErrorOffline": {
-    "description": "Why a take named no song: no answer came from the service. {service} is AudD or ACRCloud.",
+    "description": "Why a take named no song: no answer came from the service. {service} is AudD or ACRCloud. Also why the switch between a song and its music video found neither: {service} is YouTube Music then.",
     "placeholders": {
       "service": {
         "type": "String",
@@ -13665,11 +13665,23 @@
   "@notifyUnliked": {
     "description": "The title of a notification, as a track is no longer liked, from outside MixMusic's windows; its body names the track."
   },
+  "nowNoSong": "YouTube Music has no song of this video",
+  "@nowNoSong": {
+    "description": "A notice after the listener chose Song in the switch between a song and its music video, for an official music video that YouTube Music has no audio recording of: the video's sound plays on, with its cover."
+  },
+  "nowNoVideo": "YouTube Music has no official video of this song",
+  "@nowNoVideo": {
+    "description": "A notice after the listener chose Video in the switch between a song and its music video, for a song that has no official music video: the song plays on."
+  },
   "nowPlayingEmpty": "Play a track and it fills this page, with its lyrics.",
   "nowPlayingNothing": "Nothing playing",
   "nowPlayingTitle": "Now playing",
   "nowPlayingVisualizer": "Visualizer",
   "nowPlayingWaiting": "waiting for the network",
+  "nowSongOrVideo": "Song or music video",
+  "@nowSongOrVideo": {
+    "description": "What a screen reader calls the switch of the now playing page between a song and its official music video. Its two choices are Song and Video."
+  },
   "onTopNoLonger": "MixMusic no longer stays on top",
   "onTopStays": "MixMusic stays on top of other windows",
   "otherAppsActionDescription": "Pause stops the music. Lower keeps it playing at 20% of the volume, fading down in half a second and back up when the other app goes quiet.",
@@ -22249,7 +22261,7 @@
   },
   "videoShowCover": "Show the cover",
   "videoShowVideo": "Show the video",
-  "videosDesc": "On the now playing page, a music video plays its picture in place of the cover, muted and in time with the sound. The picture takes about 3 MB a minute more, under 1 MB with data saver.",
+  "videosDesc": "On the now playing page, a music video plays its picture in place of the cover, muted and in time with the sound. The picture takes about 3 MB a minute more, under 1 MB with data saver. While off, an official music video plays as its song.",
   "videosGroup": "Music videos",
   "videosHiddenNote": "music video",
   "@videosHiddenNote": {

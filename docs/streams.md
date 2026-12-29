@@ -389,7 +389,9 @@ that is known. The video is found by YouTube Music's own pairing of the song
 its undocumented app API, and kept in `song-videos.json`.
 
 Turn on "Show the video of music videos" in Settings › Playback › Music
-videos, or press the video button by the transport while one plays.
+videos, or choose Video in the switch by the quality while a song or its
+official video plays; what someone uploaded has a video button by the
+transport.
 
 - **What shows it.** It shows only for official music videos and other
   uploads, and, with "Show the music video of songs", for a song's official

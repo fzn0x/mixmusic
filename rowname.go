@@ -90,7 +90,7 @@ func (s *shell) nameTrackRow(row ui.Element, t media.Track, o trackListOptions) 
 	if o.where != nil {
 		where = o.where(t)
 	}
-	s.nameRow(row, t, func() bool { return s.isCur.Is(t.ID) }, is(rowSays(t.Title, explicit, line, s.rowNote(t), rowLength(t))), rowSays(plays, where))
+	s.nameRow(row, t, func() bool { return s.playsNow(t.ID) }, is(rowSays(t.Title, explicit, line, s.rowNote(t), rowLength(t))), rowSays(plays, where))
 }
 
 // songSays names the button of t's row in a list (rowButton): by its title and

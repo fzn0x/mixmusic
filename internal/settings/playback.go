@@ -242,7 +242,9 @@ type Playback struct {
 	HideComments bool `json:"hideComments"`
 	// MusicVideos shows the picture of music videos on the now playing
 	// page, in place of their cover. It is off at first: it fetches more
-	// than the sound, and shows a web page there.
+	// than the sound, and shows a web page there. While it is off, an
+	// official music video of YouTube Music plays as its song (#1836). The
+	// Song and Video switch of the now playing page turns it.
 	MusicVideos bool `json:"musicVideos"`
 	// SongVideos shows the picture of a song's official music video on the
 	// now playing page, muted, over the song's own sound, in place of its

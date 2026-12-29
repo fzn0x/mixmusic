@@ -46,8 +46,10 @@ type passState struct {
 	// pause, until a check answers again.
 	toldPaused bool
 	// movedTo is the load token of the entry the player last moved to by
-	// itself, rather than the user chose.
-	movedTo int
+	// itself, rather than the user chose, and movedBack is set when it moved
+	// back to it.
+	movedTo   int
+	movedBack bool
 }
 
 // skippedEntry is an entry passed over, and why.
@@ -226,7 +228,7 @@ func (p *Player) pastEnd(m *move) {
 // plays. Going on while the network is gone, it plays the first entry
 // from i that plays without it (offlineFrom). One whose recording the app
 // found explicit since it was queued is passed over, while the settings
-// hide explicit content.
+// hide explicit content, and so is a music video for its song (song.go).
 func (p *Player) goTo(m *move, i int) {
 	if m.dir > 0 {
 		i = p.offlineFrom(i)
@@ -238,6 +240,14 @@ func (p *Player) goTo(m *move, i int) {
 		p.step(m, i+m.dir)
 		return
 	}
+	if song := p.skippedSong(entry); song != nil {
+		entry = p.replaced(entry.UID, *song, false)
+		p.passOver(m, entry, entry.Skip)
+		p.step(m, i+m.dir)
+		return
+	}
+	// The label of the song it plays as is the one that counts.
+	entry = p.becomes(i)
 	label := LabelNone
 	if !entry.Chosen && p.checks(entry.Track) {
 		label = p.knownLabel(entry.Track)
@@ -254,8 +264,13 @@ func (p *Player) goTo(m *move, i int) {
 	case LabelPaused:
 		p.tellPaused()
 	}
+	p.moveTo(m, i)
+}
+
+// moveTo plays the entry at i, which the move m reached.
+func (p *Player) moveTo(m *move, i int) {
 	p.playAt(i, 0, !m.paused)
-	p.passing.movedTo = p.loadToken
+	p.passing.movedTo, p.passing.movedBack = p.loadToken, m.dir < 0
 }
 
 // hold stops what plays while a move checks the entry it reached: the

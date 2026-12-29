@@ -131,8 +131,20 @@ func sharesArtist(a, b []media.Ref) bool {
 	return false
 }
 
-// featured is a "(feat. …)" part of a title.
-var featured = regexp.MustCompile(`(?i)[(\[]\s*(feat|ft|featuring|with)\b[^)\]]*[)\]]`)
+// featured is a "(feat. …)" part of a title, or a "feat. …" up to its next
+// part, in brackets or past a dash or a bar.
+var featured = regexp.MustCompile(`(?i)[(\[]\s*(feat|ft|featuring|with)\b[^)\]]*[)\]]|\s(feat|ft|featuring)\b([^\s(\[]|\s+[^\s(\[\-–—|])*`)
+
+// remastered is the year of a remaster in a title, with its word: a song's
+// title has it, "Remastered 2011", where its video's seldom does.
+var remastered = regexp.MustCompile(`(?i)\b((19|20)\d\d\s+(digital\s+)?remaster(ed)?|remaster(ed)?\s+(in\s+)?(19|20)\d\d)\b`)
+
+// cleanTitle is a title without what featured and remastered name, and with
+// "M/V" as MV.
+func cleanTitle(title string) string {
+	title = remastered.ReplaceAllString(featured.ReplaceAllString(title, " "), " ")
+	return strings.NewReplacer("M/V", "MV", "m/v", "mv").Replace(title)
+}
 
 // videoNoise are the words a video's title adds to its song's.
 var videoNoise = map[string]bool{
@@ -140,14 +152,14 @@ var videoNoise = map[string]bool{
 	"4k": true, "8k": true, "1080p": true, "2160p": true, "remastered": true, "remaster": true,
 }
 
-// titleWords returns the words of a title, lowercase, without the
-// "(feat. …)" parts, the names of artists and videoNoise: the artists'
+// titleWords returns the words of a title, lowercase, without what cleanTitle
+// leaves out, the names of artists and videoNoise: the artists'
 // names go unless that leaves nothing, as a song named for its artist.
 func titleWords(title string, artists []media.Ref) []string {
 	words := func(s string) []string {
 		return strings.FieldsFunc(strings.ToLower(s), func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) })
 	}
-	all := words(featured.ReplaceAllString(title, " "))
+	all := words(cleanTitle(title))
 	rest := all
 	for _, a := range artists {
 		name := words(a.Name)

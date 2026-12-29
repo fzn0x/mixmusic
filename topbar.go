@@ -169,8 +169,8 @@ func (s *shell) searchField() {
 			if later != nil {
 				later()
 			}
-			typed := text.Peek()
-			later = c.After(suggestPause, func() { s.queryTyped.Set(typed) })
+			// As it is by then: a choice has the box hold the row's value first.
+			later = c.After(suggestPause, func() { s.queryTyped.Set(text.Peek()) })
 		})
 		ui.OnCleanup(func() {
 			if later != nil {
@@ -236,7 +236,7 @@ func (s *shell) searchField() {
 					for _, q := range options {
 						item := cb.Item(q).Style(style.Height(k.tall(36, k.bodySize())), style.Padding(0, 12), style.Gap(12), style.Align(style.Center), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer),
 							style.Background(s.suggestFill(cb, q)))
-						item.OnClick(func() { s.chooseSearch(q) })
+						item.OnClick(func() { s.searchFor(q) })
 						ink, mark := s.suggestInk(cb, q)
 						item.Children(func() {
 							ui.Icon(icon("search")).Style(style.FontSize(14), style.TextColor(mark))
@@ -337,6 +337,8 @@ func (s *shell) suggestInk(cb *ui.ComboboxParts, value string) (ink, mark func()
 func (s *shell) searchFor(q string) {
 	if l, ok := media.ParseLink(q); ok {
 		s.openLink(l)
+		s.searchChose = true
+		s.finishChoice(s.searchIn)
 		return
 	}
 	if q = strings.TrimSpace(q); q != "" {
@@ -349,20 +351,23 @@ func (s *shell) searchFor(q string) {
 	}
 }
 
-// chooseSearch does what a click or Enter on the option of value among
-// the suggestions does: plays or opens the item it stands for, opens the
-// link, or searches the words.
-func (s *shell) chooseSearch(v string) {
-	link, isLink := media.ParseLink(s.query)
-	switch it, ok := suggestedOf(s.suggested.Items, v); {
-	case ok:
-		s.openSuggested(it)
-		s.searchChose = true
-		s.finishChoice(s.searchIn)
-	case v == linkValue && isLink:
-		s.openLink(link)
-	default:
-		s.searchFor(v)
+// chooseItem does what a click or Enter on the row of an item among the
+// suggestions does, or of a link's: open. The box goes on holding what was typed,
+// s.query until the choice is done: a choice puts the row's value in the box, which
+// only names it (#1818).
+func (s *shell) chooseItem(open func()) {
+	s.boxHolds(s.query)
+	open()
+	s.searchChose = true
+	s.finishChoice(s.searchIn)
+}
+
+// boxHolds has the search box hold text, with no suggestions showing: the text set
+// is no typing, which would show them.
+func (s *shell) boxHolds(text string) {
+	s.searchText().Set(text)
+	if s.searchCombo != nil {
+		s.searchCombo.Close()
 	}
 }
 
@@ -463,33 +468,22 @@ func suggestedKey(it media.Item) string {
 	return "\x00" + string(it.Kind) + ":" + id
 }
 
-// suggestedOf returns the item of the row chosen, value, or false when it
-// is a search's.
-func suggestedOf(items []media.Item, value string) (media.Item, bool) {
-	for _, it := range items {
-		if suggestedKey(it) == value {
-			return it, true
-		}
-	}
-	return media.Item{}, false
-}
-
 // suggestedItem is the 48px row of a song, album, artist or playlist the
 // box suggests: its artwork, round for an artist, then its title over
 // what it is and by whom.
 func (s *shell) suggestedItem(cb *ui.ComboboxParts, it media.Item) {
 	title, line, art := s.suggestedLine(it)
-	s.suggestedRow(cb, suggestedKey(it), it, title, line, art)
+	s.suggestedRow(cb, suggestedKey(it), it, title, line, art, func() { s.openSuggested(it) })
 }
 
 // suggestedRow is the row of it, of value, whose words are title over
-// line, and whose artwork is art.
-func (s *shell) suggestedRow(cb *ui.ComboboxParts, value string, it media.Item, title, line string, art []media.Image) {
+// line, and whose artwork is art; chosen, it does open.
+func (s *shell) suggestedRow(cb *ui.ComboboxParts, value string, it media.Item, title, line string, art []media.Image, open func()) {
 	k := &s.lk
 	key := suggestedKey(it)
 	item := cb.Item(value).Style(style.Height(k.tall(48, k.bodySize(), k.smallSize())), style.Padding(0, 8), style.Gap(12), style.Align(style.Center), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer),
 		style.Background(s.suggestFill(cb, value))).Label(locales.TopbarSuggestedLabel(title, line))
-	item.OnClick(func() { s.chooseSearch(value) })
+	item.OnClick(func() { s.chooseItem(open) })
 	ink, mark := s.suggestInk(cb, value)
 	item.Children(func() {
 		s.cover("suggested-art"+key, art, 32, it.Artist != nil)

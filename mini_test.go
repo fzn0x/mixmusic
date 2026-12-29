@@ -60,8 +60,9 @@ func TestOpen(t *testing.T) {
 	if got := s.router.Path(); got != "/album/al-1" {
 		t.Errorf("mixmusic://album/al-1 went to %q", got)
 	}
+	s.searchText().Set("kites")
 	s.open("/search?q=daft+punk")
-	if got := s.router.Path(); got != "/search" || s.query != "daft punk" {
-		t.Errorf("mixmusic://search?q=daft+punk went to %q, the search box holding %q", got, s.query)
+	if got := s.router.Path(); got != "/search" || s.query != "daft punk" || s.searchText().Peek() != "daft punk" {
+		t.Errorf("mixmusic://search?q=daft+punk went to %q, the search box holding %q, of %q", got, s.searchText().Peek(), s.query)
 	}
 }

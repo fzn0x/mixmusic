@@ -109,5 +109,5 @@ func (s *shell) linkedItem(cb *ui.ComboboxParts, l media.Link, v app.Linked) {
 	if title == "" && it.Playlist != nil {
 		title = locales.HiddenSpotifyPlaylist()
 	}
-	s.suggestedRow(cb, linkValue, it, title, line, art)
+	s.suggestedRow(cb, linkValue, it, title, line, art, func() { s.openLink(l) })
 }

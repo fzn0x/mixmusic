@@ -764,7 +764,9 @@ bar or side panel:
   next, over a line that fills as the track plays.
 - The now playing sheet (#890, `nowsheet.go`) is a `phoneSheet`, MyGo's
   `mobile.Sheet` that a short swipe down closes (#1230), as tall as the
-  window under its status bar, over the page. Its pages, in a `sheetPager`
+  window under its status bar, over the page. Under the system's bar it
+  joins the bar, with square corners (#1816): the bar names it (`barName`)
+  and its way back closes it (`barOfSheet`), rather than the page's. Its pages, in a `sheetPager`
   that a finger swipes and its chips choose, hold
   the cover with the transport and the seek bar, the lyrics (their own
   `lyricsView.sheet`, with the full-screen lyrics and their search), the

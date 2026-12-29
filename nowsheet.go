@@ -30,7 +30,9 @@ const (
 
 // sheetGap is the room the sheet leaves above it, under the status bar.
 // Under the system's bar over the pages (systemBarNames) it leaves none: a
-// strip of the page showed between them (#1226).
+// strip of the page showed between them (#1226), and by its round corners the
+// page, dimmed as Android's bar isn't, so that the two didn't look like one
+// (#1816). The bar goes with the sheet then (barOfSheet).
 const sheetGap = 8
 
 // sheetRoom is the room the sleep timer's button has in the sheet: always
@@ -67,11 +69,32 @@ func (s *shell) nowSheet() {
 			gap = 0
 		}
 		return []float32{max((h-safe.Get().Top-gap)/h, 0.5)}
-	}, Background: s.lk.bg, Label: locales.NowPlayingTitle()}, s.lk.topEdge(), func() {
+	}, Background: s.lk.bg, Label: locales.NowPlayingTitle()}, s.lk.topEdge(), func() bool { return systemBarNames(s) }, func() {
 		whole := ui.Column().Style(style.Width(style.Fill), style.Grow(1), style.MinHeight(0)).Children(s.nowSheetContent)
 		s.underMenu(whole)
 		s.restsUnderStage(whole)
 	})
+}
+
+// barName names the page of r for the system's bar over it: title, but while the
+// now playing sheet covers the page and joins the bar, what the sheet shows. The
+// pages before it keep theirs, which name an iPhone's way back.
+func (s *shell) barName(r *ui.Route, title func() string) func() string {
+	return func() string {
+		if s.phone.on && r.Active() && s.phone.sheetSig().Get() {
+			return locales.NowPlayingTitle()
+		}
+		return title()
+	}
+}
+
+// barOfSheet has the way back of the system's bar over the page of r close the
+// now playing sheet while it shows, as the bar names it (barName), rather than
+// leave the page under it.
+func (s *shell) barOfSheet(r *ui.Route) {
+	open := s.phone.sheetSig()
+	r.PreventPop(func() bool { return s.phone.on && open.Get() })
+	r.OnPopAttempt(func() { open.Set(false) })
 }
 
 // nowSheetContent is what the sheet holds: a way to close it and the chips

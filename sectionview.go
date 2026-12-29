@@ -90,7 +90,7 @@ func (s *shell) sectionView(r *ui.Route, section func(tab string)) {
 	r.View(func(in *ui.Route) {
 		in.Transition(ui.PageFade)
 		// It takes the focus as it shows: screen readers read the page's name.
-		in.Title(page.title)
+		in.Title(s.barName(in, page.title.Get))
 		// The page is at the section's path while the section shows, which a
 		// swipe back makes before the router is there.
 		path := ui.Untrack(in.Location)

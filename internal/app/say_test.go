@@ -136,21 +136,26 @@ func TestSayLine(t *testing.T) {
 }
 
 // TestReadTracks says each track as it starts through the window in front, once,
-// and leaves it to the notification while another app is in front. It is off at
-// first (#1612).
+// and leaves it to the notification while another app is in front (#1612). It is
+// on at first, and stays off for who turned it off (#1822).
 func TestReadTracks(t *testing.T) {
 	h := newSayRig(t, func(*settings.Settings) {})
 	h.front.Store(h.a.main)
 	h.start()
-	says(t, "switched off", h.main)
-	set := h.a.settings.Get()
-	set.ReadTracks = true
-	if err := h.a.settings.Set(set); err != nil {
-		t.Fatal(err)
-	}
-	h.start()
 	says(t, "a track starts", h.main, "Made-up song, Nobody")
 	h.want(t, "a window in front")
+	switched := func(on bool) {
+		t.Helper()
+		set := h.a.settings.Get()
+		set.ReadTracks = on
+		if err := h.a.settings.Set(set); err != nil {
+			t.Fatal(err)
+		}
+	}
+	switched(false)
+	h.start()
+	says(t, "switched off", h.main)
+	switched(true)
 	h.front.Store(nil)
 	h.start()
 	says(t, "another app in front", h.main)
@@ -168,7 +173,7 @@ func TestReadTracks(t *testing.T) {
 // the window in front, with the lyrics' source beside the first it says of each
 // track where it asks to be credited. The media controls show none of it (#1612).
 func TestReadLyrics(t *testing.T) {
-	h := newSayRig(t, func(s *settings.Settings) { s.ReadLyrics = true })
+	h := newSayRig(t, func(s *settings.Settings) { s.ReadTracks, s.ReadLyrics = false, true })
 	h.front.Store(h.a.main)
 	unison := lyrics.Lyrics{Synced: true, Source: "Unison", SourceURL: lyrics.UnisonURL, Lines: []lyrics.Line{
 		{TimeMs: 10_000, Text: "low water"}, {TimeMs: 20_000, Text: "low water"}, {TimeMs: 30_000, Text: "♪"}, {TimeMs: 40_000, Text: "home"},

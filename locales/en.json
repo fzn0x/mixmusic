@@ -18902,7 +18902,7 @@
   },
   "sayTracksTitle": "Read each new track",
   "@sayTracksTitle": {
-    "description": "A switch under sayGroup, off at first: the screen reader says each song as it starts."
+    "description": "A switch under sayGroup, on at first: the screen reader says each song as it starts."
   },
   "searchAlbums": "Albums",
   "searchArtists": "Artists",

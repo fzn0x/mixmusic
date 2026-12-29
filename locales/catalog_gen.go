@@ -64064,8 +64064,8 @@ func (msgs Messages) SayTracksAbout() string {
 // SayTracksTitle says "Read each new track"
 // in the language the app shows.
 //
-// A switch under sayGroup, off at first: the screen reader says each song
-// as it starts.
+// A switch under sayGroup, on at first: the screen reader says each song as
+// it starts.
 func SayTracksTitle() string {
 	return Catalog.Say("sayTracksTitle", nil)
 }
@@ -64073,8 +64073,8 @@ func SayTracksTitle() string {
 // SayTracksTitle says "Read each new track"
 // in the language of msgs.
 //
-// A switch under sayGroup, off at first: the screen reader says each song
-// as it starts.
+// A switch under sayGroup, on at first: the screen reader says each song as
+// it starts.
 func (msgs Messages) SayTracksTitle() string {
 	return Catalog.Format(msgs.locale, "sayTracksTitle", nil)
 }

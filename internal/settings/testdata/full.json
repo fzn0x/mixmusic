@@ -383,7 +383,7 @@
   },
   "volumeCurve": "linear",
   "pauseAtZero": true,
-  "readTracks": true,
+  "readTracks": false,
   "readLyrics": true,
   "volume": 0.5,
   "cacheSizeMb": 4096,

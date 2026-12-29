@@ -263,7 +263,7 @@
   },
   "volumeCurve": "natural",
   "pauseAtZero": false,
-  "readTracks": false,
+  "readTracks": true,
   "readLyrics": false,
   "volume": 0.8,
   "cacheSizeMb": 1024,

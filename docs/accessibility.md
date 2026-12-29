@@ -46,7 +46,9 @@ You can [fill in a row](#help-test).
    services MixMusic shows. Tick Spotify, YouTube Music, both or neither.
    YouTube Music needs no account.
 4. **Play a song.** Press <kbd>Ctrl</kbd> <kbd>F</kbd> (<kbd>⌘</kbd>
-   <kbd>F</kbd> on macOS), type its name and press <kbd>Enter</kbd>. Then
+   <kbd>F</kbd> on macOS), type its name and press <kbd>Enter</kbd>. With a
+   screen reader on a computer, the focus goes on to the first song found, and
+   <kbd>Enter</kbd> plays it. Without one,
    <kbd>Tab</kbd> to the songs, and press <kbd>Enter</kbd> on one.
 5. **Pause it** with <kbd>Space</kbd> while the focus isn't on a button or in a
    text field, or with the media keys from anywhere.
@@ -67,6 +69,7 @@ that of <kbd>Alt</kbd>.
 |---|---|
 | <kbd>Ctrl</kbd> <kbd>K</kbd> | The command palette |
 | <kbd>Ctrl</kbd> <kbd>F</kbd> | Search |
+| <kbd>Enter</kbd> in the search box | Searches, and with a screen reader goes on to the first song found |
 | <kbd>Tab</kbd>, <kbd>Shift</kbd> <kbd>Tab</kbd> | The next control, or the one before |
 | <kbd>↑</kbd>, <kbd>↓</kbd> in a list of songs | The song before, or the next: the list is one stop of <kbd>Tab</kbd> |
 | <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, <kbd>Home</kbd>, <kbd>End</kbd> in a list | By a screen of songs, or to the first or the last |

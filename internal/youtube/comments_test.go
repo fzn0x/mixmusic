@@ -35,7 +35,7 @@ func TestParseVideoPage(t *testing.T) {
 	}
 	want := VideoPage{VideoID: "dQw4w9WgXcQ", Likes: 19533278,
 		Comments: "Eg0SC2RRdzR3OVdnWGNRGAYyJSIRIgtkUXc0dzlXZ1hjUTAAeAJCEGNvbW1lbnRzLXNlY3Rpb24%3D"}
-	if page != want {
+	if !reflect.DeepEqual(page, want) {
 		t.Errorf("page = %+v, want %+v", page, want)
 	}
 	off, err := parseVideoPage(fixture(t, "next-comments-off"), "XqZsoesa55w")

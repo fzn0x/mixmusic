@@ -1,0 +1,211 @@
+{
+ "currentVideoEndpoint": {
+  "watchEndpoint": {
+   "videoId": "lYBUbBu4W08"
+  }
+ },
+ "contents": {
+  "twoColumnWatchNextResults": {
+   "results": {
+    "results": {
+     "contents": [
+      {
+       "ticketShelfRenderer": {
+        "title": "Nearest event · Zermatt, Switzerland",
+        "events": [
+         {
+          "ticketEventRenderer": {
+           "title": "Rick Astley - Event Tickets",
+           "timeMonth": "Apr",
+           "timeDay": "6",
+           "linkText": "Bandsintown",
+           "buttonText": "VIEW TICKETS",
+           "buttonCommand": {
+            "urlEndpoint": {
+             "url": "https://www.youtube.com/redirect?event=ticket_shelf&redir_token=x&q=https%3A%2F%2Fwww.bandsintown.com%2Ff%2F241913%3Fapp_id%3Dyt_feed%26came_from%3D286%26utm_medium%3Dweb%26utm_source%3Dyt_feed%26utm_campaign%3Devent",
+             "target": "TARGET_NEW_WINDOW",
+             "nofollow": true
+            }
+           },
+           "subtitle1": "Tue 9:00 AM · Obere Matten",
+           "subtitle2": "Apr 6, Tue 9:00 AM",
+           "timeDate": "Apr 6",
+           "timeTime": "9:00 AM",
+           "timeWeekday": "Tue",
+           "hasMultipleOffers": false
+          }
+         },
+         {
+          "ticketEventRenderer": {
+           "timeMonth": "May",
+           "timeDay": "28",
+           "linkText": "View tickets",
+           "buttonText": "VIEW TICKETS",
+           "buttonCommand": {
+            "openPopupAction": {
+             "popup": {
+              "menuPopupRenderer": {
+               "items": [
+                {
+                 "menuCustomIconItemRenderer": {
+                  "actionText": {
+                   "simpleText": "Find on Ticketmaster"
+                  },
+                  "command": {
+                   "urlEndpoint": {
+                    "url": "https://www.youtube.com/redirect?event=ticket_shelf&redir_token=x&q=https%3A%2F%2Fwww.bandsintown.com%2Ft%2F108962497%3Fticket_id%3D2054859846%26app_id%3Dyt_feed%26came_from%3D286%26utm_medium%3Dweb%26utm_source%3Dyt_feed%26utm_campaign%3Dticket",
+                    "target": "TARGET_NEW_WINDOW",
+                    "nofollow": true
+                   }
+                  }
+                 }
+                },
+                {
+                 "menuCustomIconItemRenderer": {
+                  "actionText": {
+                   "simpleText": "Find on Gigantic"
+                  },
+                  "command": {
+                   "urlEndpoint": {
+                    "url": "https://www.youtube.com/redirect?event=ticket_shelf&redir_token=x&q=https%3A%2F%2Fwww.bandsintown.com%2Ft%2F108962497%3Fticket_id%3D1092510066%26app_id%3Dyt_feed%26came_from%3D286%26utm_medium%3Dweb%26utm_source%3Dyt_feed%26utm_campaign%3Dticket",
+                    "target": "TARGET_NEW_WINDOW",
+                    "nofollow": true
+                   }
+                  }
+                 }
+                },
+                {
+                 "menuCustomIconItemRenderer": {
+                  "actionText": {
+                   "simpleText": "Find on See Tickets"
+                  },
+                  "command": {
+                   "urlEndpoint": {
+                    "url": "https://www.youtube.com/redirect?event=ticket_shelf&redir_token=x&q=https%3A%2F%2Fwww.bandsintown.com%2Ft%2F1040765316%3Fticket_id%3D855791299%26app_id%3Dyt_feed%26came_from%3D286%26utm_medium%3Dweb%26utm_source%3Dyt_feed%26utm_campaign%3Dticket",
+                    "target": "TARGET_NEW_WINDOW",
+                    "nofollow": true
+                   }
+                  }
+                 }
+                },
+                {
+                 "menuCustomIconItemRenderer": {
+                  "actionText": {
+                   "simpleText": "Find on Eventim"
+                  },
+                  "command": {
+                   "urlEndpoint": {
+                    "url": "https://www.youtube.com/redirect?event=ticket_shelf&redir_token=x&q=https%3A%2F%2Fwww.bandsintown.com%2Ft%2F1040765316%3Fticket_id%3D2097648220%26app_id%3Dyt_feed%26came_from%3D286%26utm_medium%3Dweb%26utm_source%3Dyt_feed%26utm_campaign%3Dticket",
+                    "target": "TARGET_NEW_WINDOW",
+                    "nofollow": true
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             },
+             "popupType": "DROPDOWN"
+            }
+           },
+           "subtitle1": "May 28, Fri 6:00 PM",
+           "subtitle2": "Halifax, United Kingdom · The Piece Hall",
+           "timeDate": "May 28",
+           "timeTime": "6:00 PM",
+           "timeWeekday": "Fri",
+           "hasMultipleOffers": true
+          }
+         },
+         {
+          "ticketEventRenderer": {
+           "timeMonth": "May",
+           "timeDay": "29",
+           "linkText": "Bandsintown",
+           "buttonText": "VIEW TICKETS",
+           "buttonCommand": {
+            "urlEndpoint": {
+             "url": "https://www.youtube.com/redirect?event=ticket_shelf&redir_token=x&q=https%3A%2F%2Fwww.bandsintown.com%2Ff%2F237651%3Fapp_id%3Dyt_feed%26came_from%3D286%26utm_medium%3Dweb%26utm_source%3Dyt_feed%26utm_campaign%3Devent",
+             "target": "TARGET_NEW_WINDOW",
+             "nofollow": true
+            }
+           },
+           "subtitle1": "May 29, Sat 3:00 PM",
+           "subtitle2": "Chipping Sodbury, Bristol, United Kingdom · The Ridings",
+           "timeDate": "May 29",
+           "timeTime": "3:00 PM",
+           "timeWeekday": "Sat",
+           "hasMultipleOffers": false
+          }
+         },
+         {
+          "ticketEventRenderer": {
+           "timeMonth": "May",
+           "timeDay": "30",
+           "linkText": "View tickets",
+           "buttonText": "VIEW TICKETS",
+           "buttonCommand": {
+            "openPopupAction": {
+             "popup": {
+              "menuPopupRenderer": {
+               "items": [
+                {
+                 "menuCustomIconItemRenderer": {
+                  "actionText": {
+                   "simpleText": "Find on See Tickets"
+                  },
+                  "command": {
+                   "urlEndpoint": {
+                    "url": "https://www.youtube.com/redirect?event=ticket_shelf&redir_token=x&q=https%3A%2F%2Fwww.bandsintown.com%2Ft%2F1040106891%3Fticket_id%3D835380124%26app_id%3Dyt_feed%26came_from%3D286%26utm_medium%3Dweb%26utm_source%3Dyt_feed%26utm_campaign%3Dticket",
+                    "target": "TARGET_NEW_WINDOW",
+                    "nofollow": true
+                   }
+                  }
+                 }
+                },
+                {
+                 "menuCustomIconItemRenderer": {
+                  "actionText": {
+                   "simpleText": "Find on AXS"
+                  },
+                  "command": {
+                   "urlEndpoint": {
+                    "url": "https://www.youtube.com/redirect?event=ticket_shelf&redir_token=x&q=https%3A%2F%2Fwww.bandsintown.com%2Ft%2F1040098008%3Fticket_id%3D774623952%26app_id%3Dyt_feed%26came_from%3D286%26utm_medium%3Dweb%26utm_source%3Dyt_feed%26utm_campaign%3Dticket",
+                    "target": "TARGET_NEW_WINDOW",
+                    "nofollow": true
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             },
+             "popupType": "DROPDOWN"
+            }
+           },
+           "subtitle1": "May 30, Sun 12:00 PM",
+           "subtitle2": "Warrington, United Kingdom · Park Manor Weddings",
+           "timeDate": "May 30",
+           "timeTime": "12:00 PM",
+           "timeWeekday": "Sun",
+           "hasMultipleOffers": true
+          }
+         }
+        ]
+       }
+      },
+      {},
+      {
+       "videoSecondaryInfoRenderer": {
+        "attributedDescription": {
+         "content": "Provided to YouTube by BMG Rights Management (UK) Ltd.\n\nNever Gonna Give You Up · Rick Astley\n\nWhenever You Need Somebody\n\n℗ 1987 BMG Rights Management (UK) Limited\n\nReleased on: 1987-11-12\n\nProducer, Keyboards: Mike Stock\nProducer, Guitar: Matt Aitken\nProducer: Pete Waterman\nBackground  Vocals: Dee Lewis\nBackground  Vocals: Shirley Lewis\nBackground  Vocals: Mae McKenna\nBackground  Vocals: Suzanne Rhatigan\nMixer: Pete Hammond\nSound  Engineer: Mark McGuire\nComposer: Mike Stock\nComposer: Matt Aitken\nComposer: Pete Waterman\n\nAuto-generated by YouTube."
+        }
+       }
+      },
+      {},
+      {}
+     ]
+    }
+   }
+  }
+ }
+}

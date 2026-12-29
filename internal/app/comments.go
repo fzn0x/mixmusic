@@ -13,15 +13,16 @@ import (
 	"github.com/fzn0x/mixmusic/internal/youtube"
 )
 
-// CommentsVideo returns the ID of the video whose comments and likes show
-// for t: its own on YouTube, or that of the YouTube Music recording that
+// CommentsVideo returns the ID of the video whose comments, likes, credits
+// and concerts show for t: its own on YouTube, or that of the YouTube Music recording that
 // plays for a Spotify track, once found. It is "" for the others: a file
 // on this computer or of the user's music server, an episode of a feed,
 // and a Spotify track whose recording isn't found yet.
 func (c *Catalog) CommentsVideo(t media.Track) string { return c.videoID(t) }
 
 // VideoPage returns what YouTube's website tells of the video videoID: how
-// many like it, and where its comments start.
+// many like it, who made its song, its artist's concerts, and where its
+// comments start.
 func (c *Catalog) VideoPage(ctx context.Context, videoID string) (youtube.VideoPage, error) {
 	return c.a.youtube.VideoPage(ctx, videoID)
 }

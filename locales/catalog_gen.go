@@ -14810,8 +14810,9 @@ func (msgs Messages) CommentsReplies(n int, count string) string {
 // CommentsShowLess says "Show less"
 // in the language the app shows.
 //
-// The link under a long comment while it shows whole: it shows only its
-// first lines again.
+// The link under a long comment while it shows whole, which shows only its
+// first lines again, and under all the concerts in Track info, which shows
+// only the first.
 func CommentsShowLess() string {
 	return Catalog.Say("commentsShowLess", nil)
 }
@@ -14819,8 +14820,9 @@ func CommentsShowLess() string {
 // CommentsShowLess says "Show less"
 // in the language of msgs.
 //
-// The link under a long comment while it shows whole: it shows only its
-// first lines again.
+// The link under a long comment while it shows whole, which shows only its
+// first lines again, and under all the concerts in Track info, which shows
+// only the first.
 func (msgs Messages) CommentsShowLess() string {
 	return Catalog.Format(msgs.locale, "commentsShowLess", nil)
 }
@@ -32508,8 +32510,8 @@ func (msgs Messages) IdentifyFillTags() string {
 // IdentifyLabel says "Label"
 // in the language the app shows.
 //
-// Label of a fact on the card of a song named: the record label that
-// released it.
+// Label of a fact on the card of a song named, and in Track info: the
+// record label that released it.
 func IdentifyLabel() string {
 	return Catalog.Say("identifyLabel", nil)
 }
@@ -32517,8 +32519,8 @@ func IdentifyLabel() string {
 // IdentifyLabel says "Label"
 // in the language of msgs.
 //
-// Label of a fact on the card of a song named: the record label that
-// released it.
+// Label of a fact on the card of a song named, and in Track info: the
+// record label that released it.
 func (msgs Messages) IdentifyLabel() string {
 	return Catalog.Format(msgs.locale, "identifyLabel", nil)
 }
@@ -32672,8 +32674,8 @@ func (msgs Messages) IdentifyReading() string {
 // IdentifyReleased says "Released"
 // in the language the app shows.
 //
-// Label of a fact on the card of a song named: the date it was released, as
-// the service writes it.
+// Label of a fact on the card of a song named, and in Track info: the date
+// it was released, such as Mar 9, 2024.
 func IdentifyReleased() string {
 	return Catalog.Say("identifyReleased", nil)
 }
@@ -32681,8 +32683,8 @@ func IdentifyReleased() string {
 // IdentifyReleased says "Released"
 // in the language of msgs.
 //
-// Label of a fact on the card of a song named: the date it was released, as
-// the service writes it.
+// Label of a fact on the card of a song named, and in Track info: the date
+// it was released, such as Mar 9, 2024.
 func (msgs Messages) IdentifyReleased() string {
 	return Catalog.Format(msgs.locale, "identifyReleased", nil)
 }
@@ -66302,8 +66304,9 @@ func (msgs Messages) ShelfMoreLabel(title string) string {
 // ShelfShowAll says "show all"
 // in the language the app shows.
 //
-// Button under an expanded shelf that reveals all remaining items in the
-// shelf. Lowercase, as the labels of buttons are.
+// Button under an expanded shelf, and link under the first concerts in
+// Track info, that reveals all the remaining items. Lowercase, as the
+// labels of buttons are.
 func ShelfShowAll() string {
 	return Catalog.Say("shelfShowAll", nil)
 }
@@ -66311,8 +66314,9 @@ func ShelfShowAll() string {
 // ShelfShowAll says "show all"
 // in the language of msgs.
 //
-// Button under an expanded shelf that reveals all remaining items in the
-// shelf. Lowercase, as the labels of buttons are.
+// Button under an expanded shelf, and link under the first concerts in
+// Track info, that reveals all the remaining items. Lowercase, as the
+// labels of buttons are.
 func (msgs Messages) ShelfShowAll() string {
 	return Catalog.Format(msgs.locale, "shelfShowAll", nil)
 }
@@ -71403,6 +71407,26 @@ func (msgs Messages) TrackInfoAlbumLevel(line string, lkfs string) string {
 	return Catalog.Format(msgs.locale, "trackInfoAlbumLevel", map[string]any{"line": line, "lkfs": lkfs})
 }
 
+// TrackInfoAlsoCredited says "Also credited"
+// in the language the app shows.
+//
+// Label of a row in Track info: the others the label credits for the song,
+// each line with what they did in the label's own words, as Mastering
+// Engineer: Glenn Schick.
+func TrackInfoAlsoCredited() string {
+	return Catalog.Say("trackInfoAlsoCredited", nil)
+}
+
+// TrackInfoAlsoCredited says "Also credited"
+// in the language of msgs.
+//
+// Label of a row in Track info: the others the label credits for the song,
+// each line with what they did in the label's own words, as Mastering
+// Engineer: Glenn Schick.
+func (msgs Messages) TrackInfoAlsoCredited() string {
+	return Catalog.Format(msgs.locale, "trackInfoAlsoCredited", nil)
+}
+
 // TrackInfoBitDepth says "{bits}-bit"
 // in the language the app shows.
 func TrackInfoBitDepth(bits int) string {
@@ -71595,6 +71619,40 @@ func (msgs Messages) TrackInfoCodecIn(codec string, container string) string {
 	return Catalog.Format(msgs.locale, "trackInfoCodecIn", map[string]any{"codec": codec, "container": container})
 }
 
+// TrackInfoConcerts says "upcoming concerts"
+// in the language the app shows.
+//
+// The title of the section of Track info that lists the concerts to come of
+// the song's artist. Lowercase, as trackInfoTags.
+func TrackInfoConcerts() string {
+	return Catalog.Say("trackInfoConcerts", nil)
+}
+
+// TrackInfoConcerts says "upcoming concerts"
+// in the language of msgs.
+//
+// The title of the section of Track info that lists the concerts to come of
+// the song's artist. Lowercase, as trackInfoTags.
+func (msgs Messages) TrackInfoConcerts() string {
+	return Catalog.Format(msgs.locale, "trackInfoConcerts", nil)
+}
+
+// TrackInfoConcertsNote says "Listed by YouTube for this artist. Dates and tickets can change."
+// in the language the app shows.
+//
+// Under the concerts of trackInfoConcerts in Track info.
+func TrackInfoConcertsNote() string {
+	return Catalog.Say("trackInfoConcertsNote", nil)
+}
+
+// TrackInfoConcertsNote says "Listed by YouTube for this artist. Dates and tickets can change."
+// in the language of msgs.
+//
+// Under the concerts of trackInfoConcerts in Track info.
+func (msgs Messages) TrackInfoConcertsNote() string {
+	return Catalog.Format(msgs.locale, "trackInfoConcertsNote", nil)
+}
+
 // TrackInfoConvertedTo says "converted to {rate}"
 // in the language the app shows.
 //
@@ -71635,6 +71693,26 @@ func TrackInfoCopyURL() string {
 // in the language of msgs.
 func (msgs Messages) TrackInfoCopyURL() string {
 	return Catalog.Format(msgs.locale, "trackInfoCopyURL", nil)
+}
+
+// TrackInfoCredits says "credits"
+// in the language the app shows.
+//
+// The title of the section of Track info that tells who made a song: its
+// artists, release date, label, producers, writers and others. Lowercase,
+// as trackInfoTags.
+func TrackInfoCredits() string {
+	return Catalog.Say("trackInfoCredits", nil)
+}
+
+// TrackInfoCredits says "credits"
+// in the language of msgs.
+//
+// The title of the section of Track info that tells who made a song: its
+// artists, release date, label, producers, writers and others. Lowercase,
+// as trackInfoTags.
+func (msgs Messages) TrackInfoCredits() string {
+	return Catalog.Format(msgs.locale, "trackInfoCredits", nil)
 }
 
 // TrackInfoDislikes says "Dislikes"
@@ -72683,6 +72761,24 @@ func (msgs Messages) TrackInfoPlaysSpotify() string {
 	return Catalog.Format(msgs.locale, "trackInfoPlaysSpotify", nil)
 }
 
+// TrackInfoProducedBy says "Produced by"
+// in the language the app shows.
+//
+// Label of a row in Track info: who produced the song, as Mike Stock, Matt
+// Aitken.
+func TrackInfoProducedBy() string {
+	return Catalog.Say("trackInfoProducedBy", nil)
+}
+
+// TrackInfoProducedBy says "Produced by"
+// in the language of msgs.
+//
+// Label of a row in Track info: who produced the song, as Mike Stock, Matt
+// Aitken.
+func (msgs Messages) TrackInfoProducedBy() string {
+	return Catalog.Format(msgs.locale, "trackInfoProducedBy", nil)
+}
+
 // TrackInfoProxy says "Proxy"
 // in the language the app shows.
 //
@@ -73435,6 +73531,26 @@ func (msgs Messages) TrackInfoTempoValue(bpm int) string {
 	return Catalog.Format(msgs.locale, "trackInfoTempoValue", map[string]any{"bpm": bpm})
 }
 
+// TrackInfoTicketsFrom says "Tickets from {seller}"
+// in the language the app shows.
+//
+// Accessible name of a link in Track info that shows a ticket seller's name
+// alone, to the page where it sells tickets of the concert. {seller} is its
+// name.
+func TrackInfoTicketsFrom(seller string) string {
+	return Catalog.Say("trackInfoTicketsFrom", map[string]any{"seller": seller})
+}
+
+// TrackInfoTicketsFrom says "Tickets from {seller}"
+// in the language of msgs.
+//
+// Accessible name of a link in Track info that shows a ticket seller's name
+// alone, to the page where it sells tickets of the concert. {seller} is its
+// name.
+func (msgs Messages) TrackInfoTicketsFrom(seller string) string {
+	return Catalog.Format(msgs.locale, "trackInfoTicketsFrom", map[string]any{"seller": seller})
+}
+
 // TrackInfoTitle says "track info"
 // in the language the app shows.
 func TrackInfoTitle() string {
@@ -73463,6 +73579,24 @@ func TrackInfoVolumeAt(percent string) string {
 // the sound down by its volume. Lowercase. {percent} is a number, as "80".
 func (msgs Messages) TrackInfoVolumeAt(percent string) string {
 	return Catalog.Format(msgs.locale, "trackInfoVolumeAt", map[string]any{"percent": percent})
+}
+
+// TrackInfoWrittenBy says "Written by"
+// in the language the app shows.
+//
+// Label of a row in Track info: who wrote the song, its music and its
+// words.
+func TrackInfoWrittenBy() string {
+	return Catalog.Say("trackInfoWrittenBy", nil)
+}
+
+// TrackInfoWrittenBy says "Written by"
+// in the language of msgs.
+//
+// Label of a row in Track info: who wrote the song, its music and its
+// words.
+func (msgs Messages) TrackInfoWrittenBy() string {
+	return Catalog.Format(msgs.locale, "trackInfoWrittenBy", nil)
 }
 
 // TrackInfoYtDlpRan says "yt-dlp ran"

@@ -1055,6 +1055,30 @@ func (msgs Messages) AccountSettingsLastfmAgain() string {
 	return Catalog.Format(msgs.locale, "accountSettingsLastfmAgain", nil)
 }
 
+// AccountSettingsLastfmApp says "An Android app that scrobbles what your device plays can send MixMusic's songs to Last.fm too, with no API key and no…"
+// in the language the app shows.
+//
+// Settings › Accounts › Last.fm on an Android phone, tablet or TV,
+// before Last.fm is connected, under accountSettingsLastfmPro: a scrobbler,
+// an app of another maker that reads what the device plays, works without
+// the API key the steps below make. Pro is Last.fm Pro, Last.fm's paid
+// plan.
+func AccountSettingsLastfmApp() string {
+	return Catalog.Say("accountSettingsLastfmApp", nil)
+}
+
+// AccountSettingsLastfmApp says "An Android app that scrobbles what your device plays can send MixMusic's songs to Last.fm too, with no API key and no…"
+// in the language of msgs.
+//
+// Settings › Accounts › Last.fm on an Android phone, tablet or TV,
+// before Last.fm is connected, under accountSettingsLastfmPro: a scrobbler,
+// an app of another maker that reads what the device plays, works without
+// the API key the steps below make. Pro is Last.fm Pro, Last.fm's paid
+// plan.
+func (msgs Messages) AccountSettingsLastfmApp() string {
+	return Catalog.Format(msgs.locale, "accountSettingsLastfmApp", nil)
+}
+
 // AccountSettingsLastfmBadKey says "the API key is 32 letters and digits, 0 to 9 and a to f: copy it again from Last.fm"
 // in the language the app shows.
 //

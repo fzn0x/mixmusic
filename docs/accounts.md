@@ -64,7 +64,7 @@ What it can't keep:
   private session is on, not start one. Start one in Spotify's app if you
   want that too.
 - The system's media controls still show what plays, to any app that
-  reads them, as do the [stream overlay](stream-overlay.md) and the
+  reads them, such as [one that scrobbles](accounts.md#lastfm) on Android, as do the [stream overlay](stream-overlay.md) and the
   programs that use the [control API](control-api.md), while you turn
   them on.
 - YouTube Music on your other devices doesn't learn how far you got in an
@@ -452,13 +452,31 @@ of it, keeps scrobbling after Pro ends. Without Pro, and without a key
 made earlier, scrobble to [ListenBrainz](#listenbrainz) or
 Libre.fm instead: both are free, and both have a section below.
 
+**On Android there is a way without a key**: MixMusic tells the system what
+it plays, with the song's title, artists, album and length, as the
+notification and the lock screen show. An Android app that scrobbles what
+the device plays reads it there, and sends it to Last.fm with a key of its
+own, so it needs neither Pro nor the steps below. Use either that app or
+MixMusic's own connection, and turn the other off: with both, each play
+counts twice. What that app scrobbles is its own choice:
+
+- MixMusic's switches don't reach it, and a
+  [private session](#private-session) doesn't hide what plays from it, so
+  pause it there too.
+- It may scrobble podcasts' episodes and live streams, which MixMusic's
+  own connection doesn't, and it reads all of a song's artists as one name.
+- It can't scrobble what plays on [Spotify Connect](spotify.md), which
+  MixMusic doesn't show in the system's controls.
+
+To connect MixMusic itself:
+
 1. Settings › Accounts › Last.fm has an **Open Last.fm's API page**
    button; it opens
    [last.fm/api/account/create](https://www.last.fm/api/account/create).
    Sign in to Last.fm, and fill in the form. The **application name**,
    such as MixMusic, is the only field you must fill in; the contact
    email, the description and the homepage are optional. Leave **Callback
-   URL** empty: it is for websites, and desktop apps don't use it.
+   URL** empty: it is for websites, and MixMusic doesn't use it.
 2. Send the form. Last.fm then shows the **API key** and the **shared
    secret**. You can read them again, at any time, on
    [last.fm/api/accounts](https://www.last.fm/api/accounts).

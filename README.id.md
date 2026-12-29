@@ -125,7 +125,7 @@ Jika musik Anda terbagi antara YouTube Music dan Spotify, biasanya Anda perlu du
 
 ## Pemasangan
 
-Unduh file untuk sistem Anda dari [rilis terbaru](https://github.com/fzn0x/mixmusic/releases/latest). [Getting started](docs/getting-started.md) (dalam bahasa Inggris) menjelaskan file mana yang dipilih.
+Unduh file untuk sistem Anda dari [rilis terbaru](https://github.com/fzn0x/mixmusic/releases/latest). [Getting started](docs/getting-started.md) (dalam bahasa Inggris) menjelaskan file mana yang dipilih. [Situs webnya](https://mixmusic.functionx.dev/id/#download) punya tombol yang mengunduh file untuk macOS, Windows, Linux, dan Android. Di Android, `mixmusic-<version>-android.apk` berfungsi di semua ponsel.
 
 MixMusic membutuhkan macOS 13 atau lebih baru, dan di Linux GTK 4.14 dengan WebKitGTK 6.0: Ubuntu 24.04, Debian 13, dan Fedora 40 atau lebih baru, bukan Ubuntu 22.04, Debian 12, atau Linux Mint 21. Flatpak membawa pustakanya sendiri.
 

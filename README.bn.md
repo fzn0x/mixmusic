@@ -134,7 +134,7 @@
 
 ## ইনস্টল
 
-[সর্বশেষ রিলিজ](https://github.com/fzn0x/mixmusic/releases/latest) থেকে আপনার সিস্টেমের ফাইলটি ডাউনলোড করুন। কোন ফাইলটি বেছে নেবেন, তা [Getting started](docs/getting-started.md) (ইংরেজিতে) বলে দেয়।
+[সর্বশেষ রিলিজ](https://github.com/fzn0x/mixmusic/releases/latest) থেকে আপনার সিস্টেমের ফাইলটি ডাউনলোড করুন। কোন ফাইলটি বেছে নেবেন, তা [Getting started](docs/getting-started.md) (ইংরেজিতে) বলে দেয়। [ওয়েবসাইটে](https://mixmusic.functionx.dev/bn/#download) macOS, Windows, Linux ও Android-এর প্রতিটির জন্য একটি বোতাম আছে, যা তার ফাইল ডাউনলোড করে। Android-এ `mixmusic-<version>-android.apk` সব ফোনে চলে।
 
 MixMusic-এর জন্য macOS 13 বা তার পরের সংস্করণ লাগে, আর Linux-এ WebKitGTK 6.0 সহ GTK 4.14 লাগে: Ubuntu 24.04, Debian 13 এবং Fedora 40 বা তার পরের সংস্করণ, Ubuntu 22.04, Debian 12 বা Linux Mint 21 নয়। Flatpak নিজের লাইব্রেরি নিজেই সঙ্গে আনে।
 

@@ -135,7 +135,7 @@ MixMusic объединяет оба сервиса в одном нативно
 
 ## Установка
 
-Скачайте файл для вашей системы со страницы [последнего релиза](https://github.com/fzn0x/mixmusic/releases/latest). Какой файл выбрать, подскажет [Getting started](docs/getting-started.md) (на английском).
+Скачайте файл для вашей системы со страницы [последнего релиза](https://github.com/fzn0x/mixmusic/releases/latest). Какой файл выбрать, подскажет [Getting started](docs/getting-started.md) (на английском). На [сайте](https://mixmusic.functionx.dev/ru/#download) есть кнопки, которые скачивают файл для macOS, Windows, Linux и Android. На Android файл `mixmusic-<version>-android.apk` подходит для любого телефона.
 
 MixMusic нужен macOS 13 или новее, а в Linux — GTK 4.14 с WebKitGTK 6.0: Ubuntu 24.04, Debian 13 и Fedora 40 или новее, но не Ubuntu 22.04, Debian 12 и Linux Mint 21. Flatpak приносит свои библиотеки.
 

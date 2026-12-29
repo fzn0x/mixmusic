@@ -7,7 +7,8 @@ MixMusic puts both services in one window: one search looks through YouTube Musi
 
 ## Install
 
-Download the file for your system from the
+[The website](https://mixmusic.functionx.dev/#download) has a button that
+downloads the file for macOS, Windows, Linux and Android. Or take it from the
 [latest release](https://github.com/fzn0x/mixmusic/releases/latest):
 
 - **macOS 13 and later**, on Apple silicon or Intel: `mixmusic-<version>-macos13-universal.dmg`. Open it and move MixMusic into your Applications folder. Or let [Homebrew](https://brew.sh) install it, and `brew upgrade` update it:
@@ -24,7 +25,7 @@ Download the file for your system from the
   ```
 
 - **Android TV and Google TV**: `mixmusic-<version>-android-tv.apk`, for every chip, or the smaller APK of the TV's chip: `-armeabi-v7a.apk` for most TV boxes and sticks. Install it with a file manager that installs apps; MixMusic then shows on the TV's home screen. The remote's arrows move through MixMusic, and its OK presses what they reach. On a slider, such as the volume, the arrows along it set it, and the other two move on.
-- **Android 8 and later**, phones and tablets: the APK of your device's chip, `mixmusic-<version>-android-arm64-v8a.apk` for nearly every phone and tablet since 2017, `-armeabi-v7a.apk` for older and low-cost ones, `-x86_64.apk` for Chromebooks. Each is about 70 MB, and takes as much on the device. `mixmusic-<version>-android.apk` works on every chip, but is larger, as it holds all three chips' code. Open the APK on the device, and let your browser install apps when Android asks. Or let [Obtainium](https://github.com/ImranR98/Obtainium) install the release's APK and its updates. On the device, tap the badge:
+- **Android 8 and later**, phones, tablets and Chromebooks: `mixmusic-<version>-android.apk`, which works on every one of them. Open it on the device, and let your browser install apps when Android asks. It is about 110 MB, as it holds the code of three chips. If you know your device's chip, its own APK is 80 to 95 MB: `-android-arm64-v8a.apk` for nearly every phone and tablet since 2017, `-android-armeabi-v7a.apk` for older and low-cost ones, `-android-x86_64.apk` for Chromebooks. Or let [Obtainium](https://github.com/ImranR98/Obtainium) install the release's APK and its updates. On the device, tap the badge:
 
   <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.mixmusic%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Ffzn0x%2Fmixmusic%22%2C%22author%22%3A%22fzn0x%22%2C%22name%22%3A%22MixMusic%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22-android-%28arm64-v8a%7Carmeabi-v7a%7Cx86_64%29%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%7D%22%7D"><img src="obtainium.png" width="161" height="48" class="trademark" alt="Get it on Obtainium" /></a>
 

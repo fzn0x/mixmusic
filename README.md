@@ -132,7 +132,7 @@ with the version each came in.
 
 ## Install
 
-Download the file for your system from the [latest release](https://github.com/fzn0x/mixmusic/releases/latest). [Getting started](docs/getting-started.md) says which file to pick.
+Download the file for your system from the [latest release](https://github.com/fzn0x/mixmusic/releases/latest). [Getting started](docs/getting-started.md) says which file to pick. The [website](https://mixmusic.functionx.dev/#download) has a button that downloads the file for macOS, Windows, Linux and Android. On Android, `mixmusic-<version>-android.apk` works on every phone.
 
 MixMusic needs macOS 13 or later, and on Linux GTK 4.14 with WebKitGTK 6.0: Ubuntu 24.04, Debian 13 and Fedora 40 or newer, not Ubuntu 22.04, Debian 12 or Linux Mint 21. The Flatpak brings its own libraries.
 

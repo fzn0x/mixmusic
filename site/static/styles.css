@@ -853,7 +853,13 @@ kbd {
 .system .system-files { color: var(--ink); font-weight: 600; font-size: 0.875rem; margin-bottom: 8px; }
 .system-badge { align-self: flex-start; margin-bottom: 8px; }
 .system-badge img { display: block; }
-.system .btn { margin-top: auto; align-self: flex-start; }
+/* A long label, as Bengali's, wraps in its card. */
+.system .btn { align-self: flex-start; max-width: 100%; height: auto; min-height: 40px; padding-block: 8px; line-height: 1.35; white-space: normal; }
+/* The other files of a system, under its button. */
+.system-more { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 0 16px; }
+.system-more a { display: inline-block; padding-block: 4px; font-size: 0.875rem; }
+.system-chips { margin-bottom: 8px; color: var(--ink-2); font-size: 0.875rem; }
+.system-chips summary { padding-block: 4px; cursor: pointer; }
 .system-yours {
   display: none;
   position: absolute;

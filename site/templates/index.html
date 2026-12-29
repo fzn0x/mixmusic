@@ -31,6 +31,10 @@
   {% include "partials/theme.html" %}
   <link rel="icon" type="image/png" href="assets/icon.png" />
   {%- set home = config.base_url | trim_end(pat='/') ~ '/' %}
+  {#- The release the page's files are of, for when GitHub doesn't tell
+      app.js another as the latest, and what their addresses start with. #}
+  {%- set version = "0.5.16" %}
+  {%- set file = "https://github.com/fzn0x/mixmusic/releases/download/v" ~ version ~ "/mixmusic-" ~ version %}
   {%- set base = config.extra.canonical_url | trim_end(pat='/') %}
   {%- set root = base ~ "/" %}
   {%- set image = base ~ "/assets/og.jpg" %}
@@ -208,7 +212,7 @@
         <h1 id="hero-title">Spotify and YouTube&nbsp;Music <br class="hero-break" />in one player.</h1>
         <p class="hero-sub">One search across both services, one queue that mixes them and one library that keeps them, with synced lyrics, podcasts and downloads, in a free, open-source music player you can theme and extend.</p>
         <div class="actions">
-          <a class="btn btn-filled btn-large" data-download href="https://github.com/fzn0x/mixmusic/releases/latest">
+          <a class="btn btn-filled btn-large" data-download href="#download">
             <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-download" /></svg>
             <span data-download-label>Download</span>
           </a>
@@ -217,7 +221,7 @@
             <span>Star on GitHub</span>
           </a>
         </div>
-        <p class="meta">Version <span data-version>0.5.16</span> · MIT or GPLv3 · macOS, Windows, Linux, Android, iPhone and iPad · YouTube Music needs no account</p>
+        <p class="meta">Version <span data-version>{{ version }}</span> · MIT or GPLv3 · macOS, Windows, Linux, Android, iPhone and iPad · YouTube Music needs no account</p>
       </div>
       {#- The screenshot for visitors without script, where the working
           copy below doesn't run. It is in a noscript, so that a browser
@@ -854,40 +858,66 @@
     <section class="section" id="download" aria-labelledby="download-title">
       <div class="section-head">
         <h2 id="download-title">Download MixMusic</h2>
-        <p class="lead">Free for macOS, Windows, Linux, Android, iPhone and iPad. Version <span data-version>0.5.16</span>; every file is on the GitHub releases page.</p>
+        <p class="lead">Free for macOS, Windows, Linux, Android, iPhone and iPad. Version <span data-version>{{ version }}</span>; every file is on <a href="https://github.com/fzn0x/mixmusic/releases/latest">the GitHub releases page</a>.</p>
       </div>
 
+      {#- Each system's button takes its file itself, and the links under it
+          the others (#1841). app.js moves them to the newest release's
+          files once GitHub tells them. #}
       <ul class="systems">
         <li class="system" data-os="mac">
           <span class="system-yours">Your system</span>
           <h3>macOS</h3>
           <p>macOS 13 and later, Apple silicon and Intel.</p>
           <p class="system-files">.dmg · Homebrew</p>
+          <a class="btn btn-tonal" data-file href="{{ file }}-macos13-universal.dmg"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-download" /></svg><span>Download for macOS</span></a>
           <pre class="cmd" data-copy="Copy the command"><code>brew install --cask fzn0x/tap/mixmusic</code></pre>
-          <a class="btn btn-tonal" href="https://github.com/fzn0x/mixmusic/releases/latest"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-download" /></svg><span>Get it on GitHub</span></a>
         </li>
         <li class="system" data-os="windows">
           <span class="system-yours">Your system</span>
           <h3>Windows</h3>
           <p>Windows 10 and 11, x64 and Arm.</p>
-          <p class="system-files">Installer · portable zip</p>
-          <a class="btn btn-tonal" href="https://github.com/fzn0x/mixmusic/releases/latest"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-download" /></svg><span>Get it on GitHub</span></a>
+          <a class="btn btn-tonal" data-file href="{{ file }}-windows-amd64-setup.exe"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-download" /></svg><span>Download for Windows</span></a>
+          <ul class="system-more">
+            <li><a data-file href="{{ file }}-windows-arm64-setup.exe">Installer for Arm</a></li>
+            <li><a data-file href="{{ file }}-windows-amd64-portable.zip">Portable zip</a></li>
+            <li><a data-file href="{{ file }}-windows-arm64-portable.zip">Portable zip for Arm</a></li>
+          </ul>
         </li>
         <li class="system" data-os="linux">
           <span class="system-yours">Your system</span>
           <h3>Linux</h3>
           <p>x64 and Arm64, for Debian, Ubuntu, Fedora, openSUSE and the rest.</p>
-          <p class="system-files">.deb · .rpm · AppImage · Flatpak · .tar.gz with an install script</p>
-          <a class="btn btn-tonal" href="https://github.com/fzn0x/mixmusic/releases/latest"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-download" /></svg><span>Get it on GitHub</span></a>
+          <a class="btn btn-tonal" data-file href="{{ file }}-linux-gtk4-amd64.deb"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-download" /></svg><span>Download the .deb</span></a>
+          <ul class="system-more">
+            <li><a data-file href="{{ file }}-linux-gtk4-amd64.rpm" translate="no" dir="ltr">.rpm</a></li>
+            <li><a data-file href="{{ file }}-linux-gtk4-amd64.AppImage" translate="no" dir="ltr">AppImage</a></li>
+            <li><a data-file href="{{ file }}-linux-amd64.flatpak" translate="no" dir="ltr">Flatpak</a></li>
+            <li><a data-file href="{{ file }}-linux-gtk4-arm64.deb" translate="no" dir="ltr">.deb (Arm64)</a></li>
+            <li><a data-file href="{{ file }}-linux-gtk4-arm64.rpm" translate="no" dir="ltr">.rpm (Arm64)</a></li>
+            <li><a data-file href="{{ file }}-linux-gtk4-arm64.AppImage" translate="no" dir="ltr">AppImage (Arm64)</a></li>
+            <li><a data-file href="{{ file }}-linux-arm64.flatpak" translate="no" dir="ltr">Flatpak (Arm64)</a></li>
+          </ul>
         </li>
         <li class="system" data-os="android">
           <span class="system-yours">Your system</span>
           <h3>Android</h3>
           <p>Android 8 and later, on phones, tablets, Chromebooks, Android TV and Google TV, with any chip.</p>
           <p class="system-files">.apk, which your browser installs, or a file manager on a TV</p>
+          <a class="btn btn-tonal" data-file href="{{ file }}-android.apk"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-download" /></svg><span>Download for Android</span></a>
+          <ul class="system-more">
+            <li><a data-file href="{{ file }}-android-tv.apk">For Android TV and Google TV</a></li>
+          </ul>
+          <details class="system-chips">
+            <summary>Smaller files, if you know your chip</summary>
+            <ul class="system-more">
+              <li><a data-file href="{{ file }}-android-arm64-v8a.apk" translate="no" dir="ltr">arm64-v8a</a></li>
+              <li><a data-file href="{{ file }}-android-armeabi-v7a.apk" translate="no" dir="ltr">armeabi-v7a</a></li>
+              <li><a data-file href="{{ file }}-android-x86_64.apk" translate="no" dir="ltr">x86_64</a></li>
+            </ul>
+          </details>
           <a class="system-badge" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.mixmusic%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Ffzn0x%2Fmixmusic%22%2C%22author%22%3A%22fzn0x%22%2C%22name%22%3A%22MixMusic%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22-android-%28arm64-v8a%7Carmeabi-v7a%7Cx86_64%29%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%7D%22%7D"><img src="assets/obtainium.png" width="161" height="48" loading="lazy" alt="Get it on Obtainium" /></a>
           <p class="system-files"><a href="{{ get_url(path='@/fdroid.md') }}">Or add it to F-Droid</a></p>
-          <a class="btn btn-tonal" href="https://github.com/fzn0x/mixmusic/releases/latest"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-download" /></svg><span>Get it on GitHub</span></a>
         </li>
         <li class="system" data-os="ios">
           <span class="system-yours">Your system</span>
@@ -950,7 +980,7 @@
         <span>MixMusic</span>
       </a>
       <p>Free and open source under the <a href="https://github.com/fzn0x/mixmusic/blob/main/LICENSE-MIT">MIT license</a> or the <a href="https://github.com/fzn0x/mixmusic/blob/main/LICENSE-GPL">GNU GPL, version 3</a>. Spotify and YouTube Music are trademarks of their owners; MixMusic is not made by either.</p>
-      <a class="btn btn-filled" data-download href="https://github.com/fzn0x/mixmusic/releases/latest">
+      <a class="btn btn-filled" data-download href="#download">
         <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-download" /></svg>
         <span data-download-label>Download</span>
       </a>

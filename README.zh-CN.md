@@ -125,7 +125,7 @@
 
 ## 安装
 
-从[最新版本](https://github.com/fzn0x/mixmusic/releases/latest)下载适合你系统的文件。[Getting started](docs/getting-started.md)（英文）说明该选哪个文件。
+从[最新版本](https://github.com/fzn0x/mixmusic/releases/latest)下载适合你系统的文件。[Getting started](docs/getting-started.md)（英文）说明该选哪个文件。[网站](https://mixmusic.functionx.dev/zh-cn/#download)上有 macOS、Windows、Linux 和 Android 的按钮，点一下就下载对应的文件。在 Android 上，`mixmusic-<version>-android.apk` 适用于所有手机。
 
 MixMusic 需要 macOS 13 或更高版本；在 Linux 上需要 GTK 4.14 和 WebKitGTK 6.0，即 Ubuntu 24.04、Debian 13、Fedora 40 或更新版本，Ubuntu 22.04、Debian 12 和 Linux Mint 21 不满足。Flatpak 自带所需的库。
 

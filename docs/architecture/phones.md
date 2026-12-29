@@ -1078,10 +1078,44 @@ and those beside it swipe through pages, shelves, a dialog, a select, lyrics and
 the queue as TalkBack does, and fail for what a swipe can't reach.
 
 A row's place in its list, "3 of 40", is its value on phones, tablets and TVs
-(`placeRow`), as MyGo gives `PositionInSet` to computers alone. iPhones and iPads
-have that, `phoneSelect` and the lyrics' rows of it, but nothing scrolls along
-there, as the module is Android's alone (#1666). TVs have only the places, as a
-remote moves the focus itself. Once MyGo's lists scroll for TalkBack, the module goes.
+(`placeRow`), as MyGo gives `PositionInSet` to computers alone. TVs have only the
+places, as a remote moves the focus itself.
+
+VoiceOver (#1666) gets the same flat list, and goes on to what is past the edge
+too, as far as MyGo made it: it read songs out of sight, with its frame over the
+tabs. So `readerWent` scrolls for it as for TalkBack, told by the module's Swift
+(`internal/phoneaccess/swift`), and `roomsPast` finds what scrolls to what lies
+wholly out of view, as VoiceOver's rotor may jump there. The Swift also adds two
+methods to the class of MyGo's view, through the Objective-C runtime, and each
+only while MyGo has none:
+
+- `accessibilityHitTest(_:event:)`, from iOS 18 on, answers a touch with the
+  element on top. VoiceOver took the first element at a point, which is the page,
+  as it holds all the rest. An element that scrolls counts only where the part of
+  the window that holds it shows, the last one before it that holds others and
+  stays itself, so that none is found behind the player bar or an iPad's sidebar.
+  A control that stays goes before it, as a sheet's Close. MyGo leaves out what
+  holds others without a name, so a menu whose rows scroll, and the sidebar's list
+  of mixes, get one for VoiceOver (`namedOver`): their rows would be the page's, and
+  what they lie over be read. A table that scrolls inside a page isn't told apart:
+  over its header a touch may find a row that scrolled under it.
+- `accessibilityScroll(_:)` turns the page for a swipe of three fingers
+  (`readerTurns`), and VoiceOver goes on from what is then in the same place,
+  which tells where that is: "17 of 120".
+
+A stop is `Still` where a finger is, as the page shouldn't go from under it, and
+for what nothing scrolls, as the tabs, by the actions MyGo gives the element. It
+gives none to a control that is off, which scrolls as those around it do, and the
+one of what scrolls to every link in a text, which scrolls as its text does. `Part` is
+the part of the window that holds it, by which a tile that goes on under an iPad's
+side panel isn't taken for a row of that panel's. Only the main window is followed,
+and not an iPad's mini player. On MyGo's beta.17 each change of the window sends
+VoiceOver to the page (egoist/mygo#4577), so that after a scroll `Land` sends it
+back to what it was at. It does nothing where MyGo keeps its elements.
+
+MyGo's release after beta.17 has `accessibilityScroll` and keeps the elements. The
+Swift goes once a row of a list on a page comes into view there too, and a touch
+finds what is on top. The Kotlin goes once MyGo's lists scroll for TalkBack.
 
 ## Configuration
 

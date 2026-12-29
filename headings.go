@@ -34,6 +34,11 @@ func heading(t ui.Element, level int) ui.Element {
 			delete(headsMade, c)
 		}
 	})
+	if headsHeld[c] {
+		// MyGo gives the focus to what is made in the place of what had it, as
+		// the next song's title, where that takes the focus already.
+		t.TabStop(false)
+	}
 	return withRole(t, ui.RoleHeading).Level(level)
 }
 
@@ -46,6 +51,18 @@ type headMade struct {
 // headsMade are the headings made in each window, those of the pages the router
 // keeps hidden too.
 var headsMade = map[*ui.Context][]*headMade{}
+
+// headsHeld are the windows in which a heading has the focus, or had it as what
+// holds it was made again, until a frame laid that out (headsLaidOut).
+var headsHeld = map[*ui.Context]bool{}
+
+// headsLaidOut notes, after a frame, whether a heading still has the focus.
+func headsLaidOut() {
+	c := ui.Current()
+	if headsHeld[c] && !slices.ContainsFunc(headsMade[c], func(h *headMade) bool { return h.el.Valid() && ui.Untrack(h.el.Focused) }) {
+		delete(headsHeld, c)
+	}
+}
 
 // headKeys is what the keys that go from heading to heading go by: the player
 // bar, the side panel, and the control that had the focus as it took a key
@@ -108,6 +125,7 @@ func (s *shell) stepHeading(way int) {
 		h := heads[at].el.TabStop(false)
 		s.focusOn(h, ui.FocusOptions{FocusVisible: true})
 		if h.Focused() {
+			headsHeld[ui.Current()] = true
 			return
 		}
 		at += way

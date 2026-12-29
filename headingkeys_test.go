@@ -186,6 +186,47 @@ func middleOf(a ui.AccessInfo) ui.Point {
 	return ui.Point{X: a.Bounds.X + a.Bounds.W/2, Y: a.Bounds.Y + a.Bounds.H/2}
 }
 
+// TestHeadingKeysStay: a heading keeps the focus as what holds it is made again,
+// as the player bar for the next song, Home as it loads and Settings as it saves.
+func TestHeadingKeysStay(t *testing.T) {
+	s := playing(t)
+	tt := testerOf(t, s, 1280, 900)
+	show(s, tt, "/library")
+	settle(tt)
+	if got := toNext(s, tt); got != testTracks[0].Title {
+		t.Fatalf("H goes to %q", got)
+	}
+	s.p.Next()
+	s.settle(t, func(st player.State) bool { return st.Index == 1 })
+	drain(s)
+	settle(tt)
+	if got := headingFocused(tt); got != testTracks[1].Title {
+		t.Errorf("with the next song, the focus is on %q", got)
+	}
+	show(s, tt, "/")
+	settle(tt)
+	toNext(s, tt)
+	home := toNext(s, tt)
+	s.touch()
+	s.touch()
+	drain(s)
+	settle(tt)
+	if got := headingFocused(tt); home == "" || got != home {
+		t.Errorf("Home made again, the focus goes from %q to %q", home, got)
+	}
+	show(s, tt, "/settings/appearance")
+	settle(tt)
+	toNext(s, tt)
+	toNext(s, tt)
+	section := toNext(s, tt)
+	s.setPref(func(st *settings.Settings) { st.SwapSides = !st.SwapSides })
+	drain(s)
+	settle(tt)
+	if got := headingFocused(tt); section == "" || got != section {
+		t.Errorf("a setting saved, the focus goes from %q to %q", section, got)
+	}
+}
+
 // TestHeadingKeysWait: H types in a field, goes nowhere behind a dialog and the
 // full-screen lyrics, and nowhere in a page with no headings; run from the
 // command palette, the commands go on from where the focus was.
@@ -304,7 +345,7 @@ func TestYouTubesKeys(t *testing.T) {
 
 	show(s, tt, "/settings/shortcuts")
 	settle(tt)
-	if !tt.HasText("Shift+H") || !tt.HasText(shortcutLabel("Mod+F")+", /") {
+	if !tt.HasText(shortcutLabel("Shift+H")) || !tt.HasText(shortcutLabel("Mod+F")+", /") {
 		t.Errorf("Settings doesn't show the keys: %q", tt.Texts())
 	}
 	s.findSettings("", "shift+n")

@@ -71,6 +71,7 @@ func (s *shell) playerBar() {
 	})
 	s.groundUnderBar(bar)
 	s.heads.bar = bar
+	ui.AfterFrame(headsLaidOut)
 	landmark(bar, ui.RoleRegion, locales.ArrangePlayerBar())
 	bar.Children(func() {
 		ui.Row().Style(style.Grow(1), style.Basis(0), style.MinWidth(infoLeast), style.Gap(12)).Children(func() { s.nowPlayingInfo() })

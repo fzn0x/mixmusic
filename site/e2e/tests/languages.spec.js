@@ -49,6 +49,15 @@ test.describe("languages", () => {
     expect(await page.evaluate(() => document.documentElement.lang)).toBe("pt-BR");
   });
 
+  test("the look picker calls the Glass layout as its chip does", async ({ page }) => {
+    await load(page, "/id/");
+    const chip = page.locator('[data-kind="layout"][data-id="glass"]');
+    await expect(chip).toHaveText("Kaca");
+    await chip.click();
+    await expect(page.locator("[data-gallery-name]")).toContainText("Kaca");
+    await expect(page.locator('.gallery-img img[alt*="Kaca"], img.gallery-img[alt*="Kaca"]').first()).toBeAttached();
+  });
+
   // The menu drops from the globe toward the page's middle: leftward on a
   // page read left to right, rightward on one read right to left.
   for (const path of ["/", "/ur/"]) {

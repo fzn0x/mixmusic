@@ -164,6 +164,47 @@
   transition: transform var(--glide, 0ms) var(--ta-ease);
 }
 
+/* Audio quality: the song in each, and what an hour of it takes. */
+.ta-quality { gap: 12px; }
+.ta-quality .ta-cover { background: #52e4ea; }
+.ta-quality .ta-pill { flex: none; white-space: nowrap; }
+.ta-quality .ta-bar i { transition: transform 520ms var(--ta-ease); }
+.ta-quality .ta-hour { display: flex; align-items: center; justify-content: space-between; margin: 0; font-size: 0.8125rem; }
+
+/* The Glass layout: panes over a cover's colours, one song's after
+   another's. */
+.ta-glass { position: relative; gap: 10px; }
+.ta-glass .ta-wash { position: absolute; z-index: -1; inset: 0; background: radial-gradient(circle at 20% 15%, var(--a), transparent 62%), radial-gradient(circle at 85% 80%, var(--b), transparent 62%); opacity: 0; transform: scale(1.15); transition: opacity 1100ms var(--ta-ease), transform 1600ms var(--ta-ease); }
+.ta-glass .ta-wash.is-shown { opacity: 0.8; transform: none; }
+.ta-glass .ta-panes { display: grid; grid-template-columns: 26% repeat(3, minmax(0, 1fr)); gap: 8px; height: 76px; }
+.ta-glass .ta-panes i { border-radius: 10px; background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24); }
+.ta-glass .ta-dock { display: flex; align-items: center; gap: 10px; margin: 0; padding: 6px 14px 6px 6px; border-radius: 999px; background: rgba(10, 10, 14, 0.78); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24); font-size: 0.8125rem; }
+.ta-glass .ta-dock .ta-cover { width: 26px; height: 26px; border-radius: 50%; background: var(--tint); }
+.ta-glass .ta-dock strong { flex: 1; }
+
+/* Song credits: the lines of Track info, then a concert. */
+.ta-credits { gap: 8px; }
+.ta-credits .ta-head { margin: 0; font-size: 0.875rem; font-weight: 750; }
+.ta-credits dl { display: grid; gap: 4px; margin: 0; font-size: 0.75rem; }
+.ta-credits dl div { display: flex; justify-content: space-between; gap: 12px; }
+.ta-credits dt { color: var(--ta-ink-3); font-weight: 500; }
+.ta-credits dd { margin: 0; color: var(--ta-ink); }
+.ta-credits .ta-gig { display: flex; align-items: center; gap: 10px; margin: 2px 0 0; padding: 7px 8px 7px 10px; border-radius: 10px; background: var(--ta-panel); font-size: 0.8125rem; }
+.ta-credits dl div,
+.ta-credits .ta-gig { opacity: 0; transform: translateY(6px); transition: opacity 320ms var(--ta-ease), transform 420ms var(--ta-ease); }
+.ta-credits .is-in { opacity: 1; transform: none; }
+
+/* By ear and by keyboard: the focus goes down a list, over what a screen
+   reader reads. */
+.ta-ear { gap: 10px; }
+.ta-ear .ta-songs { position: relative; display: grid; }
+.ta-ear .ta-songs .ta-row { height: 38px; padding: 0 8px; }
+.ta-ear .ta-songs .ta-cover { width: 26px; height: 26px; border-radius: 7px; background: var(--tint); }
+.ta-ear .ta-songs .ta-text { display: flex; align-items: baseline; gap: 8px; }
+.ta-ear .ta-focus { position: absolute; z-index: 1; top: 0; left: 0; right: 0; height: 38px; border-radius: 10px; box-shadow: inset 0 0 0 2px var(--ta-ink); transform: translateY(calc(var(--at, 0) * 100%)); transition: transform 320ms var(--ta-ease); }
+.ta-ear .ta-heard { display: flex; align-items: center; gap: 10px; margin: 0; padding: 7px 10px 7px 7px; border-radius: 10px; background: var(--ta-panel); font-size: 0.8125rem; font-weight: 500; }
+.ta-ear .ta-heard .ta-pill { flex: none; min-width: 30px; justify-content: center; }
+
 /* Internet radio: a dial tuned from station to station. */
 .ta-radio { gap: 12px; padding: 18px; }
 .ta-radio .ta-badge { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 6px; background: #c41f3a; color: #fff; font-size: 0.6875rem; font-weight: 800; }
@@ -375,17 +416,12 @@
 .ta-look[data-l="crate"] i { border-radius: 3px; }
 .ta-look[data-l="crate"] .h { width: 80%; background: #e6e6e6; }
 .ta-look[data-l="crate"] .p { background: #181818; }
-.ta-look[data-l="tiles"] { border-radius: 0; }
-.ta-look[data-l="tiles"] i { border-radius: 0; }
-.ta-look[data-l="tiles"] .s { background: none; box-shadow: inset 0 0 0 2px #fff; }
-.ta-look[data-l="tiles"] .h { background: #fff; width: 35%; }
-.ta-look[data-l="tiles"] .c:nth-of-type(3) { background: #00bde3; }
-.ta-look[data-l="tiles"] .c:nth-of-type(4) { background: #e6007e; }
-.ta-look[data-l="tiles"] .c:nth-of-type(5) { background: #f2a33a; }
-.ta-look[data-l="tiles"] .c:nth-of-type(6),
-.ta-look[data-l="tiles"] .c:nth-of-type(7),
-.ta-look[data-l="tiles"] .c:nth-of-type(8) { background: none; box-shadow: inset 0 0 0 2px #fff; }
-.ta-look[data-l="tiles"] .p { background: #181818; }
+.ta-look[data-l="glass"] { background: radial-gradient(circle at 22% 18%, #7769d3, transparent 62%), radial-gradient(circle at 82% 80%, #cf6e74, transparent 62%), #14101c; }
+.ta-look[data-l="glass"] i { border-radius: 9px; }
+.ta-look[data-l="glass"] .s,
+.ta-look[data-l="glass"] .p { background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24); }
+.ta-look[data-l="glass"] .h { background: #fff; }
+.ta-look[data-l="glass"] .p { border-radius: 999px; margin: 0 6px; }
 
 /* 5.1 surround: stereo, then all six channels. */
 .ta-surround { gap: 14px; }

@@ -21,15 +21,19 @@ const held = 3500;
 const round = { timeout: 10_000 };
 const headings = [
   // What's new
-  "Internet radio",
-  "Exclusive mode",
-  "Your music server",
-  "Automix",
+  "Audio quality",
+  "The Glass layout",
+  "Song credits",
+  "By ear and by keyboard",
   "Floating lyrics",
   "Listen with friends",
   "On your phone and TV",
   "Private session",
   // Features
+  "Internet radio",
+  "Exclusive mode",
+  "Your music server",
+  "Automix",
   "Remote control",
   "Casting",
   "Lyrics in your language",

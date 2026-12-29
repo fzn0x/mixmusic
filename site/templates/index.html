@@ -522,25 +522,26 @@
     <section class="section" id="new" aria-labelledby="new-title">
       <div class="section-head">
         <h2 id="new-title">What's new in MixMusic</h2>
-        <p class="lead">Internet radio, exclusive mode, your own music server, Automix and MixMusic on phones and TVs came with the latest releases. The <a href="https://github.com/fzn0x/mixmusic/blob/main/CHANGELOG.md">changelog</a> has all of it.</p>
+        <p class="lead">A choice of audio quality, the Glass layout, song credits, and MixMusic by ear and by keyboard came with the latest releases. The <a href="https://github.com/fzn0x/mixmusic/blob/main/CHANGELOG.md">changelog</a> has all of it.</p>
         <p class="section-more"><a class="link" href="{{ get_url(path='@/docs/features/index.md') }}">See every feature</a></p>
       </div>
       <ul class="bento">
         <li class="tile tile-wide">
-          <h3><svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-radio" /></svg>Internet radio</h3>
-          <p>Play stations from all over the world, found by name, country, language or genre in a free directory. The song on air shows in the player, with its lyrics, and the stations you save stay in your library.</p>
+          <h3><svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-headphones" /></svg>Audio quality</h3>
+          <p>Stream YouTube Music in Data saver, Normal or High, and in another quality on mobile data. A small badge by the song, such as Opus or Lossless, tells what plays and opens the choices, and the song goes on in the one you pick. High takes YouTube Music Premium and a computer.</p>
         </li>
         <li class="tile">
-          <h3><svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-exclusive" /></svg>Exclusive mode</h3>
-          <p>MixMusic takes your DAC to itself and plays each track at its own sample rate, with nothing mixed in or converted, so the music reaches it bit for bit.</p>
+          <h3><svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-layout" /></svg>The Glass layout</h3>
+          <p>Clear panes over the colours of the cover, which flow behind every page and bend at the panes' edges. It works with every theme, and one of them, Glass Dark, is made for it.</p>
         </li>
         <li class="tile">
-          <h3><svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-server" /></svg>Your music server</h3>
-          <p>The music of your own Navidrome, another Subsonic server or Jellyfin, in the same search and queue as Spotify and YouTube Music. Your likes and plays reach the server too.</p>
+          <h3><svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-people" /></svg>Song credits</h3>
+          <p>Track info tells who wrote and produced a song, its label and its release date. It lists the artist's concerts to come too, where YouTube has any, with links to the tickets.</p>
         </li>
         <li class="tile tile-wide">
-          <h3><svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-automix" /></svg>Automix</h3>
-          <p>Each song blends into the next on the beat, as a DJ would: the next one starts at the tempo of the one that ends, where it can, the bass changes hands on a beat, and a countdown shows how many beats are left.</p>
+          <h3><svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-keyboard" /></svg>By ear and by keyboard</h3>
+          <p>Screen readers are told what is on, chosen and playing, and H goes from heading to heading. A list is one stop of Tab that the arrows go through, songs of the queue move without dragging, and high contrast works in every theme and layout.</p>
+          <a class="link" href="{{ get_url(path='@/docs/accessibility/index.md') }}">Accessibility</a>
         </li>
         <li class="tile tile-wide">
           <h3><svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-lyrics" /></svg>Floating lyrics</h3>
@@ -639,6 +640,22 @@
       </div>
       <ul class="bento bento-features">
         <li class="tile tile-wide">
+          <h3><svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-radio" /></svg>Internet radio</h3>
+          <p>Play stations from all over the world, found by name, country, language or genre in a free directory. The song on air shows in the player, with its lyrics, and the stations you save stay in your library.</p>
+        </li>
+        <li class="tile">
+          <h3><svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-exclusive" /></svg>Exclusive mode</h3>
+          <p>MixMusic takes your DAC to itself and plays each track at its own sample rate, with nothing mixed in or converted, so the music reaches it bit for bit.</p>
+        </li>
+        <li class="tile">
+          <h3><svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-server" /></svg>Your music server</h3>
+          <p>The music of your own Navidrome, another Subsonic server or Jellyfin, in the same search and queue as Spotify and YouTube Music. Your likes and plays reach the server too.</p>
+        </li>
+        <li class="tile tile-wide">
+          <h3><svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-automix" /></svg>Automix</h3>
+          <p>Each song blends into the next on the beat, as a DJ would: the next one starts at the tempo of the one that ends, where it can, the bass changes hands on a beat, and a countdown shows how many beats are left.</p>
+        </li>
+        <li class="tile tile-wide">
           <h3><svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-remote" /></svg>Remote control</h3>
           <p>Control MixMusic on another computer of your network from the cast button: pair once with a code of 6 digits, then play, skip, seek, set the volume or move the queue there. There's no server and no account: the two computers talk directly, encrypted.</p>
         </li>
@@ -665,10 +682,10 @@
             <span class="mini-look" data-l="blend"><i></i><i></i><i></i></span>
             <span class="mini-look" data-l="expressive"><i></i><i></i><i></i></span>
             <span class="mini-look" data-l="crate"><i></i><i></i><i></i></span>
-            <span class="mini-look" data-l="tiles"><i></i><i></i><i></i></span>
+            <span class="mini-look" data-l="glass"><i></i><i></i><i></i></span>
           </div>
           <h3><svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-layout" /></svg>Layouts</h3>
-          <p>Blend, the default, Expressive, Crate and Tiles, MixMusic's first look. Each sets shapes, density, headings and motion apart from the theme, and every theme shows in every layout.</p>
+          <p>Blend, the default, Expressive, Crate, Glass, and Tiles, MixMusic's first look. Each sets shapes, density, headings and motion apart from the theme, and every theme shows in every layout.</p>
           <a class="link" href="#customize">See them below</a>
         </li>
         <li class="tile tile-wide">
@@ -785,6 +802,7 @@
               <button class="chip" type="button" aria-pressed="false" data-kind="layout" data-id="expressive" data-name="Expressive" data-desc="After Material 3 Expressive: tonal fills, pill buttons and chips, large rounded cards, a floating player bar and springs.">Expressive</button>
               <button class="chip" type="button" aria-pressed="false" data-kind="layout" data-id="crate" data-name="Crate" data-desc="Dense and restrained, with big covers in cards and bold, tight headings, so that the covers do the work.">Crate</button>
               <button class="chip" type="button" aria-pressed="false" data-kind="layout" data-id="tiles" data-name="Tiles" data-desc="MixMusic's look until 0.5.9: flat colour tiles, giant lowercase words and outlined boxes.">Tiles</button>
+              <button class="chip" type="button" aria-pressed="false" data-kind="layout" data-id="glass" data-name="Glass" data-desc="Clear glass over the colours of the cover, which flow behind every page and under a floating player bar.">Glass</button>
             </div>
           </div>
           <div class="look-group">

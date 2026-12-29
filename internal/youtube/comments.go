@@ -19,13 +19,15 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 	"unicode/utf16"
 
 	"github.com/fzn0x/mixmusic/internal/media"
 )
 
 // VideoPage is what the page of a video on YouTube's website tells of it:
-// how many people like it, and where its comments start.
+// how many people like it, where its comments start, who made its song and
+// where its artist plays.
 type VideoPage struct {
 	VideoID string
 	// Likes is how many people like the video, exactly, or -1 where the
@@ -38,6 +40,12 @@ type VideoPage struct {
 	// are for a video made for children, or have a live chat in their
 	// place.
 	CommentsOff bool
+	// Credits is what the label told of the song of the video, and Concerts
+	// are those to come of its artist (songdetails.go). Most videos that
+	// aren't a song's own recording have no credits, and most artists no
+	// concerts.
+	Credits  SongCredits
+	Concerts []Concert
 }
 
 // CommentsPage is a page of a video's comments, or of a comment's
@@ -159,7 +167,11 @@ func parseVideoPage(n node, videoID string) (VideoPage, error) {
 				page.Likes = likes
 			}
 		}
+		if about := item.get("videoSecondaryInfoRenderer", "attributedDescription", "content").str(); about != "" {
+			page.Credits = parseSongCredits(about)
+		}
 	}
+	page.Concerts = parseConcerts(contents, time.Now())
 	if page.Likes < 0 {
 		if likes, ok := likeCount(n.find("likeCountEntity")); ok {
 			page.Likes = likes

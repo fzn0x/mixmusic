@@ -32,7 +32,7 @@
   <link rel="icon" type="image/png" href="assets/icon.png" />
   {%- set home = config.base_url | trim_end(pat='/') ~ '/' %}
   {#- The release the page's files are of, for when GitHub doesn't tell
-      app.js a newer one, and what their addresses start with. #}
+      app.js another as the latest, and what their addresses start with. #}
   {%- set version = "0.5.16" %}
   {%- set file = "https://github.com/fzn0x/mixmusic/releases/download/v" ~ version ~ "/mixmusic-" ~ version %}
   {%- set base = config.extra.canonical_url | trim_end(pat='/') %}

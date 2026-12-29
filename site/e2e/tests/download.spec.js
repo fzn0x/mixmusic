@@ -1,14 +1,9 @@
 // The download cards of the home page (#1841): each system's button takes its
 // file itself, of the page's release until GitHub tells of a newer one, and
 // the buttons at the top and the end take the visitor's.
-import { readFileSync } from "node:fs";
 import { expect, load, test } from "./page.js";
 
 const RELEASES = "https://github.com/fzn0x/mixmusic/releases/download/";
-
-// The files a release has, as its notes list them.
-const notes = readFileSync(new URL("../../../.github/release-notes.md", import.meta.url), "utf8");
-const released = new Set([...notes.matchAll(/\/mixmusic-\{version\}([^)\s]+)\)/g)].map((m) => m[1]));
 
 const mains = {
   mac: "-macos13-universal.dmg",
@@ -25,11 +20,15 @@ const files = (page) => page.locator("a[data-file]").evaluateAll((links) => link
 
 // on has the page take the visitor's system for the one of platform, which
 // the browser tells beside its user agent.
-const on = (page, platform) =>
-  page.addInitScript((value) => {
-    Object.defineProperty(navigator, "userAgentData", { get: () => undefined });
-    Object.defineProperty(navigator, "platform", { get: () => value });
-  }, platform);
+const on = (page, platform, touch = 0) =>
+  page.addInitScript(
+    ([value, points]) => {
+      Object.defineProperty(navigator, "userAgentData", { get: () => undefined });
+      Object.defineProperty(navigator, "platform", { get: () => value });
+      Object.defineProperty(navigator, "maxTouchPoints", { get: () => points });
+    },
+    [platform, touch],
+  );
 
 // newer has GitHub tell of a release 9.9.9 with the files of suffixes.
 const newer = (page, suffixes, from = `${RELEASES}v9.9.9/`) =>
@@ -39,18 +38,14 @@ const newer = (page, suffixes, from = `${RELEASES}v9.9.9/`) =>
     }),
   );
 
-test("each system's button takes a file that a release has", async ({ page, seen }) => {
+// The names of the files are those of a release: tools/sitefinish's
+// TestDownloads compares them with its notes.
+test("each system's button takes its file", async ({ page, seen }) => {
   await load(page, "/");
-  const start = `${RELEASES}v`;
-  const all = await files(page);
-  expect(all.length).toBeGreaterThan(Object.keys(mains).length);
-  for (const href of all) {
-    expect(href.startsWith(start), href).toBe(true);
-    const suffix = href.slice(href.lastIndexOf("/mixmusic-") + "/mixmusic-".length).replace(/^\d+\.\d+\.\d+/, "");
-    expect(released, `${href}, in the release's notes`).toContain(suffix);
-  }
   for (const [os, suffix] of Object.entries(mains)) {
-    expect((await main(page, os).getAttribute("href")).endsWith(suffix), os).toBe(true);
+    const href = await main(page, os).getAttribute("href");
+    expect(href, os).toMatch(/^https:\/\/github\.com\/fzn0x\/mixmusic\/releases\/download\/v([\d.]+)\/mixmusic-\1-/);
+    expect(href.endsWith(suffix), href).toBe(true);
   }
   expect(seen.console).toEqual([]);
 });
@@ -98,22 +93,33 @@ test.describe("on an Android phone", () => {
   });
 });
 
-test("on Linux, whose file depends on the distribution, they lead to the cards", async ({ page, seen }) => {
-  await on(page, "Linux x86_64");
-  await load(page, "/");
-  for (const button of await page.locator("[data-download]").all()) {
-    await expect(button).toHaveText(/Download for Linux/);
-    await expect(button).toHaveAttribute("href", "#download");
-  }
-  expect(seen.console).toEqual([]);
-});
+// Where the file isn't one, or isn't one to take, they lead to the cards. An
+// iPad names itself a Mac, and a TV an Android device, as a tablet does.
+for (const [name, userAgent, platform, touch] of [
+  ["Linux", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", "Linux x86_64", 0],
+  ["an iPhone", iphone, "iPhone", 5],
+  ["an iPad", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15", "MacIntel", 5],
+  ["a TV", "Mozilla/5.0 (Linux; Android 12; BRAVIA 4K VH2) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", "Linux armv8l", 0],
+]) {
+  test.describe(`on ${name}`, () => {
+    test.use({ userAgent });
+    test("the buttons at the top and the end lead to the cards", async ({ page, seen }) => {
+      await on(page, platform, touch);
+      await load(page, "/");
+      const buttons = page.locator("[data-download]");
+      await expect(buttons).toHaveCount(2);
+      for (const button of await buttons.all()) await expect(button).toHaveAttribute("href", "#download");
+      expect(seen.console).toEqual([]);
+    });
+  });
+}
 
-test.describe("on an iPhone", () => {
-  test.use({ userAgent: iphone });
-  test("the buttons at the top and the end lead to the cards", async ({ page, seen }) => {
-    await on(page, "iPhone");
+test.describe("on a Mac", () => {
+  test.use({ userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15" });
+  test("the buttons at the top and the end take the .dmg", async ({ page, seen }) => {
+    await on(page, "MacIntel");
     await load(page, "/");
-    for (const button of await page.locator("[data-download]").all()) await expect(button).toHaveAttribute("href", "#download");
+    for (const button of await page.locator("[data-download]").all()) await expect(button).toHaveAttribute("href", /-macos13-universal\.dmg$/);
     expect(seen.console).toEqual([]);
   });
 });

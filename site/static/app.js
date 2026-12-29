@@ -1,7 +1,7 @@
 // The MixMusic site: the working player in the hero, feature tabs, the
 // video's chapters, the gallery of layouts and themes, and
-// download buttons named for the visitor's system. Every download goes to
-// the latest release on GitHub.
+// download buttons named for the visitor's system. Every download is a
+// file of the latest release on GitHub.
 (() => {
   "use strict";
 
@@ -945,15 +945,16 @@
     place();
   }
 
-  // The visitor's system names the download buttons and marks its card.
-  const os = mac
-    ? "mac"
-    : /Win/.test(platform)
-      ? "windows"
-      : /Android/.test(ua)
-        ? "android"
-        : /iPhone|iPad/.test(ua)
-          ? "ios"
+  // The visitor's system names the download buttons and marks its card. An
+  // iPad names itself a Mac, which has no touch screen.
+  const os = /iPhone|iPad/.test(ua) || (mac && navigator.maxTouchPoints > 1)
+    ? "ios"
+    : mac
+      ? "mac"
+      : /Win/.test(platform)
+        ? "windows"
+        : /Android/.test(ua)
+          ? "android"
           : /Linux|X11/.test(platform)
             ? "linux"
             : "other";
@@ -967,12 +968,16 @@
     $$("[data-download-label]").forEach((label) => say(label, text("download_for", "Download for {os}", { os: names[os] })));
   }
   $(`.system[data-os="${os}"]`)?.classList.add("is-yours");
-  // The buttons at the top and the end take the file of that card's button.
-  // On Linux, whose file depends on the distribution, on an iPhone or iPad
-  // and anywhere else, they lead to the cards.
+  // The buttons at the top and the end take the file of that card's button on
+  // a Mac, on Windows and on an Android phone. Elsewhere they lead to the
+  // cards: Linux's file depends on the distribution, an Android tablet may
+  // be a TV, which has an APK of its own, and an iPhone or iPad has no
+  // button that takes a file.
+  const oneFile = os === "mac" || os === "windows" || (os === "android" && /Mobile/.test(ua));
   const takeFile = () => {
-    const file = os !== "linux" && $(`.system[data-os="${os}"] .btn[data-file]`);
-    if (file) $$("[data-download]").forEach((button) => (button.href = file.href));
+    if (!oneFile) return;
+    const file = $(`.system[data-os="${os}"] .btn[data-file]`);
+    $$("[data-download]").forEach((button) => (button.href = file.href));
   };
   takeFile();
   if (mac) {

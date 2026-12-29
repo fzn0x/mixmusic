@@ -162,6 +162,16 @@ func (s *shell) searchField() {
 		cb.Input.Key("search")
 		s.sameField("search", cb.Input.Element)
 		s.searchCombo, s.searchIn = cb, cb.Input
+		cb.Input.OnFocus(func(in bool) {
+			if !in {
+				s.goes.to = "" // the user went on to something else (goesOn)
+			}
+		})
+		ui.Watch(s.router.Location, func(_, _ string) {
+			if !s.searches(s.goes.to) {
+				s.goes.to = ""
+			}
+		})
 		// What was typed, after the typing paused, is what the suggestions
 		// ask for.
 		var later func()
@@ -348,6 +358,7 @@ func (s *shell) searchFor(q string) {
 		s.navigate(searchPath(q))
 		s.searchChose = true
 		s.finishChoice(s.searchIn)
+		s.goesOn(q)
 	}
 }
 

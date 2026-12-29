@@ -382,6 +382,7 @@ func (s *shell) episodeList(key string, episodes []media.Track, o episodeListOpt
 		items[i] = item{i, key + "-" + count(i) + "-" + t.ID}
 	}
 	n := s.rowStops(s.pagePath+" "+key, trackKeys(episodes), s.episodeRowHeight())
+	s.foundOthers(n)
 	list := ui.List(items, func(it item) string { return it.key }, func(it item, r ui.ListRow) {
 		placeRow(r.Element(), func() (int, int) { return it.i + 1, len(episodes) })
 		n.row(r.Element(), episodes[it.i].ID, func() int { return it.i })

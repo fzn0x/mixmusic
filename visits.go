@@ -26,6 +26,8 @@ type visit struct {
 	page    *pageHere
 	y       float32
 	section *sectionPlace
+	// found is what its page shows of a search, while it is made (searchfound.go).
+	found *searchFound
 }
 
 // leave keeps where v's page is scrolled as it goes: for a section it

@@ -936,6 +936,7 @@ func (s *shell) problem(err error, retry func()) {
 
 // emptyLine is a muted line that tells a list has nothing.
 func (s *shell) emptyLine(text string) {
+	s.foundNone(text)
 	ui.Text(text).Style(style.FontSize(s.lk.bodySize()), style.TextColor(s.lk.muted), style.Padding(8, 0, 8, 0))
 }
 

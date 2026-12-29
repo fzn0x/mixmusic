@@ -19,6 +19,9 @@ type trackListOptions struct {
 	// plays shows how many times each track played, where its service
 	// says: in a search, to tell the original from the covers.
 	plays bool
+	// beside tells of a list beside one of songs, as a search's videos: Enter in
+	// the search box goes to it only with no song (searchfound.go).
+	beside bool
 	// name is the list's for screen readers, as its page or its heading
 	// names it.
 	name string
@@ -76,6 +79,11 @@ func (s *shell) trackList(key string, tracks []media.Track, o trackListOptions) 
 	// How many tracks a screen reader hears of, in each part of a list.
 	of := max(o.of, len(items))
 	n := s.rowStops(o.at, trackKeys(tracks), k.row)
+	if o.beside {
+		s.foundOthers(n)
+	} else {
+		s.foundSongs(n)
+	}
 	if s.moves.focus != rowNone && s.moves.list == o.at {
 		n.moved(s.moves.index)
 	}

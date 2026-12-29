@@ -238,6 +238,20 @@ belongs to its main thread: what finishes elsewhere comes back through
   (`regain`). In a row, Left and Right go through
   its buttons, which Tab passes by (`TabIndex`), and the ring is drawn inside
   the row, as the list clips it (`rowRing`).
+- **From the search box to what was found** (`searchfound.go`, #1823). On a
+  computer, while a screen reader runs, Enter in the box notes the search the
+  focus goes on to (`goes.to`). The search page notes, each time it is made, its
+  first list of songs, its first tile, and whether something it asked has yet to
+  answer (`searchFound`, kept by the page's visit, as the router keeps the pages
+  of others): the focus goes to the first song as soon as there is one, and to a
+  video or a tile, or nowhere, only once all have answered. The first shelf is
+  built with the page for it, wherever the search before had it (`nearBuilds`).
+  The box losing the
+  focus, another page, other words in the box or its suggestions opened end it.
+  Someone who sees would notice the focus go, so `readerOn` alone, which other
+  programs set too, isn't enough: the system tells whether a screen reader runs
+  (`systemReader`), by a flag that NVDA and JAWS set and by Narrator's note in the
+  registry on Windows, and by `NSWorkspace` on macOS.
 - **Sorting by plays and putting a mix in order.** A list of tracks
   sorted by plays (`trackplays.go`) counts them from the play log
   (`Collection.PlayCounts`), and sorts again once the library's version

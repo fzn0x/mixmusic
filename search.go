@@ -113,6 +113,7 @@ func (s *shell) searchPage(q string) {
 				s.recentSearches()
 				return
 			}
+			defer s.notesFound(q)()
 			// A scope of a service turned off (#951) goes back to all music.
 			scopes := s.searchScopesShown()
 			at := scope.Get()
@@ -221,7 +222,7 @@ func (s *shell) searchPage(q string) {
 					empty = locales.SearchOnlyYouTubeVideos()
 				}
 				ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
-					s.trackList("video-results", videos, trackListOptions{art: true, plays: true, name: locales.SearchVideos(), empty: empty})
+					s.trackList("video-results", videos, trackListOptions{art: true, plays: true, name: locales.SearchVideos(), empty: empty, beside: pivot == "all"})
 				})
 			}
 			switch pivot {
@@ -251,12 +252,14 @@ func (s *shell) searchPage(q string) {
 					}
 					s.albumTiles("album", r.Albums)
 				})
+				s.nothingFound()
 			case "artists":
 				s.tileWrap(func() {
 					for i, a := range r.Artists {
 						s.artistTile("artist-"+count(i), a)
 					}
 				})
+				s.nothingFound()
 			case "playlists":
 				// Spotify's search lists the playlists of others too, whose
 				// tracks it shows apps none of: they're left out (#530).
@@ -269,6 +272,7 @@ func (s *shell) searchPage(q string) {
 						s.playlistTile("playlist-"+count(i), p)
 					}
 				})
+				s.nothingFound()
 			case "podcasts":
 				s.podcastSearch(q)
 			}
@@ -298,6 +302,14 @@ func (s *shell) youtubeResults(q, order string) {
 	ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
 		s.trackList("youtube-results", videos, trackListOptions{art: true, plays: true, name: locales.SearchVideos(), empty: locales.SearchNoVideos()})
 	})
+}
+
+// nothingFound says that a search found none of what the page would show as
+// tiles, once all it asked has answered.
+func (s *shell) nothingFound() {
+	if s.foundNothing() && !s.goes.making.waits {
+		s.emptyLine(locales.PhonePageNoResults())
+	}
 }
 
 // tileWrap lays artwork tiles in rows that wrap.

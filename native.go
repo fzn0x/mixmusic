@@ -398,6 +398,8 @@ type shell struct {
 	messageButtons map[string]ui.Element
 	messageFocus   string
 	reader         *ui.Signal[bool]
+	// goes is how the focus goes on from the search box (searchfound.go).
+	goes searchGoes
 	// ai is what the lists leave out for their songs' AI labels (explicit.go).
 	ai aiView
 	// capScroll scrolls the pages in capture mode, nil otherwise.
@@ -1139,6 +1141,9 @@ func fetchAs[T any](s *shell, key string, get func(ctx context.Context) (T, erro
 		s.partsChanged()
 	}
 	l, ok := s.loads[key].(*loaded[T])
+	if !ok || !l.done {
+		s.foundWaits()
+	}
 	if ok && !l.again {
 		l.follow()
 		return l

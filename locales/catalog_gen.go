@@ -50324,7 +50324,9 @@ func (msgs Messages) PhonePageNameNeeded() string {
 // PhonePageNoResults says "Nothing found."
 // in the language the app shows.
 //
-// The phone's page when its search finds nothing.
+// The phone's page when its search finds nothing, and the search page in
+// place of the albums, artists or playlists when none match, which screen
+// readers are told.
 func PhonePageNoResults() string {
 	return Catalog.Say("phonePageNoResults", nil)
 }
@@ -50332,7 +50334,9 @@ func PhonePageNoResults() string {
 // PhonePageNoResults says "Nothing found."
 // in the language of msgs.
 //
-// The phone's page when its search finds nothing.
+// The phone's page when its search finds nothing, and the search page in
+// place of the albums, artists or playlists when none match, which screen
+// readers are told.
 func (msgs Messages) PhonePageNoResults() string {
 	return Catalog.Format(msgs.locale, "phonePageNoResults", nil)
 }

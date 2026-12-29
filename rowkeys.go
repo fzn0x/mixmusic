@@ -52,7 +52,10 @@ type rowStops struct {
 	at, want    int
 	seen        []string
 	look, shown bool
-	see, has    *rowStop
+	// ring is set where want shows that it has the focus, as one a key went to does,
+	// also after the pointer was the last to give it.
+	ring     bool
+	see, has *rowStop
 	// sees counts the frames left until the scroll to see is done.
 	sees int
 	// keyed is set while the focus is where a key took it, and not a press on the
@@ -262,10 +265,10 @@ func (n *rowStops) laidOut() {
 		n.show(n.placeOf(x, n.keys()), x.line)
 	}
 	if x := n.rowAt(n.want); x != nil && x.line.LayoutBounds().H > 0 {
-		look := n.look
-		n.want, n.look = -1, false
+		look, ring := n.look, n.ring
+		n.want, n.look, n.ring = -1, false, false
 		if !ui.Untrack(x.line.FocusWithin) { // which MyGo may have given back
-			x.line.Focus(ui.FocusOptions{PreventScroll: true})
+			x.line.Focus(ui.FocusOptions{PreventScroll: true, FocusVisible: ring})
 		}
 		if look {
 			n.seeRow(x)
@@ -356,13 +359,16 @@ func (n *rowStops) view() (top, height float32) {
 func (n *rowStops) goTo(i int) {
 	n.inside, n.keyed, n.want, n.look = true, true, -1, false
 	if x := n.rowAt(i); x != nil {
-		x.line.Focus(ui.FocusOptions{PreventScroll: true})
+		x.line.Focus(ui.FocusOptions{PreventScroll: true, FocusVisible: true})
 		n.seeRow(x)
 		return
 	}
-	n.want, n.look = i, true
+	n.want, n.look, n.ring = i, true, true
 	n.make(i)
 }
+
+// toFirst gives the focus to the first row.
+func (n *rowStops) toFirst() { n.goTo(n.next(-1, 1)) }
 
 // show scrolls to line, the row at i, which is laid out, clear of the bar of the
 // rows selected.
@@ -452,7 +458,7 @@ func (n *rowStops) key(ev ui.KeyEvent) bool {
 	case ui.KeyDown:
 		return move(1)
 	case ui.KeyHome:
-		n.goTo(n.next(-1, 1))
+		n.toFirst()
 		return true
 	case ui.KeyEnd:
 		n.goTo(n.next(len(n.keys()), -1))

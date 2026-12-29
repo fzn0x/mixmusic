@@ -147,7 +147,8 @@ func (s *shell) windowEditor(w windowEditor) {
 		s.touch()
 	}
 	a := arrangement{list: w.list, full: full, shown: shown, set: set, focus: w.focus}
-	s.sectionTitle(w.title)
+	// The lists are parts of the group that holds the two.
+	s.sectionHeadAt(w.title, headPart, nil)
 	ui.Row().Style(style.Gap(8), style.Wrap(true), style.Margin(0, 0, 16)).Children(func() {
 		s.button(w.list+"-reset", w.resetLabel, false).Disabled(atDefault(full, w.parts) && len(w.stored) == 0).OnClick(func() {
 			w.resetting.Set(true)
@@ -170,7 +171,7 @@ func (s *shell) windowEditor(w windowEditor) {
 		}
 	})
 	if len(hidden) > 0 {
-		s.sectionTitle(locales.HomeEditHidden())
+		s.sectionHeadAt(locales.HomeEditHidden(), headPart, nil)
 		ui.Column().Key(w.list + "-hidden").Style(style.Gap(4)).Children(func() {
 			for _, e := range hidden {
 				s.arrangeHiddenRow(a, e, partOf(e.Key).about)

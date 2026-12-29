@@ -230,7 +230,7 @@ func (s *shell) pluginPage(path string) {
 			}
 			s.pageScroll(func() {
 				s.pageHeader(page.Title, nil, nil)
-				s.pluginView("plugin-page", page.View)
+				s.pluginView("plugin-page", page.View, s.sectionLevel())
 			})
 		})
 	})
@@ -239,26 +239,30 @@ func (s *shell) pluginPage(path string) {
 // pluginWidgets are the widgets plugins add to the now playing page, made
 // again as the plugins that add them come and go.
 func (s *shell) pluginWidgets() {
-	ver := s.pluginSignal()
+	ver, pg := s.pluginSignal(), s.cur
 	widgets := ui.NewMemoFunc(func() []*plugins.Widget { ver.Get(); return s.plugins.Widgets() }, func(a, b []*plugins.Widget) bool {
 		return slices.EqualFunc(a, b, func(x, y *plugins.Widget) bool {
 			return x == y || x.ID == y.ID && x.Title == y.Title && x.View == y.View
 		})
 	})
 	ui.Dynamic(func() {
-		for _, w := range widgets.Get() {
-			ui.Column().Key("widget-" + w.ID).Children(func() {
-				s.sectionTitle(w.Title)
-				s.pluginView("widget-"+w.ID, w.View)
-			})
-		}
+		shown := widgets.Get()
+		// In its page, which may have been built long before the plugin started.
+		s.inPage(pg, func() {
+			for _, w := range shown {
+				ui.Column().Key("widget-" + w.ID).Children(func() {
+					s.sectionTitle(w.Title)
+					s.pluginView("widget-"+w.ID, w.View, s.sectionLevel()+1)
+				})
+			}
+		})
 	})
 }
 
 // pluginView shows a view of a plugin: the elements it set last, in the
 // interface's own styles, which follow the theme. It is made again as the
-// elements change.
-func (s *shell) pluginView(key string, v *plugins.View) {
+// elements change. Its titles are headings of level.
+func (s *shell) pluginView(key string, v *plugins.View, level int) {
 	shows := s.mountView(key, v)
 	ver := s.pluginSignal()
 	nodes := ui.NewMemoFunc(func() []plugins.Node { ver.Get(); return v.Nodes() }, func(a, b []plugins.Node) bool { return reflect.DeepEqual(a, b) })
@@ -268,7 +272,7 @@ func (s *shell) pluginView(key string, v *plugins.View) {
 			was := s.pluginInputs
 			s.pluginInputs = map[string]bool{}
 			for i, n := range nodes.Get() {
-				s.pluginNode(key+"-"+count(i), v, n)
+				s.pluginNode(key+"-"+count(i), v, n, level)
 			}
 			// An input the plugin took away keeps no text for the next in
 			// its place.
@@ -288,11 +292,11 @@ func (s *shell) dropDrafts(key string, kept map[string]bool) {
 	}
 }
 
-func (s *shell) pluginNode(key string, v *plugins.View, n plugins.Node) {
+func (s *shell) pluginNode(key string, v *plugins.View, n plugins.Node, level int) {
 	k := &s.lk
 	children := func(nodes []plugins.Node) {
 		for i, child := range nodes {
-			s.pluginNode(key+"-"+count(i), v, child)
+			s.pluginNode(key+"-"+count(i), v, child, level)
 		}
 	}
 	gap := func(fallback float32) float32 {
@@ -322,10 +326,10 @@ func (s *shell) pluginNode(key string, v *plugins.View, n plugins.Node) {
 		}
 		t := ui.Text(n.Text).Style(look...)
 		if n.Size == "title" {
-			heading(t, 2)
+			heading(t, level)
 		}
 	case "heading":
-		ui.Column().Style(style.AlignSelf(style.Stretch)).Children(func() { s.sectionTitle(n.Text) })
+		ui.Column().Style(style.AlignSelf(style.Stretch)).Children(func() { s.sectionHeadAt(n.Text, level, nil) })
 	case "button":
 		s.button(key, n.Text, n.Primary).OnClick(func() {
 			if n.Handler != 0 {

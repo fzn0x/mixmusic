@@ -514,7 +514,7 @@ func (s *shell) pageHeaderOf(title string, pivots []string, counts []int, select
 			if prompt != "" {
 				text(strings.TrimSpace(prompt), k.accent).Style(style.SingleLine(true), style.NoShrink(true))
 			}
-			heading(text(word, k.text), 1).Style(style.MinWidth(0), style.LineHeight(func() float32 {
+			heading(text(word, k.text), s.titleLevel()).Style(style.MinWidth(0), style.LineHeight(func() float32 {
 				if wrap() {
 					return 0.95
 				}
@@ -607,7 +607,7 @@ func (s *shell) plainHeader(title string, pivots []string, counts []int, selecte
 		if title != "" {
 			heading(ui.Text(title).Style(style.FontSize(func() float32 { return size() * fitOf() }), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display),
 				style.LetterSpacing(func() float32 { return k.tracking(-0.02, size()*fitOf()) }), style.LineHeight(leading), style.TextColor(k.text), style.MinWidth(0),
-				style.SingleLine(func() bool { return ratio() >= 0.6 })), 1)
+				style.SingleLine(func() bool { return ratio() >= 0.6 })), s.titleLevel())
 		}
 		if len(pivots) > 0 && selected != nil {
 			s.chipsWith(pivots, counts, selected, end, row)
@@ -694,7 +694,12 @@ func (s *shell) sectionTitle(title string) { s.sectionHead(title, nil) }
 // sectionHead is a section's title, with links to what relates to it at
 // its end: on a rule in the light headings, as written and heavier,
 // without one, in the others.
-func (s *shell) sectionHead(title string, links func()) (t ui.Element) {
+func (s *shell) sectionHead(title string, links func()) ui.Element {
+	return s.sectionHeadAt(title, s.sectionLevel(), links)
+}
+
+// sectionHeadAt is sectionHead read as a heading of level.
+func (s *shell) sectionHeadAt(title string, level int, links func()) (t ui.Element) {
 	k := &s.lk
 	if k.headings != headingsLight {
 		size := 22 * k.heads()
@@ -702,7 +707,7 @@ func (s *shell) sectionHead(title string, links func()) (t ui.Element) {
 			size = 24 * k.heads()
 		}
 		ui.Row().Style(style.Margin(0, 0, 12), style.Gap(16), style.When(s.crowded, style.Wrap(true), style.GapY(4))).Children(func() {
-			t = heading(ui.Text(title).Style(style.FontSize(size), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.LetterSpacing(k.tracking(-0.02, size)), style.TextColor(k.text), style.SingleLine(func() bool { return !s.crowded() }), style.Grow(1), style.MinWidth(0), style.When(s.crowded, style.Basis(style.Auto))), 2)
+			t = heading(ui.Text(title).Style(style.FontSize(size), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.LetterSpacing(k.tracking(-0.02, size)), style.TextColor(k.text), style.SingleLine(func() bool { return !s.crowded() }), style.Grow(1), style.MinWidth(0), style.When(s.crowded, style.Basis(style.Auto))), level)
 			if links != nil {
 				ui.Row().Style(style.Gap(16), k.flowing()).Children(links)
 			}
@@ -710,7 +715,7 @@ func (s *shell) sectionHead(title string, links func()) (t ui.Element) {
 		return t
 	}
 	ui.Row().Style(style.Margin(0, 0, 16), style.Padding(0, 0, 8), style.Gap(16), style.Align(style.End), style.BorderColor(k.rule), style.BorderWidth(0, 0, k.line, 0), style.When(s.crowded, style.Wrap(true), style.GapY(4))).Children(func() {
-		t = heading(ui.Text(k.words(title)).Style(style.FontSize(k.titleSize()), style.FontWeight(300), style.Font(k.display), style.LetterSpacing(-0.02*k.titleSize()), style.TextColor(k.text), style.SingleLine(func() bool { return !s.crowded() }), style.Grow(1), style.MinWidth(0), style.When(s.crowded, style.Basis(style.Auto))), 2)
+		t = heading(ui.Text(k.words(title)).Style(style.FontSize(k.titleSize()), style.FontWeight(300), style.Font(k.display), style.LetterSpacing(-0.02*k.titleSize()), style.TextColor(k.text), style.SingleLine(func() bool { return !s.crowded() }), style.Grow(1), style.MinWidth(0), style.When(s.crowded, style.Basis(style.Auto))), level)
 		if links != nil {
 			ui.Row().Style(style.Gap(16), k.flowing(), style.Padding(0, 0, 4)).Children(links)
 		}

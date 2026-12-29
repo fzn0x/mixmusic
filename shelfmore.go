@@ -348,7 +348,7 @@ func (s *shell) expandedShelf(key string, sh media.Shelf) {
 			ui.Column().Key(key + "-subs").Style(style.PaddingStart(k.gap)).Children(func() {
 				for i, sub := range whole {
 					sub.MoreID, sub.MoreParams, sub.MorePageType = "", "", ""
-					s.itemShelf(key+"-sub-"+count(i), sub)
+					s.itemShelfAt(key+"-sub-"+count(i), sub, s.sectionLevel()+1)
 				}
 			})
 		default:

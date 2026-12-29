@@ -85,7 +85,7 @@ func (s *shell) panelHead(title string, actions func()) {
 	// The actions go under a large title, which keeps a line.
 	under := actions != nil && k.large()
 	ui.Row().Style(mygostyle.Padding(16, 16, 12), mygostyle.PaddingStart(24), mygostyle.Gap(8), mygostyle.NoShrink(true)).Children(func() {
-		heading(ui.Text(title).Style(mygostyle.FontSize(size), mygostyle.FontWeight(mygostyle.Weight(k.titleWeight())), mygostyle.Font(k.display), mygostyle.LetterSpacing(k.tracking(-0.02, size)), mygostyle.SingleLine(true), mygostyle.Grow(1), mygostyle.MinWidth(0)), 2)
+		heading(ui.Text(title).Style(mygostyle.FontSize(size), mygostyle.FontWeight(mygostyle.Weight(k.titleWeight())), mygostyle.Font(k.display), mygostyle.LetterSpacing(k.tracking(-0.02, size)), mygostyle.SingleLine(true), mygostyle.Grow(1), mygostyle.MinWidth(0)), headTitle)
 		if actions != nil && !under {
 			actions()
 		}
@@ -212,6 +212,11 @@ func queueKey(l queueLine) string {
 func (s *shell) queueEntries() {
 	k := &s.lk
 	lines := func() []queueLine { return queueLines(s.play.Get()) }
+	// The sheet has a chip for the queue, and no title over it.
+	level := headSection
+	if s.phone.sheetSig().Peek() {
+		level = headTitle
+	}
 	// While entries are selected, the last can be scrolled out from under
 	// their bar.
 	foot := func() float32 {
@@ -238,9 +243,9 @@ func (s *shell) queueEntries() {
 		}
 		switch l.kind {
 		case qlPlayedHead:
-			heading(ui.Text(k.words(locales.PanelPlayed())).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(k.muted), mygostyle.Padding(0, 8, 6)), 3)
+			heading(ui.Text(k.words(locales.PanelPlayed())).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(k.muted), mygostyle.Padding(0, 8, 6)), level)
 		case qlNowHead:
-			heading(ui.Text(k.words(locales.NowPlayingTitle())).Key("queue-now").Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(k.accent), mygostyle.Padding(0, 8, 6)), 3)
+			heading(ui.Text(k.words(locales.NowPlayingTitle())).Key("queue-now").Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(k.accent), mygostyle.Padding(0, 8, 6)), level)
 		case qlEmpty:
 			text := locales.PanelQueueEmpty()
 			if s.play.Peek().Index < 0 {

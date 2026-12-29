@@ -45,7 +45,7 @@ func (s *shell) explorePage(r *ui.Route) {
 				case "charts":
 					s.shelvesOf("charts", "the charts", s.svc.Catalog.Charts)
 				case "moods":
-					s.moods()
+					s.moods(s.sectionLevel())
 				}
 			})
 		})
@@ -68,8 +68,9 @@ func (s *shell) shelvesOf(key, what string, load func(ctx context.Context) ([]me
 	_ = what
 }
 
-// moods shows the moods and genres as flat tiles, by group.
-func (s *shell) moods() {
+// moods shows the moods and genres as flat tiles, by group, whose titles are
+// headings of level.
+func (s *shell) moods(level int) {
 	res := fetch(s, "moods", s.svc.Catalog.Moods)
 	switch {
 	case !res.done:
@@ -81,7 +82,7 @@ func (s *shell) moods() {
 	}
 	n := 0
 	for gi, g := range res.value {
-		s.sectionTitle(g.Title)
+		s.sectionHeadAt(g.Title, level, nil)
 		s.moodGrid("moods-"+count(gi), 48, func() {
 			for mi, m := range g.Moods {
 				tone := n % 4

@@ -312,7 +312,7 @@ func (s *shell) recentSearches() {
 	if s.phone.on && (len(searches) > 0 || s.set.YouTubeMusicOn) {
 		// It shows no title, which only screen readers miss (#1600): the
 		// strip over what it shows is one to them.
-		heading(ui.Box().Style(style.Height(12)), 1).Label(locales.SearchTitle())
+		heading(ui.Box().Style(style.Height(12)), headTitle).Label(locales.SearchTitle())
 		s.phoneSearch(searches)
 		return
 	}
@@ -356,7 +356,7 @@ func (s *shell) phoneSearch(searches []string) {
 			s.moodTile("explore-"+tab, i, label, label, func() { s.navigate("/explore/" + tab) })
 		}
 	})
-	s.moods()
+	s.moods(s.sectionLevel() + 1)
 }
 
 // searchChips lists searches, each to search again.

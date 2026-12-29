@@ -63,7 +63,7 @@ func (s *shell) roomWaiting() {
 		ui.Text(locales.RoomRulesMoving(name)).Style(style.FontSize(k.bodySize()))
 	}
 	if knocks := rs.Knocks(); len(knocks) > 0 {
-		heading(ui.Text(locales.RoomRulesAskingJoin()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight()))), 2)
+		heading(ui.Text(locales.RoomRulesAskingJoin()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight()))), headSection)
 		for _, kn := range knocks {
 			id := strconv.FormatInt(kn.ID, 10)
 			ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
@@ -85,7 +85,7 @@ func (s *shell) roomWaiting() {
 		}
 	}
 	if reqs := rs.Requests(); len(reqs) > 0 {
-		heading(ui.Text(locales.RoomRulesSongsTitle()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight()))), 2)
+		heading(ui.Text(locales.RoomRulesSongsTitle()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight()))), headSection)
 		for _, r := range reqs {
 			id := strconv.FormatInt(r.ID, 10)
 			ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
@@ -112,7 +112,7 @@ func (s *shell) roomWaiting() {
 // room's page.
 func (s *shell) hostRules() {
 	k := &s.lk
-	heading(ui.Text(locales.RoomRulesWhatGuests()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight()))), 2)
+	heading(ui.Text(locales.RoomRulesWhatGuests()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight()))), headSection)
 	s.roomRuleRows()
 }
 

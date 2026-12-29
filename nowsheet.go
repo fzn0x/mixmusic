@@ -249,7 +249,7 @@ func (s *shell) sheetPlayingPage() {
 				ui.Column().Style(style.Width(style.Fill), style.Gap(4)).Children(func() {
 					title := ui.Text(t.Title).Style(style.FontSize(k.subtitleSize()), style.Font(k.display), style.MaxLines(2))
 					k.labelWeight(title)
-					heading(title, 1)
+					heading(title, headSong)
 					ui.Row().Style(style.Gap(6), style.Align(style.Center)).Children(func() {
 						s.sourceMark(t.Source, false)
 						s.artistLinks("sheet-artists", t.Artists, k.muted)

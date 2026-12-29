@@ -76,17 +76,28 @@ var accessRules = []accessRule{
 		}
 		return out
 	}},
-	{name: "each page has one main heading", page: true, broken: func(shown []ui.AccessInfo) []string {
-		var main []string
+	{name: "the song that plays is the main heading, alone", page: true, broken: func(shown []ui.AccessInfo) []string {
+		// The page is read as the first of testTracks plays. A phone's player
+		// bar has no heading (barHeads).
+		main := headingsIn(shown, headSong)
+		if onPhone && len(main) == 0 || len(main) == 1 && strings.EqualFold(main[0], testTracks[0].Title) {
+			return nil
+		}
+		return []string{fmt.Sprintf("the main headings are %q, not %q alone", main, testTracks[0].Title)}
+	}},
+	{name: "no level of the headings is skipped", broken: func(shown []ui.AccessInfo) (out []string) {
+		// The page comes before the player bar, whose heading is over its.
+		last := headSong
 		for _, a := range shown {
-			if a.Role == ui.RoleHeading && a.Level == 1 {
-				main = append(main, a.Name)
+			if a.Role != ui.RoleHeading {
+				continue
 			}
+			if a.Level > last+1 {
+				out = append(out, fmt.Sprintf("the heading %q is of level %d, after one of level %d", a.Name, a.Level, last))
+			}
+			last = a.Level
 		}
-		if len(main) != 1 {
-			return []string{fmt.Sprintf("the page has %d main headings, not one: %q", len(main), main)}
-		}
-		return nil
+		return out
 	}},
 	{name: "each slider has a value in words", broken: each(func(a ui.AccessInfo) string {
 		if a.Role == ui.RoleSlider && a.Value == "" {
@@ -142,10 +153,19 @@ func accessible(t *testing.T, where string, tt *ui.Tester) {
 	}
 }
 
-// accessiblePage is accessible of a page of the app, whose own rules it is
-// held to as well.
-func accessiblePage(t *testing.T, where string, tt *ui.Tester) {
+// accessiblePage is accessible of the page of the app at path, whose own rules
+// it is held to as well.
+func accessiblePage(t *testing.T, where, path string, tt *ui.Tester) {
 	t.Helper()
+	// The song names Now playing. No panel is open beside the page, whose own
+	// title would pass for the page's.
+	level := headTitle
+	if path == "/now-playing" {
+		level = headSong
+	}
+	if got := headingsOf(tt, level); len(got) != 1 {
+		t.Errorf("%s: the headings that name the page are %q", where, got)
+	}
 	for _, why := range accessBroken(tt, true) {
 		t.Errorf("%s: %s", where, why)
 	}
@@ -173,11 +193,27 @@ func TestAccessRules(t *testing.T) {
 				ui.ButtonBase().Style(style.Width(20), style.Height(20)).Label(locales.PlayerShuffle()).Role(ui.RoleToggleButton).Checked(false)
 			},
 		},
-		"each page has one main heading": {
-			func() { ui.Text("Library") },
+		"the song that plays is the main heading, alone": {
 			func() {
-				ui.Text("Library").Role(ui.RoleHeading).Level(1)
-				ui.Text("Mixes").Role(ui.RoleHeading).Level(2)
+				heading(ui.Text("Library"), headSong)
+				heading(ui.Text(testTracks[0].Title), headSong)
+			},
+			func() {
+				heading(ui.Text("Library"), headTitle)
+				heading(ui.Text(testTracks[0].Title), headSong)
+			},
+		},
+		"no level of the headings is skipped": {
+			func() {
+				heading(ui.Text("Library"), headTitle)
+				heading(ui.Text("Hidden"), headPart)
+			},
+			func() {
+				heading(ui.Text("Library"), headTitle)
+				heading(ui.Text("Albums"), headSection)
+				heading(ui.Text("Hidden"), headPart)
+				heading(ui.Text("Up next"), headTitle)
+				heading(ui.Text(testTracks[0].Title), headSong)
 			},
 		},
 		"each slider has a value in words": {
@@ -276,10 +312,11 @@ func TestComputerControlsHaveNames(t *testing.T) {
 		if got := s.prefs.Peek().Layout; got != layout {
 			t.Fatalf("the window has the layout %s, not %s", got, layout)
 		}
+		s.panel.Set("")
 		for _, p := range accessPaths() {
 			show(s, tt, p)
 			settle(tt)
-			accessiblePage(t, fmt.Sprintf("%s, %s", layout, p), tt)
+			accessiblePage(t, fmt.Sprintf("%s, %s", layout, p), p, tt)
 		}
 		show(s, tt, "/library/liked")
 		for _, panel := range []string{panelQueue, panelLyrics, panelComments} {
@@ -335,7 +372,7 @@ func TestPhoneControlsHaveNames(t *testing.T) {
 		for _, p := range accessPaths() {
 			show(s, tt, p)
 			settle(tt)
-			accessiblePage(t, fmt.Sprintf("%d wide, %s", w, p), tt)
+			accessiblePage(t, fmt.Sprintf("%d wide, %s", w, p), p, tt)
 		}
 	}
 	s, tt := sheetShell(t)

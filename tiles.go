@@ -355,6 +355,7 @@ func (s *shell) artTileOf(key string, art []media.Image, title, subtitle string,
 		s.tileButtons(tileOver{box: box, tile: tile, key: key, title: title, foot: pad + size, pad: pad, badge: x.badge > 0, rise: rise,
 			circle: circle, circleLabel: circleLabel, playable: playable, play: play, song: x.song, menu: menu})
 	})
+	s.foundTile(tile)
 }
 
 // tileOver is a tile, box, whose button is tile, for the buttons over its

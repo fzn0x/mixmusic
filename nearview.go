@@ -76,6 +76,11 @@ func (s *shell) nearBuildsAs(key string, slot ui.Element, guess float32, all *ui
 		n.of[at] = room
 	}
 	n.y += guess
+	if s.foundNothing() {
+		// The first thing a search found shows at the top of the page, where the
+		// search before may have had this far down: the focus goes to it (#1823).
+		room.near = true
+	}
 	near := ui.NewSignal(room.near)
 	in, size := slot.InView(ui.InViewOptions{Margin: style.Pad(h, 0, h, 0)}), slot.Size()
 	set := func(on bool) {

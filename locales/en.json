@@ -14219,7 +14219,7 @@
   },
   "phonePageNoResults": "Nothing found.",
   "@phonePageNoResults": {
-    "description": "The phone's page when its search finds nothing."
+    "description": "The phone's page when its search finds nothing, and the search page in place of the albums, artists or playlists when none match, which screen readers are told."
   },
   "phonePageOffline": "Not connected to {name}. Trying again…",
   "@phonePageOffline": {

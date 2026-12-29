@@ -378,9 +378,11 @@ func TestTables(t *testing.T) {
 // app's settings and menus.
 func TestFeaturesNamedAsInTheApp(t *testing.T) {
 	features := map[string]string{
+		"Audio quality":       "audioQualityTitle",
 		"Automix":             "crossfadeAutomix",
 		"Exclusive mode":      "exclusiveTitle",
 		"Floating lyrics":     "floatingLyricsTitle",
+		"Glass":               "appearanceLayoutGlass",
 		"Listen with friends": "roomPageTitle",
 		"Private session":     "privateSession",
 	}

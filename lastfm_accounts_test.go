@@ -1,10 +1,12 @@
 package main
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // TestLastfmAccountTexts say how many scrobbles wait wherever the user
@@ -70,12 +72,33 @@ func TestLastfmFormGuide(t *testing.T) {
 	_, texts := showAccounts(t, app.AccountsStatus{})
 	got := texts()
 	for _, want := range []string{
-		"Open last.fm/api/account/create, sign in", "Leave Callback URL empty", "only Last.fm Pro members", "ListenBrainz and Libre.fm scrobble for free",
+		"Open last.fm/api/account/create, sign in", "Leave Callback URL empty: MixMusic doesn't use it.", "only Last.fm Pro members", "ListenBrainz and Libre.fm scrobble for free",
 		"lists them again on last.fm/api/accounts", "fills both boxes", "Approve MixMusic on the page",
 		"Open Last.fm's API page", "API key", "Shared secret",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("the Last.fm form lacks %q: %q", want, got)
 		}
+	}
+}
+
+// TestLastfmAppOnAndroid tells of the scrobbler apps, which need no key, on
+// Android alone, and the settings' search finds the form by them there
+// (#1842).
+func TestLastfmAppOnAndroid(t *testing.T) {
+	const note, q = "An Android app that scrobbles what your device plays", "android app that scrobbles"
+	for _, goos := range []string{"android", "ios", "windows"} {
+		t.Run(goos, func(t *testing.T) {
+			was := deviceOS
+			deviceOS = goos
+			t.Cleanup(func() { deviceOS = was })
+			_, texts := showAccounts(t, app.AccountsStatus{})
+			if got := texts(); strings.Contains(got, note) != (goos == "android") {
+				t.Errorf("the Last.fm form: %q", got)
+			}
+			if none := slices.Contains(paneTexts(t, newTestShell(t), settingsPath("", q)), locales.SettingsNoMatch(q)); none == (goos == "android") {
+				t.Errorf("searching %q finds nothing: %v", q, none)
+			}
+		})
 	}
 }

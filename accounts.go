@@ -663,9 +663,18 @@ func (s *shell) lastfmAccount(lf app.LastfmAccount) {
 			return
 		}
 		// The form shows whole, as its button needs its fields.
-		s.found(locales.AccountSettingsConnectLastfm(), locales.AccountSettingsLastfmForm(secretWhere()), func() {
+		form, android := locales.AccountSettingsLastfmForm(secretWhere()), deviceOS == "android"
+		if android {
+			form += " " + locales.AccountSettingsLastfmApp()
+		}
+		s.found(locales.AccountSettingsConnectLastfm(), form, func() {
 			// Last.fm asks for Pro to make a key: say so before the steps.
 			ui.Text(locales.AccountSettingsLastfmPro()).Style(style.FontSize(s.lk.bodySize()), style.MaxWidth(720), style.Padding(12, 0))
+			// A scrobbler reads the media session MixMusic keeps on Android,
+			// and has a key of its own (#1842).
+			if android {
+				ui.Text(locales.AccountSettingsLastfmApp()).Style(style.FontSize(s.lk.bodySize()), style.MaxWidth(720), style.Padding(0, 0, 12, 0))
+			}
 			s.steps(
 				func() {
 					inlineMessage(locales.AccountSettingsLastfmStep1(mark(0, "last.fm/api/account/create")), func(text string) {

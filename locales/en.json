@@ -226,6 +226,10 @@
   "accountSettingsDisconnectAskTitle": "disconnect Last.fm",
   "accountSettingsFinishSpotify": "Finish signing in in your browser",
   "accountSettingsLastfmAgain": "Connect again to go on scrobbling.",
+  "accountSettingsLastfmApp": "An Android app that scrobbles what your device plays can send MixMusic's songs to Last.fm too, with no API key and no Pro. Use that or a connection here, not both: each play would count twice.",
+  "@accountSettingsLastfmApp": {
+    "description": "Settings › Accounts › Last.fm on an Android phone, tablet or TV, before Last.fm is connected, under accountSettingsLastfmPro: a scrobbler, an app of another maker that reads what the device plays, works without the API key the steps below make. Pro is Last.fm Pro, Last.fm's paid plan."
+  },
   "accountSettingsLastfmBadKey": "the API key is 32 letters and digits, 0 to 9 and a to f: copy it again from Last.fm",
   "@accountSettingsLastfmBadKey": {
     "description": "Why connecting to Last.fm didn't start, as a toast: what was pasted as the API key is not one."
@@ -326,7 +330,7 @@
       }
     }
   },
-  "accountSettingsLastfmStep1": "Open {link}, sign in, and fill in the form. The application name, such as MixMusic, is the only field you must fill in. Leave Callback URL empty: desktop apps don't use it.",
+  "accountSettingsLastfmStep1": "Open {link}, sign in, and fill in the form. The application name, such as MixMusic, is the only field you must fill in. Leave Callback URL empty: MixMusic doesn't use it.",
   "@accountSettingsLastfmStep1": {
     "description": "The first step of connecting to Last.fm, in Settings › Accounts. {link} is the address of Last.fm's page that makes an API account, a link. Callback URL is the label of a field of that page.",
     "placeholders": {

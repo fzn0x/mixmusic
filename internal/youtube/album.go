@@ -75,7 +75,7 @@ func parseAlbum(n node, browseID string) (media.Album, error) {
 				album.Videos = map[string]media.Track{}
 			}
 			album.Videos[id] = *t
-			t.ID, t.URL = id, "https://music.youtube.com/watch?v="+songs[i]
+			t.ID, t.SongID, t.URL = id, "", "https://music.youtube.com/watch?v="+songs[i]
 			t.Video, t.VideoType = false, ""
 		}
 	}
@@ -85,7 +85,15 @@ func parseAlbum(n node, browseID string) (media.Album, error) {
 	return album, nil
 }
 
-// songOfRow returns the video ID of the song of an album's row, which the
+// nameSong keeps, on an official music video, the song that the credits of its
+// row name, when they name another recording than its own.
+func nameSong(t *media.Track, row node) {
+	if id := media.ID(media.SourceYouTube, songOfRow(row)); t.OfficialVideo() && id != media.ID(media.SourceYouTube, "") && id != t.ID {
+		t.SongID = id
+	}
+}
+
+// songOfRow returns the video ID of the song of a row, as an album's, which the
 // song credits in its menu name whatever the row plays, or "" for a row
 // without them.
 func songOfRow(row node) string {

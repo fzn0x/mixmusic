@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "shkëputeni Last.fm",
   "accountSettingsFinishSpotify": "Përfundoni hyrjen në shfletuesin tuaj",
   "accountSettingsLastfmAgain": "Lidhuni sërish për të vazhduar skroblimin.",
-  "accountSettingsLastfmApp": "Edhe një aplikacion Android që bën skroblim të asaj që luan pajisja juaj mund t’i dërgojë këngët e MixMusic te Last.fm, pa çelës API dhe pa Pro. Përdorni ose atë, ose një lidhje këtu, jo të dyja: përndryshe çdo luajtje do të numërohej dy herë.",
+  "accountSettingsLastfmApp": "Edhe një aplikacion Android që bën skroblim të asaj që luan pajisja juaj mund t’i dërgojë këngët e MixMusic te Last.fm, pa çelës API dhe pa Pro. Përdorni ose atë, ose një lidhje këtu, jo të dyja: përndryshe çdo luajtje do të numërohej dy herë. Një sesion privat nuk i fsheh luajtjet tuaja nga ai aplikacion.",
   "accountSettingsLastfmBadKey": "çelësi API ka 32 shkronja dhe shifra, nga 0 në 9 dhe nga a në f: kopjojeni sërish nga Last.fm",
   "accountSettingsLastfmBadSecret": "sekreti i përbashkët ka 32 shkronja dhe shifra, nga 0 në 9 dhe nga a në f: kopjojeni sërish nga Last.fm",
   "accountSettingsLastfmConnectAgain": "lidhuni sërish",

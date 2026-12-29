@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "прекини ја врската со Last.fm",
   "accountSettingsFinishSpotify": "Завршете ја најавата во Вашиот прелистувач",
   "accountSettingsLastfmAgain": "Поврзете се повторно за да продолжите со скроблање.",
-  "accountSettingsLastfmApp": "И апликација за Android што го скробла она што го пушта вашиот уред може да ги праќа песните од MixMusic на Last.fm, без API-клуч и без Pro. Користете ја неа или поврзувањето тука, не и двете: инаку секое пуштање ќе се брои двапати.",
+  "accountSettingsLastfmApp": "И апликација за Android што го скробла она што го пушта вашиот уред може да ги праќа песните од MixMusic на Last.fm, без API-клуч и без Pro. Користете ја неа или поврзувањето тука, не и двете: инаку секое пуштање ќе се брои двапати. Приватната сесија не ги крие вашите пуштања од таа апликација.",
   "accountSettingsLastfmBadKey": "API-клучот има 32 букви и цифри, од 0 до 9 и од a до f: копирајте го повторно од Last.fm",
   "accountSettingsLastfmBadSecret": "заедничката тајна има 32 букви и цифри, од 0 до 9 и од a до f: копирајте ја повторно од Last.fm",
   "accountSettingsLastfmConnectAgain": "поврзи се повторно",

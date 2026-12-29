@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "katkaise yhteys Last.fm:ään",
   "accountSettingsFinishSpotify": "Viimeistele kirjautuminen selaimessa",
   "accountSettingsLastfmAgain": "Yhdistä uudelleen, jotta scrobblaus jatkuu.",
-  "accountSettingsLastfmApp": "Myös Android-sovellus, joka scrobblaa laitteesi toistaman musiikin, voi lähettää MixMusicin kappaleet Last.fm:ään ilman API-avainta ja ilman Prota. Käytä joko sitä tai yhteyttä täällä, älä molempia: muuten jokainen toisto lasketaan kahdesti.",
+  "accountSettingsLastfmApp": "Myös Android-sovellus, joka scrobblaa laitteesi toistaman musiikin, voi lähettää MixMusicin kappaleet Last.fm:ään ilman API-avainta ja ilman Prota. Käytä joko sitä tai yhteyttä täällä, älä molempia: muuten jokainen toisto lasketaan kahdesti. Yksityinen istunto ei piilota toistojasi siltä sovellukselta.",
   "accountSettingsLastfmBadKey": "API-avain on 32 kirjainta ja numeroa, 0–9 ja a–f: kopioi se uudelleen Last.fm:stä",
   "accountSettingsLastfmBadSecret": "jaettu salaisuus on 32 kirjainta ja numeroa, 0–9 ja a–f: kopioi se uudelleen Last.fm:stä",
   "accountSettingsLastfmConnectAgain": "yhdistä uudelleen",

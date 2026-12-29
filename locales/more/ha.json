@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "cire haɗin Last.fm",
   "accountSettingsFinishSpotify": "Kammala shiga a burauzarka",
   "accountSettingsLastfmAgain": "Sake haɗawa don ci gaba da scrobble.",
-  "accountSettingsLastfmApp": "Manhajar Android da ke yin scrobble na abin da na’urarka ke kunnawa ma za ta iya aika waƙoƙin MixMusic zuwa Last.fm, ba tare da maɓallin API ko Pro ba. Yi amfani da ita ko da haɗin nan, ba duka biyun ba: in ba haka ba, za a ƙidaya kowane kunnawa sau biyu.",
+  "accountSettingsLastfmApp": "Manhajar Android da ke yin scrobble na abin da na’urarka ke kunnawa ma za ta iya aika waƙoƙin MixMusic zuwa Last.fm, ba tare da maɓallin API ko Pro ba. Yi amfani da ita ko da haɗin nan, ba duka biyun ba: in ba haka ba, za a ƙidaya kowane kunnawa sau biyu. Zaman sirri ba ya ɓoye wa wannan manhajar abin da kake kunnawa.",
   "accountSettingsLastfmBadKey": "maɓallin API haruffa da lambobi 32 ne, daga 0 zuwa 9 da daga a zuwa f: sake kwafo shi daga Last.fm",
   "accountSettingsLastfmBadSecret": "shared secret haruffa da lambobi 32 ne, daga 0 zuwa 9 da daga a zuwa f: sake kwafo shi daga Last.fm",
   "accountSettingsLastfmConnectAgain": "sake haɗawa",

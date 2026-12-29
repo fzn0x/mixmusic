@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "Last.fmの接続を解除",
   "accountSettingsFinishSpotify": "ブラウザーでサインインを完了してください",
   "accountSettingsLastfmAgain": "スクロブルを続けるには、もう一度接続してください。",
-  "accountSettingsLastfmApp": "デバイスで再生した曲をスクロブルするAndroidアプリでも、APIキーもProもなしで、MixMusicの曲をLast.fmに送信できます。そのアプリかここでの接続のどちらか一方だけを使ってください。両方を使うと、1回の再生が2回と数えられます。",
+  "accountSettingsLastfmApp": "デバイスで再生した曲をスクロブルするAndroidアプリでも、APIキーもProもなしで、MixMusicの曲をLast.fmに送信できます。そのアプリかここでの接続のどちらか一方だけを使ってください。両方を使うと、1回の再生が2回と数えられます。プライベートセッション中の再生も、そのアプリには見えます。",
   "accountSettingsLastfmBadKey": "APIキーは0から9とaからfの32文字の英数字です。Last.fmからもう一度コピーしてください",
   "accountSettingsLastfmBadSecret": "共有シークレットは0から9とaからfの32文字の英数字です。Last.fmからもう一度コピーしてください",
   "accountSettingsLastfmConnectAgain": "再接続",

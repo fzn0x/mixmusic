@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "koppla från Last.fm",
   "accountSettingsFinishSpotify": "Slutför inloggningen i webbläsaren",
   "accountSettingsLastfmAgain": "Anslut igen för att fortsätta scrobbla.",
-  "accountSettingsLastfmApp": "En Android-app som scrobblar det din enhet spelar kan också skicka låtarna från MixMusic till Last.fm, utan API-nyckel och utan Pro. Använd antingen den eller en anslutning här, inte båda: annars räknas varje uppspelning två gånger.",
+  "accountSettingsLastfmApp": "En Android-app som scrobblar det din enhet spelar kan också skicka låtarna från MixMusic till Last.fm, utan API-nyckel och utan Pro. Använd antingen den eller en anslutning här, inte båda: annars räknas varje uppspelning två gånger. En privat session döljer inte dina uppspelningar för den appen.",
   "accountSettingsLastfmBadKey": "API-nyckeln är 32 bokstäver och siffror, 0 till 9 och a till f: kopiera den igen från Last.fm",
   "accountSettingsLastfmBadSecret": "den delade hemligheten är 32 bokstäver och siffror, 0 till 9 och a till f: kopiera den igen från Last.fm",
   "accountSettingsLastfmConnectAgain": "anslut igen",

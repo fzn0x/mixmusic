@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "Last.fmను డిస్‌కనెక్ట్ చేయండి",
   "accountSettingsFinishSpotify": "మీ బ్రౌజర్‌లో సైన్ ఇన్‌ను పూర్తి చేయండి",
   "accountSettingsLastfmAgain": "స్క్రోబుల్ చేయడం కొనసాగించడానికి మళ్లీ కనెక్ట్ చేయండి.",
-  "accountSettingsLastfmApp": "మీ పరికరం ప్లే చేసేవాటిని స్క్రోబుల్ చేసే Android యాప్ కూడా API కీ, Pro లేకుండా MixMusic పాటలను Last.fmకు పంపగలదు. ఆ యాప్‌ను లేదా ఇక్కడి కనెక్షన్‌ను వాడండి, రెండూ కాదు: లేకపోతే ప్రతి ప్లే రెండుసార్లు లెక్కించబడుతుంది.",
+  "accountSettingsLastfmApp": "మీ పరికరం ప్లే చేసేవాటిని స్క్రోబుల్ చేసే Android యాప్ కూడా API కీ, Pro లేకుండా MixMusic పాటలను Last.fmకు పంపగలదు. ఆ యాప్‌ను లేదా ఇక్కడి కనెక్షన్‌ను వాడండి, రెండూ కాదు: లేకపోతే ప్రతి ప్లే రెండుసార్లు లెక్కించబడుతుంది. ప్రైవేట్ సెషన్ మీరు ప్లే చేసేవాటిని ఆ యాప్ నుండి దాచదు.",
   "accountSettingsLastfmBadKey": "API కీ 32 అక్షరాలు మరియు అంకెలు, 0 నుండి 9 మరియు a నుండి f: దాన్ని Last.fm నుండి మళ్లీ కాపీ చేయండి",
   "accountSettingsLastfmBadSecret": "షేర్డ్ సీక్రెట్ 32 అక్షరాలు మరియు అంకెలు, 0 నుండి 9 మరియు a నుండి f: దాన్ని Last.fm నుండి మళ్లీ కాపీ చేయండి",
   "accountSettingsLastfmConnectAgain": "మళ్లీ కనెక్ట్ చేయండి",

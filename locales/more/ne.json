@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "Last.fm को जडान हटाउनुहोस्",
   "accountSettingsFinishSpotify": "आफ्नो ब्राउजरमा साइन इन पूरा गर्नुहोस्",
   "accountSettingsLastfmAgain": "स्क्रबल गरिरहन फेरि जडान गर्नुहोस्।",
-  "accountSettingsLastfmApp": "तपाईंको डिभाइसले बजाउने कुरा स्क्रबल गर्ने Android एपले पनि API कुञ्जी र Pro बिना MixMusic का गीतहरू Last.fm मा पठाउन सक्छ। त्यो एप वा यहाँको जडान प्रयोग गर्नुहोस्, दुवै होइन: नत्र हरेक प्ले दुई पटक गनिन्छ।",
+  "accountSettingsLastfmApp": "तपाईंको डिभाइसले बजाउने कुरा स्क्रबल गर्ने Android एपले पनि API कुञ्जी र Pro बिना MixMusic का गीतहरू Last.fm मा पठाउन सक्छ। त्यो एप वा यहाँको जडान प्रयोग गर्नुहोस्, दुवै होइन: नत्र हरेक प्ले दुई पटक गनिन्छ। निजी सत्रले तपाईंले बजाएका कुरा त्यो एपबाट लुकाउँदैन।",
   "accountSettingsLastfmBadKey": "API कुञ्जी 32 अक्षर र अङ्कको हुन्छ, 0 देखि 9 र a देखि f: यसलाई Last.fm बाट फेरि प्रतिलिपि गर्नुहोस्",
   "accountSettingsLastfmBadSecret": "साझा गोप्य कुञ्जी 32 अक्षर र अङ्कको हुन्छ, 0 देखि 9 र a देखि f: यसलाई Last.fm बाट फेरि प्रतिलिपि गर्नुहोस्",
   "accountSettingsLastfmConnectAgain": "फेरि जडान गर्नुहोस्",

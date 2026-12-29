@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "Last.fm bağlantısını kes",
   "accountSettingsFinishSpotify": "Oturum açmayı tarayıcınızda tamamlayın",
   "accountSettingsLastfmAgain": "Scrobble'a devam etmek için yeniden bağlanın.",
-  "accountSettingsLastfmApp": "Cihazınızın çaldıklarını scrobble yapan bir Android uygulaması da MixMusic’teki şarkıları API anahtarı ve Pro olmadan Last.fm’e gönderebilir. Ya onu ya da buradaki bağlantıyı kullanın, ikisini birden değil: yoksa her çalma iki kez sayılır.",
+  "accountSettingsLastfmApp": "Cihazınızda çalanlar için scrobble yapan bir Android uygulaması da MixMusic'teki şarkıları API anahtarı ve Pro olmadan Last.fm'e gönderebilir. Ya onu ya da buradaki bağlantıyı kullanın, ikisini birden değil: yoksa her çalma iki kez sayılır. Özel oturum, çaldıklarınızı o uygulamadan gizlemez.",
   "accountSettingsLastfmBadKey": "API anahtarı 32 harf ve rakamdan oluşur, 0 ile 9 ve a ile f arası: Last.fm'den yeniden kopyalayın",
   "accountSettingsLastfmBadSecret": "paylaşılan gizli anahtar 32 harf ve rakamdan oluşur, 0 ile 9 ve a ile f arası: Last.fm'den yeniden kopyalayın",
   "accountSettingsLastfmConnectAgain": "yeniden bağlan",

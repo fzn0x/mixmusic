@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "Last.fm डिस्कनेक्ट करा",
   "accountSettingsFinishSpotify": "तुमच्या ब्राउझरमध्ये साइन इन पूर्ण करा",
   "accountSettingsLastfmAgain": "स्क्रॉबल करणे सुरू ठेवण्यासाठी पुन्हा कनेक्ट करा.",
-  "accountSettingsLastfmApp": "तुमचे डिव्हाइस जे प्ले करते ते स्क्रॉबल करणारे Android ॲपही API की आणि Pro शिवाय MixMusic मधील गाणी Last.fm वर पाठवू शकते. ते ॲप किंवा इथले कनेक्शन वापरा, दोन्ही नको: नाहीतर प्रत्येक प्ले दोनदा मोजला जाईल.",
+  "accountSettingsLastfmApp": "तुमचे डिव्हाइस जे प्ले करते ते स्क्रॉबल करणारे Android ॲपही API की आणि Pro शिवाय MixMusic मधील गाणी Last.fm वर पाठवू शकते. ते ॲप किंवा इथले कनेक्शन वापरा, दोन्ही नको: नाहीतर प्रत्येक प्ले दोनदा मोजला जाईल. खाजगी सेशन तुम्ही जे प्ले करता ते त्या ॲपपासून लपवत नाही.",
   "accountSettingsLastfmBadKey": "API की म्हणजे 32 अक्षरे आणि अंक, 0 ते 9 आणि a ते f: ती Last.fm वरून पुन्हा कॉपी करा",
   "accountSettingsLastfmBadSecret": "शेअर्ड सीक्रेट म्हणजे 32 अक्षरे आणि अंक, 0 ते 9 आणि a ते f: ते Last.fm वरून पुन्हा कॉपी करा",
   "accountSettingsLastfmConnectAgain": "पुन्हा कनेक्ट करा",

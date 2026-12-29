@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "Last.fm leválasztása",
   "accountSettingsFinishSpotify": "Fejezze be a bejelentkezést a böngészőben",
   "accountSettingsLastfmAgain": "Csatlakozzon újra a scrobble-ok folytatásához.",
-  "accountSettingsLastfmApp": "Egy olyan androidos alkalmazás is elküldheti a MixMusic dalait a Last.fm-nek, amely azt scrobble-olja, amit az eszköze lejátszik, API-kulcs és Pro nélkül. Használja azt vagy az itteni kapcsolatot, de ne mindkettőt: különben minden lejátszás kétszer számít.",
+  "accountSettingsLastfmApp": "Egy olyan androidos alkalmazás is elküldheti a MixMusic dalait a Last.fm-nek, amely azt scrobble-olja, amit az eszköze lejátszik, API-kulcs és Pro nélkül. Használja azt vagy az itteni kapcsolatot, de ne mindkettőt: különben minden lejátszás kétszer számít. A privát munkamenet nem rejti el a lejátszásait az elől az alkalmazás elől.",
   "accountSettingsLastfmBadKey": "az API-kulcs 32 betűből és számjegyből áll, 0-tól 9-ig és a-tól f-ig: másolja ki újra a Last.fm-ről",
   "accountSettingsLastfmBadSecret": "a megosztott titok 32 betűből és számjegyből áll, 0-tól 9-ig és a-tól f-ig: másolja ki újra a Last.fm-ről",
   "accountSettingsLastfmConnectAgain": "csatlakozás újra",

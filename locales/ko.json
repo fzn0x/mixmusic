@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "Last.fm 연결 해제",
   "accountSettingsFinishSpotify": "브라우저에서 로그인을 완료하세요",
   "accountSettingsLastfmAgain": "스크로블을 계속하려면 다시 연결하세요.",
-  "accountSettingsLastfmApp": "기기에서 재생하는 음악을 스크로블하는 Android 앱도 API 키나 Pro 없이 MixMusic의 노래를 Last.fm으로 보낼 수 있습니다. 그 앱과 여기의 연결 중 하나만 사용하세요. 둘 다 쓰면 재생할 때마다 두 번씩 집계됩니다.",
+  "accountSettingsLastfmApp": "기기에서 재생하는 음악을 스크로블하는 Android 앱도 API 키나 Pro 없이 MixMusic의 노래를 Last.fm으로 보낼 수 있습니다. 그 앱과 여기의 연결 중 하나만 사용하세요. 둘 다 쓰면 재생할 때마다 두 번씩 집계됩니다. 비공개 세션을 켜도 그 앱에는 재생 내용이 보입니다.",
   "accountSettingsLastfmBadKey": "API 키는 0~9와 a~f로 된 32자의 문자와 숫자입니다. Last.fm에서 다시 복사하세요",
   "accountSettingsLastfmBadSecret": "공유 비밀 키는 0~9와 a~f로 된 32자의 문자와 숫자입니다. Last.fm에서 다시 복사하세요",
   "accountSettingsLastfmConnectAgain": "다시 연결",

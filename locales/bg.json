@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "прекъсване на връзката с Last.fm",
   "accountSettingsFinishSpotify": "Завършете влизането в браузъра си",
   "accountSettingsLastfmAgain": "Свържете отново, за да продължите със скроблирането.",
-  "accountSettingsLastfmApp": "Приложение за Android, което скроблира това, което устройството ви възпроизвежда, също може да изпраща песните от MixMusic към Last.fm, без API ключ и без Pro. Използвайте него или връзката тук, не и двете: иначе всяко слушане ще се брои два пъти.",
+  "accountSettingsLastfmApp": "Приложение за Android, което скроблира това, което устройството ви възпроизвежда, също може да изпраща песните от MixMusic към Last.fm, без API ключ и без Pro. Използвайте него или връзката тук, не и двете: иначе всяко слушане ще се брои два пъти. Частната сесия не скрива слушанията ви от това приложение.",
   "accountSettingsLastfmBadKey": "API ключът е 32 букви и цифри, от 0 до 9 и от a до f: копирайте го отново от Last.fm",
   "accountSettingsLastfmBadSecret": "споделената тайна е 32 букви и цифри, от 0 до 9 и от a до f: копирайте я отново от Last.fm",
   "accountSettingsLastfmConnectAgain": "свържи отново",

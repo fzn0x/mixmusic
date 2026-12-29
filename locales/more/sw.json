@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "tenganisha Last.fm",
   "accountSettingsFinishSpotify": "Maliza kuingia katika kivinjari chako",
   "accountSettingsLastfmAgain": "Unganisha tena ili kuendelea kutuma scrobble.",
-  "accountSettingsLastfmApp": "Programu ya Android inayotuma scrobble za kile kinachochezwa na kifaa chako pia inaweza kutuma nyimbo za MixMusic kwa Last.fm, bila ufunguo wa API na bila Pro. Tumia hiyo au muunganisho wa hapa, si vyote viwili: la sivyo kila uchezaji utahesabiwa mara mbili.",
+  "accountSettingsLastfmApp": "Programu ya Android inayotuma scrobble za kile kinachochezwa na kifaa chako pia inaweza kutuma nyimbo za MixMusic kwa Last.fm, bila ufunguo wa API na bila Pro. Tumia hiyo au muunganisho wa hapa, si vyote viwili: la sivyo kila uchezaji utahesabiwa mara mbili. Kipindi cha faragha hakifichi unachocheza kwa programu hiyo.",
   "accountSettingsLastfmBadKey": "ufunguo wa API una herufi na tarakimu 32, 0 hadi 9 na a hadi f: unakili tena kutoka Last.fm",
   "accountSettingsLastfmBadSecret": "siri ya pamoja ina herufi na tarakimu 32, 0 hadi 9 na a hadi f: inakili tena kutoka Last.fm",
   "accountSettingsLastfmConnectAgain": "unganisha tena",

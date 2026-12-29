@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "Last.fm ڈس کنیکٹ کریں",
   "accountSettingsFinishSpotify": "اپنے براؤزر میں سائن اِن مکمل کریں",
   "accountSettingsLastfmAgain": "اسکروبل جاری رکھنے کے لیے دوبارہ کنیکٹ کریں۔",
-  "accountSettingsLastfmApp": "آپ کا ڈیوائس جو چلاتا ہے اسے اسکروبل کرنے والی Android ایپ بھی API key اور Pro کے بغیر MixMusic کے گانے Last.fm کو بھیج سکتی ہے۔ وہ ایپ یا یہاں کا کنیکشن استعمال کریں، دونوں نہیں: ورنہ ہر پلے دو بار گنا جائے گا۔",
+  "accountSettingsLastfmApp": "آپ کا ڈیوائس جو چلاتا ہے اسے اسکروبل کرنے والی Android ایپ بھی API key اور Pro کے بغیر MixMusic کے گانے Last.fm کو بھیج سکتی ہے۔ وہ ایپ یا یہاں کا کنیکشن استعمال کریں، دونوں نہیں: ورنہ ہر پلے دو بار گنا جائے گا۔ نجی سیشن آپ کی چلائی ہوئی چیزیں اس ایپ سے نہیں چھپاتا۔",
   "accountSettingsLastfmBadKey": "API key کے 32 حروف اور ہندسے ہوتے ہیں، 0 سے 9 اور a سے f: اسے Last.fm سے دوبارہ کاپی کریں",
   "accountSettingsLastfmBadSecret": "shared secret کے 32 حروف اور ہندسے ہوتے ہیں، 0 سے 9 اور a سے f: اسے Last.fm سے دوبارہ کاپی کریں",
   "accountSettingsLastfmConnectAgain": "دوبارہ کنیکٹ کریں",

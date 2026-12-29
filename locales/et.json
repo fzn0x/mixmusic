@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "katkesta Last.fm-i ühendus",
   "accountSettingsFinishSpotify": "Lõpeta sisselogimine oma brauseris",
   "accountSettingsLastfmAgain": "Skrobimise jätkamiseks ühenda uuesti.",
-  "accountSettingsLastfmApp": "Ka Androidi rakendus, mis skrobib seda, mida su seade esitab, saab saata MixMusicu lood Last.fm-i, ilma API-võtme ja Pro-ta. Kasuta kas seda või siinset ühendust, mitte mõlemat: muidu läheb iga esitus kaks korda arvesse.",
+  "accountSettingsLastfmApp": "Ka Androidi rakendus, mis skrobib seda, mida sinu seade esitab, saab saata MixMusicu lood Last.fm-i, ilma API-võtme ja Pro-ta. Kasuta kas seda või siinset ühendust, mitte mõlemat: muidu läheb iga esitus kaks korda arvesse. Privaatne seanss sinu esitusi selle rakenduse eest ei varja.",
   "accountSettingsLastfmBadKey": "API-võti on 32 tähte ja numbrit, 0 kuni 9 ja a kuni f: kopeeri see Last.fm-ist uuesti",
   "accountSettingsLastfmBadSecret": "jagatud saladus on 32 tähte ja numbrit, 0 kuni 9 ja a kuni f: kopeeri see Last.fm-ist uuesti",
   "accountSettingsLastfmConnectAgain": "ühenda uuesti",

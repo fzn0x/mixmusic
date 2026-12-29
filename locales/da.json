@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "afbryd forbindelsen til Last.fm",
   "accountSettingsFinishSpotify": "Afslut login i din browser",
   "accountSettingsLastfmAgain": "Opret forbindelse igen for at fortsætte med at scrobble.",
-  "accountSettingsLastfmApp": "En Android-app, der scrobbler det, din enhed afspiller, kan også sende sangene fra MixMusic til Last.fm, uden API-nøgle og uden Pro. Brug enten den eller en forbindelse her, ikke begge: ellers tæller hver afspilning to gange.",
+  "accountSettingsLastfmApp": "En Android-app, der scrobbler det, din enhed afspiller, kan også sende sangene fra MixMusic til Last.fm, uden API-nøgle og uden Pro. Brug enten den eller en forbindelse her, ikke begge: ellers tæller hver afspilning to gange. En privat session skjuler ikke dine afspilninger for den app.",
   "accountSettingsLastfmBadKey": "API-nøglen er 32 bogstaver og cifre, 0 til 9 og a til f: kopiér den igen fra Last.fm",
   "accountSettingsLastfmBadSecret": "den delte hemmelighed er 32 bogstaver og cifre, 0 til 9 og a til f: kopiér den igen fra Last.fm",
   "accountSettingsLastfmConnectAgain": "opret forbindelse igen",

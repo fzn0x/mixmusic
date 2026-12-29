@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "deconectează Last.fm",
   "accountSettingsFinishSpotify": "Termină conectarea în browser",
   "accountSettingsLastfmAgain": "Conectează-te din nou ca să continui scrobbling-ul.",
-  "accountSettingsLastfmApp": "Și o aplicație Android care face scrobbling pentru ce redă dispozitivul tău poate trimite melodiile din MixMusic la Last.fm, fără cheie API și fără Pro. Folosește fie acea aplicație, fie o conexiune aici, nu ambele: altfel fiecare redare s-ar număra de două ori.",
+  "accountSettingsLastfmApp": "Și o aplicație Android care face scrobbling pentru ce redă dispozitivul tău poate trimite melodiile din MixMusic la Last.fm, fără cheie API și fără Pro. Folosește fie acea aplicație, fie o conexiune aici, nu ambele: altfel fiecare redare s-ar număra de două ori. O sesiune privată nu ascunde redările tale de acea aplicație.",
   "accountSettingsLastfmBadKey": "cheia API are 32 de litere și cifre, de la 0 la 9 și de la a la f: copiaz-o din nou de pe Last.fm",
   "accountSettingsLastfmBadSecret": "secretul comun are 32 de litere și cifre, de la 0 la 9 și de la a la f: copiază-l din nou de pe Last.fm",
   "accountSettingsLastfmConnectAgain": "conectează-te din nou",

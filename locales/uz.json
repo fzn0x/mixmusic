@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "Last.fm ulanishini uzish",
   "accountSettingsFinishSpotify": "Brauzerda kirishni yakunlang",
   "accountSettingsLastfmAgain": "Skrobblashni davom ettirish uchun qayta ulang.",
-  "accountSettingsLastfmApp": "Qurilmangiz ijro etayotgan narsani skrobblaydigan Android ilovasi ham MixMusic qoʻshiqlarini API kalitisiz va Pro-siz Last.fm-ga yubora oladi. Yo oʻsha ilovadan, yo shu yerdagi ulanishdan foydalaning, ikkalasidan emas: aks holda har bir ijro ikki marta hisoblanadi.",
+  "accountSettingsLastfmApp": "Qurilmangiz ijro etayotgan narsani skrobblaydigan Android ilovasi ham MixMusic qoʻshiqlarini API kalitisiz va Pro-siz Last.fm-ga yubora oladi. Yo oʻsha ilovadan, yo shu yerdagi ulanishdan foydalaning, ikkalasidan emas: aks holda har bir ijro ikki marta hisoblanadi. Maxfiy seans tinglaganlaringizni oʻsha ilovadan yashirmaydi.",
   "accountSettingsLastfmBadKey": "API kaliti 32 ta harf va raqamdan iborat, 0 dan 9 gacha va a dan f gacha: uni Last.fm saytidan qayta nusxalang",
   "accountSettingsLastfmBadSecret": "shared secret 32 ta harf va raqamdan iborat, 0 dan 9 gacha va a dan f gacha: uni Last.fm saytidan qayta nusxalang",
   "accountSettingsLastfmConnectAgain": "qayta ulash",

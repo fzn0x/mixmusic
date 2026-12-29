@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "deskonektatu Last.fm",
   "accountSettingsFinishSpotify": "Amaitu saio-hasiera nabigatzailean",
   "accountSettingsLastfmAgain": "Konektatu berriro scrobbleak bidaltzen jarraitzeko.",
-  "accountSettingsLastfmApp": "Zure gailuak erreproduzitzen duenaren scrobbleak bidaltzen dituen Android aplikazio batek ere bidal ditzake MixMusic-eko abestiak Last.fm-era, API gakorik eta Pro-rik gabe. Erabili hori edo hemengo konexioa, ez biak: bestela erreprodukzio bakoitza bi aldiz zenbatuko litzateke.",
+  "accountSettingsLastfmApp": "Zure gailuak erreproduzitzen duenaren scrobbleak bidaltzen dituen Android aplikazio batek ere bidal ditzake MixMusic-eko abestiak Last.fm-era, API gakorik eta Pro-rik gabe. Erabili hori edo hemengo konexioa, ez biak: bestela erreprodukzio bakoitza bi aldiz zenbatuko litzateke. Saio pribatu batek ez dizkio zure erreprodukzioak aplikazio horri ezkutatzen.",
   "accountSettingsLastfmBadKey": "API gakoak 32 letra eta digitu ditu, 0tik 9ra eta a-tik f-ra: kopiatu berriro Last.fm-etik",
   "accountSettingsLastfmBadSecret": "sekretu partekatuak 32 letra eta digitu ditu, 0tik 9ra eta a-tik f-ra: kopiatu berriro Last.fm-etik",
   "accountSettingsLastfmConnectAgain": "konektatu berriro",

@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "desligar o Last.fm",
   "accountSettingsFinishSpotify": "Conclua o início de sessão no seu navegador",
   "accountSettingsLastfmAgain": "Ligue novamente para continuar a fazer scrobble.",
-  "accountSettingsLastfmApp": "Uma aplicação Android que faz scrobble do que o seu dispositivo reproduz também pode enviar as músicas do MixMusic para o Last.fm, sem chave de API e sem Pro. Utilize essa aplicação ou uma ligação aqui, não ambas: cada reprodução contaria duas vezes.",
+  "accountSettingsLastfmApp": "Uma aplicação Android que faz scrobble do que o seu dispositivo reproduz também pode enviar as músicas do MixMusic para o Last.fm, sem chave de API e sem Pro. Utilize essa aplicação ou uma ligação aqui, não ambas: cada reprodução contaria duas vezes. Uma sessão privada não esconde dessa aplicação o que ouve.",
   "accountSettingsLastfmBadKey": "a chave de API tem 32 letras e algarismos, de 0 a 9 e de a a f: copie-a novamente do Last.fm",
   "accountSettingsLastfmBadSecret": "o segredo partilhado tem 32 letras e algarismos, de 0 a 9 e de a a f: copie-o novamente do Last.fm",
   "accountSettingsLastfmConnectAgain": "ligar novamente",

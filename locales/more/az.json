@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "Last.fm'i ayır",
   "accountSettingsFinishSpotify": "Girişi brauzerinizdə tamamlayın",
   "accountSettingsLastfmAgain": "Skroblları davam etdirmək üçün yenidən qoşulun.",
-  "accountSettingsLastfmApp": "Cihazınızın oxutduqlarını skrobl edən Android tətbiqi də MixMusic mahnılarını API açarı və Pro olmadan Last.fm-ə göndərə bilər. Ya ondan, ya da buradakı bağlantıdan istifadə edin, hər ikisindən yox: əks halda hər oxutma iki dəfə sayılar.",
+  "accountSettingsLastfmApp": "Cihazınızın oxutduqlarını skrobl edən Android tətbiqi də MixMusic mahnılarını API açarı və Pro olmadan Last.fm'ə göndərə bilər. Ya ondan, ya da buradakı bağlantıdan istifadə edin, hər ikisindən yox: əks halda hər oxutma iki dəfə sayılar. Məxfi sessiya oxutduqlarınızı həmin tətbiqdən gizlətmir.",
   "accountSettingsLastfmBadKey": "API açarı 32 hərf və rəqəmdən ibarətdir, 0-dan 9-a və a-dan f-ə: onu Last.fm'dən yenidən kopyalayın",
   "accountSettingsLastfmBadSecret": "paylaşılan sirr 32 hərf və rəqəmdən ibarətdir, 0-dan 9-a və a-dan f-ə: onu Last.fm'dən yenidən kopyalayın",
   "accountSettingsLastfmConnectAgain": "yenidən qoşul",

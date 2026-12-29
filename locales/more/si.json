@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "Last.fm විසන්ධි කරන්න",
   "accountSettingsFinishSpotify": "ඔබේ බ්‍රව්සරයේ පුරනය අවසන් කරන්න",
   "accountSettingsLastfmAgain": "දිගටම ස්ක්‍රොබල් කිරීමට නැවත සම්බන්ධ වන්න.",
-  "accountSettingsLastfmApp": "ඔබේ උපාංගය වාදනය කරන දේ ස්ක්‍රොබල් කරන Android යෙදුමකටද API යතුරක් හා Pro නොමැතිව MixMusic හි ගීත Last.fm වෙත යැවිය හැක. එය හෝ මෙහි සම්බන්ධතාව භාවිත කරන්න, දෙකම නොවේ: එසේ නැතහොත් සෑම වාදනයක්ම දෙවරක් ගණන් ගැනේ.",
+  "accountSettingsLastfmApp": "ඔබේ උපාංගය වාදනය කරන දේ ස්ක්‍රොබල් කරන Android යෙදුමකටද API යතුරක් හා Pro නොමැතිව MixMusic හි ගීත Last.fm වෙත යැවිය හැක. එය හෝ මෙහි සම්බන්ධතාව භාවිත කරන්න, දෙකම නොවේ: එසේ නැතහොත් සෑම වාදනයක්ම දෙවරක් ගණන් ගැනේ. පුද්ගලික සැසියක් ඔබ වාදනය කරන දේ එම යෙදුමෙන් සඟවන්නේ නැත.",
   "accountSettingsLastfmBadKey": "API යතුර අකුරු සහ ඉලක්කම් 32කි, 0 සිට 9 දක්වා සහ a සිට f දක්වා: එය Last.fm වෙතින් නැවත පිටපත් කරන්න",
   "accountSettingsLastfmBadSecret": "shared secret අකුරු සහ ඉලක්කම් 32කි, 0 සිට 9 දක්වා සහ a සිට f දක්වා: එය Last.fm වෙතින් නැවත පිටපත් කරන්න",
   "accountSettingsLastfmConnectAgain": "නැවත සම්බන්ධ වන්න",

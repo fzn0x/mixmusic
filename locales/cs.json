@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "odpojit Last.fm",
   "accountSettingsFinishSpotify": "Dokončete přihlášení ve svém prohlížeči",
   "accountSettingsLastfmAgain": "Připojte se znovu, aby se scrobblování nepřerušilo.",
-  "accountSettingsLastfmApp": "Skladby z MixMusic může na Last.fm posílat i aplikace pro Android, která scrobbluje, co vaše zařízení přehrává, bez klíče API a bez Pro. Použijte buď ji, nebo připojení zde, ne obojí: každé přehrání by se počítalo dvakrát.",
+  "accountSettingsLastfmApp": "Skladby z MixMusic může na Last.fm posílat i aplikace pro Android, která scrobbluje, co vaše zařízení přehrává, bez klíče API a bez Pro. Použijte buď ji, nebo připojení zde, ne obojí: každé přehrání by se počítalo dvakrát. Soukromá relace před touto aplikací vaše přehrávání neskryje.",
   "accountSettingsLastfmBadKey": "klíč API má 32 písmen a číslic, 0 až 9 a a až f: zkopírujte ho z Last.fm znovu",
   "accountSettingsLastfmBadSecret": "sdílené tajemství má 32 písmen a číslic, 0 až 9 a a až f: zkopírujte ho z Last.fm znovu",
   "accountSettingsLastfmConnectAgain": "připojit znovu",

@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "Last.fm trennen",
   "accountSettingsFinishSpotify": "Schließe die Anmeldung im Browser ab",
   "accountSettingsLastfmAgain": "Verbinde dich erneut, um weiter zu scrobbeln.",
-  "accountSettingsLastfmApp": "Auch eine Android-App, die scrobbelt, was dein Gerät abspielt, kann die Songs von MixMusic an Last.fm senden, ohne API-Schlüssel und ohne Pro. Nutze entweder sie oder eine Verbindung hier, nicht beides: Sonst zählt jede Wiedergabe doppelt.",
+  "accountSettingsLastfmApp": "Auch eine Android-App, die scrobbelt, was dein Gerät abspielt, kann die Songs von MixMusic an Last.fm senden, ohne API-Schlüssel und ohne Pro. Nutze entweder sie oder eine Verbindung hier, nicht beides: Sonst zählt jede Wiedergabe doppelt. Eine private Sitzung verbirgt deine Wiedergaben nicht vor dieser App.",
   "accountSettingsLastfmBadKey": "der API-Schlüssel hat 32 Buchstaben und Ziffern, 0 bis 9 und a bis f: Kopiere ihn erneut von Last.fm",
   "accountSettingsLastfmBadSecret": "das Shared Secret hat 32 Buchstaben und Ziffern, 0 bis 9 und a bis f: Kopiere es erneut von Last.fm",
   "accountSettingsLastfmConnectAgain": "erneut verbinden",

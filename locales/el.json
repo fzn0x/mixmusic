@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "αποσύνδεση από το Last.fm",
   "accountSettingsFinishSpotify": "Ολοκληρώστε τη σύνδεση στο πρόγραμμα περιήγησής σας",
   "accountSettingsLastfmAgain": "Συνδεθείτε ξανά για να συνεχίσετε το scrobbling.",
-  "accountSettingsLastfmApp": "Και μια εφαρμογή Android που κάνει scrobble ό,τι παίζει η συσκευή σας μπορεί να στέλνει τα τραγούδια του MixMusic στο Last.fm, χωρίς κλειδί API και χωρίς Pro. Χρησιμοποιήστε είτε αυτήν είτε μια σύνδεση εδώ, όχι και τα δύο: αλλιώς κάθε αναπαραγωγή θα μετρά δύο φορές.",
+  "accountSettingsLastfmApp": "Και μια εφαρμογή Android που κάνει scrobble ό,τι παίζει η συσκευή σας μπορεί να στέλνει τα τραγούδια του MixMusic στο Last.fm, χωρίς κλειδί API και χωρίς Pro. Χρησιμοποιήστε είτε αυτήν είτε μια σύνδεση εδώ, όχι και τα δύο: αλλιώς κάθε αναπαραγωγή θα μετρά δύο φορές. Μια ιδιωτική συνεδρία δεν κρύβει τις αναπαραγωγές σας από αυτήν την εφαρμογή.",
   "accountSettingsLastfmBadKey": "το κλειδί API έχει 32 γράμματα και ψηφία, 0 έως 9 και a έως f: αντιγράψτε το ξανά από το Last.fm",
   "accountSettingsLastfmBadSecret": "το κοινό μυστικό έχει 32 γράμματα και ψηφία, 0 έως 9 και a έως f: αντιγράψτε το ξανά από το Last.fm",
   "accountSettingsLastfmConnectAgain": "νέα σύνδεση",

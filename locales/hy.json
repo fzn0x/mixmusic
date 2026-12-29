@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "անջատել Last.fm-ը",
   "accountSettingsFinishSpotify": "Ավարտեք մուտքը Ձեր դիտարկիչում",
   "accountSettingsLastfmAgain": "Կրկին միացեք՝ սքրոբլինգը շարունակելու համար։",
-  "accountSettingsLastfmApp": "Android-ի հավելվածը, որը սքրոբլ է անում այն, ինչ նվագարկում է ձեր սարքը, նույնպես կարող է MixMusic-ի երգերն ուղարկել Last.fm՝ առանց API բանալու և առանց Pro-ի։ Օգտագործեք կա՛մ դա, կա՛մ այստեղի կապը, ոչ թե երկուսն էլ. այլապես ամեն նվագարկում կհաշվվի երկու անգամ։",
+  "accountSettingsLastfmApp": "Android-ի հավելվածը, որը սքրոբլ է անում այն, ինչ նվագարկում է ձեր սարքը, նույնպես կարող է MixMusic-ի երգերն ուղարկել Last.fm՝ առանց API բանալու և առանց Pro-ի։ Օգտագործեք կա՛մ դա, կա՛մ այստեղի կապը, ոչ թե երկուսն էլ. այլապես ամեն նվագարկում կհաշվվի երկու անգամ։ Մասնավոր սեսիան ձեր նվագարկումները չի թաքցնում այդ հավելվածից։",
   "accountSettingsLastfmBadKey": "API բանալին 32 տառ և թվանշան է՝ 0-ից 9 և a-ից f. կրկին պատճենեք այն Last.fm-ից",
   "accountSettingsLastfmBadSecret": "ընդհանուր գաղտնիքը 32 տառ և թվանշան է՝ 0-ից 9 և a-ից f. կրկին պատճենեք այն Last.fm-ից",
   "accountSettingsLastfmConnectAgain": "կրկին միանալ",

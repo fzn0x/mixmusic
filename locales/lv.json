@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "atvienot Last.fm",
   "accountSettingsFinishSpotify": "Pabeidz pierakstīšanos savā pārlūkā",
   "accountSettingsLastfmAgain": "Savienojies vēlreiz, lai turpinātu skroblēt.",
-  "accountSettingsLastfmApp": "Arī Android lietotne, kas skroblē to, ko atskaņo tava ierīce, var sūtīt MixMusic dziesmas uz Last.fm bez API atslēgas un bez Pro. Izmanto vai nu to, vai savienojumu šeit, nevis abus: citādi katra atskaņošana tiktu skaitīta divreiz.",
+  "accountSettingsLastfmApp": "Arī Android lietotne, kas skroblē to, ko atskaņo tava ierīce, var sūtīt MixMusic dziesmas uz Last.fm bez API atslēgas un bez Pro. Izmanto vai nu to, vai savienojumu šeit, nevis abus: citādi katra atskaņošana tiktu skaitīta divreiz. Privātā sesija tavas atskaņošanas no šīs lietotnes neslēpj.",
   "accountSettingsLastfmBadKey": "API atslēga ir 32 burti un cipari, no 0 līdz 9 un no a līdz f: nokopē to no Last.fm vēlreiz",
   "accountSettingsLastfmBadSecret": "kopīgais noslēpums ir 32 burti un cipari, no 0 līdz 9 un no a līdz f: nokopē to no Last.fm vēlreiz",
   "accountSettingsLastfmConnectAgain": "savienoties vēlreiz",

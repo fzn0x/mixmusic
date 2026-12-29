@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "prekini vezu s Last.fm",
   "accountSettingsFinishSpotify": "Dovršite prijavu u pregledniku",
   "accountSettingsLastfmAgain": "Povežite se ponovno da nastavite scrobblati.",
-  "accountSettingsLastfmApp": "Aplikacija za Android koja scrobbla ono što vaš uređaj reproducira također može slati pjesme iz MixMusica na Last.fm, bez API ključa i bez Pro članstva. Koristite nju ili vezu ovdje, ne oboje: inače se svaka reprodukcija broji dvaput.",
+  "accountSettingsLastfmApp": "Aplikacija za Android koja scrobbla ono što vaš uređaj reproducira također može slati pjesme iz MixMusica na Last.fm, bez API ključa i bez Pro članstva. Koristite nju ili vezu ovdje, ne oboje: inače se svaka reprodukcija broji dvaput. Privatna sesija ne skriva vaše reprodukcije od te aplikacije.",
   "accountSettingsLastfmBadKey": "API ključ ima 32 slova i znamenke, od 0 do 9 i od a do f: ponovno ga kopirajte s Last.fm",
   "accountSettingsLastfmBadSecret": "zajednička tajna ima 32 slova i znamenke, od 0 do 9 i od a do f: ponovno je kopirajte s Last.fm",
   "accountSettingsLastfmConnectAgain": "poveži ponovno",

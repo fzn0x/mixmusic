@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "ផ្ដាច់ Last.fm",
   "accountSettingsFinishSpotify": "បញ្ចប់ការចូលនៅក្នុងកម្មវិធីរុករករបស់អ្នក",
   "accountSettingsLastfmAgain": "ភ្ជាប់ម្ដងទៀតដើម្បីបន្តស្ក្រប់ប៊ល។",
-  "accountSettingsLastfmApp": "កម្មវិធី Android ដែលស្ក្រប់ប៊លអ្វីដែលឧបករណ៍របស់អ្នកចាក់ ក៏អាចផ្ញើចម្រៀងរបស់ MixMusic ទៅ Last.fm បានដែរ ដោយមិនចាំបាច់មានសោ API ឬ Pro ឡើយ។ ប្រើកម្មវិធីនោះ ឬការភ្ជាប់នៅទីនេះ កុំប្រើទាំងពីរ៖ បើមិនដូច្នេះទេ ការចាក់នីមួយៗនឹងត្រូវរាប់ពីរដង។",
+  "accountSettingsLastfmApp": "កម្មវិធី Android ដែលស្ក្រប់ប៊លអ្វីដែលឧបករណ៍របស់អ្នកចាក់ ក៏អាចផ្ញើចម្រៀងរបស់ MixMusic ទៅ Last.fm បានដែរ ដោយមិនចាំបាច់មានសោ API ឬ Pro ឡើយ។ ប្រើកម្មវិធីនោះ ឬការភ្ជាប់នៅទីនេះ កុំប្រើទាំងពីរ៖ បើមិនដូច្នេះទេ ការចាក់នីមួយៗនឹងត្រូវរាប់ពីរដង។ វគ្គឯកជនមិនលាក់អ្វីដែលអ្នកចាក់ពីកម្មវិធីនោះទេ។",
   "accountSettingsLastfmBadKey": "សោ API មានអក្សរ និងលេខ 32 តួ ពី 0 ដល់ 9 និងពី a ដល់ f៖ ចម្លងវាម្ដងទៀតពី Last.fm",
   "accountSettingsLastfmBadSecret": "Shared secret មានអក្សរ និងលេខ 32 តួ ពី 0 ដល់ 9 និងពី a ដល់ f៖ ចម្លងវាម្ដងទៀតពី Last.fm",
   "accountSettingsLastfmConnectAgain": "ភ្ជាប់ម្ដងទៀត",

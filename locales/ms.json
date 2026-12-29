@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "putuskan sambungan Last.fm",
   "accountSettingsFinishSpotify": "Selesaikan log masuk dalam pelayar anda",
   "accountSettingsLastfmAgain": "Sambung semula untuk terus membuat scrobble.",
-  "accountSettingsLastfmApp": "Aplikasi Android yang membuat scrobble bagi apa yang dimainkan peranti anda juga boleh menghantar lagu MixMusic ke Last.fm, tanpa kunci API dan tanpa Pro. Gunakan aplikasi itu atau sambungan di sini, bukan kedua-duanya: setiap main balik akan dikira dua kali.",
+  "accountSettingsLastfmApp": "Aplikasi Android yang membuat scrobble bagi apa yang dimainkan peranti anda juga boleh menghantar lagu MixMusic ke Last.fm, tanpa kunci API dan tanpa Pro. Gunakan aplikasi itu atau sambungan di sini, bukan kedua-duanya: jika tidak, setiap main balik akan dikira dua kali. Sesi peribadi tidak menyembunyikan main balik anda daripada aplikasi itu.",
   "accountSettingsLastfmBadKey": "kunci API terdiri daripada 32 huruf dan digit, 0 hingga 9 dan a hingga f: salin semula dari Last.fm",
   "accountSettingsLastfmBadSecret": "rahsia kongsi terdiri daripada 32 huruf dan digit, 0 hingga 9 dan a hingga f: salin semula dari Last.fm",
   "accountSettingsLastfmConnectAgain": "sambung semula",

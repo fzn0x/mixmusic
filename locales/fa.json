@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "قطع اتصال Last.fm",
   "accountSettingsFinishSpotify": "ورود را در مرورگر خود کامل کنید",
   "accountSettingsLastfmAgain": "برای ادامهٔ اسکراب دوباره متصل شوید.",
-  "accountSettingsLastfmApp": "یک برنامهٔ Android که هرچه دستگاه شما پخش می‌کند را اسکراب می‌کند هم می‌تواند آهنگ‌های MixMusic را به Last.fm بفرستد، بدون کلید API و بدون Pro. یا از آن استفاده کنید یا از اتصال همین‌جا، نه هر دو: وگرنه هر پخش دو بار شمرده می‌شود.",
+  "accountSettingsLastfmApp": "یک برنامهٔ Android که هرچه دستگاه شما پخش می‌کند را اسکراب می‌کند هم می‌تواند آهنگ‌های MixMusic را به Last.fm بفرستد، بدون کلید API و بدون Pro. یا از آن استفاده کنید یا از اتصال همین‌جا، نه هر دو: وگرنه هر پخش دو بار شمرده می‌شود. جلسهٔ خصوصی پخش‌های شما را از آن برنامه پنهان نمی‌کند.",
   "accountSettingsLastfmBadKey": "کلید API از ۳۲ حرف و رقم است، 0 تا 9 و a تا f: آن را دوباره از Last.fm کپی کنید",
   "accountSettingsLastfmBadSecret": "راز مشترک از ۳۲ حرف و رقم است، 0 تا 9 و a تا f: آن را دوباره از Last.fm کپی کنید",
   "accountSettingsLastfmConnectAgain": "اتصال دوباره",

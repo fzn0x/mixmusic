@@ -86,15 +86,18 @@ func TestLastfmFormGuide(t *testing.T) {
 // Android alone, and the settings' search finds the form by them there
 // (#1842).
 func TestLastfmAppOnAndroid(t *testing.T) {
-	const note, q = "An Android app that scrobbles what your device plays", "android app that scrobbles"
+	const note, private, q = "An Android app that scrobbles what your device plays", "A private session doesn't hide your plays from that app.", "android app that scrobbles"
 	for _, goos := range []string{"android", "ios", "windows"} {
 		t.Run(goos, func(t *testing.T) {
 			was := deviceOS
 			deviceOS = goos
 			t.Cleanup(func() { deviceOS = was })
 			_, texts := showAccounts(t, app.AccountsStatus{})
-			if got := texts(); strings.Contains(got, note) != (goos == "android") {
-				t.Errorf("the Last.fm form: %q", got)
+			got := texts()
+			for _, say := range []string{note, private} {
+				if strings.Contains(got, say) != (goos == "android") {
+					t.Errorf("the Last.fm form, %q: %q", say, got)
+				}
 			}
 			if none := slices.Contains(paneTexts(t, newTestShell(t), settingsPath("", q)), locales.SettingsNoMatch(q)); none == (goos == "android") {
 				t.Errorf("searching %q finds nothing: %v", q, none)

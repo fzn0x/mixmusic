@@ -65,7 +65,7 @@
   "accountSettingsDisconnectAskTitle": "desconnecta Last.fm",
   "accountSettingsFinishSpotify": "Acaba d’iniciar la sessió al navegador",
   "accountSettingsLastfmAgain": "Torna a connectar per continuar fent scrobbles.",
-  "accountSettingsLastfmApp": "Una aplicació d’Android que faci scrobbles del que reprodueix el teu dispositiu també pot enviar les cançons de MixMusic a Last.fm, sense clau d’API ni Pro. Fes servir l’aplicació o la connexió d’aquí, no totes dues: cada reproducció comptaria dues vegades.",
+  "accountSettingsLastfmApp": "Una aplicació d’Android que faci scrobbles del que reprodueix el teu dispositiu també pot enviar les cançons de MixMusic a Last.fm, sense clau d’API ni Pro. Fes servir l’aplicació o la connexió d’aquí, no totes dues: cada reproducció comptaria dues vegades. Una sessió privada no amaga les teves reproduccions a aquesta aplicació.",
   "accountSettingsLastfmBadKey": "la clau d’API té 32 lletres i xifres, del 0 al 9 i de la a a la f: torna-la a copiar de Last.fm",
   "accountSettingsLastfmBadSecret": "el secret compartit té 32 lletres i xifres, del 0 al 9 i de la a a la f: torna’l a copiar de Last.fm",
   "accountSettingsLastfmConnectAgain": "torna a connectar",

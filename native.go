@@ -1084,6 +1084,12 @@ func (s *shell) open(target string) {
 	}
 	if u, err := url.Parse(target); err == nil && u.Path == "/search" {
 		s.query = u.Query().Get("q")
+		if s.searchIn != nil {
+			// With the caret at its end, where the box has the focus.
+			s.searchIn.ReplaceText(0, 1<<30, s.query)
+		}
+		s.boxHolds(s.query)
+		s.queryTyped.Set(s.query)
 	}
 	s.navigate(target)
 }

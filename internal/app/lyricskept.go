@@ -46,6 +46,9 @@ type keptFile struct {
 	Track  string         `json:"track"`
 	Lyrics *lyrics.Lyrics `json:"lyrics,omitempty"`
 	None   bool           `json:"none,omitempty"`
+	// ToTime is set of a music video's lyrics that were still to be timed
+	// to it (lyricsvideo.go), which are looked up again.
+	ToTime bool `json:"toTime,omitempty"`
 }
 
 // keptVideo is the video whose audio plays t, as the downloads, YouTube
@@ -89,19 +92,26 @@ func readKept(path string) (keptFile, bool) {
 // keptLyrics returns the lyrics kept of t: those beside its download,
 // else those of its record in the cache.
 func (a *App) keptLyrics(t media.Track) (lyrics.Lyrics, bool) {
+	l, _, ok := a.keptToTime(t)
+	return l, ok
+}
+
+// keptToTime is keptLyrics that tells whether they are a music video's that
+// were still to be timed to it. Files of before ToTime tell by their note.
+func (a *App) keptToTime(t media.Track) (l lyrics.Lyrics, toTime, ok bool) {
 	video := a.keptVideo(t)
 	if video == "" {
-		return lyrics.Lyrics{}, false
+		return lyrics.Lyrics{}, false, false
 	}
 	if path, ok := a.downloads.Snapshot().LyricsFile(video); ok {
 		if f, ok := readKept(path); ok && f.Lyrics != nil {
-			return *f.Lyrics, true
+			return *f.Lyrics, f.ToTime || t.Video && f.Lyrics.Note == timingNote(), true
 		}
 	}
 	if r, ok := a.record(video); ok && r.Lyrics != nil {
-		return *r.Lyrics, true
+		return *r.Lyrics, r.ToTime || t.Video && r.Lyrics.Note == timingNote(), true
 	}
-	return lyrics.Lyrics{}, false
+	return lyrics.Lyrics{}, false, false
 }
 
 // keepLyrics keeps l, t's lyrics, as found: nil when its sources had none.
@@ -112,11 +122,12 @@ func (a *App) keepLyrics(t media.Track, video string, l *lyrics.Lyrics) bool {
 	if video == "" {
 		return false
 	}
+	toTime := l != nil && t.Video && (l.Note == timingNote() || a.timingHeld(t.ID))
 	if path, ok := a.downloads.Snapshot().LyricsFile(video); ok {
-		if was, ok := readKept(path); ok && sameKept(was, t, l) {
+		if was, ok := readKept(path); ok && (l == nil || was.ToTime == toTime) && sameKept(was, t, l) {
 			return true
 		}
-		data, err := json.Marshal(keptFile{Track: t.ID, Lyrics: l, None: l == nil})
+		data, err := json.Marshal(keptFile{Track: t.ID, Lyrics: l, None: l == nil, ToTime: toTime})
 		if err != nil {
 			return false
 		}
@@ -139,10 +150,10 @@ func (a *App) keepLyrics(t media.Track, video string, l *lyrics.Lyrics) bool {
 	if l == nil && (r.NoLyrics || r.Lyrics != nil) {
 		return true // lyrics found before stay
 	}
-	if l != nil && r.Lyrics != nil && sameLyrics(*r.Lyrics, *l) {
+	if l != nil && r.Lyrics != nil && r.ToTime == toTime && sameLyrics(*r.Lyrics, *l) {
 		return true
 	}
-	r.Lyrics, r.NoLyrics = l, l == nil
+	r.Lyrics, r.NoLyrics, r.ToTime = l, l == nil, toTime
 	a.writeRecord(video, r)
 	return true
 }
@@ -182,24 +193,41 @@ func (a *App) keepLoaded(t media.Track, l lyrics.Lyrics) {
 }
 
 // keptOrOnline returns the lyrics kept of track, before the network's
-// (onlineLyrics), which are kept as they load.
+// (onlineLyrics), which are kept as they load. A music video's that were
+// still to be timed to it are looked up again, to show timed. They stand in
+// where that fails, or finds only plain lyrics elsewhere, as their source is
+// out of reach, and offline they show at once.
 func (c *Catalog) keptOrOnline(ctx context.Context, track media.Track, asked *lyricsAsked) (lyrics.Lyrics, error) {
-	if l, ok := c.a.keptLyrics(track); ok {
-		return l, nil
+	kept, toTime, ok := c.a.keptToTime(track)
+	if ok && (!toTime || c.a.offline()) {
+		return kept, nil
 	}
+	seen := c.a.timingSeen(ctx, track)
 	l, err := c.onlineLyrics(ctx, track, asked)
+	if ok && (err != nil || !l.Synced && l.Source != kept.Source) {
+		return kept, nil
+	}
 	if err == nil {
-		c.a.keepLoaded(track, l)
+		c.a.keepSettled(track, l, seen)
 	}
 	return l, err
 }
 
-// keptPick returns l, the lyrics the listener picked for track, which are
-// kept as they load, or, when they couldn't load, as offline, those kept
-// of it.
-func (c *Catalog) keptPick(track media.Track, l lyrics.Lyrics, err error) (lyrics.Lyrics, error) {
+// keepSettled is keepLoaded for lyrics looked up since the timing's version
+// was seen, but a music video's that change as it is timed (lyricsStay),
+// which would show at its song's times from then on.
+func (a *App) keepSettled(t media.Track, l lyrics.Lyrics, seen int64) {
+	if !t.Video || a.lyricsStay(t.ID, seen) {
+		a.keepLoaded(t, l)
+	}
+}
+
+// keptPick returns l, the lyrics the listener picked for track, looked up
+// since the timing's version was seen, which are kept as they load, or,
+// when they couldn't load, as offline, those kept of it.
+func (c *Catalog) keptPick(track media.Track, l lyrics.Lyrics, err error, seen int64) (lyrics.Lyrics, error) {
 	if err == nil {
-		c.a.keepLoaded(track, l)
+		c.a.keepSettled(track, l, seen)
 		return l, nil
 	}
 	if !errors.Is(err, lyrics.ErrNotFound) {
@@ -332,7 +360,7 @@ func (a *App) downloadDone(t media.Track, video string) {
 	if a.lyricsKept(video) {
 		return
 	}
-	if r, ok := a.record(video); ok && r.Lyrics != nil && a.keepLyrics(t, video, r.Lyrics) {
+	if r, ok := a.record(video); ok && r.Lyrics != nil && !r.ToTime && a.keepLyrics(t, video, r.Lyrics) {
 		return
 	}
 	a.keepLyricsOf(t, video)

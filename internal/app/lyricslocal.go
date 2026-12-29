@@ -36,8 +36,9 @@ func (c *Catalog) Lyrics(ctx context.Context, track media.Track) (lyrics.Lyrics,
 	if track.Source == media.SourceRadio {
 		return c.radioLyrics(ctx, track)
 	}
+	seen := c.a.timingSeen(ctx, track)
 	if l, ok, err := c.pickedLyrics(ctx, track); ok {
-		return c.keptPick(track, l, err)
+		return c.keptPick(track, l, err, seen)
 	}
 	asked := c.askedOf(track, c.a.settings.Get().Lyrics)
 	local, ok := c.localLyrics(track)

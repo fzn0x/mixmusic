@@ -38,6 +38,8 @@ type talkBack struct {
 	// rowsPress is set where something presses them, though they never take the
 	// focus.
 	rowsPress bool
+	// past is set for VoiceOver, which goes on to what is past the edge.
+	past bool
 }
 
 // readWith has the window of s follow a screen reader.
@@ -65,21 +67,118 @@ func (r *talkBack) onlyHolds(a ui.AccessInfo) bool {
 	return !a.Focusable
 }
 
-// shown are the elements it goes to, in order: those that show, but for groups
-// without a name, which MyGo leaves out.
+// shown are the elements it goes to, in order: those that show, and for VoiceOver
+// all there are, but for those that hold others without a name, which MyGo leaves
+// out.
 func (r *talkBack) shown() []ui.AccessInfo {
 	return slices.DeleteFunc(r.tt.AccessAll(), func(a ui.AccessInfo) bool {
-		return a.Role == ui.RoleGroup && a.Name == "" && a.Value == "" || a.Bounds.W <= 0 || a.Bounds.H <= 0
+		switch a.Role {
+		case ui.RoleGroup, ui.RoleScroll, ui.RoleList, ui.RoleListBox, ui.RolePopup, ui.RoleMenu:
+			if a.Name == "" && a.Value == "" {
+				return true
+			}
+		}
+		return !r.past && (a.Bounds.W <= 0 || a.Bounds.H <= 0)
 	})
+}
+
+// aloud is the elements as MyGo tells VoiceOver of them, with what the module's
+// Swift reads from each.
+type aloud struct {
+	all []ui.AccessInfo
+	// holds are those that only hold others, and scrolls those that something
+	// scrolls: one that is off, of which MyGo doesn't tell that, scrolls with
+	// those around it.
+	holds, scrolls []bool
+}
+
+func (r *talkBack) hears() aloud {
+	at := map[uint64]ui.AccessInfo{}
+	for _, a := range r.tt.AccessAll() {
+		at[a.ID] = a
+	}
+	in := func(a ui.AccessInfo) bool {
+		for up, ok := at[a.ParentID]; ok; up, ok = at[up.ParentID] {
+			// The list that scrolls, or the page, as large as its scroller, which
+			// isn't among them.
+			if slices.ContainsFunc(r.s.read.rooms, func(o readRoom) bool { return o.box.Bounds() == up.UnclippedBounds }) {
+				return true
+			}
+		}
+		return false
+	}
+	// MyGo tells it of every link in a text, whose ID has the text's as its lower
+	// half: the Swift asks the text.
+	told := func(a ui.AccessInfo) bool { return in(a) || a.ID>>61 == 1 }
+	asks := func(a ui.AccessInfo) bool {
+		if text, ok := at[a.ID&0xffffffff]; ok && a.ID>>61 == 1 {
+			a = text
+		}
+		return told(a)
+	}
+	w := aloud{all: r.shown()}
+	on := func(a ui.AccessInfo) bool { return !a.Disabled }
+	for i, a := range w.all {
+		scrolls := on(a) && asks(a)
+		if !on(a) {
+			before, after := i-1, i+slices.IndexFunc(w.all[i:], on)
+			for before >= 0 && !on(w.all[before]) {
+				before--
+			}
+			scrolls = before >= 0 && after >= i && asks(w.all[before]) && asks(w.all[after])
+		}
+		w.holds, w.scrolls = append(w.holds, on(a) && r.onlyHolds(a)), append(w.scrolls, scrolls)
+	}
+	return w
+}
+
+// part is where the part of the window that holds the element at i shows it.
+func (w aloud) part(i int) (box ui.Rect, at int) {
+	for at = i - 1; at >= 0; at-- {
+		if w.holds[at] && !w.scrolls[at] {
+			return w.all[at].UnclippedBounds, at
+		}
+	}
+	return ui.Rect{}, -1
+}
+
+// finger is what VoiceOver finds at p, or -1, as the Swift has it.
+func (w aloud) finger(p ui.Point) int {
+	for i := len(w.all) - 1; i >= 0; i-- {
+		if !w.all[i].UnclippedBounds.Contains(p) {
+			continue
+		}
+		if !w.scrolls[i] {
+			return i
+		}
+		box, part := w.part(i)
+		if part >= 0 && !box.Contains(p) {
+			continue
+		}
+		for over := i - 1; over > part; over-- {
+			row := w.all[over].Role == ui.RoleListItem || w.all[over].Role == ui.RoleRow
+			if !w.holds[over] && !row && !w.scrolls[over] && w.all[over].UnclippedBounds.Contains(p) {
+				return over
+			}
+		}
+		return i
+	}
+	return -1
 }
 
 // goTo has it go to a, and the window along with it.
 func (r *talkBack) goTo(a ui.AccessInfo) {
 	r.at = a.ID
 	b := a.UnclippedBounds
-	r.s.update(func() {
-		r.s.readerWent(phoneaccess.Stop{X: float64(b.X), Y: float64(b.Y), W: float64(b.W), H: float64(b.H), Holds: r.onlyHolds(a)})
-	})
+	to := phoneaccess.Stop{X: float64(b.X), Y: float64(b.Y), W: float64(b.W), H: float64(b.H), Holds: r.onlyHolds(a)}
+	if r.past {
+		w := r.hears()
+		if i := slices.IndexFunc(w.all, func(o ui.AccessInfo) bool { return o.ID == a.ID }); i >= 0 {
+			box, _ := w.part(i)
+			to.Still, to.Part = !w.scrolls[i], phoneaccess.Box{X: float64(box.X), Y: float64(box.Y), W: float64(box.W), H: float64(box.H)}
+		}
+	}
+	r.s.update(func() { r.s.readerWent(to) })
 	drain(r.s)
 	r.tt.Advance(time.Second)
 }

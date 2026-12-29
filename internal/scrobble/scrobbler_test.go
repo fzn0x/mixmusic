@@ -415,6 +415,27 @@ func TestScrobblerStopsWhenTheSessionExpires(t *testing.T) {
 	wantQueue(t, s)
 }
 
+// TestScrobblerTriesAgain gives the key that was refused again, as once the
+// user sorted out their account: the track that plays, whose update the
+// service refused, is announced again.
+func TestScrobblerTriesAgain(t *testing.T) {
+	api := &fakeAPI{errs: []error{ErrKeyRefused}}
+	s := New(api, "SK", Options{})
+	p := newPlayer(s)
+	p.load("a", song("A", 3*time.Minute))
+	if err := s.Send(context.Background()); !errors.Is(err, ErrKeyRefused) {
+		t.Fatalf("Send = %v", err)
+	}
+	s.SetSession("SK")
+	if !p.observe() {
+		t.Error("the playing track has nothing to send")
+	}
+	if err := s.Send(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	api.wantCalls(t, "nowPlaying SK A", "nowPlaying SK A")
+}
+
 // TestScrobblerDiscard drops what waits, and saves that.
 func TestScrobblerDiscard(t *testing.T) {
 	s := New(&fakeAPI{}, "SK", Options{})

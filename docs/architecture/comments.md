@@ -1,7 +1,8 @@
 # The comments
 
 The comments of the track that plays show in a side panel, beside the
-lyrics and Up next, and the likes of a track's video in Track info (#585).
+lyrics and Up next, and the likes, credits and concerts of a track's video in
+Track info (#585, #1815).
 They are YouTube's, read from its website as a visitor, signed out:
 MixMusic reads comments only, and posts no comment, reply or vote as the
 user's account. YouTube documents none of it.

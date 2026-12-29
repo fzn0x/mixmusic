@@ -253,6 +253,25 @@ func TestHeadingsOfUpNext(t *testing.T) {
 	if got := s.p.State().Volume; got != volume {
 		t.Errorf("the arrows set the volume to %v", got)
 	}
+
+	// The window made again, as for a new look, leaves the focus on the heading.
+	if got := toPrevious(s, tt); got != "" && got != now {
+		toNext(s, tt)
+	}
+	for i := 0; headingRead(tt) != now && i < 20; i++ {
+		toNext(s, tt)
+	}
+	s.layout.Set(s.layout.Peek() + 1)
+	drain(s)
+	settle(tt)
+	if in, _ := controlFocused(tt); in.Name != now {
+		t.Errorf("with the window made again, the focus goes from %q to %q", now, in.Name)
+	}
+	// A click on it leaves the arrows to the window.
+	in, _ := controlFocused(tt)
+	tt.ClickAt(middleOf(in))
+	typeIn(s, tt, 0, ui.KeyDown, "")
+	s.settle(t, func(st player.State) bool { return st.Volume < volume })
 }
 
 // controlFocused is the control that has the focus.
@@ -341,6 +360,9 @@ func TestHeadingKeysWait(t *testing.T) {
 
 	click(t, s, tt, "Speed")
 	settle(tt)
+	if got := toNext(s, tt); got != "" {
+		t.Errorf("from the button of a popover open, H goes to %q behind it", got)
+	}
 	typeIn(s, tt, 0, ui.KeyTab, "")
 	in, ok := controlFocused(tt)
 	if !ok || in.Role != ui.RoleMenuItemRadio {
@@ -457,9 +479,11 @@ func TestYouTubesKeys(t *testing.T) {
 	installPlugin(t, s, "keyed", `
 export default function activate(api) {
   api.commands.register({ id: "k", title: "a key of its own", shortcut: "K", run() { api.ui.toast("the plugin ran") } });
+  api.ui.toast("the plugin is ready");
 }`, nil)
 	runPlugins(t, s, "keyed")
-	until(t, s, tt, "the plugin's command", func() bool { return s.pluginHas("K") })
+	// Told after the command, which the window has the keys of then.
+	until(t, s, tt, "the plugin's command", func() bool { return tt.HasText("the plugin is ready") })
 	settle(tt)
 	if got := s.shortcutsLabel(toggle); got != "Space" {
 		t.Errorf("with K a plugin's, Play or pause shows %q", got)

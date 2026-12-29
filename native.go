@@ -713,6 +713,7 @@ func (s *shell) follow(stop ...func()) {
 		s.svc.Downloads.OnNetwork(func(online bool) { s.update(func() { s.followNetwork(online) }) }),
 		s.followListChecks(),
 		mygo.Theme.OnUpdated(func() { s.update(s.restyle) }),
+		func() { delete(headsHeld, s.heads.in) },
 	)
 	s.stop = append(s.stop, stop...)
 	s.win.OnClosed(func() {

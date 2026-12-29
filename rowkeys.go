@@ -99,8 +99,9 @@ func (s *shell) rowStops(name string, rows func() []string, height float32) *row
 	if was := s.rowsLast; was != nil && was.name == name && was.visit == n.visit {
 		n.at, n.seen, n.shown, n.keyed = was.at, was.seen, was.shown, was.keyed
 		to := n.place()
-		// The user may have gone on to something else meanwhile.
-		if was.inside && !(was.gone && s.focusIn != nil && ui.Untrack(s.focusIn)) {
+		// The user may have gone on to something else meanwhile, as to a heading
+		// of the list, which keeps the focus (headsHeld).
+		if was.inside && !headsHeld[n.c] && !(was.gone && s.focusIn != nil && ui.Untrack(s.focusIn)) {
 			if to < 0 {
 				to = n.near(was.at)
 			}
@@ -427,10 +428,11 @@ func (n *rowStops) next(i, by int) int {
 
 // fromHeading goes from a heading of the list that has the focus (toHeading) to
 // the row under it, by Tab, which would leave the list, or Down, and to the row
-// above it by Up. It reports whether it took the key.
+// above it by Up. It reports whether it took the key. A click on a heading
+// leaves the arrows to the window, as one on a row does.
 func (n *rowStops) fromHeading(ev ui.KeyEvent) bool {
 	h := headingFocused()
-	if h == nil || ev.Mods != 0 || ev.Key != ui.KeyTab && ev.Key != ui.KeyDown && ev.Key != ui.KeyUp {
+	if h == nil || ev.Mods != 0 || ev.Key != ui.KeyTab && (ev.Key != ui.KeyDown && ev.Key != ui.KeyUp || !ui.Untrack(h.el.FocusVisible)) {
 		return false
 	}
 	y, keys := h.el.LayoutBounds().Y, n.keys()

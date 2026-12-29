@@ -64,9 +64,23 @@ func headsLaidOut() {
 }
 
 // headKeys is what the keys that go from heading to heading go by: the player
-// bar, the side panel, and the control that had the focus as it took a key
-// (notesPlace, pointerKey).
-type headKeys struct{ bar, panel, on ui.Element }
+// bar, the side panel, the control that had the focus as it took a key
+// (notesPlace, pointerKey), what tells that a popover is open (overHeads), and
+// the window they last went to one in.
+type headKeys struct {
+	bar, panel, on ui.Element
+	over           []*ui.Signal[bool]
+	in             *ui.Context
+}
+
+// overHeads has the keys that go from heading to heading leave the focus while
+// open, a popover's, is set: in it, or on its button.
+func (s *shell) overHeads(open *ui.Signal[bool]) {
+	s.heads.over = append(s.heads.over, open)
+	ui.OnCleanup(func() {
+		s.heads.over = slices.DeleteFunc(s.heads.over, func(o *ui.Signal[bool]) bool { return o == open })
+	})
+}
 
 // The parts of the window, in the order the keys go through their headings.
 const (
@@ -93,10 +107,13 @@ func (s *shell) toHeading(way int) {
 	if s.stageOpen().Peek() {
 		return // the full-screen lyrics have none, and cover the window's
 	}
+	if slices.ContainsFunc(s.heads.over, (*ui.Signal[bool]).Peek) {
+		return
+	}
 	c := ui.Current()
 	if c.FocusInOverlay() {
-		// The command palette's gives the focus back as it closes. Another, as the
-		// player bar's volume, stays open and keeps it.
+		// The command palette's gives the focus back as it closes. Another that
+		// stays open keeps it.
 		c.Post(func() {
 			if !c.FocusInOverlay() {
 				s.stepHeading(way)
@@ -129,7 +146,8 @@ func (s *shell) stepHeading(way int) {
 		h := heads[at].el.TabStop(false)
 		s.focusOn(h, ui.FocusOptions{FocusVisible: true})
 		if h.Focused() {
-			headsHeld[ui.Current()] = true
+			s.heads.in = ui.Current()
+			headsHeld[s.heads.in] = true
 			return
 		}
 		at += way

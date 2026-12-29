@@ -130,7 +130,7 @@ const config = defineConfig({
     certificate: process.env.WINDOWS_CERTIFICATE_FILE || undefined,
   },
   linux: {
-    comment: "Spotify and YouTube Music in one customizable player",
+    comment: "Spotify, YouTube Music, your own music and radio in one player",
     categories: ["AudioVideo", "Audio", "Player"],
     command: "mixmusic",
     // MixMusic plays through PulseAudio, which PipeWire serves too, or

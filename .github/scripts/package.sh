@@ -103,7 +103,7 @@ for dir in "${linux[@]}"; do
 		echo "version: $v"
 		echo "release: 1"
 		echo "maintainer: MixMusic contributors"
-		echo "description: Spotify and YouTube Music in one customizable player"
+		echo "description: Spotify, YouTube Music, your own music and radio in one player"
 		echo "homepage: https://github.com/fzn0x/mixmusic"
 		echo "license: MIT"
 		echo "depends: ['(gtk4 >= 4.14 or libgtk-4-1 >= 4.14)', webkitgtk6.0, '(pulseaudio-libs or alsa-lib)']"

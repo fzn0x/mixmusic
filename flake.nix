@@ -1,5 +1,5 @@
 {
-  description = "MixMusic: Spotify and YouTube Music in one customizable desktop player";
+  description = "MixMusic: Spotify, YouTube Music, your own music and radio in one player";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 

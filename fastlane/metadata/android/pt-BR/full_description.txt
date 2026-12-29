@@ -5,12 +5,14 @@ O MixMusic toca YouTube Music e Spotify em um só app, com uma busca, uma fila e
 • Podcasts, rádio pela internet, as músicas do seu celular e o seu próprio servidor de música: Navidrome, outros servidores Subsonic ou Jellyfin
 • Downloads, para ouvir offline
 • Crossfade, volume uniforme, equalizador de 10 bandas e timer de sono
+• Qualidade do áudio à sua escolha, e outra nos dados móveis
 • A música continua com a tela bloqueada, com controles na tela de bloqueio e na notificação
 • Transmissão para dispositivos Chromecast, DLNA e FCast
 
 <b>Letras e visual</b>
 • Letras sincronizadas, com tradução
 • Temas claros e escuros, e outros feitos pela comunidade
+• Alto contraste, texto de até 200% e todos os botões com nome para leitores de tela
 • Mais de 60 idiomas
 
 <b>Spotify</b>

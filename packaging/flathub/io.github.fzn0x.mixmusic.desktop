@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=MixMusic
-Comment=Spotify and YouTube Music in one customizable player
+Comment=Spotify, YouTube Music, your own music and radio in one player
 Exec=mixmusic %U
 Icon=io.github.fzn0x.mixmusic
 Categories=AudioVideo;Audio;Player;

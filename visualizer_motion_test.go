@@ -12,7 +12,7 @@ import (
 func TestVisualizerReducedMotion(t *testing.T) {
 	track := musicVideo()
 	s, tt, _, _ := videoShell(t, track)
-	click(t, s, tt, "Show the cover")
+	showCover(s, tt)
 	tt.Advance(time.Second)
 	if _, ok := tt.Find("Visualizer"); !ok {
 		t.Fatal("no visualizer over the cover")

@@ -264,6 +264,13 @@ func squareVideoKey(s *shell, track media.Track) string {
 	return videoKey(track.ID, 0, pw, ph)
 }
 
+// showCover turns the picture of music videos off, as the command does.
+func showCover(s *shell, tt *ui.Tester) {
+	s.toggleVideos()
+	drain(s)
+	tt.Frame()
+}
+
 // musicVideo is a music video whose thumbnail is 16:9, as theirs are.
 func musicVideo() media.Track {
 	t := testTrack("yt:Kq-7hp9i4lE", "Ajen ajen", "Laila Ayu", "", media.SourceYouTube)
@@ -319,8 +326,8 @@ func TestNowPlayingVideo(t *testing.T) {
 		t.Errorf("right-clicking the picture opens %q", tt.Menu())
 	}
 	tt.CloseMenu()
-	if _, ok := tt.Find("Show the cover"); !ok {
-		t.Error("no button shows the cover")
+	if !tt.Checked("video") {
+		t.Error("the switch doesn't show that the video plays")
 	}
 
 	// Another page stops it: nothing more is fetched while it doesn't show.
@@ -451,10 +458,7 @@ func TestNowPlayingVideoSettingsFile(t *testing.T) {
 func TestNowPlayingVideoOff(t *testing.T) {
 	track := musicVideo()
 	s, tt, page, src := videoShell(t, track)
-	click(t, s, tt, "Show the cover")
-	if s.svc.Preferences.Get().MusicVideos {
-		t.Error("the button left the setting on")
-	}
+	showCover(s, tt)
 	tt.Advance(time.Second)
 	if _, ok := tt.Find("Music video: " + track.Title); ok {
 		t.Error("the picture shows with the setting off")
@@ -462,10 +466,10 @@ func TestNowPlayingVideoOff(t *testing.T) {
 	if _, ok := tt.Find("Visualizer"); !ok {
 		t.Error("no visualizer over the cover")
 	}
-	if _, ok := tt.Find("Show the video"); !ok {
-		t.Error("no button shows the video")
+	click(t, s, tt, "video")
+	if !s.svc.Preferences.Get().MusicVideos {
+		t.Error("the switch left the setting off")
 	}
-	click(t, s, tt, "Show the video")
 	tt.Advance(time.Second)
 	if _, ok := tt.Find("Music video: " + track.Title); !ok {
 		t.Fatal("the picture doesn't show again")
@@ -505,9 +509,6 @@ func TestNowPlayingSongKeepsItsCover(t *testing.T) {
 		if _, ok := tt.Find("Music video: " + track.Title); ok {
 			t.Errorf("%s shows a picture", track.Title)
 		}
-		if _, ok := tt.Find("Show the cover"); ok {
-			t.Errorf("%s offers its video", track.Title)
-		}
 		if s.video.shown || s.video.lastSrc != nil {
 			t.Errorf("%s: the page was told to play", track.Title)
 		}
@@ -534,7 +535,7 @@ func TestNowPlayingLiveVideoKeepsItsCover(t *testing.T) {
 	if _, ok := tt.Find("Visualizer"); !ok {
 		t.Error("no visualizer over the live stream's cover")
 	}
-	for _, label := range []string{"Show the cover", "Show the video"} {
+	for _, label := range []string{"Show the cover", "Show the video", "Song or music video"} {
 		if _, ok := tt.Find(label); ok {
 			t.Errorf("a live stream offers %q", label)
 		}

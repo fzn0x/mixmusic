@@ -1247,7 +1247,8 @@ func (s *shell) closeVideo() {
 }
 
 // videoToggle shows or hides the picture of music videos, beside the
-// transport, while a music video plays where its picture can show.
+// transport, while a music video plays where its picture can show. That of an
+// official one is the switch's between it and its song (songorvideo.go).
 func (s *shell) videoToggle() {
 	if l, ok := s.songVideo(); ok {
 		// A song's music video: the switch between its cover and its
@@ -1261,7 +1262,7 @@ func (s *shell) videoToggle() {
 		})
 		return
 	}
-	if !hasPicture(s.st) || s.videoProblem() != "" {
+	if !hasPicture(s.st) || s.videoProblem() != "" || s.hasOther() {
 		return
 	}
 	label := locales.VideoShowVideo()

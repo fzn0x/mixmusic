@@ -325,7 +325,7 @@ func TestBatteryFrames(t *testing.T) {
 	track := musicVideo()
 	s, tt, _, _ := videoShell(t, track)
 	plug := plugOf(t, s)
-	click(t, s, tt, "Show the cover")
+	showCover(s, tt)
 	for _, battery := range []bool{false, true, false} {
 		plug(battery)
 		drain(s)

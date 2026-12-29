@@ -254,7 +254,12 @@ func (s *shell) sheetPlayingPage() {
 						s.sourceMark(t.Source, false)
 						s.artistLinks("sheet-artists", t.Artists, k.muted)
 					})
-					s.qualityButtonSlot("sheet-quality")
+					// Beside the quality, the switch between the song and its
+					// video takes nothing from the cover and its lyrics.
+					ui.Row().Style(style.Gap(8), style.Align(style.Center), style.When(s.crowded, style.Wrap(true))).Children(func() {
+						s.qualityButtonSlot("sheet-quality").Style(style.Grow(1))
+						s.island(func() { s.songOrVideo("sheet-song-or-video") })
+					})
 				})
 				s.progress()
 				s.transport(true)

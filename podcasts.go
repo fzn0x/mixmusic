@@ -400,7 +400,7 @@ func (s *shell) episodeRowHeight() float32 { return max(s.lk.row, 64) }
 func (s *shell) episodeRow(line ui.Element, key string, i int, episodes []media.Track, o episodeListOptions, now time.Time) {
 	k := &s.lk
 	t := episodes[i]
-	current := func() bool { return s.isCur.Is(t.ID) }
+	current := func() bool { return s.playsNow(t.ID) }
 	facts := s.episodeSays(t, o.show, now)
 	// Its show names it too, in a list of several shows', and the rest tells of it.
 	name, about := t.Title, facts

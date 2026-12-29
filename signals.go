@@ -98,6 +98,9 @@ type signals struct {
 	// The memos of play that rows and buttons follow, made as the view
 	// mounts: the track playing, the queue entry, and whether it plays.
 	curTrack, curUID *ui.Memo[string]
+	// curOther is the other recording of the track playing: the music video
+	// a song plays for, or the song of a video (songorvideo.go).
+	curOther *ui.Memo[string]
 	// shifted is the entry of the queue that the keys or a menu moved last
 	// (trackmove.go).
 	shifted *ui.Signal[queueShift]
@@ -105,9 +108,11 @@ type signals struct {
 	// changes with the entry, and with the tags of its file.
 	curEntry *ui.Memo[entryNow]
 	// heard is how it plays, as far as its picture goes (video.go).
-	heard   *ui.Memo[heardAs]
-	isCur   *ui.Selector[string]
-	playing *ui.Memo[bool]
+	heard *ui.Memo[heardAs]
+	// isCur and isOther tell the rows of a track that it is curTrack, or
+	// curOther (playsNow).
+	isCur, isOther *ui.Selector[string]
+	playing        *ui.Memo[bool]
 }
 
 // entryNow is an entry of the queue, as its file's tags are now.
@@ -156,6 +161,12 @@ func (s *shell) mountWith(theme func(k *look) *ui.Theme) {
 		}
 		return ""
 	})
+	s.curOther = ui.NewMemo(func() string {
+		if e, ok := s.play.Get().Current(); ok && e.Other != nil {
+			return e.Other.ID
+		}
+		return ""
+	})
 	s.curUID = ui.NewMemo(func() string {
 		if e, ok := s.play.Get().Current(); ok {
 			return e.UID
@@ -167,11 +178,15 @@ func (s *shell) mountWith(theme func(k *look) *ui.Theme) {
 		return entryNow{e.UID, e.Tags}
 	})
 	s.heard = ui.NewMemo(func() heardAs { return heardOf(s.play.Get()) })
-	s.isCur = ui.NewSelector[string](s.curTrack)
+	s.isCur, s.isOther = ui.NewSelector[string](s.curTrack), ui.NewSelector[string](s.curOther)
 	s.playing = ui.NewMemo(func() bool { return s.play.Get().Playing })
 	c := ui.Current()
 	ui.Watch(s.look.Get, func(k, _ *look) { c.SetTheme(theme(k)) })
 }
+
+// playsNow reports whether the track id is the one that plays, or the music
+// video or the song that the one playing stands for, as what shows it follows it.
+func (s *shell) playsNow(id string) bool { return s.isCur.Is(id) || s.isOther.Is(id) }
 
 // setCtx gives the shell the window's context, or takes it back (nil) as
 // the view goes. What update kept for it runs then, posted: the view's

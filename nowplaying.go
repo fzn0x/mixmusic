@@ -84,7 +84,14 @@ func (s *shell) nowPlayingPage() {
 						})
 					})
 					// As near the names as under them on a phone.
-					s.qualityButtonSlot("now-quality").Style(style.MarginTop(4 - 24))
+					gap := float32(4)
+					if s.hasOther() {
+						gap = 10 // the switch fills its line, as the badge doesn't
+					}
+					ui.Row().Style(style.MarginTop(gap-24), style.Gap(12), style.Align(style.Center), style.When(s.crowded, style.Wrap(true))).Children(func() {
+						s.songOrVideo("now-song-or-video")
+						s.qualityButtonSlot("now-quality")
+					})
 					s.progress()
 					ui.Row().Style(style.Gap(12), style.When(s.crowded, style.Wrap(true))).Children(func() {
 						// Play and next read left to right in every language.

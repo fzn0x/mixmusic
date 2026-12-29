@@ -154,6 +154,9 @@ type shell struct {
 	art       *artworks
 	loads     map[string]any
 	notes     []player.Notice
+	// otherAsks counts the presses of the switch between a song and its
+	// video (songorvideo.go).
+	otherAsks int
 	// hiding is the filter of what the settings and the blocked artists
 	// hide, while neither changes (blockartist.go).
 	hiding       filterMemo

@@ -177,7 +177,7 @@ func (s *shell) trackRowBody(line ui.Element, key string, i int, t media.Track, 
 	k := &s.lk
 	s.seeTrack(t)
 	rowKey := key + "-" + count(i) + "-" + t.ID
-	current := func() bool { return s.isCur.Is(t.ID) }
+	current := func() bool { return s.playsNow(t.ID) }
 	playing := func() bool { return current() && s.playing.Get() }
 	hov := ui.NewSignal(false)
 	hovered := func() bool { return hov.Get() }
@@ -214,7 +214,7 @@ func (s *shell) trackRowBody(line ui.Element, key string, i int, t media.Track, 
 		s.hoverWhile(func() bool { return !current() && !s.pickedRow(key, t.ID) }, style.Background(k.hover)))
 	s.rowHover(row, hov)
 	play := func() {
-		if s.curTrack.Peek() == t.ID {
+		if ui.Untrack(current) {
 			s.p.Toggle()
 		} else {
 			s.p.PlayTracks(tracks, i)

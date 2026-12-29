@@ -219,6 +219,41 @@ func TestErrors(t *testing.T) {
 	}
 }
 
+// TestAccountRefused tells an account the server takes nothing from, by the
+// words of its 401, from a token it doesn't know: each keeps the listens
+// (#1840).
+func TestAccountRefused(t *testing.T) {
+	for _, c := range []struct {
+		message string
+		want    error
+	}{
+		{"Invalid authorization token.", ErrTokenRefused},
+		{"", ErrTokenRefused},
+		{"The listens were rejected because your MetaBrainz account does not have a verified email address. Please check your inbox for a verification email, " +
+			"or go to your MetaBrainz profile page to verify your email: https://metabrainz.org/profile.", ErrNoEmail},
+		{"User account is paused and is currently not accepting listens. Feel free to contact us if you have any questions about this. https://metabrainz.org/contact", ErrPaused},
+	} {
+		body, err := json.Marshal(map[string]any{"code": 401, "error": c.message})
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, client := newServer(t, func(request) (int, http.Header, string) { return http.StatusUnauthorized, nil, string(body) })
+		for name, err := range map[string]error{
+			"now playing": client.NowPlaying(context.Background(), token, Track{Artist: "A", Title: "T"}),
+			"a listen":    client.Scrobble(context.Background(), token, []Play{{Track: Track{Artist: "A", Title: "T"}, Start: time.Unix(1_790_000_000, 0)}}),
+		} {
+			for _, is := range []error{ErrTokenRefused, ErrNoEmail, ErrPaused} {
+				if got := errors.Is(err, is); got != (is == c.want) {
+					t.Errorf("%s, %q: %v is %v: %v", name, c.message, err, is, got)
+				}
+			}
+			if !errors.Is(err, scrobble.ErrKeyRefused) || scrobble.IsRejected(err) {
+				t.Errorf("%s, %q: %v doesn't keep the listens", name, c.message, err)
+			}
+		}
+	}
+}
+
 // TestOneCallASecond spaces the calls, and waits as the server asked
 // after a 429.
 func TestOneCallASecond(t *testing.T) {

@@ -98,8 +98,9 @@ work from any app.
 
 MixMusic is an app of its own, not a web page. Each control has a name, a role
 and a state, and [what your screen reader says](playing-music.md#what-your-screen-reader-says)
-tells how songs, lyrics and messages are read. Two switches in Settings ›
-Playback › Screen reader read each new track, and the lyrics as they're sung.
+tells how songs, lyrics and messages are read. Each new song is read as it
+starts. Two switches in Settings › Playback › Screen reader turn that off, and
+have the lyrics read as they're sung.
 
 - **NVDA and JAWS, on Windows.** Go through MixMusic with <kbd>Tab</kbd> and the
   arrow keys. The keys of [Keys worth knowing](#keys-worth-knowing) go to

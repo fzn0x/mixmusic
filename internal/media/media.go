@@ -214,6 +214,9 @@ type Album struct {
 	// Saved is set when the album is in the user's library of its
 	// service; only an album page says so.
 	Saved bool `json:"saved,omitempty"`
+	// Videos are the music videos that an album's page of YouTube Music has
+	// in the place of songs, by the ID of the song in Tracks.
+	Videos map[string]Track `json:"-"`
 }
 
 // Artist is a performer. Lists of artists leave the sections empty.

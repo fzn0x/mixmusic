@@ -273,6 +273,13 @@ func (s *shell) albumBody(page string) {
 		return
 	}
 	a := res.value
+	if len(a.Videos) > 0 {
+		// As its download holds them, and again as that changes a track.
+		a.Tracks = ui.NewMemoFunc(func() []media.Track {
+			s.keptNow.Get()
+			return s.albumTracks(res.value)
+		}, sameTracks).Get()
+	}
 	{
 		s.pageHeader(a.Title, nil, nil)
 		kind := string(a.Kind)

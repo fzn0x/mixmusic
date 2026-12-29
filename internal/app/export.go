@@ -309,7 +309,7 @@ func (p *albumPages) fill(ctx context.Context, t media.Track, tg *tagwrite.Tags)
 		tg.AlbumArtists = append(tg.AlbumArtists, ar.Name)
 	}
 	for i, x := range al.Tracks {
-		if x.ID == t.ID {
+		if x.ID == t.ID || al.Videos[x.ID].ID == t.ID {
 			tg.Track = i + 1
 			return
 		}

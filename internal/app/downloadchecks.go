@@ -319,7 +319,7 @@ func (a *App) readList(ctx context.Context, c downloads.Collection, pause func()
 			return c, nil, true, err
 		}
 		c.Title, c.Artwork, c.Total = cmp.Or(al.Title, c.Title), al.Artwork, al.TrackCount
-		return c, al.Tracks, true, nil
+		return c, a.downloads.Snapshot().AlbumTracks(al), true, nil
 	case c.Kind == "playlist" || c.Kind == "mix":
 		id := strings.TrimPrefix(c.ID, "playlist:")
 		p, err := a.playlist(ctx, id)

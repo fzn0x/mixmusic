@@ -778,7 +778,7 @@ descriptions for AI assistants stay in English.
 
 CI checks the catalogs: a message that doesn't parse, a placeholder or
 plural case unlike the English, a key nothing says, keys out of order, or
-a stale `catalog_gen.go`. `go test -run TestPseudoLocale .` shows the pages
+a stale `catalog_gen.go`. `go test -run TestPseudoLocale ./client` shows the pages
 in MyGo's pseudo-language, `en-XA`, and fails on English written in the
 code or a sentence joined from pieces; with `MIXMUSIC_RENDER=<folder>` it
 saves each page, a third longer, to look for cut words.

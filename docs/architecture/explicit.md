@@ -59,7 +59,7 @@ keep them, dimmed.
   explicit ones as `versionRatings` does. `WithoutExplicit` and its kin
   give a list, a search's results or an artist's page without them, the
   list itself when it holds none.
-- **The lists** (`explicit.go`, in the root package). One filter for each
+- **The lists** (`client/explicit.go`). One filter for each
   kind of list, where the pages read it, while a reason is on, so that
   turning it on or off shows at once, without asking the services again:
   `shownResults` for a search, `shownItems` for what the search box

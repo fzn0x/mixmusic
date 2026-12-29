@@ -20,7 +20,7 @@ resolver and the engine hold.
   what the output told it plays, the rate the engine plays at (#657),
   the volume and its gain, and whether two tracks sound. `playingLine`
   says the engine converts a track only to another rate than its own,
-  and `exclusiveChanges`, in the root package's `exclusive.go`, says
+  and `exclusiveChanges`, in `client/exclusive.go`, says
   "bit-perfect" from those only while nothing changes the samples, and
   names what does.
 - **A file of its own** (#680). A track of a service that plays a file

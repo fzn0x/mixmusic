@@ -88,7 +88,7 @@ song, which shows once and plays its best copy (#340).
   without copies, the dialog of the copies side by side, with Play,
   Unlink and a search of the songs to link, and the copies in Track info
   (`trackCopies`).
-- **Play my own file…** (`ownfile.go` of the root package): an item of
+- **Play my own file…** (`client/ownfile.go`): an item of
   the menu of a YouTube Music or Spotify track, but not of the mini
   player's, which opens a dialog with the file chosen now, **Use the
   stream again**, and a search of the index (`LocalFiles.Search`), each

@@ -6,9 +6,11 @@ windows in Go, with its `ui` package: immediate-mode views, which the GPU
 draws, without a webview. The windows show the catalogs, the accounts and
 the library of the services of `internal/app`, and the player in Go plays
 the queue through MixMusic's own audio engine, or on Spotify's devices.
+The program itself is the Go package in `client/`, whose files these pages
+name without the folder, such as `tiles.go`.
 
 ```
-┌────────────────── the windows (the root package) ───────────────────┐
+┌─────────────────────── the windows (client/) ───────────────────────┐
 │ pages, shell, player bar, queue, lyrics, mini player, themes,       │
 │ plugins' pages and widgets                                          │
 └──────┬──────────────────────────┬────────────────────────┬──────────┘

@@ -184,7 +184,7 @@ the phone:
 | `internal/app`: `processes_darwin`, with a private call of libSystem, which App Review turns down | `processes_other` |
 | `internal/localfiles`: `watch_darwin`, with FSEvents | `watch_other` |
 | `internal/diag`: `memory_darwin` | `memory_other` |
-| the root package: `notch_darwin` | `notch_other` |
+| `client`: `notch_darwin` | `notch_other` |
 
 Their tests take the same constraints. Phones keep `watch_linux`, as
 Android has inotify, `memory_linux`, which reads `/proc/self/statm`, and the
@@ -936,7 +936,7 @@ tablets need not mind: their window is laid out by its width.
 `internal/audio/output` plays on phones through `internal/phoneaudio`, a
 native module of MixMusic's own, in Swift and Kotlin, which only phones'
 builds import ([the audio engine](audio.md)). The windows offer no choice
-of output device on a phone (`onPhone` in the root package), whose system
+of output device on a phone (`onPhone` in `client/`), whose system
 routes its audio, but on Android while a USB DAC is plugged in, which
 Exclusive mode plays to bit-perfect, through Android 14 and later
 (#1198) or MixMusic's own driver (#1209, `deviceChoice`).

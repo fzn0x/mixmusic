@@ -1,7 +1,7 @@
 # Backups
 
 Back up and restore (#592) live in `internal/backup`, which knows the
-files, and in `internal/app/backup.go` and the root's `backup.go`, which
+files, and in `internal/app/backup.go` and `client/backup.go`, which
 ask for them.
 
 - **A backup** is a zip of the files of the data folder of the parts

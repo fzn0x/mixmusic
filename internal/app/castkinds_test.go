@@ -29,12 +29,16 @@ import (
 )
 
 // farServices are castServices, whose tracks on this computer play from
-// their file, as prepareFile gives it.
+// their file, as prepareFile gives it, and those of the user's music server
+// as the app's do.
 type farServices struct{ castServices }
 
 func (s farServices) Prepare(ctx context.Context, t media.Track) (player.Source, error) {
 	if source, native, err := media.ParseID(t.ID); err == nil && source == media.SourceFile {
 		return player.Source{Mode: player.ModeStream, URL: schemeURL(streamScheme) + "file/" + native, Track: t}, nil
+	}
+	if t.Source == media.SourceServer {
+		return s.playerServices.Prepare(ctx, t)
 	}
 	return s.castServices.Prepare(ctx, t)
 }

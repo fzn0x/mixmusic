@@ -5,7 +5,8 @@ package app
 // as WebM; and the songs on this computer, in their own format, where it
 // plays that. A Google Cast device plays the streams as they come, and
 // the songs on this computer in their own format, within the bounds of
-// its default media receiver.
+// its default media receiver. The tracks of the user's music server go by
+// the same formats and bounds (castsourced.go).
 
 import (
 	"encoding/binary"
@@ -19,6 +20,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/fcast"
 	"github.com/fzn0x/mixmusic/internal/localfiles"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/sources"
 	"github.com/fzn0x/mixmusic/internal/stream"
 	"github.com/fzn0x/mixmusic/internal/upnp"
 	"github.com/fzn0x/mixmusic/locales"
@@ -98,6 +100,14 @@ func (a *App) castSource(rawURL string, server *castServer, name string, plays f
 	if native, ok := strings.CutPrefix(u.Path, "/file/"); ok {
 		return castFile(native, rawURL, server, name, plays, nil)
 	}
+	if strings.HasPrefix(u.Path, sourcedPath) {
+		return a.castSourced(u.Path, rawURL, server, func(f castFormat, _ sources.Stream, _ string) (string, error) {
+			if t := plays(f); t != "" {
+				return t, nil
+			}
+			return "", errFormatRefused(name, f.name)
+		})
+	}
 	// A renderer gets the stereo audio of a track that plays in 5.1.
 	videoID, _, err := videoOf(rawURL)
 	if err != nil {
@@ -170,6 +180,14 @@ func (a *App) googleSource(server *castServer, name string) func(string) (string
 			return castFile(native, rawURL, server, name, func(f castFormat) string { return f.types[0] },
 				func(file string, f castFormat) error { return googleBeyond(file, f, name) })
 		}
+		if strings.HasPrefix(u.Path, sourcedPath) {
+			return a.castSourced(u.Path, rawURL, server, func(f castFormat, s sources.Stream, file string) (string, error) {
+				if file != "" {
+					return f.types[0], googleBeyond(file, f, name)
+				}
+				return f.types[0], googleBeyondStream(s, f, name)
+			})
+		}
 		videoID, surround, err := videoOf(rawURL)
 		if err != nil {
 			return "", "", err
@@ -201,16 +219,44 @@ func googleBeyond(file string, f castFormat, name string) error {
 			return nil
 		}
 		if info := r.Info(); info.SampleRate > 96000 || info.BitsPerSample > 24 {
-			return wordedLater(name+" plays FLAC only up to 96 kHz and 24 bits, which this file goes beyond",
-				func() string { return locales.CastFLACBeyond(name) }, nil)
+			return errFLACBeyond(name)
 		}
 	case formatWAV.ext:
 		if wavFloat(file) {
-			return wordedLater(name+" doesn't play WAV files of floating-point samples",
-				func() string { return locales.CastWAVFloat(name) }, nil)
+			return errWAVFloat(name)
 		}
 	}
 	return nil
+}
+
+// googleBeyondStream is googleBeyond of s, a file on the user's music
+// server, by what the server tells of it: a WAV file of more than 24 bits
+// is taken for one of floating-point samples, as most are, and a FLAC file
+// whose sample rate it doesn't tell, as a plain Subsonic server, for one
+// beyond 96 kHz where it has more kbit/s than that takes without any
+// compression, of 24 bits and two channels.
+func googleBeyondStream(s sources.Stream, f castFormat, name string) error {
+	switch {
+	case f.ext == formatFLAC.ext && (s.SampleRate > 96000 || s.BitDepth > 24 || s.SampleRate == 0 && s.Bitrate > 96*24*2):
+		return errFLACBeyond(name)
+	case f.ext == formatWAV.ext && s.BitDepth > 24:
+		return errWAVFloat(name)
+	}
+	return nil
+}
+
+// errFLACBeyond tells that the Google Cast device named name can't play a
+// FLAC file beyond its bounds.
+func errFLACBeyond(name string) error {
+	return wordedLater(name+" plays FLAC only up to 96 kHz and 24 bits, which this file goes beyond",
+		func() string { return locales.CastFLACBeyond(name) }, nil)
+}
+
+// errWAVFloat tells that the Google Cast device named name can't play a WAV
+// file of floating-point samples.
+func errWAVFloat(name string) error {
+	return wordedLater(name+" doesn't play WAV files of floating-point samples",
+		func() string { return locales.CastWAVFloat(name) }, nil)
 }
 
 // wavFloat reports whether the WAV file holds floating-point samples, as

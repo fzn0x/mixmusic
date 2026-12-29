@@ -199,7 +199,7 @@ func (a *App) openSourced(ctx context.Context, source media.Source, native strin
 		if f, err := store.OpenShared(path); err == nil {
 			now := time.Now()
 			os.Chtimes(path, now, now) // played again: the last to go
-			c.opens(native, openedAs{q, path})
+			c.opens(native, openedAs{quality: q, copy: path})
 			return newFileSource(f), nil
 		}
 	}
@@ -262,11 +262,16 @@ func (a *App) sourcedTrackInfo(t media.Track, now *player.Source, info TrackInfo
 	}
 	q := a.serverQuality()
 	path, _, cached := a.serverCached(c, native, q, a.serverAnyCopy(c))
+	var other *sources.Stream
 	if o, ok := c.openedAs(native); ok && now != nil {
-		q, path, cached = o.quality, o.copy, o.copy != ""
+		q, path, cached, other = o.quality, o.copy, o.copy != "", o.stream
 	}
 	info.Server = &TrackServer{Name: c.creds.Name, Host: c.creds.host()}
-	if s, ok := c.stream(serverStreamKey(native, q)); ok {
+	s, ok := c.stream(serverStreamKey(native, q))
+	if other != nil {
+		s, ok = *other, true
+	}
+	if ok {
 		info.Server.Found, info.Server.Original, info.Server.Format = true, s.Original, s.Format
 		info.Server.Bitrate, info.Server.SampleRate = s.Bitrate, s.SampleRate
 	}

@@ -95,6 +95,7 @@ type musicServer interface {
 	sources.Shuffler
 	sources.Plays
 	sources.Authorizer
+	sources.Transcoder
 }
 
 // serverState is what the App keeps of the user's music server: where the
@@ -125,19 +126,24 @@ type serverConn struct {
 	// nanoseconds: 0 while the server answers.
 	down atomic.Int64
 
-	mu      sync.Mutex
+	mu sync.Mutex
+	// streams are the streams found last, and found their keys, the oldest
+	// first.
 	streams map[string]sources.Stream
+	found   []string
 	opened  map[string]openedAs
 }
 
-// openedAs is what the engine opened last of a track: a stream at quality, or
-// copy, the file of the offline cache.
+// openedAs is what the engine, or a cast device, opened last of a track: the
+// stream at quality, or another, stream, a device got in its place, or copy,
+// the file of the offline cache.
 type openedAs struct {
 	quality sources.Quality
 	copy    string
+	stream  *sources.Stream
 }
 
-// opens keeps o as what the engine opened of the track native, for Track info.
+// opens keeps o as what was opened of the track native, for Track info.
 func (c *serverConn) opens(native string, o openedAs) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -147,7 +153,7 @@ func (c *serverConn) opens(native string, o openedAs) {
 	c.opened[native] = o
 }
 
-// openedAs returns what the engine opened last of the track native.
+// openedAs returns what was opened last of the track native.
 func (c *serverConn) openedAs(native string) (openedAs, bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -155,15 +161,21 @@ func (c *serverConn) openedAs(native string) (openedAs, bool) {
 	return o, ok
 }
 
-// maxStreamsKept bounds the streams a connection keeps for Track info.
-const maxStreamsKept = 64
+// maxStreamsKept bounds the streams a connection keeps, for Track info and
+// for the tracks a cast device queues, 99 at most.
+const maxStreamsKept = 256
 
-// keepStream keeps s, the stream found of the track of id, for Track info.
+// keepStream keeps s, the stream found of the track of id, in place of the
+// one found first of all once they are too many.
 func (c *serverConn) keepStream(id string, s sources.Stream) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if len(c.streams) >= maxStreamsKept {
-		clear(c.streams)
+	if _, ok := c.streams[id]; !ok {
+		if len(c.found) >= maxStreamsKept {
+			delete(c.streams, c.found[0])
+			c.found = c.found[1:]
+		}
+		c.found = append(c.found, id)
 	}
 	c.streams[id] = s
 }

@@ -213,7 +213,7 @@ func videoOf(rawURL string) (videoID string, surround bool, err error) {
 		id, surround = strings.CutSuffix(id, stream.SurroundSuffix)
 	}
 	if !ok || !stream.ValidKey(id) {
-		return "", false, worded("this track's audio can't play on a cast device", locales.CastCantPlayAudio(), nil)
+		return "", false, errCantCast()
 	}
 	return id, surround, nil
 }
@@ -276,8 +276,18 @@ func query(u *url.URL) string {
 }
 
 // coverOf returns the URL of the largest artwork of t the device can
-// fetch, or "".
+// fetch, or "": that of a track of the user's music server needs the
+// sign-in, and MixMusic serves it (castArt).
 func coverOf(t media.Track) string {
+	if t.Source == media.SourceServer {
+		return ""
+	}
+	return largestCover(t)
+}
+
+// largestCover returns the URL of the largest artwork of t on the network,
+// or "".
+func largestCover(t media.Track) string {
 	best, area := "", -1
 	for _, im := range t.Artwork {
 		if !strings.HasPrefix(im.URL, "https://") && !strings.HasPrefix(im.URL, "http://") {

@@ -467,9 +467,6 @@ counts twice. What that app scrobbles is its own choice:
   own connection doesn't, and it reads all of a song's artists as one name.
 - It can't scrobble what plays on [Spotify Connect](spotify.md), which
   MixMusic doesn't show in the system's controls.
-- Leave **Show the lyric line on the lock screen** off, as it is at first:
-  the [line](desktop.md#lyrics-in-the-media-controls) takes the place of
-  the artists or the title, and the app reads it as theirs.
 
 To connect MixMusic itself:
 

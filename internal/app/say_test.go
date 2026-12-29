@@ -33,7 +33,8 @@ func newSayRig(t *testing.T, change func(*settings.Settings)) *sayRig {
 	t.Cleanup(h.a.OnSay(h.a.main, func(text string) { h.main <- text }))
 	t.Cleanup(h.a.OnSay(h.a.mini, func(text string) { h.mini <- text }))
 	h.a.sung.d.lyrics = func(context.Context, media.Track) (lyrics.Lyrics, error) { return h.ly, h.err }
-	t.Cleanup(h.a.sung.close)
+	h.a.sung.d.anew, h.a.controls.lines.d.lyrics = h.a.sung.d.lyrics, h.a.sung.d.lyrics
+	t.Cleanup(h.a.closeSung)
 	return h
 }
 

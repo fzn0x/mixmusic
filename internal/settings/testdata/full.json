@@ -467,6 +467,7 @@
   "mediaKeys": false,
   "mediaLyrics": true,
   "mediaLyricsIn": "title",
+  "notificationLyrics": false,
   "assistantControl": true,
   "roomName": "Ana",
   "roomSongs": "add",

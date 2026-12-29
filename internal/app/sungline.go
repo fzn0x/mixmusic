@@ -1,9 +1,11 @@
 package app
 
 // The line sung now (#557), followed for the system's media controls
-// (controls.go). One tracker follows it for every view that wants it, and
-// tells what it follows to those: the lyrics of the track that plays,
-// from the same sources and memory cache as the lyrics panel, the line
+// (controls.go), and to read the lines out (say.go), by a tracker each, as
+// a phone's controls may show the lyrics of another source than the lyrics
+// panel does (controlslyrics.go). A tracker tells what it follows: the
+// lyrics of the track that plays, from the same sources and memory cache as
+// the lyrics panel, the line
 // that is sung by the panel's own clock (LyricsLead and the timing of the
 // track and of every song), and the whole lyrics as plain text. It wakes at
 // the time of the next line rather than polling, and plans again at every
@@ -71,6 +73,8 @@ type sungDeps struct {
 	view func() (np NowPlaying, at time.Time, set settings.Settings, native bool)
 	// lyrics returns the lyrics of a track, as the lyrics panel gets them.
 	lyrics func(ctx context.Context, t media.Track) (lyrics.Lyrics, error)
+	// anew returns them for the user, who asks for the line (lineWords).
+	anew func(ctx context.Context, t media.Track) (lyrics.Lyrics, error)
 	// offset returns how far the listener moved the lyrics of a track.
 	offset func(t media.Track, ly lyrics.Lyrics) time.Duration
 	// latin returns the lines of lyrics in Latin letters, in place of the
@@ -260,6 +264,13 @@ func (t *sungTracker) reload(id string) {
 	t.update()
 }
 
+// video reports whether the tracker follows the music video id.
+func (t *sungTracker) video(id string) bool {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return t.id == id && t.track.Video
+}
+
 // stop lets go of the track followed. t.mu is held.
 func (t *sungTracker) stop() {
 	if t.cancel != nil {
@@ -363,12 +374,63 @@ func (c *Catalog) latinOnly(ctx context.Context, ly lyrics.Lyrics, set settings.
 	return out
 }
 
-// newSungTracker is the tracker of the app, which tells the system's
-// media controls (controls.go), and reads the lines out (say.go).
-func newSungTracker(a *App) *sungTracker {
+// openSung makes the app's trackers: the one whose lines are read out
+// (say.go), and the one of the system's media controls (controls.go), which
+// show no track but the engine's. They look the lyrics up again as the
+// listener picks others, and as a music video's are timed.
+func (a *App) openSung() {
 	cat := &Catalog{a}
-	t := &sungTracker{
-		wants: func(set settings.Settings, native bool) bool { return set.ReadLyrics || set.MediaLyrics && native },
+	a.sungLyrics = newSungLookup(cat.Lyrics, func() string { return a.lyricsSetup(a.settings.Get().Lyrics) })
+	// The tracker tells one line at a time.
+	var was sungNow
+	a.sung = newSungTracker(a, a.sungLyrics.lyrics, func(now sungNow) {
+		a.readSung(was, now)
+		was = now
+	})
+	a.sung.wants = func(set settings.Settings, _ bool) bool { return set.ReadLyrics }
+	a.controls.lines = newSungTracker(a, func(ctx context.Context, track media.Track) (lyrics.Lyrics, error) {
+		return cat.controlsLyrics(ctx, track, a.sungLyrics.lyrics)
+	}, a.setSung)
+	a.controls.lines.wants = func(set settings.Settings, native bool) bool { return linesInControls(set.Desktop) && native }
+	a.lyricsTold.add(func(id string, _ bool) { a.reloadSung(id) })
+	a.OnLyricsTimed(a.timedSung)
+}
+
+// followSung has the trackers take in what the player plays, and the
+// settings.
+func (a *App) followSung() {
+	a.sung.update()
+	a.controls.lines.update()
+}
+
+// reloadSung has the trackers look the lyrics of the track id up again.
+func (a *App) reloadSung(id string) {
+	a.sungLyrics.forget()
+	a.sung.reload(id)
+	a.controls.lines.reload(id)
+}
+
+// timedSung has the trackers look the lyrics of the music video id up again,
+// as the measurement of their timing ended, now or as they follow it again.
+// A song's, whose picture was timed, stay.
+func (a *App) timedSung(id string) {
+	a.sungLyrics.forget()
+	if a.sung.video(id) || a.controls.lines.video(id) {
+		a.reloadSung(id)
+	}
+}
+
+// closeSung ends what the trackers have under way.
+func (a *App) closeSung() {
+	a.sung.close()
+	a.controls.lines.close()
+}
+
+// newSungTracker is a tracker of what the app plays, whose lyrics are those
+// find gives, and which tells tell.
+func newSungTracker(a *App, find func(context.Context, media.Track) (lyrics.Lyrics, error), tell func(sungNow)) *sungTracker {
+	cat := &Catalog{a}
+	return &sungTracker{
 		d: sungDeps{
 			view: func() (NowPlaying, time.Time, settings.Settings, bool) {
 				c := &a.controls
@@ -377,15 +439,15 @@ func newSungTracker(a *App) *sungTracker {
 				c.mu.Unlock()
 				return np, at, a.settings.Get(), native
 			},
-			lyrics: cat.Lyrics,
+			lyrics: find,
+			anew:   cat.Lyrics,
 			offset: cat.LyricsOffset,
 			latin:  cat.latinOnly,
 			setup: func(set settings.Settings) string {
 				return a.lyricsSetup(set.Lyrics) + fmt.Sprint(set.Lyrics.LyricsRomanize, set.Lyrics.LyricsPlain)
 			},
-			tell: a.setSung,
+			tell: tell,
 			now:  time.Now,
 		},
 	}
-	return t
 }

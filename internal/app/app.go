@@ -372,8 +372,11 @@ type App struct {
 	nativeOnce sync.Once
 	// controls shows the engine's track in the system's media controls.
 	controls controls
-	// sung follows the line sung now for the media controls (sungline.go).
+	// sung follows the line sung now, to read it out (sungline.go): the
+	// media controls have a tracker of their own.
 	sung *sungTracker
+	// sungLyrics looks lyrics up for both trackers (controlslyrics.go).
+	sungLyrics *sungLookup
 	// voice says what screen readers read out (say.go).
 	voice voice
 	// sight tells whether a phone's MixMusic can be seen (sight.go).
@@ -639,8 +642,7 @@ func New(opts Options) (*App, error) {
 	a.romaji = newRomaji(opts, userAgent)
 	a.autoEq = newAutoEq(opts, userAgent)
 	a.lyricsMemo = newMemo[lyrics.Lyrics](200)
-	a.sung = newSungTracker(a)
-	a.lyricsTold.add(func(id string, _ bool) { a.sung.reload(id) })
+	a.openSung()
 	a.lyricsPicks = newLyricsPicks(filepath.Join(opts.DataDir, "lyrics-picks"))
 	a.lyricsAsked = newMemo[*lyricsAsked](200)
 	a.captionLists = newMemo[[]stream.CaptionTrack](200)
@@ -701,7 +703,7 @@ func (a *App) apply(s settings.Settings) {
 	// The line sung in the media controls goes with its settings at once.
 	defer func() {
 		a.showControls()
-		a.sung.update()
+		a.followSung()
 	}()
 	a.clips.SetLimit(clipLimit(s.MovingCoversMB))
 	a.downloads.SetMetered(a.metered.Load(), s.DownloadOnMetered)

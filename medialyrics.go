@@ -2,8 +2,9 @@ package main
 
 // The line sung now in the system's media controls (#557): its switch in
 // Settings › Desktop, below Media keys, and the choice of what it takes the
-// place of. A phone has no Desktop section: its switch is Settings ›
-// Playback › Lyrics, worded for the lock screen (#1306).
+// place of. A phone has no Desktop section: its switch, a setting of its
+// own that is on at first (#1814), is in Settings › Playback › Lyrics, worded
+// for the notification and the lock screen (#1306).
 
 import (
 	"slices"
@@ -20,26 +21,27 @@ var mediaLyricsChoices = []string{settings.MediaLyricsArtist, settings.MediaLyri
 
 func init() { addSettings(lyricsRows, 35, (*shell).phoneMediaLyricsRows) }
 
-// phoneMediaLyricsRows are the rows of the line sung on a phone's lock
-// screen, notification and headphones' screens: the same setting as
-// Desktop's, which a phone doesn't show.
+// phoneMediaLyricsRows are the rows of the line sung in a phone's
+// notification, on its lock screen and on headphones' screens.
 func (s *shell) phoneMediaLyricsRows() {
 	if onPhone {
 		s.mediaLyricsRows()
 	}
 }
 
-// mediaLyricsRows are the rows of Show lyrics in media controls, and, while
-// it is on, In place of.
+// mediaLyricsRows are the rows of Show lyrics in media controls, or of a
+// phone's switch, and, while it is on, In place of.
 func (s *shell) mediaLyricsRows() {
 	title, about := locales.DesktopSettingsLyricsControlsTitle(), locales.DesktopSettingsLyricsControlsAbout()
+	field := func(st *settings.Settings) *bool { return &st.MediaLyrics }
 	if onPhone {
-		title, about = locales.LyricsOnLockScreenTitle(), locales.LyricsOnLockScreenAbout()
+		title, about = locales.LyricsInNotificationTitle(), locales.LyricsInNotificationAbout()
+		field = func(st *settings.Settings) *bool { return &st.NotificationLyrics }
 	}
 	s.row(title, about, func() {
-		s.toggle(func(st *settings.Settings) *bool { return &st.MediaLyrics }, title).Key("media-lyrics")
-	}, "lyrics media controls now playing flyout car bluetooth headset lock screen")
-	if !s.set.MediaLyrics {
+		s.toggle(field, title).Key("media-lyrics")
+	}, "lyrics media controls now playing flyout car bluetooth headset lock screen notification")
+	if !*field(&s.set) {
 		return
 	}
 	in := locales.DesktopSettingsLyricsControlsIn()

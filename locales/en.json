@@ -11310,6 +11310,14 @@
     }
   },
   "lyricsFullScreen": "Full-screen lyrics",
+  "lyricsInNotificationAbout": "Shows the line being sung on the lock screen, in the notification and on headphone and car screens, in place of the artist or the title, as you choose below. Lyrics whose source asks for a linked credit stay out, and those tracks show the line from another source, where one has it. MixMusic looks up the lyrics of every track that plays.",
+  "@lyricsInNotificationAbout": {
+    "description": "Under Show lyrics in the notification and on the lock screen (lyricsInNotificationTitle), in Settings › Playback › Lyrics, on a phone or a tablet: what the switch does. A computer's desktopSettingsLyricsControlsAbout says nothing of another source, as its media controls show no line of one."
+  },
+  "lyricsInNotificationTitle": "Show lyrics in the notification and on the lock screen",
+  "@lyricsInNotificationTitle": {
+    "description": "The switch in Settings › Playback › Lyrics, on a phone or a tablet, that shows the line sung now in the notification of the music and on the lock screen. A computer's Settings › Desktop has desktopSettingsLyricsControlsTitle."
+  },
   "lyricsInstrumental": "This track is instrumental.",
   "lyricsKanjiDownloading": "The readings of kanji are downloading: kanji show as they are until then.",
   "lyricsKanjiUnavailable": "The readings of kanji couldn't be downloaded: kanji show as they are.",
@@ -11725,14 +11733,6 @@
   "lyricsNotFound": "No lyrics found for this track.",
   "@lyricsNotFound": {
     "description": "In the lyrics' place, where no source has lyrics of the track."
-  },
-  "lyricsOnLockScreenAbout": "Shows the line being sung on the lock screen, in the notification and on headphone and car screens, in place of the artist or the title, as you choose below. Lyrics whose source asks for a linked credit stay out, and those tracks keep their plain title and artist. MixMusic looks up the lyrics of every track that plays.",
-  "@lyricsOnLockScreenAbout": {
-    "description": "Under Show the lyric line on the lock screen (lyricsOnLockScreenTitle), in Settings › Playback › Lyrics, on a phone or a tablet: what the switch does, as desktopSettingsLyricsControlsAbout says it for computers."
-  },
-  "lyricsOnLockScreenTitle": "Show the lyric line on the lock screen",
-  "@lyricsOnLockScreenTitle": {
-    "description": "The switch in Settings › Playback › Lyrics, on a phone or a tablet, that shows the line sung now in the phone's media controls: on the lock screen and in the notification. A computer's Settings › Desktop has desktopSettingsLyricsControlsTitle."
   },
   "lyricsPlainText": "plain text",
   "lyricsPlayToSee": "Play a track to see its lyrics.",

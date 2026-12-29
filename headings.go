@@ -58,15 +58,14 @@ var headsHeld = map[*ui.Context]bool{}
 
 // headsLaidOut notes, after a frame, whether a heading still has the focus.
 func headsLaidOut() {
-	c := ui.Current()
-	if headsHeld[c] && !slices.ContainsFunc(headsMade[c], func(h *headMade) bool { return h.el.Valid() && ui.Untrack(h.el.Focused) }) {
+	if c := ui.Current(); headsHeld[c] && headingFocused() == nil {
 		delete(headsHeld, c)
 	}
 }
 
 // headKeys is what the keys that go from heading to heading go by: the player
 // bar, the side panel, and the control that had the focus as it took a key
-// (pointerKey).
+// (notesPlace, pointerKey).
 type headKeys struct{ bar, panel, on ui.Element }
 
 // The parts of the window, in the order the keys go through their headings.
@@ -96,8 +95,13 @@ func (s *shell) toHeading(way int) {
 	}
 	c := ui.Current()
 	if c.FocusInOverlay() {
-		// The command palette's gives the focus back as it closes.
-		c.Post(func() { s.stepHeading(way) })
+		// The command palette's gives the focus back as it closes. Another, as the
+		// player bar's volume, stays open and keeps it.
+		c.Post(func() {
+			if !c.FocusInOverlay() {
+				s.stepHeading(way)
+			}
+		})
 		return
 	}
 	s.stepHeading(way)
@@ -164,8 +168,7 @@ func (s *shell) headPart(h *headMade) int {
 }
 
 // headsBefore is how many of heads, in order, come before what has the focus:
-// none where that is in no part with headings, as in the sidebar. A part whose
-// control isn't known, as a line of the lyrics, counts from the window's top.
+// none where that is in no part with headings, as in the sidebar.
 func (s *shell) headsBefore(heads []*headMade) int {
 	part, within := partNone, func(e ui.Element) bool { return e.Valid() && e.FocusWithin() }
 	pg := s.hereOf("")
@@ -178,7 +181,7 @@ func (s *shell) headsBefore(heads []*headMade) int {
 		part = partPage
 	}
 	var on ui.Rect
-	if s.heads.on.Valid() && s.heads.on.Focused() {
+	if s.heads.on.Valid() && s.heads.on.FocusWithin() {
 		on = s.heads.on.LayoutBounds()
 	}
 	i := slices.IndexFunc(heads, func(h *headMade) bool {
@@ -199,6 +202,27 @@ func (s *shell) headsBefore(heads []*headMade) int {
 		return len(heads)
 	}
 	return i
+}
+
+// notesPlace has the keys that go from heading to heading go on from e while it,
+// or a link in it, has the focus: from the innermost of those that note theirs.
+func (s *shell) notesPlace(e ui.Element) {
+	e.OnKey(func(ui.KeyEvent) bool {
+		if on := s.heads.on; !on.Valid() || !on.FocusWithin() {
+			s.heads.on = e
+		}
+		return false
+	})
+}
+
+// headingFocused is the heading of the window that has the focus, nil for none.
+func headingFocused() *headMade {
+	for _, h := range headsMade[ui.Current()] {
+		if h.el.Valid() && ui.Untrack(h.el.Focused) {
+			return h
+		}
+	}
+	return nil
 }
 
 // titleLevel is the level of the title of the page being built.

@@ -703,8 +703,10 @@ These are the keys of a new install. <kbd>Ctrl</kbd> on Windows and Linux
 is <kbd>⌘</kbd> on macOS, and <kbd>Alt</kbd> is <kbd>⌥</kbd> there. Shortcuts of
 a single key, as <kbd>Space</kbd>, <kbd>M</kbd> and the arrows, work
 while you're not typing in a text field. Where a command has more than one,
-Settings › Shortcuts shows them all, and the command palette the first. The ID
-is the command's name in `settings.json`.
+Settings › Shortcuts shows them all, and the command palette the first. Where
+your keyboard types <kbd>/</kbd> with <kbd>Shift</kbd>, as a German one does,
+search with <kbd>Ctrl</kbd> <kbd>F</kbd>, or give Search other keys. The ID is
+the command's name in `settings.json`.
 
 ### Playback
 

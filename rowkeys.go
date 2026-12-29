@@ -425,13 +425,46 @@ func (n *rowStops) next(i, by int) int {
 	return to
 }
 
+// fromHeading goes from a heading of the list that has the focus (toHeading) to
+// the row under it, by Tab, which would leave the list, or Down, and to the row
+// above it by Up. It reports whether it took the key.
+func (n *rowStops) fromHeading(ev ui.KeyEvent) bool {
+	h := headingFocused()
+	if h == nil || ev.Mods != 0 || ev.Key != ui.KeyTab && ev.Key != ui.KeyDown && ev.Key != ui.KeyUp {
+		return false
+	}
+	y, keys := h.el.LayoutBounds().Y, n.keys()
+	above, under := -1, -1
+	for _, x := range n.made {
+		switch i := n.placeOf(x, keys); {
+		case i < 0:
+		case x.line.LayoutBounds().Y < y:
+			above = max(above, i)
+		case under < 0 || i < under:
+			under = i
+		}
+	}
+	to := under
+	if ev.Key == ui.KeyUp {
+		to = above
+	}
+	if to < 0 {
+		return ev.Key != ui.KeyTab // the arrows would set the volume
+	}
+	n.goTo(to)
+	return true
+}
+
 // key moves the focus among the rows, and reports whether it took the key.
 func (n *rowStops) key(ev ui.KeyEvent) bool {
 	st := n.focused()
+	if st == nil {
+		return n.fromHeading(ev)
+	}
 	tv := television()
 	// A TV's remote points at nothing: a menu that closed gives the focus back
 	// without its ring.
-	if st == nil || ev.Mods != 0 || n.s.pointed && !tv {
+	if ev.Mods != 0 || n.s.pointed && !tv {
 		return false
 	}
 	i := n.placeOf(st, n.keys())

@@ -86,10 +86,11 @@ that of <kbd>Alt</kbd>.
 | <kbd>Alt</kbd> <kbd>1</kbd> to <kbd>Alt</kbd> <kbd>5</kbd> | Home, Library, Liked songs, Now playing, Explore |
 | <kbd>Escape</kbd> | Closes a dialog, a menu or a panel |
 
-<kbd>H</kbd> goes to the song that plays, then to the page's title and its
-sections, then to the queue's or the lyrics' beside it, and round again.
-<kbd>Tab</kbd> goes on from there, to the controls under the heading, from one
-button to the next. YouTube's keys work too: <kbd>/</kbd> to search,
+<kbd>H</kbd> goes to the song that plays, on a computer, then to the page's
+title and its sections, then to the queue's or the lyrics' beside it, and round
+again. In a long queue, it goes to the headings near what shows. <kbd>Tab</kbd>
+goes on from there, to the controls under the heading, from one button to the
+next. YouTube's keys work too: <kbd>/</kbd> to search,
 <kbd>K</kbd> to play or pause, <kbd>J</kbd> and <kbd>L</kbd> to go back and
 forward, <kbd>Shift</kbd> <kbd>N</kbd> for the next track, and <kbd>M</kbd> to
 mute. In a text field, all of these type.

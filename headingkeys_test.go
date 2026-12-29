@@ -26,15 +26,15 @@ func typeIn(s *shell, tt *ui.Tester, mods ui.Modifiers, key ui.Key, types string
 // the focus then, "" for none.
 func toNext(s *shell, tt *ui.Tester) string {
 	typeIn(s, tt, 0, ui.KeyH, "")
-	return headingFocused(tt)
+	return headingRead(tt)
 }
 
 func toPrevious(s *shell, tt *ui.Tester) string {
 	typeIn(s, tt, ui.Shift, ui.KeyH, "")
-	return headingFocused(tt)
+	return headingRead(tt)
 }
 
-func headingFocused(tt *ui.Tester) string {
+func headingRead(tt *ui.Tester) string {
 	for _, a := range tt.AccessAll() {
 		if a.Focused && a.Role == ui.RoleHeading {
 			return a.Name
@@ -128,7 +128,7 @@ func TestHeadingKeysFromAControl(t *testing.T) {
 	for range layout + 1 {
 		toNext(s, tt)
 	}
-	if got := headingFocused(tt); got != all[layout] {
+	if got := headingRead(tt); got != all[layout] {
 		t.Fatalf("H goes to %q, not %q", got, all[layout])
 	}
 	typeIn(s, tt, 0, ui.KeyTab, "")
@@ -160,7 +160,7 @@ func TestHeadingKeysFromAControl(t *testing.T) {
 	for range len(all) - slices.Index(all, title) {
 		toPrevious(s, tt)
 	}
-	if got := headingFocused(tt); got != title {
+	if got := headingRead(tt); got != title {
 		t.Fatalf("Shift+H goes round to %q, not %q", got, title)
 	}
 	typeIn(s, tt, 0, ui.KeyTab, "")
@@ -169,6 +169,89 @@ func TestHeadingKeysFromAControl(t *testing.T) {
 	}
 	if got := toPrevious(s, tt); got != title {
 		t.Errorf("from the panel's first control, Shift+H goes to %q, not %q", got, title)
+	}
+}
+
+// TestHeadingKeysFromASlider: from a slider, H and Shift+H go to the headings
+// after and before it, not to the page's first ones.
+func TestHeadingKeysFromASlider(t *testing.T) {
+	for _, c := range []struct {
+		page, slider string
+		back         bool
+	}{
+		{"/settings/appearance", locales.AppearanceTextSize(), false}, {"/settings/appearance", locales.AppearanceTextSize(), true},
+		{"/settings/playback", locales.CrossfadeTitle(), false}, {"/settings/playback", locales.CrossfadeTitle(), true},
+	} {
+		s := playing(t)
+		tt := testerOf(t, s, 1280, 1400)
+		s.showPanel("")
+		show(s, tt, c.page)
+		settle(tt)
+		in, _ := controlFocused(tt)
+		for i := 0; in.Role != ui.RoleSlider || in.Name != c.slider; i++ {
+			if i == 150 {
+				t.Fatalf("%s: Tab doesn't reach %q", c.page, c.slider)
+			}
+			typeIn(s, tt, 0, ui.KeyTab, "")
+			in, _ = controlFocused(tt)
+		}
+		var before, after string
+		for _, a := range tt.AccessAll() {
+			switch {
+			case a.Role != ui.RoleHeading || a.Level == headSong:
+			case a.UnclippedBounds.Y <= in.UnclippedBounds.Y:
+				before = a.Name
+			case after == "":
+				after = a.Name
+			}
+		}
+		if title := headingsOf(tt, headTitle); before == title[0] || after == "" {
+			t.Fatalf("%s: %q is between %q and %q", c.page, c.slider, before, after)
+		}
+		got, want := "", after
+		if c.back {
+			got, want = toPrevious(s, tt), before
+		} else {
+			got = toNext(s, tt)
+		}
+		if got != want {
+			t.Errorf("%s: from %q, back %v, the key goes to %q, not %q", c.page, c.slider, c.back, got, want)
+		}
+	}
+}
+
+// TestHeadingsOfUpNext: from a heading of the queue, Tab and Down go on to the
+// entry under it, and Up to the one above.
+func TestHeadingsOfUpNext(t *testing.T) {
+	s := newTestShell(t)
+	s.p.PlayTracks(testTracks, 1)
+	s.settle(t, func(st player.State) bool { return st.Playing })
+	tt := testerOf(t, s, 1280, 1000)
+	show(s, tt, "/library")
+	s.showPanel(panelQueue)
+	drain(s)
+	settle(tt)
+	now, volume := s.lk.words(locales.NowPlayingTitle()), s.p.State().Volume
+	for _, c := range []struct {
+		key ui.Key
+		to  string
+	}{{ui.KeyTab, testTracks[1].Title}, {ui.KeyDown, testTracks[1].Title}, {ui.KeyUp, testTracks[0].Title}} {
+		for range len(headingsRead(tt)) + 1 {
+			if toNext(s, tt) == now {
+				break
+			}
+		}
+		if got := headingRead(tt); got != now {
+			t.Fatalf("H goes round to %q, never to %q of %q", got, now, headingsRead(tt))
+		}
+		typeIn(s, tt, 0, c.key, "")
+		settle(tt)
+		if in, ok := controlFocused(tt); !ok || !strings.HasPrefix(in.Name, c.to) {
+			t.Errorf("from %q, key %v goes to %+v, not %q", now, c.key, in, c.to)
+		}
+	}
+	if got := s.p.State().Volume; got != volume {
+		t.Errorf("the arrows set the volume to %v", got)
 	}
 }
 
@@ -200,7 +283,7 @@ func TestHeadingKeysStay(t *testing.T) {
 	s.settle(t, func(st player.State) bool { return st.Index == 1 })
 	drain(s)
 	settle(tt)
-	if got := headingFocused(tt); got != testTracks[1].Title {
+	if got := headingRead(tt); got != testTracks[1].Title {
 		t.Errorf("with the next song, the focus is on %q", got)
 	}
 	show(s, tt, "/")
@@ -211,7 +294,7 @@ func TestHeadingKeysStay(t *testing.T) {
 	s.touch()
 	drain(s)
 	settle(tt)
-	if got := headingFocused(tt); home == "" || got != home {
+	if got := headingRead(tt); home == "" || got != home {
 		t.Errorf("Home made again, the focus goes from %q to %q", home, got)
 	}
 	show(s, tt, "/settings/appearance")
@@ -222,14 +305,14 @@ func TestHeadingKeysStay(t *testing.T) {
 	s.setPref(func(st *settings.Settings) { st.SwapSides = !st.SwapSides })
 	drain(s)
 	settle(tt)
-	if got := headingFocused(tt); section == "" || got != section {
+	if got := headingRead(tt); section == "" || got != section {
 		t.Errorf("a setting saved, the focus goes from %q to %q", section, got)
 	}
 }
 
-// TestHeadingKeysWait: H types in a field, goes nowhere behind a dialog and the
-// full-screen lyrics, and nowhere in a page with no headings; run from the
-// command palette, the commands go on from where the focus was.
+// TestHeadingKeysWait: H types in a field, and goes nowhere behind a dialog, from
+// a popover open and behind the full-screen lyrics; run from the command palette,
+// the commands go on from where the focus was.
 func TestHeadingKeysWait(t *testing.T) {
 	s := playing(t)
 	lines := []lyrics.Line{{Text: "one"}, {TimeMs: 10000, Text: "two"}}
@@ -238,8 +321,9 @@ func TestHeadingKeysWait(t *testing.T) {
 	show(s, tt, "/library")
 	settle(tt)
 	song, page := toNext(s, tt), toNext(s, tt)
-	if song != testTracks[0].Title || !strings.EqualFold(page, locales.RailLibrary()) {
-		t.Fatalf("H goes to %q, then to %q", song, page)
+	all := headingsRead(tt)
+	if song != testTracks[0].Title || !strings.EqualFold(page, locales.RailLibrary()) || len(all) < 3 {
+		t.Fatalf("H goes to %q, then to %q, of %q", song, page, all)
 	}
 	s.runCommand("view.palette")
 	drain(s)
@@ -251,17 +335,43 @@ func TestHeadingKeysWait(t *testing.T) {
 	tt.Key(0, ui.KeyEnter)
 	drain(s)
 	settle(tt)
-	if got := headingFocused(tt); s.paletteOpen.Peek() || got == "" || got == page {
-		t.Errorf("the palette's Next heading goes from %q to %q", page, got)
+	if got := headingRead(tt); s.paletteOpen.Peek() || got != all[2] {
+		t.Errorf("the palette's Next heading goes from %q to %q, not %q", page, got, all[2])
 	}
+
+	click(t, s, tt, "Speed")
+	settle(tt)
+	typeIn(s, tt, 0, ui.KeyTab, "")
+	in, ok := controlFocused(tt)
+	if !ok || in.Role != ui.RoleMenuItemRadio {
+		t.Fatalf("in the speed's popover, the focus is on %+v", in)
+	}
+	toNext(s, tt)
+	if now, _ := controlFocused(tt); now.Name != in.Name {
+		t.Errorf("from %q in a popover, H goes to %q behind it", in.Name, now.Name)
+	}
+	tt.Key(0, ui.KeyEscape)
+	drain(s)
+	settle(tt)
+
+	toNext(s, tt)
+	s.resetting.Set(true)
+	drain(s)
+	settle(tt)
+	if got := toNext(s, tt); got != "" || !tt.HasText(s.lk.words(locales.DesktopSettingsResetTitle())) {
+		t.Errorf("behind a dialog, H goes to %q", got)
+	}
+	s.resetting.Set(false)
+	drain(s)
+	settle(tt)
 
 	s.focusSearch()
 	tt.Frame()
 	typeIn(s, tt, 0, ui.KeyH, "h")
 	typeIn(s, tt, 0, ui.KeySlash, "/")
 	typeIn(s, tt, 0, ui.KeyK, "k")
-	if got := s.query; got != "h/k" || headingFocused(tt) != "" || !s.p.State().Playing {
-		t.Errorf("in the search box, the keys type %q, go to %q; playing: %v", got, headingFocused(tt), s.p.State().Playing)
+	if got := s.query; got != "h/k" || headingRead(tt) != "" || !s.p.State().Playing {
+		t.Errorf("in the search box, the keys type %q, go to %q; playing: %v", got, headingRead(tt), s.p.State().Playing)
 	}
 
 	show(s, tt, "/library")
@@ -331,7 +441,7 @@ func TestYouTubesKeys(t *testing.T) {
 	typeIn(s, tt, 0, ui.KeyK, "")
 	typeIn(s, tt, 0, ui.KeyH, "")
 	s.settle(t, func(st player.State) bool { return st.Muted != muted && st.Shuffle != shuffled && st.Playing })
-	if got := headingFocused(tt); got != "" {
+	if got := headingRead(tt); got != "" {
 		t.Errorf("H, given to Shuffle, goes to %q", got)
 	}
 	// Keys of the user's for the command take the place of all its own.
@@ -341,6 +451,24 @@ func TestYouTubesKeys(t *testing.T) {
 	}
 	if got := s.shortcutsLabel(command{id: "player.radio"}); got != "" {
 		t.Errorf("a command with no keys shows %q", got)
+	}
+
+	s.setPref(func(st *settings.Settings) { st.Shortcuts = nil })
+	installPlugin(t, s, "keyed", `
+export default function activate(api) {
+  api.commands.register({ id: "k", title: "a key of its own", shortcut: "K", run() { api.ui.toast("the plugin ran") } });
+}`, nil)
+	runPlugins(t, s, "keyed")
+	until(t, s, tt, "the plugin's command", func() bool { return s.pluginHas("K") })
+	settle(tt)
+	if got := s.shortcutsLabel(toggle); got != "Space" {
+		t.Errorf("with K a plugin's, Play or pause shows %q", got)
+	}
+	plays := s.p.State().Playing
+	typeIn(s, tt, 0, ui.KeyK, "")
+	until(t, s, tt, "what the plugin's K runs", func() bool { return tt.HasText("the plugin ran") })
+	if s.p.State().Playing != plays {
+		t.Error("K, a plugin's, plays or pauses")
 	}
 
 	show(s, tt, "/settings/shortcuts")

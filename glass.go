@@ -565,6 +565,7 @@ func (s *shell) glassGround() bool {
 // scrolls it into the page's box, which runs under them. It follows the focus
 // within e, as OnFocus tells of e's own, not of a link's.
 func (s *shell) keepsClear(e ui.Element) ui.Element {
+	s.notesPlace(e)
 	if !s.underBars() {
 		return e
 	}

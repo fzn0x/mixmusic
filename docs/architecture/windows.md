@@ -229,8 +229,11 @@ belongs to its main thread: what finishes elsewhere comes back through
   the song first, then the page's, then the side panel's. A heading takes the
   focus only as a key goes to it (`TabStop(false)`), so that a click on a title
   leaves it. The router's hidden pages keep their headings, which refuse the
-  focus: the keys go past those. From a control, they go by its place, which
-  `pointerKey` notes, as MyGo doesn't tell what has the focus.
+  focus: the keys go past those. A heading made again, as the player bar's for
+  the next song, takes the focus from the one before it (`headsHeld`). From a
+  control, they go by its place, which `notesPlace` notes, as MyGo doesn't tell
+  what has the focus. From a heading of a list, Tab goes on to the row under it
+  (`fromHeading`), where MyGo would leave the list.
 
 - **The keys of a list of rows** (`rowkeys.go`, #1603). A list of songs or
   episodes, Up next and the mini player's queue are each one stop of Tab

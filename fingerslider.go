@@ -97,6 +97,7 @@ func (s *shell) fingerKeeps(v *ui.Signal[float64], o slide, build func() ui.Elem
 	var sl ui.Element
 	box := ui.Row().Style(style.MinWidth(0)).Style(around...)
 	box.Children(func() { sl = remoteLeaves(build(), o.up) })
+	s.notesPlace(sl)
 	// down is that a finger, or mouse that a mouse, holds the slider, from
 	// where it landed; slid that it went along it; and passing that the
 	// slider or the box lost it, for the other to take.

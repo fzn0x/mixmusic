@@ -1,6 +1,8 @@
-# MixMusic for Linux, built from source. MyGo needs no C toolchain: it
-# loads GTK 4, WebKitGTK 6.0, Vulkan, the keyring and the sound libraries
-# as it runs, which the wrapper finds for it. The tray goes over D-Bus.
+# MixMusic for Linux, built from source: the desktop app, at the version of
+# package.json, which flake.nix passes on. MyGo needs no C toolchain: it
+# draws the windows on the GPU, and loads GTK 4, WebKitGTK 6.0, Vulkan, the
+# keyring and the sound libraries as it runs, which the wrapper finds for
+# it. The tray goes over D-Bus.
 {
   lib,
   buildGoModule,
@@ -90,7 +92,7 @@ in
     (makeDesktopItem {
       name = "mixmusic";
       desktopName = "MixMusic";
-      comment = "Spotify and YouTube Music in one customizable player";
+      comment = "Spotify, YouTube Music, your own music and radio in one player";
       exec = "mixmusic %U";
       icon = "mixmusic";
       categories = [
@@ -118,7 +120,20 @@ in
   ];
 
   meta = {
-    description = "Spotify and YouTube Music in one customizable desktop player";
+    description = "Spotify, YouTube Music, your own music and radio in one player";
+    longDescription = ''
+      MixMusic plays Spotify, YouTube Music, your own files, your music
+      server (Navidrome, another Subsonic server or Jellyfin), podcasts and
+      internet radio from one search, one queue and one library. YouTube
+      Music needs no account.
+
+      It has lyrics lit word by word, with translations, a choice of audio
+      quality, a 10-band equalizer, crossfade and Automix, downloads,
+      casting to Chromecast, DLNA and FCast devices, rooms to listen with
+      friends, five layouts, 15 themes, high contrast, and community themes
+      and plugins. Every page works by keyboard, and names what it shows for
+      screen readers.
+    '';
     homepage = "https://github.com/fzn0x/mixmusic";
     license = with lib.licenses; [
       mit

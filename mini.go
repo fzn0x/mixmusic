@@ -104,7 +104,7 @@ func (s *shell) miniView() {
 	// which closes its panel: pointerKeys leaves its controls no keys.
 	s.plainKeys = s.plainKeys[:0]
 	s.zoomShortcuts()
-	s.keepUp(s.applyMiniZoom, s.followArtwork, s.beginMini, s.followMiniShape, s.followMiniVideo, s.followMiniOnTop)
+	s.keepUp(s.applyMiniZoom, s.seekFrame, s.followArtwork, s.beginMini, s.followMiniShape, s.followMiniVideo, s.followMiniOnTop)
 	s.toastSoon()
 	size := c.Size()
 	frame := ui.NewMemo(func() miniFrame { return s.miniFrameOf(size.Get()) })

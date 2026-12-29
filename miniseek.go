@@ -51,15 +51,18 @@ func (s *shell) miniSeek(w float32) {
 			at.Set(v.Seconds())
 		}
 	})
-	ui.OnCleanup(func() { s.seeking = false })
+	// A seek that waits for the track to sound outlives the bar, which is made
+	// again as anything the window fetched lands (miniFrame).
+	ui.OnCleanup(func() { s.seeking = s.seekLoad != "" })
 	// A press holds the line, on an iPad until the finger lifts, and seeks
 	// where it lets go.
 	press := func(down, letGo bool) {
 		held.Set(down)
-		s.seeking = down
+		// A press takes the seek from one that waited (seekFrame).
+		s.seeking, s.seekLoad = down, ""
 		switch {
 		case letGo:
-			s.p.Seek(time.Duration(at.Peek() * float64(time.Second)))
+			s.stepSeek() // the track may load, with the keyboard's focus on the bar
 		case !down:
 			// Back to where the track is: a paused one tells no new position.
 			at.Set(s.pos.Peek().Seconds())
@@ -67,15 +70,16 @@ func (s *shell) miniSeek(w float32) {
 	}
 	along := []style.Attr{style.Position(style.Absolute), style.Left(0), style.Bottom(0), style.Width(w), style.Height(miniSeekRoom)}
 	seek := s.fingerKeeps(at, slide{most: hi, press: press}, func() ui.Element {
-		return s.tellsPlace(ui.SliderBase(at, 0, hi).Key("mini-seek").Style(along...).Style(style.Cursor(style.CursorPointer)).
-			Label(locales.PlayerSeek()), at, hi, func(at float64) string { return seekWords(at, dur.Get()) }).Disabled(loading.Get)
+		sl := s.tellsPlace(ui.SliderBase(at, 0, hi).Key("mini-seek").Style(along...).Style(style.Cursor(style.CursorPointer)).
+			Label(locales.PlayerSeek()), at, hi, func(at float64) string { return seekWords(at, dur.Get()) })
+		return sl.Disabled(offAsItLoads(sl, loading.Get))
 	}, along...)
 	seek.OnPointerMove(func(x, _ float32) { px.Set(x) })
 	seek.OnHover(over.Set)
 	// The keys step it, with no press on it.
 	seek.OnChange(func() {
 		if !held.Peek() {
-			s.p.Seek(time.Duration(at.Peek() * float64(time.Second)))
+			s.stepSeek()
 		}
 	})
 	rtl := lineWay() == ui.RightToLeft

@@ -77,6 +77,7 @@ that of <kbd>Alt</kbd>.
 | <kbd>Enter</kbd> on a song | Plays it |
 | <kbd>Space</kbd> on a song | Pauses what plays, or plays on. In the mini player's queue, it plays the song |
 | The menu key or <kbd>Shift</kbd> <kbd>F10</kbd> on a song | Its menu |
+| <kbd>H</kbd>, <kbd>Shift</kbd> <kbd>H</kbd> | The next heading, or the one before |
 | <kbd>→</kbd>, <kbd>←</kbd> on a song | On to its buttons, and back |
 | <kbd>Shift</kbd> <kbd>Enter</kbd>, <kbd>Alt</kbd> <kbd>Enter</kbd> on a song | Adds it to the queue, or plays it next |
 | <kbd>Alt</kbd> <kbd>↑</kbd>, <kbd>Alt</kbd> <kbd>↓</kbd> on a song of a mix or the queue | Moves it a place up or down |
@@ -84,6 +85,14 @@ that of <kbd>Alt</kbd>.
 | <kbd>Ctrl</kbd> <kbd>J</kbd> | Shows or hides the queue |
 | <kbd>Alt</kbd> <kbd>1</kbd> to <kbd>Alt</kbd> <kbd>5</kbd> | Home, Library, Liked songs, Now playing, Explore |
 | <kbd>Escape</kbd> | Closes a dialog, a menu or a panel |
+
+<kbd>H</kbd> goes to the song that plays, then to the page's title and its
+sections, then to the queue's or the lyrics' beside it, and round again.
+<kbd>Tab</kbd> goes on from there, to the controls under the heading, from one
+button to the next. YouTube's keys work too: <kbd>/</kbd> to search,
+<kbd>K</kbd> to play or pause, <kbd>J</kbd> and <kbd>L</kbd> to go back and
+forward, <kbd>Shift</kbd> <kbd>N</kbd> for the next track, and <kbd>M</kbd> to
+mute. In a text field, all of these type.
 
 [Every shortcut](settings.md#keyboard-shortcuts) has its list. **To change
 one,** open Settings › Shortcuts, choose **change** on its row, and press the
@@ -112,9 +121,10 @@ have the lyrics read as they're sung.
   MixMusic as they are. Each song in a list is a button named by its title and
   its artists. In NVDA, object navigation reaches the text between the controls,
   and, one step out of a song's button, all that its row shows. NVDA's own keys
-  for a web page, as <kbd>H</kbd> for the next heading and <kbd>B</kbd> for the
-  next button, work in web pages and in a few apps it knows, and MixMusic isn't
-  one of them.
+  for a web page work in web pages and in a few apps it knows, and MixMusic isn't
+  one of them. It has <kbd>H</kbd> and <kbd>Shift</kbd> <kbd>H</kbd> of its own
+  for the headings, and <kbd>Tab</kbd> goes from button to button, as
+  <kbd>B</kbd> does on a web page.
 - **Narrator, on Windows.** <kbd>Ctrl</kbd> <kbd>⊞ Win</kbd> <kbd>Enter</kbd>
   starts it, and stops it. In its
   [scan mode](https://support.microsoft.com/en-us/accessibility/windows/narrator/chapter-3-using-scan-mode),

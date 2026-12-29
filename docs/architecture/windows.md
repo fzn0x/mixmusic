@@ -223,6 +223,15 @@ belongs to its main thread: what finishes elsewhere comes back through
   as a link far down another section opens it; one that Back shows again
   goes back to where it was, which its page keeps.
 
+- **From heading to heading** (`headings.go`, #1825). `heading` notes each
+  heading in its window (`headsMade`), and H and Shift+H go through them
+  (`toHeading`): by where they lie, as MyGo tells no order of its elements,
+  the song first, then the page's, then the side panel's. A heading takes the
+  focus only as a key goes to it (`TabStop(false)`), so that a click on a title
+  leaves it. The router's hidden pages keep their headings, which refuse the
+  focus: the keys go past those. From a control, they go by its place, which
+  `pointerKey` notes, as MyGo doesn't tell what has the focus.
+
 - **The keys of a list of rows** (`rowkeys.go`, #1603). A list of songs or
   episodes, Up next and the mini player's queue are each one stop of Tab
   (`rowStops`). MyGo's lists make the rows near what shows only, so

@@ -11,6 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/plugins"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -102,6 +103,7 @@ func (s *shell) commands() []command {
 		{"library.importPlaylist", locales.PlaylistImportCommand(), "", locales.RailLibrary(), s.openImport},
 		{"library.exportLibrary", locales.PlaylistExportLibrary(), "", locales.RailLibrary(), s.exportLibrary},
 	}
+	cmds = append(cmds, s.headingCommands()...)
 	cmds = append(cmds, s.queueCommands()...)
 	cmds = append(cmds, s.backupCommands()...)
 	cmds = append(cmds, s.themeCommands...)
@@ -231,21 +233,48 @@ func (s *shell) givenAway(id, keys string) bool {
 
 // alsoKeys are more shortcuts of commands, which work while a command
 // keeps its own: Mod+Shift+= zooms in too, the keys of + on many
-// layouts.
-var alsoKeys = map[string][]string{"view.zoomIn": {"Mod+Shift+="}}
+// layouts, and the others are YouTube's (#1825).
+var alsoKeys = map[string][]string{
+	"view.zoomIn":    {"Mod+Shift+="},
+	"go.search":      {"/"},
+	"player.toggle":  {"K"},
+	"player.next":    {"Shift+N"},
+	"player.forward": {"L"},
+	"player.back":    {"J"},
+}
 
-// shortcutsOf are all the shortcuts of a command.
+// shortcutsOf are all the shortcuts of a command. One of alsoKeys that a
+// plugin gives a command of its own stays the plugin's.
 func (s *shell) shortcutsOf(cmd command) []string {
 	keys := s.shortcutOf(cmd)
 	all := []string{keys}
 	if _, custom := s.set.Shortcuts[cmd.id]; !custom && keys == cmd.shortcut {
 		for _, more := range alsoKeys[cmd.id] {
-			if !s.givenAway(cmd.id, more) {
+			if !s.givenAway(cmd.id, more) && !s.pluginHas(more) {
 				all = append(all, more)
 			}
 		}
 	}
 	return all
+}
+
+// pluginHas tells whether a plugin gives keys to a command of its own.
+func (s *shell) pluginHas(keys string) bool {
+	return slices.ContainsFunc(s.plugins.Commands(), func(pc *plugins.Command) bool {
+		return sameShortcut(s.shortcutOf(command{id: pc.ID, shortcut: pc.Shortcut}), keys)
+	})
+}
+
+// shortcutsLabel writes all the shortcuts of a command, its own first, or ""
+// for none.
+func (s *shell) shortcutsLabel(cmd command) string {
+	var labels []string
+	for _, keys := range s.shortcutsOf(cmd) {
+		if keys != "" {
+			labels = append(labels, shortcutLabel(keys))
+		}
+	}
+	return strings.Join(labels, locales.SettingsFileListSep())
 }
 
 // keyNames are the keys of shortcuts, as the web interface names them.

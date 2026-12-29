@@ -308,6 +308,9 @@ func (s *shell) pointerKeys(e ui.Element) ui.Element {
 // pointerKey is what e, which has the focus, does with a key (pointerKeys).
 func (s *shell) pointerKey(e ui.Element, ev ui.KeyEvent) bool {
 	s.pointed = !e.FocusVisible()
+	if e.Focused() {
+		s.heads.on = e
+	}
 	if ev.Mods != 0 || !s.pointed {
 		return false
 	}
@@ -514,7 +517,11 @@ func (s *shell) pageHeaderOf(title string, pivots []string, counts []int, select
 			if prompt != "" {
 				text(strings.TrimSpace(prompt), k.accent).Style(style.SingleLine(true), style.NoShrink(true))
 			}
-			heading(text(word, k.text), s.titleLevel()).Style(style.MinWidth(0), style.LineHeight(func() float32 {
+			title := text(word, k.text)
+			if !glow {
+				heading(title, s.titleLevel())
+			}
+			title.Style(style.MinWidth(0), style.LineHeight(func() float32 {
 				if wrap() {
 					return 0.95
 				}

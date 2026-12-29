@@ -702,18 +702,19 @@ the system's own indicator spins until the page has refreshed.
 These are the keys of a new install. <kbd>Ctrl</kbd> on Windows and Linux
 is <kbd>⌘</kbd> on macOS, and <kbd>Alt</kbd> is <kbd>⌥</kbd> there. Shortcuts of
 a single key, as <kbd>Space</kbd>, <kbd>M</kbd> and the arrows, work
-while you're not typing in a text field. The ID is the command's name in
-`settings.json`.
+while you're not typing in a text field. Where a command has more than one,
+Settings › Shortcuts shows them all, and the command palette the first. The ID
+is the command's name in `settings.json`.
 
 ### Playback
 
 | Command | Windows and Linux | macOS | ID |
 |---|---|---|---|
-| Play or pause | <kbd>Space</kbd> | <kbd>Space</kbd> | `player.toggle` |
-| Next track | <kbd>Ctrl</kbd> <kbd>→</kbd> | <kbd>⌘</kbd> <kbd>→</kbd> | `player.next` |
+| Play or pause | <kbd>Space</kbd>, also <kbd>K</kbd> | <kbd>Space</kbd>, also <kbd>K</kbd> | `player.toggle` |
+| Next track | <kbd>Ctrl</kbd> <kbd>→</kbd>, also <kbd>Shift</kbd> <kbd>N</kbd> | <kbd>⌘</kbd> <kbd>→</kbd>, also <kbd>⇧</kbd> <kbd>N</kbd> | `player.next` |
 | Previous track | <kbd>Ctrl</kbd> <kbd>←</kbd> | <kbd>⌘</kbd> <kbd>←</kbd> | `player.previous` |
-| Forward 10 seconds, or an episode's Skip forward | <kbd>→</kbd> | <kbd>→</kbd> | `player.forward` |
-| Back 10 seconds, or an episode's Skip back | <kbd>←</kbd> | <kbd>←</kbd> | `player.back` |
+| Forward 10 seconds, or an episode's Skip forward | <kbd>→</kbd>, also <kbd>L</kbd> | <kbd>→</kbd>, also <kbd>L</kbd> | `player.forward` |
+| Back 10 seconds, or an episode's Skip back | <kbd>←</kbd>, also <kbd>J</kbd> | <kbd>←</kbd>, also <kbd>J</kbd> | `player.back` |
 | Volume up | <kbd>↑</kbd> | <kbd>↑</kbd> | `player.volumeUp` |
 | Volume down | <kbd>↓</kbd> | <kbd>↓</kbd> | `player.volumeDown` |
 | Mute | <kbd>M</kbd> | <kbd>M</kbd> | `player.mute` |
@@ -746,13 +747,15 @@ while you're not typing in a text field. The ID is the command's name in
 | Liked songs | <kbd>Alt</kbd> <kbd>3</kbd> | <kbd>⌥</kbd> <kbd>3</kbd> | `go.liked` |
 | Now playing | <kbd>Alt</kbd> <kbd>4</kbd> | <kbd>⌥</kbd> <kbd>4</kbd> | `go.nowPlaying` |
 | Explore | <kbd>Alt</kbd> <kbd>5</kbd> | <kbd>⌥</kbd> <kbd>5</kbd> | `go.explore` |
-| Search | <kbd>Ctrl</kbd> <kbd>F</kbd> | <kbd>⌘</kbd> <kbd>F</kbd> | `go.search` |
+| Search | <kbd>Ctrl</kbd> <kbd>F</kbd>, also <kbd>/</kbd> | <kbd>⌘</kbd> <kbd>F</kbd>, also <kbd>/</kbd> | `go.search` |
 | Settings | <kbd>Ctrl</kbd> <kbd>,</kbd> | <kbd>⌘</kbd> <kbd>,</kbd> | `go.settings` |
 | Downloads | none | none | `go.downloads` |
 | On this computer | none | none | `go.computer` |
 | Stats | none | none | `go.stats` |
 | Marketplace | none | none | `go.marketplace` |
 | Search the settings | none | none | `go.settingsSearch` |
+| [Next heading](accessibility.md#keys-worth-knowing) | <kbd>H</kbd> | <kbd>H</kbd> | `go.nextHeading` |
+| Previous heading | <kbd>Shift</kbd> <kbd>H</kbd> | <kbd>⇧</kbd> <kbd>H</kbd> | `go.previousHeading` |
 
 ### View
 
@@ -841,10 +844,13 @@ In Settings › Shortcuts, each command's row shows its keys, or "none".
 2. Press the keys. <kbd>Escape</kbd> cancels, and <kbd>Backspace</kbd>
    removes the shortcut.
 
-A command that had those keys gives them up, and a toast says it has no
-shortcut now. **reset**, on a row you changed, gives the command its own
-keys back, from the command you gave them to; **reset all**, at the top of
-the page, puts back every shortcut and removes every global shortcut.
+Keys of your own take the place of all the keys a command had. A command that
+had those keys gives them up, and a toast says it has no shortcut now. One of
+the keys after its first goes alone: <kbd>K</kbd> given to another command
+leaves Play or pause its <kbd>Space</kbd>. **reset**, on a row you changed,
+gives the command its own keys back, from the command you gave them to;
+**reset all**, at the top of the page, puts back every shortcut and removes
+every global shortcut.
 
 In `settings.json`, `shortcuts` holds the keys you changed, by the
 command's ID, written as `"Mod+Shift+M"`: `Mod` is <kbd>Ctrl</kbd>, or

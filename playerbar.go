@@ -70,6 +70,7 @@ func (s *shell) playerBar() {
 		return parts() - infoLeast - midLeast - sideRoom()
 	})
 	s.groundUnderBar(bar)
+	s.heads.bar = bar
 	landmark(bar, ui.RoleRegion, locales.ArrangePlayerBar())
 	bar.Children(func() {
 		ui.Row().Style(style.Grow(1), style.Basis(0), style.MinWidth(infoLeast), style.Gap(12)).Children(func() { s.nowPlayingInfo() })

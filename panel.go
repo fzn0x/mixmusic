@@ -49,6 +49,7 @@ func (s *shell) sidePanel() {
 		panel.Style(mygostyle.BorderWidth(mygostyle.Pad(0, 0, 0, k.line).Logical()),
 			mygostyle.When(swapped, mygostyle.BorderWidth(mygostyle.Pad(0, k.line, 0, 0).Logical())), mygostyle.BorderColor(k.border))
 	}
+	s.heads.panel = panel
 	landmark(panel, ui.RoleComplementary, func() string {
 		switch s.panel.Get() {
 		case panelQueue:

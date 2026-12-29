@@ -613,8 +613,8 @@ func (s *shell) focusMoved(e ui.Element) {
 
 // focusOn gives the focus to e, a part of the page shown that a command goes
 // to, out from under the bars.
-func (s *shell) focusOn(e ui.Element) {
-	e.Focus()
+func (s *shell) focusOn(e ui.Element, options ...ui.FocusOptions) {
+	e.Focus(options...)
 	s.clearsFocus(e)
 }
 

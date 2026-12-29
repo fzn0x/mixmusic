@@ -157,14 +157,15 @@ The command palette, Ctrl+K (⌘K on macOS), finds every command by its name, pl
 
 | Keys | What they do |
 |---|---|
-| Space | Play or pause |
-| ← and → | Back or forward 10 seconds, or by an episode's skips |
+| Space or K | Play or pause |
+| ← and →, or J and L | Back or forward 10 seconds, or by an episode's skips |
 | ↑ and ↓ | Volume up or down |
 | M | Mute |
-| Ctrl+← and Ctrl+→ (⌘ on macOS) | Previous and next track |
+| Ctrl+← and Ctrl+→ (⌘ on macOS) | Previous and next track, which Shift+N plays too |
 | Ctrl+S, Ctrl+R | Shuffle, and Repeat |
 | Ctrl+L, Ctrl+D | Like or dislike what plays |
-| Ctrl+F | Search |
+| Ctrl+F or / | Search |
+| H and Shift+H | The next [heading](accessibility.md#keys-worth-knowing) in the window, or the one before |
 | Ctrl+J, Ctrl+Shift+L | Show or hide the queue, or the lyrics |
 | Alt+1 to Alt+5 (⌥ on macOS) | Home, Library, Liked songs, Now playing, Explore |
 | Ctrl+M (⇧⌘M on macOS) | Mini player |

@@ -549,6 +549,9 @@ type shell struct {
 	// themeCommands choose the themes, made once for the add-ons.
 	plainKeys     []plainKey
 	themeCommands []command
+	// heads is where the keys that go from heading to heading go from
+	// (headings.go).
+	heads headKeys
 	// keyboardSeen is set once a phone or a tablet has a keyboard
 	// attached, which its keys told (#898).
 	keyboardSeen bool

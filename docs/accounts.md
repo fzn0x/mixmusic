@@ -64,7 +64,7 @@ What it can't keep:
   private session is on, not start one. Start one in Spotify's app if you
   want that too.
 - The system's media controls still show what plays, to any app that
-  reads them, such as [one that scrobbles](#lastfm) on Android, as do the [stream overlay](stream-overlay.md) and the
+  reads them, such as [one that scrobbles](accounts.md#lastfm) on Android, as do the [stream overlay](stream-overlay.md) and the
   programs that use the [control API](control-api.md), while you turn
   them on.
 - YouTube Music on your other devices doesn't learn how far you got in an

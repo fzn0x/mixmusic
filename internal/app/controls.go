@@ -6,6 +6,7 @@ package app
 import (
 	"errors"
 	"log"
+	"runtime"
 	"sync"
 	"time"
 
@@ -34,9 +35,10 @@ type controls struct {
 	// covers hands the controls the covers of the artwork store, once
 	// they're reached.
 	covers *controlsCovers
-	// sung is the line sung now of the track playing, as the tracker tells
-	// it (sungline.go).
-	sung sungNow
+	// lines follows the line sung now of the track playing, and sung is
+	// what it told last (sungline.go).
+	lines *sungTracker
+	sung  sungNow
 }
 
 // controlCommands are the player's commands for what the system's
@@ -56,17 +58,15 @@ func (a *App) setNative(on bool) {
 	a.controls.native = on
 	a.controls.mu.Unlock()
 	a.showControls()
-	a.sung.update()
+	a.followSung()
 }
 
-// setSung takes the line sung now, as the tracker follows it.
+// setSung takes the line sung now, as the controls' tracker follows it.
 func (a *App) setSung(now sungNow) {
 	a.controls.mu.Lock()
-	was := a.controls.sung
 	a.controls.sung = now
 	a.controls.mu.Unlock()
 	a.showControls()
-	a.readSung(was, now)
 }
 
 // reportControls takes what the player plays.
@@ -75,7 +75,7 @@ func (a *App) reportControls(np NowPlaying) {
 	a.controls.take(np, time.Now())
 	a.controls.mu.Unlock()
 	a.showControls()
-	a.sung.update()
+	a.followSung()
 }
 
 // showControls shows the engine's track in the system's controls, or
@@ -213,18 +213,37 @@ func (a *App) controlsAsked(r nowplaying.Request) {
 	}
 }
 
+// linesInControls tells whether the system's media controls show the line
+// sung now: as Show lyrics in media controls has it on a computer, and Show
+// lyrics in the notification on a phone (#1814).
+func linesInControls(set settings.Desktop) bool {
+	if onPhone {
+		return set.NotificationLyrics
+	}
+	return set.MediaLyrics
+}
+
+// lineApart is set where the system's media controls take the line beside the
+// title and the artist: Android's show it in place of the title, while the
+// scrobbler apps, the cars and the headphones that read the two get the
+// track's own (#1814). Tests set it.
+var lineApart = runtime.GOOS == "android"
+
 // mediaLine is what the system's media controls show of the line sung
 // now, of the track id: nothing while the setting is off, for another
 // track than the one followed, and for lyrics whose source asks for a
-// linked credit, which the controls can't show, and which no other
-// source's lines stand in for: those tracks keep their plain title and
-// artist.
+// linked credit, which the controls can't show: those tracks keep their
+// plain title and artist. On a phone, the lyrics of a source that asks for
+// none stand in for them, where one has some (controlsLyrics).
 func mediaLine(now sungNow, id string, set settings.Desktop) (line, lyrics string, in nowplaying.LineIn) {
 	in = nowplaying.LineInArtist
-	if set.MediaLyricsIn == settings.MediaLyricsTitle {
+	switch {
+	case lineApart:
+		in = nowplaying.LineApart
+	case set.MediaLyricsIn == settings.MediaLyricsTitle:
 		in = nowplaying.LineInTitle
 	}
-	if !set.MediaLyrics || now.Track != id || now.Credit {
+	if !linesInControls(set) || now.Track != id || now.Credit {
 		return "", "", in
 	}
 	return now.Line, now.Lyrics, in

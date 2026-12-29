@@ -72,11 +72,18 @@ type Desktop struct {
 	// media controls (#557), in place of the artist or the title (see
 	// MediaLyricsIn), where car and headset screens that read them show it
 	// too. It is off at first. Lyrics whose source asks for a linked
-	// credit never show there.
+	// credit never show there. Phones read NotificationLyrics in its place.
 	MediaLyrics bool `json:"mediaLyrics"`
 	// MediaLyricsIn is what the line takes the place of, MediaLyricsArtist
-	// as at first, or MediaLyricsTitle.
+	// as at first, or MediaLyricsTitle: on an iPhone and an iPad too, and
+	// not on Android, whose controls take the line apart from both.
 	MediaLyricsIn string `json:"mediaLyricsIn"`
+	// NotificationLyrics shows the line of the lyrics sung now in the
+	// notification of a phone's music and on its lock screen (#1814), a
+	// tablet's and a TV's too. It is
+	// on at first, where MediaLyrics is off, and apart from it, so that a
+	// computer's backup restored on a phone doesn't turn it off.
+	NotificationLyrics bool `json:"notificationLyrics"`
 	// AssistantControl lets the AI assistants of this computer control
 	// MixMusic over MCP (#477), through the command they start. It is off
 	// at first.
@@ -259,6 +266,7 @@ func defaultDesktop() Desktop {
 	d.MediaKeys = true
 	d.RoomSongs = RoomSongsAsk
 	d.MediaLyricsIn = MediaLyricsArtist
+	d.NotificationLyrics = true
 	d.RoomChat = true
 	d.ProxyBypass = DefaultProxyBypass
 	d.DiscordPresence = true

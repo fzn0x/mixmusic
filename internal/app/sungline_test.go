@@ -288,6 +288,28 @@ func TestMediaLineSettings(t *testing.T) {
 	}
 }
 
+// TestMediaLineApart: Android's controls take the line beside the title and
+// the artist, whatever a computer's choice is, so that the apps that read the
+// two get the song's (#1814).
+func TestMediaLineApart(t *testing.T) {
+	onAPhone(t)
+	was := lineApart
+	t.Cleanup(func() { lineApart = was })
+	now := sungNow{Track: "a", Line: "x", Lyrics: "x"}
+	set := settings.Default().Desktop
+	for _, in := range []string{settings.MediaLyricsArtist, settings.MediaLyricsTitle} {
+		set.MediaLyricsIn = in
+		lineApart = true
+		if l, _, at := mediaLine(now, "a", set); l != "x" || at != nowplaying.LineApart {
+			t.Errorf("Android, with %s chosen: the line %q in %v", in, l, at)
+		}
+		lineApart = false
+		if l, _, at := mediaLine(now, "a", set); l != "x" || at == nowplaying.LineApart {
+			t.Errorf("an iPhone, with %s chosen: the line %q in %v", in, l, at)
+		}
+	}
+}
+
 // TestSungLinePlainSetting leaves no line lit for synced lyrics shown as
 // plain text.
 func TestSungLinePlainSetting(t *testing.T) {

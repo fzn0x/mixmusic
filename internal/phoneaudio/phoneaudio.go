@@ -151,6 +151,11 @@ type NowPlaying struct {
 	Title   string
 	Artists []string
 	Album   string
+	// Line is the line of the lyrics sung now, which Android's controls
+	// show in place of the title, while Title and Artists stay the track's
+	// for the apps, the cars and the headphones that read them (#1814): ""
+	// for none, and on iOS, whose controls have no field for it.
+	Line string
 	// Cover is the track's cover, as a PNG or a JPEG, or empty.
 	Cover    []byte
 	Duration time.Duration

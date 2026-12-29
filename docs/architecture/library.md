@@ -463,7 +463,10 @@
   (`keepLoaded`). The lookups to keep go one at a time, 3 seconds apart
   (`keepLyricsOf`): as a download is done, for the songs downloaded
   before 30 seconds after the start, once, and for each track fetched
-  ahead; offline, or as a lookup fails, nothing is kept.
+  ahead; offline, or as a lookup fails, nothing is kept. A music video's
+  lyrics are kept as they load only once their timing to it is settled
+  (`keepSettled`). Those kept for a download before that have `toTime` set,
+  and are looked up again on the next play online (`keptToTime`).
 - **A download made again** (#1618, `again.go`). `Manager.Again` marks
   tracks downloaded with the quality to come in (`entry.Again`), which a
   worker fetches after the tracks that have no file, never from the

@@ -125,7 +125,7 @@ func (p *Player) SongVideo(ctx context.Context, song media.Track) (SongVideo, er
 	if pair.Video == nil {
 		return SongVideo{}, ErrNoSongVideo
 	}
-	k, state := a.timingFor(song.ID, *pair.Video, song)
+	k, state := a.timingFor(ctx, song.ID, *pair.Video, song)
 	if state != timingFound {
 		return SongVideo{}, ErrNoSongVideo
 	}

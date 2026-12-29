@@ -57,10 +57,15 @@
   song's), a wake at the next line's time, and a new plan at every report of
   the player. It tells each line with whether its source asks a linked credit
   (`lyrics.Lyrics.AsksCredit`: a `SourceURL` or a submitter), and
-  `mediaLine` leaves those out of the media controls.
+  `mediaLine` leaves those out of the media controls. The controls have a
+  tracker of their own (`controls.lines`), apart from the one read out, as
+  a phone's show the synced lyrics of another source in place of such ones
+  (`controlslyrics.go`), by the answers the lookup kept, with a setting of
+  its own that is on at first (`linesInControls`).
 - **`internal/nowplaying`** shows what the engine plays in the system's media
-  controls, with the line sung in the place of the artist or the title
-  (`Info.Line`, shown as text alone, at most one in `LineGap` of the system), and passes on what they ask: Now Playing on macOS, through
+  controls, with the line sung in the place of the artist or the title, or
+  beside both on Android (`Info.Line`, `LineApart`, shown as text alone, at
+  most one in `LineGap` of the system), and passes on what they ask: Now Playing on macOS, through
   MediaPlayer, and an MPRIS player on Linux, served by GIO's GDBus, both
   called with purego, and the SystemMediaTransportControls of a hidden
   window on Windows, reached through WinRT without cgo. It downloads

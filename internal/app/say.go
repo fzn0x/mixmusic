@@ -194,7 +194,7 @@ func (a *App) lineWords() (string, lyrics.Lyrics) {
 			return locales.LyricsStagePodcast(), none
 		}
 		id := np.Track.ID
-		ly, err := t.d.lyrics(ctx, *np.Track)
+		ly, err := t.d.anew(ctx, *np.Track)
 		switch {
 		case err != nil:
 			return ErrorText(err), none

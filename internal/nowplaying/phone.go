@@ -60,8 +60,8 @@ func phoneRequest(command phoneaudio.Command, position time.Duration) (Request, 
 }
 
 // show shows info, when what the phone shows of it changed: the track, its
-// cover, the line sung in place of the artist or the title (#557), playing
-// or paused, the rate, or a seek. The phone moves the
+// cover, the line sung in place of the artist or the title (#557), or beside
+// them (#1814), playing or paused, the rate, or a seek. The phone moves the
 // position on by itself, so a second's progress shows nothing new, and
 // Android rebuilds the notification once a change.
 func (c *phoneControls) show(info *Info) {
@@ -79,6 +79,7 @@ func (c *phoneControls) show(info *Info) {
 		Title:    info.shownTitle(),
 		Artists:  info.shownArtists(),
 		Album:    info.Album,
+		Line:     info.apartLine(),
 		Cover:    info.Cover,
 		Duration: info.Duration,
 		Position: info.position(now),

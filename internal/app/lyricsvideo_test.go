@@ -208,7 +208,7 @@ func TestLyricsOfAVideoOfAnotherTake(t *testing.T) {
 	if k, ok := keptTimings(t, cache)["a5uQMwRMHcs khnokW3Mw24"]; !ok || k.Matched {
 		t.Errorf("kept %+v, %v", k, ok)
 	}
-	if _, state := tv.c.a.videoTiming(instantCrushVideo, instantCrushSong); state != timingNone || tv.opens("a5uQMwRMHcs") != 1 {
+	if _, state := tv.c.a.videoTiming(t.Context(), instantCrushVideo, instantCrushSong); state != timingNone || tv.opens("a5uQMwRMHcs") != 1 {
 		t.Errorf("measured again: %v, %v", state, tv.opened)
 	}
 }
@@ -244,7 +244,7 @@ func TestLyricsTimingThatFails(t *testing.T) {
 	if kept := keptTimings(t, cache); len(kept) != 0 {
 		t.Errorf("kept %v", kept)
 	}
-	if _, state := tv.c.a.videoTiming(instantCrushVideo, instantCrushSong); state != timingNone || tv.opens("khnokW3Mw24") != 1 {
+	if _, state := tv.c.a.videoTiming(t.Context(), instantCrushVideo, instantCrushSong); state != timingNone || tv.opens("khnokW3Mw24") != 1 {
 		t.Errorf("tried again at once: %v, %v", state, tv.opened)
 	}
 }
@@ -268,17 +268,17 @@ func TestLyricsTimingOneAtATime(t *testing.T) {
 	}
 	first := media.Track{ID: "yt:aaaaaaaaaaa", Source: media.SourceYouTube, Video: true}
 	firstSong := media.Track{ID: "yt:bbbbbbbbbbb", Source: media.SourceYouTube}
-	if _, state := tv.c.a.videoTiming(first, firstSong); state != timingUnderWay {
+	if _, state := tv.c.a.videoTiming(t.Context(), first, firstSong); state != timingUnderWay {
 		t.Fatalf("the first: %v", state)
 	}
-	if _, state := tv.c.a.videoTiming(instantCrushVideo, instantCrushSong); state != timingUnderWay {
+	if _, state := tv.c.a.videoTiming(t.Context(), instantCrushVideo, instantCrushSong); state != timingUnderWay {
 		t.Fatalf("the second: %v", state)
 	}
 	tv.waitToldOf(t, first.ID, instantCrushVideo.ID)
-	if k, state := tv.c.a.videoTiming(instantCrushVideo, instantCrushSong); state != timingFound || k.ShiftMs < 12490 || k.ShiftMs > 12510 {
+	if k, state := tv.c.a.videoTiming(t.Context(), instantCrushVideo, instantCrushSong); state != timingFound || k.ShiftMs < 12490 || k.ShiftMs > 12510 {
 		t.Errorf("the second: %+v, %v", k, state)
 	}
-	if _, state := tv.c.a.videoTiming(first, firstSong); state != timingUnderWay {
+	if _, state := tv.c.a.videoTiming(t.Context(), first, firstSong); state != timingUnderWay {
 		t.Errorf("the first, given way, isn't measured when asked again: %v", state)
 	}
 	close(held)
@@ -296,7 +296,7 @@ func TestLyricsTimingStopsAsTheAppCloses(t *testing.T) {
 		<-ctx.Done()
 		return nil, ctx.Err()
 	}
-	if _, state := tv.c.a.videoTiming(instantCrushVideo, instantCrushSong); state != timingUnderWay {
+	if _, state := tv.c.a.videoTiming(t.Context(), instantCrushVideo, instantCrushSong); state != timingUnderWay {
 		t.Fatalf("state %v", state)
 	}
 	<-opened
@@ -304,7 +304,7 @@ func TestLyricsTimingStopsAsTheAppCloses(t *testing.T) {
 	if kept := keptTimings(t, cache); len(kept) != 0 {
 		t.Errorf("kept %v", kept)
 	}
-	if _, state := tv.c.a.videoTiming(instantCrushVideo, instantCrushSong); state != timingNone {
+	if _, state := tv.c.a.videoTiming(t.Context(), instantCrushVideo, instantCrushSong); state != timingNone {
 		t.Errorf("once closed: %v", state)
 	}
 }

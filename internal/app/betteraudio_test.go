@@ -122,7 +122,8 @@ func newRaisedApp(t *testing.T, held stream.Quality, fn func(*settings.Settings)
 	a := &App{resolver: r, library: lib, cache: stream.NewCache(filepath.Join(dir, "audio"), 1<<30), matcher: match.New(nil, nil),
 		proxy: stream.NewProxy(r), settings: testSettings(t, fn)}
 	a.proxy.Cache, a.proxy.Upgrades, a.proxy.Closed = a.cache, a.playsBetter, a.songClosed
-	a.opts.CacheDir, a.opts.Controls, a.sung = dir, noControls, newSungTracker(a)
+	a.opts.CacheDir, a.opts.Controls = dir, noControls
+	a.openSung()
 	a.online = online.New(func(context.Context) error {
 		if n.lost.Load() {
 			return context.DeadlineExceeded

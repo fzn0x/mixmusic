@@ -327,6 +327,7 @@
   "mediaKeys": true,
   "mediaLyrics": false,
   "mediaLyricsIn": "artist",
+  "notificationLyrics": true,
   "assistantControl": false,
   "roomName": "",
   "roomSongs": "ask",

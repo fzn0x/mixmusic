@@ -51,6 +51,8 @@ type cachedRecord struct {
 	// the sources were asked and had none.
 	Lyrics   *lyrics.Lyrics `json:"lyrics,omitempty"`
 	NoLyrics bool           `json:"noLyrics,omitempty"`
+	// ToTime is as keptFile's.
+	ToTime bool `json:"toTime,omitempty"`
 	// Recorded is when it was written.
 	Recorded time.Time `json:"recorded"`
 }

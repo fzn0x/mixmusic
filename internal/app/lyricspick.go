@@ -318,7 +318,7 @@ func (c *Catalog) pickedLyrics(ctx context.Context, track media.Track) (l lyrics
 	// is LRCLIB's of a music video timed since (lyricsStay).
 	if !known || answerState(ans) == LyricsUnreachable ||
 		track.Video && pick.Source == settings.LyricsLRCLIB && !c.a.lyricsStay(track.ID, ans.seen) {
-		ans = lyricsAnswer{seen: c.a.lyricsTiming.version.Load()}
+		ans = lyricsAnswer{seen: c.a.timingSeen(ctx, track)}
 		ans.l, ans.err = c.askPick(ctx, track, pick, set)
 		asked.put(key, ans)
 	}

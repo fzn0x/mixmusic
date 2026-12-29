@@ -204,6 +204,17 @@ internal class PlaybackSession : Session {
             .putString(MediaMetadata.METADATA_KEY_ARTIST, info.artists.joinToString(", "))
             .putString(MediaMetadata.METADATA_KEY_ALBUM, info.album)
             .putLong(MediaMetadata.METADATA_KEY_DURATION, info.duration.inWholeMilliseconds)
+        // Android's media controls show the display title before the title,
+        // which scrobblers, cars and headphones read with the artist: those
+        // get the track's own, not a new one at each line (#1814). With a
+        // display title, Android's description of the track, which its output
+        // switcher shows, takes the display texts alone: the artists and the
+        // album go there too.
+        if (info.line.isNotEmpty()) {
+            meta.putString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE, info.line)
+                .putString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE, info.artists.joinToString(", "))
+                .putString(MediaMetadata.METADATA_KEY_DISPLAY_DESCRIPTION, info.album)
+        }
         coverBitmap?.let { meta.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, it) }
         s.setMetadata(meta.build())
         val rate = if (info.rate > 0) info.rate.toFloat() else 1f
@@ -402,7 +413,7 @@ internal class PlaybackSession : Session {
             // notification, where the launcher's coloured icon washed out
             // (#1073).
             .setSmallIcon(R.drawable.ic_stat_mixmusic)
-            .setContentTitle(info.title)
+            .setContentTitle(info.line.ifEmpty { info.title })
             .setContentText(info.artists.joinToString(", "))
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setOngoing(plays)

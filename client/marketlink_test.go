@@ -341,13 +341,20 @@ func TestLinkAsTheLoadsGo(t *testing.T) {
 	s := newTestShell(t)
 	s.loads["registry"] = &loaded[addons.Registry]{done: true, answers: 3, value: marketOf()}
 	var held []func()
+	type ask struct {
+		of *loaded[addons.Registry]
+		n  int
+	}
+	asked := map[ask]bool{}
 	was := startLoad
-	startLoad = func(ask func()) {
+	startLoad = func(load func()) {
+		// While the registry is asked, the other pages' loads start too.
 		l, ok := s.loads["registry"].(*loaded[addons.Registry])
-		if !ok || !l.asking {
-			was(ask)
+		if !ok || !l.asking || asked[ask{l, l.asks}] {
+			was(load)
 			return
 		}
+		asked[ask{l, l.asks}] = true
 		held = append(held, func() {
 			l.value, l.done, l.asking, l.refreshing = marketOf(), true, false, false
 			l.answers++

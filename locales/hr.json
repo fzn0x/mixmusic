@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "Zalijepite novi korisnički token iz svojih postavki ListenBrainza da nastavite scrobblati.{waiting, plural, =0 {} one { # slušanje čeka slanje.} few { # slušanja čekaju slanje.} other { # slušanja čeka slanje.}}",
   "listenBrainzSettingsExpiredServer": "Zalijepite novi korisnički token da nastavite scrobblati.{waiting, plural, =0 {} one { # slušanje čeka slanje.} few { # slušanja čekaju slanje.} other { # slušanja čeka slanje.}}",
   "listenBrainzSettingsForm": "Kopirajte svoj korisnički token iz svojih postavki ListenBrainza ili sa svog poslužitelja. Zalijepite ga ovdje i povežite se. Korisnički token. Poslužitelj. Ostavite prazno za sam ListenBrainz. Vlastiti ListenBrainz uzima svoju adresu, a Maloja svoju adresu iza koje slijedi /apis/listenbrainz. Povezivanje s ListenBrainz. Scrobble, scrobblanje, slušanja. Vlastiti poslužitelj, Maloja. Prijava. MixMusic čuva vaš token u pohrani vjerodajnica vašeg sustava, zajedno s vezom.",
-  "listenBrainzSettingsHeld": "Vaš token je u redu. Otvorite {link}, pa pokušajte ponovno.",
+  "listenBrainzSettingsHeld": "Vaš token je u redu. Otvorite {link}, pa pokušajte ponovno.{waiting, plural, =0 {} one { # slušanje čeka slanje.} few { # slušanja čekaju slanje.} other { # slušanja čeka slanje.}}",
   "listenBrainzSettingsHint": "MixMusic čuva vaš token {where}, zajedno s vezom.",
   "listenBrainzSettingsLoves": "Sviđanje označava pjesmu na ListenBrainzu kao love, a uklanjanje sviđanja povlači love.",
   "listenBrainzSettingsLovesSwitch": "Šalji sviđanja na ListenBrainz kao loves",

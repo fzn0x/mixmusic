@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "Klistra in en ny användartoken från dina ListenBrainz-inställningar för att fortsätta scrobbla.{waiting, plural, =0 {} one { # lyssning väntar på att skickas.} other { # lyssningar väntar på att skickas.}}",
   "listenBrainzSettingsExpiredServer": "Klistra in en ny användartoken för att fortsätta scrobbla.{waiting, plural, =0 {} one { # lyssning väntar på att skickas.} other { # lyssningar väntar på att skickas.}}",
   "listenBrainzSettingsForm": "Kopiera din användartoken från dina ListenBrainz-inställningar, eller från din egen servers. Klistra in den här och anslut. Användartoken. Server. Lämna tomt för själva ListenBrainz. För en egen ListenBrainz anger du dess adress, och för Maloja dess adress följd av /apis/listenbrainz. Anslut till ListenBrainz. Scrobbla, scrobbling, lyssningar. Egen server, Maloja. Logga in, logga på. MixMusic sparar din token i systemets inloggningsuppgiftslagring, tillsammans med anslutningen.",
-  "listenBrainzSettingsHeld": "Det är inget fel på din token. Gå till {link} och försök sedan igen.",
+  "listenBrainzSettingsHeld": "Det är inget fel på din token. Gå till {link} och försök sedan igen.{waiting, plural, =0 {} one { # lyssning väntar på att skickas.} other { # lyssningar väntar på att skickas.}}",
   "listenBrainzSettingsHint": "MixMusic sparar din token {where}, tillsammans med anslutningen.",
   "listenBrainzSettingsLoves": "Att gilla en låt gör den till en favorit på ListenBrainz, och att ta bort gillandet tar bort favoriten.",
   "listenBrainzSettingsLovesSwitch": "Skicka gillanden till ListenBrainz som favoriter",

@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "วางโทเค็นผู้ใช้ใหม่จากการตั้งค่า ListenBrainz ของคุณเพื่อสโครบเบิลต่อ{waiting, plural, =0 {} other { การฟัง # ครั้งรอการส่ง}}",
   "listenBrainzSettingsExpiredServer": "วางโทเค็นผู้ใช้ใหม่เพื่อสโครบเบิลต่อ{waiting, plural, =0 {} other { การฟัง # ครั้งรอการส่ง}}",
   "listenBrainzSettingsForm": "คัดลอกโทเค็นผู้ใช้จากการตั้งค่า ListenBrainz ของคุณ หรือของเซิร์ฟเวอร์ของคุณเอง วางที่นี่ แล้วเชื่อมต่อ โทเค็นผู้ใช้ เซิร์ฟเวอร์ เว้นว่างไว้สำหรับ ListenBrainz เอง ListenBrainz ของคุณเองใช้ที่อยู่ของมัน และ Maloja ใช้ที่อยู่ของมันตามด้วย /apis/listenbrainz เชื่อมต่อกับ ListenBrainz สโครบเบิล การสโครบเบิล การฟัง โฮสต์เอง Maloja เข้าสู่ระบบ ล็อกอิน MixMusic เก็บโทเค็นของคุณไว้ในที่เก็บข้อมูลรับรองของระบบ พร้อมกับการเชื่อมต่อ",
-  "listenBrainzSettingsHeld": "โทเค็นของคุณไม่มีปัญหา ไปที่ {link} แล้วลองอีกครั้ง",
+  "listenBrainzSettingsHeld": "โทเค็นของคุณไม่มีปัญหา ไปที่ {link} แล้วลองอีกครั้ง{waiting, plural, =0 {} other { การฟัง # ครั้งรอการส่ง}}",
   "listenBrainzSettingsHint": "MixMusic เก็บโทเค็นของคุณไว้ {where} พร้อมกับการเชื่อมต่อ",
   "listenBrainzSettingsLoves": "การกดถูกใจจะเลิฟเพลงบน ListenBrainz และการเลิกถูกใจจะนำเลิฟออก",
   "listenBrainzSettingsLovesSwitch": "ส่งการถูกใจไปยัง ListenBrainz เป็นเลิฟ",

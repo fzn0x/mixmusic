@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "Illesszen be egy új felhasználói tokent a ListenBrainz-beállításaiból a scrobble-olás folytatásához.{waiting, plural, =0 {} one { # hallgatás küldésre vár.} other { # hallgatás küldésre vár.}}",
   "listenBrainzSettingsExpiredServer": "Illesszen be egy új felhasználói tokent a scrobble-olás folytatásához.{waiting, plural, =0 {} one { # hallgatás küldésre vár.} other { # hallgatás küldésre vár.}}",
   "listenBrainzSettingsForm": "Másolja ki a felhasználói tokent a ListenBrainz-beállításaiból, vagy a saját szerveréről. Illessze be ide, és csatlakozzon. Felhasználói token. Szerver. Hagyja üresen magához a ListenBrainz-hez. A saját ListenBrainz a címét várja, a Maloja a címét, utána /apis/listenbrainz. Csatlakozás a ListenBrainz-hez. Scrobble, scrobble-olás, hallgatások. Saját üzemeltetésű, Maloja. Bejelentkezés, belépés. A MixMusic a rendszer hitelesítőadat-tárolójában őrzi a tokent a kapcsolattal együtt.",
-  "listenBrainzSettingsHeld": "A tokenjével nincs gond. Nyissa meg ezt: {link}, majd próbálja újra.",
+  "listenBrainzSettingsHeld": "A tokenjével nincs gond. Nyissa meg ezt: {link}, majd próbálja újra.{waiting, plural, =0 {} one { # hallgatás küldésre vár.} other { # hallgatás küldésre vár.}}",
   "listenBrainzSettingsHint": "A MixMusic {where} őrzi a tokent a kapcsolattal együtt.",
   "listenBrainzSettingsLoves": "A kedvelés a ListenBrainz-en szívvel jelöli a dalt, a kedvelés visszavonása pedig visszavonja a szívet.",
   "listenBrainzSettingsLovesSwitch": "Kedvelések küldése a ListenBrainz-nek szívként",

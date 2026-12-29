@@ -10650,13 +10650,16 @@
   "@listenBrainzSettingsForm": {
     "description": "Never shown: what Settings' search finds the ListenBrainz form by, its steps and labels, then words people search for. Translate it, and give the words and synonyms people search for in your language."
   },
-  "listenBrainzSettingsHeld": "Your token is fine. Go to {link}, then try again.",
+  "listenBrainzSettingsHeld": "Your token is fine. Go to {link}, then try again.{waiting, plural, =0 {} one { # listen waits to be sent.} other { # listens wait to be sent.}}",
   "@listenBrainzSettingsHeld": {
-    "description": "In Settings › Accounts › ListenBrainz, under the title listenBrainzSettingsNoEmail or listenBrainzSettingsPaused, with a try again button under it. {link} is the address of the page that verifies the email address, or of the one to contact the team, a link.",
+    "description": "In Settings › Accounts › ListenBrainz, under the title listenBrainzSettingsNoEmail or listenBrainzSettingsPaused, with a try again button under it. {link} is the address of the page that verifies the email address, of the one to contact the team, or of a server of the user's, a link. {waiting} counts the listens that wait.",
     "placeholders": {
       "link": {
         "type": "String",
         "example": "metabrainz.org/profile"
+      },
+      "waiting": {
+        "type": "int"
       }
     }
   },

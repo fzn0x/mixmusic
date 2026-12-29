@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "Επικολλήστε ένα νέο διακριτικό χρήστη από τις ρυθμίσεις σας στο ListenBrainz για να συνεχίσετε το scrobbling.{waiting, plural, =0 {} one { # ακρόαση περιμένει να σταλεί.} other { # ακροάσεις περιμένουν να σταλούν.}}",
   "listenBrainzSettingsExpiredServer": "Επικολλήστε ένα νέο διακριτικό χρήστη για να συνεχίσετε το scrobbling.{waiting, plural, =0 {} one { # ακρόαση περιμένει να σταλεί.} other { # ακροάσεις περιμένουν να σταλούν.}}",
   "listenBrainzSettingsForm": "Αντιγράψτε το διακριτικό χρήστη από τις ρυθμίσεις σας στο ListenBrainz ή από αυτές του δικού σας διακομιστή. Επικολλήστε το εδώ και συνδεθείτε. Διακριτικό χρήστη. Διακομιστής. Αφήστε το κενό για το ίδιο το ListenBrainz. Για δικό σας ListenBrainz, γράψτε τη διεύθυνσή του, και για το Maloja τη διεύθυνσή του ακολουθούμενη από /apis/listenbrainz. Σύνδεση με το ListenBrainz. Scrobble, scrobbling, ακροάσεις. Αυτοφιλοξενούμενο, Maloja. Σύνδεση, είσοδος. Το MixMusic φυλάσσει το διακριτικό σας στον αποθηκευτικό χώρο διαπιστευτηρίων του συστήματός σας, μαζί με τη σύνδεση.",
-  "listenBrainzSettingsHeld": "Το διακριτικό σας είναι εντάξει. Πηγαίνετε στο {link} και μετά δοκιμάστε ξανά.",
+  "listenBrainzSettingsHeld": "Το διακριτικό σας είναι εντάξει. Πηγαίνετε στο {link} και μετά δοκιμάστε ξανά.{waiting, plural, =0 {} one { # ακρόαση περιμένει να σταλεί.} other { # ακροάσεις περιμένουν να σταλούν.}}",
   "listenBrainzSettingsHint": "Το MixMusic φυλάσσει το διακριτικό σας {where}, μαζί με τη σύνδεση.",
   "listenBrainzSettingsLoves": "Ένα «Μου αρέσει» σημειώνει το τραγούδι ως αγαπημένο στο ListenBrainz και η αναίρεσή του το αφαιρεί από τα αγαπημένα.",
   "listenBrainzSettingsLovesSwitch": "Αποστολή των «Μου αρέσει» στο ListenBrainz ως αγαπημένα",

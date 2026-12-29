@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "Scrobble'a devam etmek için ListenBrainz ayarlarınızdan yeni bir kullanıcı belirteci yapıştırın.{waiting, plural, =0 {} one { # dinleme gönderilmeyi bekliyor.} other { # dinleme gönderilmeyi bekliyor.}}",
   "listenBrainzSettingsExpiredServer": "Scrobble'a devam etmek için yeni bir kullanıcı belirteci yapıştırın.{waiting, plural, =0 {} one { # dinleme gönderilmeyi bekliyor.} other { # dinleme gönderilmeyi bekliyor.}}",
   "listenBrainzSettingsForm": "Kullanıcı belirtecinizi ListenBrainz ayarlarınızdan ya da kendi sunucunuzunkinden kopyalayın. Buraya yapıştırıp bağlanın. Kullanıcı belirteci. Sunucu. ListenBrainz'in kendisi için boş bırakın. Kendi ListenBrainz'iniz adresini alır, Maloja ise adresini ve ardından /apis/listenbrainz değerini. ListenBrainz'e bağlan. Scrobble, scrobble yapma, dinlemeler. Kendi sunucunuzda barındırılan, Maloja. Oturum aç, giriş yap. MixMusic belirtecinizi bağlantıyla birlikte sisteminizin kimlik bilgisi deposunda tutar.",
-  "listenBrainzSettingsHeld": "Belirtecinizde sorun yok. {link} adresine gidin, sonra yeniden deneyin.",
+  "listenBrainzSettingsHeld": "Belirtecinizde sorun yok. {link} adresine gidin, sonra yeniden deneyin.{waiting, plural, =0 {} one { # dinleme gönderilmeyi bekliyor.} other { # dinleme gönderilmeyi bekliyor.}}",
   "listenBrainzSettingsHint": "MixMusic belirtecinizi bağlantıyla birlikte {where} tutar.",
   "listenBrainzSettingsLoves": "Beğendiğiniz şarkı ListenBrainz'te sevilenlere eklenir; beğenmekten vazgeçince oradan çıkar.",
   "listenBrainzSettingsLovesSwitch": "Beğenileri ListenBrainz'e “sevilen” olarak gönder",

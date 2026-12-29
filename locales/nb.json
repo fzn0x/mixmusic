@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "Lim inn et nytt brukertoken fra ListenBrainz-innstillingene dine for å fortsette å scrobble.{waiting, plural, =0 {} one { # lytting venter på å bli sendt.} other { # lyttinger venter på å bli sendt.}}",
   "listenBrainzSettingsExpiredServer": "Lim inn et nytt brukertoken for å fortsette å scrobble.{waiting, plural, =0 {} one { # lytting venter på å bli sendt.} other { # lyttinger venter på å bli sendt.}}",
   "listenBrainzSettingsForm": "Kopier brukertokenet ditt fra ListenBrainz-innstillingene dine, eller fra din egen server. Lim det inn her, og koble til. Brukertoken. Server. La den stå tom for selve ListenBrainz. En egen ListenBrainz bruker adressen sin, og Maloja adressen sin etterfulgt av /apis/listenbrainz. Koble til ListenBrainz. Scrobble, scrobbling, lyttinger. Selvhostet, Maloja. Logg inn, logg på. MixMusic lagrer tokenet ditt i systemets legitimasjonslager, sammen med tilkoblingen.",
-  "listenBrainzSettingsHeld": "Tokenet ditt er i orden. Gå til {link}, og prøv igjen.",
+  "listenBrainzSettingsHeld": "Tokenet ditt er i orden. Gå til {link}, og prøv igjen.{waiting, plural, =0 {} one { # lytting venter på å bli sendt.} other { # lyttinger venter på å bli sendt.}}",
   "listenBrainzSettingsHint": "MixMusic lagrer tokenet ditt {where}, sammen med tilkoblingen.",
   "listenBrainzSettingsLoves": "Når du liker en låt, får den en «love» på ListenBrainz, og når du fjerner liker-markeringen, tas «love»-en tilbake.",
   "listenBrainzSettingsLovesSwitch": "Send liker-markeringer til ListenBrainz som «love»",

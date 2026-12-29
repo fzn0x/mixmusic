@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "સ્ક્રોબલ કરવાનું ચાલુ રાખવા માટે તમારાં ListenBrainz સેટિંગમાંથી નવું યુઝર ટોકન પેસ્ટ કરો.{waiting, plural, =0 {} one { # લિસન મોકલવાનું બાકી છે.} other { # લિસન મોકલવાનાં બાકી છે.}}",
   "listenBrainzSettingsExpiredServer": "સ્ક્રોબલ કરવાનું ચાલુ રાખવા માટે નવું યુઝર ટોકન પેસ્ટ કરો.{waiting, plural, =0 {} one { # લિસન મોકલવાનું બાકી છે.} other { # લિસન મોકલવાનાં બાકી છે.}}",
   "listenBrainzSettingsForm": "તમારાં ListenBrainz સેટિંગમાંથી, અથવા તમારા પોતાના સર્વરનાં સેટિંગમાંથી, તમારું યુઝર ટોકન કૉપિ કરો. તેને અહીં પેસ્ટ કરો, અને કનેક્ટ કરો. યુઝર ટોકન. સર્વર. ListenBrainz માટે જ તેને ખાલી રાખો. તમારું પોતાનું ListenBrainz તેનું સરનામું લે છે, અને Maloja તેનું સરનામું અને પછી /apis/listenbrainz. ListenBrainz સાથે કનેક્ટ કરો. સ્ક્રોબલ, સ્ક્રોબલિંગ, લિસન. સેલ્ફ-હોસ્ટેડ, Maloja. સાઇન ઇન, લૉગ ઇન. MixMusic તમારું ટોકન કનેક્શનની સાથે તમારી સિસ્ટમના ક્રેડેન્શિયલ સ્ટોરમાં રાખે છે.",
-  "listenBrainzSettingsHeld": "તમારું ટોકન બરાબર છે. {link} પર જાઓ, પછી ફરી પ્રયાસ કરો.",
+  "listenBrainzSettingsHeld": "તમારું ટોકન બરાબર છે. {link} પર જાઓ, પછી ફરી પ્રયાસ કરો.{waiting, plural, =0 {} one { # લિસન મોકલવાનું બાકી છે.} other { # લિસન મોકલવાનાં બાકી છે.}}",
   "listenBrainzSettingsHint": "MixMusic તમારું ટોકન કનેક્શનની સાથે {where} રાખે છે.",
   "listenBrainzSettingsLoves": "લાઇક કરવાથી ગીત ListenBrainz પર લવ થાય છે, અને લાઇક દૂર કરવાથી લવ પાછો ખેંચાય છે.",
   "listenBrainzSettingsLovesSwitch": "લાઇકને ListenBrainz પર લવ તરીકે મોકલો",

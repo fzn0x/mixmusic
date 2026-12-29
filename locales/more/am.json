@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "ስክሮብል ማድረግ ለመቀጠል ከListenBrainz ቅንብሮችዎ አዲስ የተጠቃሚ ቶከን ይለጥፉ።{waiting, plural, =0 {} one { # ማዳመጥ ለመላክ ይጠብቃል።} other { # ማዳመጦች ለመላክ ይጠብቃሉ።}}",
   "listenBrainzSettingsExpiredServer": "ስክሮብል ማድረግ ለመቀጠል አዲስ የተጠቃሚ ቶከን ይለጥፉ።{waiting, plural, =0 {} one { # ማዳመጥ ለመላክ ይጠብቃል።} other { # ማዳመጦች ለመላክ ይጠብቃሉ።}}",
   "listenBrainzSettingsForm": "የተጠቃሚ ቶከንዎን ከListenBrainz ቅንብሮችዎ፣ ወይም ከራስዎ ሰርቨር ይቅዱ። እዚህ ይለጥፉትና ያገናኙ። የተጠቃሚ ቶከን። ሰርቨር። ለListenBrainz ራሱ ባዶ ይተዉት። የራስዎ ListenBrainz አድራሻውን ይወስዳል፣ Maloja ደግሞ አድራሻውን ተከትሎ /apis/listenbrainz። ከListenBrainz ጋር ያገናኙ። ስክሮብል፣ ስክሮብል ማድረግ፣ ማዳመጦች። በራስ የሚስተናገድ፣ Maloja። ግባ፣ መግቢያ። MixMusic ቶከንዎን ከግንኙነቱ ጋር በሲስተምዎ የምስክርነት ማከማቻ ውስጥ ያስቀምጣል።",
-  "listenBrainzSettingsHeld": "ቶከንዎ ትክክል ነው። ወደ {link} ይሂዱ፣ ከዚያ እንደገና ይሞክሩ።",
+  "listenBrainzSettingsHeld": "ቶከንዎ ትክክል ነው። ወደ {link} ይሂዱ፣ ከዚያ እንደገና ይሞክሩ።{waiting, plural, =0 {} one { # ማዳመጥ ለመላክ ይጠብቃል።} other { # ማዳመጦች ለመላክ ይጠብቃሉ።}}",
   "listenBrainzSettingsHint": "MixMusic ቶከንዎን ከግንኙነቱ ጋር {where} ያስቀምጣል።",
   "listenBrainzSettingsLoves": "መውደድ ዘፈኑን በListenBrainz ላይ ሎቭ ያደርገዋል፣ መውደድን ማንሳትም ሎቭን ይመልሳል።",
   "listenBrainzSettingsLovesSwitch": "መውደዶችን ወደ ListenBrainz እንደ ሎቭ ላክ",

@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "Mag-paste ng bagong user token mula sa mga setting mo sa ListenBrainz para magpatuloy sa pag-scrobble.{waiting, plural, =0 {} one { # listen ang naghihintay na maipadala.} other { # listen ang naghihintay na maipadala.}}",
   "listenBrainzSettingsExpiredServer": "Mag-paste ng bagong user token para magpatuloy sa pag-scrobble.{waiting, plural, =0 {} one { # listen ang naghihintay na maipadala.} other { # listen ang naghihintay na maipadala.}}",
   "listenBrainzSettingsForm": "Kopyahin ang user token mo mula sa mga setting mo sa ListenBrainz, o sa sarili mong server. I-paste ito rito, at kumonekta. User token. Server. Iwang walang laman para sa mismong ListenBrainz. Ang sarili mong ListenBrainz ay kumukuha ng address nito, at ang Maloja ay ang address nito na sinusundan ng /apis/listenbrainz. Kumonekta sa ListenBrainz. Scrobble, pag-scrobble, mga listen. Self-hosted, Maloja. Mag-sign in, mag-log in. Iniingatan ng MixMusic ang token mo sa credential store ng system mo, kasama ng koneksyon.",
-  "listenBrainzSettingsHeld": "Maayos ang token mo. Pumunta sa {link}, saka subukan ulit.",
+  "listenBrainzSettingsHeld": "Maayos ang token mo. Pumunta sa {link}, saka subukan ulit.{waiting, plural, =0 {} one { # listen ang naghihintay na maipadala.} other { # listen ang naghihintay na maipadala.}}",
   "listenBrainzSettingsHint": "Iniingatan ng MixMusic ang token mo {where}, kasama ng koneksyon.",
   "listenBrainzSettingsLoves": "Nilo-love ng isang like ang kanta sa ListenBrainz, at binabawi ng pag-unlike ang love.",
   "listenBrainzSettingsLovesSwitch": "Ipadala sa ListenBrainz ang mga like bilang love",

@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "請從你的 ListenBrainz 設定貼上新的使用者權杖，以繼續記錄播放。{waiting, plural, =0 {} other {有 # 筆收聽記錄等待傳送。}}",
   "listenBrainzSettingsExpiredServer": "請貼上新的使用者權杖，以繼續記錄播放。{waiting, plural, =0 {} other {有 # 筆收聽記錄等待傳送。}}",
   "listenBrainzSettingsForm": "從你的 ListenBrainz 設定複製使用者權杖，或從你自己的伺服器複製。貼在這裡，然後連線。使用者權杖。伺服器。若使用 ListenBrainz 本身，請留空。自己架設的 ListenBrainz 請填入其位址，Maloja 則填入其位址加上 /apis/listenbrainz。連線到 ListenBrainz。記錄播放、收聽記錄。自行架設、Maloja。登入、登入。MixMusic 會將你的權杖與連線一起保存在系統的憑證儲存區。",
-  "listenBrainzSettingsHeld": "你的權杖沒有問題。請前往 {link}，然後再試一次。",
+  "listenBrainzSettingsHeld": "你的權杖沒有問題。請前往 {link}，然後再試一次。{waiting, plural, =0 {} other {有 # 筆收聽記錄等待傳送。}}",
   "listenBrainzSettingsHint": "MixMusic 會將你的權杖與連線一起保存{where}。",
   "listenBrainzSettingsLoves": "喜歡歌曲會在 ListenBrainz 上為它按 Love，取消喜歡則會收回 Love。",
   "listenBrainzSettingsLovesSwitch": "將喜歡以 Love 傳送到 ListenBrainz",

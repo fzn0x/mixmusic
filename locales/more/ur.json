@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "اسکروبل جاری رکھنے کے لیے اپنی ListenBrainz ترتیبات سے نیا یوزر ٹوکن پیسٹ کریں۔{waiting, plural, =0 {} one { # سماعت بھیجے جانے کی منتظر ہے۔} other { # سماعتیں بھیجے جانے کی منتظر ہیں۔}}",
   "listenBrainzSettingsExpiredServer": "اسکروبل جاری رکھنے کے لیے نیا یوزر ٹوکن پیسٹ کریں۔{waiting, plural, =0 {} one { # سماعت بھیجے جانے کی منتظر ہے۔} other { # سماعتیں بھیجے جانے کی منتظر ہیں۔}}",
   "listenBrainzSettingsForm": "اپنا یوزر ٹوکن اپنی ListenBrainz ترتیبات سے، یا اپنے سرور کی ترتیبات سے، کاپی کریں۔ اسے یہاں پیسٹ کریں، اور کنیکٹ کریں۔ یوزر ٹوکن۔ سرور۔ خود ListenBrainz کے لیے اسے خالی چھوڑیں۔ آپ کا اپنا ListenBrainz اپنا پتا لیتا ہے، اور Maloja اپنا پتا جس کے بعد /apis/listenbrainz ہو۔ ListenBrainz سے کنیکٹ کریں۔ اسکروبل، اسکروبلنگ، سماعتیں۔ خود ہوسٹ کردہ، Maloja۔ سائن اِن، لاگ اِن۔ MixMusic آپ کا ٹوکن کنکشن کے ساتھ آپ کے سسٹم کے اسناد کے اسٹور میں رکھتا ہے۔",
-  "listenBrainzSettingsHeld": "آپ کا ٹوکن ٹھیک ہے۔ {link} پر جائیں، پھر دوبارہ کوشش کریں۔",
+  "listenBrainzSettingsHeld": "آپ کا ٹوکن ٹھیک ہے۔ {link} پر جائیں، پھر دوبارہ کوشش کریں۔{waiting, plural, =0 {} one { # سماعت بھیجے جانے کی منتظر ہے۔} other { # سماعتیں بھیجے جانے کی منتظر ہیں۔}}",
   "listenBrainzSettingsHint": "MixMusic آپ کا ٹوکن کنکشن کے ساتھ {where} رکھتا ہے۔",
   "listenBrainzSettingsLoves": "لائک کرنے سے گانا ListenBrainz پر “لَو” ہو جاتا ہے، اور لائک ہٹانے سے “لَو” واپس ہو جاتا ہے۔",
   "listenBrainzSettingsLovesSwitch": "لائکس ListenBrainz کو “لَو” کے طور پر بھیجیں",

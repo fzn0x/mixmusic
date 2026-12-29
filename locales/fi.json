@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "Liitä uusi käyttäjätunniste ListenBrainz-asetuksistasi, jotta scrobblaus jatkuu.{waiting, plural, =0 {} one { # kuuntelu odottaa lähetystä.} other { # kuuntelua odottaa lähetystä.}}",
   "listenBrainzSettingsExpiredServer": "Liitä uusi käyttäjätunniste, jotta scrobblaus jatkuu.{waiting, plural, =0 {} one { # kuuntelu odottaa lähetystä.} other { # kuuntelua odottaa lähetystä.}}",
   "listenBrainzSettingsForm": "Kopioi käyttäjätunnisteesi ListenBrainz-asetuksistasi tai oman palvelimesi asetuksista. Liitä se tähän ja yhdistä. Käyttäjätunniste. Palvelin. Jätä tyhjäksi ListenBrainzia varten. Oma ListenBrainz käyttää osoitettaan, ja Maloja osoitettaan, jota seuraa /apis/listenbrainz. Yhdistä ListenBrainziin. Scrobblaus, scrobblaa, kuuntelut. Itse ylläpidetty, Maloja. Kirjaudu sisään. MixMusic tallentaa tunnisteesi järjestelmäsi tunnistetietojen säilytyspaikkaan yhteyden kanssa.",
-  "listenBrainzSettingsHeld": "Tunnisteesi on kunnossa. Avaa {link} ja yritä sitten uudelleen.",
+  "listenBrainzSettingsHeld": "Tunnisteesi on kunnossa. Avaa {link} ja yritä sitten uudelleen.{waiting, plural, =0 {} one { # kuuntelu odottaa lähetystä.} other { # kuuntelua odottaa lähetystä.}}",
   "listenBrainzSettingsHint": "MixMusic säilyttää tunnisteesi {where} yhteyden kanssa.",
   "listenBrainzSettingsLoves": "Tykkäys merkitsee kappaleen ListenBrainzissa lempikappaleeksi, ja tykkäyksen poisto poistaa merkinnän.",
   "listenBrainzSettingsLovesSwitch": "Lähetä tykkäykset ListenBrainziin lempikappaleina",

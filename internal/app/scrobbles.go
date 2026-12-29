@@ -30,7 +30,7 @@ type scrobbling struct {
 	// held is why the service takes no plays from the account, though it
 	// accepts the key: listenbrainz.ErrNoEmail or ErrPaused, else nil.
 	held error
-	// service names the service in the log.
+	// service names the service, in the log and to the user.
 	service string
 	sends   sendLoop
 	waits   waitingTold

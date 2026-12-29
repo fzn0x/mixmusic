@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "Ngjitni një token të ri përdoruesi nga cilësimet tuaja të ListenBrainz për të vazhduar skroblimin.{waiting, plural, =0 {} one { # dëgjim pret të dërgohet.} other { # dëgjime presin të dërgohen.}}",
   "listenBrainzSettingsExpiredServer": "Ngjitni një token të ri përdoruesi për të vazhduar skroblimin.{waiting, plural, =0 {} one { # dëgjim pret të dërgohet.} other { # dëgjime presin të dërgohen.}}",
   "listenBrainzSettingsForm": "Kopjoni tokenin tuaj të përdoruesit nga cilësimet tuaja të ListenBrainz, ose nga serveri juaj. Ngjitni këtu dhe lidhuni. Token përdoruesi. Serveri. Lëreni bosh për ListenBrainz vetë. Një ListenBrainz i juaji merr adresën e tij, dhe Maloja adresën e saj të ndjekur nga /apis/listenbrainz. Lidhuni me ListenBrainz. Skroblim, dëgjime. Vetëstrehuar, Maloja. Hyni, identifikohuni. MixMusic e ruan tokenin tuaj në ruajtësin e kredencialeve të sistemit tuaj, bashkë me lidhjen.",
-  "listenBrainzSettingsHeld": "Tokeni juaj është në rregull. Shkoni te {link}, pastaj provoni sërish.",
+  "listenBrainzSettingsHeld": "Tokeni juaj është në rregull. Shkoni te {link}, pastaj provoni sërish.{waiting, plural, =0 {} one { # dëgjim pret të dërgohet.} other { # dëgjime presin të dërgohen.}}",
   "listenBrainzSettingsHint": "MixMusic e ruan tokenin tuaj {where}, bashkë me lidhjen.",
   "listenBrainzSettingsLoves": "Një pëlqim e shënon këngën si të dashur në ListenBrainz, dhe heqja e pëlqimit e tërheq dashurinë.",
   "listenBrainzSettingsLovesSwitch": "Dërgo pëlqimet te ListenBrainz si dashuri",

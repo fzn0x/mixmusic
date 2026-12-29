@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "Liƙa sabon token na mai amfani daga saitunanka na ListenBrainz don ci gaba da scrobble.{waiting, plural, =0 {} one { Saurare # yana jiran a aika shi.} other { Saurare # suna jiran a aika su.}}",
   "listenBrainzSettingsExpiredServer": "Liƙa sabon token na mai amfani don ci gaba da scrobble.{waiting, plural, =0 {} one { Saurare # yana jiran a aika shi.} other { Saurare # suna jiran a aika su.}}",
   "listenBrainzSettingsForm": "Kwafi token na mai amfani daga saitunanka na ListenBrainz, ko na sabarka ta kanka. Liƙa shi a nan, sannan ka haɗa. Token na mai amfani. Sabar. Bar shi babu komai don ListenBrainz kansa. ListenBrainz naka na kanka yana ɗaukar adireshinsa, kuma Maloja adireshinsa da /apis/listenbrainz a bayansa. Haɗa da ListenBrainz. Scrobble, yin scrobble, saurare. Sabar ta kanka, Maloja. Shiga, shiga asusu. MixMusic yana adana token ɗinka a wurin ajiyar takardun shaida na tsarinka, tare da haɗin.",
-  "listenBrainzSettingsHeld": "Token ɗinka yana da kyau. Je zuwa {link}, sannan ka sake gwadawa.",
+  "listenBrainzSettingsHeld": "Token ɗinka yana da kyau. Je zuwa {link}, sannan ka sake gwadawa.{waiting, plural, =0 {} one { Saurare # yana jiran a aika shi.} other { Saurare # suna jiran a aika su.}}",
   "listenBrainzSettingsHint": "MixMusic yana adana token ɗinka {where}, tare da haɗin.",
   "listenBrainzSettingsLoves": "Son waƙa yana yi mata love a ListenBrainz, kuma janye so yana janye love ɗin.",
   "listenBrainzSettingsLovesSwitch": "Aika abubuwan da ka so zuwa ListenBrainz a matsayin love",

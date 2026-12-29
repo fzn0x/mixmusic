@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "برای ادامهٔ اسکراب، توکن کاربر تازه‌ای را از تنظیمات ListenBrainz خود جایگذاری کنید.{waiting, plural, =0 {} one { # شنیده در انتظار ارسال است.} other { # شنیده در انتظار ارسال است.}}",
   "listenBrainzSettingsExpiredServer": "برای ادامهٔ اسکراب، توکن کاربر تازه‌ای جایگذاری کنید.{waiting, plural, =0 {} one { # شنیده در انتظار ارسال است.} other { # شنیده در انتظار ارسال است.}}",
   "listenBrainzSettingsForm": "توکن کاربر خود را از تنظیمات ListenBrainz یا از سرور خودتان کپی کنید. آن را اینجا جایگذاری کنید و متصل شوید. توکن کاربر. سرور. برای خود ListenBrainz خالی بگذارید. ListenBrainz شخصی شما نشانی خودش را می‌گیرد و Maloja نشانی خودش را و به‌دنبال آن /apis/listenbrainz. اتصال به ListenBrainz. اسکراب، اسکراب کردن، شنیده‌ها. خودمیزبان، Maloja. ورود، ورود به حساب. MixMusic توکن شما را همراه با اتصال در مخزن اعتبارنامهٔ سیستم شما نگه می‌دارد.",
-  "listenBrainzSettingsHeld": "توکن شما مشکلی ندارد. به {link} بروید و سپس دوباره تلاش کنید.",
+  "listenBrainzSettingsHeld": "توکن شما مشکلی ندارد. به {link} بروید و سپس دوباره تلاش کنید.{waiting, plural, =0 {} one { # شنیده در انتظار ارسال است.} other { # شنیده در انتظار ارسال است.}}",
   "listenBrainzSettingsHint": "MixMusic توکن شما را همراه با اتصال {where} نگه می‌دارد.",
   "listenBrainzSettingsLoves": "پسندیدن، آهنگ را در ListenBrainz به علاقه‌مندی‌ها اضافه می‌کند و برداشتن پسند، آن را پس می‌گیرد.",
   "listenBrainzSettingsLovesSwitch": "ارسال پسندها به ListenBrainz به‌عنوان علاقه‌مندی",

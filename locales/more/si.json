@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "දිගටම ස්ක්‍රොබල් කිරීමට ඔබේ ListenBrainz සැකසීම්වලින් නව පරිශීලක ටෝකනයක් අලවන්න.{waiting, plural, =0 {} one { සවන්දීම් #ක් යැවීමට රැඳී සිටී.} other { සවන්දීම් #ක් යැවීමට රැඳී සිටී.}}",
   "listenBrainzSettingsExpiredServer": "දිගටම ස්ක්‍රොබල් කිරීමට නව පරිශීලක ටෝකනයක් අලවන්න.{waiting, plural, =0 {} one { සවන්දීම් #ක් යැවීමට රැඳී සිටී.} other { සවන්දීම් #ක් යැවීමට රැඳී සිටී.}}",
   "listenBrainzSettingsForm": "ඔබේ ListenBrainz සැකසීම්වලින්, හෝ ඔබේම සේවාදායකයේ සැකසීම්වලින්, ඔබේ පරිශීලක ටෝකනය පිටපත් කරන්න. එය මෙහි අලවා, සම්බන්ධ වන්න. පරිශීලක ටෝකනය. සේවාදායකය. ListenBrainz සඳහාම එය හිස්ව තබන්න. ඔබේම ListenBrainz එකක් එහි ලිපිනය ගන්නා අතර, Maloja එහි ලිපිනයට පසුව /apis/listenbrainz ගනී. ListenBrainz වෙත සම්බන්ධ වන්න. ස්ක්‍රොබල් කරන්න, ස්ක්‍රොබල් කිරීම, සවන්දීම්. ස්වයං සත්කාරක, Maloja. පුරන්න, ඇතුළු වන්න. MixMusic ඔබේ ටෝකනය සම්බන්ධතාවය සමඟ ඔබේ පද්ධතියේ අක්තපත්‍ර ගබඩාවේ තබා ගනී.",
-  "listenBrainzSettingsHeld": "ඔබේ ටෝකනයේ ගැටලුවක් නැත. {link} වෙත ගොස්, නැවත උත්සාහ කරන්න.",
+  "listenBrainzSettingsHeld": "ඔබේ ටෝකනයේ ගැටලුවක් නැත. {link} වෙත ගොස්, නැවත උත්සාහ කරන්න.{waiting, plural, =0 {} one { සවන්දීම් #ක් යැවීමට රැඳී සිටී.} other { සවන්දීම් #ක් යැවීමට රැඳී සිටී.}}",
   "listenBrainzSettingsHint": "MixMusic ඔබේ ටෝකනය සම්බන්ධතාවය සමඟ {where} තබා ගනී.",
   "listenBrainzSettingsLoves": "කැමැත්තක් ListenBrainz හි ගීතයට ආදරය දක්වයි, කැමැත්ත ඉවත් කිරීම එම ආදරය ආපසු ගනී.",
   "listenBrainzSettingsLovesSwitch": "කැමැත්ත ListenBrainz වෙත ආදරය ලෙස යවන්න",

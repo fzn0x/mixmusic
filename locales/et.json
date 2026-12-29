@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "Skrobimise jätkamiseks kleebi oma ListenBrainzi seadetest uus kasutaja tunnus.{waiting, plural, =0 {} one { # kuulamine ootab saatmist.} other { # kuulamist ootab saatmist.}}",
   "listenBrainzSettingsExpiredServer": "Skrobimise jätkamiseks kleebi uus kasutaja tunnus.{waiting, plural, =0 {} one { # kuulamine ootab saatmist.} other { # kuulamist ootab saatmist.}}",
   "listenBrainzSettingsForm": "Kopeeri oma kasutaja tunnus oma ListenBrainzi seadetest või oma serverist. Kleebi see siia ja ühenda. Kasutaja tunnus. Server. Jäta tühjaks ListenBrainzi enda jaoks. Sinu enda ListenBrainz võtab oma aadressi ja Maloja oma aadressi, millele järgneb /apis/listenbrainz. Ühenda ListenBrainziga. Skrobe, skrobimine, kuulamised. Isehostitatud, Maloja. Logi sisse, sisselogimine. MixMusic hoiab sinu tunnust ühenduse kõrval sinu süsteemi mandaadihoidlas.",
-  "listenBrainzSettingsHeld": "Sinu tunnus on korras. Mine lehele {link} ja proovi siis uuesti.",
+  "listenBrainzSettingsHeld": "Sinu tunnus on korras. Mine lehele {link} ja proovi siis uuesti.{waiting, plural, =0 {} one { # kuulamine ootab saatmist.} other { # kuulamist ootab saatmist.}}",
   "listenBrainzSettingsHint": "MixMusic hoiab sinu tunnust ühenduse kõrval {where}.",
   "listenBrainzSettingsLoves": "Meeldimine armastab lugu ListenBrainzis ja meeldimise eemaldamine võtab armastuse tagasi.",
   "listenBrainzSettingsLovesSwitch": "Saada meeldimised ListenBrainzi armastustena",

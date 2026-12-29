@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "Itsatsi erabiltzaile-token berri bat zure ListenBrainz ezarpenetatik scrobble egiten jarraitzeko.{waiting, plural, =0 {} one { # entzunaldi bidaltzeko zain dago.} other { # entzunaldi bidaltzeko zain daude.}}",
   "listenBrainzSettingsExpiredServer": "Itsatsi erabiltzaile-token berri bat scrobble egiten jarraitzeko.{waiting, plural, =0 {} one { # entzunaldi bidaltzeko zain dago.} other { # entzunaldi bidaltzeko zain daude.}}",
   "listenBrainzSettingsForm": "Kopiatu zure erabiltzaile-tokena zure ListenBrainz ezarpenetatik, edo zure zerbitzariarenetik. Itsatsi hemen, eta konektatu. Erabiltzaile-tokena. Zerbitzaria. Utzi hutsik ListenBrainz berarentzat. Zure ListenBrainz propio batek bere helbidea hartzen du, eta Maloja-k bere helbidea eta ondoren /apis/listenbrainz. Konektatu ListenBrainz-era. Scrobble, scrobbling, entzunaldiak. Auto-ostatatua, Maloja. Hasi saioa, saio-hasiera. MixMusic-ek zure tokena zure sistemaren kredentzial-biltegian gordetzen du, konexioarekin batera.",
-  "listenBrainzSettingsHeld": "Zure tokena ondo dago. Joan {link} helbidera, eta saiatu berriro.",
+  "listenBrainzSettingsHeld": "Zure tokena ondo dago. Joan {link} helbidera, eta saiatu berriro.{waiting, plural, =0 {} one { # entzunaldi bidaltzeko zain dago.} other { # entzunaldi bidaltzeko zain daude.}}",
   "listenBrainzSettingsHint": "MixMusic-ek zure tokena {where} gordetzen du, konexioarekin batera.",
   "listenBrainzSettingsLoves": "Gustuko egiteak abestia maitatzen du ListenBrainz-en, eta gustukoa kentzeak maitasuna kentzen du.",
   "listenBrainzSettingsLovesSwitch": "Bidali gustukoak ListenBrainz-era maitasun gisa",

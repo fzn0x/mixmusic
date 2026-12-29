@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "Tampal token pengguna baharu daripada tetapan ListenBrainz anda untuk terus membuat scrobble.{waiting, plural, =0 {} other { # pendengaran menunggu untuk dihantar.}}",
   "listenBrainzSettingsExpiredServer": "Tampal token pengguna baharu untuk terus membuat scrobble.{waiting, plural, =0 {} other { # pendengaran menunggu untuk dihantar.}}",
   "listenBrainzSettingsForm": "Salin token pengguna anda daripada tetapan ListenBrainz anda, atau milik pelayan anda sendiri. Tampalkannya di sini, kemudian sambung. Token pengguna. Pelayan. Biarkan kosong untuk ListenBrainz sendiri. ListenBrainz milik anda sendiri menggunakan alamatnya, dan Maloja alamatnya diikuti dengan /apis/listenbrainz. Sambung ke ListenBrainz. Scrobble, membuat scrobble, pendengaran. Dihoskan sendiri, Maloja. Log masuk. MixMusic menyimpan token anda dalam stor bukti kelayakan sistem anda, bersama sambungan itu.",
-  "listenBrainzSettingsHeld": "Token anda tiada masalah. Pergi ke {link}, kemudian cuba lagi.",
+  "listenBrainzSettingsHeld": "Token anda tiada masalah. Pergi ke {link}, kemudian cuba lagi.{waiting, plural, =0 {} other { # pendengaran menunggu untuk dihantar.}}",
   "listenBrainzSettingsHint": "MixMusic menyimpan token anda {where}, bersama sambungan itu.",
   "listenBrainzSettingsLoves": "Suka akan memberi love kepada lagu itu pada ListenBrainz, dan nyahsuka menarik balik love itu.",
   "listenBrainzSettingsLovesSwitch": "Hantar suka ke ListenBrainz sebagai love",

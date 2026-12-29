@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "Collez un nouveau jeton utilisateur depuis vos réglages ListenBrainz pour continuer à scrobbler.{waiting, plural, =0 {} one { # écoute attend d’être envoyée.} other { # écoutes attendent d’être envoyées.} many { # d’écoutes attendent d’être envoyées.}}",
   "listenBrainzSettingsExpiredServer": "Collez un nouveau jeton utilisateur pour continuer à scrobbler.{waiting, plural, =0 {} one { # écoute attend d’être envoyée.} other { # écoutes attendent d’être envoyées.} many { # d’écoutes attendent d’être envoyées.}}",
   "listenBrainzSettingsForm": "Copiez votre jeton utilisateur depuis vos réglages ListenBrainz, ou ceux de votre propre serveur. Collez-le ici, puis connectez-vous. Jeton utilisateur. Serveur. Laissez vide pour ListenBrainz lui-même. Un ListenBrainz à vous prend son adresse, et Maloja son adresse suivie de /apis/listenbrainz. Se connecter à ListenBrainz. Scrobble, scrobbler, écoutes. Auto-hébergé, Maloja. Se connecter, connexion. MixMusic conserve votre jeton dans le gestionnaire d’identifiants de votre système, avec la connexion.",
-  "listenBrainzSettingsHeld": "Votre jeton est correct. Allez sur {link}, puis réessayez.",
+  "listenBrainzSettingsHeld": "Votre jeton est correct. Allez sur {link}, puis réessayez.{waiting, plural, =0 {} one { # écoute attend d’être envoyée.} other { # écoutes attendent d’être envoyées.} many { # d’écoutes attendent d’être envoyées.}}",
   "listenBrainzSettingsHint": "MixMusic conserve votre jeton {where}, avec la connexion.",
   "listenBrainzSettingsLoves": "Un « j’aime » ajoute le titre aux coups de cœur sur ListenBrainz, et le retirer annule le coup de cœur.",
   "listenBrainzSettingsLovesSwitch": "Envoyer les « j’aime » à ListenBrainz comme coups de cœur",

@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "स्क्रबल गरिरहन आफ्नो ListenBrainz सेटिङहरूबाट नयाँ प्रयोगकर्ता टोकन टाँस्नुहोस्।{waiting, plural, =0 {} one { # सुनाइ पठाइन पर्खिरहेको छ।} other { # सुनाइहरू पठाइन पर्खिरहेका छन्।}}",
   "listenBrainzSettingsExpiredServer": "स्क्रबल गरिरहन नयाँ प्रयोगकर्ता टोकन टाँस्नुहोस्।{waiting, plural, =0 {} one { # सुनाइ पठाइन पर्खिरहेको छ।} other { # सुनाइहरू पठाइन पर्खिरहेका छन्।}}",
   "listenBrainzSettingsForm": "आफ्नो ListenBrainz सेटिङहरूबाट, वा आफ्नै सर्भरको सेटिङहरूबाट, आफ्नो प्रयोगकर्ता टोकन प्रतिलिपि गर्नुहोस्। यसलाई यहाँ टाँस्नुहोस्, र जडान गर्नुहोस्। प्रयोगकर्ता टोकन। सर्भर। ListenBrainz आफैँका लागि यसलाई खाली छोड्नुहोस्। तपाईंको आफ्नै ListenBrainz ले यसको ठेगाना लिन्छ, र Maloja ले यसको ठेगानापछि /apis/listenbrainz। ListenBrainz मा जडान गर्नुहोस्। स्क्रबल, स्क्रबलिङ, सुनाइहरू। सेल्फ-होस्टेड, Maloja। साइन इन, लग इन। MixMusic ले तपाईंको टोकन जडानसँगै तपाईंको प्रणालीको क्रेडेन्सियल भण्डारमा राख्छ।",
-  "listenBrainzSettingsHeld": "तपाईंको टोकन ठीक छ। {link} मा जानुहोस्, अनि फेरि प्रयास गर्नुहोस्।",
+  "listenBrainzSettingsHeld": "तपाईंको टोकन ठीक छ। {link} मा जानुहोस्, अनि फेरि प्रयास गर्नुहोस्।{waiting, plural, =0 {} one { # सुनाइ पठाइन पर्खिरहेको छ।} other { # सुनाइहरू पठाइन पर्खिरहेका छन्।}}",
   "listenBrainzSettingsHint": "MixMusic ले तपाईंको टोकन जडानसँगै {where} राख्छ।",
   "listenBrainzSettingsLoves": "मन पराउँदा ListenBrainz मा गीतलाई लभ गर्छ, र मन पराउन छोड्दा लभ फिर्ता लिन्छ।",
   "listenBrainzSettingsLovesSwitch": "मन परेकालाई ListenBrainz मा लभको रूपमा पठाउनुहोस्",

@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "Налепите нови кориснички токен из ваших ListenBrainz подешавања да бисте наставили са скроблањем.{waiting, plural, =0 {} one { # слушање чека на слање.} few { # слушања чекају на слање.} other { # слушања чекају на слање.}}",
   "listenBrainzSettingsExpiredServer": "Налепите нови кориснички токен да бисте наставили са скроблањем.{waiting, plural, =0 {} one { # слушање чека на слање.} few { # слушања чекају на слање.} other { # слушања чекају на слање.}}",
   "listenBrainzSettingsForm": "Копирајте свој кориснички токен из ваших ListenBrainz подешавања или са вашег сопственог сервера. Налепите га овде и повежите. Кориснички токен. Сервер. Оставите празно за сам ListenBrainz. ListenBrainz који сте сами поставили узима своју адресу, а Maloja своју адресу праћену са /apis/listenbrainz. Повежи са ListenBrainz. Скроблање, скроблати, слушања. Самостално хостовано, Maloja. Пријава, пријавите се. MixMusic чува ваш токен у складишту акредитива вашег система, заједно са везом.",
-  "listenBrainzSettingsHeld": "Ваш токен је у реду. Идите на {link}, па покушајте поново.",
+  "listenBrainzSettingsHeld": "Ваш токен је у реду. Идите на {link}, па покушајте поново.{waiting, plural, =0 {} one { # слушање чека на слање.} few { # слушања чекају на слање.} other { # слушања чекају на слање.}}",
   "listenBrainzSettingsHint": "MixMusic чува ваш токен {where}, заједно са везом.",
   "listenBrainzSettingsLoves": "Лајк означава песму као вољену на ListenBrainz, а уклањање лајка поништава то.",
   "listenBrainzSettingsLovesSwitch": "Шаљи лајкове на ListenBrainz као вољене песме",

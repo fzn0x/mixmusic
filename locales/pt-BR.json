@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "Cole um novo token de usuário das suas configurações do ListenBrainz para continuar enviando scrobbles.{waiting, plural, =0 {} one { # audição aguarda envio.} many { # de audições aguardam envio.} other { # audições aguardam envio.}}",
   "listenBrainzSettingsExpiredServer": "Cole um novo token de usuário para continuar enviando scrobbles.{waiting, plural, =0 {} one { # audição aguarda envio.} many { # de audições aguardam envio.} other { # audições aguardam envio.}}",
   "listenBrainzSettingsForm": "Copie seu token de usuário das suas configurações do ListenBrainz, ou do seu próprio servidor. Cole aqui e conecte. Token de usuário. Servidor. Deixe vazio para o próprio ListenBrainz. Um ListenBrainz seu usa o endereço dele, e o Maloja usa o endereço dele seguido de /apis/listenbrainz. Conectar ao ListenBrainz. Scrobble, scrobbling, audições. Auto-hospedado, Maloja. Entrar, fazer login. O MixMusic guarda seu token no armazenamento de credenciais do sistema, junto com a conexão.",
-  "listenBrainzSettingsHeld": "O seu token está certo. Acesse {link} e tente de novo.",
+  "listenBrainzSettingsHeld": "O seu token está certo. Acesse {link} e tente de novo.{waiting, plural, =0 {} one { # audição aguarda envio.} many { # de audições aguardam envio.} other { # audições aguardam envio.}}",
   "listenBrainzSettingsHint": "O MixMusic guarda seu token {where}, junto com a conexão.",
   "listenBrainzSettingsLoves": "Curtir uma música marca um love no ListenBrainz, e descurtir tira o love.",
   "listenBrainzSettingsLovesSwitch": "Enviar curtidas ao ListenBrainz como loves",

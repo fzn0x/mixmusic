@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "Skroblu davam etdirmək üçün ListenBrainz ayarlarınızdan yeni istifadəçi tokeni yapışdırın.{waiting, plural, =0 {} one { # dinləmə göndərilməyi gözləyir.} other { # dinləmə göndərilməyi gözləyir.}}",
   "listenBrainzSettingsExpiredServer": "Skroblu davam etdirmək üçün yeni istifadəçi tokeni yapışdırın.{waiting, plural, =0 {} one { # dinləmə göndərilməyi gözləyir.} other { # dinləmə göndərilməyi gözləyir.}}",
   "listenBrainzSettingsForm": "İstifadəçi tokeninizi ListenBrainz ayarlarınızdan və ya öz serverinizin ayarlarından kopyalayın. Onu bura yapışdırın və qoşulun. İstifadəçi tokeni. Server. ListenBrainz'ın özü üçün boş saxlayın. Öz ListenBrainz'ınız ünvanını, Maloja isə ünvanının ardından /apis/listenbrainz qəbul edir. ListenBrainz'a qoşulun. Skrobl, skroblinq, dinləmələr. Öz serverində, Maloja. Daxil ol, giriş. MixMusic tokeninizi bağlantı ilə birlikdə sisteminizin etibarnamə anbarında saxlayır.",
-  "listenBrainzSettingsHeld": "Tokeninizdə problem yoxdur. {link} səhifəsinə keçin, sonra yenidən cəhd edin.",
+  "listenBrainzSettingsHeld": "Tokeninizdə problem yoxdur. {link} səhifəsinə keçin, sonra yenidən cəhd edin.{waiting, plural, =0 {} one { # dinləmə göndərilməyi gözləyir.} other { # dinləmə göndərilməyi gözləyir.}}",
   "listenBrainzSettingsHint": "MixMusic tokeninizi bağlantı ilə birlikdə {where} saxlayır.",
   "listenBrainzSettingsLoves": "Bəyənmə mahnını ListenBrainz'da sevimli kimi işarələyir, bəyənməni geri götürmək isə bu işarəni silir.",
   "listenBrainzSettingsLovesSwitch": "Bəyənmələri ListenBrainz'a sevgi kimi göndər",

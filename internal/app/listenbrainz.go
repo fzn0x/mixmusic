@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -103,6 +104,18 @@ type ListenBrainzAccount struct {
 	Other string `json:"other,omitempty"`
 }
 
+// Where names the server the connection is to: ListenBrainz, or the host of
+// the user's own.
+func (acc ListenBrainzAccount) Where() string {
+	if acc.Server == "" {
+		return "ListenBrainz"
+	}
+	if u, err := url.Parse(acc.Server); err == nil && u.Host != "" {
+		return u.Host
+	}
+	return locales.ListenBrainzSettingsYourServer()
+}
+
 // openListenBrainz connects to ListenBrainz with the credentials kept, if
 // any.
 func (a *App) openListenBrainz() {
@@ -125,7 +138,7 @@ func (a *App) startListenBrainz(c listenbrainzCredentials) {
 		s.SetQueue(plays)
 	}
 	s.OnQueue = queueSaver(queue)
-	conn := &brainzScrobbles{scrobbling: scrobbling{scrobbler: s, name: c.Name, service: "ListenBrainz"}, client: client, creds: c, recordings: book}
+	conn := &brainzScrobbles{scrobbling: scrobbling{scrobbler: s, name: c.Name, service: ListenBrainzAccount{Server: c.Server}.Where()}, client: client, creds: c, recordings: book}
 	a.mu.Lock()
 	old := a.listenbrainz.conn
 	a.listenbrainz.conn = conn

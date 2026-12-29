@@ -263,10 +263,10 @@ func TestListenBrainzTakesNoListens(t *testing.T) {
 	for _, c := range []struct {
 		refuses         string
 		noEmail, paused bool
-		says            string
+		says            func(name string) string
 	}{
-		{"The listens were rejected because your MetaBrainz account does not have a verified email address.", true, false, locales.ListenBrainzSettingsNoEmail("ListenBrainz")},
-		{"User account is paused and is currently not accepting listens.", false, true, locales.ListenBrainzSettingsPaused("ListenBrainz")},
+		{"The listens were rejected because your MetaBrainz account does not have a verified email address.", true, false, locales.ListenBrainzSettingsNoEmail},
+		{"User account is paused and is currently not accepting listens.", false, true, locales.ListenBrainzSettingsPaused},
 	} {
 		f := newFakeBrainz(t)
 		f.refuses = c.refuses
@@ -295,7 +295,16 @@ func TestListenBrainzTakesNoListens(t *testing.T) {
 		if got := a.listenbrainzAccount(); got.NoEmail != c.noEmail || got.Paused != c.paused || got.Expired || got.Waiting != 1 {
 			t.Errorf("%q: account = %+v", c.refuses, got)
 		}
-		eventually(t, "the refusal told", func() bool { mu.Lock(); defer mu.Unlock(); return len(told) == 1 && told[0] == c.says })
+		// It names the user's own server, as Settings does.
+		says := c.says(strings.TrimPrefix(f.srv.URL, "http://"))
+		tells := func(n int) func() bool {
+			return func() bool {
+				mu.Lock()
+				defer mu.Unlock()
+				return len(told) == n && told[n-1] == says
+			}
+		}
+		eventually(t, "the refusal told", tells(1))
 
 		// The loves of the account go on.
 		a.sendLoves(ctx, media.Track{ID: "yt:known", Source: media.SourceYouTube, Title: "Known", Artists: []media.Ref{{Name: "A"}}, DurationMs: 200_000}, true)
@@ -310,6 +319,7 @@ func TestListenBrainzTakesNoListens(t *testing.T) {
 			t.Fatal(err)
 		}
 		eventually(t, "the listens refused again", held)
+		eventually(t, "the refusal told again", tells(2))
 
 		f.mu.Lock()
 		f.refuses = ""
@@ -319,8 +329,8 @@ func TestListenBrainzTakesNoListens(t *testing.T) {
 		}
 		eventually(t, "the listen going", func() bool { got, _ := f.took(); return len(got) == 1 })
 		eventually(t, "the queue emptied", func() bool { return a.listenbrainzAccount().Waiting == 0 })
-		if held() {
-			t.Errorf("%q: account = %+v", c.refuses, a.listenbrainzAccount())
+		if held() || !tells(2)() {
+			t.Errorf("%q: account = %+v, told %q", c.refuses, a.listenbrainzAccount(), told)
 		}
 	}
 }

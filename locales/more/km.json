@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "បិទភ្ជាប់ថូខឹនអ្នកប្រើថ្មីពីការកំណត់ ListenBrainz របស់អ្នក ដើម្បីបន្តស្ក្រប់ប៊ល។{waiting, plural, =0 {} other { ការស្ដាប់ # កំពុងរង់ចាំការផ្ញើ។}}",
   "listenBrainzSettingsExpiredServer": "បិទភ្ជាប់ថូខឹនអ្នកប្រើថ្មី ដើម្បីបន្តស្ក្រប់ប៊ល។{waiting, plural, =0 {} other { ការស្ដាប់ # កំពុងរង់ចាំការផ្ញើ។}}",
   "listenBrainzSettingsForm": "ចម្លងថូខឹនអ្នកប្រើរបស់អ្នកពីការកំណត់ ListenBrainz របស់អ្នក ឬពីម៉ាស៊ីនមេផ្ទាល់ខ្លួនរបស់អ្នក។ បិទភ្ជាប់វានៅទីនេះ រួចភ្ជាប់។ ថូខឹនអ្នកប្រើ។ ម៉ាស៊ីនមេ។ ទុកវាទទេសម្រាប់ ListenBrainz ផ្ទាល់។ ListenBrainz ផ្ទាល់ខ្លួនរបស់អ្នកយកអាសយដ្ឋានរបស់វា ហើយ Maloja យកអាសយដ្ឋានរបស់វាបន្តដោយ /apis/listenbrainz។ ភ្ជាប់ទៅ ListenBrainz។ ស្ក្រប់ប៊ល ការស្ក្រប់ប៊ល ការស្ដាប់។ បង្ហោះដោយខ្លួនឯង Maloja។ ចូល ចូលគណនី។ MixMusic រក្សាទុកថូខឹនរបស់អ្នកនៅក្នុងឃ្លាំងព័ត៌មានសម្ងាត់នៃប្រព័ន្ធរបស់អ្នក រួមជាមួយការភ្ជាប់។",
-  "listenBrainzSettingsHeld": "ថូខឹនរបស់អ្នកមិនមានបញ្ហាទេ។ ចូលទៅ {link} រួចព្យាយាមម្ដងទៀត។",
+  "listenBrainzSettingsHeld": "ថូខឹនរបស់អ្នកមិនមានបញ្ហាទេ។ ចូលទៅ {link} រួចព្យាយាមម្ដងទៀត។{waiting, plural, =0 {} other { ការស្ដាប់ # កំពុងរង់ចាំការផ្ញើ។}}",
   "listenBrainzSettingsHint": "MixMusic រក្សាទុកថូខឹនរបស់អ្នក {where} រួមជាមួយការភ្ជាប់។",
   "listenBrainzSettingsLoves": "ការចូលចិត្តនឹងស្រឡាញ់បទនោះនៅលើ ListenBrainz ហើយការឈប់ចូលចិត្តនឹងដកការស្រឡាញ់វិញ។",
   "listenBrainzSettingsLovesSwitch": "ផ្ញើការចូលចិត្តទៅ ListenBrainz ជាការស្រឡាញ់",

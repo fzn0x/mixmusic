@@ -36535,26 +36535,28 @@ func (msgs Messages) ListenBrainzSettingsForm() string {
 	return Catalog.Format(msgs.locale, "listenBrainzSettingsForm", nil)
 }
 
-// ListenBrainzSettingsHeld says "Your token is fine. Go to {link}, then try again."
+// ListenBrainzSettingsHeld says "Your token is fine. Go to {link}, then try again.{waiting, plural, =0 {} one { # listen waits to be sent.} other { # …"
 // in the language the app shows.
 //
 // In Settings › Accounts › ListenBrainz, under the title
 // listenBrainzSettingsNoEmail or listenBrainzSettingsPaused, with a try
 // again button under it. {link} is the address of the page that verifies
-// the email address, or of the one to contact the team, a link.
-func ListenBrainzSettingsHeld(link string) string {
-	return Catalog.Say("listenBrainzSettingsHeld", map[string]any{"link": link})
+// the email address, of the one to contact the team, or of a server of the
+// user's, a link. {waiting} counts the listens that wait.
+func ListenBrainzSettingsHeld(link string, waiting int) string {
+	return Catalog.Say("listenBrainzSettingsHeld", map[string]any{"link": link, "waiting": waiting})
 }
 
-// ListenBrainzSettingsHeld says "Your token is fine. Go to {link}, then try again."
+// ListenBrainzSettingsHeld says "Your token is fine. Go to {link}, then try again.{waiting, plural, =0 {} one { # listen waits to be sent.} other { # …"
 // in the language of msgs.
 //
 // In Settings › Accounts › ListenBrainz, under the title
 // listenBrainzSettingsNoEmail or listenBrainzSettingsPaused, with a try
 // again button under it. {link} is the address of the page that verifies
-// the email address, or of the one to contact the team, a link.
-func (msgs Messages) ListenBrainzSettingsHeld(link string) string {
-	return Catalog.Format(msgs.locale, "listenBrainzSettingsHeld", map[string]any{"link": link})
+// the email address, of the one to contact the team, or of a server of the
+// user's, a link. {waiting} counts the listens that wait.
+func (msgs Messages) ListenBrainzSettingsHeld(link string, waiting int) string {
+	return Catalog.Format(msgs.locale, "listenBrainzSettingsHeld", map[string]any{"link": link, "waiting": waiting})
 }
 
 // ListenBrainzSettingsHint says "MixMusic keeps your token {where}, with the connection."

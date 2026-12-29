@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "Pega un nuevo token de usuario de tus ajustes de ListenBrainz para seguir haciendo scrobbles.{waiting, plural, =0 {} one { # reproducción espera a ser enviada.} many { # reproducciones esperan a ser enviadas.} other { # reproducciones esperan a ser enviadas.}}",
   "listenBrainzSettingsExpiredServer": "Pega un nuevo token de usuario para seguir haciendo scrobbles.{waiting, plural, =0 {} one { # reproducción espera a ser enviada.} many { # reproducciones esperan a ser enviadas.} other { # reproducciones esperan a ser enviadas.}}",
   "listenBrainzSettingsForm": "Copia tu token de usuario de tus ajustes de ListenBrainz, o de los de tu propio servidor. Pégalo aquí y conecta. Token de usuario. Servidor. Déjalo vacío para el propio ListenBrainz. Un ListenBrainz propio toma su dirección, y Maloja su dirección seguida de /apis/listenbrainz. Conectar con ListenBrainz. Scrobble, hacer scrobble, reproducciones. Autoalojado, Maloja. Iniciar sesión, acceder. MixMusic guarda tu token en el almacén de credenciales de tu sistema, junto con la conexión.",
-  "listenBrainzSettingsHeld": "Tu token es correcto. Ve a {link} y vuelve a intentarlo.",
+  "listenBrainzSettingsHeld": "Tu token es correcto. Ve a {link} y vuelve a intentarlo.{waiting, plural, =0 {} one { # reproducción espera a ser enviada.} many { # reproducciones esperan a ser enviadas.} other { # reproducciones esperan a ser enviadas.}}",
   "listenBrainzSettingsHint": "MixMusic guarda tu token {where}, junto con la conexión.",
   "listenBrainzSettingsLoves": "Un me gusta marca la canción como favorita en ListenBrainz, y quitarlo retira el favorito.",
   "listenBrainzSettingsLovesSwitch": "Enviar los me gusta a ListenBrainz como favoritos",

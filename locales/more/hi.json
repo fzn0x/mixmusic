@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "स्क्रॉबल जारी रखने के लिए अपनी ListenBrainz सेटिंग से नया यूज़र टोकन पेस्ट करें।{waiting, plural, =0 {} one { # लिसन भेजे जाने का इंतज़ार कर रहा है।} other { # लिसन भेजे जाने का इंतज़ार कर रहे हैं।}}",
   "listenBrainzSettingsExpiredServer": "स्क्रॉबल जारी रखने के लिए नया यूज़र टोकन पेस्ट करें।{waiting, plural, =0 {} one { # लिसन भेजे जाने का इंतज़ार कर रहा है।} other { # लिसन भेजे जाने का इंतज़ार कर रहे हैं।}}",
   "listenBrainzSettingsForm": "अपना यूज़र टोकन अपनी ListenBrainz सेटिंग से, या अपने सर्वर से, कॉपी करें। उसे यहाँ पेस्ट करें, और कनेक्ट करें। यूज़र टोकन। सर्वर। ListenBrainz के लिए इसे खाली छोड़ें। आपका अपना ListenBrainz अपना पता लेता है, और Maloja अपना पता और उसके बाद /apis/listenbrainz। ListenBrainz से कनेक्ट करें। स्क्रॉबल, स्क्रॉबलिंग, लिसन। सेल्फ़-होस्टेड, Maloja। साइन इन, लॉग इन। MixMusic आपका टोकन कनेक्शन के साथ आपके सिस्टम के क्रेडेंशियल स्टोर में रखता है।",
-  "listenBrainzSettingsHeld": "आपका टोकन ठीक है। {link} पर जाएँ, फिर से कोशिश करें।",
+  "listenBrainzSettingsHeld": "आपका टोकन ठीक है। {link} पर जाएँ, फिर से कोशिश करें।{waiting, plural, =0 {} one { # लिसन भेजे जाने का इंतज़ार कर रहा है।} other { # लिसन भेजे जाने का इंतज़ार कर रहे हैं।}}",
   "listenBrainzSettingsHint": "MixMusic आपका टोकन कनेक्शन के साथ {where} रखता है।",
   "listenBrainzSettingsLoves": "लाइक करने पर गाना ListenBrainz पर लव होता है, और लाइक हटाने पर लव वापस हो जाता है।",
   "listenBrainzSettingsLovesSwitch": "लाइक को ListenBrainz पर लव के रूप में भेजें",

@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "Скробблингті жалғастыру үшін ListenBrainz параметрлерінен жаңа пайдаланушы токенін қойыңыз.{waiting, plural, =0 {} one { # тыңдау жіберілуді күтуде.} other { # тыңдау жіберілуді күтуде.}}",
   "listenBrainzSettingsExpiredServer": "Скробблингті жалғастыру үшін жаңа пайдаланушы токенін қойыңыз.{waiting, plural, =0 {} one { # тыңдау жіберілуді күтуде.} other { # тыңдау жіберілуді күтуде.}}",
   "listenBrainzSettingsForm": "Пайдаланушы токенін ListenBrainz параметрлерінен немесе өз серверіңізден көшіріңіз. Оны осында қойып, қосылыңыз. Пайдаланушы токені. Сервер. ListenBrainz-тің өзі үшін бос қалдырыңыз. Өз ListenBrainz серверіңіз оның мекенжайын алады, ал Maloja мекенжайын және одан кейін /apis/listenbrainz алады. ListenBrainz-ке қосылу. Скроббл, скробблинг, тыңдаулар. Өз серверіңізде, Maloja. Кіру, жүйеге кіру. MixMusic токеніңізді қосылыммен бірге жүйенің тіркелгі деректері қоймасында сақтайды.",
-  "listenBrainzSettingsHeld": "Токеніңіз дұрыс. {link} бетіне өтіп, қайталап көріңіз.",
+  "listenBrainzSettingsHeld": "Токеніңіз дұрыс. {link} бетіне өтіп, қайталап көріңіз.{waiting, plural, =0 {} one { # тыңдау жіберілуді күтуде.} other { # тыңдау жіберілуді күтуде.}}",
   "listenBrainzSettingsHint": "MixMusic токеніңізді қосылыммен бірге {where} сақтайды.",
   "listenBrainzSettingsLoves": "Ұнату әнді ListenBrainz-те «love» деп белгілейді, ал ұнатуды алып тастау бұл белгіні қайтарады.",
   "listenBrainzSettingsLovesSwitch": "Ұнатуларды ListenBrainz-ке «love» ретінде жіберу",

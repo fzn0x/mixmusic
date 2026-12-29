@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "Incolla un nuovo token utente dalle impostazioni di ListenBrainz per continuare a fare scrobbling.{waiting, plural, =0 {} one { # ascolto attende di essere inviato.} many { # ascolti attendono di essere inviati.} other { # ascolti attendono di essere inviati.}}",
   "listenBrainzSettingsExpiredServer": "Incolla un nuovo token utente per continuare a fare scrobbling.{waiting, plural, =0 {} one { # ascolto attende di essere inviato.} many { # ascolti attendono di essere inviati.} other { # ascolti attendono di essere inviati.}}",
   "listenBrainzSettingsForm": "Copia il tuo token utente dalle impostazioni di ListenBrainz, o da quelle del tuo server. Incollalo qui, poi connetti. Token utente. Server. Lascialo vuoto per ListenBrainz stesso. Un ListenBrainz tuo usa il suo indirizzo, e Maloja il suo indirizzo seguito da /apis/listenbrainz. Connetti a ListenBrainz. Scrobble, scrobbling, ascolti. Self-hosted, Maloja. Accedi, accesso. MixMusic conserva il tuo token nell’archivio delle credenziali del sistema, insieme alla connessione.",
-  "listenBrainzSettingsHeld": "Il tuo token va bene. Vai su {link}, poi riprova.",
+  "listenBrainzSettingsHeld": "Il tuo token va bene. Vai su {link}, poi riprova.{waiting, plural, =0 {} one { # ascolto attende di essere inviato.} many { # ascolti attendono di essere inviati.} other { # ascolti attendono di essere inviati.}}",
   "listenBrainzSettingsHint": "MixMusic conserva il tuo token {where}, insieme alla connessione.",
   "listenBrainzSettingsLoves": "Un Mi piace aggiunge il brano ai preferiti su ListenBrainz e togliere il Mi piace lo rimuove dai preferiti.",
   "listenBrainzSettingsLovesSwitch": "Invia i Mi piace a ListenBrainz come preferiti",

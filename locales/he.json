@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "יש להדביק אסימון משתמש חדש מההגדרות שלך ב-ListenBrainz כדי להמשיך לבצע סקרובל.{waiting, plural, =0 {} one { האזנה אחת ממתינה לשליחה.} two { # האזנות ממתינות לשליחה.} other { # האזנות ממתינות לשליחה.}}",
   "listenBrainzSettingsExpiredServer": "יש להדביק אסימון משתמש חדש כדי להמשיך לבצע סקרובל.{waiting, plural, =0 {} one { האזנה אחת ממתינה לשליחה.} two { # האזנות ממתינות לשליחה.} other { # האזנות ממתינות לשליחה.}}",
   "listenBrainzSettingsForm": "יש להעתיק את אסימון המשתמש מההגדרות שלך ב-ListenBrainz, או מאלה של השרת שלך. יש להדביק אותו כאן ולהתחבר. אסימון משתמש. שרת. אם משאירים ריק, זה ListenBrainz עצמה. ListenBrainz משלך דורשת את הכתובת שלה, ו-Maloja את הכתובת שלו ואחריה /apis/listenbrainz. התחברות ל-ListenBrainz. סקרובל, ביצוע סקרובל, האזנות. אירוח עצמי, Maloja. התחברות, כניסה. MixMusic שומרת את האסימון שלך באחסון האישורים של המערכת, יחד עם החיבור.",
-  "listenBrainzSettingsHeld": "האסימון שלך תקין. יש לעבור אל {link} ואז לנסות שוב.",
+  "listenBrainzSettingsHeld": "האסימון שלך תקין. יש לעבור אל {link} ואז לנסות שוב.{waiting, plural, =0 {} one { האזנה אחת ממתינה לשליחה.} two { # האזנות ממתינות לשליחה.} other { # האזנות ממתינות לשליחה.}}",
   "listenBrainzSettingsHint": "MixMusic שומרת את האסימון שלך {where}, יחד עם החיבור.",
   "listenBrainzSettingsLoves": "לייק מסמן את השיר כאהוב ב-ListenBrainz, וביטול הלייק מבטל את הסימון.",
   "listenBrainzSettingsLovesSwitch": "שליחת לייקים ל-ListenBrainz כאהבות",

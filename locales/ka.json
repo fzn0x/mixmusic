@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "სქრობლინგის გასაგრძელებლად ჩასვით ახალი მომხმარებლის ტოკენი თქვენი ListenBrainz-ის პარამეტრებიდან.{waiting, plural, =0 {} one { # მოსმენა ელოდება გაგზავნას.} other { # მოსმენა ელოდება გაგზავნას.}}",
   "listenBrainzSettingsExpiredServer": "სქრობლინგის გასაგრძელებლად ჩასვით ახალი მომხმარებლის ტოკენი.{waiting, plural, =0 {} one { # მოსმენა ელოდება გაგზავნას.} other { # მოსმენა ელოდება გაგზავნას.}}",
   "listenBrainzSettingsForm": "დააკოპირეთ თქვენი მომხმარებლის ტოკენი თქვენი ListenBrainz-ის პარამეტრებიდან ან თქვენი საკუთარი სერვერისიდან. ჩასვით აქ და დაუკავშირდით. მომხმარებლის ტოკენი. სერვერი. თავად ListenBrainz-ისთვის ცარიელი დატოვეთ. საკუთარ ListenBrainz-ს მისი მისამართი სჭირდება, Maloja-ს კი მისი მისამართი და შემდეგ /apis/listenbrainz. ListenBrainz-თან დაკავშირება. სქრობლი, სქრობლინგი, მოსმენები. საკუთარი სერვერი, Maloja. შესვლა, ავტორიზაცია. MixMusic თქვენს ტოკენს კავშირთან ერთად ინახავს თქვენი სისტემის ავტორიზაციის მონაცემების საცავში.",
-  "listenBrainzSettingsHeld": "თქვენი ტოკენი წესრიგშია. გადადით გვერდზე {link} და შემდეგ სცადეთ ხელახლა.",
+  "listenBrainzSettingsHeld": "თქვენი ტოკენი წესრიგშია. გადადით გვერდზე {link} და შემდეგ სცადეთ ხელახლა.{waiting, plural, =0 {} one { # მოსმენა ელოდება გაგზავნას.} other { # მოსმენა ელოდება გაგზავნას.}}",
   "listenBrainzSettingsHint": "MixMusic თქვენს ტოკენს კავშირთან ერთად ინახავს {where}.",
   "listenBrainzSettingsLoves": "მოწონება სიმღერას ListenBrainz-ზე love-ს ანიჭებს, ხოლო მოწონების გაუქმება love-ს უკან იღებს.",
   "listenBrainzSettingsLovesSwitch": "მოწონებების ListenBrainz-ზე გაგზავნა როგორც love",

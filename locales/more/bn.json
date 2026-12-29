@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "স্ক্রবল চালিয়ে যেতে আপনার ListenBrainz সেটিংস থেকে নতুন ইউজার টোকেন পেস্ট করুন।{waiting, plural, =0 {} one { #টি শোনা পাঠানোর অপেক্ষায়।} other { #টি শোনা পাঠানোর অপেক্ষায়।}}",
   "listenBrainzSettingsExpiredServer": "স্ক্রবল চালিয়ে যেতে নতুন ইউজার টোকেন পেস্ট করুন।{waiting, plural, =0 {} one { #টি শোনা পাঠানোর অপেক্ষায়।} other { #টি শোনা পাঠানোর অপেক্ষায়।}}",
   "listenBrainzSettingsForm": "আপনার ListenBrainz সেটিংস বা আপনার নিজের সার্ভারের সেটিংস থেকে ইউজার টোকেন কপি করুন। এটি এখানে পেস্ট করে কানেক্ট করুন। ইউজার টোকেন। সার্ভার। ListenBrainz-এর জন্যই হলে খালি রাখুন। আপনার নিজের ListenBrainz-এ তার ঠিকানা দিন, আর Maloja-তে তার ঠিকানার পরে /apis/listenbrainz। ListenBrainz-এ কানেক্ট করুন। স্ক্রবল, স্ক্রবলিং, শোনা। সেলফ-হোস্টেড, Maloja। সাইন ইন, লগ ইন। MixMusic আপনার টোকেন কানেকশনের সঙ্গে আপনার সিস্টেমের ক্রেডেনশিয়াল স্টোরে রাখে।",
-  "listenBrainzSettingsHeld": "আপনার টোকেন ঠিক আছে। {link}-এ যান, তারপর আবার চেষ্টা করুন।",
+  "listenBrainzSettingsHeld": "আপনার টোকেন ঠিক আছে। {link}-এ যান, তারপর আবার চেষ্টা করুন।{waiting, plural, =0 {} one { #টি শোনা পাঠানোর অপেক্ষায়।} other { #টি শোনা পাঠানোর অপেক্ষায়।}}",
   "listenBrainzSettingsHint": "MixMusic আপনার টোকেন কানেকশনের সঙ্গে {where} রাখে।",
   "listenBrainzSettingsLoves": "লাইক করলে ListenBrainz-এ গানটি লাভ হয়, আর লাইক তুলে নিলে লাভও উঠে যায়।",
   "listenBrainzSettingsLovesSwitch": "লাইক ListenBrainz-এ লাভ হিসেবে পাঠান",

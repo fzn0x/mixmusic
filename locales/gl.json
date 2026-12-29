@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "Pega un novo token de usuario desde a túa configuración de ListenBrainz para seguir facendo scrobble.{waiting, plural, =0 {} one { # escoita agarda para ser enviada.} other { # escoitas agardan para ser enviadas.}}",
   "listenBrainzSettingsExpiredServer": "Pega un novo token de usuario para seguir facendo scrobble.{waiting, plural, =0 {} one { # escoita agarda para ser enviada.} other { # escoitas agardan para ser enviadas.}}",
   "listenBrainzSettingsForm": "Copia o teu token de usuario desde a túa configuración de ListenBrainz, ou desde a do teu propio servidor. Pégao aquí e conecta. Token de usuario. Servidor. Déixao baleiro para o propio ListenBrainz. Un ListenBrainz propio leva o seu enderezo, e Maloja o seu enderezo seguido de /apis/listenbrainz. Conectar con ListenBrainz. Scrobble, facer scrobble, escoitas. Autoaloxado, Maloja. Iniciar sesión. MixMusic garda o teu token no almacén de credenciais do sistema, xunto coa conexión.",
-  "listenBrainzSettingsHeld": "O teu token é correcto. Vai a {link} e téntao de novo.",
+  "listenBrainzSettingsHeld": "O teu token é correcto. Vai a {link} e téntao de novo.{waiting, plural, =0 {} one { # escoita agarda para ser enviada.} other { # escoitas agardan para ser enviadas.}}",
   "listenBrainzSettingsHint": "MixMusic garda o teu token {where}, xunto coa conexión.",
   "listenBrainzSettingsLoves": "Un Gústame marca a canción como favorita en ListenBrainz, e quitalo retira esa marca.",
   "listenBrainzSettingsLovesSwitch": "Enviar os Gústame a ListenBrainz como favoritos",

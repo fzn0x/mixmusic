@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "Bandika tokeni mpya ya mtumiaji kutoka kwenye mipangilio yako ya ListenBrainz ili kuendelea kutuma scrobble.{waiting, plural, =0 {} one { Usikilizaji # unasubiri kutumwa.} other { Usikilizaji # unasubiri kutumwa.}}",
   "listenBrainzSettingsExpiredServer": "Bandika tokeni mpya ya mtumiaji ili kuendelea kutuma scrobble.{waiting, plural, =0 {} one { Usikilizaji # unasubiri kutumwa.} other { Usikilizaji # unasubiri kutumwa.}}",
   "listenBrainzSettingsForm": "Nakili tokeni yako ya mtumiaji kutoka kwenye mipangilio yako ya ListenBrainz, au ya seva yako mwenyewe. Ibandike hapa, kisha unganisha. Tokeni ya mtumiaji. Seva. Iache tupu kwa ListenBrainz yenyewe. ListenBrainz yako mwenyewe huchukua anwani yake, na Maloja anwani yake ikifuatiwa na /apis/listenbrainz. Unganisha na ListenBrainz. Scrobble, kutuma scrobble, usikilizaji. Inayojiendesha, Maloja. Ingia, kuingia. MixMusic huhifadhi tokeni yako katika hifadhi ya vitambulisho ya mfumo wako, pamoja na muunganisho.",
-  "listenBrainzSettingsHeld": "Tokeni yako ni sawa. Nenda {link}, kisha ujaribu tena.",
+  "listenBrainzSettingsHeld": "Tokeni yako ni sawa. Nenda {link}, kisha ujaribu tena.{waiting, plural, =0 {} one { Usikilizaji # unasubiri kutumwa.} other { Usikilizaji # unasubiri kutumwa.}}",
   "listenBrainzSettingsHint": "MixMusic huhifadhi tokeni yako {where}, pamoja na muunganisho.",
   "listenBrainzSettingsLoves": "Kupenda wimbo huupa love kwenye ListenBrainz, na kuacha kuupenda huondoa love hiyo.",
   "listenBrainzSettingsLovesSwitch": "Tuma unazopenda kwenye ListenBrainz kama loves",

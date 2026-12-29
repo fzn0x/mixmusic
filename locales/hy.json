@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "Սքրոբլինգը շարունակելու համար տեղադրեք նոր օգտատիրոջ տոկեն Ձեր ListenBrainz կարգավորումներից։{waiting, plural, =0 {} one { # լսում սպասում է ուղարկման։} other { # լսում սպասում են ուղարկման։}}",
   "listenBrainzSettingsExpiredServer": "Սքրոբլինգը շարունակելու համար տեղադրեք նոր օգտատիրոջ տոկեն։{waiting, plural, =0 {} one { # լսում սպասում է ուղարկման։} other { # լսում սպասում են ուղարկման։}}",
   "listenBrainzSettingsForm": "Պատճենեք Ձեր օգտատիրոջ տոկենը Ձեր ListenBrainz կարգավորումներից կամ Ձեր սեփական սերվերից։ Տեղադրեք այն այստեղ և միացեք։ Օգտատիրոջ տոկեն։ Սերվեր։ Թողեք դատարկ՝ հենց ListenBrainz-ի համար։ Ձեր սեփական ListenBrainz-ի համար գրեք դրա հասցեն, իսկ Maloja-ի համար՝ դրա հասցեն, որին հաջորդում է /apis/listenbrainz։ Միանալ ListenBrainz-ին։ Սքրոբլ, սքրոբլինգ, լսումներ։ Սեփական սերվեր, Maloja։ Մուտք գործել, մուտք։ MixMusic-ը Ձեր տոկենը պահում է Ձեր համակարգի հավատարմագրերի պահոցում՝ կապի հետ միասին։",
-  "listenBrainzSettingsHeld": "Ձեր տոկենը կարգին է։ Անցեք {link} էջ, ապա կրկին փորձեք։",
+  "listenBrainzSettingsHeld": "Ձեր տոկենը կարգին է։ Անցեք {link} էջ, ապա կրկին փորձեք։{waiting, plural, =0 {} one { # լսում սպասում է ուղարկման։} other { # լսում սպասում են ուղարկման։}}",
   "listenBrainzSettingsHint": "MixMusic-ը Ձեր տոկենը պահում է {where}՝ կապի հետ միասին։",
   "listenBrainzSettingsLoves": "Հավանումը երգը ListenBrainz-ում նշում է որպես սիրված, իսկ հավանումը հանելը՝ հանում է այդ նշումը։",
   "listenBrainzSettingsLovesSwitch": "Ուղարկել հավանումները ListenBrainz որպես սիրված",

@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "Skrobblashni davom ettirish uchun ListenBrainz sozlamalaridan yangi foydalanuvchi tokenini joylang.{waiting, plural, =0 {} one { # tinglash yuborilishini kutmoqda.} other { # tinglash yuborilishini kutmoqda.}}",
   "listenBrainzSettingsExpiredServer": "Skrobblashni davom ettirish uchun yangi foydalanuvchi tokenini joylang.{waiting, plural, =0 {} one { # tinglash yuborilishini kutmoqda.} other { # tinglash yuborilishini kutmoqda.}}",
   "listenBrainzSettingsForm": "Foydalanuvchi tokeningizni ListenBrainz sozlamalaridan yoki oʻz serveringizdan nusxalang. Uni shu yerga joylang va ulang. Foydalanuvchi tokeni. Server. ListenBrainz uchun boʻsh qoldiring. Oʻzingizning ListenBrainz-ingiz manzilini, Maloja esa manzili va undan keyin /apis/listenbrainz-ni qabul qiladi. ListenBrainz bilan ulash. Skrobbl, skrobblash, tinglashlar. Oʻzi joylashtirgan, Maloja. Kirish, hisobga kirish. MixMusic tokeningizni ulanish bilan birga tizimingizning hisob maʼlumotlari omborida saqlaydi.",
-  "listenBrainzSettingsHeld": "Tokeningiz joyida. {link} sahifasiga oʻting, keyin qayta urinib koʻring.",
+  "listenBrainzSettingsHeld": "Tokeningiz joyida. {link} sahifasiga oʻting, keyin qayta urinib koʻring.{waiting, plural, =0 {} one { # tinglash yuborilishini kutmoqda.} other { # tinglash yuborilishini kutmoqda.}}",
   "listenBrainzSettingsHint": "MixMusic tokeningizni ulanish bilan birga {where} saqlaydi.",
   "listenBrainzSettingsLoves": "Yoqtirish ListenBrainz-da qoʻshiqni sevimli qiladi, yoqtirishni bekor qilish esa uni qaytarib oladi.",
   "listenBrainzSettingsLovesSwitch": "Yoqtirishlarni ListenBrainz-ga sevimli sifatida yuborish",

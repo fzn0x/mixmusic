@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "Füge einen neuen Nutzer-Token aus deinen ListenBrainz-Einstellungen ein, um weiter zu scrobbeln.{waiting, plural, =0 {} one { # Wiedergabe wartet auf das Senden.} other { # Wiedergaben warten auf das Senden.}}",
   "listenBrainzSettingsExpiredServer": "Füge einen neuen Nutzer-Token ein, um weiter zu scrobbeln.{waiting, plural, =0 {} one { # Wiedergabe wartet auf das Senden.} other { # Wiedergaben warten auf das Senden.}}",
   "listenBrainzSettingsForm": "Kopiere deinen Nutzer-Token aus deinen ListenBrainz-Einstellungen oder denen deines eigenen Servers. Füge ihn hier ein und verbinde. Nutzer-Token. Server. Lass es leer für ListenBrainz selbst. Ein eigenes ListenBrainz braucht seine Adresse, Maloja seine Adresse gefolgt von /apis/listenbrainz. Mit ListenBrainz verbinden. Scrobble, Scrobbeln, Wiedergaben. Selbst gehostet, Maloja. Anmelden, einloggen. MixMusic speichert deinen Token samt der Verbindung im Anmeldedatenspeicher deines Systems.",
-  "listenBrainzSettingsHeld": "Dein Token ist in Ordnung. Geh auf {link} und versuche es dann erneut.",
+  "listenBrainzSettingsHeld": "Dein Token ist in Ordnung. Geh auf {link} und versuche es dann erneut.{waiting, plural, =0 {} one { # Wiedergabe wartet auf das Senden.} other { # Wiedergaben warten auf das Senden.}}",
   "listenBrainzSettingsHint": "MixMusic speichert deinen Token samt der Verbindung {where}.",
   "listenBrainzSettingsLoves": "Ein Like markiert den Song bei ListenBrainz als Love, und das Entfernen des Likes nimmt das Love zurück.",
   "listenBrainzSettingsLovesSwitch": "Likes als Loves an ListenBrainz senden",

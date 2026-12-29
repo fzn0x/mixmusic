@@ -2180,7 +2180,7 @@
   "listenBrainzSettingsExpiredListenBrainz": "スクロブルを続けるには、ListenBrainzの設定から新しいユーザートークンを貼り付けてください。{waiting, plural, =0 {} other {#件の再生記録が送信待ちです。}}",
   "listenBrainzSettingsExpiredServer": "スクロブルを続けるには、新しいユーザートークンを貼り付けてください。{waiting, plural, =0 {} other {#件の再生記録が送信待ちです。}}",
   "listenBrainzSettingsForm": "ListenBrainzの設定、または自分のサーバーの設定から、ユーザートークンをコピーします。ここに貼り付けて、接続します。ユーザートークン。サーバー。ListenBrainz本体を使う場合は空のままにします。自分のListenBrainzではそのアドレス、Malojaではそのアドレスの後ろに /apis/listenbrainz を付けます。ListenBrainzに接続。スクロブル、スクロブルする、再生記録。セルフホスト、Maloja。サインイン、ログイン。MixMusicはトークンを、接続情報とともにシステムの資格情報ストアに保存します。",
-  "listenBrainzSettingsHeld": "トークンに問題はありません。{link}を開いてから、もう一度お試しください。",
+  "listenBrainzSettingsHeld": "トークンに問題はありません。{link}を開いてから、もう一度お試しください。{waiting, plural, =0 {} other {#件の再生記録が送信待ちです。}}",
   "listenBrainzSettingsHint": "MixMusicはトークンを、接続情報とともに{where}保存します。",
   "listenBrainzSettingsLoves": "いいねするとListenBrainzで曲をラブし、いいねを取り消すとラブも取り消します。",
   "listenBrainzSettingsLovesSwitch": "いいねをListenBrainzにラブとして送信",

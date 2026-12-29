@@ -8,6 +8,9 @@ package main
 // show in time: the page, a list, a dialog, a sheet, a select's options, or a
 // shelf sideways. The gestures that scroll by a screen, and Switch Access and Voice
 // Access, scroll the same.
+//
+// VoiceOver (#1666) goes on to what is past the edge, as MyGo made it, and so
+// out of sight: the window goes along with it all the same.
 
 import (
 	"cmp"
@@ -37,6 +40,13 @@ const (
 
 // readGlide is how it scrolls there: as MyGo does for a wheel.
 var readGlide = ui.Animation{Duration: 150 * time.Millisecond}
+
+// readSettles is how long after the window scrolled VoiceOver is told where to
+// be: MyGo has told it of all that changed by then, and it hasn't gone yet.
+const readSettles = 400 * time.Millisecond
+
+// voiceOver tells that the phone's screen reader is VoiceOver.
+func voiceOver() bool { return deviceOS == "ios" }
 
 // newReader makes the phone's reader, of the module. Tests set it.
 var newReader = phoneaccess.NewReader
@@ -90,7 +100,7 @@ func (s *shell) followReader() {
 				func(back bool) { s.update(func() { s.readerTurns(back) }) })
 		}
 		if err != nil {
-			// An iPhone has none yet.
+			// A computer has none.
 			if !errors.Is(err, errors.ErrUnsupported) {
 				log.Printf("mixmusic: the phone's screen reader: %v", err)
 			}
@@ -99,6 +109,9 @@ func (s *shell) followReader() {
 		s.update(func() {
 			s.read.land = func(at ui.Point) {
 				go func() {
+					if voiceOver() {
+						time.Sleep(readSettles)
+					}
 					if err := r.Land(win, float64(at.X), float64(at.Y)); err != nil {
 						log.Printf("mixmusic: the phone's screen reader: %v", err)
 					}
@@ -122,6 +135,17 @@ func (s *shell) readsInner(box ui.Element) { s.readRoom(readRoom{box: box, inner
 func (s *shell) readsOver(box ui.Element) { s.readRoom(readRoom{box: box, over: true}) }
 func (s *shell) readsOptions(box ui.Element) {
 	s.readRoom(readRoom{box: box, over: true, options: true})
+}
+
+// namedOver names box, which scrolls over the rest, or beside the page, and has no
+// name of its own, for VoiceOver: MyGo doesn't tell it of one without, and a
+// finger on its rows would find what they lie over, as the player bar, or one that
+// scrolled out behind it.
+func namedOver(box ui.Element, name func() string) ui.Element {
+	if voiceOver() {
+		box.Label(name)
+	}
+	return box
 }
 
 // readsAcross is readsIn of box, which scrolls sideways, as a shelf.
@@ -218,6 +242,23 @@ func (s *shell) roomsOf(at ui.Rect, across bool) []readRoom {
 	return in
 }
 
+// roomsPast is what scrolls to at, which lies past its edge, where VoiceOver
+// goes on to (#1666): the page or the sheet above or below which it is, or the
+// shelf across beside which it is.
+func (s *shell) roomsPast(at ui.Rect, across bool) []readRoom {
+	for _, r := range slices.Backward(s.readable(across)) {
+		box := r.box.Bounds()
+		beside := ui.Rect{X: at.X, Y: box.Y, W: at.W, H: box.H}
+		if across {
+			beside = ui.Rect{X: box.X, Y: at.Y, W: box.W, H: at.H}
+		}
+		if part := partIn(beside, box); part.W > 0 && part.H > 0 {
+			return []readRoom{r}
+		}
+	}
+	return nil
+}
+
 // clearBox is the box of r between the bars that lie over a page.
 func (s *shell) clearBox(r readRoom) ui.Rect {
 	box := r.box.Bounds()
@@ -234,11 +275,29 @@ func partIn(a, b ui.Rect) ui.Rect {
 	return ui.Rect{X: x, Y: y, W: max(min(a.X+a.W, b.X+b.W)-x, 0), H: max(min(a.Y+a.H, b.Y+b.H)-y, 0)}
 }
 
-// readerWent scrolls what the reader went to clear of the edges it shows in.
+// readerWent scrolls what the reader went to clear of the edges it shows in, and
+// has VoiceOver stay there.
 func (s *shell) readerWent(to phoneaccess.Stop) {
+	if s.readerScrolls(to) && voiceOver() && s.read.land != nil {
+		s.read.land(ui.Point{X: float32(to.X), Y: float32(to.Y)})
+	}
+}
+
+// readerScrolls scrolls what the reader went to clear of the edges it shows in,
+// and tells whether anything scrolled.
+func (s *shell) readerScrolls(to phoneaccess.Stop) (scrolled bool) {
 	at := ui.Rect{X: float32(to.X), Y: float32(to.Y), W: float32(to.W), H: float32(to.H)}
 	s.read.at = at
-	rooms := s.roomsOf(at, false)
+	// A tile of a shelf goes on under the side panel beside the page, whose list
+	// has nothing to do with it, as the page has nothing with that list's rows.
+	part := ui.Rect{X: float32(to.Part.X), Y: float32(to.Part.Y), W: float32(to.Part.W), H: float32(to.Part.H)}
+	of := func(rooms []readRoom) []readRoom {
+		return slices.DeleteFunc(rooms, func(r readRoom) bool { return part.W > 0 && partIn(r.box.Bounds(), part).W == 0 })
+	}
+	rooms := of(s.roomsOf(at, false))
+	if voiceOver() && !to.Still && len(rooms) == 0 {
+		rooms = of(s.roomsPast(at, false))
+	}
 	if to.Holds && len(rooms) > 0 && at.Y <= s.clearBox(rooms[0]).Y {
 		// The page itself, or a list scrolled through: the services come to it
 		// after they scrolled, which would go back.
@@ -248,6 +307,10 @@ func (s *shell) readerWent(to phoneaccess.Stop) {
 		if r.went != nil {
 			r.went()
 		}
+	}
+	if to.Still {
+		s.read.landing = false
+		return
 	}
 	if rd := &s.read; rd.landing && len(rooms) > 0 {
 		rd.landing = false
@@ -259,9 +322,18 @@ func (s *shell) readerWent(to phoneaccess.Stop) {
 	if !to.Holds {
 		// What holds a shelf is as wide as the page: its tiles alone tell where
 		// along it the reader is.
-		for _, r := range s.roomsOf(at, true) {
+		across := s.roomsOf(at, true)
+		if voiceOver() && len(across) == 0 {
+			across = of(s.roomsPast(at, true))
+			if len(rooms) == 0 && len(across) > 0 {
+				// Past the shelf's end, it is past the page's side too.
+				rooms = of(s.roomsPast(across[0].box.Bounds(), false))
+			}
+		}
+		for _, r := range across {
 			box := s.clearBox(r)
 			if r.turn(clearOf(at.X, at.X+at.W, box.X, box.X+box.W)) != 0 {
+				scrolled = true
 				break
 			}
 		}
@@ -278,7 +350,7 @@ func (s *shell) readerWent(to phoneaccess.Stop) {
 			// What it holds starts at its top.
 			end = at.Y
 		}
-		if r.page() && pinnedOver(r.on, at.Y+at.H-box.Y) {
+		if r.page() && (at.Y >= box.Y-1 || !voiceOver()) && pinnedOver(r.on, at.Y+at.H-box.Y) {
 			return
 		}
 		if amid && at.Y-landIn >= box.Y && end+landIn <= box.Y+box.H {
@@ -288,10 +360,11 @@ func (s *shell) readerWent(to phoneaccess.Stop) {
 		// A list at its end leaves the rest to the page around it.
 		by := clearOf(at.Y, end, box.Y, box.Y+box.H)
 		if r.turn(by) != 0 {
-			return
+			return true
 		}
 		amid = by == 0
 	}
+	return scrolled
 }
 
 // clearOf is how far what shows from from to to scrolls as the reader goes to

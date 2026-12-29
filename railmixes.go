@@ -330,7 +330,7 @@ func (s *shell) mixes() {
 			return slices.ContainsFunc(s.sideEntries(), func(e sideEntry) bool { return sideKind(e.key) != sidePlace })
 		}, s.sideSearch)
 		rows := ui.ScrollView().Style(style.Grow(1), style.MinHeight(0))
-		s.readRoom(readRoom{box: rows, aside: true})
+		s.readRoom(readRoom{box: namedOver(rows, locales.RailYourMixes), aside: true})
 		rows.Children(func() {
 			ui.Dynamic(func() {
 				libVer.Get()

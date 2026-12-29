@@ -2334,6 +2334,7 @@
   "lyricsFindSpoken": "{count, plural, one {# linya ang may mga salitang ito} other {# linya ang may mga salitang ito}}",
   "lyricsFullScreen": "Full-screen na lyrics",
   "lyricsInNotificationAbout": "Ipinapakita ang linyang kinakanta sa lock screen, sa notification, at sa mga screen ng headphone at kotse, kapalit ng artist o ng pamagat, ayon sa pipiliin mo sa ibaba. Hindi kasama ang lyrics na ang pinagmulan ay humihingi ng naka-link na credit, at ipinapakita sa mga track na iyon ang linya mula sa ibang pinagmulan, kung mayroon ito. Hinahanap ng MixMusic ang lyrics ng bawat track na tumutugtog.",
+  "lyricsInNotificationAboutAndroid": "Ipinapakita ang linyang kinakanta sa lock screen at sa notification, kapalit ng pamagat. Nakukuha pa rin ng mga headphone, kotse at ibang app ang pamagat at artist ng kanta. Hindi kasama ang lyrics na ang pinagmulan ay humihingi ng naka-link na credit, at ipinapakita sa mga track na iyon ang linya mula sa ibang pinagmulan, kung mayroon ito. Hinahanap ng MixMusic ang lyrics ng bawat track na tumutugtog.",
   "lyricsInNotificationTitle": "Ipakita ang lyrics sa notification at sa lock screen",
   "lyricsInstrumental": "Instrumental ang track na ito.",
   "lyricsKanjiDownloading": "Dina-download ang mga basa ng kanji: kanji muna ang ipinapakita hanggang matapos ito.",

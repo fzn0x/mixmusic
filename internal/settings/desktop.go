@@ -75,7 +75,8 @@ type Desktop struct {
 	// credit never show there. Phones read NotificationLyrics in its place.
 	MediaLyrics bool `json:"mediaLyrics"`
 	// MediaLyricsIn is what the line takes the place of, MediaLyricsArtist
-	// as at first, or MediaLyricsTitle: on phones too.
+	// as at first, or MediaLyricsTitle: on an iPhone and an iPad too, and
+	// not on Android, whose controls take the line apart from both.
 	MediaLyricsIn string `json:"mediaLyricsIn"`
 	// NotificationLyrics shows the line of the lyrics sung now in the
 	// notification of a phone's music and on its lock screen (#1814), a

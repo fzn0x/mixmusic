@@ -2334,6 +2334,7 @@
   "lyricsFindSpoken": "{count, plural, one {# sətirdə bu sözlər var} other {# sətirdə bu sözlər var}}",
   "lyricsFullScreen": "Tam ekran sözlər",
   "lyricsInNotificationAbout": "İfa olunan sətri kilid ekranında, bildirişdə, həmçinin qulaqlıq və avtomobil ekranlarında ifaçının və ya adın yerinə, aşağıda seçdiyiniz kimi göstərir. Mənbəyi bağlantılı kredit tələb edən sözlər kənarda qalır, həmin treklərdə, varsa, başqa mənbənin sətri göstərilir. MixMusic səslənən hər trekin sözlərini axtarır.",
+  "lyricsInNotificationAboutAndroid": "İfa olunan sətri kilid ekranında və bildirişdə adın yerinə göstərir. Qulaqlıqlar, avtomobillər və digər tətbiqlər yenə də mahnının adını və ifaçısını alır. Mənbəyi bağlantılı kredit tələb edən sözlər kənarda qalır, həmin treklərdə, varsa, başqa mənbənin sətri göstərilir. MixMusic səslənən hər trekin sözlərini axtarır.",
   "lyricsInNotificationTitle": "Sözləri bildirişdə və kilid ekranında göstər",
   "lyricsInstrumental": "Bu mahnı instrumentaldır.",
   "lyricsKanjiDownloading": "Kanji oxunuşları endirilir: o vaxta qədər kanji olduğu kimi göstərilir.",

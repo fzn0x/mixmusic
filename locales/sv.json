@@ -2334,6 +2334,7 @@
   "lyricsFindSpoken": "{count, plural, one {# rad innehåller de här orden} other {# rader innehåller de här orden}}",
   "lyricsFullScreen": "Låttext i helskärm",
   "lyricsInNotificationAbout": "Visar raden som sjungs på låsskärmen, i aviseringen och på hörlurs- och bilskärmar, i stället för artisten eller titeln, som du väljer nedan. Låttexter vars källa kräver en länkad kreditering visas inte, och de spåren visar raden från en annan källa, om den har den. MixMusic slår upp låttexten för varje spår som spelas.",
+  "lyricsInNotificationAboutAndroid": "Visar raden som sjungs på låsskärmen och i aviseringen, i stället för titeln. Hörlurar, bilar och andra appar får fortfarande låtens titel och artist. Låttexter vars källa kräver en länkad kreditering visas inte, och de spåren visar raden från en annan källa, om den har den. MixMusic slår upp låttexten för varje spår som spelas.",
   "lyricsInNotificationTitle": "Visa låttexten i aviseringen och på låsskärmen",
   "lyricsInstrumental": "Den här låten är instrumental.",
   "lyricsKanjiDownloading": "Uttalen av kanji laddas ner: kanji visas som de är tills dess.",

@@ -71,3 +71,23 @@ func TestPhoneMediaLyricsRows(t *testing.T) {
 		t.Errorf("on again: %v, and a computer's %v", got.NotificationLyrics, got.MediaLyrics)
 	}
 }
+
+// TestAndroidMediaLyricsRows: Android's notification has a place of its own
+// for the line, so the switch comes without a choice, and says so.
+func TestAndroidMediaLyricsRows(t *testing.T) {
+	for goos, apart := range map[string]bool{"android": true, "ios": false} {
+		asDevice(t, goos, 390, 800)
+		s := newTestShell(t)
+		tt := testerOf(t, s, 390, 16000)
+		show(s, tt, "/settings/playback")
+		if !tt.HasText(locales.LyricsInNotificationTitle()) || !s.svc.Preferences.Get().NotificationLyrics {
+			t.Fatalf("%s: no switch, or off at first", goos)
+		}
+		if tt.HasText("In place of") == apart {
+			t.Errorf("%s: a choice of its place: %v", goos, !apart)
+		}
+		if tt.HasText(locales.LyricsInNotificationAboutAndroid()) != apart || tt.HasText(locales.LyricsInNotificationAbout()) == apart {
+			t.Errorf("%s: the wrong words under the switch", goos)
+		}
+	}
+}

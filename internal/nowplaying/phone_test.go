@@ -179,8 +179,8 @@ func TestPhoneControlsWaiting(t *testing.T) {
 }
 
 // TestPhoneControlsLine shows the line sung in the place of the artist or
-// of the title, with the cover as it was, and the plain text again when
-// there is no line.
+// of the title, or beside both, with the cover as it was, and the plain text
+// again when there is no line.
 func TestPhoneControlsLine(t *testing.T) {
 	f := &fakeSession{}
 	c := openPhone(f, func(Request) {})
@@ -196,19 +196,30 @@ func TestPhoneControlsLine(t *testing.T) {
 	c.show(&title)
 	same := title
 	c.show(&same) // nothing new
-	c.show(&info)
-	if len(f.shown) != 4 {
-		t.Fatalf("%d shows, want 4", len(f.shown))
+	apart := line
+	apart.LineIn = LineApart
+	c.show(&apart)
+	next := apart
+	next.Line = "Over the quay"
+	c.show(&next)
+	gap := apart
+	gap.Line = ""
+	c.show(&gap)
+	if len(f.shown) != 6 {
+		t.Fatalf("%d shows, want 6", len(f.shown))
 	}
 	for i, want := range []struct {
 		title   string
 		artists []string
+		line    string
 	}{
-		{"Song", []string{"Ann"}}, {"Song", []string{"Paper kites"}}, {"Paper kites", []string{"Ann"}}, {"Song", []string{"Ann"}},
+		{"Song", []string{"Ann"}, ""}, {"Song", []string{"Paper kites"}, ""}, {"Paper kites", []string{"Ann"}, ""},
+		// Beside them, both stay the song's (#1814).
+		{"Song", []string{"Ann"}, "Paper kites"}, {"Song", []string{"Ann"}, "Over the quay"}, {"Song", []string{"Ann"}, ""},
 	} {
 		got := f.shown[i]
-		if got.Title != want.title || !slices.Equal(got.Artists, want.artists) || got.Album != "Album" || !slices.Equal(got.Cover, cover) {
-			t.Errorf("show %d: %q by %q, album %q, cover %v", i, got.Title, got.Artists, got.Album, got.Cover)
+		if got.Title != want.title || !slices.Equal(got.Artists, want.artists) || got.Line != want.line || got.Album != "Album" || !slices.Equal(got.Cover, cover) {
+			t.Errorf("show %d: %q by %q, the line %q, album %q, cover %v", i, got.Title, got.Artists, got.Line, got.Album, got.Cover)
 		}
 	}
 }

@@ -2334,6 +2334,7 @@
   "lyricsFindSpoken": "{count, plural, one {Šiuos žodžius turi # eilutė} few {Šiuos žodžius turi # eilutės} many {Šiuos žodžius turi # eilutės} other {Šiuos žodžius turi # eilučių}}",
   "lyricsFullScreen": "Viso ekrano dainos žodžiai",
   "lyricsInNotificationAbout": "Užrakinimo ekrane, pranešime ir ausinių bei automobilių ekranuose rodo dabar dainuojamą eilutę vietoje atlikėjo ar pavadinimo, kaip pasirinksite žemiau. Dainų žodžiai, kurių šaltinis reikalauja susieto autorystės nurodymo, neįtraukiami, o tiems takeliams rodoma kito šaltinio eilutė, jei jis ją turi. MixMusic ieško kiekvieno grojamo takelio dainos žodžių.",
+  "lyricsInNotificationAboutAndroid": "Užrakinimo ekrane ir pranešime rodo dabar dainuojamą eilutę vietoje pavadinimo. Ausinės, automobiliai ir kitos programos toliau gauna dainos pavadinimą ir atlikėją. Dainų žodžiai, kurių šaltinis reikalauja susieto autorystės nurodymo, neįtraukiami, o tiems takeliams rodoma kito šaltinio eilutė, jei jis ją turi. MixMusic ieško kiekvieno grojamo takelio dainos žodžių.",
   "lyricsInNotificationTitle": "Rodyti dainos žodžius pranešime ir užrakinimo ekrane",
   "lyricsInstrumental": "Šis takelis instrumentinis.",
   "lyricsKanjiDownloading": "Kandži tarimas atsisiunčiamas: iki tol kandži rodomi tokie, kokie yra.",

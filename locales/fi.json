@@ -2334,6 +2334,7 @@
   "lyricsFindSpoken": "{count, plural, one {# rivi sisältää nämä sanat} other {# riviä sisältää nämä sanat}}",
   "lyricsFullScreen": "Koko näytön sanoitukset",
   "lyricsInNotificationAbout": "Näyttää parhaillaan laulettavan rivin lukitusnäytöllä, ilmoituksessa sekä kuulokkeiden ja autojen näytöillä artistin tai nimen tilalla sen mukaan, mitä valitset alla. Sanoitukset, joiden lähde vaatii linkitetyn maininnan, jäävät pois, ja niiden kappaleiden kohdalla näytetään rivi toisesta lähteestä, jos sellainen löytyy. MixMusic hakee jokaisen soivan kappaleen sanoitukset.",
+  "lyricsInNotificationAboutAndroid": "Näyttää parhaillaan laulettavan rivin lukitusnäytöllä ja ilmoituksessa nimen tilalla. Kuulokkeet, autot ja muut sovellukset saavat edelleen kappaleen nimen ja artistin. Sanoitukset, joiden lähde vaatii linkitetyn maininnan, jäävät pois, ja niiden kappaleiden kohdalla näytetään rivi toisesta lähteestä, jos sellainen löytyy. MixMusic hakee jokaisen soivan kappaleen sanoitukset.",
   "lyricsInNotificationTitle": "Näytä sanoitukset ilmoituksessa ja lukitusnäytöllä",
   "lyricsInstrumental": "Tämä kappale on instrumentaali.",
   "lyricsKanjiDownloading": "Kanjien lukutapoja ladataan: kanjit näkyvät sellaisinaan siihen asti.",

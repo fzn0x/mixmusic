@@ -2334,6 +2334,7 @@
   "lyricsFindSpoken": "{count, plural, zero {Šie vārdi ir # rindās} one {Šie vārdi ir # rindā} other {Šie vārdi ir # rindās}}",
   "lyricsFullScreen": "Pilnekrāna dziesmas vārdi",
   "lyricsInNotificationAbout": "Bloķēšanas ekrānā, paziņojumā un austiņu un automašīnu ekrānos rāda pašlaik dziedāto rindiņu izpildītāja vai nosaukuma vietā, kā izvēlaties zemāk. Dziesmu vārdi, kuru avots prasa saistītu norādi, netiek rādīti, un šiem ierakstiem tiek rādīta rindiņa no cita avota, ja tam tāda ir. MixMusic meklē katra atskaņotā ieraksta dziesmas vārdus.",
+  "lyricsInNotificationAboutAndroid": "Bloķēšanas ekrānā un paziņojumā rāda pašlaik dziedāto rindiņu nosaukuma vietā. Austiņas, automašīnas un citas lietotnes joprojām saņem dziesmas nosaukumu un izpildītāju. Dziesmu vārdi, kuru avots prasa saistītu norādi, netiek rādīti, un šiem ierakstiem tiek rādīta rindiņa no cita avota, ja tam tāda ir. MixMusic meklē katra atskaņotā ieraksta dziesmas vārdus.",
   "lyricsInNotificationTitle": "Rādīt dziesmas vārdus paziņojumā un bloķēšanas ekrānā",
   "lyricsInstrumental": "Šī dziesma ir instrumentāla.",
   "lyricsKanjiDownloading": "Kandži izruna tiek lejupielādēta: līdz tam kandži tiek rādīti kā ir.",

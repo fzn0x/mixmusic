@@ -2334,6 +2334,7 @@
   "lyricsFindSpoken": "{count, plural, one {# linha contém estas palavras} many {# linhas contêm estas palavras} other {# linhas contêm estas palavras}}",
   "lyricsFullScreen": "Letra em ecrã completo",
   "lyricsInNotificationAbout": "Mostra o verso que está a ser cantado no ecrã de bloqueio, na notificação e nos ecrãs de auscultadores e de carro, no lugar do artista ou do título, como escolher abaixo. As letras cuja fonte exige um crédito com ligação ficam de fora, e essas faixas mostram o verso de outra fonte, se esta o tiver. O MixMusic procura a letra de cada faixa que toca.",
+  "lyricsInNotificationAboutAndroid": "Mostra o verso que está a ser cantado no ecrã de bloqueio e na notificação, no lugar do título. Os auscultadores, os carros e as outras aplicações continuam a receber o título e o artista da música. As letras cuja fonte exige um crédito com ligação ficam de fora, e essas faixas mostram o verso de outra fonte, se esta o tiver. O MixMusic procura a letra de cada faixa que toca.",
   "lyricsInNotificationTitle": "Mostrar a letra na notificação e no ecrã de bloqueio",
   "lyricsInstrumental": "Esta faixa é instrumental.",
   "lyricsKanjiDownloading": "As leituras dos kanji estão a ser transferidas: até lá, os kanji aparecem tal como são.",

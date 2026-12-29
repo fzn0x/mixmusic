@@ -2336,6 +2336,7 @@
   "lyricsFindSpoken": "{count, plural, other {# 行包含这些字词}}",
   "lyricsFullScreen": "全屏歌词",
   "lyricsInNotificationAbout": "在锁屏界面、通知中，以及耳机和车载屏幕上，显示正在演唱的那一行，代替艺人或标题，可在下方选择。来源要求附带链接署名的歌词不会显示，这些曲目会显示其他来源的歌词行（如果有）。MixMusic 会查找每首播放曲目的歌词。",
+  "lyricsInNotificationAboutAndroid": "在锁屏界面和通知中显示正在演唱的那一行，代替标题。耳机、汽车和其他应用仍会收到歌曲的标题和艺人。来源要求附带链接署名的歌词不会显示，这些曲目会显示其他来源的歌词行（如果有）。MixMusic 会查找每首播放曲目的歌词。",
   "lyricsInNotificationTitle": "在通知和锁屏界面显示歌词",
   "lyricsInstrumental": "这首歌曲是纯音乐。",
   "lyricsKanjiDownloading": "汉字读音正在下载：在此之前，汉字按原样显示。",

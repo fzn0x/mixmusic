@@ -2334,6 +2334,7 @@
   "lyricsFindSpoken": "{count, plural, one {Layi # yana ɗauke da waɗannan kalmomi} other {Layuka # suna ɗauke da waɗannan kalmomi}}",
   "lyricsFullScreen": "Kalmomin waƙa a cikakken allo",
   "lyricsInNotificationAbout": "Yana nuna layin da ake rerawa a allon kulle, a cikin sanarwa, da kuma a allunan belun kunne da na mota, maimakon mawaƙi ko suna, yadda za ku zaɓa a ƙasa. Kalmomin waƙa da tushensu ke neman yabo mai mahaɗi ba sa shiga, kuma waɗannan waƙoƙin suna nuna layi daga wani tushe, idan yana da shi. MixMusic yana neman kalmomin kowace waƙa da ake kunnawa.",
+  "lyricsInNotificationAboutAndroid": "Yana nuna layin da ake rerawa a allon kulle da kuma a cikin sanarwa, maimakon suna. Belun kunne, motoci da sauran manhajoji har yanzu suna samun sunan waƙar da mawaƙinta. Kalmomin waƙa da tushensu ke neman yabo mai mahaɗi ba sa shiga, kuma waɗannan waƙoƙin suna nuna layi daga wani tushe, idan yana da shi. MixMusic yana neman kalmomin kowace waƙa da ake kunnawa.",
   "lyricsInNotificationTitle": "Nuna kalmomin waƙa a cikin sanarwa da allon kulle",
   "lyricsInstrumental": "Wannan waƙa kaɗe-kaɗe ce kawai.",
   "lyricsKanjiDownloading": "Ana zazzage karatun kanji: kanji suna fitowa yadda suke har zuwa lokacin.",

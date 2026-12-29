@@ -508,12 +508,18 @@ Media keys, and turning it off puts the plain artist or title back at once.
 
 #### On phones and tablets
 
-The notification of the music, the lock screen, and the screens of
-headphones and cars show the line sung too, with **Show lyrics in the
-notification and on the lock screen** in Settings › Playback › Lyrics. It is
-on at first there, and a setting of its own: a backup made on a computer
-doesn't turn it off. A TV has the switch too. **In place of** chooses the artist or the title, as on a
-computer.
+The notification of the music and the lock screen show the line sung too,
+with **Show lyrics in the notification and on the lock screen** in Settings ›
+Playback › Lyrics. It is on at first there, and a setting of its own: a
+backup made on a computer doesn't turn it off. A TV has the switch too.
+
+- **On Android**, the line shows in place of the title. Headphones, cars,
+  and apps that keep a list of what you play, as scrobblers do, still get
+  the song's title and artist. Some phones have media controls of their
+  maker's, which may show the title instead.
+- **On an iPhone or iPad**, **In place of** chooses the artist or the title,
+  as on a computer, and the screens of headphones and cars show the line
+  too.
 
 Where the lyrics panel's lyrics ask for a linked credit, which a
 notification can't show, the line comes from the next of your

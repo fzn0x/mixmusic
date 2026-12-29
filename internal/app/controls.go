@@ -6,6 +6,7 @@ package app
 import (
 	"errors"
 	"log"
+	"runtime"
 	"sync"
 	"time"
 
@@ -222,6 +223,12 @@ func linesInControls(set settings.Desktop) bool {
 	return set.MediaLyrics
 }
 
+// lineApart is set where the system's media controls take the line beside the
+// title and the artist: Android's show it in place of the title, while the
+// scrobbler apps, the cars and the headphones that read the two get the
+// track's own (#1814). Tests set it.
+var lineApart = runtime.GOOS == "android"
+
 // mediaLine is what the system's media controls show of the line sung
 // now, of the track id: nothing while the setting is off, for another
 // track than the one followed, and for lyrics whose source asks for a
@@ -230,7 +237,10 @@ func linesInControls(set settings.Desktop) bool {
 // none stand in for them, where one has some (controlsLyrics).
 func mediaLine(now sungNow, id string, set settings.Desktop) (line, lyrics string, in nowplaying.LineIn) {
 	in = nowplaying.LineInArtist
-	if set.MediaLyricsIn == settings.MediaLyricsTitle {
+	switch {
+	case lineApart:
+		in = nowplaying.LineApart
+	case set.MediaLyricsIn == settings.MediaLyricsTitle:
 		in = nowplaying.LineInTitle
 	}
 	if !linesInControls(set) || now.Track != id || now.Credit {

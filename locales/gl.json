@@ -2334,6 +2334,7 @@
   "lyricsFindSpoken": "{count, plural, one {# liña contén estas palabras} other {# liñas conteñen estas palabras}}",
   "lyricsFullScreen": "Letras en pantalla completa",
   "lyricsInNotificationAbout": "Mostra a liña que se canta na pantalla de bloqueo, na notificación e nas pantallas de auriculares e coches, en lugar do artista ou do título, segundo o que escollas embaixo. As letras cuxa fonte pide un crédito con ligazón quedan fóra, e nesas pistas móstrase a liña doutra fonte, se a ten. MixMusic busca a letra de cada pista que soa.",
+  "lyricsInNotificationAboutAndroid": "Mostra a liña que se canta na pantalla de bloqueo e na notificación, en lugar do título. Os auriculares, os coches e as outras aplicacións seguen recibindo o título e o artista da canción. As letras cuxa fonte pide un crédito con ligazón quedan fóra, e nesas pistas móstrase a liña doutra fonte, se a ten. MixMusic busca a letra de cada pista que soa.",
   "lyricsInNotificationTitle": "Mostrar a letra na notificación e na pantalla de bloqueo",
   "lyricsInstrumental": "Esta canción é instrumental.",
   "lyricsKanjiDownloading": "Estanse descargando as lecturas dos kanji: ata entón os kanji amósanse tal cal.",

@@ -2334,6 +2334,7 @@
   "lyricsFindSpoken": "{count, plural, one {# ligne contient ces mots} many {# de lignes contiennent ces mots} other {# lignes contiennent ces mots}}",
   "lyricsFullScreen": "Paroles en plein écran",
   "lyricsInNotificationAbout": "Affiche la ligne chantée sur l’écran de verrouillage, dans la notification et sur les écrans de casque et de voiture, à la place de l’artiste ou du titre, selon votre choix ci-dessous. Les paroles dont la source demande un crédit avec lien sont exclues, et ces morceaux affichent la ligne d’une autre source, si elle l’a. MixMusic cherche les paroles de chaque morceau lu.",
+  "lyricsInNotificationAboutAndroid": "Affiche la ligne chantée sur l’écran de verrouillage et dans la notification, à la place du titre. Les casques, les voitures et les autres applications reçoivent toujours le titre et l’artiste du morceau. Les paroles dont la source demande un crédit avec lien sont exclues, et ces morceaux affichent la ligne d’une autre source, si elle l’a. MixMusic cherche les paroles de chaque morceau lu.",
   "lyricsInNotificationTitle": "Afficher les paroles dans la notification et sur l’écran de verrouillage",
   "lyricsInstrumental": "Ce titre est instrumental.",
   "lyricsKanjiDownloading": "Les lectures des kanjis se téléchargent : les kanjis s’affichent tels quels en attendant.",

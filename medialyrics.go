@@ -22,7 +22,8 @@ var mediaLyricsChoices = []string{settings.MediaLyricsArtist, settings.MediaLyri
 func init() { addSettings(lyricsRows, 35, (*shell).phoneMediaLyricsRows) }
 
 // phoneMediaLyricsRows are the rows of the line sung in a phone's
-// notification, on its lock screen and on headphones' screens.
+// notification and on its lock screen, and, but on Android, on headphones'
+// screens.
 func (s *shell) phoneMediaLyricsRows() {
 	if onPhone {
 		s.mediaLyricsRows()
@@ -30,7 +31,8 @@ func (s *shell) phoneMediaLyricsRows() {
 }
 
 // mediaLyricsRows are the rows of Show lyrics in media controls, or of a
-// phone's switch, and, while it is on, In place of.
+// phone's switch, and, while it is on, In place of, but on Android, which has
+// a place of its own for the line.
 func (s *shell) mediaLyricsRows() {
 	title, about := locales.DesktopSettingsLyricsControlsTitle(), locales.DesktopSettingsLyricsControlsAbout()
 	field := func(st *settings.Settings) *bool { return &st.MediaLyrics }
@@ -38,10 +40,13 @@ func (s *shell) mediaLyricsRows() {
 		title, about = locales.LyricsInNotificationTitle(), locales.LyricsInNotificationAbout()
 		field = func(st *settings.Settings) *bool { return &st.NotificationLyrics }
 	}
+	if deviceOS == "android" {
+		about = locales.LyricsInNotificationAboutAndroid()
+	}
 	s.row(title, about, func() {
 		s.toggle(field, title).Key("media-lyrics")
 	}, "lyrics media controls now playing flyout car bluetooth headset lock screen notification")
-	if !*field(&s.set) {
+	if !*field(&s.set) || deviceOS == "android" {
 		return
 	}
 	in := locales.DesktopSettingsLyricsControlsIn()

@@ -38861,6 +38861,30 @@ func (msgs Messages) LyricsInNotificationAbout() string {
 	return Catalog.Format(msgs.locale, "lyricsInNotificationAbout", nil)
 }
 
+// LyricsInNotificationAboutAndroid says "Shows the line being sung on the lock screen and in the notification, in place of the title. Headphones, cars and oth…"
+// in the language the app shows.
+//
+// Under Show lyrics in the notification and on the lock screen
+// (lyricsInNotificationTitle), in Settings › Playback › Lyrics, on an
+// Android phone, tablet or TV, in place of lyricsInNotificationAbout: the
+// line shows where the title does, and other apps, as those that keep a
+// list of what one plays, still read the title and the artist.
+func LyricsInNotificationAboutAndroid() string {
+	return Catalog.Say("lyricsInNotificationAboutAndroid", nil)
+}
+
+// LyricsInNotificationAboutAndroid says "Shows the line being sung on the lock screen and in the notification, in place of the title. Headphones, cars and oth…"
+// in the language of msgs.
+//
+// Under Show lyrics in the notification and on the lock screen
+// (lyricsInNotificationTitle), in Settings › Playback › Lyrics, on an
+// Android phone, tablet or TV, in place of lyricsInNotificationAbout: the
+// line shows where the title does, and other apps, as those that keep a
+// list of what one plays, still read the title and the artist.
+func (msgs Messages) LyricsInNotificationAboutAndroid() string {
+	return Catalog.Format(msgs.locale, "lyricsInNotificationAboutAndroid", nil)
+}
+
 // LyricsInNotificationTitle says "Show lyrics in the notification and on the lock screen"
 // in the language the app shows.
 //

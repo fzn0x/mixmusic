@@ -2334,6 +2334,7 @@
   "lyricsFindSpoken": "{count, plural, one {Mstari # una maneno haya} other {Mistari # ina maneno haya}}",
   "lyricsFullScreen": "Maneno ya wimbo katika skrini nzima",
   "lyricsInNotificationAbout": "Huonyesha mstari unaoimbwa kwenye skrini ya kufunga, kwenye arifa na kwenye skrini za vipokea sauti na gari, badala ya msanii au kichwa, kama utakavyochagua hapa chini. Maneno ya wimbo ambayo chanzo chake kinahitaji sifa yenye kiungo hayaonyeshwi, na nyimbo hizo huonyesha mstari kutoka chanzo kingine, kikiwa nao. MixMusic hutafuta maneno ya kila wimbo unaochezwa.",
+  "lyricsInNotificationAboutAndroid": "Huonyesha mstari unaoimbwa kwenye skrini ya kufunga na kwenye arifa, badala ya kichwa. Vipokea sauti, magari na programu nyingine bado hupata kichwa na msanii wa wimbo. Maneno ya wimbo ambayo chanzo chake kinahitaji sifa yenye kiungo hayaonyeshwi, na nyimbo hizo huonyesha mstari kutoka chanzo kingine, kikiwa nao. MixMusic hutafuta maneno ya kila wimbo unaochezwa.",
   "lyricsInNotificationTitle": "Onyesha maneno ya wimbo kwenye arifa na skrini ya kufunga",
   "lyricsInstrumental": "Wimbo huu ni ala tupu.",
   "lyricsKanjiDownloading": "Matamshi ya kanji yanapakuliwa: kanji huonyeshwa kama zilivyo hadi wakati huo.",

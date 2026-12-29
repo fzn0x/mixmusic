@@ -2334,6 +2334,7 @@
   "lyricsFindSpoken": "{count, plural, one {# rresht i përmban këto fjalë} other {# rreshta i përmbajnë këto fjalë}}",
   "lyricsFullScreen": "Teksti në ekran të plotë",
   "lyricsInNotificationAbout": "Shfaq rreshtin që këndohet në ekranin e kyçjes, në njoftim dhe në ekranet e kufjeve e të makinave, në vend të artistit ose titullit, siç zgjidhni më poshtë. Tekstet që burimi i tyre kërkon kredit me lidhje lihen jashtë, dhe për ato këngë shfaqet rreshti i një burimi tjetër, nëse e ka. MixMusic kërkon tekstin e çdo kënge që luhet.",
+  "lyricsInNotificationAboutAndroid": "Shfaq rreshtin që këndohet në ekranin e kyçjes dhe në njoftim, në vend të titullit. Kufjet, makinat dhe aplikacionet e tjera vazhdojnë të marrin titullin dhe artistin e këngës. Tekstet që burimi i tyre kërkon kredit me lidhje lihen jashtë, dhe për ato këngë shfaqet rreshti i një burimi tjetër, nëse e ka. MixMusic kërkon tekstin e çdo kënge që luhet.",
   "lyricsInNotificationTitle": "Shfaq tekstin në njoftim dhe në ekranin e kyçjes",
   "lyricsInstrumental": "Kjo këngë është instrumentale.",
   "lyricsKanjiDownloading": "Leximet e kanxhit po shkarkohen: kanxhi shfaqet siç është deri atëherë.",

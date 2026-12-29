@@ -2334,6 +2334,7 @@
   "lyricsFindSpoken": "{count, plural, one {# linje indeholder disse ord} other {# linjer indeholder disse ord}}",
   "lyricsFullScreen": "Sangtekst i fuld skærm",
   "lyricsInNotificationAbout": "Viser den linje, der synges, på låseskærmen, i notifikationen og på skærme i hovedtelefoner og biler, i stedet for kunstneren eller titlen, som du vælger nedenfor. Sangtekster, hvis kilde kræver en linket kreditering, udelades, og for disse numre vises linjen fra en anden kilde, hvis den har den. MixMusic slår teksten op for hvert nummer, der afspilles.",
+  "lyricsInNotificationAboutAndroid": "Viser den linje, der synges, på låseskærmen og i notifikationen i stedet for titlen. Hovedtelefoner, biler og andre apps får stadig sangens titel og kunstner. Sangtekster, hvis kilde kræver en linket kreditering, udelades, og for disse numre vises linjen fra en anden kilde, hvis den har den. MixMusic slår teksten op for hvert nummer, der afspilles.",
   "lyricsInNotificationTitle": "Vis sangteksten i notifikationen og på låseskærmen",
   "lyricsInstrumental": "Dette nummer er instrumentalt.",
   "lyricsKanjiDownloading": "Udtalen af kanji downloades: indtil da vises kanji, som de er.",

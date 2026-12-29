@@ -2334,6 +2334,7 @@
   "lyricsFindSpoken": "{count, plural, other {# baris berisi kata-kata ini}}",
   "lyricsFullScreen": "Lirik layar penuh",
   "lyricsInNotificationAbout": "Menampilkan baris yang sedang dinyanyikan di layar kunci, di notifikasi, serta di layar headphone dan mobil, menggantikan artis atau judul, sesuai pilihan Anda di bawah. Lirik yang sumbernya meminta kredit bertaut tidak ditampilkan, dan lagu-lagu itu menampilkan baris dari sumber lain, jika ada. MixMusic mencari lirik setiap lagu yang diputar.",
+  "lyricsInNotificationAboutAndroid": "Menampilkan baris yang sedang dinyanyikan di layar kunci dan di notifikasi, menggantikan judul. Headphone, mobil, dan aplikasi lain tetap menerima judul dan artis lagunya. Lirik yang sumbernya meminta kredit bertaut tidak ditampilkan, dan lagu-lagu itu menampilkan baris dari sumber lain, jika ada. MixMusic mencari lirik setiap lagu yang diputar.",
   "lyricsInNotificationTitle": "Tampilkan lirik di notifikasi dan layar kunci",
   "lyricsInstrumental": "Lagu ini instrumental.",
   "lyricsKanjiDownloading": "Cara baca kanji sedang diunduh: sementara itu kanji tampil apa adanya.",

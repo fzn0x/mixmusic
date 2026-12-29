@@ -2334,6 +2334,7 @@
   "lyricsFindSpoken": "{count, plural, one {Tieto slová obsahuje # riadok} few {Tieto slová obsahujú # riadky} many {Tieto slová obsahuje # riadka} other {Tieto slová obsahuje # riadkov}}",
   "lyricsFullScreen": "Texty na celú obrazovku",
   "lyricsInNotificationAbout": "Zobrazuje práve spievaný riadok na zamknutej obrazovke, v upozornení a na obrazovkách slúchadiel a áut, namiesto interpreta alebo názvu, podľa vášho výberu nižšie. Texty, ktorých zdroj vyžaduje odkazované uvedenie autorstva, sa nezobrazia a pri týchto skladbách sa ukáže riadok z iného zdroja, ak ho má. MixMusic vyhľadáva text každej prehrávanej skladby.",
+  "lyricsInNotificationAboutAndroid": "Zobrazuje práve spievaný riadok na zamknutej obrazovke a v upozornení namiesto názvu. Slúchadlá, autá a iné aplikácie naďalej dostávajú názov a interpreta skladby. Texty, ktorých zdroj vyžaduje odkazované uvedenie autorstva, sa nezobrazia a pri týchto skladbách sa ukáže riadok z iného zdroja, ak ho má. MixMusic vyhľadáva text každej prehrávanej skladby.",
   "lyricsInNotificationTitle": "Zobraziť text v upozornení a na zamknutej obrazovke",
   "lyricsInstrumental": "Táto skladba je inštrumentálna.",
   "lyricsKanjiDownloading": "Čítania kanji sa sťahujú: dovtedy sa kanji zobrazujú tak, ako sú.",

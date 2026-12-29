@@ -2334,6 +2334,7 @@
   "lyricsFindSpoken": "{count, plural, one {# vrstica vsebuje te besede} two {# vrstici vsebujeta te besede} few {# vrstice vsebujejo te besede} other {# vrstic vsebuje te besede}}",
   "lyricsFullScreen": "Besedilo čez ves zaslon",
   "lyricsInNotificationAbout": "Prikaže vrstico, ki se trenutno poje, na zaklenjenem zaslonu, v obvestilu ter na zaslonih slušalk in avtomobilov, namesto izvajalca ali naslova, kot izberete spodaj. Besedila, katerih vir zahteva povezano navedbo, so izpuščena, pri teh skladbah pa se pokaže vrstica iz drugega vira, če jo ima. MixMusic poišče besedilo vsake skladbe, ki se predvaja.",
+  "lyricsInNotificationAboutAndroid": "Prikaže vrstico, ki se trenutno poje, na zaklenjenem zaslonu in v obvestilu namesto naslova. Slušalke, avtomobili in druge aplikacije še vedno dobijo naslov in izvajalca skladbe. Besedila, katerih vir zahteva povezano navedbo, so izpuščena, pri teh skladbah pa se pokaže vrstica iz drugega vira, če jo ima. MixMusic poišče besedilo vsake skladbe, ki se predvaja.",
   "lyricsInNotificationTitle": "Pokaži besedilo v obvestilu in na zaklenjenem zaslonu",
   "lyricsInstrumental": "Ta skladba je instrumentalna.",
   "lyricsKanjiDownloading": "Branja kanjijev se prenašajo: do takrat se kanji prikažejo, kot so.",

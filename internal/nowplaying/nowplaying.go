@@ -76,7 +76,19 @@ const (
 	LineInArtist LineIn = iota
 	// LineInTitle is the title.
 	LineInTitle
+	// LineApart is neither: the controls take the line beside both, as
+	// Android's do, and show it in place of the title themselves.
+	LineApart
 )
+
+// apartLine returns the line sung that the controls take beside the title and
+// the artists, or "".
+func (i *Info) apartLine() string {
+	if i.LineIn == LineApart {
+		return i.Line
+	}
+	return ""
+}
 
 // shownTitle returns the title the controls show: the line sung, when it
 // takes the title's place.

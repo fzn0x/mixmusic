@@ -2334,6 +2334,7 @@
   "lyricsFindSpoken": "{count, plural, one {# lerrok ditu hitz hauek} other {# lerrok dituzte hitz hauek}}",
   "lyricsFullScreen": "Pantaila osoko letra",
   "lyricsInNotificationAbout": "Kantatzen ari den lerroa erakusten du blokeo-pantailan, jakinarazpenean eta aurikularren eta autoen pantailetan, artistaren edo izenburuaren ordez, behean aukeratzen duzunaren arabera. Iturriak lotutako kreditua eskatzen duen letrak kanpoan geratzen dira, eta pista horietan beste iturri bateko lerroa agertzen da, baldin badu. Erreproduzitzen den pista bakoitzaren letra bilatzen du MixMusic-ek.",
+  "lyricsInNotificationAboutAndroid": "Kantatzen ari den lerroa erakusten du blokeo-pantailan eta jakinarazpenean, izenburuaren ordez. Aurikularrek, autoek eta beste aplikazioek abestiaren izenburua eta artista jasotzen jarraitzen dute. Iturriak lotutako kreditua eskatzen duen letrak kanpoan geratzen dira, eta pista horietan beste iturri bateko lerroa agertzen da, baldin badu. Erreproduzitzen den pista bakoitzaren letra bilatzen du MixMusic-ek.",
   "lyricsInNotificationTitle": "Erakutsi letra jakinarazpenean eta blokeo-pantailan",
   "lyricsInstrumental": "Pista hau instrumentala da.",
   "lyricsKanjiDownloading": "Kanjien irakurketak deskargatzen ari dira: ordura arte kanjiak dauden bezala ageri dira.",

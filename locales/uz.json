@@ -2334,6 +2334,7 @@
   "lyricsFindSpoken": "{count, plural, one {Bu soʻzlar # satrda bor} other {Bu soʻzlar # satrda bor}}",
   "lyricsFullScreen": "Butun ekran qoʻshiq matni",
   "lyricsInNotificationAbout": "Hozir kuylanayotgan qatorni qulflangan ekranda, bildirishnomada hamda quloqchin va avtomobil ekranlarida, quyida tanlaganingizga qarab ijrochi yoki nom oʻrnida koʻrsatadi. Manbasi havolali tilga olishni talab qiladigan matnlar chiqarilmaydi, bunday treklarda boshqa manbadagi qator, agar bor boʻlsa, koʻrsatiladi. MixMusic ijro etilayotgan har bir trekning matnini qidiradi.",
+  "lyricsInNotificationAboutAndroid": "Hozir kuylanayotgan qatorni qulflangan ekranda va bildirishnomada nom oʻrnida koʻrsatadi. Quloqchinlar, avtomobillar va boshqa ilovalar qoʻshiqning nomi va ijrochisini avvalgidek oladi. Manbasi havolali tilga olishni talab qiladigan matnlar chiqarilmaydi, bunday treklarda boshqa manbadagi qator, agar bor boʻlsa, koʻrsatiladi. MixMusic ijro etilayotgan har bir trekning matnini qidiradi.",
   "lyricsInNotificationTitle": "Qoʻshiq matnini bildirishnomada va qulflangan ekranda koʻrsatish",
   "lyricsInstrumental": "Bu trek instrumental.",
   "lyricsKanjiDownloading": "Kanji oʻqilishi yuklab olinmoqda: shu paytgacha kanji oʻz holicha koʻrinadi.",

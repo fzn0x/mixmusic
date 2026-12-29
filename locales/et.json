@@ -2334,6 +2334,7 @@
   "lyricsFindSpoken": "{count, plural, one {# rida sisaldab neid sõnu} other {# rida sisaldab neid sõnu}}",
   "lyricsFullScreen": "Täisekraani sõnad",
   "lyricsInNotificationAbout": "Näitab parajasti lauldavat rida lukustuskuval, teatises ning kõrvaklappide ja autode ekraanidel esitaja või pealkirja asemel, nii nagu allpool valid. Sõnad, mille allikas nõuab lingitud viidet, jäävad välja ja nende lugude puhul näidatakse rida mõnest teisest allikast, kui seal see on. MixMusic otsib sõnad igale mängivale loole.",
+  "lyricsInNotificationAboutAndroid": "Näitab parajasti lauldavat rida lukustuskuval ja teatises pealkirja asemel. Kõrvaklapid, autod ja teised rakendused saavad endiselt loo pealkirja ja esitaja. Sõnad, mille allikas nõuab lingitud viidet, jäävad välja ja nende lugude puhul näidatakse rida mõnest teisest allikast, kui seal see on. MixMusic otsib sõnad igale mängivale loole.",
   "lyricsInNotificationTitle": "Näita laulusõnu teatises ja lukustuskuval",
   "lyricsInstrumental": "See lugu on instrumentaalne.",
   "lyricsKanjiDownloading": "Kanji lugemisi laaditakse alla: seni kuvatakse kanji sellisena, nagu need on.",

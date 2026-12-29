@@ -2334,6 +2334,7 @@
   "lyricsFindSpoken": "{count, plural, one {# satır bu sözcükleri içeriyor} other {# satır bu sözcükleri içeriyor}}",
   "lyricsFullScreen": "Tam ekran şarkı sözleri",
   "lyricsInNotificationAbout": "Şarkı söylenen satırı kilit ekranında, bildirimde ve kulaklık ile araç ekranlarında, aşağıda seçtiğiniz gibi sanatçı veya başlık yerine gösterir. Kaynağı bağlantılı bir atıf isteyen şarkı sözleri dışarıda kalır ve bu parçalarda, varsa başka bir kaynağın satırı gösterilir. MixMusic, çalan her parçanın sözlerini arar.",
+  "lyricsInNotificationAboutAndroid": "Söylenen satırı kilit ekranında ve bildirimde başlık yerine gösterir. Kulaklıklar, araçlar ve diğer uygulamalar şarkının başlığını ve sanatçısını almaya devam eder. Kaynağı bağlantılı bir atıf isteyen şarkı sözleri dışarıda kalır ve bu parçalarda, varsa başka bir kaynağın satırı gösterilir. MixMusic, çalan her parçanın sözlerini arar.",
   "lyricsInNotificationTitle": "Şarkı sözlerini bildirimde ve kilit ekranında göster",
   "lyricsInstrumental": "Bu parça enstrümantal.",
   "lyricsKanjiDownloading": "Kanji okunuşları indiriliyor: o zamana kadar kanjiler olduğu gibi görünür.",

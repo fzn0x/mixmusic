@@ -2334,6 +2334,7 @@
   "lyricsFindSpoken": "{count, plural, one {# Zeile enthält diese Wörter} other {# Zeilen enthalten diese Wörter}}",
   "lyricsFullScreen": "Vollbild-Songtext",
   "lyricsInNotificationAbout": "Zeigt die gerade gesungene Zeile auf dem Sperrbildschirm, in der Benachrichtigung und auf Kopfhörer- und Autodisplays an, anstelle von Künstler oder Titel, wie du unten wählst. Songtexte, deren Quelle eine verlinkte Nennung verlangt, bleiben außen vor, und für diese Songs erscheint die Zeile einer anderen Quelle, falls eine sie hat. MixMusic sucht die Songtexte jedes abgespielten Songs.",
+  "lyricsInNotificationAboutAndroid": "Zeigt die gerade gesungene Zeile auf dem Sperrbildschirm und in der Benachrichtigung anstelle des Titels an. Kopfhörer, Autos und andere Apps erhalten weiterhin Titel und Künstler des Songs. Songtexte, deren Quelle eine verlinkte Nennung verlangt, bleiben außen vor, und für diese Songs erscheint die Zeile einer anderen Quelle, falls eine sie hat. MixMusic sucht die Songtexte jedes abgespielten Songs.",
   "lyricsInNotificationTitle": "Songtext in der Benachrichtigung und auf dem Sperrbildschirm anzeigen",
   "lyricsInstrumental": "Dieser Titel ist instrumental.",
   "lyricsKanjiDownloading": "Die Lesungen der Kanji werden heruntergeladen: Bis dahin erscheinen die Kanji, wie sie sind.",

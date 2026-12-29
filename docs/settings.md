@@ -201,7 +201,7 @@ See [track info](playing-music.md#track-info).
 
 See [the picture of music videos](playing-music.md#the-picture-of-music-videos).
 
-- **Show the video of music videos**, on the now playing page.
+- **Show the video of music videos**, on the now playing page. Off, as at first, an official music video plays as its song; **[Song and Video](playing-music.md#song-or-video)** on that page change it too.
 - **Video quality**: Auto, the default, or a height from 2160p to 144p.
 - **Video quality on a metered connection**, or **on mobile data** on a phone or a tablet (Same as Video quality at first, 720p, 480p, 360p or Smallest).
 - **[Hide music videos](playing-music.md#hiding-music-videos-and-shorts-playlists)**: they don't show where the services list music, and the queue passes over them; one you pick still plays. Off at first.

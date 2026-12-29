@@ -214,6 +214,9 @@ AppImage or archive copy's.
   picture you asked to see, with [Show the music video of songs](playing-music.md#music-videos-of-songs),
   and the songs that have none, your choice of the cover or the picture for
   a song, kept 180 days, and 7 for a song with none, 1000 songs at most.
+- `video-songs.json`: the song found for each official music video you
+  played, which [plays in its place](playing-music.md#song-or-video), kept
+  180 days, and the videos that have none, kept 7, 1000 videos at most.
 - `mixpoints.json`: where the songs you played start and end past their
   silence, and their tempo, beats and key there, for
   [crossfades and Automix](audio-engine.md#automix), 2,500 songs at most,
@@ -309,6 +312,7 @@ Where the credential store can't keep a secret:
 | Lyrics, the same way | a source a [plugin](plugins.md#lyrics-sources) adds, and wherever the plugin sends it | the track that plays, as plugins see it, with its ID, title, artists, album, length and ISRC, and the title and first artist it's looked up by, with its video ID and Spotify ID where known |
 | [Lyrics timed to a music video](lyrics.md#music-videos), while "Time lyrics to music videos" is on | YouTube's player API (`www.youtube.com`) and media servers, signed out | the video IDs of the music video and of its song, once a video, for stretches of their audio: of the song, only those compared. No play is reported |
 | [A song's music video](playing-music.md#music-videos-of-songs), while "Show the music video of songs" is on | YouTube Music | the video ID of the song that plays, and its title and first artist for a search of videos, once a song, to find its official video. The picture and the stretches of audio compared come from YouTube as other pictures do. Nothing is sent while the setting is off |
+| [The song of an official music video](playing-music.md#song-or-video), as it plays, comes next or is [fetched ahead](library.md#the-offline-cache), while "Show the video of music videos" is off, or as you choose Song or Video | YouTube Music | the video ID of its song, where the video's row named it, or the title and first artist, for a search of songs; of a song whose video you choose, its video ID, title and artists. Once a video or a song |
 | Lyrics, the same way | YouTube Music | the video ID of the track that plays, or of its recording there |
 | Lyrics, the same way, and the transcript of a podcast episode | YouTube (`www.youtube.com`), signed out | the video ID of the track that plays, or of its recording there, for its captions |
 | Lyrics, the same way | YouTube (`www.youtube.com`), signed out | the video ID of the track that plays, or of its recording there, for its description and top comments |

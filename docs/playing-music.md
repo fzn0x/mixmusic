@@ -424,9 +424,23 @@ YouTube's live streams play, such as its 24/7 radio channels, from about 15 seco
 - It plays at its own level, as YouTube measures none for Even loudness, and at its own speed. Data saver plays its 22 kHz stream.
 - It isn't kept in the [offline cache](library.md#the-offline-cache), doesn't download, and isn't scrobbled to Last.fm or ListenBrainz, which hear only that it plays. [Discord](desktop.md#discord) shows how long it played. Live streams don't [cast](casting.md) yet.
 
+## Song or video
+
+YouTube Music has a song and its official music video as two recordings. The video's sound may open with a scene, stop for one or cut a verse, and lists often hold the video where you'd expect the song. So an official music video plays as its song at first: the song's own recording, with its title, its album and its cover.
+
+**Song** and **Video**, a switch on the now playing page, in the [full-screen player](desktop.md#the-full-screen-player) and in a phone's now playing sheet, choose which of the two you hear:
+
+- **Video** plays the official music video, its own sound with its [picture](#the-picture-of-music-videos), and **Song** the song. The one you choose goes on from where the other was, playing or paused.
+- **It stays as you leave it.** The switch is "Show the video of music videos" of Settings › Playback › Music videos: with Video chosen, official music videos play as videos from then on, and with Song, as their songs again. Songs stay songs: choosing Video plays the video of the song you hear, not of those after it.
+- **In your lists nothing changes.** A playlist keeps the video you put in it, whose row shows as playing while its song does. What you play counts in Stats, [scrobbles](accounts.md#lastfm) and shows on Discord as the recording you hear. Switching after a play counted doesn't count it again in Stats; a scrobble goes out for each of the two you hear half of. A like is the song's while the song plays.
+- **When there is only one,** a toast says so: a song without an official video plays on, and a video without a song plays on with its cover. Where the song can't play, as in a country it isn't out in, its video plays.
+- **What plays as it is:** what someone uploaded to YouTube, live streams, a video you [downloaded](library.md#downloads), and, for a guest who [listens with friends](listen-with-friends.md), whatever the host plays.
+
+MixMusic takes the song that YouTube Music's credits of the video name, or else searches its songs for the video's title and artist: one counts when an artist of the video made it and its title is the video's, once the artists' names and words like official, video, lyrics and remastered are set aside. A live take, a remix or a cover doesn't. The song of a video that comes next in the queue, or that [Fetch ahead](library.md#the-offline-cache) covers, is found before its turn. What was found is kept in `video-songs.json` in the [cache folder](data-and-privacy.md#the-cache-folder): a song for 180 days, that there is none for 7, 1000 videos at most. If YouTube Music doesn't answer, the video plays.
+
 ## The picture of music videos
 
-Music videos can show their picture on the now playing page, in place of the cover. Turn on "Show the video of music videos" in Settings › Playback › Music videos, press the video button beside the play and next buttons of the now playing page while a music video plays, or use the command "Show or hide the video of music videos".
+Music videos can show their picture on the now playing page, in place of the cover. Choose **Video** in [the switch](#song-or-video) there while a song or its official video plays, turn on "Show the video of music videos" in Settings › Playback › Music videos, or use the command "Show or hide the video of music videos". An upload has a video button beside the play and next buttons instead.
 
 - The picture is muted and follows MixMusic's own sound, pausing and seeking with it.
 - It shows only for official music videos and other uploads, never for live streams. A song shows its own music video only as [Music videos of songs](#music-videos-of-songs) below says.
@@ -448,7 +462,7 @@ A song of YouTube Music, a recording of audio, can have an official music video.
 - **Remembered.** The videos found, and that a song has none, are kept in `song-videos.json` in the [cache folder](data-and-privacy.md#the-cache-folder): a video for 180 days, none for 7, 1000 songs at most. A lookup that fails keeps nothing, and the song isn't asked about again for 10 minutes.
 - **What it costs.** Nothing is looked up, and no sound read, while the setting is off. The picture costs what any [picture](#the-picture-of-music-videos) does, and the measurement reads a few stretches of both recordings. It uses Video quality and plays the smallest picture with data saver, shows only where the other pictures do, and holds still while your system asks for less motion until you press the button on the cover.
 
-While the picture shows, three more buttons sit beside the video button:
+While the picture shows, three more buttons sit beside the play and next buttons:
 
 - **Larger view** widens the picture to the width of the page, at its own shape and no taller than the window, with the title, the controls and the lyrics under it. Press it again for the square beside them. The command "Larger view" does the same, and the choice stays for later videos. A phone's now playing sheet has no larger view.
 - **Video quality** opens a menu of the heights the video comes in, from 144p up to 2160p, in a codec your system's web view plays, and **Auto**, which names the height it plays. Settings › Playback › Music videos has the same choice as **Video quality**. The menu hides for a video of one height, and with data saver, which plays the smallest picture.

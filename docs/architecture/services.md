@@ -44,7 +44,11 @@
   the song's length: the song credits in the row's menu (`MPTC` and the
   song's video ID) name the song, which `Album` takes, and `Videos` has
   what it replaced; an album downloaded with those keeps them
-  (`Snapshot.AlbumTracks`, #1833). Below a
+  (`Snapshot.AlbumTracks`, #1833). A row elsewhere keeps the song its
+  credits name on the video (`Track.SongID`), which `SongOf` looks up as
+  the player asks for the song of an official video (`player.Songs`,
+  #1836), or it searches the songs for the video's title
+  (`MatchSong`). Below a
   playlist the user owns, YouTube Music suggests songs to add, five at a
   time: the playlist's `Suggest` is the token of the first, and each
   answer has the token of a refresh, for the next (`PlaylistSuggestions`).

@@ -442,6 +442,14 @@ func (s *shell) shortcuts() {
 		if s.recording.Get() != "" {
 			return ""
 		}
+		// A plugin gives its commands their keys as it starts, after the window.
+		s.followPlugins(func() string {
+			var keys strings.Builder
+			for _, pc := range s.plugins.Commands() {
+				keys.WriteString(pc.ID + "=" + pc.Shortcut + ";")
+			}
+			return keys.String()
+		})
 		return s.shortcutKeys(false)
 	}, func(string) {
 		s.plainKeys = s.plainKeys[:0]

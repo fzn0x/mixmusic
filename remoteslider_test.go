@@ -74,15 +74,9 @@ func TestRemoteSlidersKeepMouse(t *testing.T) {
 	// Let go, the page shows what changed meanwhile.
 	untilBoth(t, desk, dt, lap, lt, "the page as it is there", func() bool { return lap.remoteHeld().Peek() == 0 })
 	desk.p.SetMuted(true)
-	untilBoth(t, desk, dt, lap, lt, "the mute there on the page", func() bool {
-		_, ok := lt.Find(locales.VolumeUnmute())
-		return ok
-	})
+	untilBoth(t, desk, dt, lap, lt, "the mute there on the page", func() bool { return turnedOn(lt, locales.VolumeMute()) })
 	desk.p.SetMuted(false)
-	untilBoth(t, desk, dt, lap, lt, "the sound there on the page", func() bool {
-		_, ok := lt.Find(locales.VolumeUnmute())
-		return !ok
-	})
+	untilBoth(t, desk, dt, lap, lt, "the sound there on the page", func() bool { return !turnedOn(lt, locales.VolumeMute()) })
 
 	vol := remoteSlider(t, lt, locales.PlayerVolume())
 	y = vol.Y + vol.H/2

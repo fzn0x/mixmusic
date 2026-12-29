@@ -50,18 +50,12 @@ func (s *shell) remoteRepeat(id string, v app.RemoteView) {
 // volume's icon tells it, as it did, where not.
 func (s *shell) remoteMute(id string, v app.RemoteView) {
 	st := v.State
-	name, label := "volume", locales.VolumeMute()
-	if st.Muted || st.Volume == 0 {
-		name = "volumeMute"
-	}
-	if st.Muted {
-		label = locales.VolumeUnmute()
-	}
+	name := muteIcon(st.Muted, st.Volume)
 	if !v.CanModes {
 		ui.Icon(icon(name)).Style(style.FontSize(18), style.TextColor(s.lk.muted))
 		return
 	}
-	s.iconButton("remote-mute", name, label, false, 18).OnClick(func() {
+	s.asToggle(s.iconButton("remote-mute", name, locales.VolumeMute(), false, 18), constant(st.Muted), func() {
 		s.remoteDo(id, remote.Command{Op: remote.OpMute, Muted: !st.Muted})
 	})
 }

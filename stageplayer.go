@@ -184,9 +184,7 @@ func (s *shell) stageTransport(t media.Track, w float32, mutes bool) {
 	ui.Row().Key("stage-controls").Direction(ui.LeftToRight).Style(style.Width(w), style.MarginTop(10), style.Align(style.Center), style.Justify(style.SpaceBetween)).Label(locales.LyricsStageControls()).Children(func() {
 		none := func() { ui.Box().Style(style.Width(36)) } // the others keep their places
 		if mutes {
-			mute := func() string { name, _ := muteOf(s.play.Get()); return name }
-			label := func() string { _, label := muteOf(s.play.Get()); return label }
-			s.wheelVolume(s.stageButton("stage-mute", mute, label, 36, 18, false)).OnClick(func() { s.p.ToggleMute() })
+			s.wheelVolume(s.muteToggle(s.stageButton("stage-mute", s.playerMuteIcon, is(locales.VolumeMute()), 36, 18, false)))
 		} else {
 			none()
 		}

@@ -1,11 +1,6 @@
 package main
 
-import (
-	"github.com/egoist/mygo/ui"
-
-	"github.com/fzn0x/mixmusic/internal/player"
-	"github.com/fzn0x/mixmusic/locales"
-)
+import "github.com/egoist/mygo/ui"
 
 const (
 	// volumeStep is how far a notch of the wheel over a volume control
@@ -17,17 +12,25 @@ const (
 	volumeScroll = 50
 )
 
-// muteOf is the icon and the label of the mute button: the speaker crossed
-// out while nothing sounds, muted or at no volume, and what a click does.
-func muteOf(st player.State) (name, label string) {
-	name, label = "volume", locales.VolumeMute()
-	if st.Muted {
-		label = locales.VolumeUnmute()
+// muteIcon is the icon of the mute button of a player muted or not, at
+// volume: the speaker, crossed out while nothing sounds.
+func muteIcon(muted bool, volume float64) string {
+	if muted || volume == 0 {
+		return "volumeMute"
 	}
-	if st.Muted || st.Volume == 0 {
-		name = "volumeMute"
-	}
-	return name, label
+	return "volume"
+}
+
+// playerMuteIcon is muteIcon of this player.
+func (s *shell) playerMuteIcon() string {
+	st := s.play.Get()
+	return muteIcon(st.Muted, st.Volume)
+}
+
+// muteToggle has b, a button of the speaker's icon, mute the player and unmute
+// it. Its name stays "Mute", which is on or off (#1822).
+func (s *shell) muteToggle(b ui.Element) ui.Element {
+	return s.asToggle(b, func() bool { return s.play.Get().Muted }, func() { s.p.ToggleMute() })
 }
 
 // wheelVolume has the wheel over e turn the volume up and down: each notch

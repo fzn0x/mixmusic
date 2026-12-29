@@ -1035,12 +1035,7 @@ func (s *shell) volumeControl() {
 		box.Style(style.Width(32), style.MinWidth(32))
 	}
 	s.wheelVolume(box).Children(func() {
-		s.iconButtonLive("mute",
-			func() string { name, _ := muteOf(s.play.Get()); return name },
-			func() string { _, label := muteOf(s.play.Get()); return label },
-			never, 18).OnClick(func() {
-			s.p.ToggleMute()
-		})
+		s.muteToggle(s.iconButtonLive("mute", s.playerMuteIcon, is(locales.VolumeMute()), never, 18))
 		if slider {
 			s.slider(vol, 0, 1, style.Grow(1)).Key("volume").Style(style.Grow(1), style.MinWidth(0)).KeepFocus().Label(locales.PlayerVolume()).Value(func() string { return percentOf(vol.Get()) }).OnChange(func() {
 				s.p.SetVolume(vol.Peek())

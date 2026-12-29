@@ -138,11 +138,14 @@ func New(api Service, key string, o Options) *Scrobbler {
 
 // SetSession changes the session key calls are made with, such as after the
 // user connected again; an empty key stops scrobbling. Scrobbles in the
-// queue go out with the new key on the next Send.
+// queue go out with the new key on the next Send, and the track that plays
+// is announced with it. The key it has already tries again after the service
+// refused it.
 func (s *Scrobbler) SetSession(key string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.session, s.expired, s.tryQueue = key, false, key != ""
+	s.cur.announced = false
 	if key == "" {
 		s.nowPlaying = nil
 	}
@@ -298,7 +301,7 @@ func (s *Scrobbler) count() {
 // halves and sent again, until the play at fault goes alone: that one is
 // dropped, and Send returns the error. When the service refuses the key, Send returns an error that is
 // ErrKeyRefused, once, and the Scrobbler does not send anything until
-// SetSession gives it a new key; plays go on joining the queue meanwhile.
+// SetSession gives it a key again; plays go on joining the queue meanwhile.
 //
 // Send returns at once while another Send runs.
 func (s *Scrobbler) Send(ctx context.Context) error {

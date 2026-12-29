@@ -10650,6 +10650,19 @@
   "@listenBrainzSettingsForm": {
     "description": "Never shown: what Settings' search finds the ListenBrainz form by, its steps and labels, then words people search for. Translate it, and give the words and synonyms people search for in your language."
   },
+  "listenBrainzSettingsHeld": "Your token is fine. Go to {link}, then try again.{waiting, plural, =0 {} one { # listen waits to be sent.} other { # listens wait to be sent.}}",
+  "@listenBrainzSettingsHeld": {
+    "description": "In Settings › Accounts › ListenBrainz, under the title listenBrainzSettingsNoEmail or listenBrainzSettingsPaused, with a try again button under it. {link} is the address of the page that verifies the email address, of the one to contact the team, or of a server of the user's, a link. {waiting} counts the listens that wait.",
+    "placeholders": {
+      "link": {
+        "type": "String",
+        "example": "metabrainz.org/profile"
+      },
+      "waiting": {
+        "type": "int"
+      }
+    }
+  },
   "listenBrainzSettingsHint": "MixMusic keeps your token {where}, with the connection.",
   "@listenBrainzSettingsHint": {
     "placeholders": {
@@ -10664,6 +10677,16 @@
   "listenBrainzSettingsLovesTitle": "Send likes as loves",
   "listenBrainzSettingsNewTokenLabel": "New user token",
   "listenBrainzSettingsNewTokenPlaceholder": "a new user token",
+  "listenBrainzSettingsNoEmail": "{name} takes your listens only once your email address is verified",
+  "@listenBrainzSettingsNoEmail": {
+    "description": "In Settings › Accounts › ListenBrainz, the title of an alert, and a toast as it happens: the server accepts the user token, but refuses the listens of an account whose email address isn't verified. {name} is ListenBrainz, or the host of a server of the user's.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "ListenBrainz"
+      }
+    }
+  },
   "listenBrainzSettingsNoLongerAccepts": "{name} no longer accepts this token",
   "@listenBrainzSettingsNoLongerAccepts": {
     "placeholders": {
@@ -10691,6 +10714,16 @@
     "placeholders": {
       "other": {
         "type": "String"
+      }
+    }
+  },
+  "listenBrainzSettingsPaused": "{name} paused your account, and takes no listens from it",
+  "@listenBrainzSettingsPaused": {
+    "description": "In Settings › Accounts › ListenBrainz, the title of an alert, and a toast as it happens: the server accepts the user token, but its team paused the account. {name} is ListenBrainz, or the host of a server of the user's.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "ListenBrainz"
       }
     }
   },

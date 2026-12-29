@@ -13,7 +13,9 @@ import (
 	"sync"
 	"time"
 
+	"github.com/fzn0x/mixmusic/internal/listenbrainz"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/scrobble"
 	"github.com/fzn0x/mixmusic/internal/store"
 )
@@ -25,7 +27,10 @@ type scrobbling struct {
 	scrobbler *scrobble.Scrobbler
 	name      string
 	expired   bool
-	// service names the service in the log.
+	// held is why the service takes no plays from the account, though it
+	// accepts the key: listenbrainz.ErrNoEmail or ErrPaused, else nil.
+	held error
+	// service names the service, in the log and to the user.
 	service string
 	sends   sendLoop
 	waits   waitingTold
@@ -222,12 +227,21 @@ func (a *App) scrobblesSent(sc *scrobbling, err error) {
 	refused := errors.Is(err, scrobble.ErrKeyRefused)
 	switch {
 	case refused:
+		held := errors.Is(err, listenbrainz.ErrNoEmail) || errors.Is(err, listenbrainz.ErrPaused)
 		a.mu.Lock()
-		told := sc.expired
-		sc.expired = true
+		told := sc.expired || sc.held != nil
+		if held {
+			sc.held = err
+		} else {
+			sc.expired = true
+		}
 		a.mu.Unlock()
 		if !told {
 			notify()
+		}
+		if held && !told {
+			log.Printf("mixmusic: %s takes no listens: %v", sc.service, err)
+			tellScrobbles(a, player.Notice{Message: heldText(err, sc.service)})
 		}
 	case scrobble.IsRejected(err):
 		log.Printf("mixmusic: %s refused a scrobble: %v", sc.service, err)

@@ -90,6 +90,8 @@ func (s *shell) listenbrainzConnected(lb app.ListenBrainzAccount) {
 				})
 			}).Style(style.Margin(12, 0))
 		})
+	} else if lb.NoEmail || lb.Paused {
+		s.listenbrainzHeld(lb)
 	} else if lb.Expired {
 		title, text := locales.ListenBrainzSettingsNoLongerAccepts(listenbrainzName(lb)), listenbrainzExpiredText(lb)
 		s.found(title, text, func() {
@@ -114,7 +116,7 @@ func (s *shell) listenbrainzConnected(lb app.ListenBrainzAccount) {
 	s.row(locales.AccountSettingsScrobblingAs(lb.Name), listenbrainzAbout(lb), func() {
 		s.toggle(func(st *settings.Settings) *bool { return &st.ListenBrainzScrobbling }, locales.ListenBrainzSettingsScrobbleSwitch()).Key("listenbrainz-scrobbling")
 	})
-	if lb.Waiting > 0 && !lb.Expired && lb.Other == "" {
+	if lb.Waiting > 0 && !lb.Expired && !lb.NoEmail && !lb.Paused && lb.Other == "" {
 		s.hint(waitingText(lb.Waiting, "listen", listenbrainzName(lb)))
 	}
 	if lb.Plain {
@@ -135,6 +137,35 @@ func (s *shell) listenbrainzConnected(lb app.ListenBrainzAccount) {
 	})
 }
 
+// listenbrainzHeld says why the server takes no listens of the account, though
+// it accepts the token, where to sort it out, and tries again (#1840).
+func (s *shell) listenbrainzHeld(lb app.ListenBrainzAccount) {
+	title, addr := locales.ListenBrainzSettingsNoEmail(lb.Where()), "metabrainz.org/profile"
+	if lb.Paused {
+		title, addr = locales.ListenBrainzSettingsPaused(lb.Where()), "metabrainz.org/contact"
+	}
+	page := "https://" + addr
+	if lb.Server != "" {
+		// The account is one of the user's own server.
+		page, addr = lb.Server, lb.Where()
+		if u, err := url.Parse(lb.Server); err == nil {
+			page = u.Scheme + "://" + u.Host
+		}
+	}
+	s.found(title, locales.ListenBrainzSettingsHeld(addr, lb.Waiting), func() {
+		s.alert(title, "", func() {
+			ui.Column().Style(style.Gap(12)).Children(func() {
+				s.linkedText(func() {
+					inlineMessage(locales.ListenBrainzSettingsHeld(mark(0, addr), lb.Waiting), func(text string) { s.linkOf(text, page) })
+				}).Style(style.FontSize(s.lk.bodySize()), style.MaxWidth(720))
+				s.button("listenbrainz-retry", locales.WidgetsTryAgain(), true).OnClick(func() {
+					s.account("", "", s.svc.Accounts.ListenBrainzRetry)
+				})
+			})
+		}).Style(style.Margin(12, 0))
+	})
+}
+
 // listenbrainzWarning warns that the token travels unencrypted.
 func (s *shell) listenbrainzWarning() {
 	s.found("", locales.ListenBrainzSettingsPlain(), func() {
@@ -148,17 +179,8 @@ func plainHTTP(addr string) bool {
 	return strings.HasPrefix(strings.ToLower(strings.TrimSpace(addr)), "http://")
 }
 
-// listenbrainzName names the server the connection is to: ListenBrainz,
-// or the host of the user's own.
-func listenbrainzName(lb app.ListenBrainzAccount) string {
-	if lb.Server == "" {
-		return "ListenBrainz"
-	}
-	if u, err := url.Parse(lb.Server); err == nil && u.Host != "" {
-		return u.Host
-	}
-	return locales.ListenBrainzSettingsYourServer()
-}
+// listenbrainzName names the server the connection is to.
+func listenbrainzName(lb app.ListenBrainzAccount) string { return lb.Where() }
 
 // listenbrainzAbout says what scrobbling to the server does.
 func listenbrainzAbout(lb app.ListenBrainzAccount) string {

@@ -563,6 +563,15 @@ token is another user's, MixMusic asks whether to send the waiting listens
 to that account or drop them. **Disconnect** forgets the token and drops
 the listens not sent yet, and its question says how many.
 
+ListenBrainz also refuses the listens of an account whose email address
+isn't verified, though it accepts its token. MixMusic says so as the first
+song plays, and in Settings › Accounts, where it tells how many listens
+wait. Verify the address on
+[your MetaBrainz profile](https://metabrainz.org/profile), then choose
+**try again** there: the listens that wait go out, and no new token is
+needed. Starting MixMusic again tries too. An account that MetaBrainz, or a
+server of your own, paused is told the same way.
+
 **Send likes as loves**, off at first, sends each song you like to
 ListenBrainz as a love, and each you unlike as the love taken back, on the
 recording its play was heard as. A song that didn't play since you

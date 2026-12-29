@@ -76,6 +76,43 @@ func TestListenBrainzExpired(t *testing.T) {
 	}
 }
 
+// TestListenBrainzTakesNoListens says why the server takes none of the
+// account's listens, where to sort it out, that they wait, and tries again:
+// it asks for no new token (#1840).
+func TestListenBrainzTakesNoListens(t *testing.T) {
+	for _, c := range []struct {
+		st   app.ListenBrainzAccount
+		want []string
+	}{
+		{app.ListenBrainzAccount{Connected: true, Name: "ann", NoEmail: true, Waiting: 2},
+			[]string{"ListenBrainz takes your listens only once your email address is verified", "Your token is fine.", "metabrainz.org/profile"}},
+		{app.ListenBrainzAccount{Connected: true, Name: "ann", Paused: true, Waiting: 2},
+			[]string{"ListenBrainz paused your account", "Your token is fine.", "metabrainz.org/contact"}},
+		{app.ListenBrainzAccount{Connected: true, Name: "ann", Server: "https://music.example.com/apis/listenbrainz", Paused: true, Waiting: 2},
+			[]string{"music.example.com paused your account", "Go to music.example.com, then try again."}},
+	} {
+		s := newTestShell(t)
+		s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{ListenBrainz: c.st}}
+		tt := testerOf(t, s, 1280, 3200)
+		show(s, tt, "/settings/accounts")
+		got := strings.Join(tt.Texts(), " ")
+		for _, want := range append(c.want, "try again", "Scrobbling as ann", "2 listens wait to be sent") {
+			if !strings.Contains(got, want) {
+				t.Errorf("the group lacks %q: %q", want, got)
+			}
+		}
+		if strings.Contains(got, "no longer accepts") || strings.Contains(got, "a new user token") {
+			t.Errorf("it asks for a new token: %q", got)
+		}
+		// Nothing goes by itself: only trying again sends them.
+		if strings.Contains(got, "will go once") || c.st.Server != "" && strings.Contains(got, "metabrainz.org") {
+			t.Errorf("it says %q", got)
+		}
+		click(t, s, tt, "try again")
+		until(t, s, tt, "the account read again", func() bool { return !strings.Contains(strings.Join(tt.Texts(), " "), "Your token is fine.") })
+	}
+}
+
 func TestListenBrainzTexts(t *testing.T) {
 	two := app.ListenBrainzAccount{Connected: true, Name: "ann", Waiting: 2, Other: "bo"}
 	mine := app.ListenBrainzAccount{Connected: true, Name: "ann", Server: "https://music.example.com/apis/listenbrainz"}

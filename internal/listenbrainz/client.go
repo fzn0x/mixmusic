@@ -42,6 +42,34 @@ type tokenRefused struct{}
 func (tokenRefused) Error() string        { return "listenbrainz: the token isn't accepted" }
 func (tokenRefused) Is(target error) bool { return target == scrobble.ErrKeyRefused }
 
+// ErrNoEmail and ErrPaused are returned when the server accepts the token but
+// takes nothing from its account: one without a verified email address, or one
+// that MetaBrainz paused (#1840). They are scrobble.ErrKeyRefused, as nothing
+// goes until the user sorted it out.
+var (
+	ErrNoEmail error = accountRefused{"the account has no verified email address"}
+	ErrPaused  error = accountRefused{"the account is paused"}
+)
+
+type accountRefused struct{ why string }
+
+func (e accountRefused) Error() string      { return "listenbrainz: " + e.why }
+func (accountRefused) Is(target error) bool { return target == scrobble.ErrKeyRefused }
+
+// refusal is the error of a 401, whose words alone tell why: ListenBrainz
+// answers it to a token it doesn't know, and, as listens are submitted, to
+// an account without a verified email address and to a paused one.
+func refusal(message string) error {
+	message = strings.ToLower(message)
+	switch {
+	case strings.Contains(message, "email"):
+		return ErrNoEmail
+	case strings.Contains(message, "paused"):
+		return ErrPaused
+	}
+	return ErrTokenRefused
+}
+
 // APIError is an error the server answered with.
 type APIError struct {
 	// Status is the HTTP status of the answer.
@@ -188,7 +216,7 @@ func (c *Client) call(ctx context.Context, method, path, token string, query url
 	}
 	switch {
 	case res.StatusCode == http.StatusUnauthorized:
-		return ErrTokenRefused
+		return refusal(message(data))
 	case res.StatusCode == http.StatusTooManyRequests:
 		wait := resetIn(res.Header)
 		c.hold(max(wait, c.Gap))

@@ -483,9 +483,10 @@
   sends no now-playing update while the scrobbles go as they do: Show
   what plays now on Last.fm (#682). A service's errors tell
   what becomes of the plays: `ErrKeyRefused` keeps them, and the plays
-  heard meanwhile, until `SetSession` gives a new key; `Rejected` drops
-  them, once the batch has gone again in halves until the play at fault
-  went alone; any other error keeps them. `Run` sends beside the app: at
+  heard meanwhile, until `SetSession` gives a key, a new one or the same
+  to try again; `Rejected` drops them, once the batch has gone again in
+  halves until the play at fault went alone; any other error keeps them.
+  `Run` sends beside the app: at
   once when something waits, after a failure again after 15 seconds,
   twice as long each time up to 5 minutes, or after the service's
   `RetryAfter`, and at once on `Retry`. `internal/app/scrobbles.go` feeds
@@ -523,7 +524,10 @@
   MixMusic as its client and player, the service and the track's page,
   its length, and Spotify's address and the ISRC where known. It makes a
   call a second at most (`Client.Gap`) and holds every call after a 429
-  for its `X-RateLimit-Reset-In`; a 401 is `scrobble.ErrKeyRefused`, a 400
+  for its `X-RateLimit-Reset-In`; a 401 is `scrobble.ErrKeyRefused`, whose
+  words tell a bad token from an account without a verified email address
+  (`ErrNoEmail`) or paused (`ErrPaused`), which keeps its token and waits
+  for `Accounts.ListenBrainzRetry` (#1840); a 400
   rejects the listens, and any other answer keeps them, as a server of the
   user's that is down or moved. `ParseServer` reads the address the user
   writes, and `Local` allows plain http to a host of the local network

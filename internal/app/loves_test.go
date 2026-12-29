@@ -139,9 +139,9 @@ func TestLovesProRequired(t *testing.T) {
 	t.Cleanup(srv.Close)
 	a.lastfm.client.BaseURL = srv.URL
 	var told []string
-	was := tellLoves
-	tellLoves = func(_ *App, n player.Notice) { told = append(told, n.Message) }
-	t.Cleanup(func() { tellLoves = was })
+	was := tellScrobbles
+	tellScrobbles = func(_ *App, n player.Notice) { told = append(told, n.Message) }
+	t.Cleanup(func() { tellScrobbles = was })
 	ctx := context.Background()
 	song := media.Track{ID: "yt:k", Source: media.SourceYouTube, Title: "Known", Artists: []media.Ref{{Name: "Ann"}}, DurationMs: 180000}
 	a.sendLoves(ctx, song, true)

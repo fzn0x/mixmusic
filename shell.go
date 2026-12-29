@@ -273,7 +273,7 @@ var showPages = func(s *shell) {
 // titleByHead names the page of r, which is named by what it shows, as an
 // album's, by the title its header showed, or the kind of page while it
 // loads: screen readers read the name as the page shows (#915).
-func (s *shell) titleByHead(r *ui.Route) { r.Title(s.cur.title) }
+func (s *shell) titleByHead(r *ui.Route) { r.Title(s.barName(r, s.cur.title.Get)) }
 
 // pageCtx is a page the router keeps made, or a part of one, made again on
 // its own (island): its path, its title as its head names it, and the keys
@@ -426,6 +426,7 @@ func (s *shell) page(r *ui.Route) {
 	if onPhone {
 		s.carryGround(r)
 	}
+	s.barOfSheet(r)
 	s.inkedPage(r)
 }
 
@@ -437,14 +438,14 @@ func (s *shell) pageOf(r *ui.Route) {
 	}
 	switch {
 	case r.Match("/"):
-		r.Title(locales.ShellTitleHome())
+		r.Title(s.barName(r, locales.ShellTitleHome))
 		s.homePage()
 	case r.Match("/search"):
-		r.Title(locales.ShellTitleSearch())
+		r.Title(s.barName(r, locales.ShellTitleSearch))
 		// Its first query: the page follows the next ones itself.
 		s.searchPage(ui.Untrack(func() string { return r.Query("q") }))
 	case r.Match(welcomePath):
-		r.Title(locales.WelcomeTitle())
+		r.Title(s.barName(r, locales.WelcomeTitle))
 		s.welcomePage()
 	case r.Match("/album/{id}"):
 		s.albumPage(r.Param("id"))
@@ -462,52 +463,52 @@ func (s *shell) pageOf(r *ui.Route) {
 		s.podcastPage(r.Param("id"))
 		s.titleByHead(r)
 	case r.Match(radioPagePath):
-		r.Title(locales.RadioTitle())
+		r.Title(s.barName(r, locales.RadioTitle))
 		s.radioPage()
 	case r.Match("/station/{id}"):
 		s.stationPage(r.Param("id"))
 		s.titleByHead(r)
 	case r.Match("/library/{tab...}") && oneSection(r.Param("tab")):
-		r.Title(locales.RailLibrary())
+		r.Title(s.barName(r, locales.RailLibrary))
 		s.libraryPage(r)
 	case r.Match(importPagePath):
-		r.Title(locales.PlaylistImportTitle())
+		r.Title(s.barName(r, locales.PlaylistImportTitle))
 		s.importPage()
 	case r.Match("/now-playing"):
-		r.Title(locales.NowPlayingTitle())
+		r.Title(s.barName(r, locales.NowPlayingTitle))
 		s.nowPlayingPage()
 	case r.Match(remoteComputersPath):
-		r.Title(locales.RemoteTitle())
+		r.Title(s.barName(r, locales.RemoteTitle))
 		s.remoteComputersPage()
 	case r.Match("/remote/{id}"):
 		s.remotePage(r.Param("id"))
 		s.titleByHead(r)
 	case r.Match(roomsPath):
-		r.Title(roomsTitle())
+		r.Title(s.barName(r, roomsTitle))
 		s.roomPage()
 	case r.Match(roomsPath + "/{id}"):
 		s.roomFoundPage(r.Param("id"))
 		s.titleByHead(r)
 	case r.Match("/settings/{tab...}") && oneSection(r.Param("tab")):
-		r.Title(locales.SettingsTitle())
+		r.Title(s.barName(r, locales.SettingsTitle))
 		s.settingsPage(r)
 	case r.Match("/explore/{tab...}") && oneSection(r.Param("tab")):
-		r.Title(locales.ExploreTitle())
+		r.Title(s.barName(r, locales.ExploreTitle))
 		s.explorePage(r)
 	case r.Match("/mood/{params}"):
 		s.moodPage(r.Param("params"))
 		s.titleByHead(r)
 	case r.Match("/stats"):
-		r.Title(locales.StatsTitle())
+		r.Title(s.barName(r, locales.StatsTitle))
 		s.statsPage()
 	case r.Match(morePath):
-		r.Title(locales.PhoneTabMore())
+		r.Title(s.barName(r, locales.PhoneTabMore))
 		s.morePage()
 	case r.Match("/plugin/{plugin}/{page}"):
 		s.pluginPage("/plugin/" + r.Param("plugin") + "/" + r.Param("page"))
 		s.titleByHead(r)
 	case r.Match("/marketplace/{tab...}") && oneSection(r.Param("tab")):
-		r.Title(locales.MarketplaceTitle())
+		r.Title(s.barName(r, locales.MarketplaceTitle))
 		s.marketplacePage(r)
 	default:
 		s.lost(locales.ShellLostWhy())

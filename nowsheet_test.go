@@ -91,6 +91,114 @@ func TestSheetUnderTheSystemBar(t *testing.T) {
 	}
 }
 
+// TestSheetJoinsTheSystemBar has the now playing sheet look like one with the
+// system's bar right over it: to the window's sides at its top, where round
+// corners left the page under it, dimmed as the bar isn't (#1816). An iPhone's bar,
+// which lies over the window, shows the sheet's color. The bar names the sheet
+// meanwhile, and its way back closes it, and leaves the page; the pages before keep
+// their names. A finger pulls it down with round corners, as it has under a status
+// bar alone.
+func TestSheetJoinsTheSystemBar(t *testing.T) {
+	defer func(was func(*shell) bool) { systemBarNames = was }(systemBarNames)
+	for _, c := range []struct {
+		bar bool
+		top float32
+	}{
+		{true, 0},   // over the content, as Android's
+		{true, 91},  // over the window, as an iPhone's
+		{false, 47}, // under a status bar
+	} {
+		bar := c.bar
+		systemBarNames = func(*shell) bool { return bar }
+		s, tt := sheetShell(t)
+		tt.SetInsets(c.top, 0, 34, 0)
+		// Light, for the dimmed page to show beside the sheet.
+		wear(s, "daylight", nil)
+		show(s, tt, "/")
+		show(s, tt, "/settings/appearance")
+		settle(tt)
+		if got := s.router.Title(); got != locales.SettingsTitle() {
+			t.Fatalf("the bar names the page %q", got)
+		}
+		s.openNowSheet()
+		drain(s)
+		settle(tt)
+		starts := func() int {
+			t.Helper()
+			a, ok := tt.AccessByRole(ui.RoleDialog, locales.NowPlayingTitle())
+			if !ok {
+				t.Fatal("no sheet")
+			}
+			return int(a.Bounds.Y) + 2
+		}
+		corner := func() bool {
+			img, y := tt.Image(), starts()
+			return img.RGBAAt(2, y) != img.RGBAAt(195, y)
+		}
+		if round := corner(); round == bar {
+			t.Errorf("the system's bar %v: the sheet's corners are round: %v", bar, round)
+		}
+		if got := s.router.Title(); got != locales.NowPlayingTitle() {
+			t.Errorf("the bar names the sheet %q", got)
+		}
+		// under is whether the bar, as an iPhone's, shows the sheet's color.
+		under := func() bool {
+			img := tt.Image()
+			return img.RGBAAt(195, int(c.top)/2) == img.RGBAAt(195, starts())
+		}
+		if c.top > 0 && under() != bar {
+			t.Errorf("the system's bar %v: the sheet's color goes on under it: %v", bar, !bar)
+		}
+		// The system's bar is a view of its own, as the button's here, whose menu
+		// names the pages before.
+		way := newTester(t, s, func() { ui.BackButton(s.router) }, 60, 40)
+		before := func(when string) {
+			t.Helper()
+			way.Frame()
+			if err := way.RightClick("Back"); err != nil {
+				t.Fatal(err)
+			}
+			if got := way.Menu(); len(got) != 1 || got[0] != locales.ShellTitleHome() {
+				t.Errorf("%s, the page before is named %q", when, got)
+			}
+			way.CloseMenu()
+		}
+		before("with the sheet")
+		// The full-screen lyrics have the pages made again.
+		for range 2 {
+			s.toggleStage()
+			drain(s)
+			settle(tt)
+		}
+		tt.FingerDown(pt(195, 300))
+		for y := float32(300); y <= 360; y += 10 {
+			tt.FingerMove(pt(195, y))
+			tt.Advance(50 * time.Millisecond)
+		}
+		if !corner() {
+			t.Errorf("the system's bar %v: pulled down, the sheet's corners aren't round", bar)
+		}
+		// Nor does its color go on over them.
+		if img, y := tt.Image(), starts(); img.RGBAAt(195, y-12) == img.RGBAAt(195, y) {
+			t.Errorf("the system's bar %v: pulled down, the sheet's color shows over it", bar)
+		}
+		tt.FingerUp(pt(195, 360))
+		settle(tt)
+		if !s.phone.sheet.Peek() {
+			t.Fatal("a short pull closed the sheet")
+		}
+		if err := way.Click("Back"); err != nil {
+			t.Fatal(err)
+		}
+		drain(s)
+		settle(tt)
+		if s.phone.sheet.Peek() || s.router.Path() != "/settings/appearance" || s.router.Title() != locales.SettingsTitle() {
+			t.Errorf("the way back left the sheet %v, at %s, named %q", s.phone.sheet.Peek(), s.router.Path(), s.router.Title())
+		}
+		before("with the sheet closed")
+	}
+}
+
 // settle lets what moves, as the sheet and its pages, come to rest.
 func settle(tt *ui.Tester) {
 	for range 10 {

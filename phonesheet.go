@@ -18,16 +18,25 @@ const sheetGoes = 400 * time.Millisecond
 //
 // It is MyGo's mobile.Sheet (MIT License, Copyright (c) 2026 MyGo
 // contributors) at one height, o.DetentsFunc's first, in o.Background and
-// named o.Label, with the border edge, but for when a finger closes it
+// named o.Label, with the border edge. While joined, it is one with the
+// system's bar right over it, of the same colour: its corners are round only
+// as a finger pulls it down from there, and its color goes on under the bar, where
+// an iPhone's shows it. It differs too in when a finger closes it
 // (sheetCloses). MyGo's goes to the nearest of where it rests and closed: on
 // a tall phone, that took half the screen, and a swipe of 160 DIPs at 1,500 a
 // second left it open (#1230). It can go once MyGo's sheets close by such a
 // swipe.
-func phoneSheet(open *ui.Signal[bool], o mobile.SheetOptions, edge style.Attr, content func()) {
+func phoneSheet(open *ui.Signal[bool], o mobile.SheetOptions, edge style.Attr, joined func() bool, content func()) {
 	c := ui.Current()
 	radius := float32(28)
 	if mobile.Current() == mobile.Cupertino {
 		radius = 14
+	}
+	corners := func(down float32) float32 {
+		if joined() {
+			return max(min(radius, down), 0)
+		}
+		return radius
 	}
 	// up is whether it rests open; shown says it is in the window, which it
 	// stays in as it goes down.
@@ -89,7 +98,7 @@ func phoneSheet(open *ui.Signal[bool], o mobile.SheetOptions, edge style.Attr, c
 						rest = 0
 					}
 					return style.Of(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Bottom(0), style.Height(style.Percent(height()*100)),
-						style.Background(o.Background), style.Radius(radius), style.Shadow(style.BoxShadow{Y: -2, Blur: 16, Color: style.RGBA(0, 0, 0, 0.18)}),
+						style.Background(o.Background), style.Radius(corners(d.at.Get())), style.Shadow(style.BoxShadow{Y: -2, Blur: 16, Color: style.RGBA(0, 0, 0, 0.18)}),
 						style.Y(d.at.Get()), style.TranslatePercent(0, rest), style.Scale(1), ui.Animate(moves()))
 				}), edge).Label(o.Label).OnClick(func() {}) // clicks in it stay in it
 				d.landsOn(withRole(panel, ui.RoleDialog))
@@ -117,6 +126,13 @@ func phoneSheet(open *ui.Signal[bool], o mobile.SheetOptions, edge style.Attr, c
 					// window's foot.
 					ui.Box().Style(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Top(style.Percent(50)),
 						style.Background(o.Background), style.Dynamic(func() style.Attr { return style.Height(style.Percent(50 + 100/height())) }))
+					ui.Box().Style(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Background(o.Background), style.Dynamic(func() style.Attr {
+						var under float32
+						if joined() {
+							under = safe.Get().Top
+						}
+						return style.Of(style.Top(-under), style.Height(under), style.Opacity(1-corners(d.at.Get())/radius))
+					}))
 					ui.Box().Style(style.Width(36), style.Height(5), style.Radius(2.5), style.Background(style.Palette.TextMuted.Alpha(0.35)),
 						style.AlignSelf(style.Center), style.NoShrink(true), style.Top(8))
 					ui.Box().Style(style.Height(12), style.NoShrink(true))

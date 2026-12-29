@@ -4147,7 +4147,7 @@
   },
   "commentsShowLess": "Show less",
   "@commentsShowLess": {
-    "description": "The link under a long comment while it shows whole: it shows only its first lines again."
+    "description": "The link under a long comment while it shows whole, which shows only its first lines again, and under all the concerts in Track info, which shows only the first."
   },
   "commentsShowReplies": "Show replies",
   "@commentsShowReplies": {
@@ -9452,7 +9452,7 @@
   },
   "identifyLabel": "Label",
   "@identifyLabel": {
-    "description": "Label of a fact on the card of a song named: the record label that released it."
+    "description": "Label of a fact on the card of a song named, and in Track info: the record label that released it."
   },
   "identifyLevel": "Sound level",
   "@identifyLevel": {
@@ -9488,7 +9488,7 @@
   },
   "identifyReleased": "Released",
   "@identifyReleased": {
-    "description": "Label of a fact on the card of a song named: the date it was released, as the service writes it."
+    "description": "Label of a fact on the card of a song named, and in Track info: the date it was released, such as Mar 9, 2024."
   },
   "identifySends": "A take sends {service} up to 12 seconds of the sound, and only once you start it.",
   "@identifySends": {
@@ -19502,7 +19502,7 @@
   },
   "shelfShowAll": "show all",
   "@shelfShowAll": {
-    "description": "Button under an expanded shelf that reveals all remaining items in the shelf. Lowercase, as the labels of buttons are."
+    "description": "Button under an expanded shelf, and link under the first concerts in Track info, that reveals all the remaining items. Lowercase, as the labels of buttons are."
   },
   "shelfShowAllLabel": "Show all from {title}",
   "@shelfShowAllLabel": {
@@ -20957,6 +20957,10 @@
       }
     }
   },
+  "trackInfoAlsoCredited": "Also credited",
+  "@trackInfoAlsoCredited": {
+    "description": "Label of a row in Track info: the others the label credits for the song, each line with what they did in the label's own words, as Mastering Engineer: Glenn Schick."
+  },
   "trackInfoBitDepth": "{bits}-bit",
   "@trackInfoBitDepth": {
     "placeholders": {
@@ -21028,6 +21032,14 @@
       }
     }
   },
+  "trackInfoConcerts": "upcoming concerts",
+  "@trackInfoConcerts": {
+    "description": "The title of the section of Track info that lists the concerts to come of the song's artist. Lowercase, as trackInfoTags."
+  },
+  "trackInfoConcertsNote": "Listed by YouTube for this artist. Dates and tickets can change.",
+  "@trackInfoConcertsNote": {
+    "description": "Under the concerts of trackInfoConcerts in Track info."
+  },
   "trackInfoConvertedTo": "converted to {rate}",
   "@trackInfoConvertedTo": {
     "description": "A piece of the {how} of Track info's Output device row: the track's sample rate is converted. Lowercase. {rate} is as \"48 kHz\".",
@@ -21040,6 +21052,10 @@
   },
   "trackInfoCopied": "Copied the stream's address: it stops working after a few hours",
   "trackInfoCopyURL": "copy stream URL",
+  "trackInfoCredits": "credits",
+  "@trackInfoCredits": {
+    "description": "The title of the section of Track info that tells who made a song: its artists, release date, label, producers, writers and others. Lowercase, as trackInfoTags."
+  },
   "trackInfoDislikes": "Dislikes",
   "@trackInfoDislikes": {
     "description": "The label of the row in Track info that tells the estimate of a YouTube track's dislikes, beside its value. It shows only while Show dislike estimates is on in Settings."
@@ -21382,6 +21398,10 @@
   "trackInfoPlaysAs": "Plays as",
   "trackInfoPlaysConnect": "On a Spotify Connect device",
   "trackInfoPlaysSpotify": "In Spotify's own player, in MixMusic",
+  "trackInfoProducedBy": "Produced by",
+  "@trackInfoProducedBy": {
+    "description": "Label of a row in Track info: who produced the song, as Mike Stock, Matt Aitken."
+  },
   "trackInfoProxy": "Proxy",
   "@trackInfoProxy": {
     "description": "Track info: the label of the row that names the proxy the track's audio comes through."
@@ -21591,6 +21611,16 @@
       }
     }
   },
+  "trackInfoTicketsFrom": "Tickets from {seller}",
+  "@trackInfoTicketsFrom": {
+    "description": "Accessible name of a link in Track info that shows a ticket seller's name alone, to the page where it sells tickets of the concert. {seller} is its name.",
+    "placeholders": {
+      "seller": {
+        "type": "String",
+        "example": "Ticketmaster"
+      }
+    }
+  },
   "trackInfoTitle": "track info",
   "trackInfoVolumeAt": "volume at {percent}%",
   "@trackInfoVolumeAt": {
@@ -21601,6 +21631,10 @@
         "example": "80"
       }
     }
+  },
+  "trackInfoWrittenBy": "Written by",
+  "@trackInfoWrittenBy": {
+    "description": "Label of a row in Track info: who wrote the song, its music and its words."
   },
   "trackInfoYtDlpRan": "yt-dlp ran",
   "trackSelectAddMix": "add to mix",

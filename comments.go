@@ -40,7 +40,7 @@ var commentsOf = func(s *shell, ctx context.Context, video, token string) (youtu
 }
 
 // videoPageKey is what fetch keeps the page of video by, which the
-// comments and Track info's likes share.
+// comments and Track info share.
 func videoPageKey(video string) string { return "video-page:" + video }
 
 // commentsView is what the comments keep from frame to frame: the video

@@ -31,6 +31,8 @@ import (
 type trackInfoView struct {
 	track         media.Track
 	opened, asked time.Time
+	// allConcerts shows every concert of its artist (trackinfocredits.go).
+	allConcerts bool
 }
 
 // trackInfoWait is how long the dialog of the track playing asks again,
@@ -147,7 +149,8 @@ func showInFolderLabel() string {
 }
 
 // trackInfoBody is what the dialog of Track info tells of t: its title
-// and artists, then the facts of l, its tags, and its copies.
+// and artists, then the facts of l, who made it, its artist's concerts, its
+// tags, and its copies.
 func (s *shell) trackInfoBody(t media.Track, l *loaded[app.TrackInfo]) {
 	k := &s.lk
 	ui.Column().Style(style.Gap(4)).Children(func() {
@@ -181,8 +184,10 @@ func (s *shell) trackInfoBody(t media.Track, l *loaded[app.TrackInfo]) {
 		s.infoRows(rows)
 	}
 	s.streamCopy(l.value.Stream)
+	// Who made it, and its artist's concerts (trackinfocredits.go).
+	s.songDetails(t)
 	if rows := tagRows(l.value); len(rows) > 0 {
-		ui.Text(k.sentence(locales.TrackInfoTags())).Style(style.FontSize(k.smallSize()), style.FontWeight(style.Weight(k.leadWeight())), style.Margin(8, 0, 0))
+		s.trackInfoHeading(locales.TrackInfoTags())
 		s.infoRows(rows)
 	}
 	s.trackCopies(t, l.value)

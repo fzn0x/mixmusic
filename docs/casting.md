@@ -71,6 +71,23 @@ rather than play on, and the rooms of
   - **A DLNA renderer** plays those of the formats it tells it plays, as
     MP3, FLAC or AAC.
   - **An FCast receiver** plays those of the formats it lists.
+- **Songs on [your music server](music-server.md)**, Navidrome or another
+  Subsonic server, or Jellyfin, with their cover, at your **Server
+  quality**. MixMusic gets the song from your server and hands it on, so
+  the device never learns your server's address or your sign-in, and your
+  server needs nothing set up.
+  - The device plays the file as your server keeps it, or the transcode
+    Server quality asks for, when it plays that format, within the bounds
+    above. When it doesn't, as FLAC on a renderer without it, or FLAC of
+    192 kHz on a Chromecast, MixMusic asks your server for an MP3 instead:
+    of 320 kbit/s, or of your Server quality when that is lower. A server
+    that doesn't tell a file's sample rate, as some Subsonic servers, may
+    leave a FLAC beyond the bounds to fail on a Chromecast.
+  - A song your [offline cache](library.md#the-offline-cache) holds plays
+    from there.
+  - A transcode starts once your server made all of it, within 5 seconds,
+    so that you can seek in it. A slower server's goes to the device as it
+    comes, and some devices can't seek in it then.
 
 Spotify tracks that Spotify plays, in MixMusic itself or on Spotify
 Connect, stay where they play. To cast your Spotify tracks, choose In
@@ -189,8 +206,9 @@ protocol on its own, and isn't affiliated with FUTO.
 
 While casting, the device fetches the audio from MixMusic, over your local
 network: MixMusic serves it only while it casts, only to that device, at
-an address no one else could guess, a song on this computer and its cover
-only while it plays there or is queued there, and to a DLNA renderer over
+an address no one else could guess, a song on this computer or on your
+music server, and its cover, only while it plays there or is queued there,
+and to a DLNA renderer over
 at most 8 connections at once
 ([how casting works inside](architecture/cast.md)). So the first time you
 cast, your system may ask about it:
@@ -237,3 +255,5 @@ the firewall".
 - Lyrics or the picture of music videos on a TV's screen.
 - Songs on this computer beyond what a Google Cast device plays, as FLAC
   of 192 kHz: MixMusic doesn't convert them to fit.
+- Songs of [network folders](local-music.md#add-a-network-folder) MixMusic reads
+  itself, of WebDAV and SMB, and tracks of [plugins](plugins.md).

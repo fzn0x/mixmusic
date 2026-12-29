@@ -453,7 +453,7 @@ func (o *castOut) adopt(rawURL string, cue audio.Cue) bool {
 
 // describe gives m what the device's screen shows of t, the track of the
 // stream of: its cover too, online, or served by MixMusic for a song on
-// this computer (art).
+// this computer or a track of the user's music server (art).
 func (o *castOut) describe(m *cast.Media, t media.Track, of string) {
 	m.Title, m.Artist, m.Image = t.Title, t.ArtistNames(), coverOf(t)
 	if m.Image == "" && o.art != nil {

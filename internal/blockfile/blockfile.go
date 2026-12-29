@@ -16,6 +16,10 @@ import (
 	"sync"
 )
 
+// ErrNoSize is why a File can't be read from its end: its server doesn't tell
+// its size.
+var ErrNoSize = errors.New("blockfile: the server doesn't tell the file's size")
+
 // BlockSize is how much of a file a fetch asks for: reading in order asks
 // for two blocks at once, the next one ahead. keepBlocks bounds the blocks
 // a File keeps, the last read.
@@ -163,7 +167,7 @@ func (f *File) Seek(offset int64, whence int) (int64, error) {
 			}
 		}
 		if f.size < 0 {
-			return 0, errors.New("blockfile: the server doesn't tell the file's size")
+			return 0, ErrNoSize
 		}
 		offset += f.size
 	default:

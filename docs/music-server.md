@@ -98,8 +98,9 @@ a transcode, with its format, bitrate and sample rate.
 Your server's tracks start no radio, and Autoplay adds none after them:
 they go to no service, as the music on this computer doesn't. They don't
 [download](library.md#downloads) either: the offline cache keeps them.
-Casting and [Listen with friends](listen-with-friends.md) don't play them
-yet.
+They [cast](casting.md#what-plays-on-the-device) to your speakers and TVs,
+through MixMusic: your server's address and your sign-in stay with it.
+[Listen with friends](listen-with-friends.md) doesn't play them yet.
 
 ## Plays
 

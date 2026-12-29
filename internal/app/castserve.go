@@ -60,17 +60,23 @@ type castServer struct {
 	// not to, and would join it to another file.
 	held  map[string]*stream.Held
 	turns map[string]int
+	// closing are the tracks of the music server let go of, whose audio the
+	// offline cache may still be taking in.
+	closing sync.WaitGroup
 }
 
 // castServed is what an address handed to a device serves: a path of the
-// proxy, or the file of a song on this computer, as contentType, or the
-// cover of one, when cover is set. of is the stream whose audio or cover
-// it is, as the player plays it: the address serves it only while that
-// stream is cast or queued (keep).
+// proxy, or the file of a song on this computer, as contentType, or song, a
+// track of the user's music server; or, when cover is set, the cover of
+// one, a file or what art gives. of is the stream whose audio or cover it
+// is, as the player plays it: the address serves it only while that stream
+// is cast or queued (keep).
 type castServed struct {
 	path, file  string
 	contentType string
+	song        *castSong
 	cover       bool
+	art         func(context.Context) ([]byte, error)
 	of          string
 }
 
@@ -106,12 +112,29 @@ func serveCast(local, device net.IP, proxy http.Handler, dlna bool) (*castServer
 	return s, nil
 }
 
-// serve hands the device the address at, past the token, which serves c.
+// serve hands the device the address at, past the token, which serves c. A
+// track of the music server handed again there goes on with what was
+// fetched of it, but over another sign-in: its address tells the audio, of
+// the same quality.
 func (s *castServer) serve(at string, c castServed) {
 	c.of = streamKey(c.of)
 	s.mu.Lock()
+	defer s.mu.Unlock()
+	if had := s.served[at].song; had != nil {
+		if c.song != nil && c.song.conn == had.conn {
+			c.song = had
+		} else {
+			s.drop(had)
+		}
+	}
 	s.served[at] = c
-	s.mu.Unlock()
+}
+
+// drop lets go of song, which no address serves any more. s.mu is held.
+func (s *castServer) drop(song *castSong) {
+	if song != nil {
+		s.closing.Go(song.close)
+	}
 }
 
 // keep serves, of the addresses handed to the device, only those of the
@@ -126,6 +149,7 @@ func (s *castServer) keep(of ...string) {
 	for at, c := range s.served {
 		if c.of == "" || !slices.Contains(of, c.of) {
 			delete(s.served, at)
+			s.drop(c.song)
 		}
 	}
 	gone := map[string]bool{}
@@ -219,6 +243,13 @@ func (s *castServer) url(path string) string {
 // close stops serving: the device can fetch nothing more.
 func (s *castServer) close() {
 	s.srv.Close()
+	s.mu.Lock()
+	for at, c := range s.served {
+		delete(s.served, at)
+		s.drop(c.song)
+	}
+	s.mu.Unlock()
+	s.closing.Wait()
 }
 
 var errNotCast = errors.New("not found")
@@ -246,6 +277,10 @@ func (s *castServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if c.cover {
 		// A cover is no audio: it comes whole, as its file's kind.
+		if c.art != nil {
+			serveCastArt(w, r, c.art)
+			return
+		}
 		serveCastFile(w, r, c.file)
 		return
 	}
@@ -255,6 +290,10 @@ func (s *castServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		// (DLNA.ORG_OP=01).
 		w.Header().Set("transferMode.dlna.org", "Streaming")
 		w.Header().Set("contentFeatures.dlna.org", upnp.Features)
+	}
+	if c.song != nil {
+		c.song.serve(w, r)
+		return
 	}
 	if handed {
 		w = &typedWriter{ResponseWriter: w, contentType: c.contentType, stream: c.file == ""}
@@ -339,10 +378,14 @@ func (w *typedWriter) Flush() {
 }
 
 // castArt serves server's device the cover the index keeps of t, a song
-// on this computer, while its stream (of) is cast or queued, and returns
-// its address: "" for a track with none.
+// on this computer, or that of a track of the user's music server, while its
+// stream (of) is cast or queued, and returns its address: "" for a track
+// with none.
 func (a *App) castArt(server *castServer) func(t media.Track, of string) string {
 	return func(t media.Track, of string) string {
+		if t.Source == media.SourceServer {
+			return a.castServerArt(server, t, of)
+		}
 		if a.localFiles == nil {
 			return ""
 		}

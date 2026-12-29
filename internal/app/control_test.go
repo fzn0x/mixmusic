@@ -166,6 +166,16 @@ func TestControlCommandsThePlayer(t *testing.T) {
 	if err := h.Do(overlay.Command{Op: "track", ID: "yt:zzz"}); !errors.Is(err, overlay.ErrNoTrack) {
 		t.Errorf("a track in no queue: %v", err)
 	}
+	// A song its queue held plays on by its ID once its video plays for it.
+	cur, _ := p.State().Current()
+	p.PlayAs(cur.UID, officialOf("videoOfTwo1"))
+	waitControl(t, p, "the second track's video", func(st player.State) bool {
+		cur, ok := st.Current()
+		return ok && cur.Track.ID == "yt:videoOfTwo1"
+	})
+	if err := h.Do(overlay.Command{Op: "track", ID: two.ID}); err != nil {
+		t.Errorf("a song whose video plays: %v", err)
+	}
 	if err := h.Do(overlay.Command{Op: "like"}); err != nil {
 		t.Fatal(err)
 	}

@@ -1,0 +1,100 @@
+package app
+
+// The song of a music video (#1836). An official music video of YouTube Music
+// plays as its song while the settings don't show the pictures of music videos
+// (player.Songs): the song is found by the credits of the video's row, or a
+// search (youtube.Client.SongOf), and kept in video-songs.json in the cache
+// folder, as is that a video has none. A video downloaded plays from its
+// download.
+
+import (
+	"context"
+	"errors"
+	"time"
+
+	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/player"
+)
+
+// videoSongsFile keeps the songs of videos, in the cache folder.
+const videoSongsFile = "video-songs.json"
+
+// ErrNoOther is returned for a song without an official music video, or a music
+// video without a song.
+var ErrNoOther = errors.New("YouTube Music has no other recording of this")
+
+// HasOther reports whether t may have another recording to choose, as its song
+// or its official music video: those have, and not what someone uploaded. A
+// guest of a room hears what its host does.
+func (p *Player) HasOther(t media.Track) bool {
+	return p.a.keepsQueue() && (t.OfficialVideo() || songHasVideo(t))
+}
+
+// OtherOf returns the official music video of a song, or the song of an
+// official music video, for the user to have it play instead: ErrNoOther when
+// there is none, another error when YouTube Music doesn't answer.
+func (p *Player) OtherOf(ctx context.Context, t media.Track) (media.Track, error) {
+	a := p.a
+	if a.offline() {
+		return media.Track{}, player.ErrOffline
+	}
+	pairs, find, other := &a.songVideos, a.pairOf, func(k keptPair) *media.Track { return k.Video }
+	switch {
+	case t.OfficialVideo():
+		pairs, find, other = &a.videoSongs, a.songOfVideo, func(k keptPair) *media.Track { return k.Song }
+	case !songHasVideo(t):
+		return media.Track{}, ErrNoOther
+	}
+	pairs.again(t.ID)
+	k, err := find(ctx, t)
+	if err != nil {
+		return media.Track{}, err
+	}
+	if o := other(k); o != nil {
+		if o.OfficialVideo() {
+			// The video of this song plays as it, once the user goes back.
+			a.videoSongs.keep(a.pairsFile(videoSongsFile), o.ID, keptPair{At: time.Now().Unix(), Song: &t})
+		}
+		return *o, nil
+	}
+	return media.Track{}, ErrNoOther
+}
+
+// songOfVideo is the pair of video and its song, looked up unless it is kept.
+func (a *App) songOfVideo(ctx context.Context, video media.Track) (keptPair, error) {
+	return a.videoSongs.of(ctx, a.pairsFile(videoSongsFile), video, a.youtube.SongOf, func(k *keptPair, song *media.Track) { k.Song = song })
+}
+
+var _ player.Songs = playerServices{}
+
+// KnownSong is the song that plays in place of video, as kept. Following the
+// host of a room, a guest plays what the host does; a video that is downloaded,
+// or whose song doesn't play without the network while it is gone, plays itself.
+func (s playerServices) KnownSong(video media.Track) (*media.Track, bool) {
+	a := s.a
+	if a.room.following.Load() {
+		return nil, true
+	}
+	if _, ok := a.downloads.Lookup(video.ID); ok {
+		return nil, true
+	}
+	k, known := a.videoSongs.known(a.pairsFile(videoSongsFile), video.ID)
+	if a.offline() && (k.Song == nil || !a.playsOffline(*k.Song)) {
+		return nil, true
+	}
+	return k.Song, known
+}
+
+// SongOf is KnownSong that looks for the song, waiting at most songWait.
+func (s playerServices) SongOf(ctx context.Context, video media.Track) *media.Track {
+	if song, known := s.KnownSong(video); known {
+		return song
+	}
+	ctx, cancel := context.WithTimeout(ctx, songWait)
+	defer cancel()
+	k, err := s.a.songOfVideo(ctx, video)
+	if err != nil {
+		return nil // the video plays, and the log tells why
+	}
+	return k.Song
+}

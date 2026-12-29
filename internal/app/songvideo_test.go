@@ -155,7 +155,7 @@ func TestSongVideoChoice(t *testing.T) {
 
 // TestPairsKept keeps the latest pairsKept songs, and forgets old ones.
 func TestPairsKept(t *testing.T) {
-	var sv songVideos
+	var sv pairs
 	sv.kept = map[string]keptPair{}
 	now := time.Now()
 	for i := range pairsKept + 50 {

@@ -116,6 +116,7 @@ func (s *Server) expire() {
 type gate struct {
 	seq     int64
 	entry   string
+	track   remote.QueueTrack
 	from    time.Duration
 	waiting map[remote.Fingerprint]bool
 	start   func(at time.Duration)
@@ -159,7 +160,7 @@ func (s *Server) prepare(entry string, track remote.QueueTrack, from, within tim
 		start(s.Clock.Now())
 		return
 	}
-	g := &gate{seq: s.seq, entry: entry, from: from, waiting: waiting, start: start}
+	g := &gate{seq: s.seq, entry: entry, track: track, from: from, waiting: waiting, start: start}
 	s.gate = g
 	g.timer = time.AfterFunc(within, func() { s.release(g) })
 	for k := range waiting {
@@ -197,7 +198,8 @@ func (s *Server) release(g *gate) {
 	s.gate = nil
 	g.timer.Stop()
 	at := s.Clock.Now() + s.Timing.lead()
-	st.Entry, st.Seq = g.entry, g.seq
+	// The host's player may not tell the track yet, as in a crossfade.
+	st.Entry, st.Track, st.Seq = g.entry, &g.track, g.seq
 	st.Playing, st.Starts, st.Loading = true, true, false
 	st.Position, st.At = g.from, at
 	s.starting = &st

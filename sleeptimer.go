@@ -164,7 +164,7 @@ func (s *shell) sleepMenu(anchor ui.Element, open *ui.Signal[bool], m *sleepMenu
 			// it, its rows scroll under the title, rather than run over the
 			// player bar.
 			rows := ui.ScrollView().Key("sleep-rows").Style(style.Shrink(1), style.MinHeight(0), style.Gap(2))
-			s.readsOver(rows)
+			s.readsOver(namedOver(rows, func() string { return k.words(locales.SleepTimerTitle()) }))
 			rows.Children(func() {
 				ui.Show(func() bool { return line() != "" }, func() {
 					ui.Text(line).Label(told).Style(style.FontSize(k.bodySize()), style.FontFeatures("tnum"), style.TextColor(k.accent), style.Padding(2, 10, 6))

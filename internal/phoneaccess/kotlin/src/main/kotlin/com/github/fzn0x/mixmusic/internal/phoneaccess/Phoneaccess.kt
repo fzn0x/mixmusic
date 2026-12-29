@@ -141,7 +141,7 @@ private class Follows(private val surface: View, private val went: (Stop) -> Uni
             val at = IntArray(2).also(surface::getLocationOnScreen)
             val d = surface.resources.displayMetrics.density.toDouble()
             went(Stop((box.left - at[0]) / d, (box.top - at[1]) / d, box.width() / d, box.height() / d,
-                info.className == "android.view.View" && !info.isClickable))
+                info.className == "android.view.View" && !info.isClickable, still = false, part = Box(0.0, 0.0, 0.0, 0.0)))
         }
     }
 }

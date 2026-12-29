@@ -152,10 +152,9 @@ Playback › Screen reader read each new track, and the lyrics as they're sung.
 
 ## Known limits
 
-- With TalkBack, a menu longer than the screen, as a song's on a small phone,
-  doesn't scroll along as you swipe through it: scroll it with two fingers.
-- With VoiceOver on an iPhone, a swipe with three fingers doesn't scroll pages
-  and lists yet ([#1666](https://github.com/fzn0x/mixmusic/issues/1666)).
+- With TalkBack or VoiceOver, a menu longer than the screen, as a song's on a
+  small phone, doesn't scroll along as you swipe through it. With TalkBack,
+  scroll it with two fingers. VoiceOver reads and presses all of it.
 - A plugin's page is as accessible as its author made it.
 - The sign-in windows of Google and Spotify are their own web pages.
 

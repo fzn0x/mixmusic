@@ -50,10 +50,10 @@ func (s *shell) phoneSelect(chosen *ui.Signal[string], options []string) ui.Elem
 		panel.Style(style.Padding(4), round(8), style.Background(style.Palette.Background), style.BorderWidth(1),
 			style.BorderColor(style.Palette.Border), style.Shadow(style.BoxShadow{Y: 6, Blur: 20, Color: style.RGBA(0, 0, 0, 0.16)}))
 		if len(options) > manyOptions {
-			s.readsOptions(sel.Items(options, option).Element)
+			s.readsOptions(namedOver(sel.Items(options, option).Element, chosen.Get))
 			return
 		}
-		s.readsOptions(panel.Style(style.Overflow(style.Scroll)))
+		s.readsOptions(namedOver(panel.Style(style.Overflow(style.Scroll)), chosen.Get))
 		for _, o := range options {
 			option(o, sel.Item(o))
 		}

@@ -215,7 +215,7 @@ func (s *shell) searchField() {
 				b := box.LayoutBounds()
 				return max(window.Get().Height-b.Y-b.H-6-8-12, 120)
 			}))
-			s.readsOver(found)
+			s.readsOver(namedOver(found, locales.TopbarSearch))
 			found.Children(func() {
 				ui.Dynamic(func() {
 					link, isLink := media.ParseLink(text.Get())

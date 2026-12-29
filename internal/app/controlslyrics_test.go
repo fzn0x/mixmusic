@@ -478,6 +478,7 @@ func TestNotificationLyricsOnAtFirst(t *testing.T) {
 	lineNow := func(t *testing.T, change func(*settings.Settings)) string {
 		h := newSayRig(t, change)
 		h.ly = syncedLyrics("LRCLIB", "")
+		h.a.opts.Controls = noControls
 		h.a.setNative(true)
 		h.play(1200)
 		// The lookup runs beside: the tracker told once it's in.

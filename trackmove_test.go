@@ -399,8 +399,8 @@ func TestMiniQueueMoves(t *testing.T) {
 	tt, f := miniAt(t, s, 100, 100, 420, 132)
 	click(t, s, tt, "Queue")
 	f.settle(t, s)
-	name := locales.MiniPanelPlay(testTracks[2].Title)
-	tabTo(t, tt, locales.MiniPanelPlaying(testTracks[0].Title), "")
+	name := songSays(testTracks[2])
+	tabTo(t, tt, songSays(testTracks[0]), "")
 	for range 2 {
 		tt.Key(0, ui.KeyDown)
 		tt.Frame()
@@ -413,6 +413,9 @@ func TestMiniQueueMoves(t *testing.T) {
 	queueGoes(t, s, tt, 0, 2, 1, 3, 4, 5)
 	if !tt.Focused(name) {
 		t.Error("the focus didn't follow the entry")
+	}
+	if a := hasFocus(tt); a.PosInSet != 2 || a.SetSize != 6 {
+		t.Errorf("the entry moved is %d of %d to a screen reader, not 2 of 6", a.PosInSet, a.SetSize)
 	}
 	if want, got := locales.ArrangeMoved(testTracks[2].Title, 1, 5), tt.Announcements(); !slices.Contains(got, want) {
 		t.Errorf("screen readers hear %q, not %q", got, want)

@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Откако се стартуваше MixMusic, немаше песна што не можеше да се пушти.",
   "miniPanelOnComputer": "На овој компјутер",
   "miniPanelPlace": "{place} од {count}",
-  "miniPanelPlay": "Пушти {title}",
-  "miniPanelPlaying": "{title}, свири",
   "miniPanelSystemDevice": "MixMusic свири на стандардниот уред на системот.",
   "miniPanelWhy": "Зошто не можеше да се пушти",
   "miniRowClose": "Затвори го мини плеерот",

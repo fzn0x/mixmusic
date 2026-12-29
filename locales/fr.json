@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Aucun titre n’a échoué depuis le démarrage de MixMusic.",
   "miniPanelOnComputer": "Sur cet ordinateur",
   "miniPanelPlace": "{place} sur {count}",
-  "miniPanelPlay": "Lire {title}",
-  "miniPanelPlaying": "{title}, en cours de lecture",
   "miniPanelSystemDevice": "MixMusic lit sur le périphérique par défaut du système.",
   "miniPanelWhy": "Pourquoi la lecture a échoué",
   "miniRowClose": "Fermer le mini-lecteur",

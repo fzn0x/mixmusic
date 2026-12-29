@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "ไม่มีเพลงที่เล่นไม่ได้ตั้งแต่ MixMusic เริ่มทำงาน",
   "miniPanelOnComputer": "ในคอมพิวเตอร์เครื่องนี้",
   "miniPanelPlace": "{place} จาก {count}",
-  "miniPanelPlay": "เล่น {title}",
-  "miniPanelPlaying": "{title} กำลังเล่น",
   "miniPanelSystemDevice": "MixMusic เล่นบนอุปกรณ์เริ่มต้นของระบบ",
   "miniPanelWhy": "ทำไมจึงเล่นไม่ได้",
   "miniRowClose": "ปิดมินิเพลเยอร์",

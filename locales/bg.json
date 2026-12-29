@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Откакто MixMusic е стартиран, няма песен, която да не е успяла да се пусне.",
   "miniPanelOnComputer": "На този компютър",
   "miniPanelPlace": "{place} от {count}",
-  "miniPanelPlay": "Пускане на {title}",
-  "miniPanelPlaying": "{title}, пуска се",
   "miniPanelSystemDevice": "MixMusic възпроизвежда на устройството по подразбиране на системата.",
   "miniPanelWhy": "Защо не можа да се пусне",
   "miniRowClose": "Затваряне на мини плейъра",

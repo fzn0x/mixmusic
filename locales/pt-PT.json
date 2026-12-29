@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Nenhuma faixa falhou a reprodução desde que o MixMusic iniciou.",
   "miniPanelOnComputer": "Neste computador",
   "miniPanelPlace": "{place} de {count}",
-  "miniPanelPlay": "Reproduzir {title}",
-  "miniPanelPlaying": "{title}, a reproduzir",
   "miniPanelSystemDevice": "O MixMusic reproduz no dispositivo predefinido do sistema.",
   "miniPanelWhy": "Porque não foi possível reproduzir",
   "miniRowClose": "Fechar o mini leitor",

@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Cap cançó no s’ha pogut reproduir des que MixMusic es va iniciar.",
   "miniPanelOnComputer": "En aquest ordinador",
   "miniPanelPlace": "{place} de {count}",
-  "miniPanelPlay": "Reprodueix {title}",
-  "miniPanelPlaying": "{title}, en reproducció",
   "miniPanelSystemDevice": "MixMusic reprodueix al dispositiu predeterminat del sistema.",
   "miniPanelWhy": "Per què no s’ha pogut reproduir",
   "miniRowClose": "Tanca el minireproductor",

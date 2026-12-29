@@ -27,10 +27,16 @@ func hasFocus(tt *ui.Tester) ui.AccessInfo {
 	return ui.AccessInfo{}
 }
 
+// isRow reports whether a, which has the focus, is a row of a list: its button on
+// a computer, which has its place (rowButton), and itself on a phone and a TV.
+func isRow(a ui.AccessInfo) bool {
+	return a.Role == ui.RoleListItem || a.Role == ui.RoleButton && a.SetSize > 0
+}
+
 // rowHasFocus reports whether the row of the track title has the focus itself.
 func rowHasFocus(tt *ui.Tester, title string) bool {
 	a := hasFocus(tt)
-	return a.Role == ui.RoleListItem && strings.HasPrefix(a.Name, title+",")
+	return isRow(a) && strings.HasPrefix(a.Name+",", title+",")
 }
 
 // focusRow goes to the row of the track title by the keys: with Tab to the list
@@ -43,7 +49,7 @@ func focusRow(t *testing.T, s *shell, tt *ui.Tester, title string) {
 		settle(tt)
 	}
 	for range 150 {
-		if a := hasFocus(tt); a.Role == ui.RoleListItem {
+		if a := hasFocus(tt); isRow(a) {
 			key(ui.KeyHome)
 			for was := ""; focusedName(tt) != was; key(ui.KeyDown) {
 				if rowHasFocus(tt, title) {
@@ -130,7 +136,7 @@ func TestTrackListKeys(t *testing.T) {
 	key(ui.Shift, ui.KeyTab)
 	at("Shift+Tab, scrolled away", "Song 10")
 
-	for _, want := range []string{locales.TracksPlay("Song 10"), "Someone", "Long", locales.TracksMoreFor("Song 10")} {
+	for _, want := range []string{"Someone", "Long", locales.TracksMoreFor("Song 10")} {
 		key(0, ui.KeyRight)
 		if got := focusedName(tt); got != want {
 			t.Fatalf("Right goes to %q, not %q", got, want)
@@ -141,11 +147,11 @@ func TestTrackListKeys(t *testing.T) {
 	key(ui.Shift, ui.KeyTab)
 	key(0, ui.KeyTab)
 	at("Tab again", "Song 10")
-	for range 4 {
+	for range 3 {
 		key(0, ui.KeyRight)
 	}
 	if got := focusedName(tt); got != locales.TracksMoreFor("Song 10") {
-		t.Fatalf("the fourth Right goes to %q", got)
+		t.Fatalf("the third Right goes to %q", got)
 	}
 	key(0, ui.KeyDown)
 	if len(tt.Menu()) > 0 {
@@ -227,7 +233,7 @@ func TestTabEntersListInView(t *testing.T) {
 	}
 	a, y := hasFocus(tt), s.pageScrolled().Y()
 	box, _ := tt.Find("Search this mix")
-	if a.Role != ui.RoleListItem || a.Bounds.Y < box.Y+box.H || a.Bounds.Y > box.Y+box.H+80 || y != 3000 {
+	if !isRow(a) || a.Bounds.Y < box.Y+box.H || a.Bounds.Y > box.Y+box.H+80 || y != 3000 {
 		t.Errorf("Tab goes to %q at %v, below the search at %v, the page at %v", a.Name, a.Bounds, box, y)
 	}
 }
@@ -377,7 +383,7 @@ func TestRowKeysRightToLeft(t *testing.T) {
 	for _, step := range []struct {
 		key  ui.Key
 		want string
-	}{{ui.KeyRight, "Song 2,"}, {ui.KeyLeft, locales.TracksPlay("Song 2")}, {ui.KeyRight, "Song 2,"}, {ui.KeyRight, "Song 2,"}} {
+	}{{ui.KeyRight, "Song 2,"}, {ui.KeyLeft, "Someone"}, {ui.KeyRight, "Song 2,"}, {ui.KeyRight, "Song 2,"}} {
 		tt.Key(0, step.key)
 		drain(s)
 		settle(tt)
@@ -652,7 +658,7 @@ func TestMovedEntryKeys(t *testing.T) {
 	palette := func() {
 		t.Helper()
 		r.key(ui.Cmd, ui.KeyK)
-		if hasFocus(tt).Role == ui.RoleListItem {
+		if isRow(hasFocus(tt)) {
 			t.Fatal("the palette doesn't open")
 		}
 		r.key(0, ui.KeyEscape)
@@ -662,6 +668,17 @@ func TestMovedEntryKeys(t *testing.T) {
 	plays(1)
 	r.key(0, ui.KeyEnd)
 	r.on("End, the next song playing", "Song 59")
+	// An entry has no button for Right to go on to: nothing moves, not for a
+	// frame either.
+	was := hasFocus(tt)
+	tt.Key(0, ui.KeyRight)
+	for i := range 4 {
+		if now := hasFocus(tt); now.Name != was.Name || now.UnclippedBounds != was.UnclippedBounds {
+			t.Errorf("%d frames after Right, the focus is on %q at %v, not on %q at %v", i, now.Name, now.UnclippedBounds, was.Name, was.UnclippedBounds)
+		}
+		drain(s)
+		tt.Frame()
+	}
 	r.key(0, ui.KeyHome)
 
 	for range 3 {
@@ -965,7 +982,7 @@ func TestRowShowsAsAllIsMadeAgain(t *testing.T) {
 			t.Helper()
 			if !mini {
 				r.on(what, "Song 59")
-			} else if a := hasFocus(r.tt); a.Name != locales.MiniPanelPlay("Song 59") || a.Bounds.H < a.UnclippedBounds.H-0.5 {
+			} else if a := hasFocus(r.tt); a.Name != "Song 59, Someone" || a.Bounds.H < a.UnclippedBounds.H-0.5 {
 				t.Fatalf("%s: the focus is on %q, %v of %v", what, a.Name, a.Bounds, a.UnclippedBounds)
 			}
 		}
@@ -1059,7 +1076,7 @@ func TestRowsLeaveTheFocus(t *testing.T) {
 		t.Fatalf("the page loaded again takes the focus from the search box to %q", focusedName(tt))
 	}
 	for range 60 {
-		if r.key(0, ui.KeyTab); hasFocus(tt).Role == ui.RoleListItem {
+		if r.key(0, ui.KeyTab); isRow(hasFocus(tt)) {
 			break
 		}
 	}
@@ -1076,7 +1093,7 @@ func TestRowsComeBack(t *testing.T) {
 	r := rowTest{t, s, tt, 820 - 92}
 	none := func(what string) {
 		t.Helper()
-		if a := hasFocus(tt); a.Role == ui.RoleListItem {
+		if a := hasFocus(tt); isRow(a) {
 			t.Errorf("%s: the focus goes to %q by itself", what, a.Name)
 		}
 	}
@@ -1092,7 +1109,7 @@ func TestRowsComeBack(t *testing.T) {
 	r.settle()
 	none("back on the page")
 	for range 60 {
-		if r.key(0, ui.KeyTab); hasFocus(tt).Role == ui.RoleListItem {
+		if r.key(0, ui.KeyTab); isRow(hasFocus(tt)) {
 			break
 		}
 	}
@@ -1159,7 +1176,7 @@ func TestRowKeepsItsTrack(t *testing.T) {
 		r.settle()
 		r.key(0, ui.KeyTab)
 		for range 4 {
-			if hasFocus(tt).Role == ui.RoleListItem {
+			if isRow(hasFocus(tt)) {
 				return
 			}
 			r.key(0, ui.KeyTab)
@@ -1245,12 +1262,15 @@ func TestLongQueueKeys(t *testing.T) {
 	// The next song, played while a button of the entry that played has the
 	// focus, whose row the list makes anew.
 	r.key(0, ui.KeyHome)
+	s.queuePick(s.st.Queue[0].UID, true)
+	r.settle()
 	r.key(0, ui.KeyRight)
-	if rowHasFocus(tt, "Song 0") {
-		t.Fatal("Right stays on the row")
+	if got, want := focusedName(tt), locales.TrackSelectRow("Song 0"); got != want {
+		t.Fatalf("Right goes to %q, not %q", got, want)
 	}
 	s.p.Next()
 	s.settle(t, func(st player.State) bool { return st.Index == 1 })
+	s.queuePickSet().Clear()
 	r.settle()
 	// Up next shows the song that plays at its top, the row above it.
 	if !rowHasFocus(tt, "Song 0") {

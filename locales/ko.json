@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "MixMusic을 시작한 뒤로 재생에 실패한 곡이 없습니다.",
   "miniPanelOnComputer": "이 컴퓨터",
   "miniPanelPlace": "{count}개 중 {place}번째",
-  "miniPanelPlay": "{title} 재생",
-  "miniPanelPlaying": "{title}, 재생 중",
   "miniPanelSystemDevice": "MixMusic이 시스템 기본 장치에서 재생됩니다.",
   "miniPanelWhy": "재생할 수 없는 이유",
   "miniRowClose": "미니 플레이어 닫기",

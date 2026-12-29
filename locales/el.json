@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Κανένα κομμάτι δεν απέτυχε να παιχτεί από την εκκίνηση του MixMusic.",
   "miniPanelOnComputer": "Σε αυτόν τον υπολογιστή",
   "miniPanelPlace": "{place} από {count}",
-  "miniPanelPlay": "Αναπαραγωγή του {title}",
-  "miniPanelPlaying": "{title}, παίζει",
   "miniPanelSystemDevice": "Το MixMusic παίζει στην προεπιλεγμένη συσκευή του συστήματος.",
   "miniPanelWhy": "Γιατί δεν μπόρεσε να παίξει",
   "miniRowClose": "Κλείσιμο του μίνι προγράμματος αναπαραγωγής",

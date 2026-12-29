@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Asnjë këngë nuk dështoi të luhej qysh kur nisi MixMusic.",
   "miniPanelOnComputer": "Në këtë kompjuter",
   "miniPanelPlace": "{place} nga {count}",
-  "miniPanelPlay": "Luaj {title}",
-  "miniPanelPlaying": "{title}, po luhet",
   "miniPanelSystemDevice": "MixMusic luan në pajisjen e parazgjedhur të sistemit.",
   "miniPanelWhy": "Pse nuk luhej",
   "miniRowClose": "Mbyll luajtësin e vogël",

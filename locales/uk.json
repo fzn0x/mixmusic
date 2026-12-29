@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Відтоді як MixMusic запустився, жоден трек не завершився помилкою відтворення.",
   "miniPanelOnComputer": "На цьому комп'ютері",
   "miniPanelPlace": "{place} з {count}",
-  "miniPanelPlay": "Відтворити {title}",
-  "miniPanelPlaying": "{title}, відтворюється",
   "miniPanelSystemDevice": "MixMusic відтворює звук через типовий пристрій системи.",
   "miniPanelWhy": "Чому не вдалося відтворити",
   "miniRowClose": "Закрити міні-плеєр",

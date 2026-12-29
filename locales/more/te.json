@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "MixMusic ప్రారంభమైనప్పటి నుండి ఏ ట్రాక్ ప్లే కావడంలో విఫలం కాలేదు.",
   "miniPanelOnComputer": "ఈ కంప్యూటర్‌లో",
   "miniPanelPlace": "{count}లో {place}",
-  "miniPanelPlay": "{title}ను ప్లే చేయండి",
-  "miniPanelPlaying": "{title}, ప్లే అవుతోంది",
   "miniPanelSystemDevice": "MixMusic సిస్టమ్ డిఫాల్ట్ పరికరంలో ప్లే అవుతుంది.",
   "miniPanelWhy": "ఇది ఎందుకు ప్లే కాలేదు",
   "miniRowClose": "మినీ ప్లేయర్‌ను మూసివేయండి",

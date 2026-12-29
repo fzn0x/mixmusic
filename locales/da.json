@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Ingen numre har fejlet, siden MixMusic startede.",
   "miniPanelOnComputer": "På denne computer",
   "miniPanelPlace": "{place} af {count}",
-  "miniPanelPlay": "Afspil {title}",
-  "miniPanelPlaying": "{title}, afspilles",
   "miniPanelSystemDevice": "MixMusic afspiller på systemets standardenhed.",
   "miniPanelWhy": "Hvorfor det ikke kunne afspilles",
   "miniRowClose": "Luk miniafspilleren",

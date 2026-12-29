@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Od zagona MixMusic se nobena skladba ni mogla predvajati.",
   "miniPanelOnComputer": "V tem računalniku",
   "miniPanelPlace": "{place} od {count}",
-  "miniPanelPlay": "Predvajaj {title}",
-  "miniPanelPlaying": "{title}, predvaja se",
   "miniPanelSystemDevice": "MixMusic predvaja na privzeti napravi sistema.",
   "miniPanelWhy": "Zakaj se ni mogla predvajati",
   "miniRowClose": "Zapri mini predvajalnik",

@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "אף רצועה לא נכשלה בהשמעה מאז ש-MixMusic התחילה.",
   "miniPanelOnComputer": "במחשב הזה",
   "miniPanelPlace": "{place} מתוך {count}",
-  "miniPanelPlay": "השמעת {title}",
-  "miniPanelPlaying": "{title}, מושמע",
   "miniPanelSystemDevice": "MixMusic משמיעה בהתקן ברירת המחדל של המערכת.",
   "miniPanelWhy": "למה לא ניתן היה להשמיע",
   "miniRowClose": "סגירת הנגן המיני",

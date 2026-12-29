@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "MixMusic ಪ್ರಾರಂಭವಾದಾಗಿನಿಂದ ಯಾವ ಹಾಡೂ ಪ್ಲೇ ಆಗದೆ ವಿಫಲವಾಗಿಲ್ಲ.",
   "miniPanelOnComputer": "ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ",
   "miniPanelPlace": "{count} ರಲ್ಲಿ {place}",
-  "miniPanelPlay": "{title} ಪ್ಲೇ ಮಾಡಿ",
-  "miniPanelPlaying": "{title}, ಪ್ಲೇ ಆಗುತ್ತಿದೆ",
   "miniPanelSystemDevice": "MixMusic ಸಿಸ್ಟಂನ ಡೀಫಾಲ್ಟ್ ಸಾಧನದಲ್ಲಿ ಪ್ಲೇ ಮಾಡುತ್ತದೆ.",
   "miniPanelWhy": "ಇದು ಏಕೆ ಪ್ಲೇ ಆಗಲಿಲ್ಲ",
   "miniRowClose": "ಮಿನಿ ಪ್ಲೇಯರ್ ಮುಚ್ಚಿ",

@@ -401,6 +401,11 @@ func (s *shell) episodeRow(line ui.Element, key string, i int, episodes []media.
 	t := episodes[i]
 	current := func() bool { return s.isCur.Is(t.ID) }
 	facts := s.episodeSays(t, o.show, now)
+	// Its show names it too, in a list of several shows', and the rest tells of it.
+	name, about := t.Title, facts
+	if o.show && t.Episode != nil && t.Episode.Show.Name != "" {
+		name, about = rowSays(name, facts[0]), facts[1:]
+	}
 	s.nameRow(line, t, current, is(rowSays(append([]string{t.Title}, facts...)...)), "")
 	hov := ui.NewSignal(false)
 	row := ui.Row().Key(key+"-"+count(i)+"-"+t.ID).Style(style.Height(s.episodeRowHeight()), style.Padding(0, 8), style.Gap(16), style.Radius(k.radiusSm),
@@ -454,7 +459,9 @@ func (s *shell) episodeRow(line ui.Element, key string, i int, episodes []media.
 	s.queueKeys(line, t)
 	const art = 48
 	row.Children(func() {
-		lead := s.buttonBase().Key(key+"-play-"+count(i)).Style(style.Width(art), style.Height(art), style.NoShrink(true), style.Cursor(style.CursorPointer))
+		s.rowButton(line, name, func() string { return rowSays(append([]string{s.rowPlays(current())}, about...)...) }, play).
+			PositionInSet(i+1, len(episodes))
+		lead := s.rowPlay(key+"-play-"+count(i)).Style(style.Width(art), style.Height(art), style.NoShrink(true), style.Cursor(style.CursorPointer))
 		lead.Label(func() string {
 			if current() && s.playing.Get() {
 				return locales.PodcastsPauseTitle(t.Title)

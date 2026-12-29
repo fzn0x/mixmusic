@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "MixMusic іске қосылғалы ешбір трек ойналмай қалған жоқ.",
   "miniPanelOnComputer": "Осы компьютерде",
   "miniPanelPlace": "{place} / {count}",
-  "miniPanelPlay": "Ойнату: {title}",
-  "miniPanelPlaying": "{title}, ойналуда",
   "miniPanelSystemDevice": "MixMusic жүйенің әдепкі құрылғысында ойнайды.",
   "miniPanelWhy": "Неге ойналмады",
   "miniRowClose": "Шағын плеерді жабу",

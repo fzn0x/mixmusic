@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Không có bài hát nào phát lỗi kể từ khi MixMusic khởi động.",
   "miniPanelOnComputer": "Trên máy tính này",
   "miniPanelPlace": "{place} trong {count}",
-  "miniPanelPlay": "Phát {title}",
-  "miniPanelPlaying": "{title}, đang phát",
   "miniPanelSystemDevice": "MixMusic phát trên thiết bị mặc định của hệ thống.",
   "miniPanelWhy": "Vì sao không phát được",
   "miniRowClose": "Đóng trình phát mini",

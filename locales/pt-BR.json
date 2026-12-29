@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Nenhuma faixa falhou ao tocar desde que o MixMusic iniciou.",
   "miniPanelOnComputer": "Neste computador",
   "miniPanelPlace": "{place} de {count}",
-  "miniPanelPlay": "Tocar {title}",
-  "miniPanelPlaying": "{title}, tocando",
   "miniPanelSystemDevice": "O MixMusic toca no dispositivo padrão do sistema.",
   "miniPanelWhy": "Por que não tocou",
   "miniRowClose": "Fechar o mini player",

@@ -60,9 +60,9 @@ func TestTrackRowsReadAsOne(t *testing.T) {
 	show(s, tt, "/album/al-x")
 	list := locales.TracksOf("Paper Lanterns")
 	wantRows(t, tt, list,
-		"Midnight City, M83, 3:31, Playing, liked, YouTube Music, 1 of 3 / Pause Midnight City / M83 / Like Midnight City / More for Midnight City",
-		"Teardrop, Massive Attack, 3:31, liked, Spotify, 2 of 3 / Play Teardrop / Massive Attack / Like Teardrop / More for Teardrop",
-		"Strobe, deadmau5, 3:31, liked, YouTube Music, 3 of 3 / Play Strobe / deadmau5 / Like Strobe / More for Strobe")
+		"Midnight City, M83, 3:31, Playing, liked, YouTube Music, 1 of 3 / Midnight City, M83 / M83 / Like Midnight City / More for Midnight City",
+		"Teardrop, Massive Attack, 3:31, liked, Spotify, 2 of 3 / Teardrop, Massive Attack / Massive Attack / Like Teardrop / More for Teardrop",
+		"Strobe, deadmau5, 3:31, liked, YouTube Music, 3 of 3 / Strobe, deadmau5 / deadmau5 / Like Strobe / More for Strobe")
 
 	// Paused, a song still reads as the current one, and a like taken back or
 	// a dislike is heard at once.
@@ -72,7 +72,7 @@ func TestTrackRowsReadAsOne(t *testing.T) {
 	s.setDisliked(testTracks[2], true)
 	until(t, s, tt, "the rows to follow", func() bool {
 		rows := rowsRead(t, tt, list)
-		return strings.HasPrefix(rows[0], "Midnight City, M83, 3:31, Paused, liked, YouTube Music, 1 of 3 / Play Midnight City / ") &&
+		return strings.HasPrefix(rows[0], "Midnight City, M83, 3:31, Paused, liked, YouTube Music, 1 of 3 / Midnight City, M83 / ") &&
 			strings.HasPrefix(rows[1], "Teardrop, Massive Attack, 3:31, Spotify, 2 of 3 / ") &&
 			strings.HasPrefix(rows[2], "Strobe, deadmau5, 3:31, disliked, YouTube Music, 3 of 3 / ")
 	})
@@ -274,17 +274,18 @@ func TestQueueRowsReadAsOne(t *testing.T) {
 		}
 		tt := partTester(t, s, func() { s.queueEntries() }, 390, 600)
 		settle(tt)
-		menu := func(title string) string {
+		// What a row holds: its button on a computer, which names the song alone.
+		holds := func(title, artist, press string) string {
 			if phone {
-				return " / More for " + title
+				return press + " " + title + " / More for " + title
 			}
-			return ""
+			return title + ", " + artist
 		}
 		wantRows(t, tt, locales.PanelUpNext(),
-			"Midnight City, M83, 3:31, liked, YouTube Music, 1 of 4 / Play Midnight City"+menu("Midnight City"),
-			"Teardrop, Massive Attack, 3:31, Playing, liked, Spotify, 2 of 4 / Pause Teardrop"+menu("Teardrop"),
-			"Strobe, deadmau5, 3:31, liked, YouTube Music, 3 of 4 / Play Strobe"+menu("Strobe"),
-			"Windowlicker, Aphex Twin, 3:31, liked, YouTube Music, 4 of 4 / Play Windowlicker"+menu("Windowlicker"))
+			"Midnight City, M83, 3:31, liked, YouTube Music, 1 of 4 / "+holds("Midnight City", "M83", "Play"),
+			"Teardrop, Massive Attack, 3:31, Playing, liked, Spotify, 2 of 4 / "+holds("Teardrop", "Massive Attack", "Pause"),
+			"Strobe, deadmau5, 3:31, liked, YouTube Music, 3 of 4 / "+holds("Strobe", "deadmau5", "Play"),
+			"Windowlicker, Aphex Twin, 3:31, liked, YouTube Music, 4 of 4 / "+holds("Windowlicker", "Aphex Twin", "Play"))
 		if list, _ := tt.AccessByRole(ui.RoleList, locales.PanelUpNext()); list.SetSize != 4 {
 			t.Errorf("a phone %v: the queue tells of %d entries, want 4", phone, list.SetSize)
 		}
@@ -304,9 +305,9 @@ func TestMiniQueueRowsReadAsOne(t *testing.T) {
 	tt := partTester(t, s, func() { s.miniQueue() }, 420, 300)
 	settle(tt)
 	wantRows(t, tt, locales.RailUpNext(),
-		"Midnight City, M83, 3:31, Playing, liked, YouTube Music, 1 of 3 / Midnight City, playing",
-		"Teardrop, Massive Attack, 3:31, liked, Spotify, 2 of 3 / Play Teardrop",
-		"Strobe, deadmau5, 3:31, liked, YouTube Music, 3 of 3 / Play Strobe")
+		"Midnight City, M83, 3:31, Playing, liked, YouTube Music, 1 of 3 / Midnight City, M83",
+		"Teardrop, Massive Attack, 3:31, liked, Spotify, 2 of 3 / Teardrop, Massive Attack",
+		"Strobe, deadmau5, 3:31, liked, YouTube Music, 3 of 3 / Strobe, deadmau5")
 
 	s.p.Toggle()
 	s.settle(t, func(st player.State) bool { return !st.Playing })
@@ -314,9 +315,154 @@ func TestMiniQueueRowsReadAsOne(t *testing.T) {
 	s.settle(t, func(st player.State) bool { return st.Queue[2].Skip == player.SkipBlocked })
 	settle(tt)
 	wantRows(t, tt, locales.RailUpNext(),
-		"Midnight City, M83, 3:31, Paused, liked, YouTube Music, 1 of 3 / Play Midnight City",
-		"Teardrop, Massive Attack, 3:31, liked, Spotify, 2 of 3 / Play Teardrop",
-		"Strobe, "+locales.PanelBlockedArtist("deadmau5")+", 3:31, liked, YouTube Music, 3 of 3 / Play Strobe")
+		"Midnight City, M83, 3:31, Paused, liked, YouTube Music, 1 of 3 / Midnight City, M83",
+		"Teardrop, Massive Attack, 3:31, liked, Spotify, 2 of 3 / Teardrop, Massive Attack",
+		"Strobe, "+locales.PanelBlockedArtist("deadmau5")+", 3:31, liked, YouTube Music, 3 of 3 / Strobe, deadmau5")
+}
+
+// focusSays is what a screen reader says as the keyboard comes to a row: its
+// button's name, what tells of it and its place.
+func focusSays(t *testing.T, tt *ui.Tester) string {
+	t.Helper()
+	a := hasFocus(tt)
+	if a.Role != ui.RoleButton {
+		t.Fatalf("the focus is on %q, no button but %v", a.Name, a.Role)
+	}
+	return fmt.Sprintf("%s | %s | %d of %d", a.Name, a.Description, a.PosInSet, a.SetSize)
+}
+
+// TestRowsAreButtons goes through each list of songs and episodes with the
+// keyboard, as a screen reader's user does: each row is a button, named by its
+// title and artists alone, which tells after that what plays, and why a song
+// doesn't (#1821).
+func TestRowsAreButtons(t *testing.T) {
+	says := func(t *testing.T, tt *ui.Tester, what, want string) {
+		t.Helper()
+		if got := focusSays(t, tt); got != want {
+			t.Errorf("%s reads %q, want %q", what, got, want)
+		}
+	}
+	t.Run("songs", func(t *testing.T) {
+		s := accessShell(t)
+		tt := testerOf(t, s, 1280, 900)
+		show(s, tt, "/album/al-x")
+		focusRow(t, s, tt, "Midnight City")
+		says(t, tt, "the song playing", "Midnight City, M83 | Playing | 1 of 3")
+		s.p.Toggle()
+		s.settle(t, func(st player.State) bool { return !st.Playing })
+		settle(tt)
+		says(t, tt, "the song paused", "Midnight City, M83 | Paused | 1 of 3")
+		tt.Key(0, ui.KeyDown)
+		drain(s)
+		settle(tt)
+		says(t, tt, "Down", "Teardrop, Massive Attack |  | 2 of 3")
+
+		// Right goes on to what Enter doesn't do, and round to the row.
+		var stops []string
+		for range 5 {
+			tt.Key(0, ui.KeyRight)
+			drain(s)
+			settle(tt)
+			stops = append(stops, focusedName(tt))
+		}
+		if want := []string{"Massive Attack", "Like Teardrop", "More for Teardrop", "Teardrop, Massive Attack", "Massive Attack"}; !slices.Equal(stops, want) {
+			t.Errorf("Right goes to %q, want %q", stops, want)
+		}
+	})
+	t.Run("a mix", func(t *testing.T) {
+		s := accessShell(t)
+		blocked := testTracks[1]
+		blocked.Explicit = true
+		s.setPref(func(st *settings.Settings) { st.HideExplicit = true })
+		// Some of a longer list, after others.
+		o := trackListOptions{art: true, plays: true, name: "Songs", before: 10, of: 40, where: func(media.Track) string { return "Mixes" }}
+		tt := partTester(t, s, func() { s.trackList("songs", []media.Track{testTracks[2], blocked}, o) }, 900, 200)
+		tt.Frame()
+		tt.Key(0, ui.KeyTab)
+		says(t, tt, "a song", "Strobe, deadmau5 |  | 11 of 40")
+		tt.Key(0, ui.KeyDown)
+		says(t, tt, "a song hidden", "Teardrop, Massive Attack | "+locales.ExplicitTagHidden()+" | 12 of 40")
+	})
+	for _, list := range []string{"queue", "mini"} {
+		t.Run(list, func(t *testing.T) {
+			s := accessShell(t)
+			s.setArtistBlocked(media.Artist{Name: "deadmau5"}, true)
+			s.settle(t, func(st player.State) bool { return st.Queue[2].Skip == player.SkipBlocked })
+			view := s.queueEntries
+			if list == "mini" {
+				view = s.miniQueue
+			}
+			tt := partTester(t, s, view, 420, 400)
+			settle(tt)
+			tt.Key(0, ui.KeyTab)
+			says(t, tt, "the entry playing", "Midnight City, M83 | Playing | 1 of 3")
+			tt.Key(0, ui.KeyDown)
+			says(t, tt, "the next", "Teardrop, Massive Attack |  | 2 of 3")
+			tt.Key(0, ui.KeyDown)
+			says(t, tt, "an entry passed over", "Strobe, deadmau5 | "+locales.BlockedNote()+" | 3 of 3")
+		})
+	}
+	t.Run("episodes", func(t *testing.T) {
+		for _, shows := range []bool{false, true} {
+			s := newPodcastShell(t)
+			day := func(i int) string { return releasedLabel(testShow.Episodes[i].Episode.Released, time.Now()) }
+			o := episodeListOptions{show: shows, all: testShow.Episodes, name: "Episodes"}
+			tt := partTester(t, s, func() { s.episodeList("eps", testShow.Episodes, o) }, 900, 400)
+			settle(tt)
+			tt.Key(0, ui.KeyTab)
+			tt.Key(0, ui.KeyDown)
+			name := "Why we dream"
+			if shows {
+				name += ", " + testShow.Episodes[1].Episode.Show.Name
+			}
+			says(t, tt, "an episode", name+" | "+day(1)+", 34 min, 12 min left | 2 of 3")
+		}
+	})
+}
+
+// TestRowsPressed plays a row by Enter. Space, though the row reads as a button,
+// plays or pauses what plays, as in the window.
+func TestRowsPressed(t *testing.T) {
+	for key, want := range map[ui.Key]int{ui.KeyEnter: 1, ui.KeySpace: 0} {
+		s := accessShell(t)
+		tt := testerOf(t, s, 1280, 900)
+		show(s, tt, "/album/al-x")
+		focusRow(t, s, tt, "Teardrop")
+		tt.Key(0, key)
+		s.settle(t, func(st player.State) bool { return st.Index == 1 || !st.Playing })
+		if st := s.p.State(); st.Index != want || st.Playing != (want == 1) {
+			t.Errorf("key %v: entry %d, playing %v", key, st.Index, st.Playing)
+		}
+	}
+}
+
+// TestRowButtonLeavesThePointer clicks on a row, over which its button lies: a
+// click selects none and leaves the focus on the row, its cover plays it, and
+// its heart likes it.
+func TestRowButtonLeavesThePointer(t *testing.T) {
+	s := accessShell(t)
+	tt := testerOf(t, s, 1280, 900)
+	show(s, tt, "/album/al-x")
+	click(t, s, tt, "Like Teardrop")
+	// The heart is told beside the main thread (setLiked).
+	until(t, s, tt, "the click on the heart under the row's button", func() bool { return !s.a.IsLiked(testTracks[1].ID) })
+	click(t, s, tt, locales.TracksPlay("Teardrop"))
+	s.settle(t, func(st player.State) bool { return st.Index == 1 && st.Playing })
+	if a := hasFocus(tt); a.Name != "Teardrop, Massive Attack" {
+		t.Errorf("the click leaves the focus on %q, not on the row", a.Name)
+	}
+	click(t, s, tt, "Strobe")
+	if a := hasFocus(tt); a.Name != "Strobe, deadmau5" || s.st.Index != 1 {
+		t.Errorf("a click on the words leaves the focus on %q, and plays entry %d", a.Name, s.st.Index)
+	}
+	// Where the row shows nothing, before its cover, its button is what is there.
+	row, _ := tt.AccessByRole(ui.RoleButton, "Midnight City, M83")
+	tt.ClickAt(pt(row.Bounds.X+3, row.Bounds.Y+row.Bounds.H/2))
+	drain(s)
+	settle(tt)
+	if a := hasFocus(tt); a.Name != "Midnight City, M83" || s.p.State().Index != 1 {
+		t.Errorf("a click beside the cover leaves the focus on %q, and plays entry %d", a.Name, s.p.State().Index)
+	}
 }
 
 // TestEpisodeRowsReadAsOne reads a show's episodes: the day, the length and
@@ -328,7 +474,7 @@ func TestEpisodeRowsReadAsOne(t *testing.T) {
 	show(s, tt, podcastPath(testShow.ID))
 	day := func(i int) string { return releasedLabel(testShow.Episodes[i].Episode.Released, time.Now()) }
 	wantRows(t, tt, locales.PodcastsEpisodes(),
-		"Sleep and the brain, "+day(0)+", 2 hr 18 min, YouTube Music, 1 of 3 / Play Sleep and the brain / More for Sleep and the brain",
-		"Why we dream, "+day(1)+", 34 min, 12 min left, YouTube Music, 2 of 3 / Play Why we dream / More for Why we dream",
-		"Light at night, "+day(2)+", 1 hr 0 min, played, YouTube Music, 3 of 3 / Play Light at night / More for Light at night")
+		"Sleep and the brain, "+day(0)+", 2 hr 18 min, YouTube Music, 1 of 3 / Sleep and the brain / More for Sleep and the brain",
+		"Why we dream, "+day(1)+", 34 min, 12 min left, YouTube Music, 2 of 3 / Why we dream / More for Why we dream",
+		"Light at night, "+day(2)+", 1 hr 0 min, played, YouTube Music, 3 of 3 / Light at night / More for Light at night")
 }

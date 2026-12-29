@@ -85,20 +85,20 @@ func TestMiniPanelQueue(t *testing.T) {
 	if r, _ := tt.Find("Open MixMusic"); r.Y > 30 {
 		t.Errorf("the player moved down with the panel below it: its button is at %+v", r)
 	}
-	showsAll(t, tt, "the queue", s.lk.words("Up next"), "1 of 6", testTracks[0].Title+", playing", "Play Teardrop", "Massive Attack")
+	showsAll(t, tt, "the queue", s.lk.words("Up next"), "1 of 6", songSays(testTracks[0]), songSays(testTracks[1]), "Massive Attack")
 	if a, ok := tt.AccessNamed("Queue"); !ok || !a.Checked {
 		t.Errorf("the queue's button doesn't tell it shows its panel: %+v", a)
 	}
 
-	click(t, s, tt, "Play Strobe")
+	click(t, s, tt, songSays(testTracks[2]))
 	s.settle(t, func(st player.State) bool { return st.Index == 2 })
 	tt.Frame()
-	showsAll(t, tt, "the queue", "3 of 6", testTracks[2].Title+", playing", "Play Windowlicker")
-	if tt.HasText("Play Teardrop") {
+	showsAll(t, tt, "the queue", "3 of 6", songSays(testTracks[2]), songSays(testTracks[3]))
+	if tt.HasText(songSays(testTracks[1])) {
 		t.Errorf("the queue lists what played before the track playing: %q", tt.Texts())
 	}
 
-	if err := tt.RightClick("Play Windowlicker"); err != nil {
+	if err := tt.RightClick(songSays(testTracks[3])); err != nil {
 		t.Fatal(err)
 	}
 	if menu := tt.Menu(); !slices.Contains(menu, "Play") || !slices.Contains(menu, "Remove from the queue") {
@@ -326,10 +326,10 @@ func TestMiniPanelKeys(t *testing.T) {
 	if !tt.Focused("Switch queue") {
 		t.Errorf("Tab after the player doesn't go into the panel")
 	}
-	tabTo(t, tt, "Midnight City, playing", "")
+	tabTo(t, tt, songSays(testTracks[0]), "")
 	tt.Key(0, ui.KeyDown)
 	tt.Frame()
-	if !tt.Focused("Play Teardrop") {
+	if !tt.Focused(songSays(testTracks[1])) {
 		t.Errorf("Down goes to %q, not the next entry", focusedName(tt))
 	}
 	// The volume's slider, which Tab passed by, and the tip under the
@@ -533,7 +533,7 @@ func TestMiniPages(t *testing.T) {
 	tt, f := miniAt(t, s, 100, 100, 420, 132)
 	click(t, s, tt, "Queue")
 	f.settle(t, s)
-	if err := tt.RightClick("Play Teardrop"); err != nil {
+	if err := tt.RightClick(songSays(testTracks[1])); err != nil {
 		t.Fatal(err)
 	}
 	if err := tt.ChooseMenuItem("Go to album"); err != nil {
@@ -556,7 +556,7 @@ func TestMiniTrackInfo(t *testing.T) {
 	tt, f := miniAt(t, s, 100, 100, 420, 132)
 	click(t, s, tt, "Queue")
 	f.settle(t, s)
-	if err := tt.RightClick("Play Teardrop"); err != nil {
+	if err := tt.RightClick(songSays(testTracks[1])); err != nil {
 		t.Fatal(err)
 	}
 	if err := tt.ChooseMenuItem("Track info"); err != nil {

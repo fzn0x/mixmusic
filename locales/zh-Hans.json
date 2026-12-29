@@ -2724,8 +2724,6 @@
   "miniPanelNoFailure": "自 MixMusic 启动以来，没有歌曲播放失败。",
   "miniPanelOnComputer": "在这台电脑上",
   "miniPanelPlace": "{place} / {count}",
-  "miniPanelPlay": "播放 {title}",
-  "miniPanelPlaying": "{title}，正在播放",
   "miniPanelSystemDevice": "MixMusic 在系统的默认设备上播放。",
   "miniPanelWhy": "无法播放的原因",
   "miniRowClose": "关闭迷你播放器",

@@ -296,8 +296,10 @@ func (s *shell) trackRowBody(line ui.Element, key string, i int, t media.Track, 
 		ui.Show(func() bool { return slid() != 0 }, func() {
 			s.swipeStrip(rowKey, slid, s.trackSwipeActs(t))
 		})
+		s.rowButton(line, songSays(t), func() string { return rowSays(s.rowPlays(current()), s.rowNote(t)) }, play).
+			PositionInSet(o.before+i+1, max(o.of, len(tracks)))
 		s.pickBox(key, i, t, tracks)
-		lead := s.buttonBase().Key(key+"-lead-"+count(i)).Style(style.Width(art), style.Height(art), style.NoShrink(true), style.Cursor(style.CursorPointer))
+		lead := s.rowPlay(key+"-lead-"+count(i)).Style(style.Width(art), style.Height(art), style.NoShrink(true), style.Cursor(style.CursorPointer))
 		lead.Label(func() string {
 			if playing() {
 				return locales.TracksPause(t.Title)

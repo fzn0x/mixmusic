@@ -228,6 +228,8 @@ func (s *shell) queueEntries() {
 		}
 		return uids
 	}, queueRowHeight)
+	// The remove button shows under the pointer alone.
+	n.bare = func() bool { return !onPhone && !s.queuePicking() }
 	list := ui.List(lines, queueKey, func(l queueLine, r ui.ListRow) {
 		if l.uid == "" {
 			// A heading, or the words of an empty queue, is no item of the
@@ -251,11 +253,7 @@ func (s *shell) queueEntries() {
 			if i < 0 {
 				return
 			}
-			place := func() (at, of int) {
-				// By its UID: MyGo doesn't tell a row with the focus of its index.
-				q := s.play.Get().Queue
-				return slices.IndexFunc(q, func(it player.Item) bool { return it.UID == l.uid }) + 1, len(q)
-			}
+			place := func() (at, of int) { return s.queuePlace(l.uid) }
 			ui.Effect(func() { r.Element().PositionInSet(place()) })
 			placeRow(r.Element(), place)
 			n.row(r.Element(), l.uid, r.Index)
@@ -284,6 +282,13 @@ func (s *shell) queueEntries() {
 		at := slices.IndexFunc(ls, func(l queueLine) bool { return l.kind == qlNowHead })
 		ui.Current().Post(func() { list.ScrollTo(at, mygostyle.Start) })
 	})
+}
+
+// queuePlace is the place of the entry uid in the queue, from 1, at of of: by its
+// UID, as MyGo doesn't tell a row with the focus of its index.
+func (s *shell) queuePlace(uid string) (at, of int) {
+	q := s.play.Get().Queue
+	return slices.IndexFunc(q, func(it player.Item) bool { return it.UID == uid }) + 1, len(q)
 }
 
 // queueDrag is an entry of the queue dragged, by its UID: what plays may
@@ -378,13 +383,14 @@ func (s *shell) queueRow(line ui.Element, it player.Item, kind int) {
 	}
 	s.rowMenu(line, row, menu)
 	s.rowRing(line, row, func() bool { return current })
-	enterPlays(line, func() {
+	play := func() {
 		if current {
 			s.p.Toggle()
 		} else {
 			s.p.PlayAt(at())
 		}
-	})
+	}
+	enterPlays(line, play)
 	// While entries are selected, a click selects, and a double click is
 	// two of them.
 	row.OnPointer(func(ev ui.PointerEvent) {
@@ -406,22 +412,20 @@ func (s *shell) queueRow(line ui.Element, it player.Item, kind int) {
 		ui.Show(func() bool { return slid() != 0 }, func() {
 			s.swipeStrip(rowKey, slid, s.queueSwipeActs(it, current))
 		})
+		says := s.rowButton(line, songSays(t), func() string { return rowSays(s.rowPlays(current), s.queueNote(it, current)) }, play)
+		if says.Valid() {
+			ui.Effect(func() { says.PositionInSet(s.queuePlace(uid)) })
+		}
 		if !played {
 			s.queuePickBox(uid, it)
 		}
-		art := s.buttonBase().Key("q-art-"+uid).Style(mygostyle.Width(40), mygostyle.Height(40), mygostyle.NoShrink(true), mygostyle.Cursor(mygostyle.CursorPointer)).Label(func() string {
+		art := s.rowPlay("q-art-"+uid).Style(mygostyle.Width(40), mygostyle.Height(40), mygostyle.NoShrink(true), mygostyle.Cursor(mygostyle.CursorPointer)).Label(func() string {
 			if current && s.playing.Get() {
 				return locales.TracksPause(t.Title)
 			}
 			return locales.PanelPlayTrack(t.Title)
 		})
-		art.OnClick(func() {
-			if current {
-				s.p.Toggle()
-			} else {
-				s.p.PlayAt(at())
-			}
-		})
+		art.OnClick(play)
 		art.Children(func() {
 			s.cover("q-cover-"+uid, t.Artwork, 40, false)
 			if !current {
@@ -467,12 +471,8 @@ func (s *shell) queueUnder(it player.Item, current bool) string {
 	if it.Radio {
 		line = locales.PanelRadioLine(line)
 	}
-	if s.missingFile(it.Track) {
-		if problem := s.svc.LocalFiles.ShareProblem(it.Track.ID); problem != "" {
-			// Plain http's words start as a toast's, in lowercase.
-			return s.lk.sentence(problem)
-		}
-		return locales.PanelFileNotFound()
+	if gone := s.queueGone(it.Track); gone != "" {
+		return gone
 	}
 	if it.Skip == "" || current {
 		return line
@@ -491,6 +491,40 @@ func (s *shell) queueUnder(it player.Item, current bool) string {
 		return locales.PanelMusicVideo(line)
 	}
 	return locales.PanelSkipped(line)
+}
+
+// queueGone is what the entry of t says in place of its artists while its file
+// can't be found: "" for one that can.
+func (s *shell) queueGone(t media.Track) string {
+	if !s.missingFile(t) {
+		return ""
+	}
+	if problem := s.svc.LocalFiles.ShareProblem(t.ID); problem != "" {
+		// Plain http's words start as a toast's, in lowercase.
+		return s.lk.sentence(problem)
+	}
+	return locales.PanelFileNotFound()
+}
+
+// queueNote is why the entry it doesn't play as the queue comes to it, without
+// its artists (queueUnder): "" for one that plays.
+func (s *shell) queueNote(it player.Item, current bool) string {
+	if gone := s.queueGone(it.Track); gone != "" || current {
+		return gone
+	}
+	switch it.Skip {
+	case "":
+		return ""
+	case player.SkipMadeWithAI:
+		return locales.AiHiddenNote()
+	case player.SkipExplicit:
+		return locales.ExplicitTagHidden()
+	case player.SkipBlocked:
+		return locales.BlockedNote()
+	case player.SkipMusicVideo:
+		return locales.VideosHiddenNote()
+	}
+	return locales.TracksDisliked()
 }
 
 // queueWords is an entry's words, its title and artists as lines fills

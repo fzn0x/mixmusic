@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "MixMusic চালু হওয়ার পর থেকে কোনো গান বাজাতে ব্যর্থ হয়নি।",
   "miniPanelOnComputer": "এই কম্পিউটারে",
   "miniPanelPlace": "{count}টির মধ্যে {place}",
-  "miniPanelPlay": "{title} চালান",
-  "miniPanelPlaying": "{title}, বাজছে",
   "miniPanelSystemDevice": "MixMusic সিস্টেমের ডিফল্ট ডিভাইসে বাজায়।",
   "miniPanelWhy": "কেন বাজানো যায়নি",
   "miniRowClose": "মিনি প্লেয়ার বন্ধ করুন",

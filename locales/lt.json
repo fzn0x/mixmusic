@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Nuo MixMusic paleidimo nė vieno takelio groti nepavyko.",
   "miniPanelOnComputer": "Šiame kompiuteryje",
   "miniPanelPlace": "{place} iš {count}",
-  "miniPanelPlay": "Groti {title}",
-  "miniPanelPlaying": "{title}, groja",
   "miniPanelSystemDevice": "MixMusic groja sistemos numatytuoju įrenginiu.",
   "miniPanelWhy": "Kodėl nepavyko groti",
   "miniRowClose": "Uždaryti mini grotuvą",

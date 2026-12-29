@@ -665,7 +665,7 @@ func TestGlassPageStays(t *testing.T) {
 				break
 			}
 			key := ui.KeyTab
-			if hasFocus(tt).Role == ui.RoleListItem {
+			if isRow(hasFocus(tt)) {
 				key = ui.KeyDown
 			}
 			tt.Key(0, key)

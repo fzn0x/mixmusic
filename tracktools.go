@@ -66,6 +66,14 @@ type trackTool struct {
 	// viewPlays is the version of the library whose plays a view sorted
 	// by plays counted, 0 for the other sorts.
 	viewPlays uint64
+	// listed is what the list shown last was sorted by and searched for.
+	listed listedBy
+}
+
+// listedBy is the sort of a list of tracks, and the search.
+type listedBy struct {
+	sort, query string
+	reverse     bool
 }
 
 // viewOf returns the view of tracks the user's sort and search make, made
@@ -94,19 +102,21 @@ type trackView struct {
 }
 
 // trackTools is the search box and the sort of a list of tracks, which
-// noun names, as the user left them in the list of key. It returns the
-// view of tracks they make, whole until the list has two tracks.
+// noun names, as the user left them in the list of key. list makes the list
+// of the view of tracks they make, whole until the list has two tracks, and
+// makes it again as they change: the box stays as it is, or each letter would
+// close the keyboard of a phone (#1817).
 //
 // They stay pinned under the top bar once the page scrolled past them
 // (pinRow). There, what the user searches or sorts shows from the list's
 // start, under them, and the page keeps the room for them to stay there,
 // however few tracks match.
-func (s *shell) trackTools(key, noun string, tracks []media.Track) trackView {
-	return s.trackToolsWith(key, noun, tracks, trackToolsOptions{})
+func (s *shell) trackTools(key, noun string, tracks []media.Track, list func(trackView)) {
+	s.trackToolsWith(key, noun, tracks, trackToolsOptions{}, list)
 }
 
 // trackToolsWith is trackTools, whose sorts offer what opts does too.
-func (s *shell) trackToolsWith(key, noun string, tracks []media.Track, opts trackToolsOptions) trackView {
+func (s *shell) trackToolsWith(key, noun string, tracks []media.Track, opts trackToolsOptions, list func(trackView)) {
 	k := &s.lk
 	tool := s.tools[key]
 	if tool == nil {
@@ -114,46 +124,64 @@ func (s *shell) trackToolsWith(key, noun string, tracks []media.Track, opts trac
 		s.tools[key] = tool
 	}
 	if len(tracks) < 2 {
-		return viewTracks(tracks, "order", "", nil)
+		list(viewTracks(tracks, "order", "", nil))
+		return
 	}
 	tool.added = opts.added
-	// The lists follow what the user typed and chose.
-	tool.ver.Get()
-	query := tool.text.Get()
-	changed := !tool.viewMade() || tool.viewSort != tool.sort || tool.viewQuery != query || tool.viewReverse != tool.reverse
-	tool.query = query
 	var plays playCounter = s.svc.Collection
 	if opts.plays != nil {
 		plays = opts.plays
 	}
-	view := tool.viewOf(tracks, plays)
+	// view follows what the user typed and chose.
+	view := func() trackView {
+		tool.ver.Get()
+		tool.query = tool.text.Get()
+		return tool.viewOf(tracks, plays)
+	}
 	row, pin := s.pinRow(key + "-tools")
-	row.Style(style.Gap(12), style.When(s.crowded, style.Wrap(true))).Children(func() {
-		s.filterBox(key+"-search", locales.TrackToolsSearchPlaceholder(noun), locales.TrackToolsSearchLabel(noun), tool.text, false, func() { tool.text.Set("") })
-		s.trackSortSelect(key, noun, tool, opts)
-		if strings.TrimSpace(query) != "" {
-			ui.Text(locales.TrackToolsShown(len(view.tracks), len(tracks))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
+	row.Style(style.Gap(12), style.When(func() bool { return s.phone.on || s.crowded() }, style.Wrap(true), style.Align(style.Center))).Children(func() {
+		find := func() {
+			s.filterBox(key+"-search", locales.TrackToolsSearchPlaceholder(noun), locales.TrackToolsSearchLabel(noun), tool.text, false, func() { tool.text.Set("") })
 		}
-	})
-	pg := pin.pg
-	if pin.pinned.Peek() {
-		// The page scrolls from there, and keeps the room for the row to
-		// stay pinned while few tracks match (pageRoom): the view may not
-		// write signals as it is made.
-		ui.Current().Post(func() {
-			if changed {
-				s.scrollOf(pg).ScrollTo(0, pin.at())
-			}
-			if strings.TrimSpace(query) != "" {
-				pg.room.Set(max(pg.room.Peek(), pin.at()+pg.view))
+		if s.phone.on {
+			// From its least width: the sort stays beside it on most phones, and
+			// how many tracks match goes to the next line.
+			ui.Row().Style(style.Grow(1), style.Basis(160), style.MinWidth(160)).Children(find)
+		} else {
+			find()
+		}
+		s.island(func() {
+			tool.ver.Get()
+			s.trackSortSelect(key, noun, tool, opts)
+		})
+		s.island(func() {
+			if s.searching(key) != "" {
+				ui.Text(locales.TrackToolsShown(len(view().tracks), len(tracks))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
 			}
 		})
-	}
-	return view
+	})
+	pg := pin.pg
+	s.island(func() {
+		v := view()
+		by := listedBy{tool.sort, tool.query, tool.reverse}
+		changed := by != tool.listed
+		tool.listed = by
+		if pin.pinned.Peek() {
+			// The page scrolls from there, and keeps the room for the row to
+			// stay pinned while few tracks match (pageRoom): the view may not
+			// write signals as it is made.
+			ui.Current().Post(func() {
+				if changed {
+					s.scrollOf(pg).ScrollTo(0, pin.at())
+				}
+				if strings.TrimSpace(by.query) != "" {
+					pg.room.Set(max(pg.room.Peek(), pin.at()+pg.view))
+				}
+			})
+		}
+		list(v)
+	})
 }
-
-// viewMade reports whether a view was made before.
-func (t *trackTool) viewMade() bool { return t.of != nil }
 
 // trackSortSelect is the menu of the sorts of the list of key, which noun
 // names, as tool has them, and those opts offers: Date added, after the

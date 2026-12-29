@@ -83,8 +83,9 @@ func (s *shell) cachedSection() {
 				s.shuffled(tracks)
 			})
 		})
-		view := s.trackTools("downloads-cached", "list", tracks)
-		s.trackList("downloads-cached", view.tracks, trackListOptions{art: true, album: true, name: locales.DownloadsCachedTitle(),
-			empty: locales.DownloadsCachedNoMatch(s.searching("downloads-cached"))})
+		s.trackTools("downloads-cached", "list", tracks, func(view trackView) {
+			s.trackList("downloads-cached", view.tracks, trackListOptions{art: true, album: true, name: locales.DownloadsCachedTitle(),
+				empty: locales.DownloadsCachedNoMatch(s.searching("downloads-cached"))})
+		})
 	})
 }

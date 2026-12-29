@@ -80,7 +80,7 @@ func TestRemoteModesPage(t *testing.T) {
 	desk.settle(t, func(st player.State) bool { return st.Repeat == player.RepeatOne })
 	click(t, lap, lt, "Mute")
 	desk.settle(t, func(st player.State) bool { return st.Muted })
-	untilBoth(t, desk, dt, lap, lt, "muted there", func() bool { _, ok := lt.Find("Unmute"); return ok })
+	untilBoth(t, desk, dt, lap, lt, "muted there", func() bool { return turnedOn(lt, "Mute") })
 	click(t, lap, lt, "Like")
 	untilBoth(t, desk, dt, lap, lt, "liked there", func() bool {
 		return turnedOn(lt, "Like") && desk.a.IsLiked(testTracks[0].ID)

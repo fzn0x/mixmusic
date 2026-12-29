@@ -291,9 +291,10 @@ type Playback struct {
 	// plays it on from there as it is turned up again: Pause at volume 0
 	// (#1568). It is off at first.
 	PauseAtZero bool `json:"pauseAtZero"`
-	// ReadTracks has the screen reader say each track as it starts, and
-	// ReadLyrics each line of the lyrics as it's sung (#1612): both are off at
-	// first, as speech covers the music.
+	// ReadTracks has the screen reader say each track as it starts (#1612): it
+	// is on at first, as only who runs one hears it (#1822). ReadLyrics has it
+	// say each line of the lyrics as it's sung, and is off at first, as speech
+	// covers the music.
 	ReadTracks bool `json:"readTracks"`
 	ReadLyrics bool `json:"readLyrics"`
 	// Volume is from 0 to 1, firstVolume at first.
@@ -327,6 +328,7 @@ func defaultPlayback() Playback {
 	p.Identify = defaultIdentify()
 	p.Equalizer = defaultEqualizer()
 	p.VolumeCurve = volume.Natural
+	p.ReadTracks = true
 	p.Volume = firstVolume(system)
 	return p
 }

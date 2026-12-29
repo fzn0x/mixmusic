@@ -46,7 +46,7 @@ func TestTogglesReadOnOrOff(t *testing.T) {
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	tt := testerOf(t, s, 1280, 800)
 	show(s, tt, "/library")
-	for _, name := range []string{locales.PlayerShuffle(), locales.PlayerQueue(), s.lyricsTitle(), locales.PlayerLike()} {
+	for _, name := range []string{locales.PlayerShuffle(), locales.PlayerQueue(), s.lyricsTitle(), locales.PlayerLike(), locales.VolumeMute()} {
 		if _, ok := tt.AccessByRole(ui.RoleToggleButton, name); !ok {
 			t.Errorf("%s doesn't read as a toggle", name)
 			continue
@@ -70,7 +70,7 @@ func TestTogglesReadOnOrOff(t *testing.T) {
 		click(t, s, tt, want.name)
 	}
 	// What opens a menu, or does something once, is a button still.
-	for _, name := range []string{locales.PlayerNext(), locales.PlayerPrevious(), locales.VolumeMute()} {
+	for _, name := range []string{locales.PlayerNext(), locales.PlayerPrevious()} {
 		if _, ok := tt.AccessByRole(ui.RoleButton, name); !ok {
 			t.Errorf("%s is no plain button", name)
 		}

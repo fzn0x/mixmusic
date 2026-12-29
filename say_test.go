@@ -36,17 +36,17 @@ func TestSayCommands(t *testing.T) {
 	hears("player.sayPlaying", "Midnight City, M83, 1:01 of 3:31")
 }
 
-// TestScreenReaderSettings switches Read each new track and Read the lyrics as
-// they're sung on, both off at first, which the settings' search finds by a
-// screen reader's name (#1612).
+// TestScreenReaderSettings switches Read each new track off, on at first
+// (#1822), and Read the lyrics as they're sung on, off at first, which the
+// settings' search finds by a screen reader's name (#1612).
 func TestScreenReaderSettings(t *testing.T) {
 	s := newTestShell(t)
 	tt := testerOf(t, s, 1280, 3000)
-	if s.set.ReadTracks || s.set.ReadLyrics {
-		t.Error("the screen reader reads the music at first")
+	if !s.set.ReadTracks || s.set.ReadLyrics {
+		t.Errorf("at first, the screen reader reads each track: %v, and the lyrics: %v", s.set.ReadTracks, s.set.ReadLyrics)
 	}
 	show(s, tt, "/settings/playback")
 	toggle(t, s, tt, locales.SayTracksTitle(), locales.SayTracksAbout())
 	toggle(t, s, tt, locales.SayLyricsTitle(), locales.SayLyricsAbout())
-	until(t, s, tt, "both on", func() bool { set := s.svc.Preferences.Get(); return set.ReadTracks && set.ReadLyrics })
+	until(t, s, tt, "one off and one on", func() bool { set := s.svc.Preferences.Get(); return !set.ReadTracks && set.ReadLyrics })
 }

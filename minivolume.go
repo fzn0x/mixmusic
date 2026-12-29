@@ -25,12 +25,7 @@ const miniVolumeLinger = 400 * time.Millisecond
 // focus leave the button.
 func (s *shell) miniVolume() {
 	c := ui.Current()
-	b := s.wheelVolume(s.untippedIconButtonLive("mini-mute",
-		func() string { name, _ := muteOf(s.play.Get()); return name },
-		func() string { _, label := muteOf(s.play.Get()); return label }, never, 16))
-	b.OnClick(func() {
-		s.p.ToggleMute()
-	})
+	b := s.wheelVolume(s.muteToggle(s.untippedIconButtonLive("mini-mute", s.playerMuteIcon, is(locales.VolumeMute()), never, 16)))
 	open := ui.NewSignal(false)
 	// What holds the slider open: the pointer on the button or the slider,
 	// a drag, and the keyboard's focus on either.

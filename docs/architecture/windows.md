@@ -47,6 +47,13 @@ belongs to its main thread: what finishes elsewhere comes back through
   build all their buttons, unseen, and messages with one stay longer. It
   holds until MixMusic quits. Other programs that read windows set it too, as
   some password managers do on Android.
+- **The seek bar's place** (`voiceoverplace.go`). A screen reader speaks each
+  change of the element that has the focus, so a seek bar with the keyboard's
+  focus doesn't follow the song to one (`tellsPlace`, #1822): it tells its place
+  as the focus or the window comes to it, as the user moves it or seeks, as the
+  song pauses, and as another plays. Without the focus it follows the song, for
+  a reader's own navigation. It stays on as a song loads while it has the focus
+  (`offAsItLoads`), which MyGo takes from what is turned off.
 - **Home's arrangement** (`homelayout.go`, `homeshelves.go`,
   `homeedit.go`). Home's shelves come in groups: the user's own, at once,
   then Spotify's and YouTube Music's, each as its fetch answers, then

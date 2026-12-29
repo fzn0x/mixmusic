@@ -566,8 +566,9 @@ func pulses(st player.State) bool { return st.Buffering || st.Waiting && st.Will
 // progress shows where the track is, and seeks once the user lets go. A
 // live stream shows that it is, in place of a time and a length, and has
 // no seeking; nor has a track that loads, as it can't be paused either,
-// but on a phone or a tablet, a drag the load came in the middle of seeks
-// once it sounds (holdSeek, seekFrame). Of the seek bars that show
+// but where a key steps the bar, and on a phone or a tablet a drag the load
+// came in the middle of: those seek once it sounds (holdSeek, seekFrame). Of
+// the seek bars that show
 // at once, as the player bar's under the now playing sheet's, or beside
 // the Now playing page's, the one pressed holds the seek (s.seekBy).
 func (s *shell) progress() {
@@ -672,7 +673,8 @@ func (s *shell) holdBar(b seekBar, slider func() ui.Element) {
 }
 
 // holdSeek disables seek bar sl while no track plays (none) or the track
-// loads, and takes in the press on it: h keeps what it tells of the press,
+// loads, but with the keyboard's focus on it (offAsItLoads), and takes in the
+// press on it: h keeps what it tells of the press,
 // held and gone follow it for the bar's look. A press that outlives the
 // track it began on drags nothing. On a phone or a tablet, the finger that
 // drags it keeps it:
@@ -700,11 +702,12 @@ func (s *shell) holdSeek(sl, around ui.Element, h *seekHold, held, gone *ui.Sign
 	c := ui.Current()
 	at := s.seekSig()
 	remoteLeaves(sl, false)
+	off := offAsItLoads(sl, loading.Get)
 	sl.Disabled(func() bool {
 		if onPhone {
-			return none.Get() || gone.Get() || loading.Get() && !held.Get()
+			return none.Get() || gone.Get() || off() && !held.Get()
 		}
-		return none.Get() || loading.Get() || gone.Get()
+		return none.Get() || off() || gone.Get()
 	})
 	// end ends the press, let go of or not.
 	end := func(letGo bool) {
@@ -804,9 +807,16 @@ func (s *shell) holdSeek(sl, around ui.Element, h *seekHold, held, gone *ui.Sign
 			s.moveLoop(at.Peek())
 		case s.seekBy == nil && !none.Peek():
 			// The keys' steps, on a bar no press holds.
-			s.p.Seek(time.Duration(at.Peek() * float64(time.Second)))
+			s.stepSeek()
 		}
 	})
+}
+
+// stepSeek seeks where a key stepped a seek bar, or once the track that loads
+// sounds.
+func (s *shell) stepSeek() {
+	cur, ok := s.st.Current()
+	s.letGoSeek(cur, ok, false, true)
 }
 
 // letGoSeek ends the seek of the bar that held it, let go of: it seeks
@@ -815,15 +825,16 @@ func (s *shell) holdSeek(sl, around ui.Element, h *seekHold, held, gone *ui.Sign
 // a tablet when the sheet or the page took the finger, which went up or
 // down from the bar at first (#1222): the bar went to where the finger
 // landed, and goes back to where the track is (letGo): a paused one tells no
-// new position that would bring it there. Let go there while the track loads,
-// the bar holds where it was let go until the track sounds (seekFrame): the
-// player moves no track that loads.
+// new position that would bring it there. Nor does a mouse's press seek that the
+// track, loading again, cut off. Let go there while the track loads,
+// or stepped by a key, the bar holds where it was let go until the track sounds
+// (seekFrame): the player moves no track that loads.
 func (s *shell) letGoSeek(cur player.Item, ok, ended, letGo bool) {
 	s.seekBy, s.seeking = nil, false
 	switch {
-	case ended || !ok || onPhone && !letGo:
+	case ended || !ok || (onPhone || s.st.Loading) && !letGo:
 		s.seekSig().Set(s.pos.Peek().Seconds())
-	case onPhone && s.st.Loading:
+	case s.st.Loading:
 		s.seeking, s.seekLoad, s.seekAt = true, cur.UID, s.st.Position
 	default:
 		s.p.Seek(time.Duration(s.seekSig().Peek() * float64(time.Second)))
@@ -844,6 +855,9 @@ func (s *shell) seekFrame() {
 	switch {
 	case !ok || cur.UID != s.seekLoad || s.st.Error != "" || s.st.Live || off < -seekStray || off > 3*seekStray:
 		s.seekLoad, s.seeking = "", false
+		// Which may be where the bar thinks it is already, as one that failed at
+		// its start: it tells no new position.
+		s.seekSig().Set(s.st.Position.Seconds())
 	case !s.st.Loading:
 		s.seekLoad, s.seeking = "", false
 		s.p.Seek(time.Duration(s.seekSig().Peek() * float64(time.Second)))
@@ -1041,12 +1055,7 @@ func (s *shell) volumeControl() {
 		box.Style(style.Width(32), style.MinWidth(32))
 	}
 	s.wheelVolume(box).Children(func() {
-		s.iconButtonLive("mute",
-			func() string { name, _ := muteOf(s.play.Get()); return name },
-			func() string { _, label := muteOf(s.play.Get()); return label },
-			never, 18).OnClick(func() {
-			s.p.ToggleMute()
-		})
+		s.muteToggle(s.iconButtonLive("mute", s.playerMuteIcon, is(locales.VolumeMute()), never, 18))
 		if slider {
 			s.slider(vol, 0, 1, style.Grow(1)).Key("volume").Style(style.Grow(1), style.MinWidth(0)).KeepFocus().Label(locales.PlayerVolume()).Value(func() string { return percentOf(vol.Get()) }).OnChange(func() {
 				s.p.SetVolume(vol.Peek())

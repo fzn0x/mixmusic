@@ -623,14 +623,26 @@ func (n *notch) progress(t media.Track) {
 			}
 			return clock(time.Duration(at.Get() * float64(time.Second)))
 		})
-		seek := ui.SliderBase(at, 0, func() float64 { return max(dur.Get().Seconds(), 1) }).Key("notch-seek").Style(style.Grow(1), style.MinWidth(0), style.Height(14), style.Padding(0, 4, 0, 4)).
-			Label(locales.PlayerSeek()).Value(func() string {
+		most := func() float64 { return max(dur.Get().Seconds(), 1) }
+		seek := s.tellsPlace(ui.SliderBase(at, 0, most).Key("notch-seek").Style(style.Grow(1), style.MinWidth(0), style.Height(14), style.Padding(0, 4, 0, 4)).
+			Label(locales.PlayerSeek()), at, most, func(at float64) string {
 			if live.Get() {
 				return locales.PlayerLive()
 			}
-			return seekWords(at.Get(), dur.Get())
-		}).Disabled(func() bool { return live.Get() || s.play.Get().Loading })
+			return seekWords(at, dur.Get())
+		})
+		off := offAsItLoads(seek, func() bool { return s.play.Get().Loading })
+		seek.Disabled(func() bool { return live.Get() || off() })
 		n.keyed(seek)
+		// let seeks where the bar was let go or stepped, but not a track that
+		// loads, which stays where it is.
+		let := func() {
+			if s.st.Loading {
+				at.Set(s.pos.Peek().Seconds())
+				return
+			}
+			s.p.Seek(time.Duration(at.Peek() * float64(time.Second)))
+		}
 		seek.OnPointer(func(ev ui.PointerEvent) {
 			switch ev.Kind {
 			case ui.PointerPress:
@@ -644,13 +656,13 @@ func (n *notch) progress(t media.Track) {
 				}
 				held.Set(false)
 				n.seeking = false
-				s.p.Seek(time.Duration(at.Peek() * float64(time.Second)))
+				let()
 			}
 		})
 		// The keys step it, with no press on it.
 		seek.OnChange(func() {
 			if !held.Peek() {
-				s.p.Seek(time.Duration(at.Peek() * float64(time.Second)))
+				let()
 			}
 		})
 		seek.OnFocus(func(bool) { thumbKeys.Set(seek.FocusVisible()) })

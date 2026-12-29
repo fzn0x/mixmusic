@@ -295,7 +295,7 @@ See [translating lyrics](lyrics.md#translate).
 
 See [what your screen reader says](playing-music.md#what-your-screen-reader-says).
 
-- **Read each new track**, off at first: says the title and the artists of each song as it starts.
+- **Read each new track**, on at first: says the title and the artists of each song as it starts. Only a screen reader hears of it.
 - **Read the lyrics as they're sung**, off at first: says each line of the lyrics as it comes.
 
 #### Offline cache

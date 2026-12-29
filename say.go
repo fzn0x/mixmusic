@@ -2,8 +2,8 @@ package main
 
 // What the user's screen reader says (#1612, internal/app/say.go): the commands
 // Say what's playing and Say this line of the lyrics, and, in Settings ›
-// Playback › Screen reader, Read each new track and Read the lyrics as they're
-// sung, both off at first, as speech covers the music.
+// Playback › Screen reader, Read each new track, on at first, and Read the lyrics
+// as they're sung, off at first, as speech covers the music.
 
 import (
 	"github.com/egoist/mygo/ui"

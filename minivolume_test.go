@@ -24,12 +24,16 @@ func TestMiniVolume(t *testing.T) {
 	if _, ok := mini.Find("Volume"); ok {
 		t.Error("the mini player's volume slider shows before the pointer came")
 	}
-	click(t, s, mini, "Mute")
-	s.settle(t, func(st player.State) bool { return st.Muted })
-	mini.Frame()
-	click(t, s, mini, "Unmute")
+	// One name both ways, on or off (#1822).
+	for _, muted := range []bool{true, false} {
+		click(t, s, mini, "Mute")
+		s.settle(t, func(st player.State) bool { return st.Muted == muted })
+		mini.Frame()
+		if turnedOn(mini, "Mute") != muted {
+			t.Errorf("muted %v, Mute reads as on: %v", muted, !muted)
+		}
+	}
 	s.settle(t, volumeNear(0.5))
-	mini.Frame()
 
 	b, ok := mini.Find("Mute")
 	if !ok {

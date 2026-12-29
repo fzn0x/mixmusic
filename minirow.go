@@ -145,8 +145,7 @@ func (s *shell) miniHiddenItems(m *ui.Menu) {
 	}
 	if !r.shows(miniMute) {
 		hid = true
-		_, label := muteOf(s.st)
-		m.Item(label).OnClick(func() {
+		m.Item(locales.VolumeMute()).Checked(s.st.Muted).OnClick(func() {
 			s.p.ToggleMute()
 		})
 	}

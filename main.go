@@ -1,5 +1,7 @@
-// Command mixmusic is a desktop music player that brings Spotify and
-// YouTube Music together in one customizable interface.
+// Command mixmusic is a music player for macOS, Windows, Linux, Android,
+// iPhone and iPad. It plays Spotify, YouTube Music, the user's own files and
+// music server, podcasts and internet radio from one search, one queue and
+// one library.
 package main
 
 import (

@@ -15,7 +15,7 @@ import (
 // asked for.
 func spotifyPage(t *testing.T, secure bool, granted []string) *sobek.Runtime {
 	t.Helper()
-	src, err := os.ReadFile("public/spotify.html")
+	src, err := os.ReadFile("../public/spotify.html")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -489,7 +489,7 @@ func TestRenderColorFiles(t *testing.T) {
 		{"pywal-aurora", "pywal-3.8.json", "aurora"}, {"pywal-light-greenroom", "pywal-light.json", "greenroom"},
 		{"matugen-mochi", "matugen-4.2.json", "mochi"}, {"matugen-terminal", "matugen-4.2.json", "terminal"},
 	} {
-		path, err := filepath.Abs(filepath.Join("internal", "colorfile", "testdata", c.file))
+		path, err := filepath.Abs(filepath.Join("..", "internal", "colorfile", "testdata", c.file))
 		if err != nil {
 			t.Fatal(err)
 		}

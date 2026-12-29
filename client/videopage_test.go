@@ -13,7 +13,7 @@ import (
 // decodes what it gives into out.
 func pageLogic(t *testing.T) func(expr string, out any) {
 	t.Helper()
-	src, err := os.ReadFile("public/video.js")
+	src, err := os.ReadFile("../public/video.js")
 	if err != nil {
 		t.Fatal(err)
 	}

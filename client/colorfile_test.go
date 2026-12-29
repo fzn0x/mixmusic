@@ -23,7 +23,7 @@ var colorFiles = []string{"pywal-3.8.json", "pywal-light.json", "pywal-3.3.0-win
 
 func testColors(t testing.TB, name string) colorfile.Colors {
 	t.Helper()
-	c, _, err := colorfile.Read(filepath.Join("internal", "colorfile", "testdata", name))
+	c, _, err := colorfile.Read(filepath.Join("..", "internal", "colorfile", "testdata", name))
 	if err != nil {
 		t.Fatalf("%s: %v", name, err)
 	}
@@ -338,7 +338,7 @@ func TestColorFileSettings(t *testing.T) {
 	if err := os.WriteFile(broken, []byte(`{"special": {`), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	data, err := os.ReadFile(filepath.Join("internal", "colorfile", "testdata", "pywal-3.8.json"))
+	data, err := os.ReadFile(filepath.Join("..", "internal", "colorfile", "testdata", "pywal-3.8.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -433,7 +433,7 @@ func TestColorFileSettingsViewed(t *testing.T) {
 	t.Setenv("PYWAL_CACHE_DIR", t.TempDir())
 	s := newTestShell(t)
 	tt := testerOf(t, s, 1280, 3000)
-	file := filepath.Join("internal", "colorfile", "testdata", "pywal-light.json")
+	file := filepath.Join("..", "internal", "colorfile", "testdata", "pywal-light.json")
 	abs, err := filepath.Abs(file)
 	if err != nil {
 		t.Fatal(err)

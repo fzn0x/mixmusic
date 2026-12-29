@@ -86,7 +86,7 @@ type Options struct {
 	// LastCrash is the crash report of the run before, when it crashed.
 	LastCrash string
 	// Interface opens the main window, hidden when asked, and Mini the
-	// mini player: windows that MyGo draws, of the root package.
+	// mini player: windows that MyGo draws, of package client.
 	Interface func(a *App, hidden bool) *mygo.Window
 	Mini      func(a *App) *mygo.Window
 	// MiniOnPhone reports whether a phone or tablet shows the mini player

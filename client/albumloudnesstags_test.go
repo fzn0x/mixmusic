@@ -20,7 +20,7 @@ import (
 // none is left to write.
 func TestAlbumWritesLoudnessTags(t *testing.T) {
 	s, music := computerShell(t, settings.LayoutTiles, "mix")
-	data, err := os.ReadFile(filepath.Join("ogg", "testdata", "tone.opus"))
+	data, err := os.ReadFile(filepath.Join("..", "ogg", "testdata", "tone.opus"))
 	if err != nil {
 		t.Fatal(err)
 	}

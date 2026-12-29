@@ -61,7 +61,7 @@ in
   proxyVendor = true;
   vendorHash = "sha256-YTfyfPrxOQy+nqudxwntJkQvOHgtYrVlAFloJ/ac+M0=";
 
-  subPackages = [ "." ];
+  subPackages = [ "client" ];
   env.CGO_ENABLED = "0";
   ldflags = [
     "-s"
@@ -84,7 +84,9 @@ in
     gappsWrapperArgs+=(--prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath runtimeLibraries}")
   '';
 
+  # Go names the program after its folder.
   postInstall = ''
+    mv $out/bin/client $out/bin/mixmusic
     install -Dm644 brand/icon.png $out/share/pixmaps/mixmusic.png
   '';
 

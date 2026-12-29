@@ -284,7 +284,7 @@ func TestLargeTextWholeWords(t *testing.T) {
 func TestLargeTextTallFace(t *testing.T) {
 	registerFonts()
 	const tall = "MixMusic Test Taller"
-	data, err := os.ReadFile("fonts/selawk.ttf")
+	data, err := os.ReadFile("../fonts/selawk.ttf")
 	if err != nil {
 		t.Fatal(err)
 	}

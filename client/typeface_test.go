@@ -105,7 +105,7 @@ func TestChooseFontFile(t *testing.T) {
 	registerFonts()
 	s := newTestShell(t)
 	src := filepath.Join(t.TempDir(), "Round.ttf")
-	b, err := os.ReadFile("fonts/quicksand-regular.ttf")
+	b, err := os.ReadFile("../fonts/quicksand-regular.ttf")
 	if err != nil {
 		t.Fatal(err)
 	}

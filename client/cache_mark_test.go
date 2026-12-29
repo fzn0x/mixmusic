@@ -89,7 +89,7 @@ func TestCacheMarkStates(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(cacheDir, "audio"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	audio, err := os.ReadFile(filepath.Join("webm", "testdata", "stereo-cues-front.webm"))
+	audio, err := os.ReadFile(filepath.Join("..", "webm", "testdata", "stereo-cues-front.webm"))
 	if err != nil {
 		t.Fatal(err)
 	}

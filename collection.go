@@ -435,55 +435,56 @@ func (s *shell) playlistBody(id string) {
 		if plays {
 			tools.plays = shownPlays(tracks)
 		}
-		view := s.trackToolsWith(key, noun, tracks, tools)
-		empty := locales.CollectionPlaylistEmpty()
-		switch {
-		case s.searching(key) != "" && local:
-			empty = locales.CollectionMixNoMatch(s.searching(key))
-		case s.searching(key) != "":
-			empty = locales.CollectionPlaylistNoMatch(s.searching(key))
-		case local:
-			empty = locales.CollectionMixEmpty()
-		}
-		o := trackListOptions{art: true, album: true, plays: plays, name: locales.TracksOf(p.Title), empty: empty}
-		switch {
-		case local:
-			o.menu = func(m *ui.Menu, i int, t media.Track) {
-				m.Separator()
-				m.Item(locales.CollectionRemoveFromMix()).OnClick(func() {
-					// The list shown may be sorted or searched: the mix's own
-					// place of the track is what goes.
-					if err := s.svc.Collection.RemoveFromPlaylist(p.ID, view.indices[i]); err != nil {
-						s.tell(noticeOf(err))
-					}
-					s.forget(key)
-				})
+		s.trackToolsWith(key, noun, tracks, tools, func(view trackView) {
+			empty := locales.CollectionPlaylistEmpty()
+			switch {
+			case s.searching(key) != "" && local:
+				empty = locales.CollectionMixNoMatch(s.searching(key))
+			case s.searching(key) != "":
+				empty = locales.CollectionPlaylistNoMatch(s.searching(key))
+			case local:
+				empty = locales.CollectionMixEmpty()
 			}
-		case p.Source == media.SourceYouTube && p.Editable && s.signedIn(media.SourceYouTube):
-			o.menu = func(m *ui.Menu, i int, t media.Track) {
-				// A collaborator takes out the tracks they added alone.
-				if p.Collaborative && !p.Mine && !t.Removable {
-					return
-				}
-				m.Separator()
-				m.Item(locales.CollectionRemoveFromPlaylist()).OnClick(func() {
-					s.edit(key, func(ctx context.Context) error {
-						if err := s.svc.Collection.RemoveFromYouTubePlaylist(ctx, p.ID, t); err != nil {
-							return err
+			o := trackListOptions{art: true, album: true, plays: plays, name: locales.TracksOf(p.Title), empty: empty}
+			switch {
+			case local:
+				o.menu = func(m *ui.Menu, i int, t media.Track) {
+					m.Separator()
+					m.Item(locales.CollectionRemoveFromMix()).OnClick(func() {
+						// The list shown may be sorted or searched: the mix's own
+						// place of the track is what goes.
+						if err := s.svc.Collection.RemoveFromPlaylist(p.ID, view.indices[i]); err != nil {
+							s.tell(noticeOf(err))
 						}
-						s.update(func() { s.tell(notice(locales.CollectionRemovedFrom(t.Title, p.Title))) })
-						return nil
+						s.forget(key)
 					})
-				})
+				}
+			case p.Source == media.SourceYouTube && p.Editable && s.signedIn(media.SourceYouTube):
+				o.menu = func(m *ui.Menu, i int, t media.Track) {
+					// A collaborator takes out the tracks they added alone.
+					if p.Collaborative && !p.Mine && !t.Removable {
+						return
+					}
+					m.Separator()
+					m.Item(locales.CollectionRemoveFromPlaylist()).OnClick(func() {
+						s.edit(key, func(ctx context.Context) error {
+							if err := s.svc.Collection.RemoveFromYouTubePlaylist(ctx, p.ID, t); err != nil {
+								return err
+							}
+							s.update(func() { s.tell(notice(locales.CollectionRemovedFrom(t.Title, p.Title))) })
+							return nil
+						})
+					})
+				}
 			}
-		}
-		o.move = s.playlistMove(key, r, p)
-		// A playlist whose first page was empty may have more: the line
-		// above says they load.
-		if len(tracks) > 0 || !r.reading {
-			s.trackList("playlist", view.tracks, o)
-		}
-		s.playlistSuggestions(key, p)
+			o.move = s.playlistMove(key, r, p)
+			// A playlist whose first page was empty may have more: the line
+			// above says they load.
+			if len(tracks) > 0 || !r.reading {
+				s.trackList("playlist", view.tracks, o)
+			}
+			s.playlistSuggestions(key, p)
+		})
 	}
 }
 

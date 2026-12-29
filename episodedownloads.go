@@ -64,9 +64,10 @@ func (s *shell) downloadedEpisodesSection() {
 		return
 	}
 	s.sectionTitle(locales.DownloadsPodcastsTitle())
-	view := s.trackToolsWith("downloaded-episodes", "list", episodes, trackToolsOptions{episodes: true, reverse: true})
-	ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
-		s.episodeList("downloaded-episodes-list", view.tracks, episodeListOptions{show: true, name: locales.DownloadsPodcastsTitle(), empty: locales.DownloadsNoMatch(s.searching("downloaded-episodes"))})
+	s.trackToolsWith("downloaded-episodes", "list", episodes, trackToolsOptions{episodes: true, reverse: true}, func(view trackView) {
+		ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
+			s.episodeList("downloaded-episodes-list", view.tracks, episodeListOptions{show: true, name: locales.DownloadsPodcastsTitle(), empty: locales.DownloadsNoMatch(s.searching("downloaded-episodes"))})
+		})
 	})
 }
 

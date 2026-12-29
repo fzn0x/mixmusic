@@ -707,7 +707,7 @@ func (s *shell) downloadsLibrary() {
 		st := s.kept.Status()
 		return shown{version: s.kept.Version(), hold: st.Hold, problem: st.Problem, paused: st.Paused, waiting: st.Waiting, done: st.BatchDone}
 	}, func(shown) {
-		// The list's filter and sort, and the settings, make it again too.
+		// The settings make it again too.
 		s.inPage(pg, func() { s.island(s.downloadsPage) })
 	})
 }
@@ -772,12 +772,13 @@ func (s *shell) downloadsPage() {
 			})
 		})
 	}
-	view := s.trackTools("downloads", "list", tracks)
-	empty := locales.DownloadsNothingHere()
-	if q := s.searching("downloads"); q != "" {
-		empty = locales.DownloadsNoMatch(q)
-	}
-	s.trackList("downloads", view.tracks, trackListOptions{art: true, album: true, where: s.keptQuality, name: title, empty: empty})
+	s.trackTools("downloads", "list", tracks, func(view trackView) {
+		empty := locales.DownloadsNothingHere()
+		if q := s.searching("downloads"); q != "" {
+			empty = locales.DownloadsNoMatch(q)
+		}
+		s.trackList("downloads", view.tracks, trackListOptions{art: true, album: true, where: s.keptQuality, name: title, empty: empty})
+	})
 	if st.Tracks > 0 {
 		ui.Row().Style(style.Margin(32, 0, 0)).Children(func() {
 			s.button("downloads-remove-all", locales.DownloadsRemoveAll(), false).OnClick(func() {

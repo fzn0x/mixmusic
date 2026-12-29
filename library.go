@@ -201,9 +201,10 @@ func (s *shell) likedSongs() {
 		return
 	}
 	s.likedHead(liked)
-	view := s.trackTools("liked", "list", liked)
-	s.trackList("liked", view.tracks, trackListOptions{art: true, album: true, name: locales.RailLikedSongs(),
-		empty: locales.LibraryNoLikedMatch(s.searching("liked"))})
+	s.trackTools("liked", "list", liked, func(view trackView) {
+		s.trackList("liked", view.tracks, trackListOptions{art: true, album: true, name: locales.RailLikedSongs(),
+			empty: locales.LibraryNoLikedMatch(s.searching("liked"))})
+	})
 }
 
 // likedHead plays, shuffles and downloads the liked songs, as a
@@ -231,9 +232,10 @@ func (s *shell) likedHead(liked []media.Track) {
 // dislikedSongs lists the songs the user dislikes, whose menus take the
 // dislike back.
 func (s *shell) dislikedSongs(disliked []media.Track) {
-	view := s.trackTools("disliked", "list", disliked)
-	s.trackList("disliked", view.tracks, trackListOptions{art: true, album: true, name: locales.LibraryDisliked(),
-		empty: locales.LibraryNoDislikedMatch(s.searching("disliked"))})
+	s.trackTools("disliked", "list", disliked, func(view trackView) {
+		s.trackList("disliked", view.tracks, trackListOptions{art: true, album: true, name: locales.LibraryDisliked(),
+			empty: locales.LibraryNoDislikedMatch(s.searching("disliked"))})
+	})
 }
 
 // newMixTile is a tile that runs onClick, to make a new mix: a flat tile

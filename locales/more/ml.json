@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "MixMusic ആരംഭിച്ചതിന് ശേഷം ഒരു പാട്ടും പ്ലേ ചെയ്യാതിരുന്നിട്ടില്ല.",
   "miniPanelOnComputer": "ഈ കമ്പ്യൂട്ടറിൽ",
   "miniPanelPlace": "{count}-ൽ {place}",
-  "miniPanelPlay": "{title} പ്ലേ ചെയ്യുക",
-  "miniPanelPlaying": "{title}, പ്ലേ ചെയ്യുന്നു",
   "miniPanelSystemDevice": "MixMusic സിസ്റ്റത്തിന്റെ ഡിഫോൾട്ട് ഉപകരണത്തിൽ പ്ലേ ചെയ്യുന്നു.",
   "miniPanelWhy": "എന്തുകൊണ്ട് പ്ലേ ചെയ്യാനായില്ല",
   "miniRowClose": "മിനി പ്ലെയർ അടയ്ക്കുക",

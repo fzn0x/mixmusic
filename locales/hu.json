@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "A MixMusic indulása óta egyetlen szám lejátszása sem hiúsult meg.",
   "miniPanelOnComputer": "Ezen a számítógépen",
   "miniPanelPlace": "{place} / {count}",
-  "miniPanelPlay": "{title} lejátszása",
-  "miniPanelPlaying": "{title}, szól",
   "miniPanelSystemDevice": "A MixMusic a rendszer alapértelmezett eszközén játszik.",
   "miniPanelWhy": "Miért nem szólt",
   "miniRowClose": "A minilejátszó bezárása",

@@ -48,8 +48,9 @@ You can [fill in a row](#help-test).
 4. **Play a song.** Press <kbd>Ctrl</kbd> <kbd>F</kbd> (<kbd>⌘</kbd>
    <kbd>F</kbd> on macOS), type its name and press <kbd>Enter</kbd>. Then
    <kbd>Tab</kbd> to the songs, and press <kbd>Enter</kbd> on one.
-5. **Pause it** with <kbd>Space</kbd> while the focus isn't on a button or in a
-   text field, or with the media keys from anywhere.
+5. **Pause it** with <kbd>Space</kbd>, on a song in a list too, but not while
+   the focus is on another button or in a text field. The media keys do it from
+   anywhere.
 
 The command palette, <kbd>Ctrl</kbd> <kbd>K</kbd> (<kbd>⌘</kbd> <kbd>K</kbd>),
 finds every command by its name: type a few letters, go through the list with
@@ -71,6 +72,7 @@ that of <kbd>Alt</kbd>.
 | <kbd>↑</kbd>, <kbd>↓</kbd> in a list of songs | The song before, or the next: the list is one stop of <kbd>Tab</kbd> |
 | <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, <kbd>Home</kbd>, <kbd>End</kbd> in a list | By a screen of songs, or to the first or the last |
 | <kbd>Enter</kbd> on a song | Plays it |
+| <kbd>Space</kbd> on a song | Pauses what plays, or plays on. In the mini player's queue, it plays the song |
 | The menu key or <kbd>Shift</kbd> <kbd>F10</kbd> on a song | Its menu |
 | <kbd>→</kbd>, <kbd>←</kbd> on a song | On to its buttons, and back |
 | <kbd>Shift</kbd> <kbd>Enter</kbd>, <kbd>Alt</kbd> <kbd>Enter</kbd> on a song | Adds it to the queue, or plays it next |
@@ -103,8 +105,12 @@ Playback › Screen reader read each new track, and the lyrics as they're sung.
 
 - **NVDA and JAWS, on Windows.** Go through MixMusic with <kbd>Tab</kbd> and the
   arrow keys. The keys of [Keys worth knowing](#keys-worth-knowing) go to
-  MixMusic as they are. In NVDA, object navigation reaches the text between the
-  controls.
+  MixMusic as they are. Each song in a list is a button named by its title and
+  its artists. In NVDA, object navigation reaches the text between the controls,
+  and, one step out of a song's button, all that its row shows. NVDA's own keys
+  for a web page, as <kbd>H</kbd> for the next heading and <kbd>B</kbd> for the
+  next button, work in web pages and in a few apps it knows, and MixMusic isn't
+  one of them.
 - **Narrator, on Windows.** <kbd>Ctrl</kbd> <kbd>⊞ Win</kbd> <kbd>Enter</kbd>
   starts it, and stops it. In its
   [scan mode](https://support.microsoft.com/en-us/accessibility/windows/narrator/chapter-3-using-scan-mode),

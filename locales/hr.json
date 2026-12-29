@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Nijedna skladba nije se pokvarila otkako je MixMusic pokrenut.",
   "miniPanelOnComputer": "Na ovom računalu",
   "miniPanelPlace": "{place} od {count}",
-  "miniPanelPlay": "Reproduciraj {title}",
-  "miniPanelPlaying": "{title}, svira",
   "miniPanelSystemDevice": "MixMusic svira na zadanom uređaju sustava.",
   "miniPanelWhy": "Zašto nije moglo svirati",
   "miniRowClose": "Zatvori mini player",

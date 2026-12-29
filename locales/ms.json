@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Tiada lagu yang gagal dimainkan sejak MixMusic bermula.",
   "miniPanelOnComputer": "Pada komputer ini",
   "miniPanelPlace": "{place} daripada {count}",
-  "miniPanelPlay": "Main {title}",
-  "miniPanelPlaying": "{title}, sedang dimainkan",
   "miniPanelSystemDevice": "MixMusic memainkan audio pada peranti lalai sistem.",
   "miniPanelWhy": "Sebab ia tidak dapat dimainkan",
   "miniRowClose": "Tutup pemain mini",

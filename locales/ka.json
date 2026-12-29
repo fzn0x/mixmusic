@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "MixMusic-ის გაშვების შემდეგ არცერთი ტრეკის დაკვრა არ ჩაშლილა.",
   "miniPanelOnComputer": "ამ კომპიუტერზე",
   "miniPanelPlace": "{place} / {count}",
-  "miniPanelPlay": "დაკვრა: {title}",
-  "miniPanelPlaying": "{title}, უკრავს",
   "miniPanelSystemDevice": "MixMusic სისტემის ნაგულისხმევ მოწყობილობაზე უკრავს.",
   "miniPanelWhy": "რატომ ვერ დაიკრა",
   "miniRowClose": "მინი-ფლეერის დახურვა",

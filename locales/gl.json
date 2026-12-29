@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Ningunha canción deixou de reproducirse desde que MixMusic se iniciou.",
   "miniPanelOnComputer": "Neste ordenador",
   "miniPanelPlace": "{place} de {count}",
-  "miniPanelPlay": "Reproducir {title}",
-  "miniPanelPlaying": "{title}, reproducindo",
   "miniPanelSystemDevice": "MixMusic reprodúcese no dispositivo predeterminado do sistema.",
   "miniPanelWhy": "Por que non se puido reproducir",
   "miniRowClose": "Pechar o minirreprodutor",

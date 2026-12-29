@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Mikään kappale ei ole jäänyt soimatta MixMusicin käynnistyksen jälkeen.",
   "miniPanelOnComputer": "Tällä tietokoneella",
   "miniPanelPlace": "{place} / {count}",
-  "miniPanelPlay": "Toista {title}",
-  "miniPanelPlaying": "{title}, soi",
   "miniPanelSystemDevice": "MixMusic toistaa järjestelmän oletuslaitteella.",
   "miniPanelWhy": "Miksi se ei soinut",
   "miniRowClose": "Sulje minisoitin",

@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "MixMusic ආරම්භ වූ දා සිට කිසිදු ගීතයක් වාදනය වීමට අසමත් වී නැත.",
   "miniPanelOnComputer": "මෙම පරිගණකයේ",
   "miniPanelPlace": "{count}න් {place}",
-  "miniPanelPlay": "{title} වාදනය කරන්න",
-  "miniPanelPlaying": "{title}, වාදනය වේ",
   "miniPanelSystemDevice": "MixMusic පද්ධතියේ පෙරනිමි උපාංගයේ වාදනය කරයි.",
   "miniPanelWhy": "එය වාදනය කළ නොහැකි වූයේ ඇයි",
   "miniRowClose": "කුඩා වාදකය වසන්න",

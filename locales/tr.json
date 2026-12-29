@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "MixMusic başladığından beri çalınamayan parça yok.",
   "miniPanelOnComputer": "Bu bilgisayarda",
   "miniPanelPlace": "{place} / {count}",
-  "miniPanelPlay": "{title} çal",
-  "miniPanelPlaying": "{title}, çalıyor",
   "miniPanelSystemDevice": "MixMusic sistemin varsayılan cihazında çalar.",
   "miniPanelWhy": "Neden çalınamadı",
   "miniRowClose": "Mini oynatıcıyı kapat",

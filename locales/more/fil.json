@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Walang track na hindi napatugtog mula nang magsimula ang MixMusic.",
   "miniPanelOnComputer": "Sa computer na ito",
   "miniPanelPlace": "{place} sa {count}",
-  "miniPanelPlay": "I-play ang {title}",
-  "miniPanelPlaying": "{title}, tumutugtog",
   "miniPanelSystemDevice": "Nagpe-play ang MixMusic sa default na device ng system.",
   "miniPanelWhy": "Bakit hindi ito napatugtog",
   "miniRowClose": "Isara ang mini player",

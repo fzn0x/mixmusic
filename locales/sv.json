@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Ingen låt har misslyckats med att spelas sedan MixMusic startade.",
   "miniPanelOnComputer": "På den här datorn",
   "miniPanelPlace": "{place} av {count}",
-  "miniPanelPlay": "Spela {title}",
-  "miniPanelPlaying": "{title}, spelas",
   "miniPanelSystemDevice": "MixMusic spelar på systemets standardenhet.",
   "miniPanelWhy": "Varför den inte gick att spela",
   "miniRowClose": "Stäng minispelaren",

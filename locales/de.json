@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Seit dem Start von MixMusic konnte kein Titel nicht gespielt werden.",
   "miniPanelOnComputer": "Auf diesem Computer",
   "miniPanelPlace": "{place} von {count}",
-  "miniPanelPlay": "{title} abspielen",
-  "miniPanelPlaying": "{title}, wird abgespielt",
   "miniPanelSystemDevice": "MixMusic spielt auf dem Standardgerät des Systems.",
   "miniPanelWhy": "Warum es nicht spielen konnte",
   "miniRowClose": "Mini-Player schließen",

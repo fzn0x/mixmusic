@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "MixMusicの起動後に再生できなかった曲はありません。",
   "miniPanelOnComputer": "このコンピューター",
   "miniPanelPlace": "{count}件中{place}件目",
-  "miniPanelPlay": "{title}を再生",
-  "miniPanelPlaying": "{title}、再生中",
   "miniPanelSystemDevice": "MixMusicはシステムの既定のデバイスで再生します。",
   "miniPanelWhy": "再生できなかった理由",
   "miniRowClose": "ミニプレーヤーを閉じる",

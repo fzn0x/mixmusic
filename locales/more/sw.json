@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Hakuna wimbo ulioshindwa kucheza tangu MixMusic ilipoanza.",
   "miniPanelOnComputer": "Kwenye kompyuta hii",
   "miniPanelPlace": "{place} kati ya {count}",
-  "miniPanelPlay": "Cheza {title}",
-  "miniPanelPlaying": "{title}, inacheza",
   "miniPanelSystemDevice": "MixMusic hucheza kwenye kifaa chaguomsingi cha mfumo.",
   "miniPanelWhy": "Kwa nini haikuweza kucheza",
   "miniRowClose": "Funga kicheza kidogo",

@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "لم يتعذّر تشغيل أي أغنية منذ بدء MixMusic.",
   "miniPanelOnComputer": "على هذا الكمبيوتر",
   "miniPanelPlace": "{place} من {count}",
-  "miniPanelPlay": "تشغيل {title}",
-  "miniPanelPlaying": "{title}، قيد التشغيل",
   "miniPanelSystemDevice": "يُشغّل MixMusic الصوت على الجهاز الافتراضي للنظام.",
   "miniPanelWhy": "لماذا تعذّر التشغيل",
   "miniRowClose": "إغلاق المشغّل المصغّر",

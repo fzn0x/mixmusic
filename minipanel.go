@@ -449,17 +449,23 @@ func (s *shell) miniQueue() {
 			return uids
 		}, miniQueueRow)
 		list := ui.List(entries.Get, func(e miniEntry) string { return e.uid }, func(e miniEntry, r ui.ListRow) {
-			n.row(s.miniQueueEntry(r.Element(), e), e.uid, r.Index)
+			b := s.miniQueueEntry(r.Element(), e)
+			ui.Effect(func() {
+				es := entries.Get()
+				b.PositionInSet(slices.IndexFunc(es, func(x miniEntry) bool { return x.uid == e.uid })+1, len(es))
+			})
+			n.row(b, e.uid, r.Index)
 		})
 		list.Key("mini-queue").Style(style.Grow(1), style.MinHeight(0), style.Padding(0, 4, 6)).Label(locales.RailUpNext())
-		n.own, n.reveal = &list.Element, list.Reveal
+		n.own, n.reveal, n.bare = &list.Element, list.Reveal, always
 		n.hold(list.Element, func(i int) { list.Keep(func() []int { return []int{i} }) })
 	})
 }
 
 // miniQueueEntry is the entry e of the queue, the current one flooded
 // with the accent: its cover, title and artists, and its length. Its line in
-// the list, line, is named by them (nameRow). It returns its button.
+// the list, line, is named by them (nameRow). It returns its button, which
+// screen readers read as the rows of the other lists (rowButton).
 func (s *shell) miniQueueEntry(line ui.Element, e miniEntry) ui.Element {
 	k := &s.lk
 	// The place of the entry in the queue, as it is now.
@@ -480,12 +486,7 @@ func (s *shell) miniQueueEntry(line ui.Element, e miniEntry) ui.Element {
 		}),
 		s.hover(style.Background(k.hover)),
 		style.When(current, style.Background(k.selected), style.TextColor(k.selectedText)), s.hoverWhile(current, style.Background(k.selected))).
-		Label(func() string {
-			if current() && s.playing.Get() {
-				return locales.MiniPanelPlaying(t.Title)
-			}
-			return locales.MiniPanelPlay(t.Title)
-		})
+		Label(songSays(t)).Description(func() string { return rowSays(s.rowPlays(current()), s.queueNote(it, current())) })
 	row.ContextMenu(func(m *ui.Menu) { s.trackMenuAt(m, t, at()) })
 	s.queueMoveKeys(row, e.uid, t)
 	row.OnClick(func() {

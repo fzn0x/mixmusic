@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "MixMusic ishga tushganidan beri hech bir trek ijro etilmay qolmagan.",
   "miniPanelOnComputer": "Shu kompyuterda",
   "miniPanelPlace": "{count} dan {place}",
-  "miniPanelPlay": "Ijro etish: {title}",
-  "miniPanelPlaying": "{title}, ijro etilmoqda",
   "miniPanelSystemDevice": "MixMusic tizimning standart qurilmasida ijro etadi.",
   "miniPanelWhy": "Nega ijro etilmadi",
   "miniRowClose": "Mini pleyerni yopish",

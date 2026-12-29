@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "MixMusic-ի գործարկումից ի վեր ոչ մի երգի նվագարկում չի ձախողվել։",
   "miniPanelOnComputer": "Այս համակարգչում",
   "miniPanelPlace": "{place} / {count}",
-  "miniPanelPlay": "Նվագարկել «{title}»",
-  "miniPanelPlaying": "{title}, հնչում է",
   "miniPanelSystemDevice": "MixMusic-ը նվագարկում է համակարգի լռելյայն սարքով։",
   "miniPanelWhy": "Ինչու չնվագարկվեց",
   "miniRowClose": "Փակել մինի նվագարկիչը",

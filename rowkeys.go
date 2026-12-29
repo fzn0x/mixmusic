@@ -10,8 +10,9 @@ import (
 )
 
 // The keys of a list of tracks (#1603). Its rows are one stop of Tab: the row
-// itself takes the focus, which a screen reader reads by its name (nameRow). Up
-// and Down go to the rows around it, Home and End to the first and the last,
+// itself takes the focus, which a screen reader reads by its name (nameRow), or
+// on a computer by that of the button it gives it to (rowButton). Up and Down go
+// to the rows around it, Home and End to the first and the last,
 // Page Up and Page Down by what shows. Right goes on to the row's buttons and
 // back to the row past the last, Enter plays it, and the menu key opens its
 // menu. A click leaves the focus on the row without a ring, and those keys to
@@ -33,6 +34,9 @@ type rowStops struct {
 	rows func() []string
 	// height is a row's, by which a page of them is measured.
 	height float32
+	// bare, if set, reports whether the rows hold no buttons for Right to go on
+	// to: it leaves the focus where it is.
+	bare func() bool
 	// own is the list, where it scrolls itself, and reveal scrolls it to the part
 	// of the row i from y down, h tall; else the page around it scrolls.
 	own    *ui.Element
@@ -460,11 +464,16 @@ func (n *rowStops) key(ev ui.KeyEvent) bool {
 		n.goTo(n.next(i, page))
 		return true
 	case ui.KeyLeft, ui.KeyRight:
-		if ev.Key == back && ui.Untrack(st.line.Focused) {
-			if tv {
-				pressTab(true)
+		if ui.Untrack(st.line.Focused) {
+			if ev.Key == back {
+				if tv {
+					pressTab(true)
+				}
+				return true
 			}
-			return true
+			if n.bare != nil && n.bare() {
+				return true
+			}
 		}
 		// MyGo moves on among what takes the focus, to another row past the
 		// last: the row's own buttons are a ring.

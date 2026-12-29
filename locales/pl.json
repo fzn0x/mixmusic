@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Od uruchomienia MixMusic żaden utwór nie zawiódł przy odtwarzaniu.",
   "miniPanelOnComputer": "Na tym komputerze",
   "miniPanelPlace": "{place} z {count}",
-  "miniPanelPlay": "Odtwórz {title}",
-  "miniPanelPlaying": "{title}, odtwarzanie",
   "miniPanelSystemDevice": "MixMusic odtwarza na domyślnym urządzeniu systemu.",
   "miniPanelWhy": "Dlaczego nie można było odtworzyć",
   "miniRowClose": "Zamknij mini odtwarzacz",

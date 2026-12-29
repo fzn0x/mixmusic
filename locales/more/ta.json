@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "MixMusic தொடங்கியதிலிருந்து எந்தப் பாடலும் இயங்கத் தவறவில்லை.",
   "miniPanelOnComputer": "இந்தக் கணினியில்",
   "miniPanelPlace": "{count}-இல் {place}",
-  "miniPanelPlay": "{title}-ஐ இயக்கு",
-  "miniPanelPlaying": "{title}, இயங்குகிறது",
   "miniPanelSystemDevice": "MixMusic சிஸ்டத்தின் இயல்புநிலைச் சாதனத்தில் இயங்குகிறது.",
   "miniPanelWhy": "ஏன் இயங்க முடியவில்லை",
   "miniRowClose": "சிறு பிளேயரை மூடு",

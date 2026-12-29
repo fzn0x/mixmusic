@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Nicio piesă nu s-a putut reda de la pornirea MixMusic.",
   "miniPanelOnComputer": "Pe acest computer",
   "miniPanelPlace": "{place} din {count}",
-  "miniPanelPlay": "Redă {title}",
-  "miniPanelPlaying": "{title}, se redă",
   "miniPanelSystemDevice": "MixMusic redă pe dispozitivul implicit al sistemului.",
   "miniPanelWhy": "De ce nu s-a putut reda",
   "miniRowClose": "Închide mini playerul",

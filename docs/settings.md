@@ -813,8 +813,8 @@ Plugins' commands follow, with the keys their plugin gives them, if any.
   go from row to row, <kbd>Page Up</kbd> and <kbd>Page Down</kbd> by what
   shows, and <kbd>Home</kbd> and <kbd>End</kbd> to the first and the last.
   <kbd>Enter</kbd> plays the row, the menu key or <kbd>Shift</kbd>
-  <kbd>F10</kbd> opens its menu, and <kbd>→</kbd> goes on to its play button,
-  its artists, its album and its other buttons, with <kbd>←</kbd> to go back.
+  <kbd>F10</kbd> opens its menu, and <kbd>→</kbd> goes on to its artists, its
+  album and its buttons, with <kbd>←</kbd> to go back.
   The focus stays with its track as others come and go around it. A TV's
   remote goes through a list the same way, and leaves it past its ends.
 - In a mix and in Up next, <kbd>Alt</kbd> <kbd>↑</kbd> and <kbd>Alt</kbd>

@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "MixMusic શરૂ થયા પછી કોઈ ગીત વાગવામાં નિષ્ફળ ગયું નથી.",
   "miniPanelOnComputer": "આ કમ્પ્યુટર પર",
   "miniPanelPlace": "{count} માંથી {place}",
-  "miniPanelPlay": "{title} ચલાવો",
-  "miniPanelPlaying": "{title}, વાગી રહ્યું છે",
   "miniPanelSystemDevice": "MixMusic સિસ્ટમના ડિફૉલ્ટ ડિવાઇસ પર વાગે છે.",
   "miniPanelWhy": "તે કેમ વાગી શક્યું નહીં",
   "miniRowClose": "મિની પ્લેયર બંધ કરો",

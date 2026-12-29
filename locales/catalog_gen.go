@@ -45159,30 +45159,6 @@ func (msgs Messages) MiniPanelPlace(place int, count int) string {
 	return Catalog.Format(msgs.locale, "miniPanelPlace", map[string]any{"place": place, "count": count})
 }
 
-// MiniPanelPlay says "Play {title}"
-// in the language the app shows.
-func MiniPanelPlay(title string) string {
-	return Catalog.Say("miniPanelPlay", map[string]any{"title": title})
-}
-
-// MiniPanelPlay says "Play {title}"
-// in the language of msgs.
-func (msgs Messages) MiniPanelPlay(title string) string {
-	return Catalog.Format(msgs.locale, "miniPanelPlay", map[string]any{"title": title})
-}
-
-// MiniPanelPlaying says "{title}, playing"
-// in the language the app shows.
-func MiniPanelPlaying(title string) string {
-	return Catalog.Say("miniPanelPlaying", map[string]any{"title": title})
-}
-
-// MiniPanelPlaying says "{title}, playing"
-// in the language of msgs.
-func (msgs Messages) MiniPanelPlaying(title string) string {
-	return Catalog.Format(msgs.locale, "miniPanelPlaying", map[string]any{"title": title})
-}
-
 // MiniPanelSystemDevice says "MixMusic plays on the system's default device."
 // in the language the app shows.
 func MiniPanelSystemDevice() string {

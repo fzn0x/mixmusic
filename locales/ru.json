@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "С запуска MixMusic все треки воспроизводились без сбоев.",
   "miniPanelOnComputer": "На этом компьютере",
   "miniPanelPlace": "{place} из {count}",
-  "miniPanelPlay": "Включить «{title}»",
-  "miniPanelPlaying": "{title}, играет",
   "miniPanelSystemDevice": "MixMusic играет на устройстве системы по умолчанию.",
   "miniPanelWhy": "Почему не удалось воспроизвести",
   "miniRowClose": "Закрыть мини-плеер",

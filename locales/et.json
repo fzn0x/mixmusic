@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Pärast MixMusicu käivitamist pole ükski lugu mängimata jäänud.",
   "miniPanelOnComputer": "Sellel arvutil",
   "miniPanelPlace": "{place} / {count}",
-  "miniPanelPlay": "Mängi: {title}",
-  "miniPanelPlaying": "{title}, mängib",
   "miniPanelSystemDevice": "MixMusic mängib süsteemi vaikeseadmes.",
   "miniPanelWhy": "Miks seda ei saanud mängida",
   "miniRowClose": "Sulge minipleier",

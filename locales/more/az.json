@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "MixMusic başlayandan bəri heç bir mahnı oxunmaqda uğursuz olmayıb.",
   "miniPanelOnComputer": "Bu kompüterdə",
   "miniPanelPlace": "{place} / {count}",
-  "miniPanelPlay": "Oxut: {title}",
-  "miniPanelPlaying": "{title}, oxunur",
   "miniPanelSystemDevice": "MixMusic sistemin defolt cihazında oxuyur.",
   "miniPanelWhy": "Niyə oxuna bilmədi",
   "miniRowClose": "Mini pleyeri bağla",

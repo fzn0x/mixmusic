@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Tidak ada lagu yang gagal diputar sejak MixMusic dimulai.",
   "miniPanelOnComputer": "Di komputer ini",
   "miniPanelPlace": "{place} dari {count}",
-  "miniPanelPlay": "Putar {title}",
-  "miniPanelPlaying": "{title}, sedang diputar",
   "miniPanelSystemDevice": "MixMusic memutar di perangkat bawaan sistem.",
   "miniPanelWhy": "Mengapa tidak bisa diputar",
   "miniRowClose": "Tutup pemutar mini",

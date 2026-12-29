@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Od spuštění MixMusic se všechny skladby přehrály bez chyby.",
   "miniPanelOnComputer": "V tomto počítači",
   "miniPanelPlace": "{place} z {count}",
-  "miniPanelPlay": "Přehrát {title}",
-  "miniPanelPlaying": "{title}, přehrává se",
   "miniPanelSystemDevice": "MixMusic hraje na výchozím zařízení systému.",
   "miniPanelWhy": "Proč se skladba nepřehrála",
   "miniRowClose": "Zavřít mini přehrávač",

@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Nessun errore di riproduzione da quando MixMusic è stato avviato.",
   "miniPanelOnComputer": "Su questo computer",
   "miniPanelPlace": "{place} di {count}",
-  "miniPanelPlay": "Riproduci {title}",
-  "miniPanelPlaying": "{title}, in riproduzione",
   "miniPanelSystemDevice": "MixMusic riproduce sul dispositivo predefinito del sistema.",
   "miniPanelWhy": "Perché non si è riprodotto",
   "miniRowClose": "Chiudi il mini player",

@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "MixMusic सुरु भएदेखि कुनै ट्र्याक बज्न असफल भएको छैन।",
   "miniPanelOnComputer": "यो कम्प्युटरमा",
   "miniPanelPlace": "{count} मध्ये {place}",
-  "miniPanelPlay": "{title} बजाउनुहोस्",
-  "miniPanelPlaying": "{title}, बज्दै",
   "miniPanelSystemDevice": "MixMusic प्रणालीको पूर्वनिर्धारित डिभाइसमा बज्छ।",
   "miniPanelWhy": "यो किन बज्न सकेन",
   "miniRowClose": "मिनी प्लेयर बन्द गर्नुहोस्",

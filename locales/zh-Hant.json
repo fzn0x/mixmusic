@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "MixMusic 啟動後沒有任何曲目播放失敗。",
   "miniPanelOnComputer": "在這部電腦上",
   "miniPanelPlace": "第 {place} 個，共 {count} 個",
-  "miniPanelPlay": "播放 {title}",
-  "miniPanelPlaying": "{title}，播放中",
   "miniPanelSystemDevice": "MixMusic 在系統的預設裝置上播放。",
   "miniPanelWhy": "無法播放的原因",
   "miniRowClose": "關閉迷你播放器",

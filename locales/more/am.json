@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "MixMusic ከጀመረ ወዲህ መጫወት ያቃተው ትራክ የለም።",
   "miniPanelOnComputer": "በዚህ ኮምፒውተር ላይ",
   "miniPanelPlace": "{place} ከ{count}",
-  "miniPanelPlay": "{title} ን አጫውት",
-  "miniPanelPlaying": "{title}፣ በመጫወት ላይ",
   "miniPanelSystemDevice": "MixMusic በሲስተሙ ነባሪ መሣሪያ ላይ ያጫውታል።",
   "miniPanelWhy": "ለምን መጫወት እንዳልቻለ",
   "miniRowClose": "ሚኒ ማጫወቻውን ዝጋ",

@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Pista batek ere ez du huts egin MixMusic abiarazi zenetik.",
   "miniPanelOnComputer": "Ordenagailu honetan",
   "miniPanelPlace": "{count}-(e)tik {place}",
-  "miniPanelPlay": "Erreproduzitu {title}",
-  "miniPanelPlaying": "{title}, erreproduzitzen",
   "miniPanelSystemDevice": "MixMusic-ek sistemaren lehenetsitako gailuan erreproduzitzen du.",
   "miniPanelWhy": "Zergatik ezin izan da erreproduzitu",
   "miniRowClose": "Itxi erreproduzitzaile txikia",

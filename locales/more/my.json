@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "MixMusic စတင်ပြီးကတည်းက ဖွင့်မရသော သီချင်း မရှိပါ။",
   "miniPanelOnComputer": "ဤကွန်ပျူတာပေါ်တွင်",
   "miniPanelPlace": "{count} အနက် {place}",
-  "miniPanelPlay": "{title} ကို ဖွင့်ရန်",
-  "miniPanelPlaying": "{title}၊ ဖွင့်နေသည်",
   "miniPanelSystemDevice": "MixMusic သည် စနစ်၏ မူလစက်ပစ္စည်းတွင် ဖွင့်သည်။",
   "miniPanelWhy": "မဖွင့်နိုင်ခဲ့သည့် အကြောင်းရင်း",
   "miniRowClose": "မီနီပလေယာကို ပိတ်ရန်",

@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Sinds MixMusic startte, is geen nummer mislukt.",
   "miniPanelOnComputer": "Op deze computer",
   "miniPanelPlace": "{place} van {count}",
-  "miniPanelPlay": "{title} afspelen",
-  "miniPanelPlaying": "{title}, speelt af",
   "miniPanelSystemDevice": "MixMusic speelt af op het standaardapparaat van het systeem.",
   "miniPanelWhy": "Waarom het niet kon afspelen",
   "miniRowClose": "De miniplayer sluiten",

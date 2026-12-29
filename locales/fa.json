@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "از شروع MixMusic پخش هیچ آهنگی ناموفق نبوده است.",
   "miniPanelOnComputer": "روی این رایانه",
   "miniPanelPlace": "{place} از {count}",
-  "miniPanelPlay": "پخش {title}",
-  "miniPanelPlaying": "{title}، در حال پخش",
   "miniPanelSystemDevice": "MixMusic روی دستگاه پیش‌فرض سیستم پخش می‌کند.",
   "miniPanelWhy": "چرا پخش نشد",
   "miniRowClose": "بستن پخش‌کنندهٔ کوچک",

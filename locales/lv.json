@@ -2722,8 +2722,6 @@
   "miniPanelNoFailure": "Kopš MixMusic palaišanas nevienu dziesmu nav neizdevies atskaņot.",
   "miniPanelOnComputer": "Šajā datorā",
   "miniPanelPlace": "{place} no {count}",
-  "miniPanelPlay": "Atskaņot {title}",
-  "miniPanelPlaying": "{title}, skan",
   "miniPanelSystemDevice": "MixMusic atskaņo sistēmas noklusējuma ierīcē.",
   "miniPanelWhy": "Kāpēc nevarēja atskaņot",
   "miniRowClose": "Aizvērt mini atskaņotāju",

@@ -12743,22 +12743,6 @@
       }
     }
   },
-  "miniPanelPlay": "Play {title}",
-  "@miniPanelPlay": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "miniPanelPlaying": "{title}, playing",
-  "@miniPanelPlaying": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
   "miniPanelSystemDevice": "MixMusic plays on the system's default device.",
   "miniPanelWhy": "Why it couldn't play",
   "miniRowClose": "Close the mini player",

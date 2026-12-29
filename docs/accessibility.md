@@ -111,7 +111,10 @@ Playback › Screen reader read each new track, and the lyrics as they're sung.
   turned on with the Narrator key and <kbd>Space</kbd>, <kbd>H</kbd> goes to the
   next heading, as a page's title, its sections and Home's shelves, and
   <kbd>D</kbd> to the next part of the window: the sidebar, the search, the page,
-  the panel and the player bar. Turn scan mode off to use MixMusic's own keys.
+  the panel and the player bar. The headings' levels tell what is under what:
+  1 is the song that plays, 2 the title of a page, a panel or a dialog, 3 a
+  section, and 4 a part of one. On Now playing, which the song names, the
+  sections are at 2. Turn scan mode off to use MixMusic's own keys.
 - **VoiceOver, on a Mac.** <kbd>⌘</kbd> <kbd>F5</kbd> starts it, and stops it.
   Its [rotor](https://support.apple.com/guide/voiceover/general-commands-cpvokys01/mac),
   <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>U</kbd>, lists the headings and the parts of the

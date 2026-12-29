@@ -183,15 +183,21 @@ func (s *shell) nowPlayingInfo() {
 		})
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
 			if t.Album != nil && t.Album.ID != "" {
-				link := s.buttonBase().Key("player-title").Style(style.Justify(style.Start), style.MinWidth(0), style.Cursor(style.CursorPointer)).Label(t.Title)
-				link.OnClick(func() {
-					s.navigate(albumPath(t.Album.ID))
-				})
-				link.Children(func() {
-					ui.Text(t.Title).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.MinWidth(0))
+				ui.Row().Style(style.MinWidth(0)).Children(func() {
+					s.barHeading(t)
+					link := s.buttonBase().Key("player-title").Style(style.Grow(1), style.Justify(style.Start), style.MinWidth(0), style.Cursor(style.CursorPointer)).Label(t.Title)
+					link.OnClick(func() {
+						s.navigate(albumPath(t.Album.ID))
+					})
+					link.Children(func() {
+						ui.Text(t.Title).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.MinWidth(0))
+					})
 				})
 			} else {
-				ui.Text(t.Title).Style(style.FontSize(k.bodySize()), style.SingleLine(true))
+				title := func() ui.Element {
+					return ui.Text(t.Title).Style(style.FontSize(k.bodySize()), style.SingleLine(true))
+				}
+				ui.Show(s.barHeads, func() { heading(title(), headSong) }, func() { title() })
 			}
 			ui.Row().Style(style.Gap(6), style.MinWidth(0)).Children(func() {
 				s.sourceMark(t.Source, false)

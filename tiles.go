@@ -454,7 +454,7 @@ func (s *shell) tileBadge(n int) {
 
 // shelf is a titled row of tiles that scrolls sideways.
 func (s *shell) shelf(key, title string, tiles func()) {
-	s.shelfWith(key, title, nil, tiles)
+	s.shelfWith(key, title, s.sectionLevel(), nil, tiles)
 }
 
 // shelfAt is where the shelf at, a page and a key of its own there, or
@@ -469,9 +469,10 @@ func (s *shell) shelfAt(at string) *ui.ScrollState {
 	return st
 }
 
-// shelfWith is a shelf with links in its title's row, as to make what it
-// shows. Its arrows scroll it by most of its width.
-func (s *shell) shelfWith(key, title string, links, tiles func()) {
+// shelfWith is a shelf whose title is a heading of level, with links in the
+// title's row, as to make what it shows. Its arrows scroll it by most of its
+// width.
+func (s *shell) shelfWith(key, title string, level int, links, tiles func()) {
 	k := &s.lk
 	// A shelf of each page keeps its own place: two pages of a kind show
 	// at once as one slides in.
@@ -499,7 +500,7 @@ func (s *shell) shelfWith(key, title string, links, tiles func()) {
 		})
 	}
 	head := func(near func() bool) {
-		t := s.sectionHead(title, func() {
+		t := s.sectionHeadAt(title, level, func() {
 			// Built once the shelf is near, after the page was: in it still,
 			// for More to know the focus passed to it (focusTo).
 			ui.Show(near, func() { s.inPage(pg, buttons) })
@@ -735,7 +736,11 @@ func (s *shell) shelves(key string, shelves []media.Shelf) {
 
 // itemShelf shows the shelf sh, keyed key: a row of its tiles, whose
 // tracks play as one queue.
-func (s *shell) itemShelf(key string, sh media.Shelf) {
+func (s *shell) itemShelf(key string, sh media.Shelf) { s.itemShelfAt(key, sh, s.sectionLevel()) }
+
+// itemShelfAt is itemShelf with its title read as a heading of level, as of a
+// shelf inside another.
+func (s *shell) itemShelfAt(key string, sh media.Shelf, level int) {
 	// What the settings hide doesn't show (explicit.go).
 	sh, shows := s.shownShelf(sh)
 	if !shows {
@@ -774,7 +779,7 @@ func (s *shell) itemShelf(key string, sh media.Shelf) {
 		}
 		links = s.moreLink(key, sh, links)
 	}
-	s.shelfWith(key, sh.Title, links, func() {
+	s.shelfWith(key, sh.Title, level, links, func() {
 		s.nearShelfTiles(key, len(sh.Items), func(j int) { s.itemTile(key+"-"+count(j), sh.Items[j], tracks) })
 	})
 }

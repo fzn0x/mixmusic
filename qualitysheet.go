@@ -87,7 +87,7 @@ func (s *shell) qualitySheet() {
 func (s *shell) qualityPart(title string, fn func()) {
 	k := &s.lk
 	ui.Column().Style(style.Gap(8)).Children(func() {
-		heading(ui.Text(title).Style(style.FontSize(k.bodySize()), style.FontWeight(style.Weight(k.leadWeight()))), 3)
+		heading(ui.Text(title).Style(style.FontSize(k.bodySize()), style.FontWeight(style.Weight(k.leadWeight()))), headSection)
 		fn()
 	})
 }

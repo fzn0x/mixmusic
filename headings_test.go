@@ -2,20 +2,26 @@ package main
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/internal/youtube"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
 // headingsOf are the names of the headings of level in tt's window.
-func headingsOf(tt *ui.Tester, level int) []string {
+func headingsOf(tt *ui.Tester, level int) []string { return headingsIn(tt.AccessAll(), level) }
+
+// headingsIn are the names of the headings of level among all.
+func headingsIn(all []ui.AccessInfo, level int) []string {
 	var out []string
-	for _, a := range tt.AccessAll() {
+	for _, a := range all {
 		if a.Role == ui.RoleHeading && a.Level == level {
 			out = append(out, a.Name)
 		}
@@ -23,9 +29,9 @@ func headingsOf(tt *ui.Tester, level int) []string {
 	return out
 }
 
-// TestPagesHaveHeadings reads the title of a page as its main heading, once,
-// and its sections as the next level, under the light headings, their glow,
-// and the others (#1600).
+// TestPagesHaveHeadings reads the title of a page and its panel's as headings
+// of one level, and the page's sections as the next, under the light headings,
+// their glow, and the others (#1600, #1824).
 func TestPagesHaveHeadings(t *testing.T) {
 	for _, c := range []struct {
 		theme  string
@@ -35,17 +41,204 @@ func TestPagesHaveHeadings(t *testing.T) {
 		s.showPanel(panelQueue)
 		show(s, tt, "/settings/appearance")
 		settle(tt)
-		title := s.lk.words(locales.SettingsTitle())
-		if got := headingsOf(tt, 1); len(got) != 1 || got[0] != title && got[0] != locales.SettingsTitle() {
-			t.Errorf("%s, %s: the main headings are %q, not %q", c.theme, c.layout, got, title)
-		}
-		got := headingsOf(tt, 2)
-		for _, want := range []string{locales.AppearanceLayoutTitle(), locales.AppearanceThemeTitle(), locales.PanelUpNext()} {
-			if !slices.Contains(got, want) && !slices.Contains(got, s.lk.words(want)) {
-				t.Errorf("%s, %s: no heading %q among %q", c.theme, c.layout, want, got)
+		for level, wants := range map[int][]string{
+			headTitle:   {locales.SettingsTitle(), locales.PanelUpNext()},
+			headSection: {locales.AppearanceLayoutTitle(), locales.AppearanceThemeTitle()},
+		} {
+			got := headingsOf(tt, level)
+			for _, want := range wants {
+				if !slices.Contains(got, want) && !slices.Contains(got, s.lk.words(want)) {
+					t.Errorf("%s, %s: no heading %q of level %d among %q", c.theme, c.layout, want, level, got)
+				}
+			}
+			if level == headTitle && len(got) != len(wants) {
+				t.Errorf("%s, %s: the titles are %q", c.theme, c.layout, got)
 			}
 		}
 	}
+}
+
+// TestSongIsTheMainHeading: the song that plays is the only heading of level 1
+// (#1824): the player bar's on the pages, with a link to its album and without,
+// Now playing's own title there, whose sections are then of level 2, and the
+// full-screen player's in place of both. With nothing playing there is none.
+func TestSongIsTheMainHeading(t *testing.T) {
+	s := newTestShell(t)
+	tt := testerOf(t, s, 1280, 900)
+	s.showPanel(panelQueue)
+	show(s, tt, "/library")
+	settle(tt)
+	if got := headingsOf(tt, headSong); len(got) != 0 {
+		t.Errorf("with nothing playing, the main headings are %q", got)
+	}
+	loose := testTracks[1]
+	loose.Album = nil
+	related := media.Shelf{Title: "You might also like", Items: []media.Item{{Kind: media.ItemPlaylist, Playlist: &media.Playlist{ID: "pl-r", Title: "Quiet Hours"}}}}
+	for _, tr := range []media.Track{testTracks[0], loose} {
+		s.loads["related-"+tr.ID] = &loaded[[]media.Shelf]{done: true, value: []media.Shelf{related}}
+	}
+	s.p.PlayTracks([]media.Track{testTracks[0], loose}, 0)
+	for i, tr := range []media.Track{testTracks[0], loose} {
+		if i > 0 {
+			s.p.Next()
+		}
+		s.settle(t, func(st player.State) bool { c, ok := st.Current(); return ok && st.Playing && c.Track.ID == tr.ID })
+		for _, p := range []string{"/library", "/now-playing", "/library"} {
+			show(s, tt, p)
+			settle(tt)
+			if got := headingsOf(tt, headSong); len(got) != 1 || !strings.EqualFold(got[0], tr.Title) {
+				t.Errorf("%s plays, on %s: the main headings are %q", tr.Title, p, got)
+			}
+			titles := headingsOf(tt, headTitle)
+			if named := slices.ContainsFunc(titles, func(n string) bool { return strings.EqualFold(n, locales.RailLibrary()) }); named != (p == "/library") {
+				t.Errorf("%s plays, on %s: the titles are %q", tr.Title, p, titles)
+			}
+			if under := slices.ContainsFunc(titles, func(n string) bool { return strings.EqualFold(n, related.Title) }); under != (p == "/now-playing") {
+				t.Errorf("%s plays, on %s: what relates to it is among the titles: %v, %q", tr.Title, p, under, titles)
+			}
+			accessible(t, p, tt)
+		}
+	}
+	openFull(s, tt)
+	if got := headingsOf(tt, headSong); !slices.Equal(got, []string{loose.Title}) {
+		t.Errorf("in the full-screen player, the main headings are %q", got)
+	}
+}
+
+// TestBarTitleIsSaidOnce: the player bar's heading isn't around the button of
+// the title, whose name screen readers would say after the heading's as the
+// focus comes to it, and leaves the button as wide as the names under it.
+func TestBarTitleIsSaidOnce(t *testing.T) {
+	for _, w := range []int{1280, 420} {
+		s := newTestShell(t)
+		s.p.PlayTracks(testTracks, 0)
+		s.settle(t, func(st player.State) bool { return st.Playing })
+		tt := testerOf(t, s, w, 800)
+		show(s, tt, "/library")
+		settle(tt)
+		head, ok := tt.AccessByRole(ui.RoleHeading, testTracks[0].Title)
+		if !ok || head.Level != headSong || head.Focusable {
+			t.Fatalf("%d wide: the bar has the heading %v, %+v", w, ok, head)
+		}
+		// In a narrow window, the button says what plays, and opens it.
+		name := testTracks[0].Title
+		if s.phone.on {
+			name = s.nowPlayingWords(testTracks[0])
+		}
+		button, ok := tt.AccessByRole(ui.RoleButton, name)
+		if !ok || button.ParentID == head.ID {
+			t.Errorf("%d wide: the button of the title is there: %v, in its heading: %v", w, ok, button.ParentID == head.ID)
+		}
+		in, box := button.UnclippedBounds, head.UnclippedBounds
+		if box.W <= 0 || in.X < box.X || in.Y < box.Y || in.X+in.W > box.X+box.W || in.Y+in.H > box.Y+box.H {
+			t.Errorf("%d wide: the heading at %v isn't around the button at %v", w, box, in)
+		}
+		if !s.phone.on && in.W != box.W {
+			t.Errorf("the button of the title is %v wide in a box of %v", in.W, box.W)
+		}
+		// The heading behind it takes no click from it.
+		tt.ClickAt(ui.Point{X: in.X + in.W/2, Y: in.Y + in.H/2})
+		drain(s)
+		tt.Frame()
+		if !s.phone.on && !strings.HasPrefix(s.router.Path(), "/album/") {
+			t.Errorf("a click on the title shows %s, not its album", s.router.Path())
+		}
+		if s.phone.on && !s.phone.sheet.Peek() {
+			t.Error("a click on the phone's bar opens no sheet")
+		}
+	}
+}
+
+// TestPhoneBarHasNoHeading: a phone's screen reader, which tells no levels,
+// would stop at the bar's heading and at its button alike.
+func TestPhoneBarHasNoHeading(t *testing.T) {
+	asDevice(t, "android", 412, 900)
+	s := newTestShell(t)
+	s.p.PlayTracks(testTracks, 0)
+	s.settle(t, func(st player.State) bool { return st.Playing })
+	tt := testerOf(t, s, 412, 900)
+	show(s, tt, "/library")
+	settle(tt)
+	if got := headingsOf(tt, headSong); len(got) != 0 {
+		t.Errorf("the phone's bar has the headings %q", got)
+	}
+}
+
+// TestShelvesInAShelfAreUnderIt: the shelves that a shelf opened holds are
+// parts of it, and the moods in a narrow window's Search parts of Explore.
+func TestShelvesInAShelfAreUnderIt(t *testing.T) {
+	s, tt := homeOf(t, []media.Shelf{{Title: "Recaps", Source: media.SourceYouTube, Items: moreAlbums("Recap", 3),
+		MoreID: "UCrecaps", MorePageType: "MUSIC_PAGE_TYPE_USER_CHANNEL"}})
+	s.loads["more:UCrecaps/"] = &loaded[[]media.Shelf]{done: true, value: []media.Shelf{
+		{Title: "On repeat", Source: media.SourceYouTube, Items: trackItems(moreTracks("Repeat", 4))},
+		{Title: "Albums", Source: media.SourceYouTube, Items: moreAlbums("List", 3)},
+	}}
+	click(t, s, tt, locales.ShelfMoreLabel("Recaps"))
+	hasHeadings(t, s, tt, headSection, "Recaps")
+	hasHeadings(t, s, tt, headPart, "On repeat", "Albums")
+	accessible(t, "a shelf opened", tt)
+
+	s = newTestShell(t)
+	s.set.YouTubeMusicOn = true
+	s.save()
+	s.loads["moods"] = &loaded[[]youtube.MoodGroup]{done: true, value: []youtube.MoodGroup{{Title: "Genres", Moods: []youtube.Mood{{Title: "Jazz"}}}}}
+	tt = testerOf(t, s, 420, 1600)
+	show(s, tt, "/search")
+	settle(tt)
+	hasHeadings(t, s, tt, headSection, locales.ExploreTitle())
+	hasHeadings(t, s, tt, headPart, "Genres")
+	accessible(t, "/search", tt)
+}
+
+// hasHeadings checks that tt's window has a heading of level of each name.
+func hasHeadings(t *testing.T, s *shell, tt *ui.Tester, level int, names ...string) {
+	t.Helper()
+	got := headingsOf(tt, level)
+	for _, want := range names {
+		if !slices.Contains(got, want) && !slices.Contains(got, s.lk.words(want)) {
+			t.Errorf("no heading %q of level %d among %q", want, level, got)
+		}
+	}
+}
+
+// TestLateWidgetIsUnderTheSong: a plugin's widget that comes after Now playing
+// was built has the levels of the page's other sections.
+func TestLateWidgetIsUnderTheSong(t *testing.T) {
+	s := newTestShell(t)
+	s.p.PlayTracks(testTracks, 0)
+	s.settle(t, func(st player.State) bool { return st.Playing })
+	tt := testerOf(t, s, 1280, 900)
+	show(s, tt, "/now-playing")
+	settle(tt)
+	installPlugin(t, s, "late", `
+export default function activate(api) {
+  api.ui.addWidget({ id: "w", title: "late widget", render(view) { view.set({ type: "heading", text: "inside" }) } });
+}`, nil)
+	runPlugins(t, s, "late")
+	until(t, s, tt, "the widget", func() bool { return tt.HasText("inside") })
+	hasHeadings(t, s, tt, headTitle, "late widget")
+	hasHeadings(t, s, tt, headSection, "inside")
+	accessible(t, "/now-playing", tt)
+}
+
+// TestWindowPartsAreUnderTheirGroup: the lists of the window's parts, and what
+// each hides, are parts of the settings' group that holds them.
+func TestWindowPartsAreUnderTheirGroup(t *testing.T) {
+	s := newTestShell(t)
+	s.set.PlayerBar = []settings.Arranged{{Key: s.barParts()[0].key, Hidden: true}}
+	s.save()
+	tt := testerOf(t, s, 1280, 900)
+	show(s, tt, "/settings/appearance")
+	settle(tt)
+	got := headingsOf(tt, headPart)
+	for i := range got {
+		got[i] = strings.ToLower(got[i])
+	}
+	want := []string{strings.ToLower(locales.ArrangePlayerBar()), strings.ToLower(locales.HomeEditHidden()), strings.ToLower(locales.ArrangeSidebar())}
+	if !slices.Equal(got, want) {
+		t.Errorf("the parts are %q, not %q", got, want)
+	}
+	accessible(t, "Settings", tt)
 }
 
 // TestFarShelvesHaveHeadings: a shelf too far to be built yet has its
@@ -67,7 +260,7 @@ func TestFarShelvesHaveHeadings(t *testing.T) {
 		})
 	}, 1280, 600)
 	settle(tt)
-	if got := headingsOf(tt, 2); !slices.Equal(got, names) && !slices.Equal(got, lowered(s, names)) {
+	if got := headingsOf(tt, headSection); !slices.Equal(got, names) && !slices.Equal(got, lowered(s, names)) {
 		t.Errorf("the shelves' headings are %q", got)
 	}
 	if built["Eighth"] {
@@ -76,7 +269,7 @@ func TestFarShelvesHaveHeadings(t *testing.T) {
 	// It is as tall as the others: nothing moves as its buttons come.
 	tall := map[float32]bool{}
 	for _, a := range tt.AccessAll() {
-		if a.Role == ui.RoleHeading && a.Level == 2 {
+		if a.Role == ui.RoleHeading && a.Level == headSection {
 			tall[a.UnclippedBounds.H] = true
 		}
 	}
@@ -141,7 +334,7 @@ func TestPhonesHearShelvesBuilt(t *testing.T) {
 		})
 	}, 412, 600)
 	settle(tt)
-	got := headingsOf(tt, 2)
+	got := headingsOf(tt, headSection)
 	if len(got) == 0 || len(got) == len(names) {
 		t.Fatalf("a phone hears the headings %q", got)
 	}

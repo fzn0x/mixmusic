@@ -356,7 +356,7 @@ func (s *shell) serviceLibrary(key string,
 			}
 		}
 		if len(own) > 0 || links != nil {
-			s.shelfWith(key+"-playlists", locales.LibraryPlaylists(), links, func() {
+			s.shelfWith(key+"-playlists", locales.LibraryPlaylists(), s.sectionLevel(), links, func() {
 				s.nearShelfTiles(key+"-playlists", len(own), func(j int) {
 					i := own[j]
 					s.playlistTileWith(key+"-playlist-"+count(i), view[i], more)

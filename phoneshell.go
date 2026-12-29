@@ -334,6 +334,7 @@ func (s *shell) phonePlayerBar() {
 						return
 					}
 					t := cur.Track
+					s.barHeading(t)
 					open := s.buttonBase().Key("phone-now").Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(10), mygostyle.Justify(mygostyle.Start), mygostyle.Cursor(mygostyle.CursorPointer)).
 						Label(func() string { return s.nowPlayingWords(t) }).Description(locales.PlayerOpenNowPlaying())
 					s.contextMenu(open, func(m *ui.Menu) { s.trackMenu(m, t) })

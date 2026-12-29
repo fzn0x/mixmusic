@@ -502,8 +502,8 @@ func TestSearchEnterFromFarDown(t *testing.T) {
 	if got := focusedName(x.tt); strings.HasPrefix(got, first) {
 		t.Fatalf("the first shelf keeps %q this far from it", got)
 	}
-	x.key(ui.Ctrl, ui.KeyF)
-	x.inBox(t, "after Ctrl+F")
+	x.key(ui.Cmd, ui.KeyF)
+	x.inBox(t, "after the keys that find")
 	x.key(0, ui.KeyEnter)
 	x.on(t, "from the foot of the page", first)
 }

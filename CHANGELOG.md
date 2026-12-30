@@ -355,11 +355,35 @@ high contrast form (#1615), and text follows the system's size (#1614).
   videos instead, so that a song lasted longer than its row said, and could
   sound different. An album you downloaded with those keeps them: remove the
   album's download and download it again for the songs (#1833).
+- The switch between Song and Video stays where you put it while MixMusic
+  looks for the other recording. Its other side, the command that shows or
+  hides the videos, and the setting call that off. A video that the settings
+  hide no longer turns the setting on (#1836).
 - ListenBrainz refuses the listens of an account whose email address isn't
   verified. MixMusic took that for a bad token and asked for a new one,
   which changed nothing. It now says what is missing and where to verify
   it, keeps your listens, and sends them once you choose try again. It
   tells a paused account the same way (#1840).
+- A song finds its official music video on YouTube Music though the video
+  is longer by its scenes, as many are, where MixMusic said there was none
+  (#1855).
+- Song, in the switch between Song and Video, gives the song its cover back
+  with "Show the music video of songs" on too, where the picture of the
+  video stayed, and so does the command "Show or hide the video of music
+  videos". A phone's now playing sheet has the button that shows or hides
+  the picture, as the page and the full-screen player do (#1856).
+- On a narrow phone, the now playing page while you search the lyrics, and
+  the sleep timer's times by day of the week, no longer run past the screen's
+  edge. Nor does "Save the memory log", in Settings › About on a phone or a
+  small tablet, while memory use is recorded (#1857).
+- On Linux, a music video fills its frame in the full-screen player when
+  you choose Video there after it showed on the now playing page, rather
+  than staying small in a corner (#1859). So it does when you scroll it out
+  of the page, resize the window and scroll back.
+- On a Mac, a music video plays smoothly, in time with its song, where it
+  stood still and jumped about once a second (#1864).
+- On Linux, a music video plays smoothly with "Speed of songs" at another
+  speed than 1, where it jumped once or twice a second (#1864).
 - On Android, the window no longer turns grey with a TV's remote or a
   keyboard.
 - A keyboard's Tab reaches the tabs at the foot of a phone's window.

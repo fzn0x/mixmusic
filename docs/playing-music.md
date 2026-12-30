@@ -430,7 +430,7 @@ YouTube Music has a song and its official music video as two recordings. The vid
 
 **Song** and **Video**, a switch on the now playing page, in the [full-screen player](desktop.md#the-full-screen-player) and in a phone's now playing sheet, choose which of the two you hear:
 
-- **Video** plays the official music video, its own sound with its [picture](#the-picture-of-music-videos), and **Song** the song. The one you choose goes on from where the other was, playing or paused.
+- **Video** plays the official music video, its own sound with its [picture](#the-picture-of-music-videos), and **Song** the song. The one you choose goes on from where the other was, playing or paused. Going back to Song shows its cover, with "Show the music video of songs" on too, whose [button](#music-videos-of-songs) gives the picture back.
 - **It stays as you leave it.** The switch is "Show the video of music videos" of Settings › Playback › Music videos: with Video chosen, official music videos play as videos from then on, and with Song, as their songs again. Songs stay songs: choosing Video plays the video of the song you hear, not of those after it.
 - **In your lists nothing changes.** A playlist keeps the video you put in it, whose row shows as playing while its song does. What you play counts in Stats, [scrobbles](accounts.md#lastfm) and shows on Discord as the recording you hear. Switching after a play counted doesn't count it again in Stats; a scrobble goes out for each of the two you hear half of. A like is the song's while the song plays.
 - **When there is only one,** a toast says so: a song without an official video plays on, and a video without a song plays on with its cover. Where the song can't play, as in a country it isn't out in, its video plays.
@@ -448,7 +448,7 @@ Music videos can show their picture on the now playing page, in place of the cov
 - It's fetched as it plays, at the cost of its height below. Nothing is fetched while it's paused or not shown: on another page, or with the window hidden or minimized. With the mini player open, the main window shows no picture and fetches none; the mini player's own video, once [turned on](desktop.md#the-video-in-the-mini-player), is fetched while it shows the picture, in its cover or as its [video window](desktop.md#the-video-window), and nothing while it is a strip.
 - While your system asks for less motion, a button on the cover plays the picture.
 - A web view runs beside MixMusic while pictures show, which takes memory until a minute after the last one.
-- On a phone, the picture shows in the now playing sheet, in place of its cover; on a tablet in two panes or wider, on the now playing page, as on a computer.
+- On a phone, the picture shows in the now playing sheet, in place of its cover, with its buttons in the row with Like; on a tablet in two panes or wider, on the now playing page, as on a computer.
 - On a computer, a double click on the picture opens the [full-screen player](desktop.md#the-full-screen-player), where it fills the screen, and closes it there.
 
 ### Music videos of songs

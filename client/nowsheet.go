@@ -263,7 +263,8 @@ func (s *shell) sheetPlayingPage() {
 				})
 				s.progress()
 				s.transport(true)
-				ui.Row().Style(style.Gap(4), style.Align(style.Center)).Children(func() {
+				// On a second line where the screen has no room for them all.
+				ui.Row().Style(style.Gap(4), style.Align(style.Center), style.Justify(style.Center), style.Wrap(true), style.MaxWidth(style.Percent(100))).Children(func() {
 					s.likeButton("sheet-like", t, 20)
 					s.dislikeButton("sheet-dislike", t, 20)
 					// Where the music plays: the cast devices found (#1303).
@@ -277,8 +278,13 @@ func (s *shell) sheetPlayingPage() {
 					if m.connect {
 						s.devicesButton()
 					}
-					// The picture's quality and its lyrics, while it shows (#602).
-					s.island(func() { s.videoViewButtons(false) })
+					// The picture or the cover, for a song's video or an upload,
+					// and the picture's quality and its lyrics, while it shows
+					// (#602).
+					s.island(func() {
+						s.videoToggle()
+						s.videoViewButtons(false)
+					})
 					// An episode has details, not lyrics: nothing to show full screen.
 					if !t.IsEpisode() {
 						s.iconButton("sheet-stage", "expand", locales.LyricsFullScreen(), false, 20).OnClick(func() {

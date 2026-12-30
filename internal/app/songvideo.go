@@ -146,17 +146,35 @@ func (p *Player) SongVideo(ctx context.Context, song media.Track) (SongVideo, er
 // SetSongVideoHidden keeps the user's choice of the cover, or of the
 // picture, for a song.
 func (p *Player) SetSongVideoHidden(songID string, hidden bool) {
-	sv := &p.a.songVideos
+	p.a.songVideos.hide(p.a.pairsFile(songVideosFile), songID, nil, hidden)
+}
+
+// ChooseSongCover keeps the user's choice of the cover for a song that takes
+// the place of video, its official music video, as it plays (#1856): the
+// song's video may not have been looked up yet. A nil video is one that is
+// being looked up.
+func (p *Player) ChooseSongCover(songID string, video *media.Track) {
+	p.a.songVideos.hide(p.a.pairsFile(songVideosFile), songID, video, true)
+}
+
+// hide keeps the choice of the cover for the song id, or of the picture. Where
+// no video is kept for the song, it is video, unless that is nil: the lookup
+// under way then takes the choice with what it finds.
+func (sv *pairs) hide(path, id string, video *media.Track, hidden bool) {
 	sv.mu.Lock()
-	sv.load(p.a.pairsFile(songVideosFile))
-	k, ok := sv.kept[songID]
-	if !ok {
+	sv.load(path)
+	now := time.Now()
+	k := sv.kept[id]
+	if video != nil && (k.Video == nil || !k.fresh(now)) {
+		k = keptPair{At: now.Unix(), Video: video}
+	}
+	k.Hidden = hidden
+	sv.kept[id] = k
+	if !k.fresh(now) {
 		sv.mu.Unlock()
 		return
 	}
-	k.Hidden = hidden
-	sv.kept[songID] = k
-	save := sv.latest(time.Now())
+	save := sv.latest(now)
 	file := sv.file
 	sv.mu.Unlock()
 	savePairs(file, save)
@@ -192,6 +210,9 @@ func (sv *pairs) of(ctx context.Context, path string, t media.Track, find func(c
 	found, err := find(ctx, t)
 	sv.mu.Lock()
 	now = time.Now()
+	if k, ok := sv.kept[t.ID]; ok {
+		prev = k // the user may have chosen the cover meanwhile
+	}
 	k := keptPair{At: now.Unix(), Hidden: prev.Hidden}
 	switch {
 	case err == nil:

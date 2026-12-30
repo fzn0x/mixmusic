@@ -106,7 +106,9 @@ func TestSongsLookedForHere(t *testing.T) {
 	a.youtube.SetRegion("JP")
 	ctx := context.Background()
 	song := media.Track{ID: "yt:song", Source: media.SourceYouTube, Title: "Song", Artists: []media.Ref{{Name: "Someone"}}}
-	twice := []any{nil, "JP", nil, "JP"} // the songs, then the videos: nothing here, then in Japan
+	// Two searches, of the songs and then the videos, or one way round and then
+	// the other: nothing here, then in Japan.
+	twice := []any{nil, "JP", nil, "JP"}
 	for _, c := range []struct {
 		what string
 		ask  func()
@@ -114,7 +116,7 @@ func TestSongsLookedForHere(t *testing.T) {
 	}{
 		{"a match", func() { a.matcher.Match(ctx, media.Track{ID: "sp:song", Source: media.SourceSpotify, Title: "Song"}) }, twice},
 		{"an import", func() { a.importServices().Search.Search(ctx, "Song", youtube.FilterSongs) }, twice[:2]},
-		{"a song's video", func() { a.youtube.VideoOf(ctx, song) }, twice[:2]},
+		{"a song's video", func() { a.youtube.VideoOf(ctx, song) }, twice},
 	} {
 		mu.Lock()
 		gl = nil

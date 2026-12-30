@@ -14,7 +14,9 @@ import (
 // playing page may show over it (#686): first by YouTube Music's own
 // pairing, the counterpart of the song in its "next" answer, then by a
 // search of videos for the song's title and artist, of which the one
-// MatchVideo takes. It returns ErrNotFound when the song has none.
+// MatchVideo takes, and then for its artist and title: a search may leave the
+// official video out one way round and have it first the other (#1855). It
+// returns ErrNotFound when the song has none.
 //
 // Both ways use YouTube Music's own app API, which Google doesn't document.
 // If its answers change or lack what is read here, the song has no video:
@@ -40,18 +42,20 @@ func (c *Client) VideoOf(ctx context.Context, song media.Track) (media.Track, er
 	if song.Title == "" || len(song.Artists) == 0 {
 		return media.Track{}, ErrNotFound
 	}
-	items, err := Here{c}.Search(ctx, song.Title+" "+song.ArtistNames(), FilterVideos)
-	if err != nil {
-		return media.Track{}, err
-	}
-	var found []media.Track
-	for _, it := range items {
-		if it.Track != nil {
-			found = append(found, *it.Track)
+	for _, query := range []string{song.Title + " " + song.ArtistNames(), song.ArtistNames() + " " + song.Title} {
+		items, err := Here{c}.Search(ctx, query, FilterVideos)
+		if err != nil {
+			return media.Track{}, err
 		}
-	}
-	if v, ok := MatchVideo(song, found); ok {
-		return v, nil
+		var found []media.Track
+		for _, it := range items {
+			if it.Track != nil {
+				found = append(found, *it.Track)
+			}
+		}
+		if v, ok := MatchVideo(song, found); ok {
+			return v, nil
+		}
 	}
 	return media.Track{}, ErrNotFound
 }
@@ -81,22 +85,25 @@ func parseCounterpart(n node, videoID string) (media.Track, bool) {
 	return media.Track{}, false
 }
 
-// The window a video's length must fall in, around the song's, in
-// seconds: it may be a little shorter, and longer by a scene before the
-// song or after it.
+// The lengths a video may have beside its song's: up to videoShorter seconds
+// less, as one much shorter is cut, and up to videoTimes the song's, as many
+// open, stop or end with scenes the song lacks (#1855). One no more than
+// videoLonger seconds longer comes before those.
 const (
 	videoShorter = 5
 	videoLonger  = 20
+	videoTimes   = 3
 )
 
 // MatchVideo picks the official music video of song among tracks, the
 // answer of a search of videos: one of an artist of the song, whose title
 // is the song's once the artists' names and words like official, video, HD
-// and 4K are set aside, and whose length is from 5 s shorter to 20 s longer
-// than the song's. A lyric video, a karaoke, cover, live, remix, slowed,
-// sped up, nightcore, 8D or loop version, or an upload of hours, has other
-// words in its title or another length, so it is left out, unless the song
-// is one itself. Only videos YouTube Music calls official count.
+// and 4K are set aside, and whose length is one a video of the song may have:
+// the first of about the song's length, or else the first longer one. A lyric
+// video, a karaoke, cover, live, remix, slowed, sped up, nightcore, 8D or loop
+// version, or an upload of hours, has other words in its title or another
+// length, so it is left out, unless the song is one itself. Only videos
+// YouTube Music calls official count.
 func MatchVideo(song media.Track, tracks []media.Track) (media.Track, bool) {
 	if song.DurationMs <= 0 || len(song.Artists) == 0 {
 		return media.Track{}, false
@@ -105,18 +112,22 @@ func MatchVideo(song media.Track, tracks []media.Track) (media.Track, bool) {
 	if len(want) == 0 {
 		return media.Track{}, false
 	}
+	longer, ok := media.Track{}, false
 	for _, t := range tracks {
 		d := t.DurationMs - song.DurationMs
 		switch {
 		case t.VideoType != media.VideoOfficial, t.ID == song.ID,
-			d < -videoShorter*1000, d > videoLonger*1000,
+			d < -videoShorter*1000, t.DurationMs > videoTimes*song.DurationMs,
 			!sharesArtist(song.Artists, t.Artists),
 			!slices.Equal(titleWords(t.Title, song.Artists), want):
 			continue
+		case d <= videoLonger*1000:
+			return t, true
+		case !ok:
+			longer, ok = t, true
 		}
-		return t, true
 	}
-	return media.Track{}, false
+	return longer, ok
 }
 
 // sharesArtist reports whether a and b have an artist of the same name.

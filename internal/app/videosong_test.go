@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
@@ -161,6 +162,38 @@ func TestOtherOf(t *testing.T) {
 		if _, err := p.OtherOf(t.Context(), none); !errors.Is(err, ErrNoOther) {
 			t.Errorf("%s has another: %v", none.ID, err)
 		}
+	}
+}
+
+// TestPairsOfAnOlderRule looks a song up again that a version before found no
+// video of, which it kept for days, and a video without a song (#1855): the
+// kept pairs stay, and so does what this version finds missing.
+func TestPairsOfAnOlderRule(t *testing.T) {
+	cache := t.TempDir()
+	at := time.Now().Add(-time.Hour).Unix()
+	for name, id := range map[string]string{songVideosFile: instantCrushSong.ID, videoSongsFile: officialCrush.ID} {
+		data, err := json.Marshal(map[string]any{id: map[string]any{"at": at}})
+		if err == nil {
+			err = os.WriteFile(filepath.Join(cache, name), data, 0o644)
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	a, asked, _ := pairsApp(t, cache)
+	for range 2 {
+		if k, err := a.pairOf(t.Context(), instantCrushSong); err != nil || k.Video == nil {
+			t.Errorf("the song's video: %+v, %v", k, err)
+		}
+		if k, err := a.songOfVideo(t.Context(), officialCrush); err != nil || k.Song == nil {
+			t.Errorf("the video's song: %+v, %v", k, err)
+		}
+		if k, err := a.pairOf(t.Context(), ytTrack("noVideoOf01")); err != nil || k.Video != nil {
+			t.Errorf("a song without one: %+v, %v", k, err)
+		}
+	}
+	if n := asked.Load(); n != 3 {
+		t.Errorf("%d lookups of three, twice", n)
 	}
 }
 

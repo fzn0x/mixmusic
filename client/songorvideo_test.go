@@ -28,7 +28,7 @@ func pairShell(t *testing.T, found map[string]*media.Track) *shell {
 	t.Helper()
 	songs, videos := map[string]any{}, map[string]any{}
 	for id, other := range found {
-		kept := map[string]any{"at": time.Now().Unix()}
+		kept := map[string]any{"at": time.Now().Unix(), "rule": 1}
 		switch {
 		case other == nil:
 		case other.Video:

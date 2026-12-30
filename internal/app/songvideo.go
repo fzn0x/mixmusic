@@ -68,6 +68,11 @@ var (
 // pairsKept is how many songs the file keeps at most, the latest.
 const pairsKept = 1000
 
+// pairsRule is how pairs are looked for now, counted up by each change that
+// finds more: that there is none, as a rule before found, is looked up again
+// rather than kept (#1855).
+const pairsRule = 1
+
 // keptPair is a song's music video, or a music video's song (videosong.go), as
 // the file keeps it.
 type keptPair struct {
@@ -79,14 +84,16 @@ type keptPair struct {
 	Song  *media.Track `json:"song,omitempty"`
 	// Hidden is the user's choice of the cover for this song.
 	Hidden bool `json:"hidden,omitempty"`
+	// Rule is the pairsRule that found there is none.
+	Rule int `json:"rule,omitempty"`
 }
 
 func (k keptPair) fresh(now time.Time) bool {
-	keep := unpairedFor
+	age := now.Sub(time.Unix(k.At, 0))
 	if k.Video != nil || k.Song != nil {
-		keep = pairedFor
+		return age < pairedFor
 	}
-	return now.Sub(time.Unix(k.At, 0)) < keep
+	return age < unpairedFor && k.Rule >= pairsRule
 }
 
 // pairs holds the pairs found one way: the videos of songs, or the songs of
@@ -193,6 +200,7 @@ func (sv *pairs) of(ctx context.Context, path string, t media.Track, find func(c
 		sv.mu.Unlock()
 		return keptPair{}, err
 	case errors.Is(err, youtube.ErrNotFound):
+		k.Rule = pairsRule
 	default:
 		maps.DeleteFunc(sv.held, func(_ string, until time.Time) bool { return now.After(until) })
 		sv.held[t.ID] = now.Add(pairHold)

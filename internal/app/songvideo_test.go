@@ -159,9 +159,9 @@ func TestPairsKept(t *testing.T) {
 	sv.kept = map[string]keptPair{}
 	now := time.Now()
 	for i := range pairsKept + 50 {
-		sv.kept[string(rune('a'+i%26))+string(rune('A'+i/26))] = keptPair{At: now.Add(-time.Duration(i) * time.Minute).Unix()}
+		sv.kept[string(rune('a'+i%26))+string(rune('A'+i/26))] = keptPair{At: now.Add(-time.Duration(i) * time.Minute).Unix(), Rule: pairsRule}
 	}
-	sv.kept["old"] = keptPair{At: now.Add(-unpairedFor - time.Hour).Unix()}
+	sv.kept["old"] = keptPair{At: now.Add(-unpairedFor - time.Hour).Unix(), Rule: pairsRule}
 	got := sv.latest(now)
 	if len(got) != pairsKept {
 		t.Errorf("%d kept", len(got))

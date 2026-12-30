@@ -1,0 +1,9 @@
+• Song or Video: go from a song to its music video and back
+• Choose the audio quality for Wi-Fi, mobile data and downloads
+• The line being sung shows in the notification
+• TalkBack scrolls through pages and lists, and reads each song once
+• High contrast, and text that follows your phone's size
+• Track info shows who made a song
+• Cast songs from your own music server
+• Songs play louder, and albums play the songs themselves
+• Less battery after you swipe MixMusic away

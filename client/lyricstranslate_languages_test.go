@@ -62,7 +62,7 @@ func TestTranslateLanguages(t *testing.T) {
 // a half, to keep within Unison's limits, so it runs only by hand, never
 // in the test suite:
 //
-//	MIXMUSIC_PROBE_UNISON=1 go test -run TranslateLanguagesLive -v .
+//	MIXMUSIC_PROBE_UNISON=1 go test -run TranslateLanguagesLive -v ./client
 func TestTranslateLanguagesLive(t *testing.T) {
 	if os.Getenv("MIXMUSIC_PROBE_UNISON") == "" {
 		t.Skip("set MIXMUSIC_PROBE_UNISON=1 to ask Unison, by hand")

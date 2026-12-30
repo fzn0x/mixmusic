@@ -192,7 +192,7 @@
   back. `internal/app/outputwork.go` opens it again beside the window
   that chose, which doesn't wait for the device, once for the choices
   made meanwhile, as they are when it runs. The player bar's device button and `outputChoices` and
-  `outputMenu` in the root package's `outputdevice.go` show the choice.
+  `outputMenu` in `client/outputdevice.go` show the choice.
   Exclusive mode (#658): a stream whose `Options` ask for `Exclusive`
   opens the device in WASAPI's exclusive mode (`exclusive_windows.go`),
   event driven, in the first of `formatsFor` its `Bits` the device

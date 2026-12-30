@@ -28,11 +28,11 @@ func copiesShell(t *testing.T) (*shell, string) {
 		from string
 		tags tagwrite.Tags
 	}{
-		"Ada Field/Kites/01.flac": {filepath.Join("flac", "testdata", "stereo-16.flac"),
+		"Ada Field/Kites/01.flac": {filepath.Join("..", "flac", "testdata", "stereo-16.flac"),
 			tagwrite.Tags{Title: "Paper Kites", Artists: []string{"Ada Field"}, Album: "Kites", AlbumArtists: []string{"Ada Field"}, Track: 1}},
-		"Ada Field/Single/01.mp3": {filepath.Join("internal", "audio", "testdata", "tone.mp3"),
+		"Ada Field/Single/01.mp3": {filepath.Join("..", "internal", "audio", "testdata", "tone.mp3"),
 			tagwrite.Tags{Title: "Paper Kites", Artists: []string{"Ada Field"}, Album: "Paper Kites - Single", AlbumArtists: []string{"Ada Field"}, Track: 1}},
-		"Harbour Lights/Shore/02.flac": {filepath.Join("flac", "testdata", "stereo-16.flac"),
+		"Harbour Lights/Shore/02.flac": {filepath.Join("..", "flac", "testdata", "stereo-16.flac"),
 			tagwrite.Tags{Title: "Low Water", Artists: []string{"The Harbour Lights"}, Album: "Shore", Track: 2}},
 	}
 	for name, f := range files {

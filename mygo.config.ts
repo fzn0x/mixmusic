@@ -51,8 +51,9 @@ const config = defineConfig({
   // white, so .github/scripts/build.sh gives them one without: MyGo has no
   // icon of iOS's own to set.
   icon: process.env.MIXMUSIC_IOS_ICON === "1" ? "brand/ios-icon.png" : "brand/icon.png",
-  // MyGo draws the windows itself, in Go (the root package): the only pages
-  // are that of MixMusic's own Spotify device, public/spotify.html, and that
+  // The app's Go package.
+  main: "./client",
+  // MyGo draws the windows itself, in Go (client/): the only pages are that of MixMusic's own Spotify device, public/spotify.html, and that
   // of the picture of music videos, public/video.html with video.js, which
   // `mygo build` embeds as they are. They call Go without a generated
   // client, so `mygo dev` writes it out of the way.

@@ -239,7 +239,7 @@ func TestBuildAgreesWithConfig(t *testing.T) {
 	if want := "-X $mygo.packageFileExtensions=" + strings.Join(exts, ",") + " "; !strings.Contains(build, want) {
 		t.Errorf("build.sh doesn't link in the file associations' extensions, %q", strings.TrimSpace(want))
 	}
-	if want := "cp -R " + field("frontendDist") + "/. mygo_frontend/"; !strings.Contains(build, want) {
+	if want := "cp -R " + field("frontendDist") + "/. client/mygo_frontend/"; !strings.Contains(build, want) {
 		t.Errorf("build.sh doesn't embed frontendDist: no %q", want)
 	}
 	slug := field("slug")

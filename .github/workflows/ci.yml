@@ -162,7 +162,7 @@ jobs:
         run: bash .github/scripts/retry.sh 45 go mod download github.com/ikawaha/kagome-dict/ipa@v1.2.6
       # tools/gotest runs a test that fails again, up to 3 more times: one
       # that passes then is reported as flaky, and one that fails every
-      # time fails the step. The root package took up to about 12 minutes
+      # time fails the step. Package client took up to about 12 minutes
       # on macOS's runner, longer than any other job: this job runs its
       # tests from TestA to TestN, at the same time as the other packages',
       # and the app-tests job below the rest. A slow Windows runner took
@@ -172,10 +172,10 @@ jobs:
         if: env.CHECKS == 'full'
         shell: bash
         run: |
-          go run ./tools/gotest -timeout 30m -run '^Test[A-N]' . >"$RUNNER_TEMP/app1.log" 2>&1 &
+          go run ./tools/gotest -timeout 30m -run '^Test[A-N]' ./client >"$RUNNER_TEMP/app1.log" 2>&1 &
           app=$!
           rc=0
-          go run ./tools/gotest -timeout 30m $(go list ./... | grep -vx github.com/fzn0x/mixmusic) || rc=$?
+          go run ./tools/gotest -timeout 30m $(go list ./... | grep -vx github.com/fzn0x/mixmusic/client) || rc=$?
           wait $app || rc=1
           echo "::group::The app's tests, part 1"
           cat "$RUNNER_TEMP/app1.log"
@@ -239,7 +239,7 @@ jobs:
         if: env.CHECKS != 'none'
         run: go run ./tools/changelog -check
 
-  # The root package's tests after TestN, beside the Go job, which runs
+  # Package client's tests after TestN, beside the Go job, which runs
   # the others: the package alone took longer than any other job.
   app-tests:
     name: The app's tests, part 2 (${{ matrix.os }})
@@ -289,7 +289,7 @@ jobs:
         run: bash .github/scripts/retry.sh 45 go mod download github.com/ikawaha/kagome-dict/ipa@v1.2.6
       - name: Test the app, part 2
         if: env.CHECKS == 'full'
-        run: go run ./tools/gotest -timeout 30m -run '^Test[^A-N]' .
+        run: go run ./tools/gotest -timeout 30m -run '^Test[^A-N]' ./client
 
   # MixMusic's own audio engine plays through each system's audio output:
   # these play silence, and a track at volume 0, on Linux and macOS, whose
@@ -387,7 +387,7 @@ jobs:
     needs: changes
     if: ${{ !cancelled() && (needs.changes.outputs.go || 'full') == 'full' }}
     runs-on: windows-11-arm
-    # The root package and internal/app compile in minutes on the runner,
+    # Packages client and internal/app compile in minutes on the runner,
     # the downloads may try again for longer, and each test run stops at 5
     # minutes: one that hangs gives up long before GitHub's 6 hours.
     timeout-minutes: 120
@@ -417,7 +417,7 @@ jobs:
         shell: bash
         timeout-minutes: 30
         run: |
-          go run ./tools/gotest ./internal/audio/output/ ./internal/settings/ ./internal/app/ . -count=1 -timeout 5m -v \
+          go run ./tools/gotest ./internal/audio/output/ ./internal/settings/ ./internal/app/ ./client/ -count=1 -timeout 5m -v \
             -run 'ASIO|DLLMachine|ParseGUID|BlockRing|PackChannel|OutputSwitch|AboutShowsGPL|AboutSaysGPL' | tee host.log
           for t in TestASIOPlays TestAboutShowsGPLOnWindows; do
             if ! grep -q -- "--- PASS: $t " host.log; then

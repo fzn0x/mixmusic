@@ -30,7 +30,7 @@ func tagShell(t *testing.T) (*shell, string) {
 	t.Helper()
 	s := newTestShell(t)
 	music := filepath.Join(t.TempDir(), "Music")
-	flac, err := os.ReadFile(filepath.Join("flac", "testdata", "stereo-16.flac"))
+	flac, err := os.ReadFile(filepath.Join("..", "flac", "testdata", "stereo-16.flac"))
 	if err != nil {
 		t.Fatal(err)
 	}

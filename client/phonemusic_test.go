@@ -46,7 +46,7 @@ func phoneMusicShell(t *testing.T, acc app.MediaAccess) (*shell, *ui.Tester, str
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	data, err := os.ReadFile(filepath.Join("flac", "testdata", "stereo-16.flac"))
+	data, err := os.ReadFile(filepath.Join("..", "flac", "testdata", "stereo-16.flac"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -136,7 +136,7 @@ func TestPhoneMusicLeavesFoldersOut(t *testing.T) {
 	onPhone = true
 	t.Cleanup(func() { onPhone = was })
 	root := t.TempDir()
-	data, err := os.ReadFile(filepath.Join("flac", "testdata", "stereo-16.flac"))
+	data, err := os.ReadFile(filepath.Join("..", "flac", "testdata", "stereo-16.flac"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -5,7 +5,6 @@
 package main
 
 import (
-	_ "embed"
 	"log"
 	"os"
 	"path/filepath"
@@ -15,6 +14,7 @@ import (
 
 	"github.com/egoist/mygo"
 
+	"github.com/fzn0x/mixmusic/brand"
 	"github.com/fzn0x/mixmusic/builtin"
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/backup"
@@ -22,9 +22,6 @@ import (
 	"github.com/fzn0x/mixmusic/internal/localfiles"
 	"github.com/fzn0x/mixmusic/internal/sysproxy"
 )
-
-//go:embed brand/tray.png
-var trayIcon []byte
 
 // allowAudio lets pages play sound no click started: the hidden page of
 // MixMusic's own Spotify device gets none. WebView2 takes the arguments of
@@ -107,7 +104,7 @@ func main() {
 		CacheDir:     cacheDir,
 		DownloadsDir: defaultDownloadsDir(runtime.GOOS, portable, dataDir, cacheDir, home, os.Getenv("XDG_DATA_HOME")),
 		Builtin:      builtin.FS,
-		TrayIcon:     trayIcon,
+		TrayIcon:     brand.Tray,
 		Version:      version,
 		LogsDir:      logsDir,
 		LastCrash:    lastCrash,

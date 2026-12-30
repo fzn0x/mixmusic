@@ -17,7 +17,7 @@ import (
 // languages, once: a catalog a machine translated, in a language of
 // private use, which no translation will be.
 var addFixtureLanguage = sync.OnceValue(func() error {
-	return locales.AddTranslations(os.DirFS(filepath.Join("locales", "testdata")))
+	return locales.AddTranslations(os.DirFS(filepath.Join("..", "locales", "testdata")))
 })
 
 // inLanguage shows the app's messages and tt's window in tag until the

@@ -12,6 +12,7 @@ import (
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	fontfiles "github.com/fzn0x/mixmusic/fonts"
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
@@ -388,7 +389,7 @@ func TestCoverLyricsTallScript(t *testing.T) {
 	onPhone = true
 	const tall, tallest = "MixMusic Test Tall", "MixMusic Test Tallest"
 	for name, scale := range map[string]float64{tall: 1.4, tallest: 1.9} {
-		if err := ui.RegisterFont(tallerFont(t, selawikRegular, scale), name); err != nil {
+		if err := ui.RegisterFont(tallerFont(t, fontfiles.SelawikRegular, scale), name); err != nil {
 			t.Fatal(err)
 		}
 	}

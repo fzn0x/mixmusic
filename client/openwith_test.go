@@ -16,7 +16,7 @@ import (
 // MIME type, which Linux would take for MixMusic's own in the x- tree;
 // and the Nix package's desktop entry lists those types.
 func TestOpenWith(t *testing.T) {
-	config, err := os.ReadFile("mygo.config.ts")
+	config, err := os.ReadFile("../mygo.config.ts")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -36,7 +36,7 @@ func TestOpenWith(t *testing.T) {
 	if !strings.Contains(string(config), "fileAssociations: musicFiles.map(") || !strings.Contains(string(config), "CFBundleDocumentTypes: musicFiles.map(") {
 		t.Error("mygo.config.ts doesn't declare musicFiles as its fileAssociations and its macOS document types")
 	}
-	nix, err := os.ReadFile("nix/package.nix")
+	nix, err := os.ReadFile("../nix/package.nix")
 	if err != nil {
 		t.Fatal(err)
 	}

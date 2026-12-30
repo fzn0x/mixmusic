@@ -5,7 +5,7 @@ package app
 // serves on one address of a private network. remote.json keeps whether
 // it's on, its network and port, whether phones stay paired, and, then,
 // the hashes of their tokens; the window shows the QR code, the phone's
-// ask and the code it types (the root package's remotephone.go).
+// ask and the code it types (client/remotephone.go).
 
 import (
 	"context"

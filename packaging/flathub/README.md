@@ -70,7 +70,7 @@ What the maintainer does, by hand:
   flatpak-builder-tools points to, writes the same layout.
 - **What `mygo build` does for Linux**, which needs Bun or Node.js only to
   read `mygo.config.ts`, and downloads nothing for MixMusic: `go build` of
-  the root package with `-trimpath`, the `mygo_noinspector` tag, `public/`
+  `client/` with `-trimpath`, the `mygo_noinspector` tag, `public/`
   embedded through a generated file, and the app's name, version,
   identifier and URL scheme linked in with `-X`; no update feed. `build.sh`
   does this; `tools/flathub`'s tests keep it in step with `mygo.config.ts`.

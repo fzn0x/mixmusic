@@ -60,7 +60,7 @@ while IFS= read -r f; do
 	locales/*.json) catalogs=true ;;
 	# tools/sitefinish's tests read site/i18n.
 	site/* | tools/sitefinish/*) site=true ;;
-	# The builds for Windows embed the ASIO logo (asiologo_windows.go): a
+	# The builds for Windows embed the ASIO logo (docs/trademarks/trademarks.go): a
 	# logo renamed, replaced or taken out is the build's change.
 	docs/trademarks/*) all "$f changed" ;;
 	# tools/sitedocs makes the docs' pages of these; internal/colorfile's

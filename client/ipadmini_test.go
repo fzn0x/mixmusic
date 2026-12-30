@@ -76,7 +76,7 @@ func TestComputerMiniPlayer(t *testing.T) {
 // without it, OwnScene opens the mini player over MixMusic's window, as
 // on a phone, rather than beside it (#913).
 func TestIPadMultipleWindows(t *testing.T) {
-	config, err := os.ReadFile("mygo.config.ts")
+	config, err := os.ReadFile("../mygo.config.ts")
 	if err != nil {
 		t.Fatal(err)
 	}

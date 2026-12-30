@@ -15,6 +15,7 @@ import (
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	fontfiles "github.com/fzn0x/mixmusic/fonts"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/sharecard"
 	"github.com/fzn0x/mixmusic/internal/stream"
@@ -178,10 +179,10 @@ var cardFaces = map[string][]struct {
 	data   []byte
 	weight int
 }{
-	face:         {{selawikLight, 300}, {selawikRegular, 400}, {selawikSemibold, 600}, {selawikBold, 700}},
-	faceRound:    {{quicksandLight, 300}, {quicksandRegular, 400}, {quicksandBold, 700}},
-	faceMaterial: {{robotoFlexRegular, 400}, {robotoFlexMedium, 500}, {robotoFlexBold, 700}},
-	faceArchivo:  {{archivoExtraBold, 800}},
+	face:         {{fontfiles.SelawikLight, 300}, {fontfiles.SelawikRegular, 400}, {fontfiles.SelawikSemibold, 600}, {fontfiles.SelawikBold, 700}},
+	faceRound:    {{fontfiles.QuicksandLight, 300}, {fontfiles.QuicksandRegular, 400}, {fontfiles.QuicksandBold, 700}},
+	faceMaterial: {{fontfiles.RobotoFlexRegular, 400}, {fontfiles.RobotoFlexMedium, 500}, {fontfiles.RobotoFlexBold, 700}},
+	faceArchivo:  {{fontfiles.ArchivoExtraBold, 800}},
 }
 
 // cardFamily is the family a card is set in: the theme's face when

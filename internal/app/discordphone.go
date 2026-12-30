@@ -21,7 +21,7 @@ import (
 // activity. Only builds that have the SDK have its implementation, Android's
 // and iOS's: elsewhere PhoneDiscord is false, a phone's Settings show no
 // Discord rows, and presence tells Discord nothing. A TV shows none in any
-// case, as there's no Discord app for TVs (presence.tv, and the root's
+// case, as there's no Discord app for TVs (presence.tv, and client's
 // tvBuild). An iPhone or an iPad shows it only for a Discord account the
 // user linked, as the application the build was made with (PhoneDiscordLinks).
 

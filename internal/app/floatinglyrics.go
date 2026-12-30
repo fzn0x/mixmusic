@@ -1,7 +1,7 @@
 package app
 
 // The floating lyrics (#607): the lyrics sung, in a see-through strip of
-// their own above the other windows, a window of the root package, which
+// their own above the other windows, a window of package client, which
 // Options.FloatingLyrics opens. It shows while the setting is on, the main
 // window is open, in the tray too, and a track is loaded. It closes with
 // the main window, so it alone never keeps MixMusic running. The tray's

@@ -1,7 +1,7 @@
 // The picture of a music video, which MixMusic's now playing page shows in
 // place of the cover, muted: public/video.html loads this in a web view
 // of the main window. MixMusic plays the sound in its own engine, and the
-// Go side (video.go, in the root package) tells this page the engine's
+// Go side (video.go, in client/) tells this page the engine's
 // time a few times a second, which the picture follows, nudging its rate,
 // or seeking when it is far off.
 //
@@ -14,7 +14,7 @@
 // shown.
 //
 // In its loop mode, the page plays the clip of an album's moving cover
-// (movingclip.go, in the root package): fetched whole from the proxy, as a
+// (movingclip.go, in client/): fetched whole from the proxy, as a
 // blob, it loops muted, cut to fill the square, follows no clock, and
 // pauses with the sound. A clip that shows no new frame for STALL seconds
 // while it plays has failed, which the Go side hears.

@@ -21,7 +21,7 @@ import (
 func withCommunityPlugins(t *testing.T, s *shell, ids ...string) {
 	t.Helper()
 	for _, id := range ids {
-		src := filepath.Join("community", "plugins", id)
+		src := filepath.Join("..", "community", "plugins", id)
 		if _, err := os.Stat(filepath.Join(src, "index.js")); err != nil {
 			if os.Getenv("CI") != "" {
 				t.Fatalf("the %s plugin isn't compiled: CI runs bun run build:plugins before the tests", id)

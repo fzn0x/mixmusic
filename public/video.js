@@ -464,9 +464,24 @@
     while (drifts.length && drifts[0][0] < at - DRIFT_WINDOW * 1000) drifts.shift();
   }
 
+  /** told is set once the web view told of a frame it showed. */
+  let told = false;
+  /** counted is how many frames the web view had shown when newFrames last asked. */
+  let counted = 0;
+
+  /** newFrames tells whether the web view counts more frames than when last asked, or doesn't count them. */
+  function newFrames() {
+    if (!video.getVideoPlaybackQuality) return true;
+    const n = video.getVideoPlaybackQuality().totalVideoFrames;
+    const more = n !== counted;
+    counted = n;
+    return more;
+  }
+
   /** onFrame follows the sound at each frame of the picture shown. */
   function onFrame(_, meta) {
     video.requestVideoFrameCallback(onFrame);
+    told = true;
     if (!cur) return;
     cur.shown = true;
     still.hidden = true;
@@ -479,20 +494,20 @@
     adjust(meta.mediaTime - t, t);
   }
 
-  if ("requestVideoFrameCallback" in video) {
-    video.requestVideoFrameCallback(onFrame);
-  } else {
-    // Older WebKit: a few times a second, less closely, and a clip that
-    // loops moves on.
-    video.addEventListener("timeupdate", () => {
-      if (cur && cur.loop) {
-        if (cur.frameAt > 0) cur.frameAt = now();
-      } else if (cur && wanted()) {
-        const t = target(clock, Date.now());
-        adjust(video.currentTime - t, t);
-      }
-    });
-  }
+  if ("requestVideoFrameCallback" in video) video.requestVideoFrameCallback(onFrame);
+  // A few times a second, less closely, while the web view tells of no
+  // frame: older WebKit can't, and WebKitGTK may never do, though it has
+  // the call. There hold alone keeps the picture with the sound: each
+  // change of the rate empties its player, which costs more than it gains.
+  video.addEventListener("timeupdate", () => {
+    if (told || !cur) return;
+    if (cur.loop) {
+      if (cur.frameAt > 0 && newFrames()) cur.frameAt = now();
+    } else if (!("requestVideoFrameCallback" in video) && wanted()) {
+      const t = target(clock, Date.now());
+      adjust(video.currentTime - t, t);
+    }
+  });
   video.addEventListener("loadeddata", () => {
     if (!cur) return;
     cur.shown = true;

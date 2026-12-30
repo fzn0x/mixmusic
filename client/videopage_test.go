@@ -175,6 +175,114 @@ func TestPageKnowsWhenAFrameShows(t *testing.T) {
 	}
 }
 
+// videoBrowser is a browser for public/video.js: a video that plays while
+// time passes, by pass(ms), at 25 frames a second, 4 timeupdates a second.
+// frames says how it tells of them: "told", as Chromium does, "days off",
+// on another clock, as WebKit does on a Mac, "never", though it has the
+// call, as WebKitGTK does, or "none", without it. stuck keeps showing one.
+const videoBrowser = `
+let T = 5000, shows = [], every = [], total = 0, stuck = false, rate = 1, changes = 0;
+const EPOCH = 1798636800000, on = {};
+Date.now = () => EPOCH + T;
+const performance = { timeOrigin: EPOCH, now: () => T };
+const video = {
+	get playbackRate() { return rate; }, set playbackRate(r) { if (r !== rate) changes++; rate = r; },
+	currentTime: 0, paused: true, seeking: false, readyState: 4, videoWidth: 0, style: {},
+	buffered: { length: 1, start: () => 0, end: () => 1000 },
+	addEventListener: (name, f) => (on[name] ||= []).push(f), removeAttribute() {}, load() {},
+	play() { this.paused = false; return Promise.resolve(); }, pause() { this.paused = true; },
+	getVideoPlaybackQuality: () => ({ totalVideoFrames: total }),
+};
+if (frames !== "none") video.requestVideoFrameCallback = (f) => shows.push(f);
+const document = { hidden: false, addEventListener() {}, querySelector: (s) => (s === "video" ? video : { style: {} }) };
+const console = { error() {} };
+const URL = { createObjectURL: () => "blob:", revokeObjectURL() {} };
+class AbortController { abort() {} }
+class Source { addEventListener(name, f) { if (name !== "error") Promise.resolve().then(f); } removeEventListener() {} }
+class SourceBuffer extends Source { updating = false; buffered = video.buffered; appendBuffer() {} }
+class MediaSource extends Source { addSourceBuffer() { return new SourceBuffer(); } }
+const window = { MediaSource };
+const fetch = async () => ({ ok: true, blob: async () => ({}), arrayBuffer: async () => ({}) });
+const setInterval = (f) => every.push(f);
+const setTimeout = () => {};
+function pass(ms) {
+	for (const end = T + ms; T < end; ) {
+		T += 40;
+		if (video.paused) continue;
+		video.currentTime += 0.04 * video.playbackRate;
+		if (!stuck) {
+			total++;
+			const meta = { mediaTime: video.currentTime, expectedDisplayTime: T - (frames === "days off" ? 680921508 : 0) };
+			if (frames !== "never") for (const f of shows.splice(0)) f(T, meta);
+		}
+		if (T % 240 === 0) for (const f of on.timeupdate) f();
+		if (T % 1000 === 0) for (const f of every) f();
+	}
+}
+`
+
+// TestPagePlaysInEveryWebView has the page close the gap between a video and
+// the sound, and loop a clip until it shows no new frame, however the web view
+// tells of the frames it shows. One that never does keeps its rate: WebKitGTK
+// empties its player at each change.
+func TestPagePlaysInEveryWebView(t *testing.T) {
+	src, err := os.ReadFile("../public/video.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, frames := range []string{"told", "days off", "never", "none"} {
+		t.Run(frames, func(t *testing.T) {
+			vm := sobek.New()
+			run := func(js string) sobek.Value {
+				t.Helper()
+				v, err := vm.RunString(js)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return v
+			}
+			run("const frames = " + jsString(frames) + ";" + videoBrowser)
+			run(string(src))
+
+			// The sound is 0.2 s ahead, told every quarter of a second.
+			run(`let start = T, far = 0;
+				function follow(ms) {
+					for (const end = T + ms; T < end; ) {
+						mv.sync({ at: 0.2 + (T - start) / 1000, sentAt: Date.now(), playing: true, active: true });
+						for (let i = 0; i < 6; i++) {
+							pass(40);
+							far = Math.max(far, Math.abs(video.currentTime - (0.2 + (T - start) / 1000)));
+						}
+					}
+				}
+				mv.load({ src: "a?1", mime: "", init: 1, segments: [], duration: 100 }); 0`)
+			run("follow(8000); far = 0; follow(4000)")
+			if frames == "never" {
+				if changes := run("changes").ToInteger(); changes != 0 {
+					t.Errorf("the rate changed %d times, want never", changes)
+				}
+			} else if far := run("far").ToFloat(); far > 0.06 {
+				t.Errorf("the picture is up to %.0f ms from the sound, want 60 at most", far*1000)
+			}
+
+			run(`mv.load({ src: "b?1", loop: true }); 0`)
+			run(`mv.sync({ at: 0, sentAt: Date.now(), playing: true, active: true }); pass(12000)`)
+			if failed := run("mv.status().failed").String(); failed != "" {
+				t.Errorf("a clip that loops failed: %s", failed)
+			}
+			run("stuck = true; pass(8000)")
+			if run("mv.status().failed").String() == "" {
+				t.Error("a clip that shows no new frame plays on")
+			}
+		})
+	}
+}
+
+func jsString(s string) string {
+	b, _ := json.Marshal(s)
+	return string(b)
+}
+
 func jsNum(v float64) string {
 	b, _ := json.Marshal(v)
 	return string(b)

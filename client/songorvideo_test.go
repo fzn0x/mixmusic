@@ -264,7 +264,7 @@ func TestSongOrVideoCover(t *testing.T) {
 		playsTrack(t, s, song.ID)
 		switchOn(t, s, tt, "song")
 		shows("on Song again", false)
-		if tr.songs && tr.place == "the page" {
+		if tr.songs {
 			click(t, s, tt, "Show the video")
 			shows("asked for the picture", true)
 		}

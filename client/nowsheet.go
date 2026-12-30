@@ -277,8 +277,13 @@ func (s *shell) sheetPlayingPage() {
 					if m.connect {
 						s.devicesButton()
 					}
-					// The picture's quality and its lyrics, while it shows (#602).
-					s.island(func() { s.videoViewButtons(false) })
+					// The picture or the cover, for a song's video or an upload,
+					// and the picture's quality and its lyrics, while it shows
+					// (#602).
+					s.island(func() {
+						s.videoToggle()
+						s.videoViewButtons(false)
+					})
 					// An episode has details, not lyrics: nothing to show full screen.
 					if !t.IsEpisode() {
 						s.iconButton("sheet-stage", "expand", locales.LyricsFullScreen(), false, 20).OnClick(func() {

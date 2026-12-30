@@ -448,7 +448,7 @@ Music videos can show their picture on the now playing page, in place of the cov
 - It's fetched as it plays, at the cost of its height below. Nothing is fetched while it's paused or not shown: on another page, or with the window hidden or minimized. With the mini player open, the main window shows no picture and fetches none; the mini player's own video, once [turned on](desktop.md#the-video-in-the-mini-player), is fetched while it shows the picture, in its cover or as its [video window](desktop.md#the-video-window), and nothing while it is a strip.
 - While your system asks for less motion, a button on the cover plays the picture.
 - A web view runs beside MixMusic while pictures show, which takes memory until a minute after the last one.
-- On a phone, the picture shows in the now playing sheet, in place of its cover; on a tablet in two panes or wider, on the now playing page, as on a computer.
+- On a phone, the picture shows in the now playing sheet, in place of its cover, with its buttons in the row with Like; on a tablet in two panes or wider, on the now playing page, as on a computer.
 - On a computer, a double click on the picture opens the [full-screen player](desktop.md#the-full-screen-player), where it fills the screen, and closes it there.
 
 ### Music videos of songs

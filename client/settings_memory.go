@@ -7,6 +7,7 @@ package main
 import (
 	"github.com/fzn0x/mixmusic/locales"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -41,24 +42,30 @@ func (s *shell) memorySettings() {
 			return
 		}
 		s.row(locales.MemoryHeapTitle(), deviceWords(locales.MemoryHeapAbout, locales.MemoryHeapAboutDevice), func() {
-			s.button("heap-profile", locales.MemorySaveHeap(), false).OnClick(func() {
-				s.saveHeapProfile()
+			// The second goes under the first where a phone has no room beside
+			// it, and beside the row's text in a pane as narrow as a small
+			// tablet's, which would leave the text none.
+			size := ui.Current().Size()
+			under := func() bool { return s.paneWidth() < 760 && size.Get().Width >= phoneWidth }
+			ui.Row().Style(style.Gap(8), style.Wrap(true), style.When(under, style.Direction(style.Vertical), style.Align(style.End))).Children(func() {
+				s.button("heap-profile", locales.MemorySaveHeap(), false).OnClick(func() {
+					s.saveHeapProfile()
+				})
+				if opensFolders() {
+					s.button("memory-logs", locales.MemoryOpenLogs(), false).OnClick(func() {
+						if err := sys.OpenLogsFolder(); err != nil {
+							s.tell(noticeOf(err))
+						}
+					})
+				}
+				// A phone's logs folder can't be opened: the log goes to the
+				// system's save picker instead (#1287).
+				if !opensFolders() {
+					s.button("memory-save-log", locales.MemorySaveLog(), false).OnClick(func() {
+						s.saveLogCopy("memory.log")
+					})
+				}
 			})
-			if opensFolders() {
-				s.button("memory-logs", locales.MemoryOpenLogs(), false).OnClick(func() {
-					if err := sys.OpenLogsFolder(); err != nil {
-						s.tell(noticeOf(err))
-					}
-				})
-			}
-			// A phone's logs folder can't be opened: the log goes to the
-			// system's save picker instead (#1287).
-			if !opensFolders() {
-				s.button("memory-save-log", locales.MemorySaveLog(), false).OnClick(func() {
-					s.saveLogCopy("memory.log")
-				})
-			}
-
 		}, "memory heap profile pprof")
 	})
 }

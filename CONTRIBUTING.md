@@ -234,6 +234,76 @@ main's CI, which runs everything after each merge, finds those. The tool's
   Split a file when two features that have nothing to do with each other
   keep editing it.
 
+## How the interface behaves
+
+What the interface shows and what a press does are settled before the code.
+A feature people see starts with a list in its issue:
+
+- **What shows, in each state:** while it loads, once it came, with nothing
+  to show, after a refusal, offline.
+- **With what else:** each setting and choice that decides the same part of
+  the window, on and off.
+- **Where:** each place it shows in, as the now playing page, the full-screen
+  player, the mini player and a phone's sheet, and what is left as the user
+  goes from one to another.
+- **The way back** from each press.
+
+Its tests go through that list. What none of them can try is named in the
+pull request, and tried before a release.
+
+What a press does:
+
+- **A control tells what shows.** A switch that reads on, a choice that
+  reads chosen and a button that says "Show the cover" agree with the page
+  at that moment.
+- **There and back.** Pressing a switch twice, or choosing something and
+  then what was chosen before, brings back the window and the settings as
+  they were. What can't go back by design, as a dislike that plays the next
+  song, is named in the test with the reason.
+- **What the user chose shows.** Where several settings decide the same part
+  of the window, one order between them is written where the code picks, as
+  a music video's picture, an album's moving clip, then the cover. A choice
+  made for one song or one page holds over the setting for all of them.
+- **The same in every place.** The now playing page, the full-screen player
+  and a phone's sheet show the same for the same state, and what can be
+  chosen in one can be taken back in it. What shows in one place, hides, then
+  shows in another has that one's place and size.
+
+What the window shows:
+
+- **Each state is whole.** Whatever was pressed, each control has a name and
+  stays within the window, from a phone 320 wide to a wide screen. What a
+  press brings wraps or shrinks rather than run past the side.
+- **Messages say what MixMusic knows.** Write "Couldn't find a video", not
+  "There is no video". A refusal tells who refused and what to do.
+- **Nothing shows is a state too.** A part with nothing to show tells why, or
+  goes, and never stays blank.
+
+[client/behaviour_test.go](client/behaviour_test.go) holds the app's pages to
+the parts of it that a test can try on any control. `TestControlsThereAndBack`
+opens the pages of `accessPaths` as a computer 1280 wide and a phone 320 wide
+show them, and presses each switch and each choice that shows beside its
+others, those that another one brings among them. After each press the control
+tells it, a setting is saved and the window is whole, and after the way back
+the window and the settings are as they were. A new switch or choice of those
+pages is tried with no test of its own. These need one: a drop-down list, a
+slider, a field, a control that stays off until another page's setting is on,
+and a page that `accessPaths` lacks, unless you add it there.
+
+`TestCoverOrPicture` shows how to try what settings decide together: the cover
+or the music video's picture, with both settings of the videos on and off and
+a song's own choice, on the now playing page, in the full-screen player and on
+a phone's sheet. A feature like it gets a test like it.
+
+A test of the interface presses what the user presses and reads what the
+window shows, by its words and names (`tt.Find`, `tt.AccessNamed`), not only
+the setting or the field behind it. A fix starts with a test that follows the
+report's steps and fails without it. A rule that picks among a service's
+answers, as which video is a song's, is tried on answers the service gave,
+those it should turn down among them. These tests draw no web view and no
+part of the system's own: a feature with one is also run in the app, on each
+system it differs on.
+
 ## When CI fails
 
 CI tries again what fails for a reason that isn't the change's, so that

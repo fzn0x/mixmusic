@@ -153,6 +153,42 @@ func TestSongVideoChoice(t *testing.T) {
 	}
 }
 
+// TestChooseSongCover keeps the cover for a song that takes the place of its
+// video: one never looked up, one whose lookup is under way, and one kept as
+// having no video.
+func TestChooseSongCover(t *testing.T) {
+	hidden := func(t *testing.T, p *Player) {
+		t.Helper()
+		k, err := p.a.pairOf(t.Context(), instantCrushSong)
+		if err != nil || !k.Hidden || k.Video == nil || k.Video.ID != officialCrush.ID {
+			t.Errorf("kept %+v, %v", k, err)
+		}
+	}
+	t.Run("never looked up", func(t *testing.T) {
+		_, p, asked := songVideoApp(t, t.TempDir(), true)
+		p.ChooseSongCover(instantCrushSong.ID, officialCrush)
+		hidden(t, p)
+		if asked.Load() != 0 {
+			t.Errorf("looked up %d times", asked.Load())
+		}
+	})
+	t.Run("looked up now", func(t *testing.T) {
+		_, p, _ := songVideoApp(t, t.TempDir(), true)
+		find := p.a.songVideos.find
+		p.a.songVideos.find = func(ctx context.Context, song media.Track) (media.Track, error) {
+			p.ChooseSongCover(song.ID, officialCrush)
+			return find(ctx, song)
+		}
+		hidden(t, p)
+	})
+	t.Run("kept without a video", func(t *testing.T) {
+		_, p, _ := songVideoApp(t, t.TempDir(), true)
+		p.a.songVideos.keep(p.a.pairsFile(songVideosFile), instantCrushSong.ID, keptPair{At: time.Now().Unix()})
+		p.ChooseSongCover(instantCrushSong.ID, officialCrush)
+		hidden(t, p)
+	})
+}
+
 // TestPairsKept keeps the latest pairsKept songs, and forgets old ones.
 func TestPairsKept(t *testing.T) {
 	var sv pairs

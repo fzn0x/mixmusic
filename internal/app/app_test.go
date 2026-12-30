@@ -94,6 +94,8 @@ func TestDeepLinkPaths(t *testing.T) {
 		"/album/yt:MPREb_I0lA998lMLT":       true,
 		"/artist/sp:4tZwfgrHOc3mvqYlEYSvVi": true,
 		"/settings/accounts":                true,
+		"/marketplace/themes":               true,
+		"/marketplace/plugins":              true,
 		"/album/../../etc":                  false,
 		"/plugin/x":                         false,
 		"/search/<script>":                  false,

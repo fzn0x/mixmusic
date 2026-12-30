@@ -61,13 +61,30 @@ func (s *shell) marketplacePage(r *ui.Route) {
 				if marketTabs[max(slices.Index(marketTabs, tab), 0)] == "plugins" {
 					kind, entries = addons.KindPlugin, reg.value.Plugins
 				}
+				// The link is the page's that shows, not of those the router
+				// keeps under it.
+				at := s.marketAt().Get()
+				if at.kind != kind || at.id != "" && !s.cur.showing() {
+					at.id = ""
+				}
+				if at.id != "" && !slices.ContainsFunc(entries, func(e addons.Entry) bool { return e.ID == at.id }) {
+					s.marketMisses(reg, at)
+				}
 				if len(entries) == 0 {
 					s.emptyLine(locales.MarketplaceNothingHere())
 					return
 				}
 				ui.Row().Style(style.Wrap(true), style.Gap(10), style.Align(style.Start)).Children(func() {
 					for _, e := range entries {
-						s.marketCard(kind, e, reg.value.BaseURL)
+						card := s.marketCard(kind, e, reg.value.BaseURL)
+						if e.ID == at.id {
+							// The name is the card's, and what it is, its description.
+							card.Role(ui.RoleGroup).Label(e.Name).Focusable().Style(style.BorderColor(k.accent))
+							if e.Description != "" {
+								card.Description(e.Description)
+							}
+							s.marketComesTo(card, at)
+						}
 					}
 				})
 			})
@@ -109,11 +126,12 @@ func (s *shell) installed(kind addons.Kind, id string) (version string, builtin,
 }
 
 // marketCard shows an add-on of the registry, a theme in its own colours.
-func (s *shell) marketCard(kind addons.Kind, e addons.Entry, baseURL string) {
+func (s *shell) marketCard(kind addons.Kind, e addons.Entry, baseURL string) ui.Element {
 	k := &s.lk
 	version, builtin, has := s.installed(kind, e.ID)
 	outdated := has && !builtin && version != e.Version
-	ui.Column().Key(string(kind)+"-"+e.ID).Style(style.Width(300), style.BorderWidth(k.line), style.BorderColor(k.border), style.Radius(k.radius), style.Overflow(style.Clip)).Children(func() {
+	card := ui.Column().Key(string(kind)+"-"+e.ID).Style(style.Width(300), style.BorderWidth(k.line), style.BorderColor(k.border), style.Radius(k.radius), style.Overflow(style.Clip))
+	card.Children(func() {
 		preview := ui.Box().Key("preview").Style(style.Height(120), style.Width(style.Fill), style.Align(style.Center), style.Justify(style.Center))
 		shows := preview.InView(ui.InViewOptions{})
 		if kind == addons.KindTheme {
@@ -203,6 +221,7 @@ func (s *shell) marketCard(kind addons.Kind, e addons.Entry, baseURL string) {
 			})
 		})
 	})
+	return card
 }
 
 // install installs or updates an add-on of the registry.

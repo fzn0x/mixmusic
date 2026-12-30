@@ -2,6 +2,8 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
+	"math"
 	"os"
 	"testing"
 
@@ -131,6 +133,172 @@ func TestPageFollowsTheSound(t *testing.T) {
 		if got != c.want {
 			t.Errorf("%v ahead: %+v, want %+v", c.d, got, c.want)
 		}
+	}
+}
+
+// TestPageKnowsWhenAFrameShows has the page follow the sound at the time a
+// frame shows, as the web view tells it, or now where that is on another
+// clock, as WebKit's is on a Mac: the sound's time would stand still between
+// two syncs, and the picture jump after it.
+func TestPageKnowsWhenAFrameShows(t *testing.T) {
+	eval := pageLogic(t)
+	const perf, wall = 5000, 1798636800000
+	for _, c := range []struct {
+		name     string
+		expected string
+		want     float64
+	}{
+		{"in a frame's time", "5016", wall + 16},
+		{"a frame ago", "4984", wall - 16},
+		{"a second ago, told late by a busy web view", "4000", wall - 1000},
+		{"7.9 days ago, as on a Mac", "5000 - 680921508", wall},
+		{"days ahead", "5000 + 680921508", wall},
+		{"on the epoch's clock", "1798636800016", wall},
+		{"not told", "undefined", wall},
+	} {
+		var got float64
+		eval("mvLogic.shownAt("+c.expected+", "+jsNum(perf)+", "+jsNum(wall)+")", &got)
+		if got != c.want {
+			t.Errorf("%s: shows at %.0f, want %.0f", c.name, got, c.want)
+		}
+	}
+
+	// The sound moves on with every frame between two syncs, on any clock.
+	const at, frame = 100, 40
+	for _, off := range []string{"0", "-680921508", "680921508"} {
+		for i := range 7 {
+			ms := jsNum(float64(i * frame))
+			var got float64
+			eval("mvLogic.target({at: 100, playing: true, sentAt: "+jsNum(wall)+", rate: 1}, mvLogic.shownAt("+jsNum(perf)+" + "+ms+" + "+off+", "+jsNum(perf)+" + "+ms+", "+jsNum(wall)+" + "+ms+"))", &got)
+			if want := at + float64(i*frame)/1000; math.Abs(got-want) > 0.001 {
+				t.Errorf("a clock %s ms off: frame %d follows the sound at %.3f, want %.3f", off, i, got, want)
+			}
+		}
+	}
+}
+
+// videoBrowser is a browser for public/video.js: a video that plays while
+// time passes, by pass(ms), at 25 frames a second, 4 timeupdates a second.
+// frames says how it tells of them: "told", as Chromium does, "days off",
+// on another clock, as WebKit does on a Mac, "never", though it has the
+// call, as WebKitGTK does, or "none", without it. stuck keeps showing one.
+// The computer slept for a minute, which performance.now() didn't count.
+const videoBrowser = `
+let T = 5000, shows = [], every = [], total = 0, stuck = false, rate = 1, changes = 0, slept = 60000;
+const EPOCH = 1798636800000, on = {};
+Date.now = () => EPOCH + T + slept;
+const performance = { timeOrigin: EPOCH, now: () => T };
+const video = {
+	get playbackRate() { return rate; }, set playbackRate(r) { if (r !== rate) changes++; rate = r; },
+	currentTime: 0, paused: true, seeking: false, readyState: 4, videoWidth: 0, style: {},
+	buffered: { length: 1, start: () => 0, end: () => 1000 },
+	addEventListener: (name, f) => (on[name] ||= []).push(f), removeAttribute() {}, load() {},
+	play() { this.paused = false; return Promise.resolve(); }, pause() { this.paused = true; },
+	getVideoPlaybackQuality: () => ({ totalVideoFrames: total }),
+};
+if (frames !== "none") video.requestVideoFrameCallback = (f) => shows.push(f);
+const document = { hidden: false, addEventListener: video.addEventListener, querySelector: (s) => (s === "video" ? video : { style: {} }) };
+const console = { error() {} };
+const URL = { createObjectURL: () => "blob:", revokeObjectURL() {} };
+class AbortController { abort() {} }
+class Source { addEventListener(name, f) { if (name !== "error") Promise.resolve().then(f); } removeEventListener() {} }
+class SourceBuffer extends Source { updating = false; buffered = video.buffered; appendBuffer() {} }
+class MediaSource extends Source { addSourceBuffer() { return new SourceBuffer(); } }
+const window = { MediaSource };
+const fetch = async () => ({ ok: true, blob: async () => ({}), arrayBuffer: async () => ({}) });
+const setInterval = (f) => every.push(f);
+const setTimeout = () => {};
+function pass(ms) {
+	for (const end = T + ms; T < end; ) {
+		T += 40;
+		if (video.paused) continue;
+		video.currentTime += 0.04 * video.playbackRate;
+		if (!stuck) {
+			total++;
+			const meta = { mediaTime: video.currentTime, expectedDisplayTime: T - (frames === "days off" ? 680921508 : 0) };
+			if (frames !== "never") for (const f of shows.splice(0)) f(T, meta);
+		}
+		if (T % 240 === 0) for (const f of on.timeupdate) f();
+		if (T % 1000 === 0) for (const f of every) f();
+	}
+}
+`
+
+// TestPagePlaysInEveryWebView has the page keep a video with the sound, at any
+// speed and once the computer slept, and loop a clip until it shows no new
+// frame, however the web view tells of the frames it shows. One that never
+// does keeps the sound's rate: WebKitGTK empties its player at each change.
+func TestPagePlaysInEveryWebView(t *testing.T) {
+	src, err := os.ReadFile("../public/video.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		frames       string
+		speed, ahead float64 // the sound's speed, and seconds ahead of the picture
+		far          float64 // the seconds between them at most, once they met
+	}{
+		{"told", 1, 0.2, 0.06},
+		{"told", 1.5, 0.2, 0.06},
+		{"days off", 1, 0.2, 0.06},
+		{"days off", 1.5, 0.2, 0.06},
+		{"none", 1, 0.2, 0.06},
+		{"none", 1.5, 0.2, 0.06},
+		{"never", 1, 0.2, 0.3},
+		{"never", 1.5, 0.2, 0.3},
+		{"never", 1, 2, 0.3},
+		{"never", 1.5, 2, 0.3},
+	} {
+		t.Run(fmt.Sprintf("%s at %g, %g s ahead", c.frames, c.speed, c.ahead), func(t *testing.T) {
+			vm := sobek.New()
+			run := func(js string) sobek.Value {
+				t.Helper()
+				v, err := vm.RunString(js)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return v
+			}
+			frames, _ := json.Marshal(c.frames)
+			run("const frames = " + string(frames) + ", speed = " + jsNum(c.speed) + ", ahead = " + jsNum(c.ahead) + ";" + videoBrowser)
+			run(string(src))
+
+			// The Go side tells the sound's time every quarter of a second.
+			run(`let far = 0;
+				const start = T, sound = () => ahead + (speed * (T - start)) / 1000;
+				function follow(ms) {
+					for (const end = T + ms; T < end; ) {
+						mv.sync({ at: sound(), sentAt: Date.now(), playing: true, active: true, rate: speed });
+						for (let i = 0; i < 6; i++) {
+							pass(40);
+							far = Math.max(far, Math.abs(video.currentTime - sound()));
+						}
+					}
+				}
+				mv.load({ src: "a?1", mime: "", init: 1, segments: [], duration: 100 }); 0`)
+			run("follow(8000); far = 0; follow(4000)")
+			if far := run("far").ToFloat(); far > c.far {
+				t.Errorf("the picture is up to %.0f ms from the sound, want %.0f at most", far*1000, c.far*1000)
+			}
+			if changes, want := run("changes").ToInteger(), int64(c.speed*2-2); c.frames == "never" && changes != want {
+				t.Errorf("the rate changed %d times, want %d", changes, want)
+			}
+			run("slept += 3600000; for (const f of on.visibilitychange) f(); pass(400)")
+			if gap := run("Math.abs(video.currentTime - sound())").ToFloat(); gap > c.far+0.1 {
+				t.Errorf("the picture is %.0f s from the sound as the computer wakes", gap)
+			}
+
+			// It tells of no frame of the clip, though it may have of the video's.
+			run(`shows = { push() {}, splice: () => [] }; mv.load({ src: "b?1", loop: true }); 0`)
+			run(`mv.sync({ at: 0, sentAt: Date.now(), playing: true, active: true }); pass(12000)`)
+			if failed := run("mv.status().failed").String(); failed != "" {
+				t.Errorf("a clip that loops failed: %s", failed)
+			}
+			run("stuck = true; pass(8000)")
+			if run("mv.status().failed").String() == "" {
+				t.Error("a clip that shows no new frame plays on")
+			}
+		})
 	}
 }
 

@@ -36,6 +36,8 @@
   const TRIES = 3;
   /** DRIFT_WINDOW is how many seconds of the drift drift() tells of. */
   const DRIFT_WINDOW = 5;
+  /** NOWISH is how far from now, in milliseconds, a frame's time, or the sound's, may be for the page to follow it. */
+  const NOWISH = 2000;
   /** STALL is how many seconds a clip that loops may play without a new frame. */
   const STALL = 5;
 
@@ -79,6 +81,18 @@
   }
 
   /**
+   * shownAt returns when a frame shows, in milliseconds since the epoch:
+   * expected is what the web view tells, on performance.now()'s clock, which
+   * reads perf at the time wall. WebKit on a Mac tells it on another clock,
+   * days off, by which the sound would stand still between two syncs and the
+   * picture jump after it: such a frame shows now.
+   */
+  function shownAt(expected, perf, wall) {
+    const wait = expected - perf;
+    return Math.abs(wait) <= NOWISH ? wall + wait : wall;
+  }
+
+  /**
    * correction returns how the picture closes the gap d, the seconds it
    * runs ahead of the sound, behind when negative: it seeks when far off,
    * else plays a little slower or faster, up to 8%, to catch up in about
@@ -118,7 +132,7 @@
     return a.split("?")[0] === b.split("?")[0];
   }
 
-  const logic = { covered, nextPart, target, correction, stale, stalled, sameVideo, AHEAD, BEHIND, JUMP, NEAR, STALL };
+  const logic = { covered, nextPart, target, shownAt, correction, stale, stalled, sameVideo, AHEAD, BEHIND, JUMP, NEAR, STALL };
   if (typeof document === "undefined") {
     root.mvLogic = logic;
     return;
@@ -126,6 +140,10 @@
 
   const video = document.querySelector("video");
   video.muted = true;
+  /** tells is set where the web view can tell of each frame it shows: older WebKit can't, and WebKitGTK may never do. */
+  const tells = "requestVideoFrameCallback" in video;
+  /** told is set once it did. */
+  let told = false;
   /** still holds the last frame of a stream over the picture, while another of the same video loads. */
   const still = document.querySelector("canvas");
   /**
@@ -135,7 +153,11 @@
    * the fetch under way.
    */
   let cur = null;
-  /** clock is the sound's time, and the rate it moves at, as the last sync told it. */
+  /**
+   * clock is the sound's time, and the rate it moves at, as the last sync told
+   * it, stamped by the computer's clock: Date.now()'s. performance.now() may
+   * stop while the computer sleeps.
+   */
   let clock = { at: 0, sentAt: 0, playing: false, rate: 1 };
   /** active is set while the Go side shows the picture. */
   let active = false;
@@ -147,6 +169,8 @@
   let drifts = [];
 
   const now = () => performance.timeOrigin + performance.now();
+  /** heard tells whether clock is of late: one from before the computer slept would send the picture far ahead of the sound. */
+  const heard = () => Math.abs(Date.now() - clock.sentAt) <= NOWISH;
   const wanted = () => cur !== null && cur.ready && !cur.failed && active && clock.playing && !document.hidden;
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -399,8 +423,11 @@
     // While it seeks, the part it seeks to loads: seeking on would give up
     // that fetch, and a slow one would never end, as on a stream of more
     // pixels (#764).
-    const t = target(clock, now());
-    if (!video.seeking && Math.abs(video.currentTime - t) > JUMP) seek(t);
+    const t = target(clock, Date.now());
+    if (!video.seeking && heard() && Math.abs(video.currentTime - t) > JUMP) seek(t);
+    // Until a frame tells, adjust doesn't run: the sound's own rate, set
+    // once, as each change of it empties WebKitGTK's player.
+    if (tells && !told && Math.abs(video.playbackRate - clock.rate) > 0.001) video.playbackRate = clock.rate;
     if (video.paused) video.play().catch(() => {});
     pump(cur);
   }
@@ -433,7 +460,7 @@
    * t: around the sound's rate, as it plays faster or slower.
    */
   function adjust(d, t) {
-    if (video.seeking) return;
+    if (video.seeking || !heard()) return;
     const c = correction(d);
     const rate = c.rate * clock.rate;
     if (c.seek) {
@@ -446,9 +473,22 @@
     while (drifts.length && drifts[0][0] < at - DRIFT_WINDOW * 1000) drifts.shift();
   }
 
+  /** counted is how many frames the web view had shown when newFrames last asked. */
+  let counted = 0;
+
+  /** newFrames tells whether the web view counts more frames than when last asked, or doesn't count them. */
+  function newFrames() {
+    if (!video.getVideoPlaybackQuality) return true;
+    const n = video.getVideoPlaybackQuality().totalVideoFrames;
+    const more = n !== counted;
+    counted = n;
+    return more;
+  }
+
   /** onFrame follows the sound at each frame of the picture shown. */
   function onFrame(_, meta) {
     video.requestVideoFrameCallback(onFrame);
+    told = true;
     if (!cur) return;
     cur.shown = true;
     still.hidden = true;
@@ -457,23 +497,23 @@
       return;
     }
     if (!wanted()) return;
-    const t = target(clock, performance.timeOrigin + meta.expectedDisplayTime);
+    const t = target(clock, shownAt(meta.expectedDisplayTime, performance.now(), Date.now()));
     adjust(meta.mediaTime - t, t);
   }
 
-  if ("requestVideoFrameCallback" in video) {
-    video.requestVideoFrameCallback(onFrame);
-  } else {
-    // Older WebKit: a few times a second, less closely, and a clip that
-    // loops moves on.
-    video.addEventListener("timeupdate", () => {
-      if (cur && cur.loop) {
-        if (cur.frameAt > 0) cur.frameAt = now();
-      } else if (cur && wanted()) {
-        adjust(video.currentTime - target(clock, now()), target(clock, now()));
-      }
-    });
-  }
+  if (tells) video.requestVideoFrameCallback(onFrame);
+  // Without it, a few times a second, less closely. A web view that has it
+  // and never tells keeps its rate, and hold alone keeps the picture with
+  // the sound: closing a gap by the rate would cost WebKitGTK more.
+  video.addEventListener("timeupdate", () => {
+    if (!cur) return;
+    if (cur.loop) {
+      if (cur.frameAt > 0 && newFrames()) cur.frameAt = now();
+    } else if (!tells && wanted()) {
+      const t = target(clock, Date.now());
+      adjust(video.currentTime - t, t);
+    }
+  });
   video.addEventListener("loadeddata", () => {
     if (!cur) return;
     cur.shown = true;

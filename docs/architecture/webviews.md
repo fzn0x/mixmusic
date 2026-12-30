@@ -71,7 +71,15 @@ Three web pages still show, and only while they're needed:
   `internal/plugins/clips.go`): the page fetches the clip whole from
   the stream scheme, which serves it from the store of clips, as a blob,
   loops it muted and cut to the sleeve's square, follows no clock, and
-  fails a clip that shows no new frame for 5 seconds. GIF covers move
+  fails a clip that shows no new frame for 5 seconds. The page follows
+  the sound, and sees new frames, by `requestVideoFrameCallback`, whose
+  time it takes only where it is near now (`shownAt`): WebKit on a Mac
+  tells it on another clock. Without it `timeupdate` serves. WebKitGTK
+  has it and may never call it: `timeupdate` sees a clip's frames there,
+  and a video keeps the sound's speed and jumps once it is 0.3 s off, as
+  each change of the rate empties WebKitGTK's player for some 200 ms. A
+  time told more than 2 seconds ago, as before the computer slept, isn't
+  followed. GIF covers move
   with no web view (`movingcover.go`): MyGo's GIF decoder draws each
   frame into a bitmap that a `Draw` closure paints as it comes due.
 

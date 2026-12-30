@@ -157,6 +157,8 @@ type shell struct {
 	// otherAsks counts the presses of the switch between a song and its
 	// video (songorvideo.go).
 	otherAsks int
+	// otherLook is what that switch looks for, the zero value for nothing.
+	otherLook *ui.Signal[otherLook]
 	// hiding is the filter of what the settings and the blocked artists
 	// hide, while neither changes (blockartist.go).
 	hiding       filterMemo
@@ -1215,7 +1217,8 @@ func sameAccounts(was, now any) bool {
 	return ok && reflect.DeepEqual(any(st), now)
 }
 
-// startLoad starts what a load asks, beside the main thread. Tests hold it.
+// startLoad starts what a load asks, or the switch between a song and its video,
+// beside the main thread. Tests hold it.
 var startLoad = func(ask func()) { go ask() }
 
 // forget drops what fetch got for key, so that the page asks again: what

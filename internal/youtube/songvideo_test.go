@@ -1,6 +1,13 @@
 package youtube
 
 import (
+	"encoding/json"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -84,7 +91,8 @@ func TestMatchVideo(t *testing.T) {
 		{"5 s shorter", video("Never Gonna Give You Up", 208000, media.VideoOfficial, "Rick Astley"), true},
 		{"6 s shorter", video("Never Gonna Give You Up", 207000, media.VideoOfficial, "Rick Astley"), false},
 		{"20 s longer", video("Never Gonna Give You Up", 233000, media.VideoOfficial, "Rick Astley"), true},
-		{"21 s longer", video("Never Gonna Give You Up", 234000, media.VideoOfficial, "Rick Astley"), false},
+		{"with scenes", video("Never Gonna Give You Up", 3*213000, media.VideoOfficial, "Rick Astley"), true},
+		{"a film", video("Never Gonna Give You Up", 3*213000+1, media.VideoOfficial, "Rick Astley"), false},
 		{"upload", video("Never Gonna Give You Up", 213000, media.VideoUser, "Rick Astley"), false},
 		{"other artist", video("Never Gonna Give You Up", 213000, media.VideoOfficial, "Someone"), false},
 		{"lyrics", video("Never Gonna Give You Up (Lyrics)", 213000, media.VideoOfficial, "Rick Astley"), false},
@@ -95,6 +103,11 @@ func TestMatchVideo(t *testing.T) {
 		if _, ok := MatchVideo(s, []media.Track{c.v}); ok != c.want {
 			t.Errorf("%s: match = %v", c.name, ok)
 		}
+	}
+	// Of two, the one of about the song's length comes first, wherever it is.
+	scenes, plain := video("Never Gonna Give You Up", 260000, media.VideoOfficial, "Rick Astley"), video("Never Gonna Give You Up", 214000, media.VideoOfficial, "Rick Astley")
+	if v, _ := MatchVideo(s, []media.Track{scenes, plain}); v.DurationMs != plain.DurationMs {
+		t.Errorf("of two videos, it takes the one of %d ms", v.DurationMs)
 	}
 	// A song that is a live take matches a live video.
 	live := s
@@ -109,5 +122,69 @@ func TestMatchVideo(t *testing.T) {
 	}
 	if _, ok := MatchVideo(media.Track{Title: "x"}, []media.Track{video("x", 1, media.VideoOfficial, "y")}); ok {
 		t.Error("a song with no length or artist matches")
+	}
+}
+
+// TestVideoOfSearchesBothWays searches for the artist and the title where a
+// search for the title and the artist has no official video, and only there.
+func TestVideoOfSearchesBothWays(t *testing.T) {
+	answers := map[bool][]byte{}
+	for has, name := range map[bool]string{true: "search-videos-song.json", false: "search-songs-of-video.json"} {
+		data, err := os.ReadFile(filepath.Join("testdata", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		answers[has] = data
+	}
+	const title, artist = "Never Gonna Give You Up Rick Astley", "Rick Astley Never Gonna Give You Up"
+	for _, c := range []struct {
+		has   string
+		asked []string
+	}{{title, []string{title}}, {artist, []string{title, artist}}, {"", []string{title, artist}}} {
+		var asked []string
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			var body struct{ Query string }
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+				t.Error(err)
+			}
+			if body.Query == "" { // the song's "next" answer, which pairs it with none
+				_, _ = w.Write([]byte("{}"))
+				return
+			}
+			asked = append(asked, body.Query)
+			_, _ = w.Write(answers[body.Query == c.has])
+		}))
+		y := New()
+		y.BaseURL = srv.URL
+		v, err := y.VideoOf(t.Context(), song())
+		srv.Close()
+		if c.has == "" && !errors.Is(err, ErrNotFound) || c.has != "" && (err != nil || v.ID != "yt:dQw4w9WgXcQ") {
+			t.Errorf("found by %q: %+v, %v", c.has, v.ID, err)
+		}
+		if !slices.Equal(asked, c.asked) {
+			t.Errorf("found by %q, it asked %q", c.has, asked)
+		}
+	}
+}
+
+// TestMatchVideoLonger finds the videos of songs that are longer than them by
+// their scenes, as YouTube Music answered a search for them (#1855), and not a
+// cut of one.
+func TestMatchVideoLonger(t *testing.T) {
+	for _, c := range []struct {
+		title, artist string
+		song, video   int // seconds
+		want          bool
+	}{
+		{"Unspecial", "TAEYEON", 198, 229, true},
+		{"Love wins all", "IU", 272, 323, true},
+		{"DDU-DU DDU-DU", "BLACKPINK", 209, 151, false},
+	} {
+		song := media.Track{ID: "yt:song", Title: c.title, Artists: []media.Ref{{Name: c.artist}}, DurationMs: c.song * 1000}
+		video := song
+		video.ID, video.DurationMs, video.Video, video.VideoType = "yt:video", c.video*1000, true, media.VideoOfficial
+		if _, ok := MatchVideo(song, []media.Track{video}); ok != c.want {
+			t.Errorf("%s: match = %v", c.title, ok)
+		}
 	}
 }

@@ -1,6 +1,6 @@
 {
   "name": "mixmusic",
-  "version": "0.5.17",
+  "version": "0.5.16",
   "private": true,
   "type": "module",
   "description": "YouTube Music and Spotify client for macOS, Windows, Linux, Android, iPhone and iPad. YouTube Music works with no account. One search, one queue, mixed playlists, synced lyrics, podcasts, radio, your own files and music server, casting, themes and plugins.",

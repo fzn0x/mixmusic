@@ -246,6 +246,11 @@ func coverShell(t *testing.T, place string, w float32, songs bool, found map[str
 	}
 	tt := testerOf(t, s, int(w), h)
 	drain(s)
+	// Found before the place shows, which asks for it at once: without a
+	// network, a refusal would keep the picture from showing.
+	pw, ph := s.videoPixels(video, videoAsk{full: place == inFullPlayer})
+	s.loads[videoKey(video.ID, 0, pw, ph)] = &loaded[app.VideoSource]{done: true,
+		value: app.VideoSource{Src: "stream://localhost/video/x?itag=243", MimeType: `video/webm; codecs="vp9"`, Width: 640, Height: 360}}
 	switch place {
 	case onPage:
 		show(s, tt, "/now-playing")
@@ -255,9 +260,6 @@ func coverShell(t *testing.T, place string, w float32, songs bool, found map[str
 		show(s, tt, "/")
 		s.openNowSheet()
 	}
-	pw, ph := s.videoPixels(video, videoAsk{full: s.full.open})
-	s.loads[videoKey(video.ID, 0, pw, ph)] = &loaded[app.VideoSource]{done: true,
-		value: app.VideoSource{Src: "stream://localhost/video/x?itag=243", MimeType: `video/webm; codecs="vp9"`, Width: 640, Height: 360}}
 	drain(s)
 	settle(tt)
 	return s, tt

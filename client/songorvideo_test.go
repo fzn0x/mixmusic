@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -198,6 +199,76 @@ func TestSongOrVideoPlayers(t *testing.T) {
 	click(t, s, tt, "video")
 	playsTrack(t, s, video.ID)
 	switchOn(t, s, tt, "video")
+}
+
+// TestSongOrVideoCover shows the video's picture while the switch is on Video,
+// and the song's cover once it is on Song again (#1856), wherever the switch
+// is: with Show the music video of songs on too, whose picture the song may
+// have shown before. The picture's own button gives that back.
+func TestSongOrVideoCover(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	song, video := songAndVideo()
+	for _, tr := range []struct {
+		place string
+		songs bool
+	}{{"the page", false}, {"the page", true}, {"the full-screen player", false}, {"the full-screen player", true}, {"a phone's sheet", false}, {"a phone's sheet", true}} {
+		onPhone = tr.place == "a phone's sheet"
+		s := pairShell(t, map[string]*media.Track{song.ID: &video})
+		set := s.svc.Preferences.Get()
+		set.SongVideos = tr.songs
+		if _, err := s.svc.Preferences.Set(set); err != nil {
+			t.Fatal(err)
+		}
+		s.refresh()
+		s.video.view = (*mygo.WebView)(nil)
+		s.video.families = []string{"vp9"}
+		if tr.songs {
+			s.loads[songVideoKey(song.ID)] = &loaded[app.SongVideo]{done: true, value: app.SongVideo{Video: video, Speed: 1}}
+		}
+		s.p.PlayTracks([]media.Track{song}, 0)
+		playsTrack(t, s, song.ID)
+		w, h := 1600, 1000
+		if onPhone {
+			w, h = 390, 844
+		}
+		tt := testerOf(t, s, w, h)
+		drain(s)
+		switch tr.place {
+		case "the page":
+			show(s, tt, "/now-playing")
+		case "the full-screen player":
+			s.openFullPlayer()
+		default:
+			show(s, tt, "/")
+			s.openNowSheet()
+		}
+		pw, ph := s.videoPixels(video, videoAsk{full: s.full.open})
+		s.loads[videoKey(video.ID, 0, pw, ph)] = &loaded[app.VideoSource]{done: true,
+			value: app.VideoSource{Src: "stream://localhost/video/x?itag=243", MimeType: `video/webm; codecs="vp9"`, Width: 640, Height: 360}}
+		drain(s)
+		settle(tt)
+		shows := func(when string, picture bool) {
+			t.Helper()
+			drain(s)
+			tt.Frame()
+			if _, ok := tt.Find("Music video: " + song.Title); ok != picture {
+				t.Errorf("%s, songs' videos %v, %s: the picture shows: %v", tr.place, tr.songs, when, ok)
+			}
+		}
+		shows("at first", tr.songs)
+		click(t, s, tt, "video")
+		playsTrack(t, s, video.ID)
+		switchOn(t, s, tt, "video")
+		shows("on Video", true)
+		click(t, s, tt, "song")
+		playsTrack(t, s, song.ID)
+		switchOn(t, s, tt, "song")
+		shows("on Song again", false)
+		if tr.songs && tr.place == "the page" {
+			click(t, s, tt, "Show the video")
+			shows("asked for the picture", true)
+		}
+	}
 }
 
 // TestSongOrVideoRows marks the row of a video as the one that plays while its

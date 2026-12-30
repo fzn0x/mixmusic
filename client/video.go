@@ -1283,6 +1283,16 @@ func (s *shell) hideSongVideo(l *loaded[app.SongVideo], hidden bool) {
 	go s.svc.Player.SetSongVideoHidden(id, hidden)
 }
 
+// chooseSongCover has song play with its cover as it takes the place of video,
+// and keeps the choice for it, as hideSongVideo does.
+func (s *shell) chooseSongCover(song, video media.Track) {
+	if l, ok := s.loads[songVideoKey(song.ID)].(*loaded[app.SongVideo]); ok {
+		l.value.Hidden = true
+		l.changed()
+	}
+	go s.svc.Player.ChooseSongCover(song.ID, video)
+}
+
 // toggleVideos turns the picture of music videos on or off.
 func (s *shell) toggleVideos() {
 	s.set.MusicVideos = !s.set.MusicVideos

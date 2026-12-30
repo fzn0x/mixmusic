@@ -18,7 +18,9 @@ import (
 // video, which YouTube Music has as two recordings. Song plays the song's own
 // audio with its cover, Video the video's with its picture. It is Show the
 // video of music videos of the settings too: official videos play as the
-// switch was left, from then on.
+// switch was left, from then on. Show the music video of songs would show the
+// picture over the song all the same: Song chooses the song's cover, as the
+// picture's own button does (#1856).
 
 // otherWait is how long the switch looks for the other recording.
 const otherWait = 15 * time.Second
@@ -72,13 +74,19 @@ func (s *shell) playVideo(video bool, undo func()) {
 			s.toggleVideos()
 		}
 	}
+	swap := func(other media.Track) {
+		picture()
+		if !video && s.set.SongVideos {
+			s.chooseSongCover(other, cur.Track)
+		}
+		s.p.PlayAs(cur.UID, other)
+	}
 	switch {
 	case cur.Track.OfficialVideo() == video:
 		picture()
 		return
 	case cur.Other != nil:
-		picture()
-		s.p.PlayAs(cur.UID, *cur.Other)
+		swap(*cur.Other)
 		return
 	}
 	go func() {
@@ -91,8 +99,7 @@ func (s *shell) playVideo(video bool, undo func()) {
 			}
 			switch {
 			case err == nil:
-				picture()
-				s.p.PlayAs(cur.UID, other)
+				swap(other)
 			case !errors.Is(err, app.ErrNoOther):
 				undo()
 				s.tell(player.Notice{Message: locales.IdentifyErrorOffline(sourceName(media.SourceYouTube)), Error: true})

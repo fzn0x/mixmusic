@@ -263,7 +263,8 @@ func (s *shell) sheetPlayingPage() {
 				})
 				s.progress()
 				s.transport(true)
-				ui.Row().Style(style.Gap(4), style.Align(style.Center)).Children(func() {
+				// On a second line where the screen has no room for them all.
+				ui.Row().Style(style.Gap(4), style.Align(style.Center), style.Justify(style.Center), style.Wrap(true), style.MaxWidth(style.Percent(100))).Children(func() {
 					s.likeButton("sheet-like", t, 20)
 					s.dislikeButton("sheet-dislike", t, 20)
 					// Where the music plays: the cast devices found (#1303).

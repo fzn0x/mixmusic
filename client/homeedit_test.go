@@ -2,9 +2,7 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
-	"os"
 	"slices"
 	"sync"
 	"testing"
@@ -114,17 +112,7 @@ func byTop(tt *ui.Tester, titles []string, label func(string) string) []string {
 // disk.
 func homeKept(t *testing.T, s *shell) []settings.HomeShelf {
 	t.Helper()
-	data, err := os.ReadFile(s.svc.Preferences.File().Path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var file struct {
-		HomeShelves []settings.HomeShelf `json:"homeShelves"`
-	}
-	if err := json.Unmarshal(data, &file); err != nil {
-		t.Fatal(err)
-	}
-	return file.HomeShelves
+	return keptSettings(t, s).HomeShelves
 }
 
 // keysOf returns the keys of an arrangement, those hidden after a "-".

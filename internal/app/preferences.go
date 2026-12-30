@@ -24,7 +24,8 @@ func (p *Preferences) Set(s settings.Settings) (settings.Settings, error) {
 // tells every window. fn changes the settings as they are now, which an
 // edit of settings.json may have changed since a window read them: unlike
 // Set, Update keeps what fn doesn't change. It returns the settings as
-// kept.
+// they are now, which are saved behind: it never waits on the disk, as a
+// window calls it.
 func (p *Preferences) Update(fn func(s *settings.Settings)) (settings.Settings, error) {
 	a := p.a
 	prev := a.settings.Get().Clean()
@@ -35,16 +36,8 @@ func (p *Preferences) Update(fn func(s *settings.Settings)) (settings.Settings, 
 	}); err != nil {
 		return prev, err
 	}
-	// The file has a mistake: the change applies, and waits to be saved.
-	// Or it was saved, over a file with a mistake that went away.
-	if held := a.settings.Held(); held != nil {
-		a.settingsBroken(held)
-	} else {
-		a.settingsRead()
-	}
 	s := a.settings.Get().Clean()
 	a.settingsChanged(prev, s, false)
-	a.rewatch()
 	return s, nil
 }
 
@@ -89,7 +82,6 @@ func (p *Preferences) Reset() (settings.Settings, error) {
 	}
 	a.settingsRead()
 	a.settingsChanged(prev, d, false)
-	a.rewatch()
 	return d, nil
 }
 

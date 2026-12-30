@@ -37,6 +37,10 @@ one alone; another session's accounts are asked on a client of their
 own. A file of before #684 held one session, read once as the first, with
 the brand channel settings.json kept as `youtubeChannel` then, which
 settings.json no longer has.
+A change of the settings applies at once, and is saved behind it
+(`store.File.SaveBehind`), however long the disk takes: only the latest of
+several, over an edit of the file it takes in first. A save that fails is told
+of, and tried again with the next change, for a backup and as MixMusic quits.
 `settings.json` may be edited while MixMusic runs: `App.watchSettings`
 watches it (`mygo.WatchFiles`, or a look every two seconds where it can't),
 and `App.ReloadSettings` applies an edit as Settings applies a change, then

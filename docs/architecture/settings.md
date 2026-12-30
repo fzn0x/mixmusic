@@ -4,7 +4,9 @@
   edit while MixMusic runs, `settings.json`, it reads again when asked
   (`File.Reload`), and before each write, so that it never saves over an
   edit it hasn't read: it merges the edit in, by top-level keys. While the
-  file doesn't decode, it leaves it as it is and holds its writes.
+  file doesn't decode, it leaves it as it is and holds its writes. Once
+  MixMusic started, a change never waits on the disk: a goroutine saves
+  `settings.json` behind it (`File.SaveBehind`).
   **`internal/settings`** defines the settings, keeps them in range, and
   reads `settings.json` (`Decode`), at start and on each edit alike.
 - **A struct for each section.** `Settings` embeds one struct for each

@@ -138,7 +138,7 @@ type backgroundAsks struct {
 	gen atomic.Uint64
 	// refused is set while the desktop's last answer was no. Closing the
 	// window quits then, whatever the setting says: one that couldn't be
-	// saved off stays on.
+	// saved off stays on in settings.json.
 	refused atomic.Bool
 }
 
@@ -179,11 +179,15 @@ func (a *App) runInBackground() {
 
 // backgroundDenied turns Close to the tray off, says why, and shows the
 // main window where it hid in the tray. Where the settings can't be saved,
-// the setting stays on, and the notice says so: closing the window quits
-// all the same (refused).
+// the setting stays on in settings.json, and the notice says so: closing the
+// window quits all the same (refused).
 func (a *App) backgroundDenied() {
 	message := locales.DesktopSettingsBackgroundDenied()
-	if _, err := (&Preferences{a}).Update(func(s *settings.Settings) { s.CloseToTray = false }); err != nil {
+	_, err := (&Preferences{a}).Update(func(s *settings.Settings) { s.CloseToTray = false })
+	if err == nil {
+		err = a.settings.SaveWaiting()
+	}
+	if err != nil {
 		log.Printf("mixmusic: turning close to the tray off: %v", err)
 		message = locales.DesktopSettingsBackgroundDeniedUnsaved(ErrorText(err))
 	}

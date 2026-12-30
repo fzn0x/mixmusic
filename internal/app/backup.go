@@ -203,14 +203,17 @@ func downloadList(l downloads.Listing) backup.DownloadList {
 	return out
 }
 
-// keepPending saves what waits a moment to be saved, as the queue and
-// where the episodes were left, for a backup to hold it.
+// keepPending saves what waits a moment to be saved, as the queue, where the
+// episodes were left and the settings, for a backup to hold it.
 func (a *App) keepPending() {
 	if p := a.goPlayer.Load(); p != nil {
 		p.Flush()
 	}
 	if err := a.positions.Flush(); err != nil {
 		log.Printf("mixmusic: keeping where episodes were left: %v", err)
+	}
+	if err := a.settings.SaveWaiting(); err != nil {
+		log.Printf("mixmusic: saving settings.json: %v", err)
 	}
 }
 

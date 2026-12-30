@@ -243,10 +243,7 @@ func (s *shell) install(kind addons.Kind, e addons.Entry) {
 func (s *shell) uninstall(kind addons.Kind, e addons.Entry) {
 	switch kind {
 	case addons.KindTheme:
-		if s.set.Theme == e.ID {
-			s.set.Theme = "mix"
-			s.save()
-		}
+		s.unwear(e.ID)
 	case addons.KindPlugin:
 		s.set.EnabledPlugins = slices.DeleteFunc(slices.Clone(s.set.EnabledPlugins), func(id string) bool { return id == e.ID })
 		s.save()

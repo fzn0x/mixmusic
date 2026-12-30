@@ -116,6 +116,7 @@ func (s *shell) windowDialogs() {
 	s.shareVideoPanel()
 	s.choosePlaylistsDialog()
 	s.promptDialog()
+	s.saveLookDialog()
 	s.failureDialog()
 	s.remoteCodeDialog()
 	s.remoteSignInDialog()

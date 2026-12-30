@@ -275,7 +275,7 @@
     "where": "#top p"
   },
   {
-    "text": "Version \u003cspan data-version=\"\"\u003e0.5.16\u003c/span\u003e · MIT or GPLv3 · macOS, Windows, Linux, Android, iPhone and iPad · YouTube Music needs no account",
+    "text": "Version \u003cspan data-version=\"\"\u003e0.5.17\u003c/span\u003e · MIT or GPLv3 · macOS, Windows, Linux, Android, iPhone and iPad · YouTube Music needs no account",
     "kind": "html",
     "where": "#top p"
   },
@@ -1190,7 +1190,7 @@
     "where": "h2#download-title"
   },
   {
-    "text": "Free for macOS, Windows, Linux, Android, iPhone and iPad. Version \u003cspan data-version=\"\"\u003e0.5.16\u003c/span\u003e; every file is on \u003ca href=\"https://github.com/fzn0x/mixmusic/releases/latest\"\u003ethe GitHub releases page\u003c/a\u003e.",
+    "text": "Free for macOS, Windows, Linux, Android, iPhone and iPad. Version \u003cspan data-version=\"\"\u003e0.5.17\u003c/span\u003e; every file is on \u003ca href=\"https://github.com/fzn0x/mixmusic/releases/latest\"\u003ethe GitHub releases page\u003c/a\u003e.",
     "kind": "html",
     "where": "#download p"
   },

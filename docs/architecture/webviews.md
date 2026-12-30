@@ -76,8 +76,10 @@ Three web pages still show, and only while they're needed:
   time it takes only where it is near now (`shownAt`): WebKit on a Mac
   tells it on another clock. Without it `timeupdate` serves. WebKitGTK
   has it and may never call it: `timeupdate` sees a clip's frames there,
-  and a video isn't sped up or slowed down, as each change of the rate
-  empties WebKitGTK's player for some 200 ms. GIF covers move
+  and a video keeps the sound's speed and jumps once it is 0.3 s off, as
+  each change of the rate empties WebKitGTK's player for some 200 ms. A
+  time told more than 2 seconds ago, as before the computer slept, isn't
+  followed. GIF covers move
   with no web view (`movingcover.go`): MyGo's GIF decoder draws each
   frame into a bitmap that a `Draw` closure paints as it comes due.
 

@@ -35,6 +35,12 @@ func songAndVideo() (song, video media.Track) {
 // the app's options.
 func pairShell(t *testing.T, found map[string]*media.Track, set ...func(o *app.Options)) *shell {
 	t.Helper()
+	return pairShellWith(t, func(a *app.App) player.Services { return testPlayer{a: a} }, found, set...)
+}
+
+// pairShellWith is pairShell whose player has the services svc makes of the app.
+func pairShellWith(t *testing.T, svc func(a *app.App) player.Services, found map[string]*media.Track, set ...func(o *app.Options)) *shell {
+	t.Helper()
 	songs, videos := map[string]any{}, map[string]any{}
 	for id, other := range found {
 		kept := map[string]any{"at": time.Now().Unix(), "rule": 1}
@@ -47,7 +53,7 @@ func pairShell(t *testing.T, found map[string]*media.Track, set ...func(o *app.O
 		}
 		songs[id], videos[id] = kept, kept
 	}
-	s := newTestShellOf(t, func(o *app.Options) {
+	s := newTestShellWith(t, func(o *app.Options) {
 		for name, pairs := range map[string]any{"video-songs.json": videos, "song-videos.json": songs} {
 			data, err := json.Marshal(pairs)
 			if err == nil {
@@ -60,9 +66,26 @@ func pairShell(t *testing.T, found map[string]*media.Track, set ...func(o *app.O
 		for _, f := range set {
 			f(o)
 		}
-	})
+	}, svc, player.Saved{})
 	s.panel.Set("")
 	return s
+}
+
+// songsPlayer is a testPlayer that plays an official video as the song the app
+// knows of it while the settings hide the videos, as the app's player does.
+type songsPlayer struct{ testPlayer }
+
+func (p songsPlayer) KnownSong(video media.Track) (*media.Track, bool) {
+	song, err := p.a.Services().Player.OtherOf(context.Background(), video)
+	if err != nil {
+		return nil, true
+	}
+	return &song, true
+}
+
+func (p songsPlayer) SongOf(_ context.Context, video media.Track) *media.Track {
+	song, _ := p.KnownSong(video)
+	return song
 }
 
 // playsTrack waits for the track id to play.
@@ -472,14 +495,15 @@ const (
 
 // coverShell plays song at place, w wide in a phone's sheet, where the picture
 // of its video can show: over the song too, with Show the music video of songs
-// as songs is.
+// as songs is. Its player follows the settings, as the app's does.
 func coverShell(t *testing.T, place string, w float32, songs bool, found map[string]*media.Track, set ...func(o *app.Options)) (*shell, *ui.Tester) {
 	t.Helper()
 	was := onPhone
 	t.Cleanup(func() { onPhone = was })
 	onPhone = place == inSheet
 	song, video := songAndVideo()
-	s := pairShell(t, found, set...)
+	s := pairShellWith(t, func(a *app.App) player.Services { return songsPlayer{testPlayer{a: a}} }, found, set...)
+	t.Cleanup(s.a.Watch(func() { s.p.SettingsChanged(s.svc.Preferences.Get()) }))
 	prefs := s.svc.Preferences.Get()
 	prefs.SongVideos = songs
 	if _, err := s.svc.Preferences.Set(prefs); err != nil {
@@ -573,20 +597,129 @@ func TestSongOrVideoCover(t *testing.T) {
 	}
 }
 
-// TestSongOrVideoCoverCommand gives the song its cover too when the command
-// hides the video of music videos (#1856).
+// TestSongOrVideoCoverCommand runs the command that shows or hides the video of
+// music videos twice: the video hides, as its song with its cover, also where the
+// song would show the same picture (#1856), and is back with its picture (#1868),
+// whichever of the two the list held. The song keeps its cover for the next time
+// it plays, as it does after Song on the switch.
 func TestSongOrVideoCoverCommand(t *testing.T) {
 	song, video := songAndVideo()
-	dir := ""
-	s, tt := coverShell(t, onPage, 1600, true, map[string]*media.Track{song.ID: &video}, func(o *app.Options) { dir = o.CacheDir })
-	click(t, s, tt, "video")
-	playsTrack(t, s, video.ID)
-	switchOn(t, s, tt, "video")
-	runCommand(t, s, tt, "view.video")
+	for _, place := range []string{onPage, inFullPlayer} {
+		for _, listed := range []media.Track{song, video} {
+			for _, songs := range []bool{false, true} {
+				t.Run(fmt.Sprintf("%s, the list's video %v, songs' videos %v", place, listed.Video, songs), func(t *testing.T) {
+					dir := ""
+					s, tt := coverShell(t, place, 1600, songs, map[string]*media.Track{song.ID: &video, video.ID: &song}, func(o *app.Options) { dir = o.CacheDir })
+					s.p.PlayTracks([]media.Track{listed}, 0)
+					playsTrack(t, s, song.ID)
+					switchOn(t, s, tt, "song")
+					click(t, s, tt, "video")
+					playsTrack(t, s, video.ID)
+					switchOn(t, s, tt, "video")
+					for range 2 {
+						runCommand(t, s, tt, "view.video")
+						playsTrack(t, s, song.ID)
+						switchOn(t, s, tt, "song")
+						showsPicture(t, s, tt, "once hidden", false)
+						if songs {
+							keepsCover(t, s, tt, dir, song.ID)
+						}
+						runCommand(t, s, tt, "view.video")
+						playsTrack(t, s, video.ID)
+						switchOn(t, s, tt, "video")
+						showsPicture(t, s, tt, "once back", true)
+						if !s.set.MusicVideos {
+							t.Error("the setting hides the videos once back")
+						}
+					}
+				})
+			}
+		}
+	}
+}
+
+// TestVideosCommandLater runs the command some time after it hid a video, or
+// didn't: it brings back the video of the entry it hid it for, and turns only the
+// setting over once the user chose otherwise meanwhile, or another plays.
+func TestVideosCommandLater(t *testing.T) {
+	song, video := songAndVideo()
+	next, nextVideo := song, video
+	next.ID, next.Title, nextVideo.ID, nextVideo.Title = "yt:sOng0000002", "Another song", "yt:vIdeo000002", "Another song"
+	type step = func(*testing.T, *shell, *ui.Tester)
+	command := func(t *testing.T, s *shell, tt *ui.Tester) { runCommand(t, s, tt, "view.video") }
+	press := func(label, plays string) step {
+		return func(t *testing.T, s *shell, tt *ui.Tester) {
+			click(t, s, tt, label)
+			playsTrack(t, s, plays)
+			drain(s)
+			tt.Frame()
+		}
+	}
+	setting := func(on bool) step {
+		return func(t *testing.T, s *shell, tt *ui.Tester) {
+			s.set.MusicVideos = on
+			s.save()
+			drain(s)
+			tt.Frame()
+		}
+	}
+	hide := []step{press("video", video.ID), command, func(t *testing.T, s *shell, _ *ui.Tester) { playsTrack(t, s, song.ID) }}
+	forth := func(t *testing.T, s *shell, _ *ui.Tester) { s.p.Next(); playsTrack(t, s, next.ID) }
+	back := func(t *testing.T, s *shell, _ *ui.Tester) { s.p.Previous(); playsTrack(t, s, song.ID) }
+	for _, c := range []struct {
+		name    string
+		songs   bool // Show the music video of songs
+		steps   []step
+		plays   string // after the command
+		picture bool
+		on      bool // Show the video of music videos
+	}{
+		{"nothing before", false, nil, song.ID, false, true},
+		{"nothing before, with its picture", true, nil, song.ID, true, true},
+		{"the next and back", false, append(hide, forth, back), video.ID, true, true},
+		{"the next", false, append(hide, forth), next.ID, false, true},
+		{"the setting on", false, append(hide, setting(true)), song.ID, false, false},
+		{"the setting on and off", false, append(hide, setting(true), setting(false)), song.ID, false, true},
+		{"the switch there and back", true, append(hide, press("video", video.ID), press("song", song.ID)), song.ID, false, true},
+		{"the switch alone", true, []step{press("video", video.ID), press("song", song.ID)}, song.ID, false, true},
+		{"the picture's own button", true, append(hide, press("Show the video", song.ID)), song.ID, true, true},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			s, tt := coverShell(t, onPage, 1600, c.songs, map[string]*media.Track{song.ID: &video, next.ID: &nextVideo})
+			s.p.PlayTracks([]media.Track{song, next}, 0)
+			playsTrack(t, s, song.ID)
+			switchOn(t, s, tt, "song")
+			for _, step := range c.steps {
+				step(t, s, tt)
+			}
+			command(t, s, tt)
+			playsTrack(t, s, c.plays)
+			showsPicture(t, s, tt, "after the command", c.picture)
+			if s.set.MusicVideos != c.on {
+				t.Errorf("the setting shows the videos: %v", s.set.MusicVideos)
+			}
+		})
+	}
+}
+
+// TestVideosCommandLooksForNothing has the command, on a page without the song's
+// picture, not look for the song's video, which YouTube Music would be asked for.
+func TestVideosCommandLooksForNothing(t *testing.T) {
+	song, video := songAndVideo()
+	s := pairShell(t, map[string]*media.Track{song.ID: &video})
+	s.p.PlayTracks([]media.Track{song}, 0)
 	playsTrack(t, s, song.ID)
-	switchOn(t, s, tt, "song")
-	showsPicture(t, s, tt, "after the command", false)
-	keepsCover(t, s, tt, dir, song.ID)
+	s.setPref(func(st *settings.Settings) { st.SongVideos = true })
+	tt := testerOf(t, s, 1600, 1000)
+	show(s, tt, "/library")
+	on := !s.set.MusicVideos
+	runCommand(t, s, tt, "view.video")
+	if s.set.MusicVideos != on {
+		t.Errorf("the setting shows the videos: %v", s.set.MusicVideos)
+	}
+	if l, ok := s.loads[songVideoKey(song.ID)]; ok {
+		t.Errorf("the command looked for the song's video: %+v", l)
+	}
 }
 
 // TestSongOrVideoCoverAtOnce shows the song's cover when Song is chosen while

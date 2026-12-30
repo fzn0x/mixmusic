@@ -1371,15 +1371,26 @@ func (s *shell) toggleVideos() {
 // with Show the music video of songs on: it shows its cover, as Song on the
 // switch has it (#1856). Without an answer from YouTube Music, the video plays
 // on with its cover. While the switch looks for the other recording, it calls
-// that off.
+// that off. Run again on that entry, it brings the video back (#1868), unless
+// the user showed the videos or the song's own picture meanwhile.
 func (s *shell) showOrHideVideos() {
 	look := s.otherLook.Peek()
 	cur, _ := s.st.Current()
-	if !s.svc.Player.HasOther(cur.Track) || !s.stands(look) && !(s.asVideo() && s.set.SongVideos) {
+	other, hide := s.svc.Player.HasOther(cur.Track), s.onVideo(look)
+	back := s.hidVideo != "" && s.hidVideo == cur.UID
+	if back {
+		_, pictured := s.songPicture()
+		back = !pictured
+	}
+	s.hidVideo = ""
+	if hide {
+		s.hidVideo = cur.UID
+	}
+	if !other || !s.stands(look) && !back && !(hide && s.set.SongVideos) {
 		s.toggleVideos()
 		return
 	}
-	s.playVideo(!s.onVideo(look), func() {
+	s.playVideo(!hide, func() {
 		if s.set.MusicVideos {
 			s.toggleVideos()
 		}

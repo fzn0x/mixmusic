@@ -57,7 +57,13 @@ Three web pages still show, and only while they're needed:
   `stream.PickVideoLines`), so that a window resized keeps it; another
   view or height fetches another, the one before playing until it comes.
   One the page can't play steps down to the next lower height once
-  (`videoBroke`).
+  (`videoBroke`). On Linux, MyGo gives a web view it hid its new size
+  before it shows it again, which GTK doesn't measure: the page kept the
+  size it last showed at (#1859). So there the picture and the clips are
+  three points shorter as they come into view, scrolled there too, and
+  take their own size 100 ms later (`sizeWeb`), as a size that changes
+  while a web view shows is taken. Made again while it shows, a picture
+  keeps its size.
   Its loop mode plays the clip of an album's moving cover
   (`movingclip.go`, `internal/app/movingcovers.go`), which plugins give
   (`internal/app/albumclips.go`), and before it a song's own, which

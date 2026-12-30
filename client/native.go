@@ -159,6 +159,9 @@ type shell struct {
 	otherAsks int
 	// otherLook is what that switch looks for, the zero value for nothing.
 	otherLook *ui.Signal[otherLook]
+	// hidVideo is the entry whose video the command hid, which it brings back
+	// when it runs again; empty for none, or once the videos show again.
+	hidVideo string
 	// hiding is the filter of what the settings and the blocked artists
 	// hide, while neither changes (blockartist.go).
 	hiding       filterMemo

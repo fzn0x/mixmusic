@@ -56,9 +56,13 @@ func (s *shell) stands(look otherLook) bool {
 }
 
 // followVideos calls off what the switch looks for once the user chooses against
-// it by the setting, here, in another window or in settings.json.
+// it by the setting, here, in another window or in settings.json. Once the videos
+// show again, the command has none to bring back.
 func (s *shell) followVideos() {
 	ui.Watch(func() bool { return s.prefs.Get().MusicVideos }, func(on, _ bool) {
+		if on {
+			s.hidVideo = ""
+		}
 		look := s.otherLook.Peek()
 		switch {
 		case look.uid == "", on == look.videos:

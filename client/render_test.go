@@ -36,6 +36,7 @@ func TestMain(m *testing.M) {
 	setAppearance = func(mygo.ThemeSource) {}
 	copyText = func(string) {}
 	webViewProblem = func(*shell) string { return "" }
+	webForgetsSize = false // true on Linux: TestVideoSize tests both
 	// The tests never open settings.json on the desktop.
 	openSettings = func(*app.System) error { opened <- "open"; return nil }
 	showSettings = func(*app.System) error { opened <- "show"; return nil }

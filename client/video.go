@@ -14,6 +14,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -39,6 +40,11 @@ const (
 	videoEvery = 250 * time.Millisecond
 	// videoLoad bounds how long the page of the picture takes to load.
 	videoLoad = 15 * time.Second
+	// videoSettle is how long a web view shows before it takes its own size,
+	// where it forgets one, and videoShorter how much shorter it is until then
+	// (sizeWeb): enough to be another size at each zoom and display scale.
+	videoSettle  = 100 * time.Millisecond
+	videoShorter = 3
 	// videoFade is how long the picture takes to show over the cover.
 	videoFade = 400 * time.Millisecond
 	// videoFrame is the largest side of the square's frame, at which the
@@ -344,6 +350,10 @@ type videoView struct {
 	// lift is how far the line sung rises over the picture's foot, where
 	// the mini player's video window keeps its controls (#685).
 	lift float32
+	// webs counts the elements of the web view, and settled is set while they
+	// show it at its own size (sizeWeb).
+	webs    int
+	settled bool
 	// keep closes the web view once no picture showed for videoKeep.
 	keep *time.Timer
 	// stepped holds the heights pictures that didn't play stepped down to,
@@ -689,7 +699,8 @@ func (s *shell) videoSleeveOf(t, rec media.Track, boxW, boxH float32, larger boo
 			st := v.status.Get()
 			return videoOf(st.Src) == videoOf(src.Src) && st.Shown
 		}
-		web := ui.WebView(v.view).Key("video "+videoOf(src.Src)).Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(w), style.Height(h)).Label(locales.VideoMusicVideo(t.Title))
+		web := ui.WebView(v.view).Key("video "+videoOf(src.Src)).Style(style.Position(style.Absolute), style.Left(0), style.Top(0)).Label(locales.VideoMusicVideo(t.Title))
+		v.sizeWeb(web, w, h)
 		// Until its first frame, the page shows nothing over the cover.
 		fade := ui.AnimateTo(func() float32 { return b2f(shown()) }, ui.Animation{Duration: videoFade, Ease: ui.EaseOut})
 		web.Style(style.Opacity(fade.Get))
@@ -1182,6 +1193,58 @@ func (s *shell) followVideo() {
 	v.lastSrc, v.lastTrack, v.lastAsk = want.src, want.track, want.ask
 	v.link.post(videoCmd{src: want.src, active: want.active, playing: want.playing, rate: want.rate, filter: want.filter,
 		shift: want.shift, scale: want.scale})
+}
+
+// webForgetsSize reports whether a web view that was hidden shows again at the
+// size it had, not the one it is given: MyGo on Linux gives it the size while
+// it is hidden still, which GTK doesn't measure again (#1859,
+// egoist/mygo#4992). A size that changes while it shows is taken. Tests
+// replace it.
+var webForgetsSize = runtime.GOOS == "linux"
+
+// sizeWeb makes web, the element of the web view of a picture or a clip, w × h.
+// Where a web view forgets its size, it is videoShorter shorter each time it
+// comes into view, on a page, in a window or as the page scrolls, until it has
+// shown for videoSettle: its own size is then a change it takes. An element
+// made again while the web view shows, as each change of a setting does, has
+// its own size at once.
+func (v *videoView) sizeWeb(web ui.Element, w, h float32) {
+	if !webForgetsSize {
+		web.Style(style.Width(w), style.Height(h))
+		return
+	}
+	// It is made before the one it replaces goes.
+	shows := v.webs > 0 && v.settled
+	v.webs++
+	ui.OnCleanup(func() { v.webs-- })
+	c, settled := ui.Current(), ui.NewSignal(shows)
+	settle := func(on bool) {
+		v.settled = on
+		settled.Set(on)
+	}
+	// Its first frame tells both at once.
+	in, framed := web.InView(ui.InViewOptions{}), ui.NewSignal(false)
+	ui.AfterFrame(func() { framed.Set(true) })
+	ui.Watch(func() [2]bool { return [2]bool{in.Get(), framed.Get()} }, func(v, _ [2]bool) {
+		switch in, framed := v[0], v[1]; {
+		case shows && !framed:
+		case shows && in:
+			// In view in its first frame, the web view never hid.
+			shows = false
+		default:
+			shows = false
+			settle(false)
+			if in {
+				ui.OnCleanup(c.After(videoSettle, func() { settle(true) }))
+			}
+		}
+	})
+	web.Style(style.Width(w), style.Dynamic(func() style.Attr {
+		if settled.Get() {
+			return style.Height(h)
+		}
+		return style.Height(h - videoShorter)
+	}))
 }
 
 // idleVideo tells the page to stop, as the window hides or minimizes: no

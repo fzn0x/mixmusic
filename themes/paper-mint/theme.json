@@ -4,6 +4,8 @@
   "version": "1.0.0",
   "author": "MixMusic community",
   "description": "A quiet light theme: graphite ink, mint and coral tiles, rounded corners.",
+  "tags": ["calm", "minimal"],
+  "license": "MIT OR GPL-3.0-only",
   "scheme": "light",
   "colors": {
     "bg": "#f3f7f5",

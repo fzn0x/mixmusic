@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -17,6 +18,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/cast"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/room/roomtest"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -155,6 +157,257 @@ func TestSongOrVideoNotFound(t *testing.T) {
 	switchOn(t, s, tt, "song")
 	if cur, _ := s.p.State().Current(); cur.Track.ID != song.ID || s.svc.Preferences.Get().MusicVideos {
 		t.Errorf("%s plays, with the pictures %v", cur.Track.ID, s.svc.Preferences.Get().MusicVideos)
+	}
+}
+
+// heldLooks holds what the switch and the pages ask from now on, until answer
+// lets it through and waits for it. The next drain hands it to the window.
+func heldLooks(t *testing.T) (answer func()) {
+	var held []func()
+	was := startLoad
+	startLoad = func(ask func()) { held = append(held, ask) }
+	t.Cleanup(func() { startLoad = was })
+	return func() {
+		startLoad = was
+		var asks sync.WaitGroup
+		for _, ask := range held {
+			asks.Go(ask)
+		}
+		asks.Wait()
+	}
+}
+
+// switchPlays checks that the track id still plays, with the switch on choice.
+func switchPlays(t *testing.T, s *shell, tt *ui.Tester, id, choice string) {
+	t.Helper()
+	s.settle(t, nil)
+	switchOn(t, s, tt, choice)
+	if cur, _ := s.p.State().Current(); cur.Track.ID != id {
+		t.Errorf("%s plays, not %s", cur.Track.ID, id)
+	}
+}
+
+// TestSongOrVideoLooks keeps the switch where it was put while YouTube Music is
+// asked, though the page is made again meanwhile, and until the answer alone.
+func TestSongOrVideoLooks(t *testing.T) {
+	song, video := songAndVideo()
+	s, tt := swapShell(t, song, map[string]*media.Track{song.ID: &video})
+	answer := heldLooks(t)
+	click(t, s, tt, "video")
+	redraw(s)
+	switchPlays(t, s, tt, song.ID, "video")
+	answer()
+	playsTrack(t, s, video.ID)
+	switchOn(t, s, tt, "video")
+
+	s, tt = swapShell(t, song, nil)
+	answer = heldLooks(t)
+	click(t, s, tt, "video")
+	redraw(s)
+	switchPlays(t, s, tt, song.ID, "video")
+	answer()
+	switchPlays(t, s, tt, song.ID, "song")
+	if !tt.HasText("YouTube Music didn't answer. Check your connection, and try again.") {
+		t.Errorf("no notice: %q", tt.Texts())
+	}
+}
+
+// TestSongOrVideoLooksSkipped has the switch of each entry on its own while it
+// looks for the video of one, whose answer counts for nothing once another
+// plays.
+func TestSongOrVideoLooksSkipped(t *testing.T) {
+	song, video := songAndVideo()
+	next := testTrack("yt:sOng0000002", "Kopi dangdut", "Laila Ayu", "Pantura", media.SourceYouTube)
+	s, tt := swapShell(t, song, map[string]*media.Track{song.ID: &video})
+	s.p.Enqueue([]media.Track{next})
+	answer := heldLooks(t)
+	click(t, s, tt, "video")
+	s.p.Next()
+	playsTrack(t, s, next.ID)
+	switchOn(t, s, tt, "song")
+	s.p.Previous()
+	playsTrack(t, s, song.ID)
+	switchOn(t, s, tt, "video")
+	s.p.Next()
+	playsTrack(t, s, next.ID)
+	answer()
+	drain(s)
+	s.p.Previous()
+	playsTrack(t, s, song.ID)
+	switchPlays(t, s, tt, song.ID, "song")
+}
+
+// TestSongOrVideoLooksRefused puts the switch back on Song where the player
+// refuses the video it found, as one the settings hide, and leaves the setting.
+func TestSongOrVideoLooksRefused(t *testing.T) {
+	song, video := songAndVideo()
+	video.Explicit = true
+	for _, videos := range []bool{false, true} {
+		s, tt := swapShell(t, song, map[string]*media.Track{song.ID: &video})
+		s.setPref(func(st *settings.Settings) { st.HideExplicit, st.MusicVideos = true, videos })
+		s.p.SettingsChanged(s.set)
+		drain(s)
+		answer := heldLooks(t)
+		click(t, s, tt, "video")
+		redraw(s)
+		answer()
+		switchPlays(t, s, tt, song.ID, "song")
+		if s.set.MusicVideos != videos {
+			t.Errorf("the setting was %v, and is %v", videos, s.set.MusicVideos)
+		}
+	}
+}
+
+// TestSongOrVideoLooksOff calls off what the switch looks for by its other side,
+// by the command that shows or hides the videos, and by the setting: what plays
+// does so on, and the setting stays as the user left it.
+func TestSongOrVideoLooksOff(t *testing.T) {
+	song, video := songAndVideo()
+	press := func(choice string) func(*shell, *ui.Tester) {
+		return func(s *shell, tt *ui.Tester) { click(t, s, tt, choice) }
+	}
+	command := func(s *shell, tt *ui.Tester) { runCommand(t, s, tt, "view.video") }
+	setting := func(on bool) func(*shell, *ui.Tester) {
+		return func(s *shell, tt *ui.Tester) {
+			s.setPref(func(st *settings.Settings) { st.MusicVideos = on })
+			drain(s)
+			tt.Frame()
+		}
+	}
+	type steps []func(*shell, *ui.Tester)
+	for _, c := range []struct {
+		name          string
+		plays         media.Track
+		videos, songs bool // the settings at first
+		look, off     func(*shell, *ui.Tester)
+		more          steps
+		left          bool // the setting in the end
+	}{
+		{"Video, then Song", song, false, true, press("video"), press("song"), nil, false},
+		{"Video, then the command", song, false, false, press("video"), command, nil, false},
+		{"Video, then the setting on and off", song, false, false, press("video"), setting(true), steps{setting(false)}, false},
+		{"Video, then the setting off", song, true, false, press("video"), setting(false), nil, false},
+		{"Song, then Video", video, true, true, press("song"), press("video"), nil, true},
+		{"Song, then the command", video, true, false, press("song"), command, nil, true},
+		{"Song, then the setting off and on", video, true, false, press("song"), setting(false), steps{setting(true)}, true},
+		{"the command, then Video", video, true, true, command, press("video"), nil, true},
+		{"the command twice", video, true, true, command, command, nil, true},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			at := map[bool]string{false: "song", true: "video"}
+			s, tt := swapShell(t, c.plays, map[string]*media.Track{song.ID: &video, video.ID: &song})
+			s.setPref(func(st *settings.Settings) { st.MusicVideos, st.SongVideos = c.videos, c.songs })
+			drain(s)
+			switchOn(t, s, tt, at[c.plays.Video])
+			answer := heldLooks(t)
+			c.look(s, tt)
+			switchPlays(t, s, tt, c.plays.ID, at[!c.plays.Video])
+			c.off(s, tt)
+			for _, step := range c.more {
+				step(s, tt)
+			}
+			switchPlays(t, s, tt, c.plays.ID, at[c.plays.Video])
+			answer()
+			switchPlays(t, s, tt, c.plays.ID, at[c.plays.Video])
+			if s.set.MusicVideos != c.left {
+				t.Errorf("the setting shows the videos: %v", s.set.MusicVideos)
+			}
+		})
+	}
+}
+
+// TestSongOrVideoLooksOver has the switch of the page under a tablet's now
+// playing sheet follow the sheet's, and call off what that looks for.
+func TestSongOrVideoLooksOver(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	song, video := songAndVideo()
+	s := pairShell(t, map[string]*media.Track{song.ID: &video})
+	s.p.PlayTracks([]media.Track{song}, 0)
+	playsTrack(t, s, song.ID)
+	tt := testerOf(t, s, 800, 1280)
+	show(s, tt, "/now-playing")
+	switchOn(t, s, tt, "song")
+	s.openNowSheet()
+	drain(s)
+	settle(tt)
+	answer := heldLooks(t)
+	var last ui.AccessInfo
+	for _, a := range tt.AccessAll() {
+		// The sheet's comes after the page's, which it lies over.
+		if a.Role == ui.RoleRadio && a.Name == "video" {
+			last = a
+		}
+	}
+	tt.ClickAt(pt(last.Bounds.X+last.Bounds.W/2, last.Bounds.Y+last.Bounds.H/2))
+	drain(s)
+	s.phone.sheetSig().Set(false)
+	drain(s)
+	settle(tt)
+	switchPlays(t, s, tt, song.ID, "video")
+	click(t, s, tt, "song")
+	answer()
+	switchPlays(t, s, tt, song.ID, "song")
+}
+
+// TestVideosCommandInARoom has the command hide the video at once for a guest,
+// whose switch would look for a song that only the host can play.
+func TestVideosCommandInARoom(t *testing.T) {
+	_, video := songAndVideo()
+	n := roomtest.New()
+	desk, lap := newSongRoomShell(t, n, "Desk"), newSongRoomShell(t, n, "Lap")
+	dt, lt := testerOf(t, desk, 1280, 1000), tester(t, lap)
+	lap.p.PlayTracks([]media.Track{video}, 0)
+	playsTrack(t, lap, video.ID)
+	if err := desk.a.Rooms().Start(); err != nil {
+		t.Fatal(err)
+	}
+	joinByLink(t, desk, dt, lap, lt)
+	untilBoth(t, desk, dt, lap, lt, "the room's guest", func() bool { return !lap.svc.Player.HasOther(video) })
+	if cur, ok := lap.st.Current(); !ok || cur.Track.ID != video.ID {
+		t.Fatalf("the guest plays %+v", cur.Track)
+	}
+	lap.setPref(func(st *settings.Settings) { st.MusicVideos, st.SongVideos = true, true })
+	heldLooks(t)
+	runCommand(t, lap, lt, "view.video")
+	if lap.set.MusicVideos {
+		t.Error("the guest's video waits for an answer")
+	}
+}
+
+// TestSongOrVideoLooksSeek leaves the page's seek bar in the user's hand as the
+// answer comes, which makes nothing of the page again.
+func TestSongOrVideoLooksSeek(t *testing.T) {
+	song, _ := songAndVideo()
+	s, tt := swapShell(t, song, map[string]*media.Track{song.ID: nil})
+	s.p.Time(250*time.Millisecond, 0)
+	s.settle(t, func(st player.State) bool { return st.Playing && !st.Loading })
+	drain(s)
+	answer := heldLooks(t)
+	click(t, s, tt, "video")
+	var bar ui.Rect
+	for _, a := range tt.AccessAll() {
+		// The player bar's is below it.
+		if a.Name == locales.PlayerSeek() && (bar.W == 0 || a.Bounds.Y < bar.Y) {
+			bar = a.Bounds
+		}
+	}
+	y := bar.Y + bar.H/2
+	tt.Press(pt(bar.X+bar.W/2, y), 0)
+	tt.MoveTo(pt(bar.X+bar.W*0.6, y))
+	tt.Frame()
+	answer()
+	drain(s)
+	tt.Frame()
+	if !tt.HasText("YouTube Music has no official video of this song") {
+		t.Errorf("no notice: %q", tt.Texts())
+	}
+	tt.MoveTo(pt(bar.X+bar.W*0.75, y))
+	tt.Release(pt(bar.X+bar.W*0.75, y))
+	s.settle(t, nil)
+	at, whole := s.p.State().Position, time.Duration(song.DurationMs)*time.Millisecond
+	if share := float64(at) / float64(whole); share < 0.7 || share > 0.8 {
+		t.Errorf("let go at three quarters, the song is at %v of %v", at, whole)
 	}
 }
 
@@ -341,7 +594,12 @@ func TestSongOrVideoCoverCommand(t *testing.T) {
 func TestSongOrVideoCoverAtOnce(t *testing.T) {
 	s, tt := coverShell(t, onPage, 1600, true, nil)
 	showsPicture(t, s, tt, "at first", true)
+	// Without a network the answer comes at once, and would put the switch
+	// back on Song itself.
+	holdLoads(t)
 	click(t, s, tt, "video")
+	// What a play counted or a like does meanwhile.
+	redraw(s)
 	click(t, s, tt, "song")
 	switchOn(t, s, tt, "song")
 	showsPicture(t, s, tt, "on Song again", false)

@@ -41,79 +41,145 @@ func (s *shell) asVideo() bool {
 	return ok && cur.Track.OfficialVideo() && s.set.MusicVideos
 }
 
-// songOrVideo is the switch, while what plays has both.
+// otherLook is where the switch was put for the entry uid, until that plays: on
+// the video, or on the song. videos is whether the setting shows the videos, as
+// far as followVideos knows.
+type otherLook struct {
+	uid           string
+	video, videos bool
+}
+
+// stands reports whether look is of what plays.
+func (s *shell) stands(look otherLook) bool {
+	cur, ok := s.st.Current()
+	return ok && look.uid == cur.UID
+}
+
+// followVideos calls off what the switch looks for once the user chooses against
+// it by the setting, here, in another window or in settings.json.
+func (s *shell) followVideos() {
+	ui.Watch(func() bool { return s.prefs.Get().MusicVideos }, func(on, _ bool) {
+		look := s.otherLook.Peek()
+		switch {
+		case look.uid == "", on == look.videos:
+			// Told late, it is as it was when the switch was put there.
+		case on == look.video:
+			look.videos = on
+			s.otherLook.Set(look)
+		default:
+			s.otherAsks++
+			s.otherLook.Set(otherLook{})
+		}
+	})
+}
+
+// onVideo reports whether the switch is on Video, which look had it put on.
+func (s *shell) onVideo(look otherLook) bool {
+	if s.stands(look) {
+		return look.video
+	}
+	return s.asVideo()
+}
+
+// songOrVideo is the switch, while what plays has both. Wherever it shows, it
+// stays where it was put while it looks for the other recording.
 func (s *shell) songOrVideo(key string) {
 	if !s.hasOther() {
 		return
 	}
-	shown := 0
-	if s.asVideo() {
-		shown = 1
+	at := func(look otherLook) int {
+		if s.onVideo(look) {
+			return 1
+		}
+		return 0
 	}
-	chosen := ui.NewSignal(shown)
+	chosen := ui.NewSignal(at(s.otherLook.Peek()))
+	ui.Watch(s.otherLook.Get, func(look, _ otherLook) { chosen.Set(at(look)) })
 	s.segmented(key, locales.NowSongOrVideo(), chosen, func() {
-		s.playVideo(chosen.Peek() == 1, func() { chosen.Set(shown) })
+		s.playVideo(chosen.Peek() == 1, func() {})
 	}, locales.TopbarKindSong(), locales.TopbarKindVideo())
 }
 
 // playVideo has what plays go on as its official music video, with its
 // picture, or as its song. Where YouTube Music has no such video, the song
-// plays on and undo runs; where it has no such song, the video plays on with
-// its cover.
-func (s *shell) playVideo(video bool, undo func()) {
+// plays on; where it has no such song, the video plays on with its cover.
+// Where it doesn't answer, what plays does, and unanswered runs.
+func (s *shell) playVideo(video bool, unanswered func()) {
 	// The last press is the one that counts, while the first looks for the
 	// other recording.
 	s.otherAsks++
 	ask := s.otherAsks
 	cur, ok := s.st.Current()
 	if !ok {
+		s.otherLook.Set(otherLook{})
 		return
+	}
+	done := func() {
+		if ask == s.otherAsks {
+			s.otherLook.Set(otherLook{})
+		}
 	}
 	picture := func() {
 		if s.set.MusicVideos != video {
 			s.toggleVideos()
 		}
 	}
-	swap := func(other media.Track) {
-		picture()
-		if !video {
-			s.chooseSongCover(other, &cur.Track)
-		}
-		s.p.PlayAs(cur.UID, other)
-	}
-	switch {
-	case cur.Track.OfficialVideo() == video:
+	if cur.Track.OfficialVideo() == video {
+		done()
 		picture()
 		if !video {
 			// Song again, before the song's video was found.
 			s.chooseSongCover(cur.Track, nil)
 		}
 		return
-	case cur.Other != nil:
+	}
+	look := otherLook{uid: cur.UID, video: video, videos: s.set.MusicVideos}
+	s.otherLook.Set(look)
+	swap := func(other media.Track) {
+		// The player refuses one that the settings hide, and tells why.
+		if !s.neverPlays(other) {
+			picture()
+			if !video {
+				s.chooseSongCover(other, &cur.Track)
+			}
+		}
+		s.p.PlayAs(cur.UID, other)
+		// Once it plays, or was refused.
+		go func() {
+			s.p.Await()
+			s.update(done)
+		}()
+	}
+	if cur.Other != nil {
 		swap(*cur.Other)
 		return
 	}
-	go func() {
+	startLoad(func() {
 		ctx, cancel := context.WithTimeout(context.Background(), otherWait)
 		defer cancel()
 		other, err := s.svc.Player.OtherOf(ctx, cur.Track)
 		s.update(func() {
-			if now, ok := s.st.Current(); !ok || now.UID != cur.UID || ask != s.otherAsks {
+			if ask != s.otherAsks {
 				return
 			}
-			switch {
-			case err == nil:
+			// A guest of a room joined meanwhile hears what its host does.
+			wanted := s.stands(look) && s.svc.Player.HasOther(cur.Track)
+			if wanted && err == nil {
 				swap(other)
+				return
+			}
+			done()
+			switch {
+			case !wanted:
 			case !errors.Is(err, app.ErrNoOther):
-				undo()
+				unanswered()
 				s.tell(player.Notice{Message: locales.IdentifyErrorOffline(sourceName(media.SourceYouTube)), Error: true})
 			case video:
-				undo()
 				s.tell(notice(locales.NowNoVideo()))
 			default:
 				picture()
 				s.tell(notice(locales.NowNoSong()))
 			}
 		})
-	}()
+	})
 }

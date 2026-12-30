@@ -26,6 +26,7 @@ func (s *shell) view() {
 	s.mount()
 	s.followWindow()
 	s.followSay()
+	s.followVideos()
 	// What the view did in every frame before MyGo 1.0, which does nothing
 	// while what it reads didn't change.
 	s.keepUp(s.seekFrame, s.followArtwork, s.keepYouTubePlaylists, s.keepSpotifyPlaylists, s.keepYouTubeSongs,

@@ -33,6 +33,8 @@ Every change to `theme.json` shows after a reload.
   "version": "1.0.0",
   "author": "Your Name",
   "description": "What it looks like, in one sentence.",
+  "tags": ["colorful", "minimal"],
+  "license": "MIT OR GPL-3.0-only",
   "scheme": "dark",
   "colors": {
     "bg": "#000000",
@@ -71,8 +73,40 @@ Every change to `theme.json` shows after a reload.
 | `colors` | every color below, as `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()`, `hsl()`, `oklch()` or `transparent` |
 | `fonts` | font-family lists, of which MixMusic uses the first the computer has: `body` for text, `display` for titles and the large lowercase words (the body's when left out). [Typeface](look-and-feel.md#typeface), in Settings, replaces either with a face the user chooses |
 | `radius` | the corner radius of tiles and cards in the Tiles layout, as `12px`; smaller things round by 60% of it |
+| `tags`, `license`, `basedOn`, `homepage` | what the theme tells of itself: [About the theme](#about-the-theme). You may leave out each of them |
 | `preview` | an image of the theme, for the marketplace |
 | `files` | every file of the theme: the registry installs exactly these |
+
+### About the theme
+
+These say what kind of theme it is and where it comes from, so that people
+can find it and credit goes where it's due. They sit beside `name` and
+`author`, never inside `colors`:
+
+| Field | |
+|---|---|
+| `tags` | up to four of `calm`, `colorful`, `cool`, `minimal`, `monochrome`, `nature`, `neon`, `pastel`, `playful`, `retro`, `space` and `warm`. `scheme` already tells dark from light |
+| `license` | `MIT OR GPL-3.0-only`: the community's themes are under [both licences](license.md), as MixMusic is, so what yours is based on has to allow both |
+| `basedOn` | what you made it from, as a palette or a theme of another app: its `name`, its `author`, the `url` of its page or repository, and its `license`, as an [SPDX identifier](https://spdx.org/licenses/). It needs all four |
+| `homepage` | your theme's own page, if it has one |
+
+Addresses start with `https://`. For example, the Dracula theme says:
+
+```json
+"tags": ["colorful"],
+"license": "MIT OR GPL-3.0-only",
+"basedOn": {
+  "name": "Dracula",
+  "author": "Dracula Theme",
+  "url": "https://github.com/dracula/dracula-theme",
+  "license": "MIT"
+}
+```
+
+MixMusic 0.5.16 and before pass over these fields, and install the theme
+all the same. A mistake in them doesn't keep a theme of your own from
+loading either: `go run ./tools/registry` tells of it, a misspelt field too,
+once your theme is in a copy of this repository.
 
 ### Colors
 

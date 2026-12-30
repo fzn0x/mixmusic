@@ -1,10 +1,12 @@
 package main
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/i18n"
 
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -190,5 +192,41 @@ func TestMemoryRowsSayTheDevice(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// TestMemoryButtonsFit keeps the buttons of the memory log within a phone's
+// and a tablet's screen while memory use is recorded, in French, whose words
+// are long, and leaves the row's title room beside them (#1857).
+func TestMemoryButtonsFit(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	for _, language := range []string{"en", "fr"} {
+		for _, w := range []int{320, 390, 600, 673, 768, 1280} {
+			t.Run(fmt.Sprintf("%s, %d wide", language, w), func(t *testing.T) {
+				s := newTestShell(t)
+				was := i18n.Locale()
+				i18n.SetLocaleFunc(func() string { return language })
+				t.Cleanup(func() { i18n.SetLocaleFunc(func() string { return was }) })
+				t.Cleanup(func() { _ = s.svc.System.RecordMemory(false) })
+				if err := s.svc.System.RecordMemory(true); err != nil {
+					t.Fatal(err)
+				}
+				tt := testerOf(t, s, w, 6000)
+				show(s, tt, settingsPath("about", ""))
+				for _, label := range []string{locales.MemorySaveHeap(), locales.MemorySaveLog()} {
+					b, ok := tt.AccessNamed(s.lk.words(label))
+					if !ok {
+						t.Fatalf("no button %q", label)
+					}
+					if r := b.UnclippedBounds; r.X < 0 || r.X+r.W > float32(w) {
+						t.Errorf("%q goes from %.0f to %.0f of %d", label, r.X, r.X+r.W, w)
+					}
+				}
+				if r, ok := tt.Find(locales.MemoryHeapTitle()); !ok || r.W < 100 {
+					t.Errorf("the row's title has %.0f, shown %v", r.W, ok)
+				}
+			})
+		}
 	}
 }

@@ -60,7 +60,13 @@ func (s *shell) nowPlayingPage() {
 				} else {
 					s.sleeve(t, sleeve)
 				}
-				ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(24)).Children(func() {
+				words := ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(24))
+				if stack {
+					// Under the sleeve it is as wide as what it holds, but no
+					// wider than the page.
+					words.Style(style.MaxWidth(style.Percent(100)))
+				}
+				words.Children(func() {
 					ui.Row().Style(style.Gap(8), style.Wrap(true)).Children(func() {
 						s.sourceMark(t.Source, false)
 						s.artistLinks("now-artists", t.Artists, k.text)

@@ -444,7 +444,7 @@ func (s *shell) sleepTimerSettings() {
 // ends, by half hours, and the times it has if it has others.
 func (s *shell) bedtimeTimes(key, day string, w *settings.BedtimeWindow) {
 	k := &s.lk
-	ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
+	ui.Row().Style(style.Gap(8), style.Wrap(true), style.Align(style.Center)).Children(func() {
 		from, to := ui.NewSignal(dayTime(w.From)), ui.NewSignal(dayTime(w.To))
 		s.selectOf(from, dayTimes(from.Peek())).Key(key + "-from").Style(s.lk.wideField(96)).Label(locales.SleepBedtimeStartLabel(day)).OnChange(func() {
 			w.From = from.Peek()

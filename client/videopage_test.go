@@ -244,10 +244,12 @@ func TestPagePlaysInEveryWebView(t *testing.T) {
 		{"days off", 1.5, 0.2, 0.06},
 		{"none", 1, 0.2, 0.06},
 		{"none", 1.5, 0.2, 0.06},
+		{"never", 1, 0.2, 0.3},
+		{"never", 1.5, 0.2, 0.3},
 		{"never", 1, 2, 0.3},
 		{"never", 1.5, 2, 0.3},
 	} {
-		t.Run(fmt.Sprintf("%s at %g", c.frames, c.speed), func(t *testing.T) {
+		t.Run(fmt.Sprintf("%s at %g, %g s ahead", c.frames, c.speed, c.ahead), func(t *testing.T) {
 			vm := sobek.New()
 			run := func(js string) sobek.Value {
 				t.Helper()
@@ -286,7 +288,8 @@ func TestPagePlaysInEveryWebView(t *testing.T) {
 				t.Errorf("the picture is %.0f s from the sound as the computer wakes", gap)
 			}
 
-			run(`mv.load({ src: "b?1", loop: true }); 0`)
+			// It tells of no frame of the clip, though it may have of the video's.
+			run(`shows = { push() {}, splice: () => [] }; mv.load({ src: "b?1", loop: true }); 0`)
 			run(`mv.sync({ at: 0, sentAt: Date.now(), playing: true, active: true }); pass(12000)`)
 			if failed := run("mv.status().failed").String(); failed != "" {
 				t.Errorf("a clip that loops failed: %s", failed)

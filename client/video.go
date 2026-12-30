@@ -1284,8 +1284,12 @@ func (s *shell) hideSongVideo(l *loaded[app.SongVideo], hidden bool) {
 }
 
 // chooseSongCover has song play with its cover as it takes the place of video,
-// and keeps the choice for it, as hideSongVideo does.
-func (s *shell) chooseSongCover(song, video media.Track) {
+// nil for one not found yet, and keeps the choice for it, as hideSongVideo
+// does: with Show the music video of songs on, it would show the same picture.
+func (s *shell) chooseSongCover(song media.Track, video *media.Track) {
+	if !s.set.SongVideos {
+		return
+	}
 	if l, ok := s.loads[songVideoKey(song.ID)].(*loaded[app.SongVideo]); ok {
 		l.value.Hidden = true
 		l.changed()
@@ -1297,6 +1301,23 @@ func (s *shell) chooseSongCover(song, video media.Track) {
 func (s *shell) toggleVideos() {
 	s.set.MusicVideos = !s.set.MusicVideos
 	s.save()
+}
+
+// showOrHideVideos is toggleVideos as the command does it. An official video
+// goes on as its song once they are off, which would show the same picture
+// with Show the music video of songs on: it shows its cover, as Song on the
+// switch has it (#1856). Without an answer from YouTube Music, the video plays
+// on with its cover.
+func (s *shell) showOrHideVideos() {
+	if !s.asVideo() || !s.set.SongVideos {
+		s.toggleVideos()
+		return
+	}
+	s.playVideo(false, func() {
+		if s.set.MusicVideos {
+			s.toggleVideos()
+		}
+	})
 }
 
 // videoViewButtons are the picture's own, beside the video button while

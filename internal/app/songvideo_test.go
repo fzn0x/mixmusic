@@ -154,8 +154,9 @@ func TestSongVideoChoice(t *testing.T) {
 }
 
 // TestChooseSongCover keeps the cover for a song that takes the place of its
-// video: one never looked up, one whose lookup is under way, and one kept as
-// having no video.
+// video: one never looked up, one whose lookup is under way, with its video
+// known or not, one found to have no video, and one whose video was found so
+// long ago that it is looked up again.
 func TestChooseSongCover(t *testing.T) {
 	hidden := func(t *testing.T, p *Player) {
 		t.Helper()
@@ -166,27 +167,49 @@ func TestChooseSongCover(t *testing.T) {
 	}
 	t.Run("never looked up", func(t *testing.T) {
 		_, p, asked := songVideoApp(t, t.TempDir(), true)
-		p.ChooseSongCover(instantCrushSong.ID, officialCrush)
+		p.ChooseSongCover(instantCrushSong.ID, &officialCrush)
 		hidden(t, p)
 		if asked.Load() != 0 {
 			t.Errorf("looked up %d times", asked.Load())
 		}
 	})
-	t.Run("looked up now", func(t *testing.T) {
+	for name, video := range map[string]*media.Track{"looked up now": &officialCrush, "looked up now for the first time": nil} {
+		t.Run(name, func(t *testing.T) {
+			_, p, _ := songVideoApp(t, t.TempDir(), true)
+			find := p.a.songVideos.find
+			p.a.songVideos.find = func(ctx context.Context, song media.Track) (media.Track, error) {
+				p.ChooseSongCover(song.ID, video)
+				return find(ctx, song)
+			}
+			hidden(t, p)
+		})
+	}
+	t.Run("found to have no video", func(t *testing.T) {
 		_, p, _ := songVideoApp(t, t.TempDir(), true)
-		find := p.a.songVideos.find
-		p.a.songVideos.find = func(ctx context.Context, song media.Track) (media.Track, error) {
-			p.ChooseSongCover(song.ID, officialCrush)
-			return find(ctx, song)
+		p.a.songVideos.find = func(context.Context, media.Track) (media.Track, error) {
+			return media.Track{}, youtube.ErrNotFound
 		}
+		if k, err := p.a.pairOf(t.Context(), instantCrushSong); err != nil || k.Video != nil {
+			t.Fatalf("kept %+v, %v", k, err)
+		}
+		p.ChooseSongCover(instantCrushSong.ID, &officialCrush)
 		hidden(t, p)
 	})
-	t.Run("kept without a video", func(t *testing.T) {
-		_, p, _ := songVideoApp(t, t.TempDir(), true)
-		p.a.songVideos.keep(p.a.pairsFile(songVideosFile), instantCrushSong.ID, keptPair{At: time.Now().Unix()})
-		p.ChooseSongCover(instantCrushSong.ID, officialCrush)
-		hidden(t, p)
-	})
+	for name, video := range map[string]*media.Track{"found long ago": &officialCrush, "found long ago, and looked up now": nil} {
+		t.Run(name, func(t *testing.T) {
+			_, p, asked := songVideoApp(t, t.TempDir(), true)
+			// What the file keeps, as the app started with it.
+			p.a.songVideos.mu.Lock()
+			p.a.songVideos.load(p.a.pairsFile(songVideosFile))
+			p.a.songVideos.kept[instantCrushSong.ID] = keptPair{At: time.Now().Add(-pairedFor - time.Hour).Unix(), Video: &officialCrush}
+			p.a.songVideos.mu.Unlock()
+			p.ChooseSongCover(instantCrushSong.ID, video)
+			hidden(t, p)
+			if again := asked.Load() != 0; again != (video == nil) {
+				t.Errorf("looked up %d times", asked.Load())
+			}
+		})
+	}
 }
 
 // TestPairsKept keeps the latest pairsKept songs, and forgets old ones.

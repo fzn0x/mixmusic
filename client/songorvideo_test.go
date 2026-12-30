@@ -1,7 +1,9 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -12,8 +14,11 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/cast"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // songAndVideo are a song of YouTube Music and its official music video.
@@ -24,8 +29,9 @@ func songAndVideo() (song, video media.Track) {
 }
 
 // pairShell is a shell whose app found, a moment ago, the song of each video
-// and the video of each song of found, by ID: nil for none.
-func pairShell(t *testing.T, found map[string]*media.Track) *shell {
+// and the video of each song of found, by ID: nil for none. Each of set sets
+// the app's options.
+func pairShell(t *testing.T, found map[string]*media.Track, set ...func(o *app.Options)) *shell {
 	t.Helper()
 	songs, videos := map[string]any{}, map[string]any{}
 	for id, other := range found {
@@ -48,6 +54,9 @@ func pairShell(t *testing.T, found map[string]*media.Track) *shell {
 			if err != nil {
 				t.Fatal(err)
 			}
+		}
+		for _, f := range set {
+			f(o)
 		}
 	})
 	s.panel.Set("")
@@ -201,73 +210,169 @@ func TestSongOrVideoPlayers(t *testing.T) {
 	switchOn(t, s, tt, "video")
 }
 
+// coverPlaces are where the switch between a song and its video is.
+const (
+	onPage       = "the page"
+	inFullPlayer = "the full-screen player"
+	inSheet      = "a phone's sheet"
+)
+
+// coverShell plays song at place, w wide in a phone's sheet, where the picture
+// of its video can show: over the song too, with Show the music video of songs
+// as songs is.
+func coverShell(t *testing.T, place string, w float32, songs bool, found map[string]*media.Track, set ...func(o *app.Options)) (*shell, *ui.Tester) {
+	t.Helper()
+	was := onPhone
+	t.Cleanup(func() { onPhone = was })
+	onPhone = place == inSheet
+	song, video := songAndVideo()
+	s := pairShell(t, found, set...)
+	prefs := s.svc.Preferences.Get()
+	prefs.SongVideos = songs
+	if _, err := s.svc.Preferences.Set(prefs); err != nil {
+		t.Fatal(err)
+	}
+	s.refresh()
+	s.video.view = (*mygo.WebView)(nil)
+	s.video.families = []string{"vp9"}
+	if songs {
+		s.loads[songVideoKey(song.ID)] = &loaded[app.SongVideo]{done: true, value: app.SongVideo{Video: video, Speed: 1}}
+	}
+	s.p.PlayTracks([]media.Track{song}, 0)
+	playsTrack(t, s, song.ID)
+	h := 1000
+	if onPhone {
+		h = 844
+	}
+	tt := testerOf(t, s, int(w), h)
+	drain(s)
+	switch place {
+	case onPage:
+		show(s, tt, "/now-playing")
+	case inFullPlayer:
+		s.openFullPlayer()
+	default:
+		show(s, tt, "/")
+		s.openNowSheet()
+	}
+	pw, ph := s.videoPixels(video, videoAsk{full: s.full.open})
+	s.loads[videoKey(video.ID, 0, pw, ph)] = &loaded[app.VideoSource]{done: true,
+		value: app.VideoSource{Src: "stream://localhost/video/x?itag=243", MimeType: `video/webm; codecs="vp9"`, Width: 640, Height: 360}}
+	drain(s)
+	settle(tt)
+	return s, tt
+}
+
+// showsPicture checks that the picture of the video shows, or that it doesn't.
+func showsPicture(t *testing.T, s *shell, tt *ui.Tester, when string, picture bool) {
+	t.Helper()
+	drain(s)
+	tt.Frame()
+	_, video := songAndVideo()
+	if _, ok := tt.Find("Music video: " + video.Title); ok != picture {
+		t.Errorf("%s: the picture shows: %v", when, ok)
+	}
+}
+
+// keepsCover waits for the file in the cache folder dir to keep the user's
+// choice of the cover of the song id, for the next time it plays.
+func keepsCover(t *testing.T, s *shell, tt *ui.Tester, dir, id string) {
+	t.Helper()
+	until(t, s, tt, "the choice of the cover to be kept", func() bool {
+		data, err := os.ReadFile(filepath.Join(dir, "song-videos.json"))
+		var kept map[string]struct{ Hidden bool }
+		return err == nil && json.Unmarshal(data, &kept) == nil && kept[id].Hidden
+	})
+}
+
 // TestSongOrVideoCover shows the video's picture while the switch is on Video,
 // and the song's cover once it is on Song again (#1856), wherever the switch
 // is: with Show the music video of songs on too, whose picture the song may
 // have shown before. The picture's own button gives that back.
 func TestSongOrVideoCover(t *testing.T) {
-	defer func(was bool) { onPhone = was }(onPhone)
 	song, video := songAndVideo()
-	for _, tr := range []struct {
-		place string
-		songs bool
-	}{{"the page", false}, {"the page", true}, {"the full-screen player", false}, {"the full-screen player", true}, {"a phone's sheet", false}, {"a phone's sheet", true}} {
-		onPhone = tr.place == "a phone's sheet"
-		s := pairShell(t, map[string]*media.Track{song.ID: &video})
-		set := s.svc.Preferences.Get()
-		set.SongVideos = tr.songs
-		if _, err := s.svc.Preferences.Set(set); err != nil {
-			t.Fatal(err)
+	for _, place := range []string{onPage, inFullPlayer, inSheet} {
+		for _, songs := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s, songs' videos %v", place, songs), func(t *testing.T) {
+				w, dir := float32(1600), ""
+				if place == inSheet {
+					w = 390
+				}
+				s, tt := coverShell(t, place, w, songs, map[string]*media.Track{song.ID: &video}, func(o *app.Options) { dir = o.CacheDir })
+				showsPicture(t, s, tt, "at first", songs)
+				click(t, s, tt, "video")
+				playsTrack(t, s, video.ID)
+				switchOn(t, s, tt, "video")
+				showsPicture(t, s, tt, "on Video", true)
+				click(t, s, tt, "song")
+				playsTrack(t, s, song.ID)
+				switchOn(t, s, tt, "song")
+				showsPicture(t, s, tt, "on Song again", false)
+				if songs {
+					keepsCover(t, s, tt, dir, song.ID)
+					click(t, s, tt, "Show the video")
+					showsPicture(t, s, tt, "asked for the picture", true)
+				}
+			})
 		}
-		s.refresh()
-		s.video.view = (*mygo.WebView)(nil)
-		s.video.families = []string{"vp9"}
-		if tr.songs {
-			s.loads[songVideoKey(song.ID)] = &loaded[app.SongVideo]{done: true, value: app.SongVideo{Video: video, Speed: 1}}
-		}
-		s.p.PlayTracks([]media.Track{song}, 0)
-		playsTrack(t, s, song.ID)
-		w, h := 1600, 1000
-		if onPhone {
-			w, h = 390, 844
-		}
-		tt := testerOf(t, s, w, h)
-		drain(s)
-		switch tr.place {
-		case "the page":
-			show(s, tt, "/now-playing")
-		case "the full-screen player":
-			s.openFullPlayer()
-		default:
-			show(s, tt, "/")
-			s.openNowSheet()
-		}
-		pw, ph := s.videoPixels(video, videoAsk{full: s.full.open})
-		s.loads[videoKey(video.ID, 0, pw, ph)] = &loaded[app.VideoSource]{done: true,
-			value: app.VideoSource{Src: "stream://localhost/video/x?itag=243", MimeType: `video/webm; codecs="vp9"`, Width: 640, Height: 360}}
-		drain(s)
-		settle(tt)
-		shows := func(when string, picture bool) {
-			t.Helper()
+	}
+}
+
+// TestSongOrVideoCoverCommand gives the song its cover too when the command
+// hides the video of music videos (#1856).
+func TestSongOrVideoCoverCommand(t *testing.T) {
+	song, video := songAndVideo()
+	dir := ""
+	s, tt := coverShell(t, onPage, 1600, true, map[string]*media.Track{song.ID: &video}, func(o *app.Options) { dir = o.CacheDir })
+	click(t, s, tt, "video")
+	playsTrack(t, s, video.ID)
+	switchOn(t, s, tt, "video")
+	runCommand(t, s, tt, "view.video")
+	playsTrack(t, s, song.ID)
+	switchOn(t, s, tt, "song")
+	showsPicture(t, s, tt, "after the command", false)
+	keepsCover(t, s, tt, dir, song.ID)
+}
+
+// TestSongOrVideoCoverAtOnce shows the song's cover when Song is chosen while
+// Video still looks for the video (#1856).
+func TestSongOrVideoCoverAtOnce(t *testing.T) {
+	s, tt := coverShell(t, onPage, 1600, true, nil)
+	showsPicture(t, s, tt, "at first", true)
+	click(t, s, tt, "video")
+	click(t, s, tt, "song")
+	switchOn(t, s, tt, "song")
+	showsPicture(t, s, tt, "on Song again", false)
+}
+
+// TestSheetButtonsFit keeps every button of a phone's now playing sheet on its
+// screen, however narrow, with all that can stand in their row: the picture's
+// own, a device to cast to, Spotify's devices and a sleep timer.
+func TestSheetButtonsFit(t *testing.T) {
+	song, video := songAndVideo()
+	for _, w := range []float32{320, 360, 390, 412} {
+		t.Run(fmt.Sprint(w), func(t *testing.T) {
+			s, tt := coverShell(t, inSheet, w, true, map[string]*media.Track{song.ID: &video}, func(o *app.Options) {
+				o.CastBrowse = func(context.Context) ([]cast.Device, error) {
+					return []cast.Device{{ID: "tv", Name: "Living Room TV", Model: "Chromecast", Host: "192.0.2.1", Port: 8009}}, nil
+				}
+			})
+			s.set.SpotifyPlayback = settings.SpotifyPlaybackConnect
+			s.save()
+			s.svc.Player.FindCastDevices()
+			until(t, s, tt, "the cast device", func() bool { return len(s.svc.Player.CastDevices()) > 0 })
+			s.p.StartSleep(player.SleepTimer{Mode: player.SleepMinutes, N: 50})
+			s.settle(t, func(st player.State) bool { return st.Sleep != nil })
 			drain(s)
-			tt.Frame()
-			if _, ok := tt.Find("Music video: " + song.Title); ok != picture {
-				t.Errorf("%s, songs' videos %v, %s: the picture shows: %v", tr.place, tr.songs, when, ok)
+			settle(tt)
+			for _, label := range []string{locales.CastToDevice(), locales.PlayerDevices(), locales.VideoShowCover(), locales.VideoLyricsOnVideo(), locales.LyricsFullScreen()} {
+				if b, ok := tt.AccessNamed(label); !ok {
+					t.Errorf("no %q", label)
+				} else if b.UnclippedBounds.X < 0 || b.UnclippedBounds.X+b.UnclippedBounds.W > w {
+					t.Errorf("%q is at %v", label, b.UnclippedBounds)
+				}
 			}
-		}
-		shows("at first", tr.songs)
-		click(t, s, tt, "video")
-		playsTrack(t, s, video.ID)
-		switchOn(t, s, tt, "video")
-		shows("on Video", true)
-		click(t, s, tt, "song")
-		playsTrack(t, s, song.ID)
-		switchOn(t, s, tt, "song")
-		shows("on Song again", false)
-		if tr.songs {
-			click(t, s, tt, "Show the video")
-			shows("asked for the picture", true)
-		}
+		})
 	}
 }
 

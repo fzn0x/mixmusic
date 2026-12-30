@@ -85,7 +85,7 @@ func (s *shell) commands() []command {
 		{"view.palette", locales.CmdViewPalette(), "Mod+K", locales.CmdGroupView(), func() { s.paletteOpen.Set(!s.paletteOpen.Peek()) }},
 		{"view.mini", locales.CmdViewMini(), miniKeys(), locales.CmdGroupView(), s.showMini},
 		{"view.keepOnTop", locales.CmdViewKeepOnTop(), "", locales.CmdGroupView(), s.toggleOnTop},
-		{"view.video", locales.CmdViewVideo(), "", locales.CmdGroupView(), s.toggleVideos},
+		{"view.video", locales.CmdViewVideo(), "", locales.CmdGroupView(), s.showOrHideVideos},
 		{"view.videoLarger", locales.VideoLargerView(), "", locales.CmdGroupView(), s.toggleLargerVideo},
 		{"view.movingCovers", locales.CmdViewMovingCovers(), "", locales.CmdGroupView(), s.toggleMovingCovers},
 		{"view.sidebar", locales.CmdViewSidebar(), "Mod+B", locales.CmdGroupView(), s.toggleRail},

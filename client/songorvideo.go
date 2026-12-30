@@ -76,14 +76,18 @@ func (s *shell) playVideo(video bool, undo func()) {
 	}
 	swap := func(other media.Track) {
 		picture()
-		if !video && s.set.SongVideos {
-			s.chooseSongCover(other, cur.Track)
+		if !video {
+			s.chooseSongCover(other, &cur.Track)
 		}
 		s.p.PlayAs(cur.UID, other)
 	}
 	switch {
 	case cur.Track.OfficialVideo() == video:
 		picture()
+		if !video {
+			// Song again, before the song's video was found.
+			s.chooseSongCover(cur.Track, nil)
+		}
 		return
 	case cur.Other != nil:
 		swap(*cur.Other)

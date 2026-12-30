@@ -105,7 +105,8 @@ func (s *shell) clipSleeve(t media.Track, size float32) bool {
 			}
 			return
 		}
-		web := ui.WebView(v.view).Key("clip "+src.Src).Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(size), style.Height(size)).Label(label)
+		web := ui.WebView(v.view).Key("clip "+src.Src).Style(style.Position(style.Absolute), style.Left(0), style.Top(0)).Label(label)
+		v.sizeWeb(web, size, size)
 		// Until its first frame, the page shows nothing over the cover.
 		fade := ui.AnimateTo(func() float32 { return b2f(shown()) }, ui.Animation{Duration: videoFade, Ease: ui.EaseOut})
 		web.Style(style.Opacity(fade.Get))

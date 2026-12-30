@@ -36,6 +36,8 @@
   const TRIES = 3;
   /** DRIFT_WINDOW is how many seconds of the drift drift() tells of. */
   const DRIFT_WINDOW = 5;
+  /** SOON is how close to now, in milliseconds, a frame shows whose time the page believes. */
+  const SOON = 250;
   /** STALL is how many seconds a clip that loops may play without a new frame. */
   const STALL = 5;
 
@@ -79,6 +81,18 @@
   }
 
   /**
+   * shownAt returns when a frame shows, in milliseconds since the epoch:
+   * expected is what the web view tells, on performance.now()'s clock, which
+   * reads perf at the time wall. WebKit on a Mac tells it on another clock,
+   * days off, by which the sound would stand still between two syncs and the
+   * picture jump after it: such a frame shows now.
+   */
+  function shownAt(expected, perf, wall) {
+    const wait = expected - perf;
+    return Math.abs(wait) <= SOON ? wall + wait : wall;
+  }
+
+  /**
    * correction returns how the picture closes the gap d, the seconds it
    * runs ahead of the sound, behind when negative: it seeks when far off,
    * else plays a little slower or faster, up to 8%, to catch up in about
@@ -118,7 +132,7 @@
     return a.split("?")[0] === b.split("?")[0];
   }
 
-  const logic = { covered, nextPart, target, correction, stale, stalled, sameVideo, AHEAD, BEHIND, JUMP, NEAR, STALL };
+  const logic = { covered, nextPart, target, shownAt, correction, stale, stalled, sameVideo, AHEAD, BEHIND, JUMP, NEAR, STALL };
   if (typeof document === "undefined") {
     root.mvLogic = logic;
     return;
@@ -135,7 +149,11 @@
    * the fetch under way.
    */
   let cur = null;
-  /** clock is the sound's time, and the rate it moves at, as the last sync told it. */
+  /**
+   * clock is the sound's time, and the rate it moves at, as the last sync told
+   * it, stamped by the computer's clock: Date.now()'s. performance.now() may
+   * stop while the computer sleeps.
+   */
   let clock = { at: 0, sentAt: 0, playing: false, rate: 1 };
   /** active is set while the Go side shows the picture. */
   let active = false;
@@ -399,7 +417,7 @@
     // While it seeks, the part it seeks to loads: seeking on would give up
     // that fetch, and a slow one would never end, as on a stream of more
     // pixels (#764).
-    const t = target(clock, now());
+    const t = target(clock, Date.now());
     if (!video.seeking && Math.abs(video.currentTime - t) > JUMP) seek(t);
     if (video.paused) video.play().catch(() => {});
     pump(cur);
@@ -457,7 +475,7 @@
       return;
     }
     if (!wanted()) return;
-    const t = target(clock, performance.timeOrigin + meta.expectedDisplayTime);
+    const t = target(clock, shownAt(meta.expectedDisplayTime, performance.now(), Date.now()));
     adjust(meta.mediaTime - t, t);
   }
 
@@ -470,7 +488,8 @@
       if (cur && cur.loop) {
         if (cur.frameAt > 0) cur.frameAt = now();
       } else if (cur && wanted()) {
-        adjust(video.currentTime - target(clock, now()), target(clock, now()));
+        const t = target(clock, Date.now());
+        adjust(video.currentTime - t, t);
       }
     });
   }

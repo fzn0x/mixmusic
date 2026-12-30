@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"math"
 	"os"
 	"testing"
 
@@ -130,6 +131,46 @@ func TestPageFollowsTheSound(t *testing.T) {
 		eval("mvLogic.correction("+jsNum(c.d)+")", &got)
 		if got != c.want {
 			t.Errorf("%v ahead: %+v, want %+v", c.d, got, c.want)
+		}
+	}
+}
+
+// TestPageKnowsWhenAFrameShows has the page follow the sound at the time a
+// frame shows, as the web view tells it, or now where that is on another
+// clock, as WebKit's is on a Mac: the sound's time would stand still between
+// two syncs, and the picture jump after it.
+func TestPageKnowsWhenAFrameShows(t *testing.T) {
+	eval := pageLogic(t)
+	const perf, wall = 5000, 1798636800000
+	for _, c := range []struct {
+		name     string
+		expected string
+		want     float64
+	}{
+		{"in a frame's time", "5016", wall + 16},
+		{"a frame ago", "4984", wall - 16},
+		{"7.9 days ago, as on a Mac", "5000 - 680921508", wall},
+		{"days ahead", "5000 + 680921508", wall},
+		{"on the epoch's clock", "1798636800016", wall},
+		{"not told", "undefined", wall},
+	} {
+		var got float64
+		eval("mvLogic.shownAt("+c.expected+", "+jsNum(perf)+", "+jsNum(wall)+")", &got)
+		if got != c.want {
+			t.Errorf("%s: shows at %.0f, want %.0f", c.name, got, c.want)
+		}
+	}
+
+	// The sound moves on with every frame between two syncs, on any clock.
+	const at, frame = 100, 40
+	for _, off := range []string{"0", "-680921508", "680921508"} {
+		for i := range 7 {
+			ms := jsNum(float64(i * frame))
+			var got float64
+			eval("mvLogic.target({at: 100, playing: true, sentAt: "+jsNum(wall)+", rate: 1}, mvLogic.shownAt("+jsNum(perf)+" + "+ms+" + "+off+", "+jsNum(perf)+" + "+ms+", "+jsNum(wall)+" + "+ms+"))", &got)
+			if want := at + float64(i*frame)/1000; math.Abs(got-want) > 0.001 {
+				t.Errorf("a clock %s ms off: frame %d follows the sound at %.3f, want %.3f", off, i, got, want)
+			}
 		}
 	}
 }

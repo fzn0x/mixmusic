@@ -45,6 +45,11 @@ func TestParseLyrics(t *testing.T) {
 		{`{"singers": {"together": "red;"}}`, "lyrics.singers.together"},
 		{`{"font": "a{b}"}`, "lyrics.font"},
 		{`{"size": "big"}`, "theme.json"},
+		{`{"rest": 0.5}`, "lyrics.rest"},
+		{`{"motion": "spin"}`, "lyrics.motion"},
+		{`{"ground": {"speed": 3}}`, "lyrics.ground.speed"},
+		{`{"ground": {"warp": 2}}`, "lyrics.ground.warp"},
+		{`{"ground": {"saturation": 0.1}}`, "lyrics.ground.saturation"},
 	} {
 		if _, err := ParseLyrics(lyricsTheme(c.part)); err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("%s: %v, want an error of %s", c.part, err, c.want)
@@ -53,6 +58,11 @@ func TestParseLyrics(t *testing.T) {
 		if th, err := ParseTheme(lyricsTheme(c.part)); err != nil || th.Lyrics != nil {
 			t.Errorf("%s: the theme loads with %v, and the part %+v", c.part, err, th.Lyrics)
 		}
+	}
+	moving := `{"ground": {"moving": false, "speed": 0.5, "warp": 0, "saturation": 1.2}, "rest": 0.9, "motion": "wave"}`
+	if l, err := ParseLyrics(lyricsTheme(moving)); err != nil || l.Ground == nil || *l.Ground.Moving || *l.Ground.Speed != 0.5 || *l.Ground.Warp != 0 ||
+		*l.Ground.Saturation != 1.2 || *l.Rest != 0.9 || l.Motion != "wave" {
+		t.Errorf("the ground, rest and motion read are %+v, %v", l, err)
 	}
 	if l, err := ParseLyrics(lyricsTheme(`null`)); l != nil || err != nil {
 		t.Errorf("no part: %+v, %v", l, err)

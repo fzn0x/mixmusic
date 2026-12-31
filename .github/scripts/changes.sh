@@ -58,8 +58,9 @@ while IFS= read -r f; do
 	# A translation, which the app reads as it starts: in locales/ or in
 	# locales/more/ (a case's * takes slashes too).
 	locales/*.json) catalogs=true ;;
-	# tools/sitefinish's tests read site/i18n.
-	site/* | tools/sitefinish/*) site=true ;;
+	# tools/sitefinish's tests read site/i18n; tools/sitethemes makes the
+	# themes' pages.
+	site/* | tools/sitefinish/* | tools/sitethemes/*) site=true ;;
 	# The builds for Windows embed the ASIO logo (docs/trademarks/trademarks.go): a
 	# logo renamed, replaced or taken out is the build's change.
 	docs/trademarks/*) all "$f changed" ;;
@@ -82,7 +83,7 @@ while IFS= read -r f; do
 done <<<"$files"
 
 packages=""
-$site && packages+=" ./tools/sitefinish ./tools/sitedocs ./tools/obtainium ./tools/fdroid"
+$site && packages+=" ./tools/sitefinish ./tools/sitedocs ./tools/sitethemes ./tools/obtainium ./tools/fdroid"
 $docs && packages+=" ./internal/colorfile"
 $listing && packages+=" ./tools/storelisting ./tools/phoneicons"
 $changelog && packages+=" ./tools/changelog"

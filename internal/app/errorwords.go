@@ -4,6 +4,7 @@ import (
 	"errors"
 
 	"github.com/fzn0x/mixmusic/internal/localfiles"
+	"github.com/fzn0x/mixmusic/internal/soloist"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -56,7 +57,7 @@ func ErrorWords(err error) string {
 // ownErrors are MixMusic's errors WordsOf has words for, besides the
 // worded ones.
 var ownErrors = []error{errListenBrainzToken, errPlainRemote, errPlainGNUFM, errSpotifyEpisode, errSpotifyEpisodeWebSession, errSpotifyShows, errNotCover, errNoLogs, errNoMemoryLog,
-	errSignInToCollaborate, errNotSignedIn, ErrNoJSONApp}
+	errSignInToCollaborate, errNotSignedIn, ErrNoJSONApp, soloist.ErrNotSpotifys}
 
 // WordsOf is err itself, not the errors it wraps, as the windows show it,
 // when MixMusic says it in the interface's language: the words of a worded
@@ -85,6 +86,8 @@ func WordsOf(err error) (string, bool) {
 		return locales.AboutNoLogs(), true
 	case errNoMemoryLog:
 		return locales.MemoryNoLog(), true
+	case soloist.ErrNotSpotifys:
+		return locales.SoloistNotSigned(), true
 	case errSignInToCollaborate:
 		return locales.CollabSignInFirst(), true
 	case errNotSignedIn:

@@ -234,8 +234,8 @@ remains:
 - **Spotify Soloist**, Spotify's own headless client (August 2026), for
   Linux, Apple silicon Macs and Windows.
   - It shows among the Spotify Connect devices, so MixMusic's "On Spotify
-    Connect" plays on it today, with no Spotify app open. MixMusic could
-    help find and choose it.
+    Connect" plays on it today, with no Spotify app open. MixMusic
+    installs it (below), and doesn't play on it by itself yet (#1629).
   - Users download it from Spotify, which forbids redistributing it.
   - It starts with an API key of the user's own, made with a Premium
     account.
@@ -250,3 +250,47 @@ remains:
   - In August 2026 Spotify closed its private endpoints to the client IDs
     of other apps
     ([librespot-org/librespot#1737](https://github.com/librespot-org/librespot/issues/1737)).
+
+## Spotify Soloist in MixMusic
+
+`internal/soloist` installs Soloist and runs it (#1628), and
+`internal/app/soloist.go` holds the listener's key. MixMusic ships none of it: no build is in
+its releases, its tests or its repository, and no test downloads one. The
+fake Soloist of the tests is the test binary itself.
+
+- **The builds** are at addresses that never change, one for each system,
+  under `https://soloist-builds.spotifycdn.com/`. `Manager.Update` asks for
+  the ETag alone, and `Install` downloads over HTTPS alone, wherever a
+  redirect leads.
+- **Whose it is** is checked before it first runs (`verify_*.go`): on
+  Windows with WinVerifyTrust, and that the signer is Spotify AB; on macOS
+  with `codesign`, for a notarized program of Spotify's team. Linux builds
+  carry no signature, so HTTPS is all there is. Then `--version` tells its
+  version and when it was built, 90 days from which it stops working.
+- **The program alone** is unpacked, as Windows would load a library that
+  lay beside it, which the signature says nothing of.
+- **Two builds are kept.** One that fails twice before a track played, as
+  it ends by itself, doesn't answer or doesn't take the key, is set aside
+  for the one before, and isn't installed again.
+- **A download is waited for by nobody but who asked for it**: a track
+  that needs Soloist gives up as its context ends, and quitting MixMusic
+  or removing Soloist ends the download.
+- **One runs at a time**, tied to MixMusic (`internal/proc`), so that it
+  ends when MixMusic does, however that ends: in a job object on Windows,
+  by a signal the kernel sends on Linux, and by a shell that waits for the
+  end of a pipe MixMusic holds on macOS. One left running all the same is
+  ended before the next starts. It ends five minutes after its last use.
+- **MixMusic steers it on `127.0.0.1`**, on a port the system picks, which
+  it writes in `ws.port` in its data folder. That is its WebSocket API
+  alone: Soloist also shows itself on the local network, as MixMusic, for
+  Spotify's apps to find it and sign it in, and nothing turns that off.
+- **Windows' firewall** asks about a program by its path, and each build
+  has a folder of its own, so it may ask again after an update. To check
+  before a track plays on it (#1629).
+- **The key** goes to it over its standard input (`setup-api-key`), never
+  in its command line, which other programs can read. What it prints is
+  kept without the key, for the log. It keeps a copy of its own in
+  `credentials/` in its data folder, which `Manager.Forget` and
+  `Manager.Remove` delete.
+- **The network settings of MixMusic** reach the downloads, not Soloist
+  itself, which connects as the system does.

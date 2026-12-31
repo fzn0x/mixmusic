@@ -73,7 +73,7 @@ func (s *shell) themeSettings() {
 		}
 		followLabel := deviceWords(locales.AppearanceFollowComputer, locales.AppearanceFollowDevice)
 		s.row(followLabel, follow, func() {
-			s.toggle(func(st *settings.Settings) *bool { return &st.FollowSystem }, followLabel).Key("follow")
+			s.toggle(func(st *settings.Settings) *bool { return &st.FollowSystem }, followLabel, s.endTrial).Key("follow")
 		})
 		if s.set.FollowSystem {
 			s.row(locales.AppearanceInLightMode(), "", func() { s.themeSelect("light-theme", locales.AppearanceThemeInLightMode(), &s.set.LightTheme) })
@@ -266,6 +266,7 @@ func (s *shell) themeSelect(key, label string, id *string) {
 		if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 			*id = themes[i].ID
 			s.save()
+			s.endTrial()
 		}
 	})
 }

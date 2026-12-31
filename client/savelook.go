@@ -104,11 +104,13 @@ func (s *shell) saveLook(name string, light bool) {
 // whether it holds the face chosen for each: a theme.json takes the names of
 // most.
 func (s *shell) wornTheme() (th addons.Theme, text, titles bool) {
-	set, dark := &s.set, s.lk.systemDark
+	// A theme tried is the look worn (themetry.go).
+	set, dark := s.set, s.lk.systemDark
+	themes := wearTrial(&set, s.inv.Themes)
 	k := newLook(settings.Settings{Appearance: settings.Appearance{
 		Theme: set.ActiveTheme(dark), ThemeOptions: set.ThemeOptions, Accent: set.Accent, DynamicAccent: set.DynamicAccent,
 		ColorSource: set.ColorSource, FontScale: 1, Layout: settings.LayoutTiles,
-	}}, s.inv.Themes, dark, s.artColor, s.wornColors())
+	}}, themes, dark, s.artColor, s.wornColors())
 	th.Colors = map[string]string{}
 	for name, c := range map[string]style.Color{
 		"bg": k.bg, "surface": k.surface, "surface-2": k.surface2, "surface-3": k.surface3, "border": k.border,
@@ -121,6 +123,9 @@ func (s *shell) wornTheme() (th addons.Theme, text, titles bool) {
 		th.Colors["tile-"+strconv.Itoa(i+1)] = addons.Hex(nrgba(c))
 	}
 	worn, _ := s.activeTheme()
+	if trial.theme != nil {
+		worn = *trial.theme
+	}
 	th.Radius = worn.Radius
 	// A phone shows no theme's faces, but MixMusic's own (themeFaces).
 	fonts := worn.Fonts

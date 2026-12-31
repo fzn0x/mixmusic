@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -224,6 +225,17 @@ func TestMiniZoomToldOnce(t *testing.T) {
 	}
 	if s.zoomToast {
 		t.Error("the main window toasts the mini player's zoom too")
+	}
+	// The mini player's zoom is saved behind it: until it is, it goes over an
+	// edit of the file.
+	path := s.svc.Preferences.File().Path
+	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(time.Millisecond) {
+		if data, _ := os.ReadFile(path); strings.Contains(string(data), `"zoom": 1.1`) {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("the mini player's zoom wasn't saved")
+		}
 	}
 	editSettings(t, s, `{"zoom": 1.25}`)
 	s.refresh()

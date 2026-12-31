@@ -45,7 +45,7 @@ func desktop(change func(d *settings.Desktop)) settings.Desktop {
 // the artists, the cover and the times, as before they could be chosen.
 func TestDiscordActivityChoices(t *testing.T) {
 	start := statusNow.Add(-time.Minute)
-	paused := discordBadges + "paused.png"
+	paused := discordBadgeImage(BadgePaused)
 	cases := []struct {
 		name   string
 		d      settings.Desktop
@@ -68,10 +68,10 @@ func TestDiscordActivityChoices(t *testing.T) {
 		{"the service's badge", desktop(func(d *settings.Desktop) { d.DiscordServiceBadge = true }), statusSpotify, false,
 			&discord.Activity{Type: discord.Listening, Details: "Teardrop", State: "Massive Attack",
 				Start: start, End: start.Add(330 * time.Second), LargeImage: "https://i.scdn.co/image/ab67", LargeText: "Mezzanine",
-				SmallImage: discordBadges + "spotify.png", SmallText: "Spotify"}},
+				SmallImage: discordBadgeImage(BadgeSpotify), SmallText: "Spotify"}},
 		{"the badge without the cover", desktop(func(d *settings.Desktop) { d.DiscordServiceBadge, d.DiscordCover = true, false }), statusYouTube, false,
 			&discord.Activity{Type: discord.Listening, Details: "Let It Happen", State: "Tame Impala",
-				Start: start, End: start.Add(467 * time.Second), LargeImage: discordBadges + "youtube-music.png", LargeText: "YouTube Music"}},
+				Start: start, End: start.Add(467 * time.Second), LargeImage: discordBadgeImage(BadgeYouTube), LargeText: "YouTube Music"}},
 		{"no cover, no badge", desktop(func(d *settings.Desktop) { d.DiscordCover = false }), statusYouTube, false,
 			&discord.Activity{Type: discord.Listening, Details: "Let It Happen", State: "Tame Impala",
 				Start: start, End: start.Add(467 * time.Second)}},
@@ -88,7 +88,7 @@ func TestDiscordActivityChoices(t *testing.T) {
 				Buttons: []discord.Button{{Label: "Listen on Spotify", URL: "https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC"}}}},
 		{"a file on this computer", desktop(func(d *settings.Desktop) { d.DiscordListenButton, d.DiscordServiceBadge = true, true }), statusFile, false,
 			&discord.Activity{Type: discord.Listening, Details: "Demo", State: "Me",
-				Start: start, End: start.Add(2 * time.Minute), LargeImage: discordBadges + "computer.png", LargeText: "A file on my computer"}},
+				Start: start, End: start.Add(2 * time.Minute), LargeImage: discordBadgeImage(BadgeComputer), LargeText: "A file on my computer"}},
 		{"song title in Listening to", desktop(func(d *settings.Desktop) { d.DiscordName = "{title}" }), statusYouTube, false,
 			&discord.Activity{Type: discord.Listening, Name: "Let It Happen", Details: "Let It Happen", State: "Tame Impala",
 				Start: start, End: start.Add(467 * time.Second), LargeImage: "https://example.com/544.jpg", LargeText: "Currents"}},
@@ -231,17 +231,21 @@ func TestUnknownDiscordPlaceholders(t *testing.T) {
 	}
 }
 
-// TestDiscordBadge tells the badges from the other images.
+// TestDiscordBadge tells the badges from the other images. The badges'
+// addresses ask for the services' icons (#1874), not the dot and the square
+// that Discord may keep a copy of by their old addresses.
 func TestDiscordBadge(t *testing.T) {
+	const at = "https://raw.githubusercontent.com/fzn0x/mixmusic/main/brand/discord/"
 	for image, want := range map[string]string{
-		discordBadges + "spotify.png":       BadgeSpotify,
-		discordBadges + "youtube-music.png": BadgeYouTube,
-		discordBadges + "computer.png":      BadgeComputer,
-		discordBadges + "paused.png":        BadgePaused,
-		discordBadges + "other.png":         "",
-		discordBadges + "spotify":           "",
-		"https://example.com/spotify.png":   "",
-		"":                                  "",
+		at + "spotify.png?v=2":            BadgeSpotify,
+		at + "youtube-music.png?v=2":      BadgeYouTube,
+		at + "computer.png?v=2":           BadgeComputer,
+		at + "paused.png?v=2":             BadgePaused,
+		at + "spotify.png":                "",
+		at + "other.png?v=2":              "",
+		at + "spotify?v=2":                "",
+		"https://example.com/spotify.png": "",
+		"":                                "",
 	} {
 		if got := DiscordBadge(image); got != want {
 			t.Errorf("DiscordBadge(%q) = %q, want %q", image, got, want)

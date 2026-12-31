@@ -6,6 +6,10 @@
 // Registry workflow publishes them: the plugins' JavaScript, compiled from
 // their TypeScript by `bun run build:plugins`, which main doesn't keep.
 //
+// Each entry keeps the day it reached the registry, "added", which the
+// marketplace sorts the newest first by: a new one is dated the day the
+// registry is written.
+//
 // community/registry.json is the registry of the web interface of MixMusic
 // 0.4 and before, which keep reading it: it stays as it is, with its
 // add-ons in web/ of the registry branch.
@@ -28,6 +32,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/fzn0x/mixmusic/internal/addons"
 )
@@ -57,6 +62,9 @@ func main() {
 	themes, err := collect(community, addons.KindTheme, builtin, 0)
 	plugins, err2 := collect(community, addons.KindPlugin, builtin, addons.PluginAPI)
 	reg.Themes, reg.Plugins = themes, plugins
+	out := filepath.Join(community, "registry-2.json")
+	current, _ := os.ReadFile(out)
+	date(&reg, current, time.Now().UTC().Format(time.DateOnly))
 	if err := errors.Join(err, err2, reg.Validate(), checkWeb(community)); err != nil {
 		log.Fatalf("invalid add-ons:\n%v", err)
 	}
@@ -73,9 +81,7 @@ func main() {
 		log.Fatal(err)
 	}
 	data = append(data, '\n')
-	out := filepath.Join(community, "registry-2.json")
 	if *check {
-		current, _ := os.ReadFile(out)
 		if !bytes.Equal(bytes.ReplaceAll(current, []byte("\r\n"), []byte("\n")), data) {
 			log.Fatal("community/registry-2.json is out of date: run go run ./tools/registry")
 		}
@@ -86,6 +92,23 @@ func main() {
 		log.Fatal(err)
 	}
 	fmt.Printf("wrote %s: %d themes, %d plugins\n", out, len(reg.Themes), len(reg.Plugins))
+}
+
+// date gives each entry of reg the day it reached the registry: the one the
+// registry written before, current, says, or today for one it lacks.
+func date(reg *addons.Registry, current []byte, today string) {
+	var before addons.Registry
+	_ = json.Unmarshal(current, &before)
+	for _, d := range []struct{ now, was []addons.Entry }{{reg.Themes, before.Themes}, {reg.Plugins, before.Plugins}} {
+		for i := range d.now {
+			d.now[i].Added = today
+			for _, e := range d.was {
+				if _, err := time.Parse(time.DateOnly, e.Added); e.ID == d.now[i].ID && err == nil {
+					d.now[i].Added = e.Added
+				}
+			}
+		}
+	}
 }
 
 // checkWeb checks registry.json, the frozen registry of MixMusic 0.4 and

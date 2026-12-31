@@ -8,6 +8,7 @@
       "version": "1.0.0",
       "author": "fraxzu",
       "description": "A deep-space dark theme: starlight ink, cyan star accent and cobalt nebula tiles on midnight navy.",
+      "added": "2026-11-18",
       "path": "themes/blue-galaxy",
       "files": [
         "theme.json"
@@ -45,6 +46,7 @@
       "version": "1.0.0",
       "author": "abuamar142",
       "description": "The classic Dracula palette: violet accent, pink and cyan tiles on a deep charcoal ground.",
+      "added": "2026-11-15",
       "path": "themes/dracula",
       "files": [
         "theme.json"
@@ -87,6 +89,7 @@
       "version": "1.1.0",
       "author": "MixMusic community",
       "description": "Electric magenta and violet tiles on deep indigo.",
+      "added": "2026-10-19",
       "path": "themes/neon-nights",
       "files": [
         "theme.json"
@@ -124,6 +127,7 @@
       "version": "1.0.0",
       "author": "MixMusic community",
       "description": "A quiet light theme: graphite ink, mint and coral tiles, rounded corners.",
+      "added": "2026-10-19",
       "path": "themes/paper-mint",
       "files": [
         "theme.json"
@@ -163,6 +167,7 @@
       "version": "1.0.0",
       "author": "MixMusic community",
       "description": "Lights the RGB devices OpenRGB drives in the accent colour of the cover, beating with the bass. It talks to OpenRGB's server on this computer only.",
+      "added": "2026-12-10",
       "path": "plugins/openrgb",
       "files": [
         "index.js",
@@ -179,6 +184,7 @@
       "version": "1.0.0",
       "author": "MixMusic community",
       "description": "Shows how a plugin translates lyrics, with a pseudo-language that needs no service or key.",
+      "added": "2026-12-10",
       "path": "plugins/pseudo-translator",
       "files": [
         "index.js",
@@ -195,6 +201,7 @@
       "version": "2.0.1",
       "author": "MixMusic community",
       "description": "Fades the music out and pauses it after a while, or at the end of the track.",
+      "added": "2026-10-19",
       "path": "plugins/sleep-timer",
       "files": [
         "index.js",
@@ -211,6 +218,7 @@
       "version": "2.0.0",
       "author": "MixMusic community",
       "description": "A radial spectrum of what plays, drawn in the accent colour on the now playing page.",
+      "added": "2026-10-19",
       "path": "plugins/spectrum",
       "files": [
         "index.js",

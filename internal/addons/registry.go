@@ -29,6 +29,10 @@ type Entry struct {
 	Version     string `json:"version"`
 	Author      string `json:"author"`
 	Description string `json:"description,omitempty"`
+	// Added is the day the add-on reached the registry, as 2026-12-31, which
+	// the marketplace sorts the newest first by. The versions of MixMusic
+	// that don't know it pass over it.
+	Added string `json:"added,omitempty"`
 	// Path is the add-on's folder, relative to the registry's base URL.
 	Path  string   `json:"path"`
 	Files []string `json:"files"`

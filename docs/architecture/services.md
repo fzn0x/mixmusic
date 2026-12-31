@@ -570,4 +570,8 @@
   ([phones](phones.md)). The badges of
   the services and of a pause are `brand/discord`'s PNGs, drawn by
   `tools/discordbadges`, which Discord reads from GitHub by their
-  addresses, whatever the application.
+  addresses, whatever the application. The services' are their icons, the
+  same drawings as the app's marks of their tracks (`brand`). Discord
+  keeps a copy of a picture by its address, so a new drawing changes the
+  end of every badge's address (`discordBadgesDrawn`, `?v=2` since the
+  icons), which GitHub ignores.

@@ -80,7 +80,7 @@ func (s *shell) themeSettings() {
 			s.row(locales.AppearanceInDarkMode(), "", func() { s.themeSelect("dark-theme", locales.AppearanceThemeInDarkMode(), &s.set.DarkTheme) })
 			// The time of day in place of the computer's mode (#1852), but for a
 			// colour file of one mode, which decides it. The description names
-			// the computer, so a phone goes without it.
+			// the computer, so a phone, a tablet or a TV goes without it.
 			if !s.oneMode {
 				hours := ""
 				if !onPhone {
@@ -222,7 +222,7 @@ func (s *shell) sidebarRow() {
 }
 
 // chooseTheme wears the theme id: following the computer, as the theme
-// of the mode it's in.
+// of the mode it's in, or the hours', where they go by the time of day.
 func (s *shell) chooseTheme(id string) {
 	switch {
 	case !s.set.FollowSystem:

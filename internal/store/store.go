@@ -245,6 +245,7 @@ func (f *File[T]) reload(data []byte, err error) (c Change[T], unsaved bool, _ e
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	c = Change[T]{Prev: f.value, Value: f.value}
+	f.edited(data, err)
 	switch {
 	case f.over:
 		return c, false, nil // the save goes over whatever the file holds
@@ -256,19 +257,36 @@ func (f *File[T]) reload(data []byte, err error) (c Change[T], unsaved bool, _ e
 	case f.unchanged(data):
 		return c, false, f.held
 	}
-	// What waits to be saved is newer than the edit.
-	unsaved, err = f.take(data, f.dirty)
+	// What waits for a save under way is newer than the edit.
+	unsaved, err = f.take(data, f.waitsNewer())
 	if err == nil && f.held != nil {
 		f.dirty = false // the save would find it held
 		return c, false, f.held
 	}
 	c.Value, c.Data = f.value, data
 	c.Changed = !same(c.Prev, f.value)
+	if err == nil && !unsaved {
+		f.dirty = false // the file holds the value
+	}
 	if err == nil && unsaved && f.saved != nil {
 		f.wait()
 		unsaved = false
 	}
 	return c, unsaved, err
+}
+
+// waitsNewer tells whether the value waits for a save under way, which makes
+// its changes newer than an edit of the file: after a save that failed, which
+// was told, an edit is what the user did since, and wins. Its caller holds mu.
+func (f *File[T]) waitsNewer() bool { return f.dirty && f.saving }
+
+// edited ends the save over the file that a Replace asked for, which failed,
+// once data, the file's bytes, or why they can't be read, is an edit made
+// since: what the user did since is taken in then. Its caller holds mu.
+func (f *File[T]) edited(data []byte, err error) {
+	if f.over && !f.saving && err == nil && !f.unchanged(data) {
+		f.over = false
+	}
 }
 
 // unchanged tells whether data, the file's bytes, are those this process
@@ -460,6 +478,11 @@ func (f *File[T]) saveBehind() {
 		if c.Changed {
 			f.tell(was)
 		}
+		f.mu.Lock()
+		if err != nil && !f.dirty {
+			err = nil // saved since, by SaveWaiting or Flush
+		}
+		f.mu.Unlock()
 		f.saved(c, err)
 		f.mu.Lock()
 		if !f.dirty || err != nil && f.version.Load() == was {
@@ -510,6 +533,7 @@ func (f *File[T]) saveOnce(c *Change[T]) error {
 	}
 	data, err := ReadFile(f.path)
 	f.mu.Lock()
+	f.edited(data, err)
 	switch {
 	case f.over:
 		v, version := f.value, f.version.Load()
@@ -524,7 +548,7 @@ func (f *File[T]) saveOnce(c *Change[T]) error {
 		return f.write(v, version, nil)
 	case err == nil && !f.unchanged(data):
 		prev := f.value
-		if _, err := f.take(data, true); err != nil {
+		if _, err := f.take(data, f.waitsNewer()); err != nil {
 			f.mu.Unlock()
 			return err
 		}
@@ -577,9 +601,10 @@ func (f *File[T]) write(v T, version uint64, ready func() error) error {
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	f.disk, f.synced, f.held, f.over = data, v, nil, false
+	f.disk, f.synced, f.held = data, v, nil
+	// A change made meanwhile, a Replace too, is saved next.
 	if f.version.Load() == version {
-		f.dirty = false
+		f.dirty, f.over = false, false
 	}
 	return nil
 }

@@ -315,20 +315,63 @@ func TestEditThroughALinkDuringASave(t *testing.T) {
 	}
 }
 
-// TestReloadOverAWaitingChange reads an edit while a change waits after a save
-// that failed: the change is newer, and is saved over the edit.
-func TestReloadOverAWaitingChange(t *testing.T) {
+// TestEditAfterAFailedSave reads an edit of the file made after a save failed,
+// which was told: the edit is what the user did since, and wins over the
+// change that wasn't saved, which is saved where the edit left it.
+func TestEditAfterAFailedSave(t *testing.T) {
+	for name, c := range map[string]struct {
+		edit   string
+		volume float64
+		saved  bool
+	}{
+		"of the same key": {`{"theme": "aurora", "volume": 0.5}`, 0.5, false},
+		"of another key":  {`{"theme": "aurora", "volume": 0.8}`, 0.3, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "settings.json")
+			writeText(t, path, `{"theme": "mix", "volume": 0.8}`)
+			f, d := behindDisk(t, path)
+			update(t, f, setVolume(0.3))
+			d.waits()
+			d.goes(errDisk)
+			d.done()
+			writeText(t, path, c.edit)
+			r, err := f.Reload() // which doesn't wait: no save is under way
+			if err != nil || !r.Changed || r.Value.Theme != "aurora" || r.Value.Volume != c.volume {
+				t.Errorf("Reload = %+v, %v", r, err)
+			}
+			if c.saved {
+				d.waits()
+				d.goes(nil)
+				if s := d.done(); s.err != nil {
+					t.Error(s.err)
+				}
+			}
+			d.rests(f)
+			if got := onDisk(t, path); got.Theme != "aurora" || got.Volume != c.volume || f.Get().Volume != c.volume {
+				t.Errorf("the file holds %+v, and Get = %+v", got, f.Get())
+			}
+			if !c.saved && readText(t, path) != c.edit {
+				t.Errorf("the edit was saved over: %s", readText(t, path))
+			}
+		})
+	}
+}
+
+// TestReloadAsASaveWaitsItsTurn reads an edit of the file while a change waits
+// for the save under way: the change is newer, and is saved over the edit.
+func TestReloadAsASaveWaitsItsTurn(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "settings.json")
 	writeText(t, path, `{"theme": "mix", "volume": 0.8}`)
 	f, d := behindDisk(t, path)
+	f.file.Lock() // as a save does, which the change waits for
 	update(t, f, setVolume(0.3))
-	d.waits()
-	d.goes(errDisk)
-	d.done()
 	writeText(t, path, `{"theme": "aurora", "volume": 0.5}`)
-	c, err := f.Reload() // which doesn't wait on the disk
-	if err != nil || !c.Changed || c.Value.Theme != "aurora" || c.Value.Volume != 0.3 {
-		t.Errorf("Reload = %+v, %v", c, err)
+	data, err := ReadFile(path)
+	c, unsaved, err := f.reload(data, err)
+	f.file.Unlock()
+	if err != nil || unsaved || !c.Changed || c.Value.Theme != "aurora" || c.Value.Volume != 0.3 {
+		t.Errorf("the watch = %+v, %v, %v", c, unsaved, err)
 	}
 	d.waits()
 	d.goes(nil)
@@ -337,6 +380,66 @@ func TestReloadOverAWaitingChange(t *testing.T) {
 	}
 	d.rests(f)
 	if got := onDisk(t, path); got.Theme != "aurora" || got.Volume != 0.3 {
+		t.Errorf("the file holds %+v", got)
+	}
+}
+
+// TestEditAfterAFailedReplace reads an edit of the file made after the save of
+// a Replace failed: it is taken in over what Replace set, rather than saved
+// over as the Replace would have been.
+func TestEditAfterAFailedReplace(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "settings.json")
+	writeText(t, path, `{"theme": "mix", "volume": 0.5}`)
+	f, d := behindDisk(t, path)
+	next := defCfg
+	next.Theme = "new"
+	if err := f.Replace(next); err != nil {
+		t.Fatal(err)
+	}
+	d.waits()
+	d.goes(errDisk)
+	d.done()
+	writeText(t, path, `{"theme": "aurora", "volume": 0.5}`)
+	if r, err := f.Reload(); err != nil || r.Value.Theme != "aurora" || r.Value.Volume != next.Volume {
+		t.Errorf("Reload = %+v, %v", r, err)
+	}
+	d.waits()
+	d.goes(nil)
+	if s := d.done(); s.err != nil {
+		t.Error(s.err)
+	}
+	d.rests(f)
+	if got := onDisk(t, path); got.Theme != "aurora" || got.Volume != next.Volume {
+		t.Errorf("the file holds %+v", got)
+	}
+}
+
+// TestReplaceDuringAnOlderSave replaces the value while the disk holds the save
+// of a change made before: once that is written, the Replace still goes over
+// the file, an edit made meanwhile included.
+func TestReplaceDuringAnOlderSave(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "settings.json")
+	writeText(t, path, `{"theme": "mix"}`)
+	f, d := behindDisk(t, path)
+	update(t, f, setTheme("one"))
+	d.waits()
+	next := defCfg
+	next.Theme, next.Volume = "new", 0.2
+	if err := f.Replace(next); err != nil {
+		t.Fatal(err)
+	}
+	d.goes(nil) // the change before
+	if s := d.done(); s.err != nil {
+		t.Error(s.err)
+	}
+	d.waits() // the Replace
+	writeText(t, path, `{"theme": "edited", "volume": 0.9}`)
+	d.goes(nil)
+	if s := d.done(); s.err != nil {
+		t.Error(s.err)
+	}
+	d.rests(f)
+	if got := onDisk(t, path); got.Theme != "new" || got.Volume != 0.2 {
 		t.Errorf("the file holds %+v", got)
 	}
 }

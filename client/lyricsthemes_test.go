@@ -216,24 +216,39 @@ func brightestIn(t *testing.T, tt *ui.Tester, text string) color.RGBA {
 
 // pressChoice presses the choice named name, a radio of Settings in the group
 // of seen, another choice of it, which comes before: the first such radio
-// past seen, as the theme's card, before, has its name too.
+// past seen, as the theme's card, before, has its name too. The page scrolls,
+// up or down, until it shows in the upper part of the window, clear of the
+// player bar, as reveal has a row.
 func pressChoice(t *testing.T, s *shell, tt *ui.Tester, seen, name string) {
 	t.Helper()
-	if !reveal(tt, seen) {
-		t.Fatalf("Settings doesn't show %q: %q", seen, tt.Texts())
-	}
-	from, ok := tt.AccessByRole(ui.RoleRadio, seen)
-	if !ok {
-		t.Fatalf("no choice %q", seen)
-	}
+	b := tt.Image().Bounds()
+	w, h := float32(b.Dx()), float32(b.Dy())
 	var a ui.AccessInfo
-	for _, x := range tt.AccessAll() {
-		if x.Role == ui.RoleRadio && x.Name == name && x.Bounds.Y >= from.Bounds.Y && (a.Name == "" || x.Bounds.Y < a.Bounds.Y) {
-			a = x
+	for range 200 {
+		from, ok := tt.AccessByRole(ui.RoleRadio, seen)
+		if !ok {
+			t.Fatalf("no choice %q: %q", seen, tt.Texts())
 		}
+		a = ui.AccessInfo{}
+		for _, x := range tt.AccessAll() {
+			if x.Role == ui.RoleRadio && x.Name == name && x.Bounds.Y >= from.Bounds.Y && (a.Name == "" || x.Bounds.Y < a.Bounds.Y) {
+				a = x
+			}
+		}
+		if a.Name == "" {
+			t.Fatalf("no choice %q past %q", name, seen)
+		}
+		if a.Bounds.Y >= 0 && a.Bounds.Y+a.Bounds.H <= 0.6*h {
+			break
+		}
+		step := float32(revealStep)
+		if a.Bounds.Y < 0 {
+			step = -step
+		}
+		tt.Scroll(pt(w/2, h/2), 0, step)
 	}
-	if a.Name == "" {
-		t.Fatalf("no choice %q past %q", name, seen)
+	if a.Bounds.Y < 0 || a.Bounds.Y+a.Bounds.H > h {
+		t.Fatalf("the choice %q doesn't come into view: %+v", name, a.Bounds)
 	}
 	at := pt(a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2)
 	tt.Press(at, 0)

@@ -22,9 +22,16 @@ MixMusic's repository on GitHub.
   A link never installs anything: you choose **install** there.
 
 Its two pivots, **themes** and **plugins**, say how many of each there
-are. Each add-on has a card: a preview (a theme's own ground and tile
-colours, or its picture), its name, version and author, what it is in one
-sentence, and for a plugin, what it asks for.
+are. Each add-on has a card: a preview, its name, version and author, what it
+is in one sentence, and for a plugin, what it asks for.
+
+A theme's preview is a small player drawn in the theme itself: its colours,
+typefaces and corners, its sidebar, tiles and player bar, and a line of the
+full-screen lyrics in [its own style of them](themes.md#lyrics), or
+Spotlight's. A theme with a picture of its own shows that instead. Under its
+description, a theme's card tells its license, what it is based on and its
+own page, with links. Screen readers read a theme's card as one: its name,
+whether it's dark or light, who made it, and whether it's installed.
 
 ![The marketplace's themes: the Themes and Plugins pivots, "Made by the community, reviewed in the open", and the cards of Neon Nights and Paper Mint, each with its tile colours, its version and author, a line on what it is, and Install](shots/marketplace.webp)
 

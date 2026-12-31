@@ -38,7 +38,8 @@ import UIKit
             let find: @convention(block) (UIView, CGPoint, UIEvent?) -> AnyObject? = { [weak self] view, point, _ in
                 MainActor.assumeIsolated { self?.element(of: view, at: point) }
             }
-            Self.add(#selector(NSObject.accessibilityHitTest(_:event:)), to: drawn, find)
+            let hit = #selector(NSObject.accessibilityHitTest(_:event:))
+            if Self.has(drawn, hit, beside: UIView.self) { hears(hit, of: drawn) } else { Self.add(hit, to: drawn, find) }
         }
         let scroll: @convention(block) (UIView, UIAccessibilityScrollDirection) -> Bool = { [weak self] view, way in
             MainActor.assumeIsolated {
@@ -74,6 +75,22 @@ import UIKit
         guard let to = last.node == nil ? element(of: view, at: last.point) : elements.first(where: { Self.number("node", of: $0) == last.node }) else { return }
         landing = Self.number("node", of: to)
         UIAccessibility.post(notification: .layoutChanged, argument: to)
+    }
+
+    /// Has MyGo's own hit test, which finds what a finger touches since its
+    /// beta.20, note where it asked, as element(of:at:) does: the page stays where
+    /// it is under a finger.
+    private func hears(_ hit: Selector, of drawn: UIView.Type) {
+        guard let own = class_getInstanceMethod(drawn, hit) else { return }
+        typealias Find = @convention(c) (UIView, Selector, CGPoint, UIEvent?) -> AnyObject?
+        let find = unsafeBitCast(method_getImplementation(own), to: Find.self)
+        let told: @convention(block) (UIView, CGPoint, UIEvent?) -> AnyObject? = { [weak self] view, point, event in
+            let found = find(view, hit, point, event)
+            // Last, as it may ask one of the views inside of this one first.
+            MainActor.assumeIsolated { self?.asked = point }
+            return found
+        }
+        method_setImplementation(own, imp_implementationWithBlock(told))
     }
 
     /// The element on top at point. VoiceOver took the first one there: the

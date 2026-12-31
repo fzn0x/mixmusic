@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{#- Make a theme in the browser (#1634): start from any theme of the Themes
+    page, change its colours, faces and corners, and see MixMusic drawn in it
+    at once, with the contrast of each pair its words are read in. Download
+    gives the theme's folder as a zip, and Copy link keeps the whole theme in
+    the address, after the #, which a browser never sends: nothing goes
+    anywhere. make-theme.js does it all, so the page without script says so.
+    tools/sitethemes writes data/themes.json, the themes to start from. #}
+
+{%- block title %}{{ page.title }} · MixMusic{% endblock title %}
+{%- block description %}{{ page.description }}{% endblock description %}
+{%- block meta %}
+  {%- set social_base = config.extra.canonical_url | trim_end(pat='/') %}
+  {%- set social_title = page.title ~ " · MixMusic" %}
+  {%- set social_description = page.description %}
+  {%- set social_url = social_base ~ current_path %}
+  {%- set social_kind = "website" %}
+  {% include "partials/social.html" %}
+{%- endblock meta %}
+{%- block head %}
+  <link rel="stylesheet" href="{{ get_url(path='themes.css') }}" />
+  <script src="{{ get_url(path='make-theme.js') }}" defer></script>
+{%- endblock head %}
+{%- block themes_current %} aria-current="true"{% endblock themes_current %}
+
+{%- block body %}
+  {%- set data = load_data(path="data/themes.json", required=false) %}
+  {%- set mix_page = get_page(path="themes/mix/index.md") %}
+  {%- set x = mix_page.extra %}
+  <main id="content" class="themes make-theme">
+    <p class="theme-back"><a href="{{ get_url(path='@/themes/_index.md') }}"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-back" /></svg>All themes</a></p>
+    <header class="theme-head">
+      <h1>{{ page.title }}</h1>
+      <p class="themes-lead">Start from any theme, change its colours, typefaces and corners, and see MixMusic in it as you go. Then download it for MixMusic's themes folder, or share it as a link. Nothing you make leaves your browser: there is no account, and nothing is uploaded.</p>
+    </header>
+    <noscript><p class="theme-hint">This page needs JavaScript. <a href="{{ get_url(path='@/docs/themes/index.md') }}">How to make a theme</a> tells how to make one in a text editor.</p></noscript>
+    <script type="application/json" id="theme-data">{% if data %}{{ data | json_encode | safe }}{% else %}{"themes": []}{% endif %}</script>
+
+    <div class="make" data-make hidden>
+      <form class="make-form" data-make-form>
+        <fieldset class="make-group">
+          <legend>Start from</legend>
+          <div class="themes-field">
+            <label for="make-start">A theme</label>
+            <select id="make-start" data-make-start></select>
+          </div>
+        </fieldset>
+
+        <fieldset class="make-group">
+          <legend>About it</legend>
+          <div class="themes-field"><label for="make-name">Name</label><input id="make-name" name="name" maxlength="60" autocomplete="off" required /></div>
+          <div class="themes-field"><label for="make-id">Id, its folder's name</label><input id="make-id" name="id" maxlength="64" autocomplete="off" spellcheck="false" required aria-describedby="make-id-hint" /><span class="make-hint" id="make-id-hint">Lowercase letters, digits and dashes.</span></div>
+          <div class="themes-field"><label for="make-author">Your name</label><input id="make-author" name="author" autocomplete="nickname" required /></div>
+          <div class="themes-field"><label for="make-description">What it is, in a sentence</label><input id="make-description" name="description" maxlength="200" autocomplete="off" required /></div>
+          <div class="themes-field make-scheme" role="radiogroup" aria-labelledby="make-scheme-label">
+            <span id="make-scheme-label" class="make-label">It is</span>
+            <label><input type="radio" name="scheme" value="dark" /> Dark</label>
+            <label><input type="radio" name="scheme" value="light" /> Light</label>
+          </div>
+          <fieldset class="make-tags" data-make-tags aria-describedby="make-tags-hint">
+            <legend class="make-label">Tags</legend>
+            <span class="make-hint" id="make-tags-hint">Up to four words on its look.</span>
+          </fieldset>
+        </fieldset>
+
+        <fieldset class="make-group">
+          <legend>Colours</legend>
+          <p class="make-hint">Pick a colour, or type one: #rrggbb, #rrggbbaa, rgb(), hsl() or oklch().</p>
+          <div class="make-colors" data-make-colors></div>
+        </fieldset>
+
+        <fieldset class="make-group">
+          <legend>Typefaces and corners</legend>
+          <div class="themes-field"><label for="make-body">Body typeface</label><input id="make-body" name="body" autocomplete="off" spellcheck="false" aria-describedby="make-font-hint" /></div>
+          <div class="themes-field"><label for="make-display">Headings' typeface</label><input id="make-display" name="display" autocomplete="off" spellcheck="false" aria-describedby="make-font-hint" /></div>
+          <span class="make-hint" id="make-font-hint">A list, as CSS writes it: the first the computer has is used. Leave it empty for MixMusic's own.</span>
+          <div class="themes-field"><label for="make-radius">Corners, in pixels</label><input id="make-radius" name="radius" type="number" min="0" max="40" step="1" /></div>
+        </fieldset>
+      </form>
+
+      <div class="make-side">
+        <div class="make-preview">
+          {% include "partials/draw-home.html" %}
+          {% include "partials/draw-now.html" %}
+        </div>
+
+        <section class="make-section" aria-labelledby="make-contrast-title">
+          <h2 id="make-contrast-title">Contrast</h2>
+          <p class="make-status" role="status" data-make-contrast-status></p>
+          <div class="theme-table">
+            <table>
+              <caption>The pairs MixMusic sets its words in. Each needs 4.5:1 at least.</caption>
+              <thead><tr><th scope="col">Words</th><th scope="col">On</th><th scope="col">Contrast</th></tr></thead>
+              <tbody data-make-pairs></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="make-section" aria-labelledby="make-take-title">
+          <h2 id="make-take-title">Take it with you</h2>
+          <ul class="make-problems" data-make-problems></ul>
+          <div class="theme-actions">
+            <button class="btn btn-filled" type="button" data-make-download>Download</button>
+            <button class="btn btn-tonal" type="button" data-make-link>Copy link</button>
+          </div>
+          <p class="make-status" role="status" data-make-told></p>
+          <p class="theme-hint">Download gives a zip of the theme's folder. Unpack it into MixMusic's themes folder: in Settings › Appearance, choose open themes folder. Then run Reload add-ons from the command palette, and choose your theme.</p>
+        </section>
+
+        <section class="make-section" aria-labelledby="make-share-title">
+          <h2 id="make-share-title">Send it to the marketplace</h2>
+          <ol class="make-steps">
+            <li>Try it in MixMusic first.</li>
+            <li><a href="https://github.com/fzn0x/mixmusic" data-make-github>Open its file on GitHub</a>, with your theme in it. GitHub asks you to sign in, and makes a copy of MixMusic's repository for you.</li>
+            <li>Propose the new file, then open the pull request. It is reviewed in the open, and once it's merged, your theme is in MixMusic's marketplace and on the Themes page.</li>
+          </ol>
+          <p class="theme-hint"><a href="https://github.com/fzn0x/mixmusic/blob/main/community/README.md#share-yours">How to share a theme</a> tells what a theme needs, and what the review checks.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+{%- endblock body %}

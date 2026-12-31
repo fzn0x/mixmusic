@@ -6,6 +6,8 @@
 //
 // discord/ holds the badges of the Discord status, which tools/discordbadges
 // draws: Discord reads them from GitHub, and the app doesn't build them in.
+// Spotify's and YouTube Music's are the services' icons, which services.go
+// holds for the app's marks of their tracks too.
 package brand
 
 import _ "embed"

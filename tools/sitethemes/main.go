@@ -8,13 +8,15 @@
 //
 // A theme's date is that of the commit that added its theme.json, from git:
 // the Themes page sorts by it, newest first. A shallow clone has no such
-// dates, so it fails; the workflows that build the site fetch the history
-// without its files' contents (fetch-depth 0, filter blob:none). A theme
-// not committed yet is dated now.
+// dates, so it fails. The workflows that build the site check out one
+// commit, and read the dates from a clone of main's history without its
+// files' contents, which -history names. A theme not committed there yet is
+// dated now.
 //
 // The pages are not committed: build the site after running this.
 //
 //	go run ./tools/sitethemes && zola --root site build
+//	go run ./tools/sitethemes -history <a git directory>
 package main
 
 import (
@@ -50,8 +52,9 @@ const face = "Selawik, sans-serif"
 func main() {
 	root := flag.String("root", ".", "the repository's root")
 	out := flag.String("out", filepath.Join("site", "content", "themes"), "the section the pages are written in")
+	history := flag.String("history", "", "the git directory of the repository's history, the dates are read from: the root's when not given")
 	flag.Parse()
-	n, err := run(*root, *out, gitDates(*root))
+	n, err := run(*root, *out, gitDates(*root, *history))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -154,23 +157,29 @@ func read(root, dir string, builtin bool) ([]theme, error) {
 }
 
 // gitDates dates each theme by the commit that added its theme.json, in the
-// repository at root, which must hold its history.
-func gitDates(root string) dated {
+// repository at root, or in the git directory history when it's given, which
+// must hold the history.
+func gitDates(root, history string) dated {
+	repo := []string{"-C", root}
+	if history != "" {
+		repo = []string{"--git-dir", history}
+	}
+	git := func(args ...string) *exec.Cmd { return exec.Command("git", append(slices.Clone(repo), args...)...) }
 	shallow := ""
 	return func(dir string) (time.Time, error) {
 		if shallow == "" {
-			out, err := exec.Command("git", "-C", root, "rev-parse", "--is-shallow-repository").Output()
+			out, err := git("rev-parse", "--is-shallow-repository").Output()
 			if err != nil {
 				return time.Time{}, fmt.Errorf("git: %w", err)
 			}
 			shallow = strings.TrimSpace(string(out))
 		}
 		if shallow != "false" {
-			return time.Time{}, errors.New("the clone is shallow, without the dates the themes were added: fetch its history (fetch-depth: 0)")
+			return time.Time{}, errors.New("the clone is shallow, without the dates the themes were added: fetch its history, or name a clone that has it with -history")
 		}
 		// Without rename detection, which would read the files' contents, which
 		// the workflows don't fetch.
-		out, err := exec.Command("git", "-C", root, "log", "--no-renames", "--diff-filter=A", "--format=%cI", "--", dir+"/theme.json").Output()
+		out, err := git("log", "--no-renames", "--diff-filter=A", "--format=%cI", "HEAD", "--", dir+"/theme.json").Output()
 		if err != nil {
 			return time.Time{}, fmt.Errorf("git log: %w", err)
 		}

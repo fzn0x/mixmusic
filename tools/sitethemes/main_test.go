@@ -276,7 +276,7 @@ func TestGitDates(t *testing.T) {
 	git(repo, nil, "add", ".")
 	git(repo, dates("2026-12-01T10:00:00+07:00"), "commit", "-q", "-m", "change")
 
-	added := gitDates(repo)
+	added := gitDates(repo, "")
 	got, err := added("community/themes/old")
 	if want := time.Date(2026, 10, 19, 0, 22, 47, 0, time.FixedZone("", 7*3600)); err != nil || !got.Equal(want) {
 		t.Errorf("old: %v, %v; want %v", got, err, want)
@@ -285,9 +285,16 @@ func TestGitDates(t *testing.T) {
 		t.Errorf("a theme not committed: %v, %v; want no date", got, err)
 	}
 
+	// The workflows' clone of the history: bare, without the files' contents.
+	history := filepath.Join(t.TempDir(), "history")
+	git(repo, nil, "clone", "-q", "--bare", "--filter=blob:none", "file://"+filepath.ToSlash(repo), history)
+	if got, err := gitDates(t.TempDir(), history)("community/themes/old"); err != nil || !got.Equal(time.Date(2026, 10, 19, 0, 22, 47, 0, time.FixedZone("", 7*3600))) {
+		t.Errorf("old, from the history's clone: %v, %v", got, err)
+	}
+
 	shallow := filepath.Join(t.TempDir(), "shallow")
 	git(repo, nil, "clone", "-q", "--depth", "1", "file://"+filepath.ToSlash(repo), shallow)
-	if _, err := gitDates(shallow)("community/themes/old"); err == nil || !strings.Contains(err.Error(), "shallow") {
+	if _, err := gitDates(shallow, "")("community/themes/old"); err == nil || !strings.Contains(err.Error(), "shallow") {
 		t.Errorf("a shallow clone: %v, want it refused", err)
 	}
 }

@@ -54,24 +54,10 @@ func main() {
 	root := flag.String("root", ".", "the repository's root")
 	flag.Parse()
 	community := filepath.Join(*root, "community")
-	builtin, err := builtinIDs(filepath.Join(*root, "builtin"))
+	out := filepath.Join(community, "registry-2.json")
+	reg, current, err := build(*root, time.Now().UTC().Format(time.DateOnly))
 	if err != nil {
 		log.Fatal(err)
-	}
-	reg := addons.Registry{Version: 2, BaseURL: baseURL}
-	themes, err := collect(community, addons.KindTheme, builtin, 0)
-	plugins, err2 := collect(community, addons.KindPlugin, builtin, addons.PluginAPI)
-	reg.Themes, reg.Plugins = themes, plugins
-	out := filepath.Join(community, "registry-2.json")
-	current, err := os.ReadFile(out)
-	if err != nil && !errors.Is(err, fs.ErrNotExist) {
-		log.Fatal(err)
-	}
-	if err := date(&reg, current, time.Now().UTC().Format(time.DateOnly)); err != nil {
-		log.Fatal(err)
-	}
-	if err := errors.Join(err, err2, reg.Validate(), checkWeb(community)); err != nil {
-		log.Fatalf("invalid add-ons:\n%v", err)
 	}
 	if *publish != "" {
 		n, err := stage(community, *publish, slices.Concat(reg.Themes, reg.Plugins))
@@ -97,6 +83,30 @@ func main() {
 		log.Fatal(err)
 	}
 	fmt.Printf("wrote %s: %d themes, %d plugins\n", out, len(reg.Themes), len(reg.Plugins))
+}
+
+// build reads the add-ons of the repository at root, checks them and dates
+// them, today for a new one, and returns the registry and the one written
+// before, current, none if there is none yet. It fails on an add-on that
+// doesn't hold, and on a registry written before that can't be read.
+func build(root, today string) (reg addons.Registry, current []byte, err error) {
+	community := filepath.Join(root, "community")
+	builtin, err := builtinIDs(filepath.Join(root, "builtin"))
+	if err != nil {
+		return reg, nil, err
+	}
+	reg = addons.Registry{Version: 2, BaseURL: baseURL}
+	themes, terr := collect(community, addons.KindTheme, builtin, 0)
+	plugins, perr := collect(community, addons.KindPlugin, builtin, addons.PluginAPI)
+	reg.Themes, reg.Plugins = themes, plugins
+	if err := errors.Join(terr, perr, reg.Validate(), checkWeb(community)); err != nil {
+		return reg, nil, fmt.Errorf("invalid add-ons:\n%w", err)
+	}
+	current, err = os.ReadFile(filepath.Join(community, "registry-2.json"))
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return reg, nil, err
+	}
+	return reg, current, date(&reg, current, today)
 }
 
 // date gives each entry of reg the day it reached the registry: the one the

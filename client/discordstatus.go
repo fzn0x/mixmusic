@@ -490,13 +490,18 @@ func (s *shell) discordPicture(a *discord.Activity) {
 	})
 }
 
-// The colours of the badges, as tools/discordbadges draws them.
+// The colours of the badges, as tools/discordbadges draws them: the
+// services' are their icons, whose cut-outs show the colour of a disc behind.
 var (
 	discordBadgeGround = style.RGB(0x30, 0x30, 0x30)
 	discordBadgeInks   = map[string]style.Color{
-		app.BadgeSpotify: style.RGB(0x1e, 0xd7, 0x60), app.BadgeYouTube: style.RGB(0xff, 0x40, 0x40),
+		app.BadgeSpotify: style.RGB(0x1e, 0xd7, 0x60), app.BadgeYouTube: style.RGB(0xff, 0x00, 0x00),
 		app.BadgeComputer: style.RGB(0xff, 0xff, 0xff), app.BadgePaused: style.RGB(0xff, 0xff, 0xff),
 	}
+	discordBadgeCuts = map[string]style.Color{
+		app.BadgeSpotify: style.RGB(0x00, 0x00, 0x00), app.BadgeYouTube: style.RGB(0xff, 0xff, 0xff),
+	}
+	discordBadgeIcons = map[string]string{app.BadgeSpotify: "spotify", app.BadgeYouTube: "youtubeMusic"}
 )
 
 // discordBadgeBox draws the badge name at size, round as Discord shows a
@@ -513,10 +518,13 @@ func discordBadgeBox(key, name, label string, size float32, round bool) {
 			return ui.Rect{X: r.X + x0*r.W, Y: r.Y + y0*r.H, W: (x1 - x0) * r.W, H: (y1 - y0) * r.H}
 		}
 		switch name {
-		case app.BadgeSpotify:
-			p.Fill(at(0.25, 0.25, 0.75, 0.75), ink, r.W/4)
-		case app.BadgeYouTube:
-			p.Fill(at(0.29, 0.29, 0.71, 0.71), ink, 0)
+		case app.BadgeSpotify, app.BadgeYouTube:
+			// The icon fills the badge, round as it is. The disc behind,
+			// under its edge, shows through its cut-outs.
+			var cut ui.Path
+			cut.Circle(r.X+r.W/2, r.Y+r.H/2, 0.45*r.W)
+			p.FillPath(&cut, discordBadgeCuts[name])
+			p.Icon(serviceIcons[discordBadgeIcons[name]], r, ink)
 		case app.BadgeComputer:
 			var ring ui.Path
 			ring.Circle(r.X+r.W/2, r.Y+r.H/2, 0.235*r.W)

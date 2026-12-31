@@ -204,8 +204,10 @@ func downloadList(l downloads.Listing) backup.DownloadList {
 }
 
 // keepPending saves what waits a moment to be saved, as the queue, where the
-// episodes were left and the settings, for a backup to hold it.
-func (a *App) keepPending() {
+// episodes were left and the settings, for a backup to hold it. It returns why
+// the settings couldn't be saved: a backup without them would miss changes
+// that apply.
+func (a *App) keepPending() error {
 	if p := a.goPlayer.Load(); p != nil {
 		p.Flush()
 	}
@@ -214,7 +216,9 @@ func (a *App) keepPending() {
 	}
 	if err := a.settings.SaveWaiting(); err != nil {
 		log.Printf("mixmusic: saving settings.json: %v", err)
+		return err
 	}
+	return nil
 }
 
 // backupRunning marks a backup being written, until done: ok is false
@@ -247,8 +251,10 @@ func (b *Backups) Write(path string, parts []backup.Part) error {
 		return wordedLater(errBackupBusy.Error(), locales.BackupBusy, errBackupBusy)
 	}
 	defer done()
-	b.a.keepPending()
-	_, err := backup.Write(path, b.a.backupSource(time.Now()), parts)
+	err := b.a.keepPending()
+	if err == nil {
+		_, err = backup.Write(path, b.a.backupSource(time.Now()), parts)
+	}
 	if err != nil {
 		log.Printf("mixmusic: backing up to %s: %v", path, err)
 	}
@@ -325,11 +331,15 @@ func (a *App) autoBackup(now time.Time, why backupWhy) error {
 		return nil
 	}
 	defer done()
+	var err error
 	if !quitting {
-		a.keepPending()
+		err = a.keepPending()
 	}
 	src := a.backupSource(now)
-	sum, err := backup.Sum(src, backup.Parts)
+	var sum string
+	if err == nil {
+		sum, err = backup.Sum(src, backup.Parts)
+	}
 	if err == nil && sum == kept.Sum && why != backupNow {
 		a.keepBackups(func(k *backupsKept) { k.Checked = now })
 		return nil
@@ -464,8 +474,10 @@ func (r *Restore) Close() {
 // swaps in as it restarts: the windows restart it then. The backup is
 // spent.
 func (b *Backups) Stage(r *Restore, c backup.Choice) error {
-	b.a.keepPending()
-	err := r.b.Stage(b.a.opts.DataDir, c)
+	err := b.a.keepPending()
+	if err == nil {
+		err = r.b.Stage(b.a.opts.DataDir, c)
+	}
 	r.Close()
 	if err != nil {
 		log.Printf("mixmusic: staging the restore of %s: %v", r.b.Path, err)

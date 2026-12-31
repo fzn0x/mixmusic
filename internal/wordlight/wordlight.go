@@ -148,6 +148,9 @@ func (w Word) Glow(at time.Duration) float64 {
 // glows is how long the glow of a held note lasts.
 func (w Word) glows() time.Duration { return time.Duration(glowOut * float64(w.End-w.Start)) }
 
+// Glows is how long the glow of a held note lasts, from the word's start.
+func (w Word) Glows() time.Duration { return w.glows() }
+
 // ease goes from 0 to 1, slow at both ends.
 func ease(t float64) float64 { return 0.5 - 0.5*math.Cos(math.Pi*t) }
 

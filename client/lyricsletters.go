@@ -311,6 +311,13 @@ func (d *letterPaint) moving(pc *sungPiece, w wordlight.Word) bool {
 	moves := false
 	for _, l := range pc.letters {
 		from, to := w.Moves(l.Letter)
+		if d.ink.motion == motionNone {
+			// Letters that don't move ask only for the glow of a held note.
+			if !w.Held() {
+				continue
+			}
+			from, to = w.Start, w.Start+w.Glows()
+		}
 		in := time.Duration(-1)
 		switch {
 		case d.at < from:

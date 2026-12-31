@@ -119,3 +119,39 @@ func (s *shell) marketCredits(e addons.Entry) {
 		small(s.linkOf(locales.MarketplaceHomepage(), e.Homepage))
 	}
 }
+
+// marketArrows has the arrows move the focus between cards, the Marketplace's
+// add-ons in their order: Right and Down to the next, Left and Up to the one
+// before, Left and Right swapped in a language read right to left, Home and End to the first and the last. They move from a card that
+// has the focus itself; Tab goes on into its buttons.
+func (s *shell) marketArrows(cards []ui.Element) {
+	for i, card := range cards {
+		card.OnKey(func(ev ui.KeyEvent) bool {
+			if ev.Mods != 0 || !card.Focused() {
+				return false
+			}
+			// In a language read right to left, the next card is on the left.
+			next, back := ui.KeyRight, ui.KeyLeft
+			if lineWay() == ui.RightToLeft {
+				next, back = back, next
+			}
+			to := i
+			switch ev.Key {
+			case next, ui.KeyDown:
+				to = min(i+1, len(cards)-1)
+			case back, ui.KeyUp:
+				to = max(i-1, 0)
+			case ui.KeyHome:
+				to = 0
+			case ui.KeyEnd:
+				to = len(cards) - 1
+			default:
+				return false
+			}
+			if to != i && cards[to].Valid() {
+				s.focusOn(cards[to])
+			}
+			return true
+		})
+	}
+}

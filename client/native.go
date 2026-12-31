@@ -1313,6 +1313,9 @@ var themeClock = time.Now
 // sleeps, and the clock may be set.
 const themeCheck = 15 * time.Minute
 
+// themeAfter arms the timer of the hours: tests catch it.
+var themeAfter = time.AfterFunc
+
 // followThemeHours has the window made again as the hours of the themes change
 // it, where the themes go by them (#1852): at the next hour they say, a
 // moment after, as a timer may come early, or sooner to look again.
@@ -1320,10 +1323,10 @@ func (s *shell) followThemeHours() {
 	s.stopThemeHour()
 	now := themeClock()
 	next := s.set.NextThemeHour(now)
-	if next.IsZero() || s.hoursClosed {
+	if next.IsZero() || s.hoursClosed || s.oneMode {
 		return
 	}
-	s.themeHour = time.AfterFunc(min(next.Sub(now)+time.Second, themeCheck), func() { s.update(s.themeHourTick) })
+	s.themeHour = themeAfter(min(next.Sub(now)+time.Second, themeCheck), func() { s.update(s.themeHourTick) })
 }
 
 // themeHourTick makes the window again where the hours have the other theme

@@ -7,6 +7,7 @@ import (
 
 	"github.com/egoist/mygo"
 
+	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -18,8 +19,20 @@ func TestThemeHoursWear(t *testing.T) {
 	was := themeClock
 	var source []mygo.ThemeSource
 	setAppearance = func(s mygo.ThemeSource) { source = append(source, s) }
-	t.Cleanup(func() { themeClock, setAppearance = was, func(mygo.ThemeSource) {} })
+	type armed struct {
+		wait time.Duration
+		fire func()
+	}
+	var timers []armed
+	themeAfter = func(d time.Duration, f func()) *time.Timer {
+		timers = append(timers, armed{d, f})
+		return time.NewTimer(time.Hour)
+	}
+	t.Cleanup(func() {
+		themeClock, setAppearance, themeAfter = was, func(mygo.ThemeSource) {}, time.AfterFunc
+	})
 	s := newTestShell(t)
+	t.Cleanup(s.closeThemeHours)
 	tt := tester(t, s)
 	st := s.svc.Preferences.Get()
 	st.FollowSystem, st.LightTheme, st.DarkTheme = true, "daylight", "midnight"
@@ -43,18 +56,62 @@ func TestThemeHoursWear(t *testing.T) {
 			t.Errorf("at %d:00 the title bar went %v, not %v", c.hour, source, c.bar)
 		}
 	}
-	// The timer, as it fires past the hour, has the other theme worn; before
-	// it, as after a computer's sleep, it looks again later.
-	themeClock = func() time.Time { return time.Date(2027, 1, 1, 17, 59, 0, 0, time.Local) }
-	s.themeHourTick()
-	if got := s.set.ActiveTheme(s.lk.systemDark); got != "daylight" || s.themeHour == nil {
-		t.Errorf("before the hour, the theme is %q", got)
+	// The timer looks again within a quarter hour, though the hour is 9 hours
+	// away: as it fires before the hour, as after a computer's sleep, the
+	// window stays as it is and looks again; past the hour, it wears the
+	// other theme.
+	if len(timers) == 0 || timers[len(timers)-1].wait > themeCheck {
+		t.Fatalf("the timers wait %v", timers)
 	}
-	themeClock = func() time.Time { return time.Date(2027, 1, 1, 18, 0, 1, 0, time.Local) }
-	s.themeHourTick()
-	if got := s.set.ActiveTheme(s.lk.systemDark); got != "midnight" {
-		t.Errorf("past the hour, the theme is %q", got)
+	fire := func(h, m int) {
+		themeClock = func() time.Time { return time.Date(2027, 1, 1, h, m, 1, 0, time.Local) }
+		timers[len(timers)-1].fire()
+		drain(s)
 	}
+	source = nil
+	armedBefore := len(timers)
+	fire(17, 59)
+	if got := s.set.ActiveTheme(s.lk.systemDark); got != "daylight" || len(source) != 0 || len(timers) != armedBefore+1 {
+		t.Errorf("before the hour, the theme is %q, the title bar went %v, and %d timers were armed", got, source, len(timers)-armedBefore)
+	}
+	fire(18, 0)
+	if got := s.set.ActiveTheme(s.lk.systemDark); got != "midnight" || len(source) == 0 || source[len(source)-1] != mygo.ThemeDark {
+		t.Errorf("past the hour, the theme is %q, the title bar went %v", got, source)
+	}
+	// Two equal hours leave the title bar to the computer.
+	st = s.svc.Preferences.Get()
+	st.ThemeHours.Light = st.ThemeHours.Dark
+	if _, err := s.svc.Preferences.Set(st); err != nil {
+		t.Fatal(err)
+	}
+	source = nil
+	s.refresh()
+	drain(s)
+	if len(source) == 0 || source[len(source)-1] != mygo.ThemeSystem {
+		t.Errorf("with equal hours, the title bar went %v", source)
+	}
+	st.ThemeHours.Light = "06:00"
+	if _, err := s.svc.Preferences.Set(st); err != nil {
+		t.Fatal(err)
+	}
+	s.refresh()
+	drain(s)
+	// A colour file of one mode decides the mode: no timer, even from a tick
+	// that comes late, and no hours in Settings.
+	s.setPref(func(st *settings.Settings) { st.ColorSource = settings.ColorsFile })
+	s.colorFile = app.ColorFileStatus{Colors: testColors(t, "pywal-light.json")}
+	s.restyle()
+	s.themeHourTick()
+	if s.themeHour != nil {
+		t.Error("a colour file of one mode keeps a timer")
+	}
+	show(s, tt, "/settings/appearance")
+	if tt.HasText(locales.AppearanceThemeHours()) {
+		t.Error("Settings offers the hours under a colour file of one mode")
+	}
+	s.colorFile = app.ColorFileStatus{}
+	s.setPref(func(st *settings.Settings) { st.ColorSource = settings.ColorsTheme })
+	s.restyle()
 	if s.themeHour == nil {
 		t.Error("no timer for the next hour")
 	}

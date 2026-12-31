@@ -43,6 +43,7 @@
     {%- block search %}{% endblock search %}
     <nav class="topbar-nav" aria-label="Site">
       <a href="{{ home }}#features">Features</a>
+      <a href="{{ get_url(path='@/themes/_index.md') }}"{% block themes_current %}{% endblock themes_current %}>Themes</a>
       <a href="{{ home }}#download">Download</a>
     </nav>
     <button class="icon-btn theme-toggle" type="button" aria-label="Theme: as the system" data-theme-toggle><svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-theme-system" /></svg></button>
@@ -68,6 +69,7 @@
         <a href="{{ get_url(path='@/docs/contributing/index.md') }}">Contributing</a>
         <a href="{{ get_url(path='@/docs/code-of-conduct/index.md') }}">Code of conduct</a>
         <a href="{{ get_url(path='@/docs/security/index.md') }}">Security</a>
+        <a href="{{ get_url(path='@/themes/_index.md') }}">Themes</a>
         <a href="https://github.com/fzn0x/mixmusic/blob/main/CHANGELOG.md">Changelog</a>
         <a href="{{ home }}#download">Download</a>
       </nav>

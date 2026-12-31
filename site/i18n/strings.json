@@ -1120,6 +1120,11 @@
     "where": "#customize p"
   },
   {
+    "text": "See every theme",
+    "kind": "text",
+    "where": "#customize a"
+  },
+  {
     "text": "Make a theme",
     "kind": "text",
     "where": "#customize h3"

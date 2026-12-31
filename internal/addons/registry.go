@@ -220,6 +220,38 @@ func (m *Manager) Install(ctx context.Context, r Registry, kind Kind, id string)
 	return os.RemoveAll(old)
 }
 
+// FetchTheme downloads the manifest of a theme of the registry and reads
+// it, without installing anything: what the marketplace's Try it wears
+// (#1891). A theme is its manifest, so the theme shows as it would
+// installed. The manifest must be valid and of the id the registry lists.
+func (m *Manager) FetchTheme(ctx context.Context, r Registry, id string) (Theme, error) {
+	if !settings.ValidID(id) {
+		return Theme{}, errors.New("addons: bad add-on id")
+	}
+	e, ok := r.Find(KindTheme, id)
+	if !ok {
+		return Theme{}, fmt.Errorf("addons: the registry has no theme %q", id)
+	}
+	if err := e.validate(KindTheme); err != nil {
+		return Theme{}, err
+	}
+	data, err := m.download(ctx, r.BaseURL+e.Path+"/"+manifestName(KindTheme))
+	if err != nil {
+		return Theme{}, fmt.Errorf("addons: downloading %s: %w", manifestName(KindTheme), err)
+	}
+	if err := checkManifest(KindTheme, id, data); err != nil {
+		return Theme{}, err
+	}
+	t, err := ParseTheme(data)
+	if err != nil {
+		return Theme{}, err
+	}
+	if t.Options == nil {
+		t.Options = []Option{}
+	}
+	return t, nil
+}
+
 // checkManifest checks a downloaded manifest is valid and of id.
 func checkManifest(kind Kind, id string, data []byte) error {
 	var gotID string

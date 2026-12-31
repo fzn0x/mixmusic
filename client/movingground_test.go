@@ -537,7 +537,9 @@ func TestMovingGroundShader(t *testing.T) {
 			ui.Box().Draw(func(p *ui.Painter, _ ui.Rect) {
 				r := ui.Rect{W: w, H: h}
 				g.show(c, p.Now(), true)
-				look := coverwash.Look{Edge: black, Scrim: 0.3, Foot: 0.4}
+				// A calmer, greyer look: the shader takes the look's own warp
+				// and colours, as the processor does (#1632).
+				look := coverwash.Look{Edge: black, Scrim: 0.3, Foot: 0.4, Calm: 0.5, Vivid: -0.6}
 				g.paint(p, r, look, hit, hit != nil, hit == nil)
 				canvas := g.canvas
 				g.paint(p, r, look, hit, hit != nil, hit == nil)

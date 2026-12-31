@@ -370,12 +370,40 @@ func TestThemeLyricMotion(t *testing.T) {
 	s, tt := stageOn(t, stageSong, 15200*time.Millisecond, true)
 	installLyricsTheme(t, s, "still", "Still Ground", `{"ground": {"moving": false}}`)
 	s.setPref(func(set *settings.Settings) { set.LyricsStyle = settings.ThemeLyricStyle("still") })
-	drain(s)
-	tt.Frame()
-	tt.Advance(time.Second)
+	// The ground may have moved at full speed before the style changed, and
+	// eases to a stop.
+	until(t, s, tt, "the cover", func() bool { return s.stage.ground.cur != nil })
+	for range 40 {
+		if tt.Advance(250 * time.Millisecond); !s.stage.ground.clock.Moving() {
+			break
+		}
+	}
 	was := s.stage.ground.clock.Time()
 	tt.Advance(3 * time.Second)
 	if now := s.stage.ground.clock.Time(); now != was || s.stage.ground.clock.Moving() {
 		t.Errorf("the theme's still ground moved from %v to %v while music plays", was, now)
+	}
+
+	// A ground of half the speed, half the warp and weaker colours draws so,
+	// and moves about half as far as Spotlight's in the same time; one of no
+	// warp, whose picture doesn't change, not at all.
+	installLyricsTheme(t, s, "slow", "Slow Ground", `{"ground": {"speed": 0.5, "warp": 0.5, "saturation": 0.4}}`)
+	installLyricsTheme(t, s, "flat", "Flat Ground", `{"ground": {"warp": 0}}`)
+	gain := func(style settings.LyricStyle) float64 {
+		s.setPref(func(set *settings.Settings) { set.LyricsStyle = style })
+		tt.Advance(2 * time.Second)
+		from := s.stage.ground.clock.Time()
+		tt.Advance(3 * time.Second)
+		return s.stage.ground.clock.Time() - from
+	}
+	slow := gain(settings.ThemeLyricStyle("slow"))
+	if look := s.stage.ground.drawn.Look; math.Abs(float64(look.Calm)-0.5) > 1e-6 || math.Abs(float64(look.Vivid)+0.6) > 1e-6 {
+		t.Errorf("the slow ground draws with %+v", look)
+	}
+	if own := gain(settings.LyricStyleSpotlight); own <= 0 || slow/own < 0.35 || slow/own > 0.65 {
+		t.Errorf("the slow ground moves %v, and Spotlight's %v", slow, own)
+	}
+	if flat := gain(settings.ThemeLyricStyle("flat")); flat > 0.05 {
+		t.Errorf("a ground of no warp moves %v", flat)
 	}
 }

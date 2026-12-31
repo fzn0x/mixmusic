@@ -249,8 +249,9 @@ the system's high contrast, which sets the words in white and keeps the lines
 from blurring, and reduced motion, under which the lines go to the one sung at
 once. The ground, and the words' motion, stand still under reduced motion and
 under Lighter effects on battery, as MixMusic's own do. The ground draws 25
-frames a second, more only for the moment a beat swells it, where the listener
-has it follow the beat. A part with a number out of its range, a colour that
+frames a second on a computer, 20 on a phone, a tablet, a TV or without a GPU,
+more only for the moment a beat swells it, where the listener has it follow
+the beat. A part with a number out of its range, a colour that
 isn't one or a motion it doesn't know is left out: the theme loads without it. MixMusic 0.5.17 and older pass over the part,
 and install the theme as it is.
 

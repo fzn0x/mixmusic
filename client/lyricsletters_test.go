@@ -613,5 +613,13 @@ func TestLettersMotion(t *testing.T) {
 		if up := was - top(v.image(2800*time.Millisecond), 1); up < c.settled-1 || up > c.settled+1 {
 			t.Errorf("%s: the letter sung stays %d px up, want %d", c.name, up, c.settled)
 		}
+		// As it falls back, the wave and the dip leave the letter where the
+		// lift doesn't: the lift keeps it rest px up.
+		pose := wordlight.Word{Start: time.Second, End: 2 * time.Second, Letters: v.g.counts[0]}.Pose(v.g.pieces[0][0].letters[1].Letter, 1900*time.Millisecond)
+		crest := wordlight.Rise * size * pose.Crest
+		falling := map[wordMotion]float64{motionLift: wordlight.Rest*size*pose.Up + (wordlight.Rise-wordlight.Rest)*size*pose.Crest, motionNone: 0, motionWave: crest, motionDip: -crest}[c.motion]
+		if up := was - top(v.image(1900*time.Millisecond), 1); math.Abs(float64(up)-falling) > 1.5 {
+			t.Errorf("%s: the letter falling back is %d px up, want %.1f", c.name, up, falling)
+		}
 	}
 }

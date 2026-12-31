@@ -525,7 +525,7 @@ belongs to its main thread: what finishes elsewhere comes back through
   `theme:<id>` in the settings. Their ink is white, not the app's theme's, but
   in a theme's style, which may set the inks sung, those of each voice of a
   duet (`lineVoice`) and the unsung one, each read on its ground at 4.5:1,
-  which darkens as far as they need (`addons.Ground`), over the track's cover
+  which darkens as far as they need (`addons.Shade`), over the track's cover
   (`stageGround`), read at 96 pixels
   through `artworks.blurred`, which blurs it once as it loads, then
   stretched over the window by `paintStageGround` under a dark layer of the

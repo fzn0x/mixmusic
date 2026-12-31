@@ -27,8 +27,10 @@ import (
 // controls for its style, the size of its text or its ball: those are
 // Settings', with a preview.
 //
-// The stage sets its own ink, white over the dark ground, whatever the
-// theme: a light theme's black text would not read on the cover.
+// The stage sets its own ink, white over the dark ground, whatever the app's
+// theme: a light theme's black text would not read on the cover. A theme's
+// style of the lyrics may set the inks of its words (lyricsthemes.go), each
+// of which reads on its ground.
 
 var (
 	// stageInk is the ink of the stage, and stageDim its quieter one, for

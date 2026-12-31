@@ -224,7 +224,7 @@ type Lyrics struct {
 	// it; "" is the video's own.
 	LyricsCaptionLanguage string `json:"lyricsCaptionLanguage"`
 	// LyricsStyle is the style of the full-screen lyrics, one of
-	// LyricStyles.
+	// LyricStyles, or a theme's (ThemeLyricStyle).
 	LyricsStyle LyricStyle `json:"lyricsStyle"`
 	// LyricsSize scales the text of the full-screen lyrics, from
 	// MinLyricsSize to MaxLyricsSize, in steps of LyricsSizeStep.

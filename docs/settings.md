@@ -68,7 +68,7 @@ See [a picture of your own](look-and-feel.md#a-picture-of-your-own).
 
 See [full-screen lyrics](lyrics.md#full-screen-lyrics).
 
-- The style of the full-screen lyrics: Spotlight (the default), Glow, Focus, Simple, Bold, Calm or Glass.
+- The style of the full-screen lyrics: Spotlight (the default), Glow, Focus, Simple, Bold, Calm or Glass, or the style of a [theme](themes.md#lyrics) you installed, under its name.
 - The size of their text.
 - The bouncing ball and how it goes from a line to the next.
 - A small preview of them.
@@ -799,7 +799,7 @@ the command's name in `settings.json`.
 | Restore a backup | none | none | `backup.restore` |
 | Undo the last restore, after one | none | none | `backup.undo` |
 | Theme: *name*, one for each theme | none | none | `theme.<theme id>` |
-| Lyrics style: *name*, one for each [style of the full-screen lyrics](lyrics.md#full-screen-lyrics) | none | none | `lyrics.style.<style id>` |
+| Lyrics style: *name*, one for each [style of the full-screen lyrics](lyrics.md#full-screen-lyrics) | none | none | `lyrics.style.<style id>`, `lyrics.style.theme:<theme id>` for a theme's |
 
 Plugins' commands follow, with the keys their plugin gives them, if any.
 

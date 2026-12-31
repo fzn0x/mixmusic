@@ -208,7 +208,7 @@ changes the style the listener chose.
   "blur": 6,
   "glow": 10,
   "cover": 20,
-  "ground": 0.78
+  "shade": 0.78
 }
 ```
 
@@ -220,26 +220,27 @@ Every field may be left out, for that of the Spotlight style:
 | `size` | The size of the line sung, in rem | 1.4 to 3.4 |
 | `lineHeight` | Its line height, a multiple of its size | 1 to 1.6 |
 | `sung` | The colour of the words sung | |
-| `unsung` | The colour of the words to come and of the other lines, before they fade | |
+| `unsung` | The colour of the other lines before they fade, and of the words to come, as faint as the next line | |
 | `singers` | The colours of the words of a duet's first singer, its second, and both together, where the listener sets them apart | |
 | `fade` | How strong the line next to the one sung is: the others are fainter the farther they lie | 0.3 to 0.8 |
 | `blur` | How far the farthest lines blur, in pixels | 0 to 12 |
 | `glow` | The glow behind the words sung, in pixels, 0 for none | 0 to 16 |
 | `cover` | The corner radius of the cover, in pixels | 0 to 32 |
-| `ground` | How dark the blurred cover is under the lyrics | 0.6 to 1 |
+| `shade` | How dark the ground under the lyrics, the blurred cover, is | 0.62 to 1 |
 
-The words sung must read at 4.5:1 on every cover, a white one too: on a ground
-of a white cover under `ground`, and on a black cover, where a dark colour
-can't. The registry's check measures it, and refuses a theme whose words don't
-read. A theme of your own installs all the same: MixMusic darkens the ground as
-far as your colours need, and sets words too dark for any cover in white.
+The words sung must read at 4.5:1 on every cover, a white one too: on a white
+cover under `shade`, and on a black cover, where a dark colour can't. The
+registry's check measures it, and refuses a theme whose words don't read. A
+theme of your own installs all the same: MixMusic darkens the ground as far as
+your colours need, and sets words too dark for any cover in your `sung` colour,
+or in white.
 
 The listener's own lyrics face and Lyrics size go over the theme's, and so do
 the system's high contrast, which sets the words in white and keeps the lines
 from blurring, and reduced motion, under which the lines go to the one sung at
-once. A part with a number out of its range or a
-colour that isn't one is left out: the theme loads without it. MixMusic 0.5.17
-and older pass over the part, and install the theme as it is.
+once. A part with a number out of its range or a colour that isn't one is left
+out: the theme loads without it. MixMusic 0.5.17 and older pass over the part,
+and install the theme as it is.
 
 ## Effects
 

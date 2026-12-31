@@ -193,12 +193,11 @@ func (st lyricStyle) sung(voice int) mygostyle.Color {
 	return stageInk
 }
 
-// laterInk is the ink of the words to come of the line sung in the voice.
+// laterInk is the ink of the words to come of the line sung in the voice: as
+// faint as the next line, so that its words don't change as it becomes the
+// one sung.
 func (st lyricStyle) laterInk(voice int) mygostyle.Color {
-	if st.unsung.IsSet() {
-		return st.unsung
-	}
-	return st.sung(voice).Alpha(st.later)
+	return st.restInk(voice).Alpha(st.later)
 }
 
 // restInk is the ink of a line in the voice that isn't sung, before it fades

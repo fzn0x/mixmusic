@@ -37,11 +37,11 @@ type Lyrics struct {
 	Fade *float64 `json:"fade,omitempty"`
 	Blur *float64 `json:"blur,omitempty"`
 	Glow *float64 `json:"glow,omitempty"`
-	// Cover is the corner radius of the cover, in DIPs, and Ground how dark
-	// the blurred cover is under the lyrics, from 0 to 1: dark enough, at
-	// least, for every colour sung to read (Ground).
-	Cover  *float64 `json:"cover,omitempty"`
-	Ground *float64 `json:"ground,omitempty"`
+	// Cover is the corner radius of the cover, in DIPs, and Shade how dark the
+	// ground under the lyrics, the blurred cover, is, from 0 to 1: dark enough,
+	// at least, for every colour sung to read (Shade).
+	Cover *float64 `json:"cover,omitempty"`
+	Shade *float64 `json:"shade,omitempty"`
 }
 
 // Singers are the colours of the words sung by the first singer of a duet, by
@@ -67,13 +67,15 @@ var (
 	LyricsBlur       = Bound{0, 12}
 	LyricsGlow       = Bound{0, 16}
 	LyricsCover      = Bound{0, 32}
-	LyricsGround     = Bound{0.6, 1}
+	// The least shade is the one under which the stage's own words read on
+	// a white cover (StageInks).
+	LyricsShade = Bound{0.62, 1}
 )
 
-// DefaultLyricsGround is the darkness of the ground of the first of
+// DefaultLyricsShade is the shade of the ground of the first of
 // MixMusic's own styles of the lyrics, Spotlight, which a part that sets none
 // takes: a test of the app keeps the two the same.
-const DefaultLyricsGround = 0.64
+const DefaultLyricsShade = 0.64
 
 // StageInks are the colours the stage of the lyrics sets its own words in,
 // whatever the style: its ink, white, and its quieter one, white at 0.8. They
@@ -100,7 +102,7 @@ func (l Lyrics) Validate() error {
 		name string
 		v    *float64
 		b    Bound
-	}{{"fade", l.Fade, LyricsFade}, {"blur", l.Blur, LyricsBlur}, {"glow", l.Glow, LyricsGlow}, {"cover", l.Cover, LyricsCover}, {"ground", l.Ground, LyricsGround}} {
+	}{{"fade", l.Fade, LyricsFade}, {"blur", l.Blur, LyricsBlur}, {"glow", l.Glow, LyricsGlow}, {"cover", l.Cover, LyricsCover}, {"shade", l.Shade, LyricsShade}} {
 		if n.v != nil && !in(n.b, *n.v) {
 			errs = append(errs, bounded(n.name, n.b))
 		}
@@ -155,18 +157,17 @@ func (l Lyrics) SungInks() map[string]color.NRGBA {
 }
 
 // GroundUnder is the ground of the lyrics on a white cover, the lightest one,
-// under a ground of darkness ground: as the stage paints it, in steps of 1/255.
-func GroundUnder(ground float64) color.NRGBA {
+// under a shade: as the stage paints it, in steps of 1/255.
+func GroundUnder(shade float64) color.NRGBA {
 	white := color.NRGBA{R: 255, G: 255, B: 255, A: 255}
-	return colors.Over(color.NRGBA{A: uint8(255 * LyricsGround.Clamp(ground))}, white)
+	return colors.Over(color.NRGBA{A: uint8(255 * LyricsShade.Clamp(shade))}, white)
 }
 
-// Reads tells whether ink reads at MinContrast on every cover under a ground
-// of darkness ground: on a white one, and on a black one, where a dark ink
-// can't.
-func Reads(ink color.NRGBA, ground float64) bool {
+// Reads tells whether ink reads at MinContrast on every cover under a shade:
+// on a white one, and on a black one, where a dark ink can't.
+func Reads(ink color.NRGBA, shade float64) bool {
 	black := color.NRGBA{A: 255}
-	for _, g := range []color.NRGBA{GroundUnder(ground), black} {
+	for _, g := range []color.NRGBA{GroundUnder(shade), black} {
 		if colors.Contrast(colors.Over(ink, g), g) < MinContrast {
 			return false
 		}
@@ -174,23 +175,23 @@ func Reads(ink color.NRGBA, ground float64) bool {
 	return true
 }
 
-// Ground is the least darkness of the ground, from want up, under which every
-// one of inks reads on any cover (Reads). ok is false where one reads on none,
-// being too dark: the ground is want then.
-func Ground(want float64, inks ...color.NRGBA) (ground float64, ok bool) {
-	want = LyricsGround.Clamp(want)
-	for g := want; g <= LyricsGround.Max+1e-9; g += 1.0 / 255 {
+// Shade is the least shade, from want up, under which every one of inks reads
+// on any cover (Reads). ok is false where one reads under none, being too
+// dark: the shade is want then.
+func Shade(want float64, inks ...color.NRGBA) (shade float64, ok bool) {
+	want = LyricsShade.Clamp(want)
+	for g := want; g <= LyricsShade.Max+1e-9; g += 1.0 / 255 {
 		if allRead(inks, g) {
 			return g, true
 		}
 	}
-	if allRead(inks, LyricsGround.Max) {
-		return LyricsGround.Max, true
+	if allRead(inks, LyricsShade.Max) {
+		return LyricsShade.Max, true
 	}
 	return want, false
 }
 
-// allRead tells whether every one of inks reads under a ground of darkness g.
+// allRead tells whether every one of inks reads under the shade g.
 func allRead(inks []color.NRGBA, g float64) bool {
 	for _, ink := range inks {
 		if !Reads(ink, g) {
@@ -201,15 +202,15 @@ func allRead(inks []color.NRGBA, g float64) bool {
 }
 
 // CheckContrast tells of each colour sung that doesn't read at MinContrast on
-// every cover under the part's ground, the default's when it sets none, with
-// the stage's own words: a colour too dark to read on a black cover, and the
-// ground the others need. Validate doesn't call it, as a theme of the user's
-// own may look as they like: MixMusic darkens the ground itself as far as the
-// colours need, and sets the words in white where that isn't enough.
-func (l Lyrics) CheckContrast(defaultGround float64) error {
-	want := defaultGround
-	if l.Ground != nil {
-		want = *l.Ground
+// every cover under the part's shade, the default's when it sets none: a colour
+// too dark to read on a black cover, and the shade the others need. Validate
+// doesn't call it, as a theme of the user's own may look as they like:
+// MixMusic darkens the ground itself as far as the colours need, and sets a
+// colour too dark for any cover aside, for Sung or the stage's white.
+func (l Lyrics) CheckContrast(defaultShade float64) error {
+	want := defaultShade
+	if l.Shade != nil {
+		want = *l.Shade
 	}
 	var errs []error
 	inks := append([]color.NRGBA(nil), StageInks...)
@@ -221,7 +222,7 @@ func (l Lyrics) CheckContrast(defaultGround float64) error {
 			continue
 		case name == "unsung":
 			continue
-		case !Reads(parsed, LyricsGround.Max):
+		case !Reads(parsed, LyricsShade.Max):
 			errs = append(errs, fmt.Errorf("lyrics.%s, %s, is too dark to read at %v:1 on a dark cover", name, Hex(colors.Over(parsed, color.NRGBA{A: 255})), MinContrast))
 			continue
 		}
@@ -230,8 +231,8 @@ func (l Lyrics) CheckContrast(defaultGround float64) error {
 	if len(errs) > 0 {
 		return errors.Join(errs...)
 	}
-	if need, _ := Ground(want, inks...); need > want+1e-9 {
-		return fmt.Errorf("lyrics.ground is %v: the words sung read at %v:1 on a white cover from a ground of %.2f", want, MinContrast, math.Ceil(need*100)/100)
+	if need, _ := Shade(want, inks...); need > want+1e-9 {
+		return fmt.Errorf("lyrics.shade is %v: the words sung read at %v:1 on a white cover from a shade of %.2f", want, MinContrast, math.Ceil(need*100)/100)
 	}
 	return nil
 }

@@ -132,8 +132,9 @@ func TestThemeLyrics(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, c := range []struct{ part, says string }{
-		{`{"sung": "#ffd400", "ground": 0.8, "glow": 12}`, ""},
-		{`{"sung": "#ffd400", "ground": 0.6}`, "lyrics.ground is 0.6"},
+		{`{"sung": "#ffd400", "shade": 0.8, "glow": 12}`, ""},
+		{`{"sung": "#ffd400", "shade": 0.62}`, "lyrics.shade is 0.62"},
+		{`{"shade": 0.6}`, "lyrics.shade must be from 0.62"},
 		{`{"sung": "#203040"}`, "lyrics.sung, #203040, is too dark"},
 		{`{"size": 9}`, "lyrics.size must be from"},
 		{`{"colour": "#ffffff"}`, `unknown field "colour"`},

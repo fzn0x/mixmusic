@@ -200,7 +200,7 @@ func entry(dir string, kind addons.Kind, name string) (addons.Entry, error) {
 		lyrics, lerr := addons.ParseLyrics(data)
 		if lyrics != nil && lerr == nil {
 			// The words sung read on every cover, a white one too.
-			lerr = lyrics.CheckContrast(addons.DefaultLyricsGround)
+			lerr = lyrics.CheckContrast(addons.DefaultLyricsShade)
 		}
 		if err := errors.Join(err, lerr, knownFields(data), t.CheckContrast()); err != nil {
 			return e, err

@@ -378,6 +378,15 @@ func TestBestCover(t *testing.T) {
 		{"a name that adds a word to it", "Future", title, "Future Orchestra", 195000, false, false},
 		{"a name that adds a word, of the same title and length", "Future", title, "Future Orchestra", 214000, false, true},
 		{"a name that adds a family name", "Drake", title, "Drake Bell", 208000, false, false},
+		{"credited with another by x", "Future", title, "Future x Metro Boomin", 208000, false, true},
+		{"credited with another by with", "Ella Fitzgerald", title, "Ella Fitzgerald with Chick Webb", 208000, false, true},
+		{"credited with another by vs.", "Armin van Buuren", title, "Armin van Buuren vs. Vini Vici", 208000, false, true},
+		{"a name of its own with a comma, credited with another", "Tyler, The Creator", title, "Tyler, The Creator & Kali Uchis", 208000, false, true},
+		{"two orchestras", "Glenn Miller & His Orchestra", title, "Duke Ellington & His Orchestra", 208000, false, false},
+		{"two orchestras, joined otherwise", "Artie Shaw and His Orchestra", title, "Xavier Cugat & His Orchestra", 208000, false, false},
+		{"two duos with one name", "Bruno & Marrone", title, "Bruno & Barretto", 208000, false, false},
+		{"two duos sharing a name", "Sam & Dave", title, "Dave & Ansel Collins", 208000, false, false},
+		{"two of the same suffix", "Harry Connick, Jr.", title, "Hank Williams, Jr.", 208000, false, false},
 		{"a family name", "John Williams", title, "Robbie Williams", 208000, false, false},
 		{"credited otherwise, the same title and length", "Hamilton Cast", title, "Leslie Odom Jr.", 214000, false, true},
 		{"a video, of whoever uploaded it", "刘增瞳", title + " 歌词", "爱音乐", 213000, true, false},
@@ -452,6 +461,15 @@ func TestMatchFutureSolo(t *testing.T) {
 	}
 	if !another(solo, orchestra) {
 		t.Error("Future Orchestra's Solo is taken for Future's")
+	}
+	// An official video is its artist's, by name, or whose its title names.
+	video := track("Solo", "Future Orchestra", 195000, true)
+	video.VideoType = media.VideoOfficial
+	if !another(solo, video) {
+		t.Error("Future Orchestra's official video is taken for Future's")
+	}
+	if video.Title = "Future - Solo"; another(solo, video) {
+		t.Error("an official video that names Future is taken for another's")
 	}
 
 	yt := &fakeSearch{songs: items(songs[1:]...), videos: items(videos...)}

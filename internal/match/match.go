@@ -281,12 +281,13 @@ func anotherSong(t, found media.Track) bool {
 // it isn't told (otherName), nor where the title and the length are t's, as
 // an album's artists are credited in more ways than one; but Chinese
 // singers cover a song on its own backing track, and their names compare.
-// A video's artist is whoever uploaded it, but an official one's.
+// A video's artist is whoever uploaded it, but an official one's, whose
+// title may name the artist too, as "Artist - Song" does.
 func anotherArtist(t, found media.Track) bool {
 	if len(t.Artists) == 0 || len(found.Artists) == 0 {
 		return false
 	}
-	if found.Video && (found.VideoType != media.VideoOfficial || artistScore(t.Artists, found) == 1) {
+	if found.Video && (found.VideoType != media.VideoOfficial || titleNames(t.Artists, found.Title)) {
 		return false
 	}
 	same := strings.Join(titleParts(t.Title), "") == strings.Join(titleParts(found.Title), "") && apart(t, found) <= 2000
@@ -298,6 +299,16 @@ func anotherArtist(t, found media.Track) bool {
 		}
 	}
 	return true
+}
+
+// titleNames tells that title names one of artists. The video's own artists
+// are for otherName: "Future" is in "Future Orchestra" (#1876).
+func titleNames(artists []media.Ref, title string) bool {
+	title = normalize(title)
+	return slices.ContainsFunc(artists, func(a media.Ref) bool {
+		name := normalize(a.Name)
+		return name != "" && strings.Contains(title, name)
+	})
 }
 
 // credits tells that one of found's artists has the name of one of t's.
@@ -316,23 +327,19 @@ func apart(a, b media.Track) int {
 	return max(a.DurationMs-b.DurationMs, b.DurationMs-a.DurationMs)
 }
 
-// sameName tells that a and b name one artist: they, or one of the names
-// each credits, share more than half the words of the longer, "the" and
-// "and" aside, or differ only in their spaces and marks, as AC/DC and ACDC.
-// "Prince" is one of the names "Prince & The Revolution" credits, but
-// "Future Orchestra" adds a word to "Future": another artist's (#1876).
+// sameName tells that a and b name one artist: they share more than half
+// the words of the longer, "the" and "and" aside, or differ only in their
+// spaces and marks, as AC/DC and ACDC; or one is a name the other credits
+// with others, as "Prince" of "Prince & The Revolution". "Future Orchestra"
+// adds a word to "Future", and is another artist's (#1876), and "Glenn
+// Miller & His Orchestra" and "Duke Ellington & His Orchestra" credit two.
 func sameName(a, b string) bool {
-	if sameWords(nameWords(a), nameWords(b)) {
+	x, y := nameWords(a), nameWords(b)
+	if sameWords(x, y) {
 		return true
 	}
-	for _, x := range creditedNames(a) {
-		for _, y := range creditedNames(b) {
-			if sameWords(nameWords(x), nameWords(y)) {
-				return true
-			}
-		}
-	}
-	return false
+	return slices.ContainsFunc(creditedNames(a), func(p string) bool { return sameWords(nameWords(p), y) }) ||
+		slices.ContainsFunc(creditedNames(b), func(q string) bool { return sameWords(x, nameWords(q)) })
 }
 
 // sameWords tells that two names, by their words, share more than half the
@@ -348,14 +355,20 @@ func sameWords(x, y []string) bool {
 }
 
 // creditedNames are the names that name credits together: "Prince" and "The
-// Revolution" of "Prince & The Revolution".
+// Revolution" of "Prince & The Revolution". A comma may be part of one name,
+// as of "Tyler, The Creator", so the names between the other joins count too.
 func creditedNames(name string) []string {
-	return slices.DeleteFunc(nameJoins.Split(name, -1), func(s string) bool { return strings.TrimSpace(s) == "" })
+	names := append(nameJoins.Split(name, -1), nameJoinsButCommas.Split(name, -1)...)
+	return slices.DeleteFunc(names, func(s string) bool { return strings.TrimSpace(s) == "" })
 }
 
 // nameJoins are what join the names of a credit: "&", "+", a comma, "and",
-// "feat.".
-var nameJoins = regexp.MustCompile(`(?i)\s*[&+,]\s*|\s+(?:and|feat\.?|ft\.|featuring)\s+`)
+// "feat.", "ft.", "featuring", "x", "with" and "vs.", as song.go's joiners
+// split a byline; nameJoinsButCommas are those but a comma.
+var (
+	nameJoins          = regexp.MustCompile(`(?i)\s*[&+,]\s*|\s+(?:and|feat\.?|ft\.?|featuring|x|with|vs\.?)\s+`)
+	nameJoinsButCommas = regexp.MustCompile(`(?i)\s*[&+]\s*|\s+(?:and|feat\.?|ft\.?|featuring|x|with|vs\.?)\s+`)
+)
 
 // nameWords are the words of an artist's name, without the "the" and "and"
 // that many have, unless it has no others.

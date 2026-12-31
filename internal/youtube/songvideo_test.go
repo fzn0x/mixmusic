@@ -221,6 +221,21 @@ func TestMatchTitleInTwoScripts(t *testing.T) {
 		{"Whiplash", "Whiplash (Dance Practice)", false},
 		{"뚜두뚜두(DDU-DU DDU-DU)", "뚜두뚜두(DDU-DU DDU-DU) Dance Practice", false},
 		{"Kill This Love", "킬디스러브 (Kill This Love) 2", false},
+		// A version or a kind of video, in either script, isn't the song (#1875).
+		{"밤편지", "밤편지 (Live)", false},
+		{"밤편지", "밤편지 Live Clip", false},
+		{"밤편지", "밤편지 (Lyric Video)", false},
+		{"밤편지", "밤편지 (Acoustic Ver.)", false},
+		{"밤편지", "밤편지 Remix", false},
+		{"밤편지", "밤편지 (Instrumental)", false},
+		{"밤편지 (Live)", "밤편지", false},
+		{"Whiplash", "Whiplash 라이브", false},
+		{"Whiplash", "Whiplash 커버", false},
+		{"Whiplash", "Whiplash 가사", false},
+		{"Whiplash", "Whiplash 리믹스", false},
+		{"Whiplash", "Whiplash 직캠", false},
+		{"Whiplash", "Whiplash (日本語ver.)", false},
+		{"Whiplash", "Whiplash 안무 영상", false},
 	} {
 		if got := sameTitle(titleWords(c.a, nil), titleWords(c.b, nil)); got != c.want {
 			t.Errorf("%q and %q name one song: %v", c.a, c.b, got)
@@ -247,8 +262,18 @@ func TestVideoOfAnEpisode(t *testing.T) {
 	song := media.Track{ID: "yt:7Jan-2W-IdY", Title: "Whiplash", Artists: []media.Ref{{Name: "aespa"}}, DurationMs: 184000}
 	for _, c := range []struct {
 		name, length, artist string
+		show, fails          bool
 		want                 bool
-	}{{"of the song's length", "3:11", "aespa", true}, {"a cut", "1:30", "aespa", false}, {"of another artist", "3:11", "Someone", false}} {
+	}{
+		{name: "of the song's length", length: "3:11", artist: "aespa", want: true},
+		{name: "a cut", length: "1:30", artist: "aespa"},
+		{name: "of another artist", length: "3:11", artist: "Someone"},
+		// A show named as the artist is, whose episode may talk of the song.
+		{name: "of a show", length: "3:11", artist: "aespa", show: true},
+		// The search the other way round is made all the same.
+		{name: "whose queue doesn't come", length: "3:11", artist: "aespa", fails: true},
+	} {
+		var searched []string
 		var asked []string
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			var body struct {
@@ -260,11 +285,24 @@ func TestVideoOfAnEpisode(t *testing.T) {
 			}
 			switch {
 			case body.Query != "":
-				_, _ = w.Write(bytes.ReplaceAll(answers[body.Query], []byte(`"text":"aespa"`), []byte(`"text":"`+c.artist+`"`)))
+				searched = append(searched, body.Query)
+				answer := bytes.ReplaceAll(answers[body.Query], []byte(`"text":"aespa"`), []byte(`"text":"`+c.artist+`"`))
+				if c.show { // the episode's byline, past its date, names a show
+					at := bytes.Index(answer, []byte(`"text":"Oct 21, 2024"`))
+					if at < 0 {
+						t.Fatal("the answer has no episode of Oct 21, 2024")
+					}
+					answer = append(answer[:at:at], bytes.Replace(answer[at:], []byte(`"pageType":"MUSIC_PAGE_TYPE_ARTIST"`), []byte(`"pageType":"`+pageTypePodcast+`"`), 1)...)
+				}
+				_, _ = w.Write(answer)
 			case body.VideoID == "7Jan-2W-IdY": // the song's own, which pairs it with none
 				_, _ = w.Write([]byte("{}"))
 			default:
 				asked = append(asked, body.VideoID)
+				if c.fails {
+					http.Error(w, "busy", http.StatusServiceUnavailable)
+					return
+				}
 				_, _ = w.Write(bytes.Replace(queue, []byte(`"text":"3:11"`), []byte(`"text":"`+c.length+`"`), 1))
 			}
 		}))
@@ -272,12 +310,16 @@ func TestVideoOfAnEpisode(t *testing.T) {
 		y.BaseURL = srv.URL
 		v, err := y.VideoOf(t.Context(), song)
 		srv.Close()
-		if c.want && (err != nil || v.ID != "yt:jWQx2f-CErU" || v.VideoType != media.VideoOfficial || !v.Video || v.DurationMs != 191000) ||
-			!c.want && !errors.Is(err, ErrNotFound) {
+		// The video found plays as one, not as an episode.
+		if c.want && (err != nil || v.ID != "yt:jWQx2f-CErU" || v.VideoType != media.VideoOfficial || !v.Video || v.DurationMs != 191000 || v.IsEpisode()) ||
+			!c.want && !c.fails && !errors.Is(err, ErrNotFound) || c.fails && (err == nil || errors.Is(err, ErrNotFound)) {
 			t.Errorf("%s: %+v, %v", c.name, v, err)
 		}
+		if !c.want && len(searched) != 2 {
+			t.Errorf("%s: searched %q", c.name, searched)
+		}
 		want := []string{"jWQx2f-CErU"}
-		if c.artist != "aespa" {
+		if c.artist != "aespa" || c.show {
 			want = nil
 		}
 		if !slices.Equal(asked, want) {

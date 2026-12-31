@@ -15,8 +15,11 @@ import (
 // pairing, the counterpart of the song in its "next" answer, then by a
 // search of videos for the song's title and artist, of which the one
 // MatchVideo takes, and then for its artist and title: a search may leave the
-// official video out one way round and have it first the other (#1855). It
-// returns ErrNotFound when the song has none.
+// official video out one way round and have it first the other (#1855). Where
+// neither has one, an episode of the song's artist of the song's title may be
+// it, as YouTube Music lists some artists' videos (episodeVideo). It returns
+// ErrNotFound when the song has none, or the error of an episode's queue that
+// didn't come, where nothing else was found.
 //
 // Both ways use YouTube Music's own app API, which Google doesn't document.
 // If its answers change or lack what is read here, the song has no video:
@@ -43,6 +46,7 @@ func (c *Client) VideoOf(ctx context.Context, song media.Track) (media.Track, er
 		return media.Track{}, ErrNotFound
 	}
 	asked := map[string]bool{} // the episodes asked about (episodeVideo)
+	var episodeErr error
 	for _, query := range []string{song.Title + " " + song.ArtistNames(), song.ArtistNames() + " " + song.Title} {
 		items, err := Here{c}.Search(ctx, query, FilterVideos)
 		if err != nil {
@@ -57,9 +61,18 @@ func (c *Client) VideoOf(ctx context.Context, song media.Track) (media.Track, er
 		if v, ok := MatchVideo(song, found); ok {
 			return v, nil
 		}
-		if v, ok, err := c.episodeVideo(ctx, song, found, asked); ok || err != nil {
-			return v, err
+		// An episode's queue that didn't come leaves the next search to make,
+		// which may have the video: its error tells only where none has.
+		v, ok, err := c.episodeVideo(ctx, song, found, asked)
+		if ok {
+			return v, nil
 		}
+		if err != nil {
+			episodeErr = err
+		}
+	}
+	if episodeErr != nil {
+		return media.Track{}, episodeErr
 	}
 	return media.Track{}, ErrNotFound
 }
@@ -69,16 +82,18 @@ func (c *Client) VideoOf(ctx context.Context, song media.Track) (media.Track, er
 // the song's artist, as it lists aespa's (#1875): an episode of an artist of the
 // song, whose title is the song's. A search gives an episode no length: its
 // own queue tells it, which MatchVideo then holds to the song's, so a cut or a
-// film of the same name doesn't count. Only the first such episode is asked
-// about, and one in asked, asked about already, isn't again. ok is false where
-// it isn't the video.
+// film of the same name doesn't count. An episode of a show, whose row names
+// the show where an artist's names the artist, isn't one: a show may be named
+// as the artist is. Only one episode is asked about in a lookup: asked holds
+// those that were. ok is false where it isn't the video.
 func (c *Client) episodeVideo(ctx context.Context, song media.Track, tracks []media.Track, asked map[string]bool) (v media.Track, ok bool, err error) {
 	want := titleWords(song.Title, song.Artists)
 	for _, t := range tracks {
-		if t.VideoType != videoTypeEpisode || !sharesArtist(song.Artists, t.Artists) || !sameTitle(titleWords(t.Title, song.Artists), want) {
+		if t.VideoType != videoTypeEpisode || t.Episode != nil && t.Episode.Show.Name != "" ||
+			!sharesArtist(song.Artists, t.Artists) || !sameTitle(titleWords(t.Title, song.Artists), want) {
 			continue
 		}
-		if asked[t.ID] {
+		if len(asked) > 0 {
 			return media.Track{}, false, nil
 		}
 		asked[t.ID] = true
@@ -93,7 +108,9 @@ func (c *Client) episodeVideo(ctx context.Context, song media.Track, tracks []me
 		if len(queue) == 0 || queue[0].ID != t.ID || queue[0].DurationMs <= 0 {
 			return media.Track{}, false, nil
 		}
-		t.DurationMs, t.VideoType, t.Video = queue[0].DurationMs, media.VideoOfficial, true
+		// It plays as the official video it is, not as an episode: with its
+		// lyrics, scrobbled and counted, at the song's speed.
+		t.DurationMs, t.VideoType, t.Video, t.Episode = queue[0].DurationMs, media.VideoOfficial, true, nil
 		v, ok = MatchVideo(song, []media.Track{t})
 		return v, ok, nil
 	}
@@ -206,16 +223,47 @@ var videoNoise = map[string]bool{
 // sameTitle reports whether a and b, the words of two titles (titleWords), name
 // the same song: they are the same words, or one title names it in two scripts,
 // as "뚜두뚜두 (DDU-DU DDU-DU)" does, and the other's words are those it has in
-// one of them (#1875).
+// one of them (#1875). The other half may not name a version or a kind of
+// video, as "밤편지 (Live)" or "Whiplash 라이브" do (versionWords).
 func sameTitle(a, b []string) bool {
 	if slices.Equal(a, b) {
 		return true
 	}
 	for _, two := range [][2][]string{{a, b}, {b, a}} {
-		for _, half := range scriptHalves(two[0]) {
-			if slices.Equal(half, two[1]) {
+		halves := scriptHalves(two[0])
+		for i, half := range halves {
+			if slices.Equal(half, two[1]) && !slices.ContainsFunc(halves[1-i], versionWord) {
 				return true
 			}
+		}
+	}
+	return false
+}
+
+// versionWords name a version of a song or a kind of video, in Latin letters
+// and in other scripts: a live take, a remix, a cover, the lyrics, a dance, a
+// stage, a fan's camera, a teaser, another language's version.
+var versionWords = []string{
+	"live", "remix", "mix", "ver", "version", "acoustic", "lyric", "lyrics", "cover", "karaoke",
+	"inst", "instrumental", "sped", "slowed", "practice", "performance", "clip", "stage", "teaser",
+	"edit", "demo", "unplugged", "english", "japanese", "chinese", "korean",
+	"라이브", "커버", "가사", "안무", "무대", "직캠", "리믹스", "버전", "어쿠스틱", "반주", "티저",
+	"ライブ", "歌詞", "カバー", "リミックス", "バージョン", "中字", "現場", "现场", "伴奏", "翻唱", "版",
+	"кавер", "ремикс", "версия", "лайв", "живое",
+}
+
+// versionWord reports whether w, a word of a title, names a version or a kind of
+// video (versionWords): a Latin one as the whole word, or in a word of
+// another script, as "日本語ver"; another as a part of it, as Korean joins words.
+func versionWord(w string) bool {
+	for _, v := range versionWords {
+		switch {
+		case !latinWord(v), !latinWord(w):
+			if strings.Contains(w, v) {
+				return true
+			}
+		case w == v:
+			return true
 		}
 	}
 	return false

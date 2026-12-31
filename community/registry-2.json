@@ -94,6 +94,54 @@
       "radius": "8px"
     },
     {
+      "id": "lyric-glow",
+      "name": "Lyric Glow",
+      "version": "1.0.0",
+      "author": "fzn0x",
+      "description": "Unofficial port of Lyric Glow by MatiuxXcd: white semibold lyrics with a soft glow behind the words sung, the lines to come still readable and nearly sharp, over a dark, slow-moving cover; its aurora halo, glass pages and player bar don't come over.",
+      "added": "2026-12-31",
+      "path": "themes/lyric-glow",
+      "files": [
+        "LICENSE",
+        "NOTICE.md",
+        "README.md",
+        "theme.json"
+      ],
+      "scheme": "dark",
+      "tags": [
+        "colorful",
+        "cool",
+        "minimal"
+      ],
+      "license": "MIT OR GPL-3.0-only",
+      "basedOn": {
+        "name": "Lyric Glow",
+        "author": "MatiuxXcd",
+        "url": "https://github.com/LMatiuxXcd/lyric-glow",
+        "license": "MIT"
+      },
+      "colors": {
+        "accent": "#67d9ff",
+        "accent-text": "#06070d",
+        "bg": "#09090b",
+        "border": "rgba(255, 255, 255, 0.1)",
+        "danger": "#ff78ac",
+        "spotify": "#1ed760",
+        "success": "#6fe3b4",
+        "surface": "rgba(24, 24, 27, 0.62)",
+        "surface-2": "rgba(28, 28, 31, 0.82)",
+        "surface-3": "#2e2e30",
+        "text": "#f5f5f5",
+        "text-muted": "#ababac",
+        "tile-1": "#67d9ff",
+        "tile-2": "#9b86ff",
+        "tile-3": "#ff78ac",
+        "tile-4": "#f0f0f0",
+        "tile-text": "#06070d",
+        "youtube": "#ff5555"
+      }
+    },
+    {
       "id": "neon-nights",
       "name": "Neon Nights",
       "version": "1.1.0",

@@ -6,6 +6,10 @@
 // Reload takes in what was saved to it, and every write reads it first, so
 // that it never saves over an edit it hasn't read. While the file doesn't
 // decode, it stays as it was saved, and writes wait until it does.
+//
+// Such a file may save behind too (SaveBehind): a change of the value is
+// there at once, for every reader, and a goroutine writes the file, however
+// long the disk takes.
 package store
 
 import (
@@ -26,8 +30,12 @@ type File[T any] struct {
 	path string
 	// decode reads the file of a File OpenWith opened; nil for Open's.
 	decode func([]byte) (T, error)
-	mu     sync.RWMutex
-	value  T
+	// file is held while the file is read and written, and is taken before
+	// mu, which guards the rest. mu is held meanwhile too, but by a File that
+	// saves behind, whose readers never wait on the disk.
+	file  sync.Mutex
+	mu    sync.RWMutex
+	value T
 	// version counts the changes made to value, by this process or, for
 	// a File OpenWith opened, read from the file. It changes under mu, and
 	// is read without it, so that a reader never waits on a write's save.
@@ -43,7 +51,20 @@ type File[T any] struct {
 	synced T
 	held   error
 	aside  error
+	// Of a File that saves behind: saved is told how each save went; dirty
+	// is set while the value waits to be saved, over whatever the file holds
+	// while over is, and saving while a goroutine saves it.
+	saved               func(Change[T], error)
+	dirty, over, saving bool
+	// overAt is the version of the Replace that over saves.
+	overAt uint64
+	// before is called before each write of the file, which fails with its
+	// error: tests hold the disk back with it.
+	before func() error
 }
+
+// errEdited is why a write gave up: the file was edited since it was read.
+var errEdited = errors.New("store: the file was edited meanwhile")
 
 // Open loads the value kept at path, or def when the file does not exist
 // yet. A file that cannot be decoded is moved aside to path + ".broken",
@@ -121,9 +142,15 @@ func (f *File[T]) Aside() error { return f.aside }
 // Of a File OpenWith opened, it reads the file first: an edit saved to it
 // since it was last read is taken in, under what fn changed, before the
 // value is saved. While the file doesn't decode, the value changes but
-// nothing is saved, and Held tells why.
+// nothing is saved, and Held tells why. Once it saves behind, all but the
+// change of the value waits for the save.
 func (f *File[T]) Update(fn func(v *T) error) error {
 	defer f.tell(f.version.Load())
+	if f.behind() {
+		return f.change(fn)
+	}
+	f.file.Lock()
+	defer f.file.Unlock()
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	var next T
@@ -137,7 +164,7 @@ func (f *File[T]) Update(fn func(v *T) error) error {
 		from := f.value
 		data, err := ReadFile(f.path)
 		if err == nil && !f.unchanged(data) {
-			if _, err := f.take(data); err != nil {
+			if _, err := f.take(data, false); err != nil {
 				return err
 			}
 			// What fn changed goes over the edit.
@@ -199,32 +226,69 @@ type Change[T any] struct {
 // changes nothing; the next write saves it again.
 func (f *File[T]) Reload() (Change[T], error) {
 	defer f.tell(f.version.Load())
+	if f.decode == nil {
+		v := f.Get()
+		return Change[T]{Prev: v, Value: v}, nil
+	}
+	f.file.Lock()
+	defer f.file.Unlock()
+	data, err := ReadFile(f.path)
+	c, unsaved, err := f.reload(data, err)
+	if err == nil && unsaved {
+		v, version := f.latest()
+		err = f.write(v, version, nil)
+	}
+	return c, err
+}
+
+// reload is Reload of data, the file's bytes, or of why they can't be read,
+// but for the save of what is unsaved.
+func (f *File[T]) reload(data []byte, err error) (c Change[T], unsaved bool, _ error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	c := Change[T]{Prev: f.value, Value: f.value}
-	if f.decode == nil {
-		return c, nil
-	}
-	data, err := ReadFile(f.path)
+	c = Change[T]{Prev: f.value, Value: f.value}
+	f.edited(data, err)
 	switch {
+	case f.over:
+		return c, false, nil // the save goes over whatever the file holds
 	case errors.Is(err, fs.ErrNotExist):
 		f.disk, f.held = nil, nil
-		return c, nil
+		return c, false, nil
 	case err != nil:
-		return c, err
+		return c, false, err
 	case f.unchanged(data):
-		return c, f.held
+		return c, false, f.held
 	}
-	unsaved, err := f.take(data)
+	// What waits for a save under way is newer than the edit.
+	unsaved, err = f.take(data, f.waitsNewer())
 	if err == nil && f.held != nil {
-		return c, f.held
-	}
-	if err == nil && unsaved {
-		err = f.save(f.value)
+		f.dirty = false // the save would find it held
+		return c, false, f.held
 	}
 	c.Value, c.Data = f.value, data
 	c.Changed = !same(c.Prev, f.value)
-	return c, err
+	if err == nil && !unsaved {
+		f.dirty = false // the file holds the value
+	}
+	if err == nil && unsaved && f.saved != nil {
+		f.wait()
+		unsaved = false
+	}
+	return c, unsaved, err
+}
+
+// waitsNewer tells whether the value waits for a save under way, which makes
+// its changes newer than an edit of the file: after a save that failed, which
+// was told, an edit is what the user did since, and wins. Its caller holds mu.
+func (f *File[T]) waitsNewer() bool { return f.dirty && f.saving }
+
+// edited ends the save over the file that a Replace asked for, which failed,
+// once data, the file's bytes, or why they can't be read, is an edit made
+// since: what the user did since is taken in then. Its caller holds mu.
+func (f *File[T]) edited(data []byte, err error) {
+	if f.over && !f.saving && err == nil && !f.unchanged(data) {
+		f.over = false
+	}
 }
 
 // unchanged tells whether data, the file's bytes, are those this process
@@ -234,16 +298,21 @@ func (f *File[T]) unchanged(data []byte) bool {
 }
 
 // take takes in data, an edit of the file: when it decodes, what it
-// changed goes over the value, and unsaved tells whether the value differs
-// from it then, with changes of its own made while the file didn't
-// decode; when it doesn't decode, writes are held.
-func (f *File[T]) take(data []byte) (unsaved bool, err error) {
+// changed goes over the value, or under what the value changed when that is
+// newer, and unsaved tells whether the value differs from it then, with
+// changes of its own made while the file didn't decode, or that wait to be
+// saved; when it doesn't decode, writes are held.
+func (f *File[T]) take(data []byte, newer bool) (unsaved bool, err error) {
 	theirs, err := f.decode(data)
 	if err != nil {
 		f.disk, f.held = data, err
 		return false, nil
 	}
-	merged, err := Merge(f.synced, f.value, theirs)
+	a, b := f.value, theirs
+	if newer {
+		a, b = b, a
+	}
+	merged, err := Merge(f.synced, a, b)
 	if err != nil {
 		return false, err
 	}
@@ -258,33 +327,39 @@ func (f *File[T]) Create() error {
 	if f.decode == nil {
 		return nil
 	}
-	f.mu.Lock()
-	defer f.mu.Unlock()
+	f.file.Lock()
+	defer f.file.Unlock()
 	if _, err := os.Stat(f.path); !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
-	return f.save(f.value)
+	v, version := f.latest()
+	return f.write(v, version, nil)
 }
 
 // Flush saves the value of a File OpenWith opened where its file holds
 // none: when it is missing, and when it doesn't decode, whose text is kept
 // aside as path + ".broken" first. An edit not taken in yet is, first, as
-// Reload takes it. Otherwise it writes nothing. It is meant for when the
-// app quits.
+// Reload takes it. What waits to be saved is saved before. Otherwise it
+// writes nothing. It is meant for when the app quits.
 func (f *File[T]) Flush() error {
 	if f.decode == nil {
 		return nil
 	}
+	f.file.Lock()
+	defer f.file.Unlock()
+	if _, err := f.saveWaiting(); err != nil {
+		return err
+	}
+	data, err := ReadFile(f.path)
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	data, err := ReadFile(f.path)
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
 		return f.save(f.value)
 	case err != nil:
 		return err
 	case !f.unchanged(data):
-		unsaved, err := f.take(data)
+		unsaved, err := f.take(data, false)
 		switch {
 		case err != nil:
 			return err
@@ -305,6 +380,17 @@ func (f *File[T]) Replace(v T) error {
 	if f.decode == nil {
 		return f.Set(v)
 	}
+	if f.behind() {
+		defer f.tell(f.version.Load())
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		f.value, f.over, f.held = v, true, nil
+		f.overAt = f.version.Add(1)
+		f.wait()
+		return nil
+	}
+	f.file.Lock()
+	defer f.file.Unlock()
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if data, err := ReadFile(f.path); err == nil {
@@ -320,19 +406,224 @@ func (f *File[T]) Replace(v T) error {
 // ".broken", and saves the value in its place, through a link that path
 // may be.
 func (f *File[T]) moveAside(data []byte) error {
-	if err := WriteFile(f.path+".broken", data); err != nil {
-		return fmt.Errorf("store: %s is corrupt and cannot be moved aside: %w", f.path, err)
+	if err := f.keepAside(data); err != nil {
+		return err
 	}
 	return f.save(f.value)
 }
 
-// save writes v and makes it the value, which the file then holds.
+// keepAside keeps data as path + ".broken".
+func (f *File[T]) keepAside(data []byte) error {
+	if err := WriteFile(f.path+".broken", data); err != nil {
+		return fmt.Errorf("store: %s is corrupt and cannot be moved aside: %w", f.path, err)
+	}
+	return nil
+}
+
+// SaveBehind has the changes of a File OpenWith opened saved by a goroutine
+// from now on: Update and Replace change the value and return, whatever the
+// disk does, and only the latest value is saved of several made meanwhile.
+// saved is told how each save went, from that goroutine: with the edit of the
+// file it took in, under the changes, if there was one; Held tells whether
+// the file doesn't decode, which leaves the changes unsaved. After an error
+// the value stays, and is saved with the next change, by SaveWaiting or by
+// Flush. before, unless it is nil, is called before each write of the file,
+// which fails with its error.
+func (f *File[T]) SaveBehind(saved func(c Change[T], err error), before func() error) {
+	f.file.Lock()
+	defer f.file.Unlock()
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.saved, f.before = saved, before
+}
+
+// behind reports whether the File saves behind.
+func (f *File[T]) behind() bool {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	return f.saved != nil
+}
+
+// change is Update of a File that saves behind.
+func (f *File[T]) change(fn func(v *T) error) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	var next T
+	if err := clone(&next, f.value); err != nil {
+		return err
+	}
+	if err := fn(&next); err != nil {
+		return err
+	}
+	f.value = next
+	f.version.Add(1)
+	f.wait()
+	return nil
+}
+
+// wait has the value saved behind. Its caller holds mu.
+func (f *File[T]) wait() {
+	f.dirty = true
+	if !f.saving {
+		f.saving = true
+		go f.saveBehind()
+	}
+}
+
+// saveBehind saves the value until none waits, or until a save fails.
+func (f *File[T]) saveBehind() {
+	for {
+		was := f.version.Load()
+		f.file.Lock()
+		c, err := f.saveWaiting()
+		f.file.Unlock()
+		if c.Changed {
+			f.tell(was)
+		}
+		f.mu.Lock()
+		if err != nil && !f.dirty {
+			err = nil // saved since, by SaveWaiting or Flush
+		}
+		f.mu.Unlock()
+		f.saved(c, err)
+		f.mu.Lock()
+		if !f.dirty || err != nil && f.version.Load() == was {
+			f.saving = false
+			f.mu.Unlock()
+			return
+		}
+		f.mu.Unlock()
+	}
+}
+
+// SaveWaiting saves at once what waits to be saved behind, as before the file
+// is read by its path. It returns once the file holds it. The edit it took in,
+// if there was one, is told as SaveBehind has it.
+func (f *File[T]) SaveWaiting() error {
+	was := f.version.Load()
+	f.file.Lock()
+	c, err := f.saveWaiting()
+	f.file.Unlock()
+	if c.Data != nil {
+		f.tell(was)
+		f.saved(c, err)
+	}
+	return err
+}
+
+// saveWaiting saves the value if it waits to be, over the edits of the file
+// it takes in first, which it returns. Its caller holds file, but not mu.
+func (f *File[T]) saveWaiting() (Change[T], error) {
+	v := f.Get()
+	c := Change[T]{Prev: v, Value: v}
+	for {
+		// An edit saved while the disk took its time is taken in too.
+		if err := f.saveOnce(&c); !errors.Is(err, errEdited) {
+			return c, err
+		}
+	}
+}
+
+// saveOnce is saveWaiting up to an edit made as it writes, where it fails with
+// errEdited. It adds the edit it took in to c.
+func (f *File[T]) saveOnce(c *Change[T]) error {
+	f.mu.RLock()
+	dirty := f.dirty
+	f.mu.RUnlock()
+	if !dirty {
+		return nil
+	}
+	data, err := ReadFile(f.path)
+	f.mu.Lock()
+	f.edited(data, err)
+	switch {
+	case f.over:
+		v, version := f.value, f.version.Load()
+		f.mu.Unlock()
+		if err == nil {
+			if _, err := f.decode(data); err != nil {
+				if err := f.keepAside(data); err != nil {
+					return err
+				}
+			}
+		}
+		return f.write(v, version, nil)
+	case err == nil && !f.unchanged(data):
+		prev := f.value
+		if _, err := f.take(data, f.waitsNewer()); err != nil {
+			f.mu.Unlock()
+			return err
+		}
+		if f.held == nil {
+			if c.Data == nil {
+				c.Prev = prev
+			}
+			c.Value, c.Data = f.value, data
+			c.Changed = !same(c.Prev, c.Value)
+		}
+	}
+	if f.held != nil && !errors.Is(err, fs.ErrNotExist) {
+		f.dirty = false // until it decodes, as Reload finds
+		f.mu.Unlock()
+		return nil
+	}
+	v, version := f.value, f.version.Load()
+	f.mu.Unlock()
+	return f.write(v, version, func() error {
+		data, err := ReadFile(f.path)
+		if err != nil {
+			return nil // gone, or not to be read: saved over, as before
+		}
+		f.mu.RLock()
+		defer f.mu.RUnlock()
+		if !f.unchanged(data) {
+			return errEdited
+		}
+		return nil
+	})
+}
+
+// latest is the value to write, and its version.
+func (f *File[T]) latest() (T, uint64) {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	return f.value, f.version.Load()
+}
+
+// write writes v, the value at version, which the file then holds: it may
+// have changed again since; ready is writeFile's. Its caller holds file, but
+// not mu, which it doesn't take while the disk works.
+func (f *File[T]) write(v T, version uint64, ready func() error) error {
+	data, err := marshal(v)
+	if err != nil {
+		return err
+	}
+	if err := f.writeData(data, ready); err != nil {
+		return err
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.disk, f.synced, f.held = data, v, nil
+	// The Replace goes over the file until its own value, or a later one, is
+	// written: a change made after it is saved as any other, and one made
+	// meanwhile is saved next.
+	if f.over && version >= f.overAt {
+		f.over = false
+	}
+	if f.version.Load() == version {
+		f.dirty = false
+	}
+	return nil
+}
+
+// save writes v and makes it the value, which the file then holds. Its caller
+// holds file and mu.
 func (f *File[T]) save(v T) error {
 	data, err := marshal(v)
 	if err != nil {
 		return err
 	}
-	if err := f.write(data); err != nil {
+	if err := f.writeData(data, nil); err != nil {
 		return err
 	}
 	f.value = v
@@ -343,21 +634,26 @@ func (f *File[T]) save(v T) error {
 	return nil
 }
 
-// write writes data to the file. Of a File OpenWith opened, a path that is
+// writeData writes data to the file. Of a File OpenWith opened, a path that is
 // a symbolic link stays one: data goes to the file it links to, unless
 // that can't be written, as in a folder that is read-only, where data
-// takes the link's place.
-func (f *File[T]) write(data []byte) error {
+// takes the link's place. ready is writeFile's.
+func (f *File[T]) writeData(data []byte, ready func() error) error {
+	if f.before != nil {
+		if err := f.before(); err != nil {
+			return err
+		}
+	}
 	if f.decode != nil {
 		if target, err := filepath.EvalSymlinks(f.path); err == nil && target != filepath.Clean(f.path) {
-			err := WriteFile(target, data)
-			if err == nil {
-				return nil
+			err := writeFile(target, data, ready)
+			if err == nil || errors.Is(err, errEdited) {
+				return err
 			}
 			log.Printf("mixmusic: %s links to %s, which can't be written (%v): saving over the link", f.path, target, err)
 		}
 	}
-	return WriteFile(f.path, data)
+	return writeFile(f.path, data, ready)
 }
 
 // Merge returns a, with what b changed of base: a merge of the JSON
@@ -441,7 +737,12 @@ func marshal(v any) ([]byte, error) {
 // WriteFile writes data to path atomically, creating its directory. On
 // Windows, it waits a moment for a program that has the file open, such as
 // an editor, to close it.
-func WriteFile(path string, data []byte) error {
+func WriteFile(path string, data []byte) error { return writeFile(path, data, nil) }
+
+// writeFile is WriteFile, which asks ready, unless it is nil, once all is
+// written but the last step, where data takes the place of what path holds:
+// an error of it leaves that as it is, and is returned.
+func writeFile(path string, data []byte, ready func() error) error {
 	dir := filepath.Dir(path)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
@@ -461,6 +762,11 @@ func WriteFile(path string, data []byte) error {
 	}
 	if err := tmp.Close(); err != nil {
 		return err
+	}
+	if ready != nil {
+		if err := ready(); err != nil {
+			return err
+		}
 	}
 	return rename(tmp.Name(), path)
 }

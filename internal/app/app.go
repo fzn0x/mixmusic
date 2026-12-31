@@ -109,6 +109,10 @@ type Options struct {
 	// told of, a second when zero: tests shorten it, at once when
 	// negative.
 	ProblemWait time.Duration
+	// BeforeSettingsSave, when set, is called before each save of
+	// settings.json, which fails with its error: tests hold a save back with
+	// it, as a disk that stalls does.
+	BeforeSettingsSave func() error
 	// LyricsURLs, when set, has LRCLIB, Unison and Better Lyrics asked at
 	// these addresses in place of their own: tests set it.
 	LyricsURLs *LyricsURLs
@@ -690,6 +694,10 @@ func New(opts Options) (*App, error) {
 	a.takeRestored()
 	if a.endPrivateAtStart() {
 		s = a.settings.Get().Clean()
+	}
+	// What the start wrote was saved as it did.
+	if settingsBehind {
+		a.settings.SaveBehind(a.settingsSaved, opts.BeforeSettingsSave)
 	}
 	a.apply(s)
 	return a, nil

@@ -84,6 +84,9 @@ func (s *shell) fileToast() {
 		t.Type, t.Title, t.Timeout = "error", locales.SettingsFileDidntRead(), -1
 		t.Description = locales.SettingsFileStarted(sentence(n.Problem))
 		t.Action, t.OnAction = locales.SettingsFileShow(), s.showSettingsFile
+	case app.NoticeUnsaved:
+		// One toast, however many changes in a row can't be saved.
+		t.ID, t.Type, t.Title = "settings-unsaved", "error", errorText(n.Err)
 	case app.NoticeStart:
 		t.Title = locales.SettingsFileNotUTF8Title()
 		t.Description = fileNotes(n.Report)

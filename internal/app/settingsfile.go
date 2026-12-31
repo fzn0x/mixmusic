@@ -28,6 +28,8 @@ const (
 	NoticeProblem = "problem"
 	// NoticeApplied tells that an edit of settings.json applied.
 	NoticeApplied = "applied"
+	// NoticeUnsaved tells that settings.json couldn't be saved.
+	NoticeUnsaved = "unsaved"
 )
 
 // SettingsFile is settings.json, as the windows tell of it.
@@ -50,6 +52,8 @@ type FileNotice struct {
 	// Problem is why the file doesn't read, of NoticeAside and
 	// NoticeProblem.
 	Problem string
+	// Err is why the file couldn't be saved, of NoticeUnsaved.
+	Err error
 	// Of NoticeApplied and NoticeStart: what of the file MixMusic didn't
 	// take as it was.
 	settings.Report
@@ -71,6 +75,11 @@ type fileState struct {
 	seq     int
 	notice  FileNotice
 }
+
+// settingsBehind has settings.json saved behind the changes. The tests of this
+// package turn it off but where they test it: most end without closing their
+// app, whose folder would go while it is written.
+var settingsBehind = true
 
 // Watching settings.json.
 var (
@@ -210,17 +219,48 @@ func statChanged(was, now os.FileInfo) bool {
 // as the file changes.
 func (a *App) ReloadSettings() {
 	c, err := a.settings.Reload()
-	if held := a.settings.Held(); held != nil {
-		a.settingsBroken(held)
+	if err != nil && a.settings.Held() == nil {
+		log.Printf("mixmusic: reading settings.json again: %v", err)
+	}
+	a.takeSettings(c)
+}
+
+// settingsSaved takes in how a save of settings.json went, which runs beside
+// what changed them (store.File.SaveBehind): the windows are told of one that
+// failed, whose changes apply until MixMusic quits, and of an edit of the file
+// that the save took in.
+func (a *App) settingsSaved(c store.Change[settings.Settings], err error) {
+	a.takeSettings(c)
+	if err == nil {
+		a.rewatch()
 		return
 	}
-	if err != nil {
-		log.Printf("mixmusic: reading settings.json again: %v", err)
+	log.Printf("mixmusic: saving settings.json: %v", err)
+	a.fileMu.Lock()
+	a.file.seq++
+	a.file.notice = FileNotice{Kind: NoticeUnsaved, Err: err}
+	a.fileMu.Unlock()
+	notify()
+}
+
+// takeSettings applies c, what was found in settings.json as it was read
+// again, or tells of the mistake it has.
+func (a *App) takeSettings(c store.Change[settings.Settings]) {
+	if held := a.settings.Held(); held != nil {
+		a.settingsBroken(held)
+		if c.Changed { // by an edit before the one with the mistake
+			a.settingsChanged(c.Prev.Clean(), a.settings.Get().Clean(), true)
+		}
+		return
 	}
 	told := a.settingsRead()
 	var report settings.Report
+	// What the file holds is checked against what it gives, not the settings
+	// kept, whose changes waiting to be saved may go over it.
 	if c.Data != nil {
-		report = settings.Inspect(c.Data, c.Value)
+		if theirs, err := settings.Decode(c.Data); err == nil {
+			report = settings.Inspect(c.Data, theirs)
+		}
 	}
 	if c.Data != nil && (c.Changed || told || !report.Empty()) {
 		a.fileMu.Lock()
@@ -230,7 +270,8 @@ func (a *App) ReloadSettings() {
 	}
 	switch {
 	case c.Changed:
-		a.settingsChanged(c.Prev.Clean(), c.Value.Clean(), true)
+		// As they are now: they may have changed again as the file was saved.
+		a.settingsChanged(c.Prev.Clean(), a.settings.Get().Clean(), true)
 	case told || c.Data != nil && !report.Empty():
 		notify()
 	}

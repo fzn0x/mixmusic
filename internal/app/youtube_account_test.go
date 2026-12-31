@@ -250,7 +250,7 @@ func TestYouTubeChannelMovesIntoSession(t *testing.T) {
 	if session, ok := kept.inUse(); kept.former || !ok || session.authUser != 1 || session.channel != "112233445566778899" {
 		t.Errorf("kept %+v", kept)
 	}
-	text := readSettings(t, a.settings.Path())
+	text := readSaved(t, a)
 	if strings.Contains(text, "youtubeChannel") || !strings.Contains(text, `"crossfade": 7`) {
 		t.Errorf("settings.json is\n%s", text)
 	}

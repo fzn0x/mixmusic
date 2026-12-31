@@ -20,8 +20,9 @@ import (
 )
 
 // fileApp is an app of a folder of its own, whose settings.json holds
-// text when it isn't empty. Its Spotify token is kept in a fake credential
-// store, and a mistake in the file is told of at once.
+// text when it isn't empty, and is saved behind the changes, as MixMusic
+// does: readSaved waits for it. Its Spotify token is kept in a fake
+// credential store, and a mistake in the file is told of at once.
 func fileApp(t *testing.T, text string) *App {
 	t.Helper()
 	dir := t.TempDir()
@@ -38,7 +39,18 @@ func fileApp(t *testing.T, text string) *App {
 	}
 	t.Cleanup(a.artStore.Close)
 	a.tokens = tokenStore{&secretStore{key: tokenSecret, keep: newKeeper()}}
+	a.settings.SaveBehind(a.settingsSaved, nil)
+	t.Cleanup(func() { a.settings.SaveWaiting() })
 	return a
+}
+
+// readSaved returns what settings.json holds once the changes made are saved.
+func readSaved(t *testing.T, a *App) string {
+	t.Helper()
+	if err := a.settings.SaveWaiting(); err != nil {
+		t.Fatal(err)
+	}
+	return readSettings(t, a.settings.Path())
 }
 
 // writeSettings saves text as an editor does: to a temporary file, renamed
@@ -98,7 +110,7 @@ func TestReloadSettingsApplies(t *testing.T) {
 		t.Errorf("File = %+v", f)
 	}
 	// The edit stays as it was saved.
-	if got := readSettings(t, a.settings.Path()); !strings.Contains(got, "crosfade") {
+	if got := readSaved(t, a); !strings.Contains(got, "crosfade") {
 		t.Errorf("the file was written: %s", got)
 	}
 }
@@ -107,6 +119,10 @@ func TestReloadSettingsIgnoresOwnSave(t *testing.T) {
 	a := fileApp(t, "")
 	prefs := &Preferences{a}
 	if _, err := prefs.Update(func(s *settings.Settings) { s.Crossfade = 4 }); err != nil {
+		t.Fatal(err)
+	}
+	// Once it is saved, as the watcher reads it after the save.
+	if err := a.settings.SaveWaiting(); err != nil {
 		t.Fatal(err)
 	}
 	n := told(t, a)
@@ -143,7 +159,7 @@ func TestReloadSettingsBroken(t *testing.T) {
 	if got := prefs.Get().Crossfade; got != 5 {
 		t.Errorf("crossfade %d, want 5", got)
 	}
-	if got := readSettings(t, path); got != broken {
+	if got := readSaved(t, a); got != broken {
 		t.Errorf("the broken file was written: %q", got)
 	}
 	if _, err := os.Stat(path + ".broken"); !os.IsNotExist(err) {
@@ -160,7 +176,7 @@ func TestReloadSettingsBroken(t *testing.T) {
 	if got := prefs.Get(); got.Theme != "daylight" || got.Crossfade != 5 {
 		t.Errorf("Get = %q, %d", got.Theme, got.Crossfade)
 	}
-	saved, err := settings.Decode([]byte(readSettings(t, path)))
+	saved, err := settings.Decode([]byte(readSaved(t, a)))
 	if err != nil || saved.Theme != "daylight" || saved.Crossfade != 5 {
 		t.Errorf("the file holds %q, %d: %v", saved.Theme, saved.Crossfade, err)
 	}
@@ -207,10 +223,8 @@ func TestBrokenFileRemoved(t *testing.T) {
 	if _, err := prefs.Update(func(s *settings.Settings) { s.Crossfade = 3 }); err != nil {
 		t.Fatal(err)
 	}
-	if f := prefs.File(); f.Problem != "" {
-		t.Errorf("the mistake stays: %+v", f)
-	}
-	s, err := settings.Decode([]byte(readSettings(t, path)))
+	until(t, "the mistake no more told", func() bool { return prefs.File().Problem == "" })
+	s, err := settings.Decode([]byte(readSaved(t, a)))
 	if err != nil || s.Theme != "aurora" || s.Crossfade != 3 {
 		t.Errorf("settings.json holds %q, %d: %v", s.Theme, s.Crossfade, err)
 	}
@@ -230,10 +244,11 @@ func TestResetWhileBroken(t *testing.T) {
 	if s.Theme != "mix" || s.YTDLPPath != "/opt/yt-dlp" || prefs.File().Problem != "" {
 		t.Errorf("Reset = %q, %q; File %+v", s.Theme, s.YTDLPPath, prefs.File())
 	}
+	saved, err := settings.Decode([]byte(readSaved(t, a)))
 	if got := readSettings(t, path+".broken"); got != `{"theme": "daylight",}` {
 		t.Errorf("settings.json.broken holds %q", got)
 	}
-	if saved, err := settings.Decode([]byte(readSettings(t, path))); err != nil || saved.Theme != "mix" {
+	if err != nil || saved.Theme != "mix" {
 		t.Errorf("the file holds %q: %v", saved.Theme, err)
 	}
 }
@@ -244,10 +259,10 @@ func TestSaveVolumeKeepsAnUnreadEdit(t *testing.T) {
 	a := fileApp(t, `{"theme": "mix"}`)
 	writeSettings(t, a.settings.Path(), `{"theme": "aurora"}`)
 	playerServices{a}.SaveVolume(0.3)
+	saved, err := settings.Decode([]byte(readSaved(t, a)))
 	if got := a.settings.Get(); got.Theme != "aurora" || got.Volume != 0.3 {
 		t.Errorf("Get = %q, %v", got.Theme, got.Volume)
 	}
-	saved, err := settings.Decode([]byte(readSettings(t, a.settings.Path())))
 	if err != nil || saved.Theme != "aurora" || saved.Volume != 0.3 {
 		t.Errorf("the file holds %q, %v: %v", saved.Theme, saved.Volume, err)
 	}
@@ -302,7 +317,7 @@ func TestReloadSettingsFollowsVolume(t *testing.T) {
 	// Nothing saves over the edit: the player saves no volume it got from
 	// the settings.
 	p.Flush()
-	if got := readSettings(t, a.settings.Path()); got != `{"volume": 0.37}` {
+	if got := readSaved(t, a); got != `{"volume": 0.37}` {
 		t.Errorf("the file was written: %s", got)
 	}
 }

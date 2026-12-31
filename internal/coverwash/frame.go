@@ -30,6 +30,29 @@ type Look struct {
 	// Scrim darkens the whole frame, and Foot its bottom on top of that,
 	// from nothing at the top: 0 leaves it, and 1 is black.
 	Scrim, Foot float32
+	// Calm is how much less than WarpStrength the noise moves the cover, from
+	// 0, as much, to 1, not at all, and Vivid how much stronger than the
+	// cover's its colours are, below 0 for weaker, -1 for grey: a theme's look
+	// of the lyrics may set them (#1632).
+	Calm, Vivid float32
+}
+
+// Strength is how far the noise moves the cover in the look.
+func (l Look) Strength() float32 { return WarpStrength * (1 - l.Calm) }
+
+// Saturation is how strong the look's colours are, a share of the cover's.
+func (l Look) Saturation() float32 { return 1 + l.Vivid }
+
+// saturate is c with its colours as strong as s says, a share of theirs.
+func saturate(c [3]float32, s float32) [3]float32 {
+	if s == 1 {
+		return c
+	}
+	grey := 0.2126*c[0] + 0.7152*c[1] + 0.0722*c[2]
+	for ch := range c {
+		c[ch] = min(max(grey+(c[ch]-grey)*s, 0), 1)
+	}
+	return c
 }
 
 // View is a frame to show.
@@ -55,7 +78,8 @@ func (v View) Frame(dst *image.RGBA) {
 	w, h := dst.Rect.Dx(), dst.Rect.Dy()
 	edge := [3]float32{float32(v.Look.Edge.R) / 255, float32(v.Look.Edge.G) / 255, float32(v.Look.Edge.B) / 255}
 	var moves warpGrid
-	moves.set(v.Time)
+	moves.set(v.Time, float64(v.Look.Strength()))
+	vivid := v.Look.Saturation()
 	scale := 1 / (1 + v.Zoom)
 	for y := range h {
 		row := dst.Pix[y*dst.Stride:]
@@ -73,6 +97,7 @@ func (v View) Frame(dst *image.RGBA) {
 					c[ch] = blend(from[ch], c[ch], v.Mix)
 				}
 			}
+			c = saturate(c, vivid)
 			corner := float32((fx-0.5)*(fx-0.5)+(fy-0.5)*(fy-0.5)) * Vignette
 			for ch := range c {
 				row[x*4+ch] = level(lerp(c[ch], edge[ch], corner) * shade)
@@ -91,11 +116,11 @@ const warpX, warpY = 40, 24
 // down, in shares of the frame.
 type warpGrid [warpY + 1][warpX + 1][2]float64
 
-// set works the warp out at a time, in seconds.
-func (g *warpGrid) set(time float64) {
+// set works the warp out at a time, in seconds, of strength.
+func (g *warpGrid) set(time, strength float64) {
 	for j := range g {
 		for i := range g[j] {
-			g[j][i][0], g[j][i][1] = warp(float64(i)/warpX, float64(j)/warpY, time)
+			g[j][i][0], g[j][i][1] = warp(float64(i)/warpX, float64(j)/warpY, time, strength)
 		}
 	}
 }
@@ -112,11 +137,11 @@ func (g *warpGrid) at(x, y float64) (dx, dy float64) {
 	return blend(0), blend(1)
 }
 
-// warp is how far the cover moves at x, y, from 0 to 1, at a time: two
-// octaves of noise move it, less toward the edges.
-func warp(x, y, time float64) (dx, dy float64) {
+// warp is how far the cover moves at x, y, from 0 to 1, at a time, of
+// strength: two octaves of noise move it, less toward the edges.
+func warp(x, y, time, strength float64) (dx, dy float64) {
 	r := min(math.Hypot(x-0.5, y-0.5)/0.7, 1)
-	by := (1 - r*r*(3-2*r)) * WarpStrength
+	by := (1 - r*r*(3-2*r)) * strength
 	t := time * warpRate
 	dx = 0.65*noise(0.35*x+t, 0.35*y+0.7*t) + 0.35*noise(0.9*x+1.2*t+100, 0.9*y-t)
 	dy = 0.65*noise(0.35*x-0.8*t+50, 0.35*y+0.5*t+50) + 0.35*noise(0.9*x-t, 0.9*y+1.1*t+100)

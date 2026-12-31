@@ -75,21 +75,25 @@ How the match is made:
    than 5 seconds off, is another song and never plays, nor does one that
    shares fewer, "Don't" being a word of its own that "Can't" isn't. Nor
    does a song, or an official video, by another artist, whose title or
-   length isn't the track's either. Two names are one artist's when they
-   share more than half the words of the longer, or when one is a name the
-   other credits with others, as "Prince" of "Prince & The Revolution":
-   "Future Orchestra" adds a word to "Future", and is another artist's.
-   Names in two scripts, as 楊丞琳 and Rainie Yang, may be one artist's,
-   and don't count as another's; two Chinese names do, even when the title
-   and the length are the same, as covers share a song's backing track.
-   When no result plays, YouTube Music has no recording close enough, and
-   the track can't play this way.
+   length isn't the track's either. An official video is its artist's, or
+   the artist's its title names, as "Artist - Song". Two names are one
+   artist's when they share more than half the words of the longer, or
+   when one is a name the other credits with others, joined by "&", "+",
+   a comma, "and", "feat.", "x", "with" or "vs.", as "Prince" of "Prince &
+   The Revolution". "Future Orchestra" adds a word to "Future", and is
+   another artist's, and "Glenn Miller & His Orchestra" and "Duke
+   Ellington & His Orchestra" are two. Names in two scripts, as 楊丞琳
+   and Rainie Yang, may be one artist's, and don't count as another's;
+   two Chinese names do, even when the title and the length are the same,
+   as covers share a song's backing track. When no result plays, YouTube
+   Music has no recording close enough, and the track can't play this way.
 4. **The memory.** MixMusic keeps each match in `matches.json` in its
    cache folder, with its explicit mark, so a track is searched for once.
    When one of the two searches failed, as on a poor network, the match
    stands only until MixMusic closes. A match kept from before that these
    rules take for another song, or another artist's, is searched for
-   again as the track plays.
+   again as the track plays; a download made from it keeps it, until Find
+   another YouTube Music match.
 
 While [Hide explicit content](playing-music.md#hiding-explicit-content)
 is on, a track whose match is explicit counts as explicit, whatever

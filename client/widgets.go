@@ -778,7 +778,7 @@ func (s *shell) alertPanel(title, message string, actions func(), met bool) ui.E
 	return ui.Column().Style(style.Padding(16), style.Gap(12), style.Background(k.alertFill()), style.BorderWidth(k.line), style.BorderColor(k.alertLine()), style.Radius(k.radiusSm)).Children(func() {
 		words := ui.Column().Style(style.Gap(12))
 		if met {
-			s.errorAlert(words, func() string { return strings.TrimSpace(sentenceOf(title) + " " + message) })
+			errorAlert(words)
 		}
 		words.Children(func() {
 			ui.Text(title).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))

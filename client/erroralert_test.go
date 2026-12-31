@@ -17,11 +17,11 @@ import (
 	"github.com/fzn0x/mixmusic/locales"
 )
 
-// TestErrorsReadOutOnPhones fails to identify a file: a phone's screen reader
-// is told why once, though the sheet's body is made again while the problem
-// shows, and once more as the sheet opens on it again. A computer's reads the
-// alert itself, and is told nothing more (#1664).
-func TestErrorsReadOutOnPhones(t *testing.T) {
+// TestErrorsReadOutOnce fails to identify a file: a screen reader, a phone's
+// too, reads the alert that tells why once, though the sheet's body is made
+// again while the problem shows, and once more as the sheet opens on it again.
+// Nothing announces it beside the alert, which a phone's would say twice (#1664).
+func TestErrorsReadOutOnce(t *testing.T) {
 	for _, device := range []string{"", "ios", "android"} {
 		t.Run(device, func(t *testing.T) {
 			if device != "" {
@@ -52,12 +52,12 @@ func TestErrorsReadOutOnPhones(t *testing.T) {
 					s.identifyChanged()
 					settle(tt)
 				}
-				if device == "" {
-					want = 0
-				}
-				got := tt.Announcements()
+				got := tt.Alerts()
 				if n := len(got) - len(slices.DeleteFunc(slices.Clone(got), func(say string) bool { return say == problem })); n != want {
-					t.Errorf("%s, %q is announced %d times, not %d: %q", when, problem, n, want, got)
+					t.Errorf("%s, %q is read %d times, not %d: %q", when, problem, n, want, got)
+				}
+				if said := tt.Announcements(); slices.Contains(said, problem) {
+					t.Errorf("%s, it is announced beside its alert: %q", when, said)
 				}
 			}
 			if !strings.Contains(strings.Join(tt.Texts(), " "), problem) {
@@ -65,9 +65,6 @@ func TestErrorsReadOutOnPhones(t *testing.T) {
 				settle(tt)
 			}
 			told("as it shows", 1)
-			if !slices.Contains(tt.Alerts(), problem) {
-				t.Errorf("%q is no alert", problem)
-			}
 			s.identifyOpen().Set(false)
 			settle(tt)
 			told("with the sheet closed", 0)
@@ -80,8 +77,8 @@ func TestErrorsReadOutOnPhones(t *testing.T) {
 
 // TestPageProblemsReadOut fails to load a page: a screen reader is told why
 // as it shows, and not of the button under it, and again as the user comes back
-// to the page, on a computer by the alert itself and on a phone by what is
-// announced. While it loads, the page holds a status (#1611).
+// to the page, by the alert alone. While it loads, the page holds a status
+// (#1611).
 func TestPageProblemsReadOut(t *testing.T) {
 	for _, device := range []string{"", "ios", "android"} {
 		t.Run(device, func(t *testing.T) {
@@ -96,11 +93,7 @@ func TestPageProblemsReadOut(t *testing.T) {
 			told := func(when string, want int) {
 				t.Helper()
 				settle(tt)
-				said, alerts := tt.Announcements(), tt.Alerts()
-				if device == "" {
-					said = alerts
-				}
-				n := 0
+				said, n := append(tt.Alerts(), tt.Announcements()...), 0
 				for _, say := range said {
 					if strings.Contains(say, problem) {
 						n++
@@ -128,12 +121,6 @@ func TestPageProblemsReadOut(t *testing.T) {
 			told("on another page", 0)
 			show(s, tt, "/album/al-gone")
 			told("back on it", 1)
-			if device != "" {
-				// A computer's alerts are told by their words alone.
-				s.loads["album:al-too"] = &loaded[media.Album]{done: true, err: errors.New("no network")}
-				show(s, tt, "/album/al-too")
-				told("on a page that failed alike", 1)
-			}
 		})
 	}
 }

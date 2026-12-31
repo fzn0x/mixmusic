@@ -485,9 +485,6 @@ type shell struct {
 	// (settings_youtubecountry.go).
 	country   string
 	countries countryList
-	// alerting counts, by their words, the problems that show, which a
-	// phone's screen reader was told of (erroralert.go).
-	alerting map[string]int
 	// proxyAsked is set from when the user presses Test connection until its end
 	// is read out.
 	proxyAsked bool

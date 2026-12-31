@@ -582,10 +582,7 @@ type shell struct {
 	pluginToInstall  addons.Entry
 	confirmingPlugin bool
 	// The add-on a link opened the marketplace at (marketlink.go).
-	marketSig *ui.Signal[marketLink]
-	// themeHour restyles the window as the hours of the themes change it
-	// (#1852).
-	themeHour  *time.Timer
+	marketSig  *ui.Signal[marketLink]
 	marketFind marketFind
 	// The downloads: what the pages miss of their collections, the
 	// collection the downloads page shows, the tracks it lists, and the
@@ -616,6 +613,10 @@ type shell struct {
 
 	// backups is what the backups and their dialogs keep between frames.
 	backups backupView
+
+	// themeHour restyles the window as the hours of the themes change it
+	// (#1852).
+	themeHour *time.Timer
 
 	// main is set in the main window, which alone tells of settings.json.
 	// file is settings.json as refresh read it last, toldFile the last of

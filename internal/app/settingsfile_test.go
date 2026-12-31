@@ -110,7 +110,7 @@ func TestReloadSettingsApplies(t *testing.T) {
 		t.Errorf("File = %+v", f)
 	}
 	// The edit stays as it was saved.
-	if got := readSettings(t, a.settings.Path()); !strings.Contains(got, "crosfade") {
+	if got := readSaved(t, a); !strings.Contains(got, "crosfade") {
 		t.Errorf("the file was written: %s", got)
 	}
 }
@@ -119,6 +119,10 @@ func TestReloadSettingsIgnoresOwnSave(t *testing.T) {
 	a := fileApp(t, "")
 	prefs := &Preferences{a}
 	if _, err := prefs.Update(func(s *settings.Settings) { s.Crossfade = 4 }); err != nil {
+		t.Fatal(err)
+	}
+	// Once it is saved, as the watcher reads it after the save.
+	if err := a.settings.SaveWaiting(); err != nil {
 		t.Fatal(err)
 	}
 	n := told(t, a)
@@ -313,7 +317,7 @@ func TestReloadSettingsFollowsVolume(t *testing.T) {
 	// Nothing saves over the edit: the player saves no volume it got from
 	// the settings.
 	p.Flush()
-	if got := readSettings(t, a.settings.Path()); got != `{"volume": 0.37}` {
+	if got := readSaved(t, a); got != `{"volume": 0.37}` {
 		t.Errorf("the file was written: %s", got)
 	}
 }

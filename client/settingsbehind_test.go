@@ -31,7 +31,13 @@ func savesShell(t *testing.T) (*shell, *diskSaves) {
 		o.BeforeSettingsSave = func() error {
 			select {
 			case d.asked <- struct{}{}:
-				return <-d.let
+			case <-ended:
+				return nil
+			}
+			// A test that failed as a save waited lets it go as it ends.
+			select {
+			case err := <-d.let:
+				return err
 			case <-ended:
 				return nil
 			}

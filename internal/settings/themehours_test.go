@@ -3,6 +3,7 @@ package settings
 import (
 	"testing"
 	"time"
+	_ "time/tzdata"
 )
 
 // TestThemeHours shows the dark theme from its hour to the light one's,
@@ -41,5 +42,35 @@ func TestThemeHours(t *testing.T) {
 	s.ThemeHours = ThemeHours{On: true, Dark: "25:00", Light: "x"}
 	if c := s.Clean().ThemeHours; !c.On || c.Dark != "18:00" || c.Light != "06:00" {
 		t.Errorf("hours that aren't are %+v", c)
+	}
+}
+
+// TestThemeHoursSummerTime changes the themes at the hours of the clock on
+// the days it goes to and from summer time, of 23 and 25 hours, and leaves
+// two equal hours to the computer's mode.
+func TestThemeHoursSummerTime(t *testing.T) {
+	berlin, err := time.LoadLocation("Europe/Berlin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := Default().Appearance
+	a.FollowSystem, a.ThemeHours = true, ThemeHours{On: true, Dark: "18:00", Light: "06:00"}
+	at := func(mo time.Month, d, h, m int) time.Time { return time.Date(2027, mo, d, h, m, 0, 0, berlin) }
+	for _, day := range []int{28, 31} { // March 28 and October 31, 2027
+		mo := time.March
+		if day == 31 {
+			mo = time.October
+		}
+		if next := a.NextThemeHour(at(mo, day-1, 21, 0)); !next.Equal(at(mo, day, 6, 0)) {
+			t.Errorf("the night before %s %d, the themes change next at %v", mo, day, next)
+		}
+		if next := a.NextThemeHour(at(mo, day, 7, 0)); !next.Equal(at(mo, day, 18, 0)) {
+			t.Errorf("on the morning of %s %d, the themes change next at %v", mo, day, next)
+		}
+	}
+	same := a
+	same.ThemeHours.Light = same.ThemeHours.Dark
+	if same.ByHours() || same.DarkAt(at(time.March, 1, 21, 0), false) || !same.NextThemeHour(at(time.March, 1, 21, 0)).IsZero() {
+		t.Error("two equal hours decide")
 	}
 }

@@ -341,17 +341,22 @@ type ThemeHours struct {
 	Light string `json:"light"`
 }
 
+// ByHours tells whether the themes follow the time of day: they follow, the
+// hours are on, and they are two times of the day apart.
+func (a Appearance) ByHours() bool {
+	from, ok := DayMinutes(a.ThemeHours.Dark)
+	to, ok2 := DayMinutes(a.ThemeHours.Light)
+	return a.FollowSystem && a.ThemeHours.On && ok && ok2 && from != to
+}
+
 // DarkAt tells whether the dark theme shows at t, where the themes follow:
 // by the hours, where they go by them, else as dark says, the computer's mode.
 func (a Appearance) DarkAt(t time.Time, dark bool) bool {
-	if !a.FollowSystem || !a.ThemeHours.On {
+	if !a.ByHours() {
 		return dark
 	}
-	from, ok := DayMinutes(a.ThemeHours.Dark)
-	to, ok2 := DayMinutes(a.ThemeHours.Light)
-	if !ok || !ok2 || from == to {
-		return dark
-	}
+	from, _ := DayMinutes(a.ThemeHours.Dark)
+	to, _ := DayMinutes(a.ThemeHours.Light)
 	now := t.Hour()*60 + t.Minute()
 	if from < to {
 		return now >= from && now < to
@@ -361,20 +366,18 @@ func (a Appearance) DarkAt(t time.Time, dark bool) bool {
 
 // NextThemeHour is the next time after t that the hours have the themes
 // change, the zero time where they don't go by them.
+// The time is of the clock, as on a day that changes to or from summer time.
 func (a Appearance) NextThemeHour(t time.Time) time.Time {
-	if !a.FollowSystem || !a.ThemeHours.On {
+	if !a.ByHours() {
 		return time.Time{}
 	}
 	var next time.Time
+	y, mo, d := t.Date()
 	for _, at := range []string{a.ThemeHours.Dark, a.ThemeHours.Light} {
-		m, ok := DayMinutes(at)
-		if !ok {
-			continue
-		}
-		day := time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, t.Location())
-		when := day.Add(time.Duration(m) * time.Minute)
+		m, _ := DayMinutes(at)
+		when := time.Date(y, mo, d, m/60, m%60, 0, 0, t.Location())
 		if !when.After(t) {
-			when = day.AddDate(0, 0, 1).Add(time.Duration(m) * time.Minute)
+			when = time.Date(y, mo, d+1, m/60, m%60, 0, 0, t.Location())
 		}
 		if next.IsZero() || when.Before(next) {
 			next = when

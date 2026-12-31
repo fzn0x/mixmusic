@@ -104,6 +104,20 @@ func waitTake(t *testing.T, a *App) IdentifyTake {
 	return IdentifyTake{}
 }
 
+// waitKept waits for the history to hold n songs, and returns it: a take
+// ends before the song it named is kept, which writes identified.json.
+func waitKept(t *testing.T, a *App, n int) []Identified {
+	t.Helper()
+	for deadline := time.Now().Add(10 * time.Second); time.Now().Before(deadline); time.Sleep(5 * time.Millisecond) {
+		if h := a.Identified(); len(h) >= n {
+			return h
+		}
+	}
+	h := a.Identified()
+	t.Fatalf("the history holds %+v, not %d songs", h, n)
+	return h
+}
+
 func TestIdentifyKeyCleaned(t *testing.T) {
 	for _, c := range []struct {
 		in   IdentifyKey
@@ -167,7 +181,7 @@ func TestIdentifyComputer(t *testing.T) {
 	if svc.sent() != 2 {
 		t.Errorf("sent %d clips", svc.sent())
 	}
-	h := a.Identified()
+	h := waitKept(t, a, 1)
 	if len(h) != 1 || h[0].ID != tk.Found.ID {
 		t.Fatalf("history %+v", h)
 	}

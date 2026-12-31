@@ -372,6 +372,21 @@ func TestBestCover(t *testing.T) {
 		{"in Hangul, spaced otherwise", "버스커 버스커", title + " (Live)", "버스커버스커", 211000, false, true},
 		{"another article", "The Weeknd", title, "The Karaoke Channel", 274000, false, false},
 		{"one of its names", "Prince & The Revolution", title, "Prince", 208000, false, true},
+		{"credited with another", "Bob Marley", title, "Bob Marley & The Wailers", 208000, false, true},
+		{"its names joined otherwise", "Florence + The Machine", title, "Florence and the Machine", 208000, false, true},
+		{"a word less of three", "Leslie Odom Jr.", title, "Leslie Odom", 208000, false, true},
+		{"a name that adds a word to it", "Future", title, "Future Orchestra", 195000, false, false},
+		{"a name that adds a word, of the same title and length", "Future", title, "Future Orchestra", 214000, false, true},
+		{"a name that adds a family name", "Drake", title, "Drake Bell", 208000, false, false},
+		{"credited with another by x", "Future", title, "Future x Metro Boomin", 208000, false, true},
+		{"credited with another by with", "Ella Fitzgerald", title, "Ella Fitzgerald with Chick Webb", 208000, false, true},
+		{"credited with another by vs.", "Armin van Buuren", title, "Armin van Buuren vs. Vini Vici", 208000, false, true},
+		{"a name of its own with a comma, credited with another", "Tyler, The Creator", title, "Tyler, The Creator & Kali Uchis", 208000, false, true},
+		{"two orchestras", "Glenn Miller & His Orchestra", title, "Duke Ellington & His Orchestra", 208000, false, false},
+		{"two orchestras, joined otherwise", "Artie Shaw and His Orchestra", title, "Xavier Cugat & His Orchestra", 208000, false, false},
+		{"two duos with one name", "Bruno & Marrone", title, "Bruno & Barretto", 208000, false, false},
+		{"two duos sharing a name", "Sam & Dave", title, "Dave & Ansel Collins", 208000, false, false},
+		{"two of the same suffix", "Harry Connick, Jr.", title, "Hank Williams, Jr.", 208000, false, false},
 		{"a family name", "John Williams", title, "Robbie Williams", 208000, false, false},
 		{"credited otherwise, the same title and length", "Hamilton Cast", title, "Leslie Odom Jr.", 214000, false, true},
 		{"a video, of whoever uploaded it", "刘增瞳", title + " 歌词", "爱音乐", 213000, true, false},
@@ -410,5 +425,63 @@ func TestBestCover(t *testing.T) {
 	}
 	if got, ok := m.Matched(stay("刘增瞳")); !ok || got.ID != own.ID {
 		t.Errorf("matched = %q, %v", got.Title, ok)
+	}
+}
+
+// TestMatchFutureSolo plays Future's "Solo" as Future's, not as "Solo" by
+// Future Orchestra, a name that adds a word to his, 71 seconds shorter
+// (#1876). The answers are those of YouTube Music's searches, signed out, on
+// 2026-12-31: among the songs, Future's first; among the videos, his official
+// audio. A match by Future Orchestra remembered from before is looked up
+// again, and one found among songs without Future's goes to the videos.
+func TestMatchFutureSolo(t *testing.T) {
+	solo := media.Track{ID: "sp:4lH6nENd1y81jp7Yt9lTBX", Source: media.SourceSpotify, Title: "Solo",
+		Artists: []media.Ref{{Name: "Future"}}, DurationMs: 265996, Explicit: true, Album: &media.Ref{Name: "HNDRXX"}}
+	song := func(title, artist string, ms int, explicit bool) media.Track {
+		s := track(title, artist, ms, false)
+		s.ID += " · " + artist
+		s.Explicit = explicit
+		return s
+	}
+	own := song("Solo", "Future", 266000, true)
+	orchestra := song("Solo", "Future Orchestra", 195000, false)
+	songs := []media.Track{
+		own,
+		song("Young Metro", "Future, Metro Boomin", 206000, true),
+		song("Drum Solo - Future's Present", "Alex Reis", 194000, false),
+		song("Future", "趙泳鑫", 252000, false),
+		orchestra,
+	}
+	audio := track("Solo (Official Audio)", "Future", 268000, true)
+	audio.VideoType = media.VideoOfficial
+	videos := []media.Track{audio, track("Solo", "Frank Ocean", 258000, true), track("Future - Solo (Slowed + Reverb)", "Andrew DiPaolo", 290000, true)}
+
+	if got, ok := Best(solo, items(songs...)); !ok || got.ID != own.ID {
+		t.Errorf("among the songs: %q by %s, %v", got.Title, got.ArtistNames(), ok)
+	}
+	if !another(solo, orchestra) {
+		t.Error("Future Orchestra's Solo is taken for Future's")
+	}
+	// An official video is its artist's, by name, or whose its title names.
+	video := track("Solo", "Future Orchestra", 195000, true)
+	video.VideoType = media.VideoOfficial
+	if !another(solo, video) {
+		t.Error("Future Orchestra's official video is taken for Future's")
+	}
+	if video.Title = "Future - Solo"; another(solo, video) {
+		t.Error("an official video that names Future is taken for another's")
+	}
+
+	yt := &fakeSearch{songs: items(songs[1:]...), videos: items(videos...)}
+	known := matches(t)
+	if err := known.Set(map[string]media.Track{solo.ID: orchestra}); err != nil {
+		t.Fatal(err)
+	}
+	m := New(yt, known)
+	if got, ok := m.Matched(solo); ok {
+		t.Errorf("still matched to %q by %s", got.Title, got.ArtistNames())
+	}
+	if got, err := m.Match(context.Background(), solo); err != nil || got.ID != audio.ID {
+		t.Errorf("match = %q by %s, %v", got.Title, got.ArtistNames(), err)
 	}
 }

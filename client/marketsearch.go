@@ -170,8 +170,13 @@ func marketDay(e addons.Entry) string {
 	return e.Added
 }
 
-// marketTools shows the search box, the sort and the chips of kind's tab.
-func (s *shell) marketTools(kind addons.Kind, q *marketQuery) {
+// marketControls are the search box and the sort of a Marketplace page, which
+// its Clear the search and filters gives the focus to.
+type marketControls struct{ box, sort ui.Element }
+
+// marketTools shows the search box, the sort and the chips of kind's tab, and
+// keeps the box and the sort in ctl.
+func (s *shell) marketTools(kind addons.Kind, q *marketQuery, ctl *marketControls) {
 	k := &s.lk
 	ui.Column().Key("market-tools-"+string(kind)).Style(style.Gap(12), style.Margin(0, 0, 16)).Children(func() {
 		ui.Row().Style(style.Wrap(true), style.Gap(12), style.Align(style.Center)).Children(func() {
@@ -180,6 +185,7 @@ func (s *shell) marketTools(kind addons.Kind, q *marketQuery) {
 				placeholder = locales.MarketplaceSearchPlugins()
 			}
 			in := s.filterBox("market-search-"+string(kind), placeholder, placeholder, q.text, false, func() { q.text.Set("") })
+			ctl.box = in.Element
 			in.OnChange(func() { q.typedAt = ui.Current().Now() })
 			labels := marketSortLabels()
 			label := func() string { return labels[min(max(q.sort.Peek(), 0), len(labels)-1)] }
@@ -191,7 +197,7 @@ func (s *shell) marketTools(kind addons.Kind, q *marketQuery) {
 					chosen.Set(l)
 				}
 			})
-			s.selectOf(chosen, labels).Key("market-sort-" + string(kind)).Style(k.wideField(180)).Label(locales.TrackToolsSortBy()).OnChange(func() {
+			ctl.sort = s.selectOf(chosen, labels).Key("market-sort-" + string(kind)).Style(k.wideField(180)).Label(locales.TrackToolsSortBy()).OnChange(func() {
 				if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 					q.sort.Set(i)
 				}
@@ -208,7 +214,10 @@ func (s *shell) marketTools(kind addons.Kind, q *marketQuery) {
 func (s *shell) marketTell(kind addons.Kind, q *marketQuery) {
 	// A Marketplace the router keeps under the page tells nothing: the one
 	// that shows does.
-	if !s.cur.showing() {
+	// Read untracked: following it would make the cards again each time the
+	// page hides or shows, which drops a card's focus.
+	pg := s.cur
+	if !ui.Untrack(pg.showing) {
 		return
 	}
 	c := ui.Current()
@@ -218,7 +227,8 @@ func (s *shell) marketTell(kind addons.Kind, q *marketQuery) {
 	}
 	narrows := strings.TrimSpace(q.text.Peek()) != "" || q.filter.Peek() != 0
 	tell := func() {
-		if q.told == now {
+		// Nor once another tab or page shows.
+		if q.told == now || !ui.Untrack(pg.showing) {
 			return
 		}
 		q.told = now

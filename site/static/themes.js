@@ -14,12 +14,23 @@
   const empty = d.querySelector("[data-theme-empty]");
   const cards = [...grid.querySelectorAll(".theme-card")];
   const total = cards.length;
+  // The order the page was built in, newest first: Zola settles the themes of
+  // one day, and so does this.
+  cards.forEach((c, i) => {
+    c.dataset.order = String(i + 1);
+  });
+  // The tag filter's choices, the tags the themes have, by name.
+  const tagField = form.elements.tag;
+  for (const tag of [...new Set(cards.flatMap((c) => c.dataset.tags.split(" ").filter(Boolean)))].sort()) {
+    tagField.add(new Option(tag, tag));
+  }
   const fields = { q: form.elements.q, scheme: form.elements.scheme, source: form.elements.source, tag: form.elements.tag, sort: form.elements.sort };
   const firsts = { q: "", scheme: "", source: "", tag: "", sort: "newest" };
 
   // Words as the search compares them: in lower case and without accents.
   const fold = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   const words = new Map(cards.map((c) => [c, fold(`${c.dataset.name} ${c.dataset.author} ${c.dataset.tags}`)]));
+  const nameOf = (c) => fold(c.dataset.name);
   const names = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
 
   // What the address asks for, each value one the controls have.
@@ -59,19 +70,21 @@
     // Newest first is the order the page was built in, which settles the
     // themes of one day as it does without this script.
     const order = [...cards].sort((a, b) =>
-      state.sort === "newest" ? a.dataset.order - b.dataset.order : names.compare(a.dataset.name, b.dataset.name),
+      state.sort === "newest" ? a.dataset.order - b.dataset.order : names.compare(nameOf(a), nameOf(b)),
     );
     // Moved only where the order changed, so that a card keeps the focus.
     order.forEach((c, i) => {
       if (grid.children[i] !== c) grid.insertBefore(c, grid.children[i] ?? null);
     });
     empty.hidden = shown > 0;
-    // Told once the typing pauses, not at each letter.
+    // Told once the typing pauses, not at each letter; at once the first time.
     const text = shown === total ? `${total} themes` : `${shown} of ${total} themes`;
     clearTimeout(told);
-    told = setTimeout(() => {
-      count.textContent = text;
-    }, 400);
+    if (!count.textContent) count.textContent = text;
+    else
+      told = setTimeout(() => {
+        count.textContent = text;
+      }, 400);
   };
 
   const set = (state) => {

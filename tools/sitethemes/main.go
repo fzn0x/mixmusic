@@ -208,6 +208,11 @@ func page(t theme) string {
 	line("scheme", tomlString(t.Scheme))
 	line("builtin", strconv.FormatBool(t.Builtin))
 	line("tags", tomlStrings(t.Tags))
+	// What the templates show as it is: Zola's templates have few filters.
+	line("tags_line", tomlString(strings.Join(t.Tags, " ")))
+	line("added", tomlString(t.added.Format(time.RFC3339)))
+	line("added_day", tomlString(t.added.Format(time.DateOnly)))
+	line("added_text", tomlString(t.added.Format("January 2, 2006")))
 	license := t.License
 	if t.Builtin {
 		// The repository's, as every file of it.

@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% import "macros/themes.html" as draw %}
 
 {#- The Themes page, /themes/ (#1625): a card of every theme, built in or
     the community's, each a drawing of MixMusic in its look, newest first.
@@ -24,9 +23,6 @@
 {%- block themes_current %} aria-current="page"{% endblock themes_current %}
 
 {%- block body %}
-  {%- set_global tags = [] %}
-  {%- for p in section.pages %}{% for tag in p.extra.tags %}{% if tags is not containing(tag) %}{% set_global tags = tags | concat(with=tag) %}{% endif %}{% endfor %}{% endfor %}
-  {%- set total = section.pages | length %}
   <main id="content" class="themes">
     <header class="themes-head">
       <h1>{{ section.title }}</h1>
@@ -58,9 +54,6 @@
         <label for="theme-tag">Tag</label>
         <select id="theme-tag" name="tag">
           <option value="">Any tag</option>
-          {%- for tag in tags | sort %}
-          <option value="{{ tag }}">{{ tag }}</option>
-          {%- endfor %}
         </select>
       </div>
       <div class="themes-field">
@@ -72,13 +65,39 @@
       </div>
     </form>
 
-    <p class="themes-count" role="status" data-theme-count data-total="{{ total }}">{{ total }} themes</p>
+    <p class="themes-count" role="status" data-theme-count></p>
 
     <ul class="theme-grid" data-theme-grid>
       {%- for p in section.pages %}
-      <li class="theme-card" data-name="{{ p.title | lower }}" data-author="{{ p.extra.author | lower }}" data-tags="{{ p.extra.tags | join(sep=' ') }}" data-scheme="{{ p.extra.scheme }}" data-source="{% if p.extra.builtin %}builtin{% else %}community{% endif %}" data-date="{{ p.date }}" data-order="{{ loop.index }}">
+      <li class="theme-card" data-name="{{ p.title }}" data-author="{{ p.extra.author }}" data-tags="{{ p.extra.tags_line }}" data-scheme="{{ p.extra.scheme }}" data-source="{% if p.extra.builtin %}builtin{% else %}community{% endif %}" data-date="{{ p.extra.added }}">
         <h2 class="theme-card-name"><a href="{{ p.permalink | safe }}">{{ p.title }}</a></h2>
-        {{ draw::home(look=p.extra.look) }}
+        {#- A drawing of Home in the theme: a picture, hidden from screen readers. #}
+        <div class="draw draw-home" style="{{ p.extra.look }}" aria-hidden="true">
+          <div class="draw-window">
+            <div class="draw-rail">
+              <i class="draw-mark"></i>
+              <i class="draw-nav is-on"></i>
+              <i class="draw-nav"></i>
+              <i class="draw-nav"></i>
+              <i class="draw-nav"></i>
+            </div>
+            <div class="draw-page">
+              <p class="draw-hello">Good evening</p>
+              <div class="draw-tiles">
+                <span class="draw-tile t1">Liked</span>
+                <span class="draw-tile t2">Focus</span>
+                <span class="draw-tile t3">Weekend</span>
+                <span class="draw-tile t4">Daily mix</span>
+              </div>
+            </div>
+          </div>
+          <div class="draw-bar">
+            <i class="draw-cover t1"></i>
+            <span class="draw-song"><b>Wallpaper</b><span>Kevin MacLeod</span></span>
+            <span class="draw-play"></span>
+            <span class="draw-seek"><i></i></span>
+          </div>
+        </div>
         <p class="theme-card-by">by {{ p.extra.author }}</p>
         <ul class="theme-card-facts" aria-label="What it is">
           <li>{% if p.extra.scheme == "light" %}Light{% else %}Dark{% endif %}</li>

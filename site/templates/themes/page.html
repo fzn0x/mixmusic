@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% import "macros/themes.html" as draw %}
 
 {#- A theme's page, /themes/<id>/ (#1625), made by tools/sitethemes from its
     theme.json: MixMusic's Home, Now playing and full-screen lyrics drawn in
@@ -53,15 +52,15 @@
       <h2 id="look-title">How it looks</h2>
       <div class="theme-drawings">
         <figure class="theme-drawing theme-drawing-wide">
-          {{ draw::home(look=x.look, big=true) }}
+          {% include "partials/draw-home.html" %}
           <figcaption>Home</figcaption>
         </figure>
         <figure class="theme-drawing">
-          {{ draw::now(look=x.look) }}
+          {% include "partials/draw-now.html" %}
           <figcaption>Now playing</figcaption>
         </figure>
         <figure class="theme-drawing">
-          {{ draw::lyrics(look=x.look, style=x.lyrics) }}
+          {% include "partials/draw-lyrics.html" %}
           <figcaption>{% if x.own_lyrics %}The full-screen lyrics, in its own style{% else %}The full-screen lyrics, in MixMusic's Spotlight style{% endif %}</figcaption>
         </figure>
       </div>
@@ -80,7 +79,7 @@
         {%- if x.homepage %}
         <dt>Its page</dt><dd><a href="{{ x.homepage }}">{{ x.homepage }}</a></dd>
         {%- endif %}
-        <dt>Added</dt><dd><time datetime="{{ page.date | date(format='%Y-%m-%d') }}">{{ page.date | date(format="%B %-d, %Y") }}</time></dd>
+        <dt>Added</dt><dd><time datetime="{{ x.added_day }}">{{ x.added_text }}</time></dd>
         <dt>Its files</dt><dd><a href="{{ x.files }}">On GitHub</a></dd>
       </dl>
     </section>

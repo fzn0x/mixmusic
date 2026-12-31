@@ -124,6 +124,10 @@ func TestPages(t *testing.T) {
 	given := readPage(t, root, "given")
 	for _, want := range []string{
 		"date = 2026-12-20T10:00:00+07:00\n",
+		`tags_line = "neon cool"`,
+		`added = "2026-12-20T10:00:00+07:00"`,
+		`added_day = "2026-12-20"`,
+		`added_text = "December 20, 2026"`,
 		`builtin = false`,
 		`tags = ["neon", "cool"]`,
 		`license = "MIT OR GPL-3.0-only"`,

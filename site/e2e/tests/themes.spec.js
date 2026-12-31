@@ -10,9 +10,8 @@ const names = (page) => shown(page).locator(".theme-card-name").allInnerTexts();
 test.describe("the Themes page", () => {
   test("lists every theme, newest first, each a heading, a link and a drawing", async ({ page, seen }) => {
     await load(page, "/themes/");
-    const total = Number(await page.locator("[data-theme-count]").getAttribute("data-total"));
+    const total = await cards(page).count();
     expect(total, "themes").toBeGreaterThan(15);
-    await expect(cards(page)).toHaveCount(total);
     await expect(page.locator("[data-theme-count]")).toHaveText(`${total} themes`);
     const dates = await cards(page).evaluateAll((cs) => cs.map((c) => Date.parse(c.dataset.date)));
     expect(dates.every(Number.isFinite), "every card's date reads").toBe(true);
@@ -100,7 +99,8 @@ test.describe("the Themes page", () => {
     const page = await context.newPage();
     await page.route("https://api.github.com/**", (route) => route.abort());
     await page.goto("/themes/");
-    const total = Number(await page.locator("[data-theme-count]").getAttribute("data-total"));
+    const total = await page.locator(".theme-card").count();
+    expect(total, "themes").toBeGreaterThan(15);
     await expect(page.locator(".theme-card:visible")).toHaveCount(total);
     await expect(page.getByRole("search")).toBeHidden();
     await context.close();

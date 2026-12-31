@@ -100,12 +100,22 @@ func (s *shell) rowHover(e ui.Element, hov *ui.Signal[bool]) {
 // lifted is the look of an item of a list while dragging says it is dragged
 // to its place: a ground of its own, as a lifted card, so that the copy of
 // it that follows the pointer hides the items it passes over, whose titles
-// would show through its own (#1255). The item doesn't dim in its place:
-// the copy would dim with it, until MyGo's beta.15, whose DragLook styles
-// the copy alone.
+// would show through its own (#1255). The item doesn't dim in its place.
+// One that MyGo drags takes liftCopy too.
 func (s *shell) lifted(dragging func() bool) style.Attr {
+	return style.When(dragging, s.liftedGround())
+}
+
+// liftCopy gives the copy of item that follows the pointer the ground of
+// lifted, over what the item shows under the pointer: MyGo's beta.20 leaves
+// the item it drags hovered, and its copy with it, whose tint hides nothing.
+func (s *shell) liftCopy(item ui.Element) {
+	item.DragLook(s.liftedGround())
+}
+
+func (s *shell) liftedGround() style.Attr {
 	k := &s.lk
-	return style.When(dragging, style.Background(col(over(nrgba(k.surface), nrgba(k.bg)))), style.Radius(k.radiusSm))
+	return style.Of(style.Background(col(over(nrgba(k.surface), nrgba(k.bg)))), style.Radius(k.radiusSm))
 }
 
 // pressLook squeezes a pressed control to scale on the theme's spring, and

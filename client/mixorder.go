@@ -80,9 +80,14 @@ func dragOrder[T any](s *shell, el ui.Element, line func(d T) orderLine, drop fu
 			drop(d)
 		}
 	})
-	accent := s.lk.accent
-	is := func(l orderLine) func() bool { return func() bool { return over.Get() == l } }
-	el.Style(s.lifted(dragging.Get),
+	el.Style(s.lifted(dragging.Get), orderLook(s.lk.accent, over.Get))
+	s.liftCopy(el)
+}
+
+// orderLook is the look of an item that shows the accent's line that over tells.
+func orderLook(accent style.Color, over func() orderLine) style.Attr {
+	is := func(l orderLine) func() bool { return func() bool { return over() == l } }
+	return style.Of(
 		style.When(is(lineBottom), style.Shadow(style.BoxShadow{Y: -2, Color: accent, Inset: true})),
 		style.When(is(lineTop), style.Shadow(style.BoxShadow{Y: 2, Color: accent, Inset: true})),
 		style.When(is(lineAround), style.Shadow(style.BoxShadow{Spread: 3, Color: accent, Inset: true})))

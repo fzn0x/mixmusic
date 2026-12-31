@@ -71,6 +71,7 @@ func (s *shell) remoteQueueRow(id, name string, t remote.Track) {
 		s.hover(style.Background(k.hover)),
 		s.lifted(dragging.Get),
 		style.When(over.Get, style.Shadow(style.BoxShadow{Y: 2, Color: k.accent, Inset: true})))
+	s.liftCopy(row)
 	s.rowHover(row, hov)
 	menu := func(m *ui.Menu) {
 		m.Item(locales.PlayerPlay()).OnClick(func() {

@@ -42,6 +42,7 @@ func (c *Client) VideoOf(ctx context.Context, song media.Track) (media.Track, er
 	if song.Title == "" || len(song.Artists) == 0 {
 		return media.Track{}, ErrNotFound
 	}
+	asked := map[string]bool{} // the episodes asked about (episodeVideo)
 	for _, query := range []string{song.Title + " " + song.ArtistNames(), song.ArtistNames() + " " + song.Title} {
 		items, err := Here{c}.Search(ctx, query, FilterVideos)
 		if err != nil {
@@ -56,8 +57,47 @@ func (c *Client) VideoOf(ctx context.Context, song media.Track) (media.Track, er
 		if v, ok := MatchVideo(song, found); ok {
 			return v, nil
 		}
+		if v, ok, err := c.episodeVideo(ctx, song, found, asked); ok || err != nil {
+			return v, err
+		}
 	}
 	return media.Track{}, ErrNotFound
+}
+
+// episodeVideo finds the official music video of song among tracks, the answer
+// of a search of videos, where YouTube Music lists it as a podcast episode of
+// the song's artist, as it lists aespa's (#1875): an episode of an artist of the
+// song, whose title is the song's. A search gives an episode no length: its
+// own queue tells it, which MatchVideo then holds to the song's, so a cut or a
+// film of the same name doesn't count. Only the first such episode is asked
+// about, and one in asked, asked about already, isn't again. ok is false where
+// it isn't the video.
+func (c *Client) episodeVideo(ctx context.Context, song media.Track, tracks []media.Track, asked map[string]bool) (v media.Track, ok bool, err error) {
+	want := titleWords(song.Title, song.Artists)
+	for _, t := range tracks {
+		if t.VideoType != videoTypeEpisode || !sharesArtist(song.Artists, t.Artists) || !sameTitle(titleWords(t.Title, song.Artists), want) {
+			continue
+		}
+		if asked[t.ID] {
+			return media.Track{}, false, nil
+		}
+		asked[t.ID] = true
+		_, videoID, err := media.ParseID(t.ID)
+		if err != nil {
+			return media.Track{}, false, nil
+		}
+		queue, err := c.Radio(ctx, videoID)
+		if err != nil {
+			return media.Track{}, false, err
+		}
+		if len(queue) == 0 || queue[0].ID != t.ID || queue[0].DurationMs <= 0 {
+			return media.Track{}, false, nil
+		}
+		t.DurationMs, t.VideoType, t.Video = queue[0].DurationMs, media.VideoOfficial, true
+		v, ok = MatchVideo(song, []media.Track{t})
+		return v, ok, nil
+	}
+	return media.Track{}, false, nil
 }
 
 // parseCounterpart reads the official music video that a "next" answer
@@ -119,7 +159,7 @@ func MatchVideo(song media.Track, tracks []media.Track) (media.Track, bool) {
 		case t.VideoType != media.VideoOfficial, t.ID == song.ID,
 			d < -videoShorter*1000, t.DurationMs > videoTimes*song.DurationMs,
 			!sharesArtist(song.Artists, t.Artists),
-			!slices.Equal(titleWords(t.Title, song.Artists), want):
+			!sameTitle(titleWords(t.Title, song.Artists), want):
 			continue
 		case d <= videoLonger*1000:
 			return t, true
@@ -161,6 +201,52 @@ func cleanTitle(title string) string {
 var videoNoise = map[string]bool{
 	"official": true, "video": true, "music": true, "mv": true, "hd": true, "hq": true,
 	"4k": true, "8k": true, "1080p": true, "2160p": true, "remastered": true, "remaster": true,
+}
+
+// sameTitle reports whether a and b, the words of two titles (titleWords), name
+// the same song: they are the same words, or one title names it in two scripts,
+// as "뚜두뚜두 (DDU-DU DDU-DU)" does, and the other's words are those it has in
+// one of them (#1875).
+func sameTitle(a, b []string) bool {
+	if slices.Equal(a, b) {
+		return true
+	}
+	for _, two := range [][2][]string{{a, b}, {b, a}} {
+		for _, half := range scriptHalves(two[0]) {
+			if slices.Equal(half, two[1]) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// scriptHalves are the two halves of the words of a title in two scripts, the
+// Latin one and the other: nil for words in one script, or in more than two
+// runs of them, where a word of the other script is more than another name.
+func scriptHalves(words []string) [][]string {
+	var runs [][]string
+	for i, w := range words {
+		if i == 0 || latinWord(w) != latinWord(words[i-1]) {
+			runs = append(runs, nil)
+		}
+		runs[len(runs)-1] = append(runs[len(runs)-1], w)
+	}
+	if len(runs) != 2 {
+		return nil
+	}
+	return runs
+}
+
+// latinWord reports whether every letter of w is a Latin one: a word of digits
+// alone is too.
+func latinWord(w string) bool {
+	for _, r := range w {
+		if unicode.IsLetter(r) && !unicode.Is(unicode.Latin, r) {
+			return false
+		}
+	}
+	return true
 }
 
 // titleWords returns the words of a title, lowercase, without what cleanTitle

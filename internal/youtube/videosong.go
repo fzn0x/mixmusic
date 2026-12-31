@@ -73,7 +73,7 @@ func MatchSong(video media.Track, tracks []media.Track) (media.Track, bool) {
 	best, ok := media.Track{}, false
 	for _, t := range tracks {
 		if t.Video || t.IsEpisode() || t.ID == video.ID || !sharesArtist(video.Artists, t.Artists) ||
-			!slices.Equal(titleWords(t.Title, video.Artists), want) {
+			!sameTitle(titleWords(t.Title, video.Artists), want) {
 			continue
 		}
 		marked, had := t.Explicit == video.Explicit, best.Explicit == video.Explicit

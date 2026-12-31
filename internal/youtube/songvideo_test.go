@@ -1,6 +1,7 @@
 package youtube
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -185,6 +186,102 @@ func TestMatchVideoLonger(t *testing.T) {
 		video.ID, video.DurationMs, video.Video, video.VideoType = "yt:video", c.video*1000, true, media.VideoOfficial
 		if _, ok := MatchVideo(song, []media.Track{video}); ok != c.want {
 			t.Errorf("%s: match = %v", c.title, ok)
+		}
+	}
+}
+
+// TestMatchTitleInTwoScripts finds the video of a song whose title, or its
+// video's, names it in two scripts, as YouTube Music answered a search for
+// "DDU-DU DDU-DU BLACKPINK" (#1875): the song called by its Latin name finds
+// "뚜두뚜두(DDU-DU DDU-DU)", past an official video of the same name 58 s shorter,
+// a cut of it.
+func TestMatchTitleInTwoScripts(t *testing.T) {
+	var tracks []media.Track
+	for _, it := range parseSearch(fixture(t, "search-videos-two-scripts")) {
+		if it.Track != nil {
+			tracks = append(tracks, *it.Track)
+		}
+	}
+	for _, title := range []string{"DDU-DU DDU-DU", "뚜두뚜두(DDU-DU DDU-DU)", "뚜두뚜두"} {
+		s := media.Track{ID: "yt:song", Title: title, Artists: []media.Ref{{Name: "BLACKPINK"}}, DurationMs: 209000}
+		if got, ok := MatchVideo(s, tracks); !ok || got.ID != "yt:IHNzOHi8sJs" {
+			t.Errorf("%q: match = %q, %v", title, got.ID, ok)
+		}
+	}
+	for _, c := range []struct {
+		a, b string
+		want bool
+	}{
+		{"Whistle", "휘파람(Whistle)", true},
+		{"휘파람", "휘파람 (Whistle)", true},
+		{"휘파람(Whistle)", "휘파람(Whistle)", true},
+		{"Whistle", "휘파람", false},
+		{"Whistle", "휘파람(Whistle) 안무 영상", false},
+		{"Whiplash", "에스파 Whiplash 안무 영상", false},
+		{"Whiplash", "Whiplash (Dance Practice)", false},
+		{"뚜두뚜두(DDU-DU DDU-DU)", "뚜두뚜두(DDU-DU DDU-DU) Dance Practice", false},
+		{"Kill This Love", "킬디스러브 (Kill This Love) 2", false},
+	} {
+		if got := sameTitle(titleWords(c.a, nil), titleWords(c.b, nil)); got != c.want {
+			t.Errorf("%q and %q name one song: %v", c.a, c.b, got)
+		}
+	}
+}
+
+// TestVideoOfAnEpisode finds the official video of aespa's "Whiplash", which
+// YouTube Music lists as an episode of aespa's podcast, as it answered on
+// 2026-12-31 (#1875). Its length comes from its own queue (next-episode.json,
+// cut to its first two tracks), 191 s, which the song's 184 s allow; a cut of
+// it doesn't count. KBS WORLD TV's episode of the song isn't asked about, nor is
+// the episode again as the search goes the other way round.
+func TestVideoOfAnEpisode(t *testing.T) {
+	read := func(name string) []byte {
+		data, err := os.ReadFile(filepath.Join("testdata", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return data
+	}
+	answers := map[string][]byte{"Whiplash aespa": read("search-videos-episode.json"), "aespa Whiplash": read("search-videos-episode-artist-first.json")}
+	queue := read("next-episode.json")
+	song := media.Track{ID: "yt:7Jan-2W-IdY", Title: "Whiplash", Artists: []media.Ref{{Name: "aespa"}}, DurationMs: 184000}
+	for _, c := range []struct {
+		name, length, artist string
+		want                 bool
+	}{{"of the song's length", "3:11", "aespa", true}, {"a cut", "1:30", "aespa", false}, {"of another artist", "3:11", "Someone", false}} {
+		var asked []string
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			var body struct {
+				Query   string
+				VideoID string `json:"videoId"`
+			}
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+				t.Error(err)
+			}
+			switch {
+			case body.Query != "":
+				_, _ = w.Write(bytes.ReplaceAll(answers[body.Query], []byte(`"text":"aespa"`), []byte(`"text":"`+c.artist+`"`)))
+			case body.VideoID == "7Jan-2W-IdY": // the song's own, which pairs it with none
+				_, _ = w.Write([]byte("{}"))
+			default:
+				asked = append(asked, body.VideoID)
+				_, _ = w.Write(bytes.Replace(queue, []byte(`"text":"3:11"`), []byte(`"text":"`+c.length+`"`), 1))
+			}
+		}))
+		y := New()
+		y.BaseURL = srv.URL
+		v, err := y.VideoOf(t.Context(), song)
+		srv.Close()
+		if c.want && (err != nil || v.ID != "yt:jWQx2f-CErU" || v.VideoType != media.VideoOfficial || !v.Video || v.DurationMs != 191000) ||
+			!c.want && !errors.Is(err, ErrNotFound) {
+			t.Errorf("%s: %+v, %v", c.name, v, err)
+		}
+		want := []string{"jWQx2f-CErU"}
+		if c.artist != "aespa" {
+			want = nil
+		}
+		if !slices.Equal(asked, want) {
+			t.Errorf("%s: the queues asked are of %q", c.name, asked)
 		}
 	}
 }

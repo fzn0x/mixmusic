@@ -127,6 +127,11 @@ your themes, light ones first. MixMusic then wears one theme while your
 computer is in light mode and the other while it is in dark mode, and
 switches as the computer does. They start as Daylight and Mix.
 
+Turn on **By the time of day** below them, and MixMusic wears the dark theme
+during the hours you choose, from 18:00 to 06:00 at first, and the light one
+the rest of the day, whatever the computer's mode. It switches at those times
+while it runs, and the window's title bar takes the theme's mode.
+
 While Follow the computer is on, clicking a theme card, or "use it" in the
 [marketplace](marketplace.md#install-a-theme), sets the theme of the mode
 the computer is in now.

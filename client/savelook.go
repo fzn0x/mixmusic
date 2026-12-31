@@ -86,6 +86,9 @@ func (s *shell) saveLook(name string, light bool) {
 		s.tell(player.Notice{Message: locales.AppearanceSaveLookFailed(errorText(err)), Error: true})
 		return
 	}
+	// The look saved is worn in the modes the settings show, the trial's
+	// over (themetry.go).
+	s.endTrial()
 	s.wearSaved(id, text, titles)
 	said := actionToast{message: locales.AppearanceSaveLookSaved(name), action: locales.AppearanceOpenThemesFolder(), run: func() { s.openFolder(addons.KindTheme) }}
 	if corrected {

@@ -224,6 +224,11 @@ func (s *shell) sidebarRow() {
 // chooseTheme wears the theme id: following the computer, as the theme
 // of the mode it's in, or the hours', where they go by the time of day.
 func (s *shell) chooseTheme(id string) {
+	// A theme chosen ends the one tried, first, for the look made again to
+	// read the computer's mode, and the hours', which the trial held
+	// (themetry.go).
+	tried := trial.theme != nil
+	s.endTrial()
 	switch {
 	case !s.set.FollowSystem:
 		s.set.Theme = id
@@ -233,8 +238,10 @@ func (s *shell) chooseTheme(id string) {
 		s.set.LightTheme = id
 	}
 	s.save()
-	// A theme chosen ends the one tried (themetry.go).
-	s.endTrial()
+	if tried {
+		// The theme chosen shows at once, as the trial's did.
+		s.restyle()
+	}
 }
 
 // themeSelect chooses the theme of a mode of the computer, among the

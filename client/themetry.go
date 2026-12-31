@@ -14,6 +14,7 @@ package main
 import (
 	"context"
 	"slices"
+	"strings"
 
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -39,7 +40,9 @@ var trial struct {
 	// once getting names another, or none, is let go.
 	getting string
 	failed  map[string]bool
-	// installing is the id of the theme that Install installs.
+	// installing is the id of the theme that Install installs, until it
+	// lands, or the trial ends meanwhile: the theme installed then isn't
+	// chosen over what the user chose.
 	installing string
 	// told is the theme the bar was told of, and gave the focus to, and
 	// refocus the card whose Try it takes the focus back once it shows.
@@ -145,6 +148,7 @@ func (s *shell) tryTheme(e addons.Entry) {
 	go func() {
 		t, err := tryFetch(s, e.ID)
 		s.update(func() {
+			defer trialLanded()
 			if trial.getting != e.ID {
 				return // gone back, or another theme chosen, meanwhile
 			}
@@ -169,13 +173,15 @@ func (s *shell) tryTheme(e addons.Entry) {
 	}()
 }
 
+// trialLanded runs once a download to try has landed, worn or let go: tests
+// wait for it.
+var trialLanded = func() {}
+
 // endTrial wears the user's own theme again, and lets go of a theme that
-// downloads to be tried. Nothing ends while Install installs.
+// downloads to be tried, and of the choice of one that installs: what the
+// user chose meanwhile stays.
 func endTrial() {
-	if trial.installing != "" {
-		return
-	}
-	trial.getting = ""
+	trial.getting, trial.installing = "", ""
 	if trial.theme == nil {
 		return
 	}
@@ -184,12 +190,15 @@ func endTrial() {
 }
 
 // backFromTrial is the bar's Back, and Escape: the user's theme again, and
-// the focus on the card the theme was tried from, where it shows.
-func backFromTrial() {
-	if trial.theme == nil || trial.installing != "" {
+// the focus on the card the theme was tried from, while the Marketplace
+// shows; elsewhere the page is left as it is.
+func (s *shell) backFromTrial() {
+	if trial.theme == nil {
 		return
 	}
-	trial.refocus = trial.theme.ID
+	if strings.HasPrefix(ui.Untrack(s.router.Path), "/marketplace") {
+		trial.refocus = trial.theme.ID
+	}
 	endTrial()
 }
 
@@ -205,19 +214,29 @@ func (s *shell) installTrial() {
 	go func() {
 		inv, err := tryInstall(s, e.ID)
 		s.update(func() {
-			if trial.installing != e.ID {
-				return
-			}
-			trial.installing = ""
-			if err != nil {
+			// Ended meanwhile, by Back or another theme chosen, the trial's
+			// theme installs all the same, and is offered as a card's install
+			// offers it.
+			chosen := trial.installing == e.ID
+			if chosen {
+				trial.installing = ""
 				trialChanged(false)
+			}
+			if err != nil {
 				s.tell(noticeOf(err))
 				return
 			}
-			// Installed, the theme is among the user's, and chosen: the look
-			// made again shows it as it did.
 			s.inv = inv
-			s.chooseTheme(e.ID)
+			id := e.ID
+			if !chosen {
+				s.touch()
+				s.tellAction(actionToast{message: locales.MarketplaceInstalled(e.Name), action: locales.MarketplaceUseIt(), run: func() { s.chooseTheme(id) }})
+				return
+			}
+			// Installed, the theme is among the user's, and chosen as the
+			// trial ends, in the mode the settings show now: the look made
+			// again shows it as it did.
+			s.chooseTheme(id)
 			s.tell(notice(locales.MarketplaceInstalled(e.Name)))
 		})
 	}()
@@ -235,7 +254,7 @@ func (s *shell) trialBar() {
 		// A phone's and a TV's Back come as Escape first: they go back a
 		// page, as ever, and the bar's Back is the way out of the trial.
 		if !onPhone {
-			ui.Shortcut(0, ui.KeyEscape, backFromTrial)
+			ui.Shortcut(0, ui.KeyEscape, s.backFromTrial)
 		}
 		place := style.Dynamic(func() style.Attr {
 			top := s.topBarHeight()
@@ -273,7 +292,7 @@ func (s *shell) trialBar() {
 						label = locales.MarketplaceInstalling()
 					}
 					install := s.button("trial-install", label, true).Label(locales.MarketplaceInstallTitle(name)).Disabled(busy).OnClick(s.installTrial)
-					s.button("trial-back", locales.ThemeTryBack(mine), false).Disabled(busy).OnClick(backFromTrial)
+					s.button("trial-back", locales.ThemeTryBack(mine), false).OnClick(s.backFromTrial)
 					if trial.told != trial.theme.ID {
 						trial.told = trial.theme.ID
 						c.Announce(locales.ThemeTryAnnounce(name, mine))
@@ -285,13 +304,16 @@ func (s *shell) trialBar() {
 	})
 }
 
-// ownThemeName is the name of the theme the settings choose, which the
-// windows wear again on Back.
+// ownThemeName is the name of the theme the settings choose now, which the
+// windows wear again on Back: by the hours, where the themes go by them.
 func (s *shell) ownThemeName() string {
-	if t, ok := s.activeTheme(); ok {
-		return t.Name
+	id := s.set.ActiveTheme(s.set.DarkAt(themeClock(), computerDark()))
+	for _, t := range s.inv.Themes {
+		if t.ID == id {
+			return t.Name
+		}
 	}
-	return s.set.ActiveTheme(s.lk.systemDark)
+	return id
 }
 
 // endTrial, as a shell's: a theme chosen ends the one tried.

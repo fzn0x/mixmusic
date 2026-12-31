@@ -1344,8 +1344,11 @@ func (s *shell) themeHourTick() {
 	if s.hoursClosed {
 		return
 	}
-	// A theme tried shows in both modes, until the trial ends (themetry.go).
-	if trial.theme == nil && !s.oneMode && s.set.DarkAt(themeClock(), isDark()) != s.lk.systemDark {
+	// A theme tried shows in both modes, until the trial ends: its bar names
+	// the theme Back wears, which may be the other mode's now (themetry.go).
+	if trial.theme != nil {
+		trialChanged(false)
+	} else if !s.oneMode && s.set.DarkAt(themeClock(), isDark()) != s.lk.systemDark {
 		s.restyle()
 		s.touch()
 		return

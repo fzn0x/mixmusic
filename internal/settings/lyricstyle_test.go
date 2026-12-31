@@ -62,19 +62,27 @@ func TestLyricStyleSetting(t *testing.T) {
 	if len(LyricStyles) < 2 {
 		t.Fatal("the arrows have no style to go to")
 	}
-	for _, id := range LyricStyles {
+	// A theme's style stays, whether its theme is installed or not, which
+	// the settings don't know.
+	for _, id := range append(slices.Clone(LyricStyles), ThemeLyricStyle("neon-nights")) {
 		s := Default()
 		s.LyricsStyle = id
 		if got := s.Clean().LyricsStyle; got != id {
 			t.Errorf("Clean changes the style %q to %q", id, got)
 		}
 	}
-	for _, bad := range []LyricStyle{"", "Glow", "nonesuch", "glow ", "halo"} {
+	for _, bad := range []LyricStyle{"", "Glow", "nonesuch", "glow ", "halo", "theme:", "theme:Neon Nights", "theme:../x"} {
 		s := Default()
 		s.LyricsStyle = bad
 		if got := s.Clean().LyricsStyle; got != LyricStyles[0] {
 			t.Errorf("Clean makes the style %q %q, not the first", bad, got)
 		}
+	}
+	if id, ok := ThemeLyricStyle("neon-nights").Theme(); !ok || id != "neon-nights" {
+		t.Errorf("the theme's style names %q, %v", id, ok)
+	}
+	if _, ok := LyricStyleGlow.Theme(); ok {
+		t.Error("Glow is a theme's")
 	}
 	if len(slices.Compact(slices.Sorted(slices.Values(LyricStyles)))) != len(LyricStyles) {
 		t.Error("the styles repeat")

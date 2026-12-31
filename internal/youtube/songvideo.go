@@ -15,8 +15,11 @@ import (
 // pairing, the counterpart of the song in its "next" answer, then by a
 // search of videos for the song's title and artist, of which the one
 // MatchVideo takes, and then for its artist and title: a search may leave the
-// official video out one way round and have it first the other (#1855). It
-// returns ErrNotFound when the song has none.
+// official video out one way round and have it first the other (#1855). Where
+// neither has one, an episode of the song's artist of the song's title may be
+// it, as YouTube Music lists some artists' videos (episodeVideo). It returns
+// ErrNotFound when the song has none, or the error of an episode's queue that
+// didn't come, where nothing else was found.
 //
 // Both ways use YouTube Music's own app API, which Google doesn't document.
 // If its answers change or lack what is read here, the song has no video:
@@ -42,6 +45,8 @@ func (c *Client) VideoOf(ctx context.Context, song media.Track) (media.Track, er
 	if song.Title == "" || len(song.Artists) == 0 {
 		return media.Track{}, ErrNotFound
 	}
+	asked := map[string]bool{} // the episodes asked about (episodeVideo)
+	var episodeErr error
 	for _, query := range []string{song.Title + " " + song.ArtistNames(), song.ArtistNames() + " " + song.Title} {
 		items, err := Here{c}.Search(ctx, query, FilterVideos)
 		if err != nil {
@@ -56,8 +61,60 @@ func (c *Client) VideoOf(ctx context.Context, song media.Track) (media.Track, er
 		if v, ok := MatchVideo(song, found); ok {
 			return v, nil
 		}
+		// An episode's queue that didn't come leaves the next search to make,
+		// which may have the video: its error tells only where none has.
+		v, ok, err := c.episodeVideo(ctx, song, found, asked)
+		if ok {
+			return v, nil
+		}
+		if err != nil {
+			episodeErr = err
+		}
+	}
+	if episodeErr != nil {
+		return media.Track{}, episodeErr
 	}
 	return media.Track{}, ErrNotFound
+}
+
+// episodeVideo finds the official music video of song among tracks, the answer
+// of a search of videos, where YouTube Music lists it as a podcast episode of
+// the song's artist, as it lists aespa's (#1875): an episode of an artist of the
+// song, whose title is the song's. A search gives an episode no length: its
+// own queue tells it, which MatchVideo then holds to the song's, so a cut or a
+// film of the same name doesn't count. An episode of a show, whose row names
+// the show where an artist's names the artist, isn't one: a show may be named
+// as the artist is. Only one episode is asked about in a lookup: asked holds
+// those that were. ok is false where it isn't the video.
+func (c *Client) episodeVideo(ctx context.Context, song media.Track, tracks []media.Track, asked map[string]bool) (v media.Track, ok bool, err error) {
+	want := titleWords(song.Title, song.Artists)
+	for _, t := range tracks {
+		if t.VideoType != videoTypeEpisode || t.Episode != nil && t.Episode.Show.Name != "" ||
+			!sharesArtist(song.Artists, t.Artists) || !sameTitle(titleWords(t.Title, song.Artists), want) {
+			continue
+		}
+		if len(asked) > 0 {
+			return media.Track{}, false, nil
+		}
+		asked[t.ID] = true
+		_, videoID, err := media.ParseID(t.ID)
+		if err != nil {
+			return media.Track{}, false, nil
+		}
+		queue, err := c.Radio(ctx, videoID)
+		if err != nil {
+			return media.Track{}, false, err
+		}
+		if len(queue) == 0 || queue[0].ID != t.ID || queue[0].DurationMs <= 0 {
+			return media.Track{}, false, nil
+		}
+		// It plays as the official video it is, not as an episode: with its
+		// lyrics, scrobbled and counted, at the song's speed.
+		t.DurationMs, t.VideoType, t.Video, t.Episode = queue[0].DurationMs, media.VideoOfficial, true, nil
+		v, ok = MatchVideo(song, []media.Track{t})
+		return v, ok, nil
+	}
+	return media.Track{}, false, nil
 }
 
 // parseCounterpart reads the official music video that a "next" answer
@@ -119,7 +176,7 @@ func MatchVideo(song media.Track, tracks []media.Track) (media.Track, bool) {
 		case t.VideoType != media.VideoOfficial, t.ID == song.ID,
 			d < -videoShorter*1000, t.DurationMs > videoTimes*song.DurationMs,
 			!sharesArtist(song.Artists, t.Artists),
-			!slices.Equal(titleWords(t.Title, song.Artists), want):
+			!sameTitle(titleWords(t.Title, song.Artists), want):
 			continue
 		case d <= videoLonger*1000:
 			return t, true
@@ -161,6 +218,90 @@ func cleanTitle(title string) string {
 var videoNoise = map[string]bool{
 	"official": true, "video": true, "music": true, "mv": true, "hd": true, "hq": true,
 	"4k": true, "8k": true, "1080p": true, "2160p": true, "remastered": true, "remaster": true,
+}
+
+// sameTitle reports whether a and b, the words of two titles (titleWords), name
+// the same song: they are the same words, or one title names it in two scripts,
+// as "뚜두뚜두 (DDU-DU DDU-DU)" does, and the other's words are those it has in
+// one of them (#1875). The other half may not open with a word of a version or
+// of a kind of video, as "밤편지 (Live)" or "Whiplash 라이브" do (versionWords):
+// one that ends with it, as "살아가는 이유 (Reason To Live)", is a translation.
+func sameTitle(a, b []string) bool {
+	if slices.Equal(a, b) {
+		return true
+	}
+	for _, two := range [][2][]string{{a, b}, {b, a}} {
+		halves := scriptHalves(two[0])
+		for i, half := range halves {
+			if slices.Equal(half, two[1]) && !versionWord(halves[1-i][0]) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// versionWords name a version of a song or a kind of video, in Latin letters
+// and in other scripts: a live take, a remix, a cover, the lyrics, a dance, a
+// stage, a fan's camera, a teaser, another language's version.
+var versionWords = []string{
+	"live", "remix", "mix", "ver", "version", "acoustic", "lyric", "lyrics", "cover", "karaoke",
+	"inst", "instrumental", "sped", "slowed", "practice", "performance", "clip", "stage", "teaser",
+	"edit", "demo", "unplugged", "english", "japanese", "chinese", "korean", "dance", "choreography",
+	"라이브", "커버", "가사", "안무", "무대", "직캠", "리믹스", "버전", "어쿠스틱", "반주", "티저", "댄스",
+	"ライブ", "歌詞", "カバー", "リミックス", "バージョン", "ダンス", "ティザー", "カラオケ",
+	"中字", "歌词", "現場", "现场", "伴奏", "翻唱", "版",
+	"кавер", "ремикс", "версия", "лайв", "живое",
+}
+
+// versionWord reports whether w, a word of a title, names a version or a kind of
+// video (versionWords): a Latin one as the whole word, or in a word of another
+// script, as "日本語ver"; another as the word, or as its start or its end, as
+// Korean joins words, "라이브클립": not in its middle, as "나가사키" has "가사".
+func versionWord(w string) bool {
+	for _, v := range versionWords {
+		switch {
+		case !latinWord(v):
+			if strings.HasPrefix(w, v) || strings.HasSuffix(w, v) {
+				return true
+			}
+		case !latinWord(w):
+			if strings.Contains(w, v) {
+				return true
+			}
+		case w == v:
+			return true
+		}
+	}
+	return false
+}
+
+// scriptHalves are the two halves of the words of a title in two scripts, the
+// Latin one and the other: nil for words in one script, or in more than two
+// runs of them, where a word of the other script is more than another name.
+func scriptHalves(words []string) [][]string {
+	var runs [][]string
+	for i, w := range words {
+		if i == 0 || latinWord(w) != latinWord(words[i-1]) {
+			runs = append(runs, nil)
+		}
+		runs[len(runs)-1] = append(runs[len(runs)-1], w)
+	}
+	if len(runs) != 2 {
+		return nil
+	}
+	return runs
+}
+
+// latinWord reports whether every letter of w is a Latin one: a word of digits
+// alone is too.
+func latinWord(w string) bool {
+	for _, r := range w {
+		if unicode.IsLetter(r) && !unicode.Is(unicode.Latin, r) {
+			return false
+		}
+	}
+	return true
 }
 
 // titleWords returns the words of a title, lowercase, without what cleanTitle

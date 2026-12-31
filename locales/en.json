@@ -13744,9 +13744,9 @@
   "@nowNoSong": {
     "description": "A notice after the listener chose Song in the switch between a song and its music video, for an official music video that YouTube Music has no audio recording of: the video's sound plays on, with its cover."
   },
-  "nowNoVideo": "YouTube Music has no official video of this song",
+  "nowNoVideo": "No official video of this song was found",
   "@nowNoVideo": {
-    "description": "A notice after the listener chose Video in the switch between a song and its music video, for a song that has no official music video: the song plays on."
+    "description": "A notice after the listener chose Video in the switch between a song and its music video, for a song whose official music video MixMusic didn't find on YouTube Music: there may be one it missed. The song plays on."
   },
   "nowPlayingEmpty": "Play a track and it fills this page, with its lyrics.",
   "nowPlayingNothing": "Nothing playing",

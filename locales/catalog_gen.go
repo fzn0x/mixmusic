@@ -48693,22 +48693,22 @@ func (msgs Messages) NowNoSong() string {
 	return Catalog.Format(msgs.locale, "nowNoSong", nil)
 }
 
-// NowNoVideo says "YouTube Music has no official video of this song"
+// NowNoVideo says "No official video of this song was found"
 // in the language the app shows.
 //
 // A notice after the listener chose Video in the switch between a song and
-// its music video, for a song that has no official music video: the song
-// plays on.
+// its music video, for a song whose official music video MixMusic didn't
+// find on YouTube Music: there may be one it missed. The song plays on.
 func NowNoVideo() string {
 	return Catalog.Say("nowNoVideo", nil)
 }
 
-// NowNoVideo says "YouTube Music has no official video of this song"
+// NowNoVideo says "No official video of this song was found"
 // in the language of msgs.
 //
 // A notice after the listener chose Video in the switch between a song and
-// its music video, for a song that has no official music video: the song
-// plays on.
+// its music video, for a song whose official music video MixMusic didn't
+// find on YouTube Music: there may be one it missed. The song plays on.
 func (msgs Messages) NowNoVideo() string {
 	return Catalog.Format(msgs.locale, "nowNoVideo", nil)
 }

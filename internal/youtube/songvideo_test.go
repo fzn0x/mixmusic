@@ -1,6 +1,7 @@
 package youtube
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -185,6 +186,162 @@ func TestMatchVideoLonger(t *testing.T) {
 		video.ID, video.DurationMs, video.Video, video.VideoType = "yt:video", c.video*1000, true, media.VideoOfficial
 		if _, ok := MatchVideo(song, []media.Track{video}); ok != c.want {
 			t.Errorf("%s: match = %v", c.title, ok)
+		}
+	}
+}
+
+// TestMatchTitleInTwoScripts finds the video of a song whose title, or its
+// video's, names it in two scripts, as YouTube Music answered a search for
+// "DDU-DU DDU-DU BLACKPINK" (#1875): the song called by its Latin name finds
+// "뚜두뚜두(DDU-DU DDU-DU)", past an official video of the same name 58 s shorter,
+// a cut of it.
+func TestMatchTitleInTwoScripts(t *testing.T) {
+	var tracks []media.Track
+	for _, it := range parseSearch(fixture(t, "search-videos-two-scripts")) {
+		if it.Track != nil {
+			tracks = append(tracks, *it.Track)
+		}
+	}
+	for _, title := range []string{"DDU-DU DDU-DU", "뚜두뚜두(DDU-DU DDU-DU)", "뚜두뚜두"} {
+		s := media.Track{ID: "yt:song", Title: title, Artists: []media.Ref{{Name: "BLACKPINK"}}, DurationMs: 209000}
+		if got, ok := MatchVideo(s, tracks); !ok || got.ID != "yt:IHNzOHi8sJs" {
+			t.Errorf("%q: match = %q, %v", title, got.ID, ok)
+		}
+	}
+	for _, c := range []struct {
+		a, b string
+		want bool
+	}{
+		{"Whistle", "휘파람(Whistle)", true},
+		{"휘파람", "휘파람 (Whistle)", true},
+		{"휘파람(Whistle)", "휘파람(Whistle)", true},
+		{"Whistle", "휘파람", false},
+		{"Whistle", "휘파람(Whistle) 안무 영상", false},
+		{"Whiplash", "에스파 Whiplash 안무 영상", false},
+		{"Whiplash", "Whiplash (Dance Practice)", false},
+		{"뚜두뚜두(DDU-DU DDU-DU)", "뚜두뚜두(DDU-DU DDU-DU) Dance Practice", false},
+		{"Kill This Love", "킬디스러브 (Kill This Love) 2", false},
+		// A version or a kind of video, in either script, isn't the song (#1875).
+		{"밤편지", "밤편지 (Live)", false},
+		{"밤편지", "밤편지 Live Clip", false},
+		{"밤편지", "밤편지 (Lyric Video)", false},
+		{"밤편지", "밤편지 (Acoustic Ver.)", false},
+		{"밤편지", "밤편지 Remix", false},
+		{"밤편지", "밤편지 (Instrumental)", false},
+		{"밤편지 (Live)", "밤편지", false},
+		{"Whiplash", "Whiplash 라이브", false},
+		{"Whiplash", "Whiplash 커버", false},
+		{"Whiplash", "Whiplash 가사", false},
+		{"Whiplash", "Whiplash 리믹스", false},
+		{"Whiplash", "Whiplash 직캠", false},
+		{"Whiplash", "Whiplash (日本語ver.)", false},
+		{"Whiplash", "Whiplash 안무 영상", false},
+		{"Whiplash", "Whiplash 라이브클립", false},
+		{"Whiplash", "Whiplash 댄스", false},
+		{"Whiplash", "Whiplash ティザー", false},
+		{"Whiplash", "Whiplash 歌词", false},
+		{"Lemon", "Lemon カラオケ", false},
+		{"밤편지", "밤편지 (Dance Video)", false},
+		{"밤편지", "밤편지 (Choreography Video)", false},
+		// A translation that ends with such a word is one, and a word that
+		// holds one in its middle isn't one.
+		{"살아가는 이유", "살아가는 이유 (Reason To Live)", true},
+		{"만세", "만세 (Long Live)", true},
+		{"센터 스테이지", "센터 스테이지 (Center Stage)", true},
+		{"Nagasaki", "나가사키 (Nagasaki)", true},
+	} {
+		if got := sameTitle(titleWords(c.a, nil), titleWords(c.b, nil)); got != c.want {
+			t.Errorf("%q and %q name one song: %v", c.a, c.b, got)
+		}
+	}
+}
+
+// TestVideoOfAnEpisode finds the official video of aespa's "Whiplash", which
+// YouTube Music lists as an episode of aespa's podcast, as it answered on
+// 2026-12-31 (#1875). Its length comes from its own queue (next-episode.json,
+// cut to its first two tracks), 191 s, which the song's 184 s allow; a cut of
+// it doesn't count. KBS WORLD TV's episode of the song isn't asked about, nor is
+// the episode again as the search goes the other way round.
+func TestVideoOfAnEpisode(t *testing.T) {
+	read := func(name string) []byte {
+		data, err := os.ReadFile(filepath.Join("testdata", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return data
+	}
+	answers := map[string][]byte{"Whiplash aespa": read("search-videos-episode.json"), "aespa Whiplash": read("search-videos-episode-artist-first.json")}
+	queue := read("next-episode.json")
+	song := media.Track{ID: "yt:7Jan-2W-IdY", Title: "Whiplash", Artists: []media.Ref{{Name: "aespa"}}, DurationMs: 184000}
+	for _, c := range []struct {
+		name, length, artist string
+		show, fails, other   bool
+		want                 bool
+	}{
+		{name: "of the song's length", length: "3:11", artist: "aespa", want: true},
+		{name: "a cut", length: "1:30", artist: "aespa"},
+		{name: "of another artist", length: "3:11", artist: "Someone"},
+		// A show named as the artist is, whose episode may talk of the song.
+		{name: "of a show", length: "3:11", artist: "aespa", show: true},
+		// The search the other way round is made all the same.
+		{name: "whose queue doesn't come", length: "3:11", artist: "aespa", fails: true},
+		// Another episode in the other search isn't asked about: one a lookup.
+		{name: "a cut, and another episode", length: "1:30", artist: "aespa", other: true},
+	} {
+		var searched []string
+		var asked []string
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			var body struct {
+				Query   string
+				VideoID string `json:"videoId"`
+			}
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+				t.Error(err)
+			}
+			switch {
+			case body.Query != "":
+				searched = append(searched, body.Query)
+				answer := bytes.ReplaceAll(answers[body.Query], []byte(`"text":"aespa"`), []byte(`"text":"`+c.artist+`"`))
+				if c.other && body.Query == "aespa Whiplash" {
+					answer = bytes.ReplaceAll(answer, []byte("jWQx2f-CErU"), []byte("zzzzzzzzzzz"))
+				}
+				if c.show { // the episode's byline, past its date, names a show
+					at := bytes.Index(answer, []byte(`"text":"Oct 21, 2024"`))
+					if at < 0 {
+						t.Fatal("the answer has no episode of Oct 21, 2024")
+					}
+					answer = append(answer[:at:at], bytes.Replace(answer[at:], []byte(`"pageType":"MUSIC_PAGE_TYPE_ARTIST"`), []byte(`"pageType":"`+pageTypePodcast+`"`), 1)...)
+				}
+				_, _ = w.Write(answer)
+			case body.VideoID == "7Jan-2W-IdY": // the song's own, which pairs it with none
+				_, _ = w.Write([]byte("{}"))
+			default:
+				asked = append(asked, body.VideoID)
+				if c.fails {
+					http.Error(w, "busy", http.StatusServiceUnavailable)
+					return
+				}
+				_, _ = w.Write(bytes.Replace(queue, []byte(`"text":"3:11"`), []byte(`"text":"`+c.length+`"`), 1))
+			}
+		}))
+		y := New()
+		y.BaseURL = srv.URL
+		v, err := y.VideoOf(t.Context(), song)
+		srv.Close()
+		// The video found plays as one, not as an episode.
+		if c.want && (err != nil || v.ID != "yt:jWQx2f-CErU" || v.VideoType != media.VideoOfficial || !v.Video || v.DurationMs != 191000 || v.IsEpisode()) ||
+			!c.want && !c.fails && !errors.Is(err, ErrNotFound) || c.fails && (err == nil || errors.Is(err, ErrNotFound)) {
+			t.Errorf("%s: %+v, %v", c.name, v, err)
+		}
+		if !c.want && len(searched) != 2 {
+			t.Errorf("%s: searched %q", c.name, searched)
+		}
+		want := []string{"jWQx2f-CErU"}
+		if c.artist != "aespa" || c.show {
+			want = nil
+		}
+		if !slices.Equal(asked, want) {
+			t.Errorf("%s: the queues asked are of %q", c.name, asked)
 		}
 	}
 }

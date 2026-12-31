@@ -3,6 +3,11 @@
   "followSystem": true,
   "lightTheme": "paper",
   "darkTheme": "night",
+  "themeHours": {
+    "on": true,
+    "dark": "20:30",
+    "light": "07:00"
+  },
   "themeOptions": {
     "aurora": {
       "grain": "on"

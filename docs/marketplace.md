@@ -59,7 +59,8 @@ wear another theme. An installed theme joins the
 with every [layout](look-and-feel.md#layouts) and option there.
 
 While your themes follow the computer's light or dark mode, "use it" makes
-it the theme of the mode the computer is in now.
+it the theme of the mode the computer is in now, or by the time of day, of the
+mode the hours show now.
 
 ## Install and enable a plugin
 

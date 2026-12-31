@@ -78,6 +78,21 @@ func (s *shell) themeSettings() {
 		if s.set.FollowSystem {
 			s.row(locales.AppearanceInLightMode(), "", func() { s.themeSelect("light-theme", locales.AppearanceThemeInLightMode(), &s.set.LightTheme) })
 			s.row(locales.AppearanceInDarkMode(), "", func() { s.themeSelect("dark-theme", locales.AppearanceThemeInDarkMode(), &s.set.DarkTheme) })
+			// The time of day in place of the computer's mode (#1852), but for a
+			// colour file of one mode, which decides it. The description names
+			// the computer, so a phone, a tablet or a TV goes without it.
+			if !s.oneMode {
+				hours := ""
+				if !onPhone {
+					hours = locales.AppearanceThemeHoursDescription()
+				}
+				s.row(locales.AppearanceThemeHours(), hours, func() {
+					s.toggle(func(st *settings.Settings) *bool { return &st.ThemeHours.On }, locales.AppearanceThemeHours()).Key("theme-hours")
+				}, "dark light night day time schedule automatic")
+				if s.set.ThemeHours.On {
+					s.row(locales.AppearanceThemeHoursDark(), "", func() { s.themeHourTimes() })
+				}
+			}
 		}
 		s.contrastRow()
 		if !s.wornColors().Empty() {
@@ -207,7 +222,7 @@ func (s *shell) sidebarRow() {
 }
 
 // chooseTheme wears the theme id: following the computer, as the theme
-// of the mode it's in.
+// of the mode it's in, or the hours', where they go by the time of day.
 func (s *shell) chooseTheme(id string) {
 	switch {
 	case !s.set.FollowSystem:
@@ -538,4 +553,23 @@ func optionLabel(th addons.Theme, path, label string) string {
 		return f()
 	}
 	return label
+}
+
+// themeHourTimes choose the hours the dark theme shows, from one time of the
+// day to another, by half hours, as the sleep timer's bedtime does.
+func (s *shell) themeHourTimes() {
+	k := &s.lk
+	h := &s.set.ThemeHours
+	ui.Row().Style(style.Gap(8), style.Wrap(true), style.Align(style.Center)).Children(func() {
+		from, to := ui.NewSignal(dayTime(h.Dark)), ui.NewSignal(dayTime(h.Light))
+		s.selectOf(from, dayTimes(from.Peek())).Key("theme-hours-dark").Style(k.wideField(96)).Label(locales.AppearanceThemeHoursFrom()).OnChange(func() {
+			h.Dark = from.Peek()
+			s.save()
+		})
+		ui.Text(locales.AppearanceThemeHoursTo()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
+		s.selectOf(to, dayTimes(to.Peek())).Key("theme-hours-light").Style(k.wideField(96)).Label(locales.AppearanceThemeHoursUntil()).OnChange(func() {
+			h.Light = to.Peek()
+			s.save()
+		})
+	})
 }

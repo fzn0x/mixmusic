@@ -21,7 +21,7 @@ type look struct {
 	theme ui.Theme
 	dark  bool
 	// systemDark is the computer's appearance, which the themes that
-	// follow it go by.
+	// follow it go by, or the hours' where they go by the time of day.
 	systemDark bool
 
 	bg, surface, surface2, surface3, border style.Color

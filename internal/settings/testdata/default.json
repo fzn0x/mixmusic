@@ -3,6 +3,11 @@
   "followSystem": false,
   "lightTheme": "daylight",
   "darkTheme": "mix",
+  "themeHours": {
+    "on": false,
+    "dark": "18:00",
+    "light": "06:00"
+  },
   "themeOptions": {},
   "accent": "",
   "dynamicAccent": true,

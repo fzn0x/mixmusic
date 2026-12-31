@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 	"unicode"
 )
 
@@ -146,6 +147,9 @@ type Appearance struct {
 	// DarkTheme is the ID of the theme of dark mode, as FollowSystem
 	// shows it.
 	DarkTheme string `json:"darkTheme"`
+	// ThemeHours has FollowSystem go by the time of day, not the computer's
+	// mode, where it is on (#1852).
+	ThemeHours ThemeHours `json:"themeHours"`
 	// ThemeOptions holds the values of each theme's options, by theme ID
 	// and option ID.
 	ThemeOptions map[string]map[string]string `json:"themeOptions"`
@@ -226,6 +230,7 @@ func defaultAppearance() Appearance {
 	a.Theme = "mix"
 	a.LightTheme = "daylight"
 	a.DarkTheme = "mix"
+	a.ThemeHours = ThemeHours{Dark: "18:00", Light: "06:00"}
 	a.ThemeOptions = map[string]map[string]string{}
 	a.DynamicAccent = true
 	a.LongTitles = LongTitlesTooltip
@@ -252,6 +257,12 @@ func (a Appearance) clean(d Appearance) Appearance {
 	}
 	if !ValidID(a.DarkTheme) {
 		a.DarkTheme = d.DarkTheme
+	}
+	if _, ok := DayMinutes(a.ThemeHours.Dark); !ok {
+		a.ThemeHours.Dark = d.ThemeHours.Dark
+	}
+	if _, ok := DayMinutes(a.ThemeHours.Light); !ok {
+		a.ThemeHours.Light = d.ThemeHours.Light
 	}
 	options := make(map[string]map[string]string, len(a.ThemeOptions))
 	for id, values := range a.ThemeOptions {
@@ -319,6 +330,60 @@ func cleanFont(name string) string {
 		return ""
 	}
 	return name
+}
+
+// ThemeHours are the hours of the day the dark theme shows, from Dark to
+// Light, as "18:00" to "06:00", across midnight where Light comes first: the
+// light one shows the rest of the day.
+type ThemeHours struct {
+	On    bool   `json:"on"`
+	Dark  string `json:"dark"`
+	Light string `json:"light"`
+}
+
+// ByHours tells whether the themes follow the time of day: they follow, the
+// hours are on, and they are two times of the day apart.
+func (a Appearance) ByHours() bool {
+	from, ok := DayMinutes(a.ThemeHours.Dark)
+	to, ok2 := DayMinutes(a.ThemeHours.Light)
+	return a.FollowSystem && a.ThemeHours.On && ok && ok2 && from != to
+}
+
+// DarkAt tells whether the dark theme shows at t, where the themes follow:
+// by the hours, where they go by them, else as dark says, the computer's mode.
+func (a Appearance) DarkAt(t time.Time, dark bool) bool {
+	if !a.ByHours() {
+		return dark
+	}
+	from, _ := DayMinutes(a.ThemeHours.Dark)
+	to, _ := DayMinutes(a.ThemeHours.Light)
+	now := t.Hour()*60 + t.Minute()
+	if from < to {
+		return now >= from && now < to
+	}
+	return now >= from || now < to
+}
+
+// NextThemeHour is the next time after t that the hours have the themes
+// change, the zero time where they don't go by them.
+// The time is of the clock, as on a day that changes to or from summer time.
+func (a Appearance) NextThemeHour(t time.Time) time.Time {
+	if !a.ByHours() {
+		return time.Time{}
+	}
+	var next time.Time
+	y, mo, d := t.Date()
+	for _, at := range []string{a.ThemeHours.Dark, a.ThemeHours.Light} {
+		m, _ := DayMinutes(at)
+		when := time.Date(y, mo, d, m/60, m%60, 0, 0, t.Location())
+		if !when.After(t) {
+			when = time.Date(y, mo, d+1, m/60, m%60, 0, 0, t.Location())
+		}
+		if next.IsZero() || when.Before(next) {
+			next = when
+		}
+	}
+	return next
 }
 
 // ActiveTheme returns the ID of the theme to show: Theme, or the light or

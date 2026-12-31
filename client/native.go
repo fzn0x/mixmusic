@@ -616,6 +616,11 @@ type shell struct {
 	// backups is what the backups and their dialogs keep between frames.
 	backups backupView
 
+	// themeHour restyles the window as the hours of the themes change it
+	// (#1852), until hoursClosed, as the window closes.
+	themeHour   *time.Timer
+	hoursClosed bool
+
 	// main is set in the main window, which alone tells of settings.json.
 	// file is settings.json as refresh read it last, toldFile the last of
 	// its notices the window told or let go, and fileNotice the one the
@@ -733,6 +738,7 @@ func (s *shell) follow(stop ...func()) {
 		func() { delete(headsHeld, s.heads.in) },
 	)
 	s.stop = append(s.stop, stop...)
+	s.stop = append(s.stop, s.closeThemeHours)
 	s.win.OnClosed(func() {
 		for _, fn := range s.stop {
 			fn()
@@ -840,6 +846,7 @@ func (s *shell) restyle() {
 	}
 	dark, one := fileMode(file)
 	if s.oneMode = one; one {
+		s.stopThemeHour()
 		s.lk = newLook(set, s.inv.Themes, dark, s.artColor, file)
 		if s.lk.dark {
 			setAppearance(mygo.ThemeDark)
@@ -847,17 +854,20 @@ func (s *shell) restyle() {
 			setAppearance(mygo.ThemeLight)
 		}
 	} else {
-		if s.set.FollowSystem {
+		// Themes that go by the hours set the window's mode as a theme does.
+		bySystem := s.set.FollowSystem && !s.set.ByHours()
+		if bySystem {
 			setAppearance(mygo.ThemeSystem)
 		}
-		s.lk = newLook(set, s.inv.Themes, isDark(), s.artColor, file)
+		s.lk = newLook(set, s.inv.Themes, s.set.DarkAt(themeClock(), isDark()), s.artColor, file)
 		switch {
-		case s.set.FollowSystem:
+		case bySystem:
 		case s.lk.dark:
 			setAppearance(mygo.ThemeDark)
 		default:
 			setAppearance(mygo.ThemeLight)
 		}
+		s.followThemeHours()
 	}
 	s.art.phosphor = s.lk.fx.phosphor
 	s.plugins.SetTheme(pluginTheme(&s.lk))
@@ -1295,4 +1305,58 @@ func (l *loaded[T]) changed() {
 func hexColor(c style.Color) string {
 	n := nrgba(c)
 	return fmt.Sprintf("#%02x%02x%02x", n.R, n.G, n.B)
+}
+
+// themeClock is the time the hours of the themes go by: tests set it.
+var themeClock = time.Now
+
+// themeCheck is the longest the window goes without looking at the clock
+// while the themes go by the hours: a timer stands still while the computer
+// sleeps, and the clock may be set.
+const themeCheck = 15 * time.Minute
+
+// themeAfter arms the timer of the hours: tests catch it.
+var themeAfter = time.AfterFunc
+
+// followThemeHours has the window made again as the hours of the themes change
+// it, where the themes go by them (#1852): at the next hour they say, a
+// moment after, as a timer may come early, or sooner to look again.
+func (s *shell) followThemeHours() {
+	s.stopThemeHour()
+	now := themeClock()
+	next := s.set.NextThemeHour(now)
+	if next.IsZero() || s.hoursClosed || s.oneMode {
+		return
+	}
+	s.themeHour = themeAfter(min(next.Sub(now)+time.Second, themeCheck), func() { s.update(s.themeHourTick) })
+}
+
+// themeHourTick makes the window again where the hours have the other theme
+// show now, and else looks again later.
+func (s *shell) themeHourTick() {
+	if s.hoursClosed {
+		return
+	}
+	if !s.oneMode && s.set.DarkAt(themeClock(), isDark()) != s.lk.systemDark {
+		s.restyle()
+		s.touch()
+		return
+	}
+	s.followThemeHours()
+}
+
+// closeThemeHours stops the hours of the themes for good, as the window
+// closes: a refresh after it arms no timer.
+func (s *shell) closeThemeHours() {
+	s.hoursClosed = true
+	s.stopThemeHour()
+}
+
+// stopThemeHour stops the timer of the next hour of the themes, as the window
+// closes or the hours change.
+func (s *shell) stopThemeHour() {
+	if s.themeHour != nil {
+		s.themeHour.Stop()
+		s.themeHour = nil
+	}
 }

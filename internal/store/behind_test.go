@@ -66,6 +66,23 @@ func (d *disk) goes(err error) {
 	}
 }
 
+// ends waits for the goroutine that saves to end, after a save that failed,
+// which leaves the change waiting.
+func (d *disk) ends(f *File[cfg]) {
+	d.t.Helper()
+	for deadline := time.Now().Add(10 * time.Second); ; time.Sleep(time.Millisecond) {
+		f.mu.RLock()
+		saving := f.saving
+		f.mu.RUnlock()
+		if !saving {
+			return
+		}
+		if time.Now().After(deadline) {
+			d.t.Fatal("the goroutine that saves goes on")
+		}
+	}
+}
+
 // done returns how the save that ended went.
 func (d *disk) done() savedCfg {
 	d.t.Helper()
@@ -335,6 +352,7 @@ func TestEditAfterAFailedSave(t *testing.T) {
 			d.waits()
 			d.goes(errDisk)
 			d.done()
+			d.ends(f)
 			writeText(t, path, c.edit)
 			r, err := f.Reload() // which doesn't wait: no save is under way
 			if err != nil || !r.Changed || r.Value.Theme != "aurora" || r.Value.Volume != c.volume {
@@ -399,6 +417,7 @@ func TestEditAfterAFailedReplace(t *testing.T) {
 	d.waits()
 	d.goes(errDisk)
 	d.done()
+	d.ends(f)
 	writeText(t, path, `{"theme": "aurora", "volume": 0.5}`)
 	if r, err := f.Reload(); err != nil || r.Value.Theme != "aurora" || r.Value.Volume != next.Volume {
 		t.Errorf("Reload = %+v, %v", r, err)
@@ -543,6 +562,38 @@ func TestReplaceBehind(t *testing.T) {
 				t.Errorf("kept aside: %s", got)
 			}
 		})
+	}
+}
+
+// TestChangeDuringAReplaceSave changes the value while the disk holds the
+// save of a Replace back: once the Replace is written, the change is saved as
+// any other, over an edit made meanwhile that it takes in first.
+func TestChangeDuringAReplaceSave(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "settings.json")
+	writeText(t, path, `{"theme": "mix"}`)
+	f, d := behindDisk(t, path)
+	next := defCfg
+	next.Theme = "new"
+	if err := f.Replace(next); err != nil {
+		t.Fatal(err)
+	}
+	d.waits()
+	update(t, f, setVolume(0.4))
+	d.goes(nil) // the Replace
+	if s := d.done(); s.err != nil {
+		t.Error(s.err)
+	}
+	d.waits() // the change
+	writeText(t, path, `{"theme": "edited", "volume": 0.8}`)
+	d.goes(nil)
+	d.waits() // once more, with the edit
+	d.goes(nil)
+	if s := d.done(); s.err != nil || !s.change.Changed || s.change.Value.Theme != "edited" {
+		t.Errorf("the save = %+v", s)
+	}
+	d.rests(f)
+	if got := onDisk(t, path); got.Theme != "edited" || got.Volume != 0.4 {
+		t.Errorf("the file holds %+v", got)
 	}
 }
 

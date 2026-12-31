@@ -56,6 +56,8 @@ type File[T any] struct {
 	// while over is, and saving while a goroutine saves it.
 	saved               func(Change[T], error)
 	dirty, over, saving bool
+	// overAt is the version of the Replace that over saves.
+	overAt uint64
 	// before is called before each write of the file, which fails with its
 	// error: tests hold the disk back with it.
 	before func() error
@@ -383,7 +385,7 @@ func (f *File[T]) Replace(v T) error {
 		f.mu.Lock()
 		defer f.mu.Unlock()
 		f.value, f.over, f.held = v, true, nil
-		f.version.Add(1)
+		f.overAt = f.version.Add(1)
 		f.wait()
 		return nil
 	}
@@ -602,9 +604,14 @@ func (f *File[T]) write(v T, version uint64, ready func() error) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.disk, f.synced, f.held = data, v, nil
-	// A change made meanwhile, a Replace too, is saved next.
+	// The Replace goes over the file until its own value, or a later one, is
+	// written: a change made after it is saved as any other, and one made
+	// meanwhile is saved next.
+	if f.over && version >= f.overAt {
+		f.over = false
+	}
 	if f.version.Load() == version {
-		f.dirty, f.over = false, false
+		f.dirty = false
 	}
 	return nil
 }

@@ -172,22 +172,26 @@ func (s *shell) marketCard(kind addons.Kind, e addons.Entry, baseURL string) ui.
 	// Read as one, a stop of Tab and the arrows' (marketArrows): its name,
 	// then, for a theme, dark or light, by whom and whether it's installed,
 	// and what it is.
-	card.Role(ui.RoleGroup).Label(e.Name).Focusable()
-	if kind == addons.KindTheme {
-		state := marketNotInstalled
-		switch {
-		case outdated:
-			state = marketOutdated
-		case has && s.prefs.Get().ActiveTheme(s.look.Get().systemDark) == e.ID:
-			state = marketWorn
-		case has:
-			state = marketInstalledNow
+	// What it says follows the theme worn, as the card's use it does.
+	card.Role(ui.RoleGroup).Label(e.Name).Focusable().Description(func() string {
+		var parts []string
+		if kind == addons.KindTheme {
+			state := marketNotInstalled
+			switch {
+			case outdated:
+				state = marketOutdated
+			case has && s.prefs.Get().ActiveTheme(s.look.Get().systemDark) == e.ID:
+				state = marketWorn
+			case has:
+				state = marketInstalledNow
+			}
+			parts = append(parts, marketAbout(e, state))
 		}
-		card.Description(marketAbout(e, state))
-	}
-	if e.Description != "" {
-		card.Description(e.Description)
-	}
+		if e.Description != "" {
+			parts = append(parts, e.Description)
+		}
+		return strings.Join(parts, "\n")
+	})
 	card.Children(func() {
 		preview := ui.Box().Key("preview").Style(style.Height(120), style.Width(style.Fill), style.Align(style.Center), style.Justify(style.Center))
 		shows := preview.InView(ui.InViewOptions{})

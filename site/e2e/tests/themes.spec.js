@@ -15,6 +15,7 @@ test.describe("the Themes page", () => {
     await expect(cards(page)).toHaveCount(total);
     await expect(page.locator("[data-theme-count]")).toHaveText(`${total} themes`);
     const dates = await cards(page).evaluateAll((cs) => cs.map((c) => Date.parse(c.dataset.date)));
+    expect(dates.every(Number.isFinite), "every card's date reads").toBe(true);
     expect(dates, "newest first").toEqual([...dates].sort((a, b) => b - a));
     const dracula = page.getByRole("link", { name: "Dracula", exact: true });
     await expect(dracula).toHaveAttribute("href", /\/themes\/dracula\/$/);
@@ -33,8 +34,11 @@ test.describe("the Themes page", () => {
     await expect(page.locator("[data-theme-count]")).toHaveText(/^1 of \d+ themes$/);
     await search.fill("ABUAMAR");
     expect(await names(page), "by its author, in any case").toEqual(["Dracula"]);
-    await search.fill("neon");
-    expect(await names(page), "by a tag").toContain("Neon Nights");
+    // Tags in no theme's name or author.
+    await search.fill("space");
+    expect(await names(page), "by a tag").toEqual(["Blue Galaxy"]);
+    await search.fill("minimal");
+    expect(await names(page), "by a tag").toEqual(["Paper Mint"]);
   });
 
   test("filters by look, maker and tag, sorts by name, and goes back through each choice", async ({ page }) => {
@@ -47,8 +51,6 @@ test.describe("the Themes page", () => {
     expect(await shown(page).evaluateAll((cs) => [...new Set(cs.map((c) => `${c.dataset.scheme} ${c.dataset.source}`))])).toEqual(["light community"]);
     await page.getByLabel("Sort").selectOption("name");
     await expect(page).toHaveURL(/\?scheme=light&source=community&sort=name$/);
-    const sorted = await names(page);
-    expect(sorted).toEqual([...sorted].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" })));
 
     await page.goBack();
     await expect(page).toHaveURL(/\?scheme=light&source=community$/);
@@ -57,6 +59,15 @@ test.describe("the Themes page", () => {
     await page.goBack();
     await expect(page.getByLabel("Look")).toHaveValue("");
     await expect(shown(page)).toHaveCount(total);
+
+    // By name, over the dark themes, which newest first orders otherwise.
+    await page.getByLabel("Look").selectOption("dark");
+    const newest = await names(page);
+    await page.getByLabel("Sort").selectOption("name");
+    const sorted = await names(page);
+    expect(sorted.length, "dark themes").toBeGreaterThan(5);
+    expect(sorted).toEqual([...sorted].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" })));
+    expect(sorted, "a new order").not.toEqual(newest);
   });
 
   test("opens at the search an address names, and says when nothing matches", async ({ page }) => {

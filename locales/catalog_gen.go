@@ -4799,6 +4799,116 @@ func (msgs Messages) AppearanceThemeChoice(name string, scheme string) string {
 	return Catalog.Format(msgs.locale, "appearanceThemeChoice", map[string]any{"name": name, "scheme": scheme})
 }
 
+// AppearanceThemeHours says "By the time of day"
+// in the language the app shows.
+//
+// A switch of Settings › Appearance › Theme, under Follow the computer:
+// the dark theme shows during the hours chosen, and the light one the rest
+// of the day, whatever the computer's light or dark mode.
+func AppearanceThemeHours() string {
+	return Catalog.Say("appearanceThemeHours", nil)
+}
+
+// AppearanceThemeHours says "By the time of day"
+// in the language of msgs.
+//
+// A switch of Settings › Appearance › Theme, under Follow the computer:
+// the dark theme shows during the hours chosen, and the light one the rest
+// of the day, whatever the computer's light or dark mode.
+func (msgs Messages) AppearanceThemeHours() string {
+	return Catalog.Format(msgs.locale, "appearanceThemeHours", nil)
+}
+
+// AppearanceThemeHoursDark says "Dark theme"
+// in the language the app shows.
+//
+// The title of the row with the hours the dark theme shows, from one time
+// to another, under By the time of day in Settings › Appearance.
+func AppearanceThemeHoursDark() string {
+	return Catalog.Say("appearanceThemeHoursDark", nil)
+}
+
+// AppearanceThemeHoursDark says "Dark theme"
+// in the language of msgs.
+//
+// The title of the row with the hours the dark theme shows, from one time
+// to another, under By the time of day in Settings › Appearance.
+func (msgs Messages) AppearanceThemeHoursDark() string {
+	return Catalog.Format(msgs.locale, "appearanceThemeHoursDark", nil)
+}
+
+// AppearanceThemeHoursDescription says "Show the dark theme during the hours you choose, and the light one the rest of the day, whatever the computer's mode."
+// in the language the app shows.
+//
+// The description of the switch By the time of day, in Settings ›
+// Appearance › Theme.
+func AppearanceThemeHoursDescription() string {
+	return Catalog.Say("appearanceThemeHoursDescription", nil)
+}
+
+// AppearanceThemeHoursDescription says "Show the dark theme during the hours you choose, and the light one the rest of the day, whatever the computer's mode."
+// in the language of msgs.
+//
+// The description of the switch By the time of day, in Settings ›
+// Appearance › Theme.
+func (msgs Messages) AppearanceThemeHoursDescription() string {
+	return Catalog.Format(msgs.locale, "appearanceThemeHoursDescription", nil)
+}
+
+// AppearanceThemeHoursFrom says "Dark theme from"
+// in the language the app shows.
+//
+// What a screen reader calls the menu of the time the dark theme starts
+// showing, in Settings › Appearance › Theme.
+func AppearanceThemeHoursFrom() string {
+	return Catalog.Say("appearanceThemeHoursFrom", nil)
+}
+
+// AppearanceThemeHoursFrom says "Dark theme from"
+// in the language of msgs.
+//
+// What a screen reader calls the menu of the time the dark theme starts
+// showing, in Settings › Appearance › Theme.
+func (msgs Messages) AppearanceThemeHoursFrom() string {
+	return Catalog.Format(msgs.locale, "appearanceThemeHoursFrom", nil)
+}
+
+// AppearanceThemeHoursTo says "to"
+// in the language the app shows.
+//
+// The word between the two menus of times of the dark theme's hours, as
+// from 18:00 to 06:00, lowercase, in Settings › Appearance › Theme.
+func AppearanceThemeHoursTo() string {
+	return Catalog.Say("appearanceThemeHoursTo", nil)
+}
+
+// AppearanceThemeHoursTo says "to"
+// in the language of msgs.
+//
+// The word between the two menus of times of the dark theme's hours, as
+// from 18:00 to 06:00, lowercase, in Settings › Appearance › Theme.
+func (msgs Messages) AppearanceThemeHoursTo() string {
+	return Catalog.Format(msgs.locale, "appearanceThemeHoursTo", nil)
+}
+
+// AppearanceThemeHoursUntil says "Dark theme until"
+// in the language the app shows.
+//
+// What a screen reader calls the menu of the time the light theme shows
+// again, in Settings › Appearance › Theme.
+func AppearanceThemeHoursUntil() string {
+	return Catalog.Say("appearanceThemeHoursUntil", nil)
+}
+
+// AppearanceThemeHoursUntil says "Dark theme until"
+// in the language of msgs.
+//
+// What a screen reader calls the menu of the time the light theme shows
+// again, in Settings › Appearance › Theme.
+func (msgs Messages) AppearanceThemeHoursUntil() string {
+	return Catalog.Format(msgs.locale, "appearanceThemeHoursUntil", nil)
+}
+
 // AppearanceThemeInDarkMode says "Theme in dark mode"
 // in the language the app shows.
 func AppearanceThemeInDarkMode() string {

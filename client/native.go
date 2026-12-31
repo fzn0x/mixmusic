@@ -582,7 +582,10 @@ type shell struct {
 	pluginToInstall  addons.Entry
 	confirmingPlugin bool
 	// The add-on a link opened the marketplace at (marketlink.go).
-	marketSig  *ui.Signal[marketLink]
+	marketSig *ui.Signal[marketLink]
+	// themeHour restyles the window as the hours of the themes change it
+	// (#1852).
+	themeHour  *time.Timer
 	marketFind marketFind
 	// The downloads: what the pages miss of their collections, the
 	// collection the downloads page shows, the tracks it lists, and the
@@ -731,6 +734,7 @@ func (s *shell) follow(stop ...func()) {
 		func() { delete(headsHeld, s.heads.in) },
 	)
 	s.stop = append(s.stop, stop...)
+	s.stop = append(s.stop, s.stopThemeHour)
 	s.win.OnClosed(func() {
 		for _, fn := range s.stop {
 			fn()
@@ -845,18 +849,21 @@ func (s *shell) restyle() {
 			setAppearance(mygo.ThemeLight)
 		}
 	} else {
-		if s.set.FollowSystem {
+		// Themes that go by the hours set the window's mode as a theme does.
+		bySystem := s.set.FollowSystem && !s.set.ThemeHours.On
+		if bySystem {
 			setAppearance(mygo.ThemeSystem)
 		}
-		s.lk = newLook(set, s.inv.Themes, isDark(), s.artColor, file)
+		s.lk = newLook(set, s.inv.Themes, s.set.DarkAt(themeClock(), isDark()), s.artColor, file)
 		switch {
-		case s.set.FollowSystem:
+		case bySystem:
 		case s.lk.dark:
 			setAppearance(mygo.ThemeDark)
 		default:
 			setAppearance(mygo.ThemeLight)
 		}
 	}
+	s.followThemeHours()
 	s.art.phosphor = s.lk.fx.phosphor
 	s.plugins.SetTheme(pluginTheme(&s.lk))
 	// The look made again keeps the phone's measures, and a phone's
@@ -1293,4 +1300,34 @@ func (l *loaded[T]) changed() {
 func hexColor(c style.Color) string {
 	n := nrgba(c)
 	return fmt.Sprintf("#%02x%02x%02x", n.R, n.G, n.B)
+}
+
+// themeClock is the time the hours of the themes go by: tests set it.
+var themeClock = time.Now
+
+// followThemeHours has the window made again as the hours of the themes change
+// it, where the themes go by them (#1852): at the next hour they say, a
+// moment after, as a timer may come early.
+func (s *shell) followThemeHours() {
+	s.stopThemeHour()
+	now := themeClock()
+	next := s.set.NextThemeHour(now)
+	if next.IsZero() {
+		return
+	}
+	s.themeHour = time.AfterFunc(next.Sub(now)+time.Second, func() {
+		s.update(func() {
+			s.restyle()
+			s.touch()
+		})
+	})
+}
+
+// stopThemeHour stops the timer of the next hour of the themes, as the window
+// closes or the hours change.
+func (s *shell) stopThemeHour() {
+	if s.themeHour != nil {
+		s.themeHour.Stop()
+		s.themeHour = nil
+	}
 }

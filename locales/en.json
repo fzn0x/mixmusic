@@ -1174,6 +1174,30 @@
       }
     }
   },
+  "appearanceThemeHours": "By the time of day",
+  "@appearanceThemeHours": {
+    "description": "A switch of Settings › Appearance › Theme, under Follow the computer: the dark theme shows during the hours chosen, and the light one the rest of the day, whatever the computer's light or dark mode."
+  },
+  "appearanceThemeHoursDark": "Dark theme",
+  "@appearanceThemeHoursDark": {
+    "description": "The title of the row with the hours the dark theme shows, from one time to another, under By the time of day in Settings › Appearance."
+  },
+  "appearanceThemeHoursDescription": "Show the dark theme during the hours you choose, and the light one the rest of the day, whatever the computer's mode.",
+  "@appearanceThemeHoursDescription": {
+    "description": "The description of the switch By the time of day, in Settings › Appearance › Theme."
+  },
+  "appearanceThemeHoursFrom": "Dark theme from",
+  "@appearanceThemeHoursFrom": {
+    "description": "What a screen reader calls the menu of the time the dark theme starts showing, in Settings › Appearance › Theme."
+  },
+  "appearanceThemeHoursTo": "to",
+  "@appearanceThemeHoursTo": {
+    "description": "The word between the two menus of times of the dark theme's hours, as from 18:00 to 06:00, lowercase, in Settings › Appearance › Theme."
+  },
+  "appearanceThemeHoursUntil": "Dark theme until",
+  "@appearanceThemeHoursUntil": {
+    "description": "What a screen reader calls the menu of the time the light theme shows again, in Settings › Appearance › Theme."
+  },
   "appearanceThemeInDarkMode": "Theme in dark mode",
   "appearanceThemeInLightMode": "Theme in light mode",
   "appearanceThemeOptions": "{name} options",

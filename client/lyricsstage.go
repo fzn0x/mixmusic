@@ -391,7 +391,8 @@ func (s *shell) stageGround(t media.Track, st lyricStyle) {
 
 // coverBehind paints the stage's ground in the style st on e, from what
 // ground keeps: the cover that cover gives, as it loads, or none
-// (nowBakedCover), which moves while music plays.
+// (nowBakedCover), which moves while music plays, unless the style holds it
+// still.
 func (s *shell) coverBehind(e ui.Element, ground *movingGround, st lyricStyle, cover func() (c *bakedCover, none bool)) {
 	var c *bakedCover
 	accent := s.lk.accent
@@ -413,7 +414,10 @@ func (s *shell) coverBehind(e ui.Element, ground *movingGround, st lyricStyle, c
 		look := st.groundLook()
 		look.Edge = black
 		ground.clock.SetPace(float64(st.pace))
-		ground.paint(p, r, look, s.groundBeats(), s.st.Playing && !st.still, still)
+		// A ground with no warp shows the same picture at every time, but
+		// where the beat swells it.
+		moves := s.st.Playing && !st.still && (st.calm < 1 || s.set.GroundBeat)
+		ground.paint(p, r, look, s.groundBeats(), moves, still)
 	})
 	ui.Effect(func() {
 		var none bool

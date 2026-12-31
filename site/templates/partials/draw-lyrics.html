@@ -1,0 +1,18 @@
+{#- A drawing of a theme (#1625), for a theme's page: MixMusic's full-screen lyrics drawn in
+    HTML from the theme's own colours, faces and corners, which
+    tools/sitethemes writes in its page's front matter as CSS custom
+    properties, x.look and x.lyrics, and themes.css draws. The page sets x,
+    its page.extra, before it includes this. A picture: hidden from screen
+    readers. The songs are Kevin MacLeod's, the site's own music; the lyrics
+    are made up. #}
+<div class="draw draw-lyrics draw-big" style="{{ x.look }}; {{ x.lyrics }}" aria-hidden="true">
+  <div class="draw-scrim"></div>
+  <i class="draw-lyrics-cover"></i>
+  <div class="draw-lines">
+    <p class="ly ly-m2">Under the evening lights</p>
+    <p class="ly ly-m1">we keep the radio low</p>
+    <p class="ly ly-now"><span class="ly-sung">and every song we</span> <span class="ly-later">know by heart</span></p>
+    <p class="ly ly-p1">comes back around again</p>
+    <p class="ly ly-p2">as if it never left</p>
+  </div>
+</div>

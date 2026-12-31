@@ -18,6 +18,12 @@ on:
       - "SECURITY.md"
       - "tools/sitedocs/**"
       - "tools/sitefinish/**"
+      - "tools/sitethemes/**"
+      - "builtin/themes/**"
+      - "community/themes/**"
+      - "internal/addons/**"
+      - "internal/colors/**"
+      - "internal/ripple/**"
       - "go.mod"
       - "flake.nix"
       - "flake.lock"
@@ -31,6 +37,12 @@ on:
       - "SECURITY.md"
       - "tools/sitedocs/**"
       - "tools/sitefinish/**"
+      - "tools/sitethemes/**"
+      - "builtin/themes/**"
+      - "community/themes/**"
+      - "internal/addons/**"
+      - "internal/colors/**"
+      - "internal/ripple/**"
       - "go.mod"
       - "flake.nix"
       - "flake.lock"
@@ -88,6 +100,13 @@ jobs:
         run: bash .github/scripts/nix-retry.sh nix develop --command true
       - name: The docs' pages, from docs/*.md
         run: nix develop --command go run ./tools/sitedocs
+      # The themes' pages, each dated by the commit that added it, from
+      # main's history, which the checkout hasn't: a clone of it without its
+      # files' contents, a few megabytes, beside the checkout.
+      - name: Main's history
+        run: bash .github/scripts/retry.sh 10 bash -c 'rm -rf "$RUNNER_TEMP/history" && git clone --quiet --bare --filter=blob:none --single-branch --branch main "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$RUNNER_TEMP/history"'
+      - name: The themes' pages
+        run: nix develop --command go run ./tools/sitethemes -history "$RUNNER_TEMP/history"
       # The star count at this deploy (site/data/stars.json), which the top
       # bar shows when GitHub's API doesn't answer a visitor's browser
       # (static/stars.js). Without it the site still goes out, without

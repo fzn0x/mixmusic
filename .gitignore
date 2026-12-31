@@ -55,3 +55,7 @@ DESIGN.md
 
 # What wrangler keeps beside site/wrangler.jsonc.
 .wrangler/
+
+# The themes' pages, which go run ./tools/sitethemes makes from builtin/themes
+# and community/themes.
+/site/content/themes/*/

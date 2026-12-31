@@ -434,7 +434,10 @@ all but the primary: then it falls between the first two.
 ## Share it
 
 Themes in [community/themes](../community/themes) can be installed by everyone
-from the [marketplace](marketplace.md#install-a-theme).
-[community/README.md](../community/README.md) tells how to add yours. A look
+from the [marketplace](marketplace.md#install-a-theme), and each has a page on
+the [Themes page](https://mixmusic.functionx.dev/themes/) of MixMusic's
+website, as every theme MixMusic comes with: its look drawn from its
+`theme.json`, the contrast of its colours, and a link that opens it in
+MixMusic. [community/README.md](../community/README.md) tells how to add yours. A look
 you saved needs an `id` without the `my-`, an `author` and a `description`
 first.

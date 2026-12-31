@@ -39,22 +39,12 @@ var inkedPairs = []struct {
 // colour that reads. A translucent colour is taken as it shows over bg.
 // Validate doesn't call it: a theme of the user's own may look as they like.
 func (t Theme) CheckContrast() error {
-	var errs []error
-	shown := map[string]color.NRGBA{}
-	for _, key := range ColorKeys {
-		c, ok := colors.Parse(t.Colors[key])
-		if !ok {
-			errs = append(errs, fmt.Errorf("colors.%s, %q, can't be read as a color", key, t.Colors[key]))
-			continue
-		}
-		shown[key] = c
-	}
-	if len(errs) > 0 {
-		return errors.Join(errs...)
+	shown, err := t.shown()
+	if err != nil {
+		return err
 	}
 	bg := shown["bg"]
-	bg.A = 255 // as the window's ground is, whatever a theme says
-	shown["bg"] = bg
+	var errs []error
 	for _, p := range inkedPairs {
 		grounds := make([]color.NRGBA, len(p.grounds))
 		inks := make([]color.NRGBA, len(p.grounds))
@@ -91,6 +81,59 @@ func (t Theme) CheckContrast() error {
 		}
 	}
 	return errors.Join(errs...)
+}
+
+// shown are the colours of t as MixMusic shows them: bg opaque, as the
+// window's ground is, whatever a theme says.
+func (t Theme) shown() (map[string]color.NRGBA, error) {
+	var errs []error
+	shown := map[string]color.NRGBA{}
+	for _, key := range ColorKeys {
+		c, ok := colors.Parse(t.Colors[key])
+		if !ok {
+			errs = append(errs, fmt.Errorf("colors.%s, %q, can't be read as a color", key, t.Colors[key]))
+			continue
+		}
+		shown[key] = c
+	}
+	if len(errs) > 0 {
+		return nil, errors.Join(errs...)
+	}
+	bg := shown["bg"]
+	bg.A = 255
+	shown["bg"] = bg
+	return shown, nil
+}
+
+// Pair is a pair of colours a theme's words are read in, Ink on Ground, by
+// their names in theme.json, and its contrast ratio, floored to two
+// decimals as CheckContrast tells it.
+type Pair struct {
+	Ink, Ground string
+	Ratio       float64
+}
+
+// Reads tells whether the pair's words read: at MinContrast at least.
+func (p Pair) Reads() bool { return p.Ratio >= MinContrast }
+
+// Pairs are the pairs of colours the words of t are read in, each with its
+// contrast, in the order CheckContrast measures them, for the pages that show
+// a theme: none where a colour can't be read.
+func (t Theme) Pairs() []Pair {
+	shown, err := t.shown()
+	if err != nil {
+		return nil
+	}
+	bg := shown["bg"]
+	var out []Pair
+	for _, p := range inkedPairs {
+		for _, g := range p.grounds {
+			ground := colors.Over(shown[g], bg)
+			ratio := colors.Contrast(colors.Over(shown[p.ink], ground), ground)
+			out = append(out, Pair{Ink: p.ink, Ground: g, Ratio: math.Floor(ratio*100) / 100})
+		}
+	}
+	return out
 }
 
 // floored is a ratio to two decimals, never rounded up: one just under a

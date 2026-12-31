@@ -118,3 +118,31 @@ func TestCheckContrastNames(t *testing.T) {
 		}
 	}
 }
+
+// TestPairs measures the pairs CheckContrast does, with the ratios it tells:
+// one under the minimum doesn't read, and none is measured of a colour that
+// can't be read.
+func TestPairs(t *testing.T) {
+	th := Theme{Colors: maps.Clone(readableColors)}
+	th.Colors["accent"] = "#0078d7"
+	pairs := th.Pairs()
+	if len(pairs) != 14 {
+		t.Fatalf("%d pairs, want 14: %v", len(pairs), pairs)
+	}
+	if p := pairs[0]; p.Ink != "text" || p.Ground != "bg" || p.Ratio != 21 || !p.Reads() {
+		t.Errorf("first pair %+v, want text on bg at 21:1, reading", p)
+	}
+	for _, p := range pairs {
+		if p.Ink == "accent-text" {
+			if p.Ground != "accent" || p.Ratio != 4.49 || p.Reads() {
+				t.Errorf("accent-text's pair %+v, want on accent at 4.49:1, not reading, as CheckContrast tells it", p)
+			}
+		} else if !p.Reads() {
+			t.Errorf("%+v doesn't read", p)
+		}
+	}
+	th.Colors["accent"] = "#12345"
+	if pairs := th.Pairs(); pairs != nil {
+		t.Errorf("a colour that can't be read: %v, want none", pairs)
+	}
+}

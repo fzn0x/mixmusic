@@ -24,6 +24,12 @@ on:
       - "SECURITY.md"
       - "tools/sitedocs/**"
       - "tools/sitefinish/**"
+      - "tools/sitethemes/**"
+      - "builtin/themes/**"
+      - "community/themes/**"
+      - "internal/addons/**"
+      - "internal/colors/**"
+      - "internal/ripple/**"
       - "flake.nix"
       - "flake.lock"
       - ".github/workflows/site-pages.yml"
@@ -37,6 +43,12 @@ on:
       - "SECURITY.md"
       - "tools/sitedocs/**"
       - "tools/sitefinish/**"
+      - "tools/sitethemes/**"
+      - "builtin/themes/**"
+      - "community/themes/**"
+      - "internal/addons/**"
+      - "internal/colors/**"
+      - "internal/ripple/**"
       - "flake.nix"
       - "flake.lock"
       - ".github/workflows/site-pages.yml"
@@ -58,6 +70,13 @@ jobs:
       - name: The Nix shell
         run: bash .github/scripts/nix-retry.sh nix develop --command true
       - run: nix develop --command go run ./tools/sitedocs
+      # The themes' pages, each dated by the commit that added it, from
+      # main's history, which the checkout hasn't: a clone of it without its
+      # files' contents, a few megabytes, beside the checkout.
+      - name: Main's history
+        run: bash .github/scripts/retry.sh 10 bash -c 'rm -rf "$RUNNER_TEMP/history" && git clone --quiet --bare --filter=blob:none --single-branch --branch main "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$RUNNER_TEMP/history"'
+      - name: The themes' pages
+        run: nix develop --command go run ./tools/sitethemes -history "$RUNNER_TEMP/history"
       # Built for the address the checks' server listens on, as the site's
       # links are absolute.
       - name: Build the site

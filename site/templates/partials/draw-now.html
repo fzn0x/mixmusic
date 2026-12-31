@@ -1,0 +1,17 @@
+{#- A drawing of a theme (#1625), for a theme's page: MixMusic's Now playing drawn in
+    HTML from the theme's own colours, faces and corners, which
+    tools/sitethemes writes in its page's front matter as CSS custom
+    properties, x.look and x.lyrics, and themes.css draws. The page sets x,
+    its page.extra, before it includes this. A picture: hidden from screen
+    readers. The songs are Kevin MacLeod's, the site's own music; the lyrics
+    are made up. #}
+<div class="draw draw-now draw-big" style="{{ x.look }}" aria-hidden="true">
+  <div class="draw-art"></div>
+  <div class="draw-now-side">
+    <p class="draw-now-title">Wallpaper</p>
+    <p class="draw-now-by">Kevin MacLeod</p>
+    <span class="draw-seek"><i></i></span>
+    <div class="draw-controls"><i class="draw-step"></i><span class="draw-play"></span><i class="draw-step is-next"></i></div>
+    <div class="draw-chips"><span class="draw-chip is-on">Lyrics</span><span class="draw-chip">Up next</span></div>
+  </div>
+</div>

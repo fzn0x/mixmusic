@@ -2,7 +2,8 @@
 // other languages (Urdu, read right to left, and Hindi), and some docs pages
 // of the kinds there are (an index, a long page of tables, one of code, one
 // of images), the page that opens invite links to rooms, the page of the
-// test builds, the nightly and the newest beta, and the F-Droid repository's.
+// test builds, the nightly and the newest beta, the F-Droid repository's,
+// and the Themes page and a theme's (#1625).
 export const pages = [
   { name: "home", path: "/" },
   { name: "home in Urdu", path: "/ur/" },
@@ -15,6 +16,8 @@ export const pages = [
   { name: "join a room", path: "/join/" },
   { name: "beta builds", path: "/beta/" },
   { name: "F-Droid", path: "/fdroid/" },
+  { name: "themes", path: "/themes/" },
+  { name: "a theme", path: "/themes/dracula/" },
 ];
 
 // The home page's languages besides English, as tools/sitefinish makes them

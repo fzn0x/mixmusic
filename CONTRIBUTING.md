@@ -774,6 +774,16 @@ they're built from changes on main:
   site check the Worker without deploying it, and keep the built site as
   their `site-cloudflare` artifact.
 
+Before Zola, [tools/sitethemes](tools/sitethemes) makes the pages of the
+[Themes page](https://mixmusic.functionx.dev/themes/): one for each theme of
+`builtin/themes` and `community/themes`, read as MixMusic reads them, so that a
+theme it refuses fails the build. Each is dated by the commit that added its
+`theme.json`, from git's history. The workflows check out one commit, so they
+clone main's history beside it, without its files' contents, and name it with
+`-history`. A change to a theme, or to the theme reader in `internal/addons`,
+deploys the site too. To build the site yourself:
+`go run ./tools/sitedocs && go run ./tools/sitethemes && zola --root site build`.
+
 After Zola, [tools/sitefinish](tools/sitefinish) finishes the site:
 
 - **The landing page in each language** of the README's translations, at

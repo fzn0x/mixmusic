@@ -9,9 +9,10 @@ import { languages } from "./pages.js";
 const bars = [
   { name: "home", path: "/", bar: ".appbar-inner" },
   { name: "docs", path: "/docs/", bar: ".topbar" },
+  { name: "Themes", path: "/themes/", bar: ".topbar" },
   ...languages.map((l) => ({ name: `home in ${l.tag}`, path: `/${l.dir}/`, bar: ".appbar-inner", chromium: true })),
 ];
-const widths = [480, 600, 700, 761, 800, 820, 860, 900, 960, 1000, 1080, 1100, 1280, 1440];
+const widths = [480, 600, 700, 761, 800, 820, 860, 900, 920, 940, 960, 980, 1000, 1080, 1100, 1280, 1440];
 
 for (const { name, path, bar, chromium } of bars) {
   test(`the ${name} page's top bar keeps its labels on one line inside it, at every width`, async ({ page, browserName }) => {
@@ -63,3 +64,21 @@ for (const { name, path, bar, chromium } of bars) {
     expect(bad).toEqual([]);
   });
 }
+
+// The docs' bar hides its nav below 980 px for its search field, which needs
+// script: without it the field doesn't show, and the nav stays, GitHub at the
+// bar's end.
+test("the docs' bar without script keeps its nav from 900 px", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.route("https://api.github.com/**", (route) => route.abort());
+  await page.goto("/docs/");
+  for (const width of [900, 940, 979]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(page.locator(".topbar-nav"), `the nav at ${width} px`).toBeVisible();
+    const right = await page.locator(".topbar-github").evaluate((el) => el.getBoundingClientRect().right);
+    expect(right, `GitHub's right edge at ${width} px`).toBeGreaterThan(width - 40);
+    expect(right, `GitHub's right edge at ${width} px`).toBeLessThanOrEqual(width);
+  }
+  await context.close();
+});

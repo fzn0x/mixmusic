@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{#- The Themes page, /themes/ (#1625): a card of every theme, built in or
+    the community's, each a drawing of MixMusic in its look, newest first.
+    Its pages are made by tools/sitethemes. themes.js searches, filters and
+    sorts the cards, and keeps what it shows in the address; without it, the
+    controls stay hidden and every card shows. #}
+
+{%- block title %}{{ section.title }} · MixMusic{% endblock title %}
+{%- block description %}{{ section.description }}{% endblock description %}
+{%- block meta %}
+  {%- set social_base = config.extra.canonical_url | trim_end(pat='/') %}
+  {%- set social_title = section.title ~ " · MixMusic" %}
+  {%- set social_description = section.description %}
+  {%- set social_url = social_base ~ current_path %}
+  {%- set social_kind = "website" %}
+  {% include "partials/social.html" %}
+{%- endblock meta %}
+{%- block head %}
+  <link rel="stylesheet" href="{{ get_url(path='themes.css') }}" />
+  <script src="{{ get_url(path='themes.js') }}" defer></script>
+{%- endblock head %}
+{%- block themes_current %} aria-current="page"{% endblock themes_current %}
+
+{%- block body %}
+  <main id="content" class="themes">
+    <header class="themes-head">
+      <h1>{{ section.title }}</h1>
+      <p class="themes-lead">Every theme of MixMusic: those it comes with and the community's, each drawn here in its own colours, typefaces and corners. Every theme works in every layout.</p>
+    </header>
+
+    <form class="themes-tools" role="search" aria-label="Themes" data-theme-tools hidden>
+      <div class="themes-field themes-search">
+        <label for="theme-q">Search</label>
+        <input id="theme-q" type="search" name="q" placeholder="A name, an author or a tag" autocomplete="off" spellcheck="false" />
+      </div>
+      <div class="themes-field">
+        <label for="theme-scheme">Look</label>
+        <select id="theme-scheme" name="scheme">
+          <option value="">Dark and light</option>
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+        </select>
+      </div>
+      <div class="themes-field">
+        <label for="theme-source">Made by</label>
+        <select id="theme-source" name="source">
+          <option value="">MixMusic and the community</option>
+          <option value="builtin">MixMusic, built in</option>
+          <option value="community">The community</option>
+        </select>
+      </div>
+      <div class="themes-field">
+        <label for="theme-tag">Tag</label>
+        <select id="theme-tag" name="tag">
+          <option value="">Any tag</option>
+        </select>
+      </div>
+      <div class="themes-field">
+        <label for="theme-sort">Sort</label>
+        <select id="theme-sort" name="sort">
+          <option value="newest">Newest first</option>
+          <option value="name">By name</option>
+        </select>
+      </div>
+    </form>
+
+    <p class="themes-count" role="status" data-theme-count></p>
+
+    <ul class="theme-grid" data-theme-grid>
+      {%- for p in section.pages %}
+      <li class="theme-card" data-name="{{ p.title }}" data-author="{{ p.extra.author }}" data-tags="{{ p.extra.tags_line }}" data-scheme="{{ p.extra.scheme }}" data-source="{% if p.extra.builtin %}builtin{% else %}community{% endif %}" data-date="{{ p.extra.added }}">
+        <h2 class="theme-card-name"><a href="{{ p.permalink | safe }}">{{ p.title }}</a></h2>
+        {#- A drawing of Home in the theme: a picture, hidden from screen readers. #}
+        <div class="draw draw-home" style="{{ p.extra.look }}" aria-hidden="true">
+          <div class="draw-window">
+            <div class="draw-rail">
+              <i class="draw-mark"></i>
+              <i class="draw-nav is-on"></i>
+              <i class="draw-nav"></i>
+              <i class="draw-nav"></i>
+              <i class="draw-nav"></i>
+            </div>
+            <div class="draw-page">
+              <p class="draw-hello">Good evening</p>
+              <div class="draw-tiles">
+                <span class="draw-tile t1">Liked</span>
+                <span class="draw-tile t2">Focus</span>
+                <span class="draw-tile t3">Weekend</span>
+                <span class="draw-tile t4">Daily mix</span>
+              </div>
+            </div>
+          </div>
+          <div class="draw-bar">
+            <i class="draw-cover t1"></i>
+            <span class="draw-song"><b>Wallpaper</b><span>Kevin MacLeod</span></span>
+            <span class="draw-play"></span>
+            <span class="draw-seek"><i></i></span>
+          </div>
+        </div>
+        <p class="theme-card-by">by {{ p.extra.author }}</p>
+        <ul class="theme-card-facts" aria-label="What it is">
+          <li>{% if p.extra.scheme == "light" %}Light{% else %}Dark{% endif %}</li>
+          <li>{% if p.extra.builtin %}Built in{% else %}Community{% endif %}</li>
+          {%- for tag in p.extra.tags %}
+          <li>{{ tag }}</li>
+          {%- endfor %}
+        </ul>
+      </li>
+      {%- endfor %}
+    </ul>
+
+    <div class="themes-empty" data-theme-empty hidden>
+      <p>No theme matches.</p>
+      <button class="btn btn-tonal" type="button" data-theme-clear>Clear the search and filters</button>
+    </div>
+
+    {% include "partials/make-theme.html" %}
+  </main>
+{%- endblock body %}

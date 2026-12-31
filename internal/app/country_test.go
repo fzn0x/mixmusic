@@ -116,7 +116,8 @@ func TestSongsLookedForHere(t *testing.T) {
 	}{
 		{"a match", func() { a.matcher.Match(ctx, media.Track{ID: "sp:song", Source: media.SourceSpotify, Title: "Song"}) }, twice},
 		{"an import", func() { a.importServices().Search.Search(ctx, "Song", youtube.FilterSongs) }, twice[:2]},
-		{"a song's video", func() { a.youtube.VideoOf(ctx, song) }, twice},
+		// and its title alone, where neither has its video (#1892).
+		{"a song's video", func() { a.youtube.VideoOf(ctx, song) }, append(slices.Clone(twice), nil, "JP")},
 	} {
 		mu.Lock()
 		gl = nil

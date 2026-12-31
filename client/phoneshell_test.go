@@ -499,8 +499,8 @@ func TestPagesKeepTheirOwnPlace(t *testing.T) {
 // TestPhoneTabsTold reads the phone's bar as screen readers get it, on Home
 // and once Library is chosen: the tab chosen, and no other, is told. On a
 // phone they are buttons, one of them selected, in no list that would be a
-// stop without a name: MyGo never tells Android which of its tabs is
-// (egoist/mygo#4616). In a computer's narrow window they are a list's tabs.
+// stop without a name: MyGo never told Android which of its tabs is,
+// up to its beta.17 (egoist/mygo#4616). In a computer's narrow window they are a list's tabs.
 func TestPhoneTabsTold(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
 	for _, phone := range []bool{true, false} {

@@ -711,8 +711,11 @@ new place, a selection's tick; the sleep timer set, from its menu, a
 track's or a command, plays success. iPads have no haptics, and computers
 play nothing (`tick`).
 
-Rows and tiles that drag to reorder take a finger at once in MyGo, so a
-swipe from one moved it instead of scrolling (#1253, #1257). On a phone
+Rows and tiles that drag to reorder took a finger at once in MyGo, up to its
+beta.17, so a swipe from one moved it instead of scrolling (#1253, #1257). Since
+then one held still drags them, but a grip is for nothing else: in Edit home, Edit
+tabs and the editors of the window's items it moves its row at once, itself
+(`gripRow`, `gripdrag.go`). On a phone
 or a tablet their words are a face (`dragFace`, `queueWords` for Up next):
 a button that takes the tap, so that a swipe from it scrolls, as one from
 a button does, and a finger held still on it lifts the row, as Android's
@@ -1096,7 +1099,9 @@ tabs. So `readerWent` scrolls for it as for TalkBack, told by the module's Swift
 (`internal/phoneaccess/swift`), and `roomsPast` finds what scrolls to what lies
 wholly out of view, as VoiceOver's rotor may jump there. The Swift also adds two
 methods to the class of MyGo's view, through the Objective-C runtime, and each
-only while MyGo has none:
+only while MyGo has none. MyGo's beta.20 has both, so that neither is added on iOS
+18 and later, and the Swift only hears from MyGo's hit test where a finger touched
+(`hears`):
 
 - `accessibilityHitTest(_:event:)`, from iOS 18 on, answers a touch with the
   element on top. VoiceOver took the first element at a point, which is the page,

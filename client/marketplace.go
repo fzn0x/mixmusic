@@ -174,7 +174,16 @@ func (s *shell) marketCard(kind addons.Kind, e addons.Entry, baseURL string) ui.
 	// and what it is.
 	card.Role(ui.RoleGroup).Label(e.Name).Focusable()
 	if kind == addons.KindTheme {
-		card.Description(marketAbout(e, has))
+		state := marketNotInstalled
+		switch {
+		case outdated:
+			state = marketOutdated
+		case has && s.prefs.Get().ActiveTheme(s.look.Get().systemDark) == e.ID:
+			state = marketWorn
+		case has:
+			state = marketInstalledNow
+		}
+		card.Description(marketAbout(e, state))
 	}
 	if e.Description != "" {
 		card.Description(e.Description)

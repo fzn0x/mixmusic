@@ -7,6 +7,7 @@ package main
 // it: its licence, and what it is based on and its page, with links.
 
 import (
+	"fmt"
 	"image/color"
 
 	"github.com/egoist/mygo/style"
@@ -20,15 +21,21 @@ import (
 
 // entryTheme is the theme a registry's entry tells of, to draw it. The faces,
 // corners and lyrics a registry writes, which may be anybody's, are checked as
-// a theme's own are: what doesn't hold is left out, for MixMusic's own.
+// a theme's own are, each alone: what doesn't hold is left out, for
+// MixMusic's own, and the rest stays.
 func entryTheme(e addons.Entry) addons.Theme {
 	th := addons.Theme{ID: e.ID, Name: e.Name, Version: e.Version, Author: e.Author, Description: e.Description,
-		Scheme: e.Scheme, Colors: e.Colors, Radius: e.Radius}
-	if e.Fonts != nil {
-		th.Fonts = *e.Fonts
+		Scheme: e.Scheme, Colors: e.Colors}
+	if f := e.Fonts; f != nil {
+		if addons.ValidFonts(f.Body) {
+			th.Fonts.Body = f.Body
+		}
+		if addons.ValidFonts(f.Display) {
+			th.Fonts.Display = f.Display
+		}
 	}
-	if th.Validate() != nil {
-		th.Fonts, th.Radius = addons.Fonts{}, ""
+	if addons.ValidLength(e.Radius) {
+		th.Radius = e.Radius
 	}
 	if e.Lyrics != nil && e.Lyrics.Validate() == nil {
 		l := *e.Lyrics
@@ -37,17 +44,24 @@ func entryTheme(e addons.Entry) addons.Theme {
 	return th
 }
 
-// entryLook is the look of th, a theme of the registry, made once for each of
-// its versions in the layout design and the contrast chosen: a look lists the
-// system's fonts, which takes a while, and the cards show in every frame.
+// entryLook is the look of th, a theme of the registry, in the layout design
+// chosen, made once for what it tells: a look lists the system's fonts, which
+// takes a while, and the cards show in every frame. A drawing keeps the
+// theme's own colours in the high contrast form too: it is a picture of the
+// theme, and the card's words take the form's.
 func (s *shell) entryLook(th addons.Theme) *look {
-	key := th.ID + "\x00" + th.Version + "\x00" + string(s.set.Layout)
-	if s.entryLooks == nil || s.entryStrong != s.lk.strong {
-		s.entryLooks, s.entryStrong = map[string]*look{}, s.lk.strong
+	lyrics := ""
+	if th.Lyrics != nil {
+		lyrics = fmt.Sprintf("%+v", *th.Lyrics)
+	}
+	key := fmt.Sprint(th.ID, th.Version, th.Scheme, th.Colors, th.Fonts, th.Radius, lyrics, s.set.Layout)
+	// A registry another answer replaced, or many versions: made again.
+	if s.entryLooks == nil || len(s.entryLooks) > 256 {
+		s.entryLooks = map[string]*look{}
 	}
 	tk, ok := s.entryLooks[key]
 	if !ok {
-		l := newLook(settings.Settings{Appearance: settings.Appearance{Theme: th.ID, FontScale: 1, Layout: s.set.Layout, Contrast: s.worn().Contrast}}, []addons.Theme{th}, false, "", colorfile.Colors{})
+		l := newLook(settings.Settings{Appearance: settings.Appearance{Theme: th.ID, FontScale: 1, Layout: s.set.Layout, Contrast: settings.ContrastNormal}}, []addons.Theme{th}, false, "", colorfile.Colors{})
 		tk = &l
 		s.entryLooks[key] = tk
 	}
@@ -58,11 +72,12 @@ func (s *shell) entryLook(th addons.Theme) *look {
 func (s *shell) marketDrawing(th addons.Theme) {
 	tk := s.entryLook(th)
 	st := lyricStyles[0]
-	if th.Lyrics != nil {
-		st = themeLyricStyle(th)
+	if len(tk.themeLyrics) > 0 {
+		st = tk.themeLyrics[0]
 	}
 	corner := min(tk.radiusSm, 8)
-	ui.Column().Key("drawing").Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(tk.bg)).Children(func() {
+	// A picture: the card's name and what it tells are read, not its words.
+	ui.Column().Key("drawing").AccessHidden(true).Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(tk.bg)).Children(func() {
 		ui.Row().Style(style.Grow(1), style.Width(style.Fill)).Children(func() {
 			ui.Column().Style(style.Width(30), style.Height(style.Fill), style.Background(tk.surface), style.Padding(10, 0, 0, 0), style.Gap(7), style.Align(style.Center)).Children(func() {
 				ui.Box().Style(style.Width(10), style.Height(10), style.Radius(5), style.Background(tk.accent))
@@ -92,14 +107,19 @@ func (s *shell) marketDrawing(th addons.Theme) {
 	})
 }
 
+// The states a theme's card reads out (marketAbout).
+const (
+	marketNotInstalled = "none"
+	marketInstalledNow = "installed"
+	marketOutdated     = "outdated"
+	marketWorn         = "worn"
+)
+
 // marketAbout is what screen readers read of a theme's card after its name:
-// dark or light, by whom, and whether it is installed.
-func marketAbout(e addons.Entry, installed bool) string {
-	has := "no"
-	if installed {
-		has = "yes"
-	}
-	return locales.MarketplaceCardAbout(e.Scheme, e.Author, has)
+// dark or light, by whom, and its state: installed, with an update, worn, or
+// none.
+func marketAbout(e addons.Entry, state string) string {
+	return locales.MarketplaceCardAbout(e.Scheme, e.Author, state)
 }
 
 // marketCredits shows a theme's licence, what it is based on and its page,
@@ -116,7 +136,9 @@ func (s *shell) marketCredits(e addons.Entry) {
 		}))
 	}
 	if e.Homepage != "" {
-		small(s.linkOf(locales.MarketplaceHomepage(), e.Homepage))
+		// In a rich text as the based-on link is, which keeps a link's
+		// colour.
+		small(s.linkedText(func() { s.linkOf(locales.MarketplaceHomepage(), e.Homepage) }))
 	}
 }
 
@@ -125,6 +147,11 @@ func (s *shell) marketCredits(e addons.Entry) {
 // before, Left and Right swapped in a language read right to left, Home and End to the first and the last. They move from a card that
 // has the focus itself; Tab goes on into its buttons.
 func (s *shell) marketArrows(cards []ui.Element) {
+	// A TV's remote has no Tab: its arrows walk the window as Tab does, into
+	// each card's buttons (tvremote.go).
+	if television() {
+		return
+	}
 	for i, card := range cards {
 		card.OnKey(func(ev ui.KeyEvent) bool {
 			if ev.Mods != 0 || !card.Focused() {

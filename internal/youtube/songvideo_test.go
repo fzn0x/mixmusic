@@ -236,6 +236,19 @@ func TestMatchTitleInTwoScripts(t *testing.T) {
 		{"Whiplash", "Whiplash 직캠", false},
 		{"Whiplash", "Whiplash (日本語ver.)", false},
 		{"Whiplash", "Whiplash 안무 영상", false},
+		{"Whiplash", "Whiplash 라이브클립", false},
+		{"Whiplash", "Whiplash 댄스", false},
+		{"Whiplash", "Whiplash ティザー", false},
+		{"Whiplash", "Whiplash 歌词", false},
+		{"Lemon", "Lemon カラオケ", false},
+		{"밤편지", "밤편지 (Dance Video)", false},
+		{"밤편지", "밤편지 (Choreography Video)", false},
+		// A translation that ends with such a word is one, and a word that
+		// holds one in its middle isn't one.
+		{"살아가는 이유", "살아가는 이유 (Reason To Live)", true},
+		{"만세", "만세 (Long Live)", true},
+		{"센터 스테이지", "센터 스테이지 (Center Stage)", true},
+		{"Nagasaki", "나가사키 (Nagasaki)", true},
 	} {
 		if got := sameTitle(titleWords(c.a, nil), titleWords(c.b, nil)); got != c.want {
 			t.Errorf("%q and %q name one song: %v", c.a, c.b, got)
@@ -262,7 +275,7 @@ func TestVideoOfAnEpisode(t *testing.T) {
 	song := media.Track{ID: "yt:7Jan-2W-IdY", Title: "Whiplash", Artists: []media.Ref{{Name: "aespa"}}, DurationMs: 184000}
 	for _, c := range []struct {
 		name, length, artist string
-		show, fails          bool
+		show, fails, other   bool
 		want                 bool
 	}{
 		{name: "of the song's length", length: "3:11", artist: "aespa", want: true},
@@ -272,6 +285,8 @@ func TestVideoOfAnEpisode(t *testing.T) {
 		{name: "of a show", length: "3:11", artist: "aespa", show: true},
 		// The search the other way round is made all the same.
 		{name: "whose queue doesn't come", length: "3:11", artist: "aespa", fails: true},
+		// Another episode in the other search isn't asked about: one a lookup.
+		{name: "a cut, and another episode", length: "1:30", artist: "aespa", other: true},
 	} {
 		var searched []string
 		var asked []string
@@ -287,6 +302,9 @@ func TestVideoOfAnEpisode(t *testing.T) {
 			case body.Query != "":
 				searched = append(searched, body.Query)
 				answer := bytes.ReplaceAll(answers[body.Query], []byte(`"text":"aespa"`), []byte(`"text":"`+c.artist+`"`))
+				if c.other && body.Query == "aespa Whiplash" {
+					answer = bytes.ReplaceAll(answer, []byte("jWQx2f-CErU"), []byte("zzzzzzzzzzz"))
+				}
 				if c.show { // the episode's byline, past its date, names a show
 					at := bytes.Index(answer, []byte(`"text":"Oct 21, 2024"`))
 					if at < 0 {

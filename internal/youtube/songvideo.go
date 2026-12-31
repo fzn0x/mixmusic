@@ -223,8 +223,9 @@ var videoNoise = map[string]bool{
 // sameTitle reports whether a and b, the words of two titles (titleWords), name
 // the same song: they are the same words, or one title names it in two scripts,
 // as "뚜두뚜두 (DDU-DU DDU-DU)" does, and the other's words are those it has in
-// one of them (#1875). The other half may not name a version or a kind of
-// video, as "밤편지 (Live)" or "Whiplash 라이브" do (versionWords).
+// one of them (#1875). The other half may not open with a word of a version or
+// of a kind of video, as "밤편지 (Live)" or "Whiplash 라이브" do (versionWords):
+// one that ends with it, as "살아가는 이유 (Reason To Live)", is a translation.
 func sameTitle(a, b []string) bool {
 	if slices.Equal(a, b) {
 		return true
@@ -232,7 +233,7 @@ func sameTitle(a, b []string) bool {
 	for _, two := range [][2][]string{{a, b}, {b, a}} {
 		halves := scriptHalves(two[0])
 		for i, half := range halves {
-			if slices.Equal(half, two[1]) && !slices.ContainsFunc(halves[1-i], versionWord) {
+			if slices.Equal(half, two[1]) && !versionWord(halves[1-i][0]) {
 				return true
 			}
 		}
@@ -246,19 +247,25 @@ func sameTitle(a, b []string) bool {
 var versionWords = []string{
 	"live", "remix", "mix", "ver", "version", "acoustic", "lyric", "lyrics", "cover", "karaoke",
 	"inst", "instrumental", "sped", "slowed", "practice", "performance", "clip", "stage", "teaser",
-	"edit", "demo", "unplugged", "english", "japanese", "chinese", "korean",
-	"라이브", "커버", "가사", "안무", "무대", "직캠", "리믹스", "버전", "어쿠스틱", "반주", "티저",
-	"ライブ", "歌詞", "カバー", "リミックス", "バージョン", "中字", "現場", "现场", "伴奏", "翻唱", "版",
+	"edit", "demo", "unplugged", "english", "japanese", "chinese", "korean", "dance", "choreography",
+	"라이브", "커버", "가사", "안무", "무대", "직캠", "리믹스", "버전", "어쿠스틱", "반주", "티저", "댄스",
+	"ライブ", "歌詞", "カバー", "リミックス", "バージョン", "ダンス", "ティザー", "カラオケ",
+	"中字", "歌词", "現場", "现场", "伴奏", "翻唱", "版",
 	"кавер", "ремикс", "версия", "лайв", "живое",
 }
 
 // versionWord reports whether w, a word of a title, names a version or a kind of
-// video (versionWords): a Latin one as the whole word, or in a word of
-// another script, as "日本語ver"; another as a part of it, as Korean joins words.
+// video (versionWords): a Latin one as the whole word, or in a word of another
+// script, as "日本語ver"; another as the word, or as its start or its end, as
+// Korean joins words, "라이브클립": not in its middle, as "나가사키" has "가사".
 func versionWord(w string) bool {
 	for _, v := range versionWords {
 		switch {
-		case !latinWord(v), !latinWord(w):
+		case !latinWord(v):
+			if strings.HasPrefix(w, v) || strings.HasSuffix(w, v) {
+				return true
+			}
+		case !latinWord(w):
 			if strings.Contains(w, v) {
 				return true
 			}

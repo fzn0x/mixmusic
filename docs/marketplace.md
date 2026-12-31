@@ -33,6 +33,10 @@ description, a theme's card tells its license, what it is based on and its
 own page, with links. Screen readers read a theme's card as one: its name,
 whether it's dark or light, who made it, and whether it's installed.
 
+Each card is a stop of <kbd>Tab</kbd>: the arrows move from card to card, and
+<kbd>Home</kbd> and <kbd>End</kbd> to the first and the last; <kbd>Tab</kbd>
+goes on into the card's buttons.
+
 ![The marketplace's themes: the Themes and Plugins pivots, "Made by the community, reviewed in the open", and the cards of Neon Nights and Paper Mint, each with its tile colours, its version and author, a line on what it is, and Install](shots/marketplace.webp)
 
 ## Search, filter and sort

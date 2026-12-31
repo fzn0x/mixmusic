@@ -12,7 +12,13 @@ your-theme/
 
 ## Make one
 
-The quickest start is the look you wear:
+To make one without a text editor, the website's
+[Make a theme](https://mixmusic.functionx.dev/make-a-theme/) page starts from
+any theme, draws MixMusic in it as you change its colours, typefaces and
+corners, tells the contrast of each pair, and gives you its folder as a zip,
+or the whole theme as a link. Nothing you make there leaves your browser.
+
+The quickest start in MixMusic is the look you wear:
 [save it as a theme](look-and-feel.md#save-your-look-as-a-theme), and change
 the `theme.json` MixMusic writes, whose `id` starts with `my-`. Or start from
 another theme:

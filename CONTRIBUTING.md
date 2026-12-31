@@ -777,7 +777,9 @@ they're built from changes on main:
 Before Zola, [tools/sitethemes](tools/sitethemes) makes the pages of the
 [Themes page](https://mixmusic.functionx.dev/themes/): one for each theme of
 `builtin/themes` and `community/themes`, read as MixMusic reads them, so that a
-theme it refuses fails the build. Each is dated by the commit that added its
+theme it refuses fails the build, and `site/data/themes.json`, each theme's look,
+which the [Make a theme](https://mixmusic.functionx.dev/make-a-theme/) page starts
+from. Each is dated by the commit that added its
 `theme.json`, from git's history. The workflows check out one commit, so they
 clone main's history beside it, without its files' contents, and name it with
 `-history`. A change to a theme, or to the theme reader in `internal/addons`,

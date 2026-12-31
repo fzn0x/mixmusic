@@ -23,7 +23,7 @@ func TestRestHandsBack(t *testing.T) {
 	runtime.KeepAlive(freed)
 	freed = nil
 
-	Rest()
+	Rest(true)
 
 	var after runtime.MemStats
 	runtime.ReadMemStats(&after)
@@ -43,7 +43,7 @@ func TestRestTrimsWorkingSet(t *testing.T) {
 	held := touched(64 << 20)
 	resident, _, _ := processMemory()
 
-	Rest()
+	Rest(true)
 
 	now, _, _ := processMemory()
 	runtime.KeepAlive(held)

@@ -93,7 +93,7 @@
           <thead><tr><th scope="col">Colour</th><th scope="col">Value</th></tr></thead>
           <tbody>
             {%- for c in x.colors %}
-            <tr><th scope="row"><span class="swatch" style="background: {{ c.value }}" aria-hidden="true"></span>{{ c.name }}</th><td><code>{{ c.value }}</code></td></tr>
+            <tr><th scope="row"><span class="swatch" style="background: {{ c.swatch }}" aria-hidden="true"></span>{{ c.name }}</th><td><code>{{ c.value }}</code></td></tr>
             {%- endfor %}
           </tbody>
         </table>

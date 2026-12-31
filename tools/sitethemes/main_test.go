@@ -148,13 +148,54 @@ func TestPages(t *testing.T) {
 	}
 }
 
+// TestFontsQuotedAgain sets each family of a font list in quotes of its own,
+// and a generic one bare, so that a quote left open in theme.json, which
+// MixMusic's reader accepts, can't swallow the declarations after it.
+func TestFontsQuotedAgain(t *testing.T) {
+	for in, want := range map[string]string{
+		"'Foo Sans, sans-serif":                      "'Foo Sans', sans-serif",
+		`"Segoe UI Variable", 'Segoe UI', System-UI`: "'Segoe UI Variable', 'Segoe UI', system-ui",
+		"Georgia": "'Georgia'",
+		"' , '":   face,
+	} {
+		if got := fontList(in); got != want {
+			t.Errorf("fontList(%q) = %q, want %q", in, got, want)
+		}
+	}
+	got := look(addons.Theme{Colors: map[string]string{}, Fonts: addons.Fonts{Body: "'Foo Sans, sans-serif", Display: "Bar"}, Radius: "4px"})
+	if !strings.HasSuffix(got, "; --f-body: 'Foo Sans', sans-serif; --f-display: 'Bar'; --radius: 4px") {
+		t.Errorf("look ends %q", got[strings.Index(got, "--f-body"):])
+	}
+}
+
+// TestSwatches shows a see-through colour as it is over the theme's ground,
+// as its contrast is measured, and an ink over the ground it is read on.
+func TestSwatches(t *testing.T) {
+	th := addons.Theme{Colors: map[string]string{"bg": "#000000", "surface-2": "rgba(255, 255, 255, 0.5)", "text": "#ffffff", "text-muted": "rgba(255, 255, 255, 0.5)"}}
+	for _, c := range []struct {
+		key  string
+		on   []string
+		want string
+	}{
+		{"bg", nil, "#000000"},
+		{"text", nil, "#ffffff"},
+		{"surface-2", nil, "#808080"},
+		{"text-muted", []string{"surface-2"}, "#c0c0c0"},
+	} {
+		if got := swatch(th, c.key, c.on...); got != c.want {
+			t.Errorf("swatch(%s on %v) = %s, want %s", c.key, c.on, got, c.want)
+		}
+	}
+}
+
 // TestRefuses fails the build on a theme MixMusic's reader refuses, or whose
 // facts or folder are wrong, and names it.
 func TestRefuses(t *testing.T) {
 	for _, c := range []struct {
 		name, id, folder, more, says string
 	}{
-		{"a colour", "bad", "bad", `, "radius": "12px; color: red"`, "radius must be a length"},
+		{"the corners", "bad", "bad", `, "radius": "12px; color: red"`, "radius must be a length"},
+		{"a colour", "bad", "bad", `, "colors": {"bg": "red; x: y"}`, "colors.bg must be a color"},
 		{"a fact", "bad", "bad", `, "tags": ["loud"]`, `tag "loud" is unknown`},
 		{"the lyrics", "bad", "bad", `, "lyrics": {"weight": 50}`, "lyrics.weight"},
 		{"the folder", "bad", "other", ``, "the folder must be named after the id, bad"},
@@ -205,9 +246,11 @@ func TestLyrics(t *testing.T) {
 			// Spotlight's fade 0.58 and blur 10.
 			"--l-later: 0.5", "--l-o-p1: 0.51", "--l-b-p1: 0", "--l-o-m1: 0.418", "--l-b-m1: 1.9", "--l-o-p2: 0.418", "--l-o-m2: 0.302", "--l-b-m2: 4.2"}},
 		{"its own", `{"font": "Georgia, serif", "weight": 400, "size": 2, "lineHeight": 1.4, "sung": "#ffd0e8", "unsung": "#ffe0f0", "fade": 0.4, "blur": 0, "glow": 6, "cover": 0, "ground": 0.8}`,
-			[]string{"--l-font: Georgia, serif", "--l-weight: 400", "--l-size: 2", "--l-leading: 1.4", "--l-sung: #ffd0e8", "--l-rest: #ffe0f0", "--l-glow: 6", "--l-cover: 0", "--l-shade: 0.8",
+			[]string{"--l-font: 'Georgia', serif", "--l-weight: 400", "--l-size: 2", "--l-leading: 1.4", "--l-sung: #ffd0e8", "--l-rest: #ffe0f0", "--l-glow: 6", "--l-cover: 0", "--l-shade: 0.8",
 				// As faint as the next line, of the fade 0.4.
 				"--l-later: 0.352", "--l-o-p1: 0.352", "--l-b-m2: 0"}},
+		// A duet's colour needs a darker shade than white does.
+		{"a singer's colour", `{"singers": {"first": "#ff8ac0"}}`, []string{"--l-sung: #ffffff"}},
 		{"too dark to sing in", `{"sung": "#202020"}`, []string{"--l-sung: #ffffff", "--l-rest: #ffffff", "--l-shade: 0.64"}},
 		{"sung, and the rest in it", `{"sung": "#ffd0e8"}`, []string{"--l-sung: #ffd0e8", "--l-rest: #ffd0e8"}},
 		// A light pink sung reads on a white cover only under a darker shade.
@@ -227,7 +270,7 @@ func TestLyrics(t *testing.T) {
 				t.Errorf("%s: %q has no %q", c.name, got, w)
 			}
 		}
-		if c.name == "a shade too light for the colour sung" {
+		if c.name == "a shade too light for the colour sung" || c.name == "a singer's colour" {
 			g, _ := strconv.ParseFloat(regexp.MustCompile(`--l-shade: ([\d.]+)`).FindStringSubmatch(got)[1], 64)
 			if g <= 0.64 {
 				t.Errorf("%s: shade %v, want darker than the 0.64 asked, for #ff8ac0 to read", c.name, g)

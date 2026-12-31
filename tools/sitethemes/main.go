@@ -232,19 +232,64 @@ func page(t theme) string {
 		b.WriteString("\n[[extra.colors]]\n")
 		line("name", tomlString(key))
 		line("value", tomlString(t.Colors[key]))
+		line("swatch", tomlString(swatch(t.Theme, key)))
 	}
 	for _, p := range t.Pairs() {
 		b.WriteString("\n[[extra.pairs]]\n")
 		line("ink", tomlString(p.Ink))
 		line("ground", tomlString(p.Ground))
-		line("ink_value", tomlString(t.Colors[p.Ink]))
-		line("ground_value", tomlString(t.Colors[p.Ground]))
+		line("ink_value", tomlString(swatch(t.Theme, p.Ink, p.Ground)))
+		line("ground_value", tomlString(swatch(t.Theme, p.Ground)))
 		line("ratio", tomlString(strconv.FormatFloat(p.Ratio, 'f', 2, 64)))
 		line("reads", strconv.FormatBool(p.Reads()))
 	}
 	b.WriteString("+++\n")
 	return b.String()
 }
+
+// swatch is the colour key of t as MixMusic shows it, and as its contrast is
+// measured: over the colours on, from the nearest, then over bg, opaque, as
+// the window's ground is. A see-through colour shows as it is on the theme's
+// ground, not on the site's.
+func swatch(t addons.Theme, key string, on ...string) string {
+	bg, _ := colors.Parse(t.Colors["bg"])
+	bg.A = 255
+	under := bg
+	for i := len(on) - 1; i >= 0; i-- {
+		if c, ok := colors.Parse(t.Colors[on[i]]); ok {
+			under = colors.Over(c, under)
+		}
+	}
+	c, ok := colors.Parse(t.Colors[key])
+	if !ok {
+		return t.Colors[key]
+	}
+	return addons.Hex(colors.Over(c, under))
+}
+
+// fontList is a font-family list as the drawings set it: each family of
+// stack, which addons accepted, quoted again, so that a quote left open can't
+// run into the declarations after it. A generic family stays bare.
+func fontList(stack string) string {
+	var out []string
+	for _, name := range strings.Split(stack, ",") {
+		name = strings.TrimSpace(strings.NewReplacer(`"`, "", "'", "").Replace(name))
+		switch {
+		case name == "":
+		case slices.Contains(generic, strings.ToLower(name)):
+			out = append(out, strings.ToLower(name))
+		default:
+			out = append(out, "'"+name+"'")
+		}
+	}
+	if len(out) == 0 {
+		return face
+	}
+	return strings.Join(out, ", ")
+}
+
+// generic are CSS's generic font families, which a list names bare.
+var generic = []string{"serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "ui-serif", "ui-sans-serif", "ui-monospace", "ui-rounded", "math", "emoji", "fangsong"}
 
 // look is the style a drawing of t takes: CSS custom properties of its
 // colours, as --c-<name>, its faces and its corners. Each value is one
@@ -254,12 +299,13 @@ func look(t addons.Theme) string {
 	for _, key := range addons.ColorKeys {
 		decls = append(decls, "--c-"+key+": "+t.Colors[key])
 	}
-	body, display := t.Fonts.Body, t.Fonts.Display
-	if body == "" {
-		body = face
+	body, display := face, ""
+	if t.Fonts.Body != "" {
+		body = fontList(t.Fonts.Body)
 	}
-	if display == "" {
-		display = body
+	display = body
+	if t.Fonts.Display != "" {
+		display = fontList(t.Fonts.Display)
 	}
 	radius := t.Radius
 	if radius == "" {
@@ -301,7 +347,7 @@ func lyrics(t addons.Theme) string {
 	size, leading := spotlight.size, spotlight.leading
 	dim, blur, glow, cover := spotlight.dim, spotlight.blur, 0.0, spotlight.cover
 	if l.Font != "" {
-		font = l.Font
+		font = fontList(l.Font)
 	}
 	if l.Weight != 0 {
 		weight = int(addons.LyricsWeight.Clamp(float64(l.Weight)))
@@ -326,6 +372,15 @@ func lyrics(t addons.Theme) string {
 	if c, ok := colors.Parse(l.Sung); l.Sung != "" && ok && addons.Reads(c, addons.LyricsGround.Max) {
 		sung = l.Sung
 		inks = append(inks, c)
+	}
+	// A duet's singers' colours, which the drawing doesn't show, need the
+	// shade too, as in the app.
+	if sg := l.Singers; sg != nil {
+		for _, s := range []string{sg.First, sg.Second, sg.Together} {
+			if c, ok := colors.Parse(s); s != "" && ok && addons.Reads(c, addons.LyricsGround.Max) {
+				inks = append(inks, c)
+			}
+		}
 	}
 	rest := sung
 	if _, ok := colors.Parse(l.Unsung); l.Unsung != "" && ok {

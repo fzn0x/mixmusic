@@ -70,8 +70,13 @@ const pairsKept = 1000
 
 // pairsRule is how pairs are looked for now, counted up by each change that
 // finds more: that there is none, as a rule before found, is looked up again
-// rather than kept (#1855).
-const pairsRule = 1
+// rather than kept (#1855; 2, titles in two scripts and videos listed as
+// episodes, #1875).
+const pairsRule = 2
+
+// PairsRule is pairsRule, for the tests of the windows, which write the files
+// that keep the pairs.
+const PairsRule = pairsRule
 
 // keptPair is a song's music video, or a music video's song (videosong.go), as
 // the file keeps it.

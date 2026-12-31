@@ -43,7 +43,7 @@ func pairShellWith(t *testing.T, svc func(a *app.App) player.Services, found map
 	t.Helper()
 	songs, videos := map[string]any{}, map[string]any{}
 	for id, other := range found {
-		kept := map[string]any{"at": time.Now().Unix(), "rule": 1}
+		kept := map[string]any{"at": time.Now().Unix(), "rule": app.PairsRule}
 		switch {
 		case other == nil:
 		case other.Video:
@@ -150,7 +150,7 @@ func TestSongOrVideoNone(t *testing.T) {
 	song, video := songAndVideo()
 	s, tt := swapShell(t, song, map[string]*media.Track{song.ID: nil})
 	click(t, s, tt, "video")
-	until(t, s, tt, "the notice", func() bool { return tt.HasText("YouTube Music has no official video of this song") })
+	until(t, s, tt, "the notice", func() bool { return tt.HasText("No official video of this song was found") })
 	switchOn(t, s, tt, "song")
 	if s.svc.Preferences.Get().MusicVideos {
 		t.Error("a song without a video turned the setting on")
@@ -422,7 +422,7 @@ func TestSongOrVideoLooksSeek(t *testing.T) {
 	answer()
 	drain(s)
 	tt.Frame()
-	if !tt.HasText("YouTube Music has no official video of this song") {
+	if !tt.HasText("No official video of this song was found") {
 		t.Errorf("no notice: %q", tt.Texts())
 	}
 	tt.MoveTo(pt(bar.X+bar.W*0.75, y))

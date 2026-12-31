@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "Βασισμένο στο {theme} από {author}",
   "marketplaceBuiltIn": "ενσωματωμένο",
   "marketplaceByAuthor": "{version} · από {author}",
-  "marketplaceCardAbout": "{scheme, select, light {Φωτεινό θέμα} dark {Σκοτεινό θέμα} other {Θέμα}} από {author}{installed, select, yes {, εγκατεστημένο} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {Φωτεινό θέμα} dark {Σκοτεινό θέμα} other {Θέμα}} από {author}{state, select, installed {, εγκατεστημένο} outdated {, εγκατεστημένο, με ενημέρωση} worn {, σε χρήση} other {}}",
   "marketplaceClearSearch": "Εκκαθάριση αναζήτησης και φίλτρων",
   "marketplaceCommunity": "Φτιαγμένο από την κοινότητα, με δημόσιο έλεγχο. {link}.",
   "marketplaceDark": "Σκοτεινά",

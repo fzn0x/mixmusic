@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "ផ្អែកលើ {theme} ដោយ {author}",
   "marketplaceBuiltIn": "មានស្រាប់",
   "marketplaceByAuthor": "{version} · ដោយ {author}",
-  "marketplaceCardAbout": "{scheme, select, light {រចនាប័ទ្មភ្លឺ} dark {រចនាប័ទ្មងងឹត} other {រចនាប័ទ្ម}} ដោយ {author}{installed, select, yes { បានដំឡើង} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {រចនាប័ទ្មភ្លឺ} dark {រចនាប័ទ្មងងឹត} other {រចនាប័ទ្ម}} ដោយ {author}{state, select, installed { បានដំឡើង} outdated { បានដំឡើង មានបច្ចុប្បន្នភាព} worn { កំពុងប្រើ} other {}}",
   "marketplaceClearSearch": "សម្អាតការស្វែងរក និងតម្រង",
   "marketplaceCommunity": "បង្កើតដោយសហគមន៍ ពិនិត្យដោយចំហ។ {link}។",
   "marketplaceDark": "ងងឹត",

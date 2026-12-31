@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "Temelji se na {theme}, autor: {author}",
   "marketplaceBuiltIn": "ugrađeno",
   "marketplaceByAuthor": "{version} · autor: {author}",
-  "marketplaceCardAbout": "{scheme, select, light {Svijetla tema} dark {Tamna tema} other {Tema}}, autor: {author}{installed, select, yes {, instalirana} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {Svijetla tema} dark {Tamna tema} other {Tema}}, autor: {author}{state, select, installed {, instalirana} outdated {, instalirana, dostupno ažuriranje} worn {, u upotrebi} other {}}",
   "marketplaceClearSearch": "Očisti pretraživanje i filtre",
   "marketplaceCommunity": "Izradila zajednica, pregledano javno. {link}.",
   "marketplaceDark": "Tamne",

@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "Berdasarkan {theme} oleh {author}",
   "marketplaceBuiltIn": "terbina dalam",
   "marketplaceByAuthor": "{version} · oleh {author}",
-  "marketplaceCardAbout": "{scheme, select, light {Tema cerah} dark {Tema gelap} other {Tema}} oleh {author}{installed, select, yes {, dipasang} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {Tema cerah} dark {Tema gelap} other {Tema}} oleh {author}{state, select, installed {, dipasang} outdated {, dipasang, ada kemas kini} worn {, sedang digunakan} other {}}",
   "marketplaceClearSearch": "Kosongkan carian dan penapis",
   "marketplaceCommunity": "Dibuat oleh komuniti, disemak secara terbuka. {link}.",
   "marketplaceDark": "Gelap",

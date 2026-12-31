@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "基於 {author} 的 {theme}",
   "marketplaceBuiltIn": "內建",
   "marketplaceByAuthor": "{version} · 作者：{author}",
-  "marketplaceCardAbout": "{scheme, select, light {淺色佈景主題} dark {深色佈景主題} other {佈景主題}}，作者：{author}{installed, select, yes {，已安裝} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {淺色佈景主題} dark {深色佈景主題} other {佈景主題}}，作者：{author}{state, select, installed {，已安裝} outdated {，已安裝，有更新} worn {，使用中} other {}}",
   "marketplaceClearSearch": "清除搜尋和篩選條件",
   "marketplaceCommunity": "由社群製作，公開審查。{link}。",
   "marketplaceDark": "深色",

@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "Bazată pe {theme} de {author}",
   "marketplaceBuiltIn": "integrat",
   "marketplaceByAuthor": "{version} · de {author}",
-  "marketplaceCardAbout": "{scheme, select, light {Temă luminoasă} dark {Temă întunecată} other {Temă}} de {author}{installed, select, yes {, instalată} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {Temă luminoasă} dark {Temă întunecată} other {Temă}} de {author}{state, select, installed {, instalată} outdated {, instalată, cu o actualizare} worn {, în uz} other {}}",
   "marketplaceClearSearch": "Șterge căutarea și filtrele",
   "marketplaceCommunity": "Făcute de comunitate, verificate în public. {link}.",
   "marketplaceDark": "Întunecate",

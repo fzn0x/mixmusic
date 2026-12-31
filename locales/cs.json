@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "Založeno na {theme} od {author}",
   "marketplaceBuiltIn": "vestavěný",
   "marketplaceByAuthor": "{version} · od {author}",
-  "marketplaceCardAbout": "{scheme, select, light {Světlý motiv} dark {Tmavý motiv} other {Motiv}} od {author}{installed, select, yes {, nainstalovaný} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {Světlý motiv} dark {Tmavý motiv} other {Motiv}} od {author}{state, select, installed {, nainstalovaný} outdated {, nainstalovaný, je k dispozici aktualizace} worn {, používá se} other {}}",
   "marketplaceClearSearch": "Vymazat hledání a filtry",
   "marketplaceCommunity": "Vytvořeno komunitou, kontrolováno veřejně. {link}.",
   "marketplaceDark": "Tmavé",

@@ -44575,24 +44575,26 @@ func (msgs Messages) MarketplaceByAuthor(version string, author string) string {
 	return Catalog.Format(msgs.locale, "marketplaceByAuthor", map[string]any{"version": version, "author": author})
 }
 
-// MarketplaceCardAbout says "{scheme, select, light {Light theme} dark {Dark theme} other {Theme}} by {author}{installed, select, yes {, installed…"
+// MarketplaceCardAbout says "{scheme, select, light {Light theme} dark {Dark theme} other {Theme}} by {author}{state, select, installed {, install…"
 // in the language the app shows.
 //
 // What screen readers read of a theme's card in the Marketplace, after its
-// name: whether it's dark or light, who made it, and whether it's
-// installed.
-func MarketplaceCardAbout(scheme string, author string, installed string) string {
-	return Catalog.Say("marketplaceCardAbout", map[string]any{"scheme": scheme, "author": author, "installed": installed})
+// name: whether it's dark or light, who made it, and its state: installed;
+// installed with an update to install; installed and worn now, "in use"; or
+// none, not installed.
+func MarketplaceCardAbout(scheme string, author string, state string) string {
+	return Catalog.Say("marketplaceCardAbout", map[string]any{"scheme": scheme, "author": author, "state": state})
 }
 
-// MarketplaceCardAbout says "{scheme, select, light {Light theme} dark {Dark theme} other {Theme}} by {author}{installed, select, yes {, installed…"
+// MarketplaceCardAbout says "{scheme, select, light {Light theme} dark {Dark theme} other {Theme}} by {author}{state, select, installed {, install…"
 // in the language of msgs.
 //
 // What screen readers read of a theme's card in the Marketplace, after its
-// name: whether it's dark or light, who made it, and whether it's
-// installed.
-func (msgs Messages) MarketplaceCardAbout(scheme string, author string, installed string) string {
-	return Catalog.Format(msgs.locale, "marketplaceCardAbout", map[string]any{"scheme": scheme, "author": author, "installed": installed})
+// name: whether it's dark or light, who made it, and its state: installed;
+// installed with an update to install; installed and worn now, "in use"; or
+// none, not installed.
+func (msgs Messages) MarketplaceCardAbout(scheme string, author string, state string) string {
+	return Catalog.Format(msgs.locale, "marketplaceCardAbout", map[string]any{"scheme": scheme, "author": author, "state": state})
 }
 
 // MarketplaceClearSearch says "Clear the search and filters"

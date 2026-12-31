@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "Sukurta pagal {theme}, autorius: {author}",
   "marketplaceBuiltIn": "įtaisyta",
   "marketplaceByAuthor": "{version} · autorius: {author}",
-  "marketplaceCardAbout": "{scheme, select, light {Šviesi tema} dark {Tamsi tema} other {Tema}}, autorius: {author}{installed, select, yes {, įdiegta} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {Šviesi tema} dark {Tamsi tema} other {Tema}}, autorius: {author}{state, select, installed {, įdiegta} outdated {, įdiegta, yra atnaujinimas} worn {, naudojama} other {}}",
   "marketplaceClearSearch": "Išvalyti paiešką ir filtrus",
   "marketplaceCommunity": "Sukurta bendruomenės, peržiūrėta viešai. {link}.",
   "marketplaceDark": "Tamsios",

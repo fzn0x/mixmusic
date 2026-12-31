@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "อิงจาก {theme} โดย {author}",
   "marketplaceBuiltIn": "ในตัว",
   "marketplaceByAuthor": "{version} · โดย {author}",
-  "marketplaceCardAbout": "{scheme, select, light {ธีมสว่าง} dark {ธีมมืด} other {ธีม}} โดย {author}{installed, select, yes { ติดตั้งแล้ว} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {ธีมสว่าง} dark {ธีมมืด} other {ธีม}} โดย {author}{state, select, installed { ติดตั้งแล้ว} outdated { ติดตั้งแล้ว มีอัปเดต} worn { กำลังใช้งาน} other {}}",
   "marketplaceClearSearch": "ล้างการค้นหาและตัวกรอง",
   "marketplaceCommunity": "สร้างโดยชุมชน ตรวจสอบอย่างเปิดเผย {link}",
   "marketplaceDark": "มืด",

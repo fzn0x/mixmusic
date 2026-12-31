@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "Na podstawie {theme}, autor: {author}",
   "marketplaceBuiltIn": "wbudowany",
   "marketplaceByAuthor": "{version} · autor: {author}",
-  "marketplaceCardAbout": "{scheme, select, light {Jasny motyw} dark {Ciemny motyw} other {Motyw}}, autor: {author}{installed, select, yes {, zainstalowany} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {Jasny motyw} dark {Ciemny motyw} other {Motyw}}, autor: {author}{state, select, installed {, zainstalowany} outdated {, zainstalowany, dostępna aktualizacja} worn {, w użyciu} other {}}",
   "marketplaceClearSearch": "Wyczyść wyszukiwanie i filtry",
   "marketplaceCommunity": "Tworzone przez społeczność, sprawdzane publicznie. {link}.",
   "marketplaceDark": "Ciemne",

@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "Въз основа на {theme} от {author}",
   "marketplaceBuiltIn": "вградена",
   "marketplaceByAuthor": "{version} · от {author}",
-  "marketplaceCardAbout": "{scheme, select, light {Светла тема} dark {Тъмна тема} other {Тема}} от {author}{installed, select, yes {, инсталирана} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {Светла тема} dark {Тъмна тема} other {Тема}} от {author}{state, select, installed {, инсталирана} outdated {, инсталирана, има актуализация} worn {, използва се} other {}}",
   "marketplaceClearSearch": "Изчистване на търсенето и филтрите",
   "marketplaceCommunity": "Направено от общността, прегледано открито. {link}.",
   "marketplaceDark": "Тъмни",

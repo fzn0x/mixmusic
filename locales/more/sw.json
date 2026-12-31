@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "Imetokana na {theme} na {author}",
   "marketplaceBuiltIn": "iliyojengewa ndani",
   "marketplaceByAuthor": "{version} · na {author}",
-  "marketplaceCardAbout": "{scheme, select, light {Mandhari ya mwangaza} dark {Mandhari ya giza} other {Mandhari}} na {author}{installed, select, yes {, imesakinishwa} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {Mandhari ya mwangaza} dark {Mandhari ya giza} other {Mandhari}} na {author}{state, select, installed {, imesakinishwa} outdated {, imesakinishwa, ina sasisho} worn {, inatumika} other {}}",
   "marketplaceClearSearch": "Futa utafutaji na vichujio",
   "marketplaceCommunity": "Imetengenezwa na jumuiya, imekaguliwa hadharani. {link}.",
   "marketplaceDark": "Giza",

@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "በ{author} በተሠራው {theme} ላይ የተመሠረተ",
   "marketplaceBuiltIn": "አብሮ የተሠራ",
   "marketplaceByAuthor": "{version} · በ{author}",
-  "marketplaceCardAbout": "{scheme, select, light {ብርሃን ገጽታ} dark {ጨለማ ገጽታ} other {ገጽታ}} በ{author}{installed, select, yes {፣ ተጭኗል} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {ብርሃን ገጽታ} dark {ጨለማ ገጽታ} other {ገጽታ}} በ{author}{state, select, installed {፣ ተጭኗል} outdated {፣ ተጭኗል፣ ዝማኔ አለው} worn {፣ በጥቅም ላይ} other {}}",
   "marketplaceClearSearch": "ፍለጋውን እና ማጣሪያዎቹን አጽዳ",
   "marketplaceCommunity": "በማህበረሰቡ የተሠራ፣ በግልጽ የተገመገመ። {link}።",
   "marketplaceDark": "ጨለማ",

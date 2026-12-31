@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "Temeli: {theme}, yazan: {author}",
   "marketplaceBuiltIn": "yerleşik",
   "marketplaceByAuthor": "{version} · yazan: {author}",
-  "marketplaceCardAbout": "{scheme, select, light {Açık tema} dark {Koyu tema} other {Tema}}, yazan: {author}{installed, select, yes {, yüklü} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {Açık tema} dark {Koyu tema} other {Tema}}, yazan: {author}{state, select, installed {, yüklü} outdated {, yüklü, güncellemesi var} worn {, kullanımda} other {}}",
   "marketplaceClearSearch": "Aramayı ve filtreleri temizle",
   "marketplaceCommunity": "Topluluk tarafından yapılır, herkesin önünde incelenir. {link}.",
   "marketplaceDark": "Koyu",

@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "An gina shi a kan {theme} na {author}",
   "marketplaceBuiltIn": "na ciki",
   "marketplaceByAuthor": "{version} · na {author}",
-  "marketplaceCardAbout": "{scheme, select, light {Jigo mai haske} dark {Jigo mai duhu} other {Jigo}} na {author}{installed, select, yes {, an shigar} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {Jigo mai haske} dark {Jigo mai duhu} other {Jigo}} na {author}{state, select, installed {, an shigar} outdated {, an shigar, akwai sabuntawa} worn {, ana amfani da shi} other {}}",
   "marketplaceClearSearch": "Share binciken da matatun",
   "marketplaceCommunity": "Alʼumma ce ta yi, an duba a fili. {link}.",
   "marketplaceDark": "Mai duhu",

@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "{author} നിർമ്മിച്ച {theme} അടിസ്ഥാനമാക്കിയത്",
   "marketplaceBuiltIn": "ബിൽറ്റ്-ഇൻ",
   "marketplaceByAuthor": "{version} · {author} നിർമ്മിച്ചത്",
-  "marketplaceCardAbout": "{author} നിർമ്മിച്ച {scheme, select, light {ഇളം തീം} dark {ഇരുണ്ട തീം} other {തീം}}{installed, select, yes {, ഇൻസ്റ്റാൾ ചെയ്തു} other {}}",
+  "marketplaceCardAbout": "{author} നിർമ്മിച്ച {scheme, select, light {ഇളം തീം} dark {ഇരുണ്ട തീം} other {തീം}}{state, select, installed {, ഇൻസ്റ്റാൾ ചെയ്തു} outdated {, ഇൻസ്റ്റാൾ ചെയ്തു, അപ്‌ഡേറ്റ് ലഭ്യമാണ്} worn {, ഉപയോഗത്തിലാണ്} other {}}",
   "marketplaceClearSearch": "തിരയലും ഫിൽട്ടറുകളും മായ്ക്കുക",
   "marketplaceCommunity": "കമ്മ്യൂണിറ്റി നിർമ്മിച്ചത്, പരസ്യമായി അവലോകനം ചെയ്തത്. {link}.",
   "marketplaceDark": "ഇരുണ്ടത്",

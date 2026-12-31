@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "Bazuar në {theme} nga {author}",
   "marketplaceBuiltIn": "e integruar",
   "marketplaceByAuthor": "{version} · nga {author}",
-  "marketplaceCardAbout": "{scheme, select, light {Temë e çelët} dark {Temë e errët} other {Temë}} nga {author}{installed, select, yes {, e instaluar} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {Temë e çelët} dark {Temë e errët} other {Temë}} nga {author}{state, select, installed {, e instaluar} outdated {, e instaluar, me një përditësim} worn {, në përdorim} other {}}",
   "marketplaceClearSearch": "Pastro kërkimin dhe filtrat",
   "marketplaceCommunity": "Bërë nga komuniteti, shqyrtuar hapur. {link}.",
   "marketplaceDark": "Të errëta",

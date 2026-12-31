@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "{theme} oinarri hartuta, egilea: {author}",
   "marketplaceBuiltIn": "integratua",
   "marketplaceByAuthor": "{version} · egilea: {author}",
-  "marketplaceCardAbout": "{scheme, select, light {Gai argia} dark {Gai iluna} other {Gaia}}, egilea: {author}{installed, select, yes {, instalatuta} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {Gai argia} dark {Gai iluna} other {Gaia}}, egilea: {author}{state, select, installed {, instalatuta} outdated {, instalatuta, eguneratze bat dago} worn {, erabiltzen ari da} other {}}",
   "marketplaceClearSearch": "Garbitu bilaketa eta iragazkiak",
   "marketplaceCommunity": "Komunitateak egina, ikusgai berrikusia. {link}.",
   "marketplaceDark": "Ilunak",

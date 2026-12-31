@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "ეფუძნება: {theme}, ავტორი: {author}",
   "marketplaceBuiltIn": "ჩაშენებული",
   "marketplaceByAuthor": "{version} · ავტორი: {author}",
-  "marketplaceCardAbout": "{scheme, select, light {ღია თემა} dark {მუქი თემა} other {თემა}}, ავტორი: {author}{installed, select, yes {, დაინსტალირებული} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {ღია თემა} dark {მუქი თემა} other {თემა}}, ავტორი: {author}{state, select, installed {, დაინსტალირებული} outdated {, დაინსტალირებული, ხელმისაწვდომია განახლება} worn {, გამოიყენება} other {}}",
   "marketplaceClearSearch": "ძიებისა და ფილტრების გასუფთავება",
   "marketplaceCommunity": "შექმნილია საზოგადოების მიერ, ღიად განხილული. {link}.",
   "marketplaceDark": "მუქი",

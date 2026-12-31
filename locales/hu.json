@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "Alapja: {theme}, készítette: {author}",
   "marketplaceBuiltIn": "beépített",
   "marketplaceByAuthor": "{version} · készítette: {author}",
-  "marketplaceCardAbout": "{scheme, select, light {Világos téma} dark {Sötét téma} other {Téma}}, készítette: {author}{installed, select, yes {, telepítve} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {Világos téma} dark {Sötét téma} other {Téma}}, készítette: {author}{state, select, installed {, telepítve} outdated {, telepítve, frissítés érhető el} worn {, használatban} other {}}",
   "marketplaceClearSearch": "A keresés és a szűrők törlése",
   "marketplaceCommunity": "A közösség készítette, nyíltan felülvizsgálva. {link}.",
   "marketplaceDark": "Sötét",

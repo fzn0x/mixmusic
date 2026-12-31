@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "{author} உருவாக்கிய {theme} அடிப்படையிலானது",
   "marketplaceBuiltIn": "உள்ளமைந்தது",
   "marketplaceByAuthor": "{version} · உருவாக்கியவர் {author}",
-  "marketplaceCardAbout": "{scheme, select, light {ஒளி தீம்} dark {இருள் தீம்} other {தீம்}}, உருவாக்கியவர்: {author}{installed, select, yes {, நிறுவப்பட்டது} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {ஒளி தீம்} dark {இருள் தீம்} other {தீம்}}, உருவாக்கியவர்: {author}{state, select, installed {, நிறுவப்பட்டது} outdated {, நிறுவப்பட்டது, புதுப்பிப்பு உள்ளது} worn {, பயன்பாட்டில் உள்ளது} other {}}",
   "marketplaceClearSearch": "தேடலையும் வடிப்பான்களையும் அழி",
   "marketplaceCommunity": "சமூகத்தால் உருவாக்கப்பட்டு, வெளிப்படையாக மதிப்பாய்வு செய்யப்பட்டது. {link}.",
   "marketplaceDark": "இருள்",

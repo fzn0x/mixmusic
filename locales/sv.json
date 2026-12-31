@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "Baserat på {theme} av {author}",
   "marketplaceBuiltIn": "inbyggt",
   "marketplaceByAuthor": "{version} · av {author}",
-  "marketplaceCardAbout": "{scheme, select, light {Ljust tema} dark {Mörkt tema} other {Tema}} av {author}{installed, select, yes {, installerat} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {Ljust tema} dark {Mörkt tema} other {Tema}} av {author}{state, select, installed {, installerat} outdated {, installerat, med en uppdatering} worn {, används} other {}}",
   "marketplaceClearSearch": "Rensa sökningen och filtren",
   "marketplaceCommunity": "Gjort av communityn, granskat öppet. {link}.",
   "marketplaceDark": "Mörka",

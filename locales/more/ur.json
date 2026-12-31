@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "{theme} پر مبنی، از {author}",
   "marketplaceBuiltIn": "بلٹ اِن",
   "marketplaceByAuthor": "{version} · از {author}",
-  "marketplaceCardAbout": "{scheme, select, light {لائٹ تھیم} dark {ڈارک تھیم} other {تھیم}} از {author}{installed, select, yes {، انسٹال شدہ} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {لائٹ تھیم} dark {ڈارک تھیم} other {تھیم}} از {author}{state, select, installed {، انسٹال شدہ} outdated {، انسٹال شدہ، اپڈیٹ دستیاب} worn {، زیرِ استعمال} other {}}",
   "marketplaceClearSearch": "سرچ اور فلٹرز صاف کریں",
   "marketplaceCommunity": "کمیونٹی کا بنایا ہوا، کھلے عام جانچا گیا۔ {link}۔",
   "marketplaceDark": "ڈارک",

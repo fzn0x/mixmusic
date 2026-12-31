@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "Основана на {theme}, автор: {author}",
   "marketplaceBuiltIn": "вбудований",
   "marketplaceByAuthor": "{version} · автор: {author}",
-  "marketplaceCardAbout": "{scheme, select, light {Світла тема} dark {Темна тема} other {Тема}}, автор: {author}{installed, select, yes {, встановлена} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {Світла тема} dark {Темна тема} other {Тема}}, автор: {author}{state, select, installed {, встановлена} outdated {, встановлена, є оновлення} worn {, використовується} other {}}",
   "marketplaceClearSearch": "Очистити запит і фільтри",
   "marketplaceCommunity": "Створено спільнотою, перевірено відкрито. {link}.",
   "marketplaceDark": "Темні",

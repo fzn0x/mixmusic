@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "{author} की {theme} पर आधारित",
   "marketplaceBuiltIn": "बिल्ट-इन",
   "marketplaceByAuthor": "{version} · {author} का",
-  "marketplaceCardAbout": "{scheme, select, light {लाइट थीम} dark {डार्क थीम} other {थीम}}, {author} की{installed, select, yes {, इंस्टॉल की हुई} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {लाइट थीम} dark {डार्क थीम} other {थीम}}, {author} की{state, select, installed {, इंस्टॉल की हुई} outdated {, इंस्टॉल की हुई, अपडेट उपलब्ध} worn {, इस्तेमाल में} other {}}",
   "marketplaceClearSearch": "सर्च और फ़िल्टर साफ़ करें",
   "marketplaceCommunity": "समुदाय का बनाया, खुले में समीक्षा किया हुआ। {link}।",
   "marketplaceDark": "डार्क",

@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "Հիմքում՝ {theme}, հեղինակ՝ {author}",
   "marketplaceBuiltIn": "ներկառուցված",
   "marketplaceByAuthor": "{version} · հեղինակ՝ {author}",
-  "marketplaceCardAbout": "{scheme, select, light {Լուսավոր թեմա} dark {Մուգ թեմա} other {Թեմա}}, հեղինակ՝ {author}{installed, select, yes {, տեղադրված} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {Լուսավոր թեմա} dark {Մուգ թեմա} other {Թեմա}}, հեղինակ՝ {author}{state, select, installed {, տեղադրված} outdated {, տեղադրված, կա թարմացում} worn {, օգտագործվում է} other {}}",
   "marketplaceClearSearch": "Մաքրել որոնումը և զտիչները",
   "marketplaceCommunity": "Ստեղծված է համայնքի կողմից և ստուգվում է բաց։ {link}։",
   "marketplaceDark": "Մուգ",

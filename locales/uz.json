@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "Asosi: {theme}, muallif: {author}",
   "marketplaceBuiltIn": "ichki",
   "marketplaceByAuthor": "{version} · muallif: {author}",
-  "marketplaceCardAbout": "{scheme, select, light {Yorugʻ mavzu} dark {Qorongʻi mavzu} other {Mavzu}}, muallif: {author}{installed, select, yes {, oʻrnatilgan} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {Yorugʻ mavzu} dark {Qorongʻi mavzu} other {Mavzu}}, muallif: {author}{state, select, installed {, oʻrnatilgan} outdated {, oʻrnatilgan, yangilanishi bor} worn {, foydalanilmoqda} other {}}",
   "marketplaceClearSearch": "Qidiruv va filtrlarni tozalash",
   "marketplaceCommunity": "Hamjamiyat yaratgan, ochiq koʻrib chiqilgan. {link}.",
   "marketplaceDark": "Qorongʻi",

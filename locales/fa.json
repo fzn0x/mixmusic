@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "بر پایهٔ {theme} از {author}",
   "marketplaceBuiltIn": "داخلی",
   "marketplaceByAuthor": "{version} · از {author}",
-  "marketplaceCardAbout": "{scheme, select, light {تم روشن} dark {تم تاریک} other {تم}} از {author}{installed, select, yes {، نصب‌شده} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {تم روشن} dark {تم تاریک} other {تم}} از {author}{state, select, installed {، نصب‌شده} outdated {، نصب‌شده، با به‌روزرسانی} worn {، در حال استفاده} other {}}",
   "marketplaceClearSearch": "پاک کردن جستجو و فیلترها",
   "marketplaceCommunity": "ساختهٔ جامعه، بازبینی‌شده به‌صورت عمومی. {link}.",
   "marketplaceDark": "تاریک",

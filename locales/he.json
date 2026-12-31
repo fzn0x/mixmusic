@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "מבוסס על {theme} מאת {author}",
   "marketplaceBuiltIn": "מובנה",
   "marketplaceByAuthor": "{version} · מאת {author}",
-  "marketplaceCardAbout": "{scheme, select, light {ערכת נושא בהירה} dark {ערכת נושא כהה} other {ערכת נושא}} מאת {author}{installed, select, yes {, מותקנת} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {ערכת נושא בהירה} dark {ערכת נושא כהה} other {ערכת נושא}} מאת {author}{state, select, installed {, מותקנת} outdated {, מותקנת, יש עדכון} worn {, בשימוש} other {}}",
   "marketplaceClearSearch": "ניקוי החיפוש והמסננים",
   "marketplaceCommunity": "נוצר על ידי הקהילה, ונבדק בגלוי. {link}.",
   "marketplaceDark": "כהות",

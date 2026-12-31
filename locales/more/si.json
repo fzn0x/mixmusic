@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "{author} විසින් සාදන ලද {theme} මත පදනම් වූ",
   "marketplaceBuiltIn": "තුළට ගොඩනංවා ඇත",
   "marketplaceByAuthor": "{version} · {author} විසින්",
-  "marketplaceCardAbout": "{author} විසින් {scheme, select, light {ආලෝක තේමාව} dark {අඳුරු තේමාව} other {තේමාව}}{installed, select, yes {, ස්ථාපිතයි} other {}}",
+  "marketplaceCardAbout": "{author} විසින් {scheme, select, light {ආලෝක තේමාව} dark {අඳුරු තේමාව} other {තේමාව}}{state, select, installed {, ස්ථාපිතයි} outdated {, ස්ථාපිතයි, යාවත්කාලීනයක් ඇත} worn {, භාවිතයේ} other {}}",
   "marketplaceClearSearch": "සෙවීම සහ පෙරහන් හිස් කරන්න",
   "marketplaceCommunity": "ප්‍රජාව විසින් සාදන ලද, විවෘතව සමාලෝචනය කළ. {link}.",
   "marketplaceDark": "අඳුරු",

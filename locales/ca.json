@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "Basat en {theme} de {author}",
   "marketplaceBuiltIn": "integrat",
   "marketplaceByAuthor": "{version} · de {author}",
-  "marketplaceCardAbout": "{scheme, select, light {Tema clar} dark {Tema fosc} other {Tema}} de {author}{installed, select, yes {, instal·lat} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {Tema clar} dark {Tema fosc} other {Tema}} de {author}{state, select, installed {, instal·lat} outdated {, instal·lat, amb una actualització} worn {, en ús} other {}}",
   "marketplaceClearSearch": "Esborra la cerca i els filtres",
   "marketplaceCommunity": "Fet per la comunitat, revisat obertament. {link}.",
   "marketplaceDark": "Foscos",

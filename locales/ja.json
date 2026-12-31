@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "{author}の{theme}をもとに作成",
   "marketplaceBuiltIn": "内蔵",
   "marketplaceByAuthor": "{version} · 作者: {author}",
-  "marketplaceCardAbout": "{scheme, select, light {ライトテーマ} dark {ダークテーマ} other {テーマ}}、作者: {author}{installed, select, yes {、インストール済み} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {ライトテーマ} dark {ダークテーマ} other {テーマ}}、作者: {author}{state, select, installed {、インストール済み} outdated {、インストール済み、更新あり} worn {、使用中} other {}}",
   "marketplaceClearSearch": "検索とフィルターを消去",
   "marketplaceCommunity": "コミュニティが作成し、公開の場でレビューされています。{link}。",
   "marketplaceDark": "ダーク",

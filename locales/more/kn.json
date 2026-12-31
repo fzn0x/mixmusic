@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "{author} ಅವರ {theme} ಆಧರಿಸಿದೆ",
   "marketplaceBuiltIn": "ಅಂತರ್ನಿರ್ಮಿತ",
   "marketplaceByAuthor": "{version} · {author} ಅವರಿಂದ",
-  "marketplaceCardAbout": "{scheme, select, light {ಲೈಟ್ ಥೀಮ್} dark {ಡಾರ್ಕ್ ಥೀಮ್} other {ಥೀಮ್}}, {author} ಅವರಿಂದ{installed, select, yes {, ಇನ್‌ಸ್ಟಾಲ್ ಆಗಿದೆ} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {ಲೈಟ್ ಥೀಮ್} dark {ಡಾರ್ಕ್ ಥೀಮ್} other {ಥೀಮ್}}, {author} ಅವರಿಂದ{state, select, installed {, ಇನ್‌ಸ್ಟಾಲ್ ಆಗಿದೆ} outdated {, ಇನ್‌ಸ್ಟಾಲ್ ಆಗಿದೆ, ಅಪ್‌ಡೇಟ್ ಲಭ್ಯವಿದೆ} worn {, ಬಳಕೆಯಲ್ಲಿದೆ} other {}}",
   "marketplaceClearSearch": "ಹುಡುಕಾಟ ಮತ್ತು ಫಿಲ್ಟರ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ",
   "marketplaceCommunity": "ಸಮುದಾಯದಿಂದ ತಯಾರಿಸಲಾಗಿದೆ, ಬಹಿರಂಗವಾಗಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. {link}.",
   "marketplaceDark": "ಡಾರ್ಕ್",

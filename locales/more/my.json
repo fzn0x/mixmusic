@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "{author} ပြုလုပ်သော {theme} ကို အခြေခံထားသည်",
   "marketplaceBuiltIn": "ပါပြီးသား",
   "marketplaceByAuthor": "{version} · {author} ပြုလုပ်သည်",
-  "marketplaceCardAbout": "{author} ပြုလုပ်သော {scheme, select, light {အလင်း အပြင်အဆင်} dark {အမှောင် အပြင်အဆင်} other {အပြင်အဆင်}}{installed, select, yes {၊ ထည့်သွင်းထားသည်} other {}}",
+  "marketplaceCardAbout": "{author} ပြုလုပ်သော {scheme, select, light {အလင်း အပြင်အဆင်} dark {အမှောင် အပြင်အဆင်} other {အပြင်အဆင်}}{state, select, installed {၊ ထည့်သွင်းထားသည်} outdated {၊ ထည့်သွင်းထားသည်၊ အပ်ဒိတ်ရှိသည်} worn {၊ အသုံးပြုနေသည်} other {}}",
   "marketplaceClearSearch": "ရှာဖွေမှုနှင့် စစ်ထုတ်မှုများကို ရှင်းလင်းရန်",
   "marketplaceCommunity": "အသိုင်းအဝိုင်းက ပြုလုပ်ပြီး ပွင့်လင်းစွာ စစ်ဆေးထားသည်။ {link}။",
   "marketplaceDark": "အမှောင်",

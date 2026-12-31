@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "{author}의 {theme} 기반",
   "marketplaceBuiltIn": "기본 제공",
   "marketplaceByAuthor": "{version} · 제작: {author}",
-  "marketplaceCardAbout": "{scheme, select, light {라이트 테마} dark {다크 테마} other {테마}}, 제작: {author}{installed, select, yes {, 설치됨} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {라이트 테마} dark {다크 테마} other {테마}}, 제작: {author}{state, select, installed {, 설치됨} outdated {, 설치됨, 업데이트 있음} worn {, 사용 중} other {}}",
   "marketplaceClearSearch": "검색어와 필터 지우기",
   "marketplaceCommunity": "커뮤니티가 만들고 공개적으로 검토합니다. {link}.",
   "marketplaceDark": "다크",

@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "مبني على {theme} من {author}",
   "marketplaceBuiltIn": "مدمج",
   "marketplaceByAuthor": "{version} · من {author}",
-  "marketplaceCardAbout": "{scheme, select, light {مظهر فاتح} dark {مظهر داكن} other {مظهر}} من {author}{installed, select, yes {، مثبّت} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {مظهر فاتح} dark {مظهر داكن} other {مظهر}} من {author}{state, select, installed {، مثبّت} outdated {، مثبّت، ويتوفر تحديث} worn {، قيد الاستخدام} other {}}",
   "marketplaceClearSearch": "مسح البحث وعوامل التصفية",
   "marketplaceCommunity": "من صنع المجتمع، ومراجَع علنًا. {link}.",
   "marketplaceDark": "داكن",

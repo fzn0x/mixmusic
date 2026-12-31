@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "Негізі: {theme}, авторы: {author}",
   "marketplaceBuiltIn": "кірістірілген",
   "marketplaceByAuthor": "{version} · авторы: {author}",
-  "marketplaceCardAbout": "{scheme, select, light {Жарық тақырып} dark {Қараңғы тақырып} other {Тақырып}}, авторы: {author}{installed, select, yes {, орнатылған} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {Жарық тақырып} dark {Қараңғы тақырып} other {Тақырып}}, авторы: {author}{state, select, installed {, орнатылған} outdated {, орнатылған, жаңарту бар} worn {, қолданыста} other {}}",
   "marketplaceClearSearch": "Іздеу мен сүзгілерді тазалау",
   "marketplaceCommunity": "Қауымдастық жасаған, ашық тексерілген. {link}.",
   "marketplaceDark": "Қараңғы",

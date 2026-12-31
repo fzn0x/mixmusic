@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "Batay sa {theme} ni {author}",
   "marketplaceBuiltIn": "built in",
   "marketplaceByAuthor": "{version} · ni {author}",
-  "marketplaceCardAbout": "{scheme, select, light {Maliwanag na tema} dark {Madilim na tema} other {Tema}} ni {author}{installed, select, yes {, naka-install} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {Maliwanag na tema} dark {Madilim na tema} other {Tema}} ni {author}{state, select, installed {, naka-install} outdated {, naka-install, may update} worn {, ginagamit} other {}}",
   "marketplaceClearSearch": "I-clear ang paghahanap at mga filter",
   "marketplaceCommunity": "Gawa ng komunidad, nirerepaso nang hayagan. {link}.",
   "marketplaceDark": "Madilim",

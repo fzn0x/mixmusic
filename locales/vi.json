@@ -2672,7 +2672,7 @@
   "marketplaceBasedOn": "Dựa trên {theme} của {author}",
   "marketplaceBuiltIn": "có sẵn",
   "marketplaceByAuthor": "{version} · bởi {author}",
-  "marketplaceCardAbout": "{scheme, select, light {Giao diện sáng} dark {Giao diện tối} other {Giao diện}} bởi {author}{installed, select, yes {, đã cài đặt} other {}}",
+  "marketplaceCardAbout": "{scheme, select, light {Giao diện sáng} dark {Giao diện tối} other {Giao diện}} bởi {author}{state, select, installed {, đã cài đặt} outdated {, đã cài đặt, có bản cập nhật} worn {, đang dùng} other {}}",
   "marketplaceClearSearch": "Xóa nội dung tìm kiếm và bộ lọc",
   "marketplaceCommunity": "Do cộng đồng tạo ra, được xem xét công khai. {link}.",
   "marketplaceDark": "Tối",

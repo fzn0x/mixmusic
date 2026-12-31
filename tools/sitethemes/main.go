@@ -1,0 +1,398 @@
+// Command sitethemes makes the website's pages of the themes (#1625): one
+// for each theme MixMusic ships with, builtin/themes, and each of the
+// community's, community/themes, at /themes/<id>/, which the Themes page,
+// /themes/, lists. Each becomes site/content/themes/<id>/index.md, whose
+// front matter holds what its card and its page draw and tell. Nothing
+// else of the theme reaches the site: only what MixMusic's own theme reader,
+// internal/addons, accepted, and a theme it refuses fails the build.
+//
+// A theme's date is that of the commit that added its theme.json, from git:
+// the Themes page sorts by it, newest first. A shallow clone has no such
+// dates, so it fails; the workflows that build the site fetch the history
+// without its files' contents (fetch-depth 0, filter blob:none). A theme
+// not committed yet is dated now.
+//
+// The pages are not committed: build the site after running this.
+//
+//	go run ./tools/sitethemes && zola --root site build
+package main
+
+import (
+	"errors"
+	"flag"
+	"fmt"
+	"io/fs"
+	"log"
+	"os"
+	"os/exec"
+	"path"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/fzn0x/mixmusic/internal/addons"
+	"github.com/fzn0x/mixmusic/internal/colors"
+)
+
+// marker is the line under the front matter's first that tells a page this
+// command made from one it didn't, which it leaves.
+const marker = "# Made by go run ./tools/sitethemes from a theme's theme.json: don't edit."
+
+// repo is where the pages link a theme's files.
+const repo = "https://github.com/fzn0x/mixmusic/tree/main/"
+
+// face is the face MixMusic sets its words in where a theme names none:
+// Selawik, which the site has too.
+const face = "Selawik, sans-serif"
+
+func main() {
+	root := flag.String("root", ".", "the repository's root")
+	out := flag.String("out", filepath.Join("site", "content", "themes"), "the section the pages are written in")
+	flag.Parse()
+	n, err := run(*root, *out, gitDates(*root))
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf("sitethemes: %d themes in %s\n", n, *out)
+}
+
+// dated tells when the theme in dir, relative to the repository's root, was
+// added: the zero time for one not committed yet.
+type dated func(dir string) (time.Time, error)
+
+// theme is a theme as its page shows it.
+type theme struct {
+	addons.Theme
+	addons.Facts
+	// dir is the theme's folder, relative to the repository's root, as a
+	// slash path.
+	dir   string
+	added time.Time
+}
+
+// run writes a page of each theme of root into out, and deletes those of
+// themes that went.
+func run(root, out string, added dated) (int, error) {
+	var themes []theme
+	var errs []error
+	for _, src := range []struct {
+		dir     string
+		builtin bool
+	}{{"builtin/themes", true}, {"community/themes", false}} {
+		found, err := read(root, src.dir, src.builtin)
+		themes = append(themes, found...)
+		errs = append(errs, err)
+	}
+	if err := errors.Join(errs...); err != nil {
+		return 0, err
+	}
+	for i := range themes {
+		at, err := added(themes[i].dir)
+		if err != nil {
+			return 0, fmt.Errorf("%s: %w", themes[i].dir, err)
+		}
+		if at.IsZero() {
+			at = time.Now()
+		}
+		themes[i].added = at
+	}
+	if err := clean(filepath.Join(root, out)); err != nil {
+		return 0, err
+	}
+	for _, t := range themes {
+		dir := filepath.Join(root, out, t.ID)
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return 0, err
+		}
+		if err := os.WriteFile(filepath.Join(dir, "index.md"), []byte(page(t)), 0o644); err != nil {
+			return 0, err
+		}
+	}
+	return len(themes), nil
+}
+
+// read reads the themes of the folder dir of root, each as MixMusic's theme
+// reader does, its facts and its lyrics part too, and tells of each it
+// refuses. The id of each is that of its folder.
+func read(root, dir string, builtin bool) ([]theme, error) {
+	entries, err := os.ReadDir(filepath.Join(root, filepath.FromSlash(dir)))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var themes []theme
+	var errs []error
+	for _, e := range entries {
+		if !e.IsDir() {
+			continue
+		}
+		at := path.Join(dir, e.Name())
+		data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(at), "theme.json"))
+		if err != nil {
+			errs = append(errs, err)
+			continue
+		}
+		t, err := addons.ParseTheme(data)
+		facts, ferr := addons.ParseFacts(data)
+		_, lerr := addons.ParseLyrics(data)
+		switch err := errors.Join(err, ferr, lerr); {
+		case err != nil:
+			errs = append(errs, fmt.Errorf("%s: %w", at, err))
+			continue
+		case t.ID != e.Name():
+			errs = append(errs, fmt.Errorf("%s: the folder must be named after the id, %s", at, t.ID))
+			continue
+		}
+		t.Builtin = builtin
+		themes = append(themes, theme{Theme: t, Facts: facts, dir: at})
+	}
+	return themes, errors.Join(errs...)
+}
+
+// gitDates dates each theme by the commit that added its theme.json, in the
+// repository at root, which must hold its history.
+func gitDates(root string) dated {
+	shallow := ""
+	return func(dir string) (time.Time, error) {
+		if shallow == "" {
+			out, err := exec.Command("git", "-C", root, "rev-parse", "--is-shallow-repository").Output()
+			if err != nil {
+				return time.Time{}, fmt.Errorf("git: %w", err)
+			}
+			shallow = strings.TrimSpace(string(out))
+		}
+		if shallow != "false" {
+			return time.Time{}, errors.New("the clone is shallow, without the dates the themes were added: fetch its history (fetch-depth: 0)")
+		}
+		// Without rename detection, which would read the files' contents, which
+		// the workflows don't fetch.
+		out, err := exec.Command("git", "-C", root, "log", "--no-renames", "--diff-filter=A", "--format=%cI", "--", dir+"/theme.json").Output()
+		if err != nil {
+			return time.Time{}, fmt.Errorf("git log: %w", err)
+		}
+		lines := strings.Fields(string(out))
+		if len(lines) == 0 {
+			return time.Time{}, nil
+		}
+		return time.Parse(time.RFC3339, lines[len(lines)-1])
+	}
+}
+
+// page is the page of t: its front matter, which the templates draw it from.
+func page(t theme) string {
+	var b strings.Builder
+	line := func(key string, value string) { fmt.Fprintf(&b, "%s = %s\n", key, value) }
+	b.WriteString("+++\n" + marker + "\n")
+	line("title", tomlString(t.Name))
+	line("description", tomlString(t.Description))
+	line("date", t.added.Format(time.RFC3339))
+	line("template", tomlString("themes/page.html"))
+	b.WriteString("\n[extra]\n")
+	line("id", tomlString(t.ID))
+	line("author", tomlString(t.Author))
+	line("version", tomlString(t.Version))
+	line("scheme", tomlString(t.Scheme))
+	line("builtin", strconv.FormatBool(t.Builtin))
+	line("tags", tomlStrings(t.Tags))
+	license := t.License
+	if t.Builtin {
+		// The repository's, as every file of it.
+		license = addons.License
+	}
+	line("license", tomlString(license))
+	line("homepage", tomlString(t.Homepage))
+	line("look", tomlString(look(t.Theme)))
+	line("lyrics", tomlString(lyrics(t.Theme)))
+	line("open", tomlString(openLink(t.Theme)))
+	line("files", tomlString(repo+t.dir))
+	if o := t.BasedOn; o != nil {
+		b.WriteString("\n[extra.based_on]\n")
+		line("name", tomlString(o.Name))
+		line("author", tomlString(o.Author))
+		line("url", tomlString(o.URL))
+		line("license", tomlString(o.License))
+	}
+	for _, key := range addons.ColorKeys {
+		b.WriteString("\n[[extra.colors]]\n")
+		line("name", tomlString(key))
+		line("value", tomlString(t.Colors[key]))
+	}
+	for _, p := range t.Pairs() {
+		b.WriteString("\n[[extra.pairs]]\n")
+		line("ink", tomlString(p.Ink))
+		line("ground", tomlString(p.Ground))
+		line("ink_value", tomlString(t.Colors[p.Ink]))
+		line("ground_value", tomlString(t.Colors[p.Ground]))
+		line("ratio", tomlString(strconv.FormatFloat(p.Ratio, 'f', 2, 64)))
+		line("reads", strconv.FormatBool(p.Reads()))
+	}
+	b.WriteString("+++\n")
+	return b.String()
+}
+
+// look is the style a drawing of t takes: CSS custom properties of its
+// colours, as --c-<name>, its faces and its corners. Each value is one
+// addons accepted, which can't end the declaration it is in.
+func look(t addons.Theme) string {
+	var decls []string
+	for _, key := range addons.ColorKeys {
+		decls = append(decls, "--c-"+key+": "+t.Colors[key])
+	}
+	body, display := t.Fonts.Body, t.Fonts.Display
+	if body == "" {
+		body = face
+	}
+	if display == "" {
+		display = body
+	}
+	radius := t.Radius
+	if radius == "" {
+		radius = "8px"
+	}
+	decls = append(decls, "--f-body: "+body, "--f-display: "+display, "--radius: "+radius)
+	return strings.Join(decls, "; ")
+}
+
+// spotlight is the first of MixMusic's styles of the full-screen lyrics,
+// which a theme's lyrics part changes (client/lyricsstyles.go): a test keeps
+// the two the same.
+var spotlight = struct {
+	weight                                 int
+	size, leading, dim, later, blur, cover float64
+}{weight: 700, size: 3.2, leading: 1.1, dim: 0.58, later: 0.5, blur: 10, cover: 16}
+
+// lyrics is the style of the drawing of t's full-screen lyrics: Spotlight's,
+// with what its lyrics part sets, each kept in its bounds, as MixMusic does
+// (client/lyricsthemes.go). A colour sung that doesn't read on a dark cover
+// is left out, for white, and the ground darkens as far as the words sung
+// need to read on a white one.
+func lyrics(t addons.Theme) string {
+	l := addons.Lyrics{}
+	if t.Lyrics != nil {
+		l = *t.Lyrics
+	}
+	font, weight := face, spotlight.weight
+	size, leading := spotlight.size, spotlight.leading
+	dim, blur, glow, cover := spotlight.dim, spotlight.blur, 0.0, spotlight.cover
+	if l.Font != "" {
+		font = l.Font
+	}
+	if l.Weight != 0 {
+		weight = int(addons.LyricsWeight.Clamp(float64(l.Weight)))
+	}
+	if l.Size != 0 {
+		size = addons.LyricsSize.Clamp(l.Size)
+	}
+	if l.LineHeight != 0 {
+		leading = addons.LyricsLineHeight.Clamp(l.LineHeight)
+	}
+	for _, n := range []struct {
+		v   *float64
+		b   addons.Bound
+		dst *float64
+	}{{l.Fade, addons.LyricsFade, &dim}, {l.Blur, addons.LyricsBlur, &blur}, {l.Glow, addons.LyricsGlow, &glow}, {l.Cover, addons.LyricsCover, &cover}} {
+		if n.v != nil {
+			*n.dst = n.b.Clamp(*n.v)
+		}
+	}
+	inks := slices.Clone(addons.StageInks)
+	sung, unsung := "#ffffff", "#ffffff"
+	if c, ok := colors.Parse(l.Sung); l.Sung != "" && ok && addons.Reads(c, addons.LyricsGround.Max) {
+		sung = l.Sung
+		inks = append(inks, c)
+	}
+	if _, ok := colors.Parse(l.Unsung); l.Unsung != "" && ok {
+		unsung = l.Unsung
+	}
+	want := addons.DefaultLyricsGround
+	if l.Ground != nil {
+		want = *l.Ground
+	}
+	ground, _ := addons.Ground(want, inks...)
+	num := func(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) }
+	return strings.Join([]string{
+		"--l-font: " + font,
+		"--l-weight: " + strconv.Itoa(weight),
+		"--l-size: " + num(size),
+		"--l-leading: " + num(leading),
+		"--l-sung: " + sung,
+		"--l-unsung: " + unsung,
+		"--l-dim: " + num(dim),
+		"--l-later: " + num(spotlight.later),
+		"--l-blur: " + num(blur),
+		"--l-glow: " + num(glow),
+		"--l-cover: " + num(cover),
+		"--l-ground: " + num(float64(int(ground*1000+0.5))/1000),
+	}, "; ")
+}
+
+// openLink is the link that opens t in MixMusic: the marketplace at a
+// community theme's card, or Settings › Appearance, where the themes
+// MixMusic ships with are.
+func openLink(t addons.Theme) string {
+	if t.Builtin {
+		return "mixmusic://settings/appearance"
+	}
+	return "mixmusic://marketplace/themes?theme=" + t.ID
+}
+
+// tomlString quotes a string as TOML's basic strings are.
+func tomlString(s string) string {
+	var b strings.Builder
+	b.WriteByte('"')
+	for _, r := range s {
+		switch {
+		case r == '"' || r == '\\':
+			b.WriteByte('\\')
+			b.WriteRune(r)
+		case r < 0x20 || r == 0x7f:
+			fmt.Fprintf(&b, `\u%04X`, r)
+		default:
+			b.WriteRune(r)
+		}
+	}
+	b.WriteByte('"')
+	return b.String()
+}
+
+// tomlStrings is a TOML array of strings.
+func tomlStrings(ss []string) string {
+	quoted := make([]string, len(ss))
+	for i, s := range ss {
+		quoted[i] = tomlString(s)
+	}
+	return "[" + strings.Join(quoted, ", ") + "]"
+}
+
+// clean deletes the pages made before, so that a theme deleted or renamed
+// leaves no page behind, and keeps everything else of the section.
+func clean(out string) error {
+	entries, err := os.ReadDir(out)
+	if errors.Is(err, fs.ErrNotExist) {
+		return os.MkdirAll(out, 0o755)
+	}
+	if err != nil {
+		return err
+	}
+	for _, e := range entries {
+		if !e.IsDir() {
+			continue
+		}
+		dir := filepath.Join(out, e.Name())
+		data, err := os.ReadFile(filepath.Join(dir, "index.md"))
+		if err != nil {
+			continue
+		}
+		_, rest, _ := strings.Cut(strings.ReplaceAll(string(data), "\r\n", "\n"), "\n")
+		if strings.HasPrefix(rest, marker) {
+			if err := os.RemoveAll(dir); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}

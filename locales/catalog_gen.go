@@ -34985,7 +34985,8 @@ func (msgs Messages) LibrarySongsTitle() string {
 // in the language the app shows.
 //
 // Button beside a Sort by menu of the library, while it sorts by title: it
-// shows the other way, Z to A, when clicked.
+// shows the other way, Z to A, when clicked. A choice of the Marketplace's
+// Sort by menu too: the themes or plugins by name.
 func LibrarySortAToZ() string {
 	return Catalog.Say("librarySortAToZ", nil)
 }
@@ -34994,7 +34995,8 @@ func LibrarySortAToZ() string {
 // in the language of msgs.
 //
 // Button beside a Sort by menu of the library, while it sorts by title: it
-// shows the other way, Z to A, when clicked.
+// shows the other way, Z to A, when clicked. A choice of the Marketplace's
+// Sort by menu too: the themes or plugins by name.
 func (msgs Messages) LibrarySortAToZ() string {
 	return Catalog.Format(msgs.locale, "librarySortAToZ", nil)
 }
@@ -35075,7 +35077,9 @@ func (msgs Messages) LibrarySortMost() string {
 // in the language the app shows.
 //
 // Button beside the Sort by menu of Library › Mixes, while it sorts by a
-// time: it shows the other way, Oldest first, when clicked.
+// time: it shows the other way, Oldest first, when clicked. A choice of the
+// Marketplace's Sort by menu too: the themes or plugins that reached the
+// Marketplace last come first.
 func LibrarySortNewest() string {
 	return Catalog.Say("librarySortNewest", nil)
 }
@@ -35084,7 +35088,9 @@ func LibrarySortNewest() string {
 // in the language of msgs.
 //
 // Button beside the Sort by menu of Library › Mixes, while it sorts by a
-// time: it shows the other way, Oldest first, when clicked.
+// time: it shows the other way, Oldest first, when clicked. A choice of the
+// Marketplace's Sort by menu too: the themes or plugins that reached the
+// Marketplace last come first.
 func (msgs Messages) LibrarySortNewest() string {
 	return Catalog.Format(msgs.locale, "librarySortNewest", nil)
 }
@@ -35262,6 +35268,8 @@ func (msgs Messages) LibraryTagsAdd() string {
 //
 // The first chip of the row of tags, chosen while no tag is: above Library
 // › Mixes it shows every mix, and in Library › Tags all that has a tag.
+// A chip of the Marketplace's filters too, beside Dark, Light and
+// Installed: every theme or plugin.
 func LibraryTagsAll() string {
 	return Catalog.Say("libraryTagsAll", nil)
 }
@@ -35271,6 +35279,8 @@ func LibraryTagsAll() string {
 //
 // The first chip of the row of tags, chosen while no tag is: above Library
 // › Mixes it shows every mix, and in Library › Tags all that has a tag.
+// A chip of the Marketplace's filters too, beside Dark, Light and
+// Installed: every theme or plugin.
 func (msgs Messages) LibraryTagsAll() string {
 	return Catalog.Format(msgs.locale, "libraryTagsAll", nil)
 }
@@ -74846,6 +74856,7 @@ func (msgs Messages) TrackToolsSortArtist() string {
 //
 // What screen readers call the menu that sorts the tracks of a list, or the
 // results of a search, beside them; its choices are the orders, as Length.
+// The name of the Marketplace's sort menu too.
 func TrackToolsSortBy() string {
 	return Catalog.Say("trackToolsSortBy", nil)
 }
@@ -74855,6 +74866,7 @@ func TrackToolsSortBy() string {
 //
 // What screen readers call the menu that sorts the tracks of a list, or the
 // results of a search, beside them; its choices are the orders, as Length.
+// The name of the Marketplace's sort menu too.
 func (msgs Messages) TrackToolsSortBy() string {
 	return Catalog.Format(msgs.locale, "trackToolsSortBy", nil)
 }

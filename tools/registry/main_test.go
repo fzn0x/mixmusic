@@ -247,3 +247,40 @@ func TestDateRefusesUnread(t *testing.T) {
 		t.Errorf("no registry yet: %q, %v", reg.Themes[0].Added, err)
 	}
 }
+
+// TestBuildRefusesABrokenTheme fails the registry's build on a theme that
+// doesn't hold, whose error a registry read after it once hid: the theme was
+// left out, and the check passed.
+func TestBuildRefusesABrokenTheme(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join("..", "..", "community", "themes", "paper-mint", "theme.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := t.TempDir()
+	web, _ := json.Marshal(addons.Registry{BaseURL: webBaseURL})
+	for name, content := range map[string][]byte{
+		"community/registry.json":                web,
+		"community/themes/paper-mint/theme.json": data,
+		"builtin/themes/mix/theme.json":          []byte("{}"),
+	} {
+		p := filepath.Join(root, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, content, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// As it is, with no registry written yet: dated today.
+	reg, _, err := build(root, "2027-01-01")
+	if err != nil || len(reg.Themes) != 1 || reg.Themes[0].Added != "2027-01-01" {
+		t.Fatalf("paper-mint: %+v, %v", reg.Themes, err)
+	}
+	pale := bytes.Replace(data, []byte("#55665e"), []byte("#95a69e"), 1)
+	if err := os.WriteFile(filepath.Join(root, "community", "themes", "paper-mint", "theme.json"), pale, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := build(root, "2027-01-01"); err == nil || !strings.Contains(err.Error(), "paper-mint") {
+		t.Errorf("a muted text too pale passed: %v", err)
+	}
+}

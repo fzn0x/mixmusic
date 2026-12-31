@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/egoist/mygo/ui"
 
@@ -240,5 +241,127 @@ func TestMarketplaceInstalledKeepsRemoved(t *testing.T) {
 	}
 	if got := shownCards(tt); len(got) != 1 {
 		t.Errorf("installed, chosen again: %q", got)
+	}
+}
+
+// marketSearchShell is a test shell on the Marketplace's themes of
+// searchedMarket.
+func marketSearchShell(t *testing.T) (*shell, *ui.Tester) {
+	t.Helper()
+	s := newTestShell(t)
+	s.loads["registry"] = &loaded[addons.Registry]{done: true, answers: 1, value: searchedMarket()}
+	tt := testerOf(t, s, 1100, 900)
+	show(s, tt, "/marketplace/themes")
+	return s, tt
+}
+
+// searchFor types text in the search box, which takes the focus first.
+func searchFor(t *testing.T, s *shell, tt *ui.Tester, text string) {
+	t.Helper()
+	if err := tt.Focus(locales.MarketplaceSearchThemes()); err != nil {
+		t.Fatalf("no search box: %v", err)
+	}
+	typeInto(t, s, tt, text)
+	settle(tt)
+}
+
+// TestMarketplaceSearchAfterALink clears the search once for a link to a card
+// it hides, and then searches and filters as ever.
+func TestMarketplaceSearchAfterALink(t *testing.T) {
+	s, tt := marketSearchShell(t)
+	searchFor(t, s, tt, "paper")
+	opens(s, tt, "/marketplace/themes?theme=cafe")
+	drain(s)
+	settle(tt)
+	if got := shownCards(tt); !slices.Contains(got, "Café") {
+		t.Fatalf("the link's card is hidden: %q", got)
+	}
+	searchFor(t, s, tt, "paper")
+	if q := s.marketQueryOf(addons.KindTheme); q.text.Peek() != "paper" {
+		t.Errorf("after the link, the search holds %q", q.text.Peek())
+	}
+	if got := shownCards(tt); !slices.Equal(got, []string{"Paper"}) {
+		t.Errorf("searched for paper after the link: %q", got)
+	}
+	if err := tt.Click(locales.MarketplaceLight()); err != nil {
+		t.Fatal(err)
+	}
+	drain(s)
+	settle(tt)
+	if q := s.marketQueryOf(addons.KindTheme); q.filter.Peek() != 2 {
+		t.Errorf("after the link, Light is chip %d", q.filter.Peek())
+	}
+}
+
+// TestMarketplaceSearchForgotten forgets the search, the chip and the sort as
+// the Marketplace closes, the sort menu too where Back brings back the page
+// the router kept; the box is the same as one types, with the keyboard up.
+func TestMarketplaceSearchForgotten(t *testing.T) {
+	s, tt := marketSearchShell(t)
+	searchFor(t, s, tt, "r")
+	box := s.fields["market-search-theme"]
+	typeInto(t, s, tt, "osa")
+	settle(tt)
+	if s.fields["market-search-theme"] != box || !box.Focused() {
+		t.Error("the search box was made again as one typed")
+	}
+	if active, _ := tt.TextInputActive(); !active {
+		t.Error("the keyboard went as one typed")
+	}
+	if got := shownCards(tt); !slices.Equal(got, []string{"Night Owl", "Café"}) {
+		t.Fatalf("searched for rosa: %q", got)
+	}
+	s.marketQueryOf(addons.KindTheme).sort.Set(marketByName)
+	settle(tt)
+	if a, ok := tt.AccessByRole(ui.RolePopUpButton, locales.TrackToolsSortBy()); !ok || a.Value != locales.LibrarySortAToZ() {
+		t.Fatalf("the sort menu: %+v", a)
+	}
+	show(s, tt, "/library")
+	s.update(func() { s.router.Back() })
+	drain(s)
+	settle(tt)
+	if got := shownCards(tt); len(got) != 4 {
+		t.Errorf("back in the Marketplace: %q", got)
+	}
+	if a, _ := tt.AccessByRole(ui.RolePopUpButton, locales.TrackToolsSortBy()); a.Value != locales.LibrarySortNewest() {
+		t.Errorf("back in the Marketplace, the sort menu says %q", a.Value)
+	}
+}
+
+// TestMarketplaceClearKeepsTheFocus gives the search box the focus as Clear
+// the search and filters goes with the cards' coming back.
+func TestMarketplaceClearKeepsTheFocus(t *testing.T) {
+	s, tt := marketSearchShell(t)
+	searchFor(t, s, tt, "zzz")
+	if err := tt.Focus(locales.MarketplaceClearSearch()); err != nil {
+		t.Fatal(err)
+	}
+	pressKey(s, tt, 0, ui.KeyEnter)
+	drain(s)
+	settle(tt)
+	if got := focusedNow(tt).Name; got != locales.MarketplaceSearchThemes() {
+		t.Errorf("after Clear, the focus is on %q", got)
+	}
+}
+
+// TestMarketplaceTellsOnce tells the count once, though the router keeps a
+// Marketplace under the one that shows.
+func TestMarketplaceTellsOnce(t *testing.T) {
+	s, tt := marketSearchShell(t)
+	tt.UseScreenReader()
+	show(s, tt, "/library")
+	show(s, tt, "/marketplace/themes")
+	searchFor(t, s, tt, "rosa")
+	tt.Advance(time.Second)
+	drain(s)
+	settle(tt)
+	var counts []string
+	for _, a := range tt.Announcements() {
+		if a == locales.MarketplaceShown(2, 4) {
+			counts = append(counts, a)
+		}
+	}
+	if len(counts) != 1 {
+		t.Errorf("the count told %d times: %q", len(counts), tt.Announcements())
 	}
 }

@@ -28,6 +28,10 @@ sentence, and for a plugin, what it asks for.
 
 ![The marketplace's themes: the Themes and Plugins pivots, "Made by the community, reviewed in the open", and the cards of Neon Nights and Paper Mint, each with its tile colours, its version and author, a line on what it is, and Install](shots/marketplace.webp)
 
+The marketplace reads the community registry from GitHub when you open it,
+and keeps it for ten minutes. Refresh the page (<kbd>F5</kbd>,
+<kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>R</kbd> on macOS) to read it again sooner.
+
 ## Search, filter and sort
 
 Over the cards of each pivot:
@@ -40,15 +44,14 @@ Over the cards of each pivot:
 - **Sort by:** **Newest first**, the day each reached the marketplace, or
   **A to Z**.
 
+Under **Installed**, a theme or plugin you remove keeps its card, with
+**install**, until the search or the chip changes.
+
 While the search or a chip hides some, a line says how many show of how many,
 and screen readers hear it once you stop typing. When nothing matches, **Clear
 the search and filters** brings them all back. Each pivot keeps its own search
 while the marketplace is open, and it goes once you leave the marketplace. A
 [link to a card](#open-the-marketplace) that the search hides clears it.
-
-The marketplace reads the community registry from GitHub when you open it,
-and keeps it for ten minutes. Refresh the page (<kbd>F5</kbd>,
-<kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>R</kbd> on macOS) to read it again sooner.
 
 ## Install a theme
 

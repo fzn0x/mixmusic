@@ -295,7 +295,9 @@
 .draw-big .draw-bar .draw-seek { height: 0.6cqi; }
 
 /* Now playing: the cover, the song, the controls and the chips. */
-.draw-now { display: grid; grid-template-columns: 46% 1fr; gap: 6cqi; align-items: center; aspect-ratio: 4 / 3; padding: 7cqi; }
+/* Its own lengths are shares of its width: container units measure the
+   container around an element, and the drawing is its own children's. */
+.draw-now { display: grid; grid-template-columns: 46% 1fr; column-gap: 6%; align-items: center; aspect-ratio: 4 / 3; padding: 0 7%; }
 .draw-art { aspect-ratio: 1; border-radius: var(--r); background: linear-gradient(135deg, var(--c-tile-1), var(--c-tile-2) 55%, var(--c-tile-3)); }
 .draw-now-side { display: grid; gap: 3cqi; min-width: 0; }
 .draw-now-title { font-family: var(--f-display); font-weight: 700; font-size: 7cqi; line-height: 1.05; overflow-wrap: anywhere; }

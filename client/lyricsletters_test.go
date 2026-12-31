@@ -578,3 +578,48 @@ func TestLettersGlowBeside(t *testing.T) {
 		}
 	}
 }
+
+// TestLettersMotion has a theme's style of the lyrics move each word as it
+// says (#1632): not at all, in a wave that falls back, or dipping and rising
+// back, where MixMusic's own lifts the letters and leaves them a little higher.
+func TestLettersMotion(t *testing.T) {
+	lettersOn(t, true)
+	const size = 100
+	words := []lyrics.Word{word("HHHH", 1000, 2000), word("HH", 3000, 6000)}
+	rest, rise := int(math.Round(wordlight.Rest*size)), int(math.Round(wordlight.Rise*size))
+	for _, c := range []struct {
+		name         string
+		motion       wordMotion
+		lit, settled int // px up, of the letter being lit and once the word is sung
+	}{
+		{"lift", motionLift, rise, rest},
+		{"none", motionNone, 0, 0},
+		{"wave", motionWave, rise, 0},
+		{"dip", motionDip, -rise, 0},
+	} {
+		v := newLetterView(t, "HHHH HH", size, 700, ui.LeftToRight, words)
+		v.ink.motion = c.motion
+		cell := v.g.rows[0].cells[0]
+		w := (cell.x1 - cell.x0) / 4
+		top := func(img *image.RGBA, i int) int {
+			x := cell.x0 + float32(i)*w
+			at, _ := inkTop(img, x+w*0.12, x+w*0.18)
+			return at
+		}
+		was := top(v.image(0), 1)
+		if up := was - top(v.image(1600*time.Millisecond), 1); up < c.lit-1 || up > c.lit+1 {
+			t.Errorf("%s: the letter being lit is %d px up, want %d", c.name, up, c.lit)
+		}
+		if up := was - top(v.image(2800*time.Millisecond), 1); up < c.settled-1 || up > c.settled+1 {
+			t.Errorf("%s: the letter sung stays %d px up, want %d", c.name, up, c.settled)
+		}
+		// As it falls back, the wave and the dip leave the letter where the
+		// lift doesn't: the lift keeps it rest px up.
+		pose := wordlight.Word{Start: time.Second, End: 2 * time.Second, Letters: v.g.counts[0]}.Pose(v.g.pieces[0][0].letters[1].Letter, 1900*time.Millisecond)
+		crest := wordlight.Rise * size * pose.Crest
+		falling := map[wordMotion]float64{motionLift: wordlight.Rest*size*pose.Up + (wordlight.Rise-wordlight.Rest)*size*pose.Crest, motionNone: 0, motionWave: crest, motionDip: -crest}[c.motion]
+		if up := was - top(v.image(1900*time.Millisecond), 1); math.Abs(float64(up)-falling) > 1.5 {
+			t.Errorf("%s: the letter falling back is %d px up, want %.1f", c.name, up, falling)
+		}
+	}
+}

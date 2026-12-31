@@ -208,7 +208,10 @@ changes the style the listener chose.
   "blur": 6,
   "glow": 10,
   "cover": 20,
-  "shade": 0.78
+  "shade": 0.78,
+  "ground": { "moving": true, "speed": 0.7, "warp": 0.5, "saturation": 1.1 },
+  "rest": 0.9,
+  "motion": "wave"
 }
 ```
 
@@ -227,6 +230,12 @@ Every field may be left out, for that of the Spotlight style:
 | `glow` | The glow behind the words sung, in pixels, 0 for none | 0 to 16 |
 | `cover` | The corner radius of the cover, in pixels | 0 to 32 |
 | `shade` | How dark the ground under the lyrics, the blurred cover, is | 0.62 to 1 |
+| `ground.moving` | Whether the ground moves while music plays, `false` to hold it still | |
+| `ground.speed` | How fast it moves, a share of MixMusic's own speed | 0.25 to 1.5 |
+| `ground.warp` | How far it warps, a share of MixMusic's own, 0 for not at all | 0 to 1 |
+| `ground.saturation` | How strong its colours are, a share of the cover's | 0.4 to 1.3 |
+| `rest` | How big the lines not sung are, a share of the line sung's size | 0.8 to 1 |
+| `motion` | How each word moves as it is sung: `none`, `lift` (it rises, and stays a little higher, as MixMusic's own styles), `wave` (it rises and falls back) or `dip` (it dips and rises back) | |
 
 The words sung must read at 4.5:1 on every cover, a white one too: on a white
 cover under `shade`, and on a black cover, where a dark colour can't. The
@@ -238,8 +247,12 @@ or in white.
 The listener's own lyrics face and Lyrics size go over the theme's, and so do
 the system's high contrast, which sets the words in white and keeps the lines
 from blurring, and reduced motion, under which the lines go to the one sung at
-once. A part with a number out of its range or a colour that isn't one is left
-out: the theme loads without it. MixMusic 0.5.17 and older pass over the part,
+once. The ground, and the words' motion, stand still under reduced motion and
+under Lighter effects on battery, as MixMusic's own do. The ground draws 25
+frames a second on a computer, 20 on a phone, a tablet, a TV or without a GPU,
+more only for the moment a beat swells it, where the listener has it follow
+the beat. A part with a number out of its range, a colour that
+isn't one or a motion it doesn't know is left out: the theme loads without it. MixMusic 0.5.17 and older pass over the part,
 and install the theme as it is.
 
 ## Effects

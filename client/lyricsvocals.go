@@ -57,12 +57,12 @@ func leadOf(line lyrics.Line, text string, words []lyrics.Word) (string, []lyric
 // vocalRow shows a line's background vocals under it, at vocalScale of
 // its size, in dim, lined up on its side: the words of those of the line
 // sung now (lit) light in lit as they're sung, by the lyrics' time, which
-// shift moves.
-func (s *shell) vocalRow(v *lineVocal, size float32, lit bool, litInk, dim style.Color, family string, shift time.Duration, side style.Alignment) ui.Element {
+// shift moves, and move as motion says, as the line's own words.
+func (s *shell) vocalRow(v *lineVocal, size float32, lit bool, litInk, dim style.Color, family string, shift time.Duration, side style.Alignment, motion wordMotion) ui.Element {
 	size *= vocalScale
 	e := textAlign(ui.Text(v.text).Style(style.Font(family), style.FontSize(size), style.TextColor(dim)), v.text, side)
 	if !lit || len(v.words) == 0 {
 		return e
 	}
-	return s.sungTextWith(e, v.text, ui.Font{Family: family, Size: size, Weight: 400}, litInk, dim, v.words, 0, 0, sungOptions{shift: shift, look: sungLook{align: ownSide(v.text, side)}})
+	return s.sungTextWith(e, v.text, ui.Font{Family: family, Size: size, Weight: 400}, litInk, dim, v.words, 0, 0, sungOptions{shift: shift, look: sungLook{align: ownSide(v.text, side)}, motion: motion})
 }

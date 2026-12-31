@@ -8,6 +8,7 @@ var Time float
 var Mix float
 var Zoom float
 var Strength float
+var Saturation float
 var Edge vec3
 var Vignette float
 var Scrim float
@@ -63,6 +64,7 @@ func Fragment(dst vec4, pos vec2) vec4 {
 	from := image0Sample(at * image0Size()).rgb
 	to := image1Sample(at * image1Size()).rgb
 	c := sqrt(mix(from*from, to*to, Mix))
+	c = clamp(mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, Saturation), vec3(0), vec3(1))
 	d := uv - 0.5
 	c = mix(c, Edge, dot(d, d)*Vignette)
 	c = c * (1 - Scrim) * (1 - Foot*uv.y)

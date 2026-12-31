@@ -173,6 +173,29 @@ func TestFrameEdges(t *testing.T) {
 	}
 }
 
+// TestFrameCalmGrey has a look of no warp leave the cover where it is as time
+// goes by, and one of no colour paint it grey (#1632).
+func TestFrameCalmGrey(t *testing.T) {
+	c := Bake(cover(120, 120))
+	frame := func(l Look, time float64) *image.RGBA {
+		dst := image.NewRGBA(image.Rect(0, 0, 64, 40))
+		View{From: c, To: c, Mix: 1, Time: time, Look: l}.Frame(dst)
+		return dst
+	}
+	if d, at := apart(frame(Look{Calm: 1}, 40), frame(Look{Calm: 1}, 400)); d > 0 {
+		t.Errorf("unwarped, the cover moves %d levels at %v as time goes by", d, at)
+	}
+	if d, _ := apart(frame(Look{}, 40), frame(Look{}, 400)); d < 10 {
+		t.Errorf("warped, the cover moves only %d levels", d)
+	}
+	grey := frame(Look{Vivid: -1}, 40)
+	for i := 0; i < len(grey.Pix); i += 4 {
+		if r, g, b := int(grey.Pix[i]), int(grey.Pix[i+1]), int(grey.Pix[i+2]); max(r, g, b)-min(r, g, b) > 1 {
+			t.Fatalf("without its colours, a pixel is %d, %d, %d", r, g, b)
+		}
+	}
+}
+
 // TestShaderDrawsFrames holds the shader to Frame: MyGo's processor runs it
 // as a GPU does, within rounding.
 func TestShaderDrawsFrames(t *testing.T) {
@@ -192,13 +215,16 @@ func TestShaderDrawsFrames(t *testing.T) {
 		{From: a, To: b, Mix: 0.3, Time: 95.7, Look: Look{Edge: color.NRGBA{R: 240, G: 230, B: 250, A: 255}}},
 		{From: b, To: a, Mix: 0.8, Time: 5400, Look: Look{Edge: color.NRGBA{A: 255}, Scrim: 0.4, Foot: 0.3}},
 		{From: a, To: a, Mix: 1, Time: 40, Zoom: swells, Look: Look{Edge: color.NRGBA{A: 255}}},
+		// A theme's calmer ground, its colours weaker or stronger (#1632).
+		{From: a, To: b, Mix: 0.6, Time: 70, Look: Look{Edge: color.NRGBA{A: 255}, Calm: 0.5, Vivid: -0.6}},
+		{From: a, To: a, Mix: 1, Time: 300, Look: Look{Edge: color.NRGBA{A: 255}, Vivid: 0.3}},
 	} {
 		from, to := ui.NewBitmap(v.From), ui.NewBitmap(v.To)
 		e := v.Look.Edge
 		tt := ui.NewTester(func() {
 			ui.Box().Draw(func(p *ui.Painter, _ ui.Rect) {
 				wash.Draw(p, ui.Rect{W: w, H: h}, shader.Options{Images: [4]*ui.Bitmap{from, to}, Uniforms: map[string]any{
-					"Time": v.Time, "Mix": v.Mix, "Zoom": v.Zoom, "Strength": WarpStrength, "Vignette": Vignette, "Scrim": v.Look.Scrim, "Foot": v.Look.Foot,
+					"Time": v.Time, "Mix": v.Mix, "Zoom": v.Zoom, "Strength": v.Look.Strength(), "Saturation": v.Look.Saturation(), "Vignette": Vignette, "Scrim": v.Look.Scrim, "Foot": v.Look.Foot,
 					"Edge": []float32{float32(e.R) / 255, float32(e.G) / 255, float32(e.B) / 255},
 				}})
 			})

@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"image/color"
 	"math"
+	"slices"
+	"strings"
 
 	"github.com/fzn0x/mixmusic/internal/colors"
 )
@@ -42,7 +44,32 @@ type Lyrics struct {
 	// at least, for every colour sung to read (Shade).
 	Cover *float64 `json:"cover,omitempty"`
 	Shade *float64 `json:"shade,omitempty"`
+	// Ground is how the ground, the blurred cover, moves (#1632).
+	Ground *LyricsGround `json:"ground,omitempty"`
+	// Rest is how big the lines not sung are, a share of the size of the line
+	// sung.
+	Rest *float64 `json:"rest,omitempty"`
+	// Motion is how each word moves as it is sung: one of WordMotions.
+	Motion string `json:"motion,omitempty"`
 }
+
+// LyricsGround is how the ground under the lyrics moves. It moves while music
+// plays, but where Moving is false, and stands still under Reduce motion and
+// Lighter on battery, whatever a theme says.
+type LyricsGround struct {
+	Moving *bool `json:"moving,omitempty"`
+	// Speed is how fast it moves, a share of MixMusic's own speed; Warp how far
+	// it warps, a share of MixMusic's own, 0 for not at all; Saturation how
+	// strong its colours are, a share of the cover's.
+	Speed      *float64 `json:"speed,omitempty"`
+	Warp       *float64 `json:"warp,omitempty"`
+	Saturation *float64 `json:"saturation,omitempty"`
+}
+
+// WordMotions are how a word may move as it is sung: not at all; rising, its
+// letters staying a little higher, MixMusic's own; rising and falling back, a
+// wave; and dipping and rising back.
+var WordMotions = []string{"none", "lift", "wave", "dip"}
 
 // Singers are the colours of the words sung by the first singer of a duet, by
 // the second and by them together. Each may be left out, for Sung.
@@ -70,6 +97,13 @@ var (
 	// The least shade is the one under which the stage's own words read on
 	// a white cover (StageInks).
 	LyricsShade = Bound{0.62, 1}
+	// The ground moves no faster than half again MixMusic's own speed, nor
+	// warps farther, and its colours are no stronger than 1.3 times the
+	// cover's: calm, never flashing (#1632).
+	LyricsSpeed      = Bound{0.25, 1.5}
+	LyricsWarp       = Bound{0, 1}
+	LyricsSaturation = Bound{0.4, 1.3}
+	LyricsRest       = Bound{0.8, 1}
 )
 
 // DefaultLyricsShade is the shade of the ground of the first of
@@ -102,10 +136,15 @@ func (l Lyrics) Validate() error {
 		name string
 		v    *float64
 		b    Bound
-	}{{"fade", l.Fade, LyricsFade}, {"blur", l.Blur, LyricsBlur}, {"glow", l.Glow, LyricsGlow}, {"cover", l.Cover, LyricsCover}, {"shade", l.Shade, LyricsShade}} {
+	}{{"fade", l.Fade, LyricsFade}, {"blur", l.Blur, LyricsBlur}, {"glow", l.Glow, LyricsGlow}, {"cover", l.Cover, LyricsCover}, {"shade", l.Shade, LyricsShade},
+		{"rest", l.Rest, LyricsRest}, {"ground.speed", l.ground().Speed, LyricsSpeed}, {"ground.warp", l.ground().Warp, LyricsWarp},
+		{"ground.saturation", l.ground().Saturation, LyricsSaturation}} {
 		if n.v != nil && !in(n.b, *n.v) {
 			errs = append(errs, bounded(n.name, n.b))
 		}
+	}
+	if l.Motion != "" && !slices.Contains(WordMotions, l.Motion) {
+		errs = append(errs, fmt.Errorf("lyrics.motion must be one of %s", strings.Join(WordMotions, ", ")))
 	}
 	for name, c := range l.colors() {
 		if !ValidColor(c) {
@@ -113,6 +152,14 @@ func (l Lyrics) Validate() error {
 		}
 	}
 	return errors.Join(errs...)
+}
+
+// ground is the part's ground, the zero one where it sets none.
+func (l Lyrics) ground() LyricsGround {
+	if l.Ground == nil {
+		return LyricsGround{}
+	}
+	return *l.Ground
 }
 
 // in tells whether v, a number, is in b.

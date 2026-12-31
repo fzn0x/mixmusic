@@ -1207,7 +1207,7 @@ func (s *shell) lyricLineBody(l lyricLineOf) {
 				if synced && i == lit && len(vocal.words) > 0 {
 					vocalDim = k.lyricsDimInk()
 				}
-				s.vocalRow(vocal, size, synced && i == lit, litInk, vocalDim, k.lyricsFace(), shift, side)
+				s.vocalRow(vocal, size, synced && i == lit, litInk, vocalDim, k.lyricsFace(), shift, side, motionLift)
 			}
 			if roman != "" {
 				romanDim := subInk

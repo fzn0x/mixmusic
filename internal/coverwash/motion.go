@@ -43,6 +43,8 @@ const (
 type Clock struct {
 	moved float64 // seconds of the ground's time gone by
 	speed float64
+	// pace is how fast it moves, a share of speed, 0 for 1 (SetPace).
+	pace float64
 	// swell is how much of a beat shows, from 0 to 1, and beat how long the
 	// last one goes on swelling the ground for, in seconds.
 	swell, beat float64
@@ -64,7 +66,7 @@ func (c *Clock) Step(now time.Time, run bool) {
 	c.swelled(dt)
 	target := 0.0
 	if run {
-		target = speed * (1 + quickens*c.swell)
+		target = speed * c.share() * (1 + quickens*c.swell)
 	}
 	c.speed += (target - c.speed) * (1 - math.Exp(-easing*dt))
 	if !run && c.speed < stopped {
@@ -111,4 +113,16 @@ func (c *Clock) Zoom() float64 { return swells * c.swell }
 func Mix(since time.Duration) float32 {
 	t := min(max(since.Seconds()/FadeTime.Seconds(), 0), 1)
 	return float32(0.5 - 0.5*math.Cos(math.Pi*t))
+}
+
+// SetPace has the ground move at a share of its speed, as a theme's look of
+// the lyrics may have it (#1632): 0 is its own.
+func (c *Clock) SetPace(share float64) { c.pace = share }
+
+// share is the share of its speed the ground moves at.
+func (c *Clock) share() float64 {
+	if c.pace <= 0 {
+		return 1
+	}
+	return c.pace
 }

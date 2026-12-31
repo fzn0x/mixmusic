@@ -215,3 +215,19 @@ func TestGroundFlows(t *testing.T) {
 		t.Errorf("a pixel changes by %.2f levels from frame to frame, and by %.0f at most: the ground jumps", frame, jump)
 	}
 }
+
+// TestClockPace has a ground at half its speed move half as far (#1632).
+func TestClockPace(t *testing.T) {
+	start := time.Unix(1000, 0)
+	var moved [2]float64
+	for i, pace := range []float64{0, 0.5} {
+		var c Clock
+		c.SetPace(pace)
+		c.Step(start, true)
+		run(&c, start, 10*time.Second, 60, true)
+		moved[i] = c.Time() - stillAt
+	}
+	if r := moved[1] / moved[0]; math.Abs(r-0.5) > 0.05 {
+		t.Errorf("at half its speed, the ground moves %.2f as far", r)
+	}
+}

@@ -311,6 +311,13 @@ func (d *letterPaint) moving(pc *sungPiece, w wordlight.Word) bool {
 	moves := false
 	for _, l := range pc.letters {
 		from, to := w.Moves(l.Letter)
+		if d.ink.motion == motionNone {
+			// Letters that don't move ask only for the glow of a held note.
+			if !w.Held() {
+				continue
+			}
+			from, to = w.Start, w.Start+w.Glows()
+		}
 		in := time.Duration(-1)
 		switch {
 		case d.at < from:
@@ -325,9 +332,26 @@ func (d *letterPaint) moving(pc *sungPiece, w wordlight.Word) bool {
 	return moves
 }
 
+// wordMotion is how each word moves as it is sung: its letters rising and
+// staying a little higher, MixMusic's own, or as a theme's style of the
+// lyrics has them (#1632).
+type wordMotion uint8
+
+const (
+	// motionLift has the letters rise as they are lit, a little more than
+	// where they stay.
+	motionLift wordMotion = iota
+	// motionNone has them stand still.
+	motionNone
+	// motionWave has them rise and fall back.
+	motionWave
+	// motionDip has them dip and rise back.
+	motionDip
+)
+
 // lift is how high what settled of a piece shows.
 func (d *letterPaint) lift(pc *sungPiece, front float32) float32 {
-	if pc.still || front <= 0 {
+	if pc.still || front <= 0 || d.ink.motion != motionLift {
 		return 0
 	}
 	return d.rest
@@ -423,11 +447,17 @@ func (d *letterPaint) pose(i int, lift, grow, x float32) ui.Matrix {
 
 // posed is the pose of the letter l of a piece of row i now.
 func (d *letterPaint) posed(i int, pc *sungPiece, w wordlight.Word, l sungLetter) ui.Matrix {
-	if pc.still {
+	if pc.still || d.ink.motion == motionNone {
 		return d.pose(i, 0, 0, 0)
 	}
 	pose := w.Pose(l.Letter, d.at)
 	lift, grow := d.rest*float32(pose.Up)+(wordlight.Rise*d.g.key.font.Size-d.rest)*float32(pose.Crest), float32(0)
+	switch rise := wordlight.Rise * d.g.key.font.Size * float32(pose.Crest); d.ink.motion {
+	case motionWave:
+		lift = rise
+	case motionDip:
+		lift = -rise
+	}
 	if w.Held() {
 		grow = l.grow * float32(pose.Crest)
 	}

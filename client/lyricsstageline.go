@@ -291,7 +291,7 @@ func (s *shell) stageLineView(v stageLineView) ui.Element {
 				if v.active && len(v.vocal.words) > 0 {
 					ink = st.vocalsLater()
 				}
-				rise(s.vocalRow(v.vocal, size, v.active, st.sung(v.voice), ink, st.family, v.shift, v.side), dim, ink)
+				rise(s.vocalRow(v.vocal, size, v.active, st.sung(v.voice), ink, st.family, v.shift, v.side, st.motion), dim, ink)
 			}
 			if v.roman != "" {
 				roman := textAlign(ui.Text(v.roman).Style(mygostyle.Font(st.family), mygostyle.FontSize(0.55*size), mygostyle.FontWeight(400), mygostyle.TextColor(dim)), v.roman, v.side)

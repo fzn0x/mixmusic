@@ -148,7 +148,19 @@ func TestUnsavedSettingsAreTold(t *testing.T) {
 	if _, err := os.Stat(backupPath); !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("a backup was written without the change: %v", err)
 	}
-	go a.keepPending()
+	// One that holds no settings is written all the same.
+	go func() { wrote <- a.Backups().Write(backupPath, []backup.Part{backup.Library}) }()
+	h.waits()
+	h.goes(errDiskFull)
+	select {
+	case err := <-wrote:
+		if err != nil {
+			t.Errorf("the backup of the library = %v", err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("the backup of the library didn't end")
+	}
+	go a.keepPending(true)
 	h.waits()
 	h.goes(nil)
 	if s := savedSettings(t, a); s.Theme != "aurora" || s.Crossfade != 5 {

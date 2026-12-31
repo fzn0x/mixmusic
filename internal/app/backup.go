@@ -11,6 +11,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 	"time"
 
@@ -205,9 +206,10 @@ func downloadList(l downloads.Listing) backup.DownloadList {
 
 // keepPending saves what waits a moment to be saved, as the queue, where the
 // episodes were left and the settings, for a backup to hold it. It returns why
-// the settings couldn't be saved: a backup without them would miss changes
-// that apply.
-func (a *App) keepPending() error {
+// the settings couldn't be saved where settings, a backup or a restore that
+// reads settings.json, needs them: without them it would miss changes that
+// apply.
+func (a *App) keepPending(settings bool) error {
 	if p := a.goPlayer.Load(); p != nil {
 		p.Flush()
 	}
@@ -216,7 +218,9 @@ func (a *App) keepPending() error {
 	}
 	if err := a.settings.SaveWaiting(); err != nil {
 		log.Printf("mixmusic: saving settings.json: %v", err)
-		return err
+		if settings {
+			return err
+		}
 	}
 	return nil
 }
@@ -251,7 +255,7 @@ func (b *Backups) Write(path string, parts []backup.Part) error {
 		return wordedLater(errBackupBusy.Error(), locales.BackupBusy, errBackupBusy)
 	}
 	defer done()
-	err := b.a.keepPending()
+	err := b.a.keepPending(slices.Contains(parts, backup.Settings))
 	if err == nil {
 		_, err = backup.Write(path, b.a.backupSource(time.Now()), parts)
 	}
@@ -333,7 +337,7 @@ func (a *App) autoBackup(now time.Time, why backupWhy) error {
 	defer done()
 	var err error
 	if !quitting {
-		err = a.keepPending()
+		err = a.keepPending(true) // of every part
 	}
 	src := a.backupSource(now)
 	var sum string
@@ -474,7 +478,9 @@ func (r *Restore) Close() {
 // swaps in as it restarts: the windows restart it then. The backup is
 // spent.
 func (b *Backups) Stage(r *Restore, c backup.Choice) error {
-	err := b.a.keepPending()
+	// A restore of the settings or the add-ons keeps what is this device's of
+	// settings.json.
+	err := b.a.keepPending(slices.Contains(c.Parts, backup.Settings) || slices.Contains(c.Parts, backup.Addons))
 	if err == nil {
 		err = r.b.Stage(b.a.opts.DataDir, c)
 	}

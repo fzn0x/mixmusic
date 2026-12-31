@@ -40,8 +40,8 @@ settings.json no longer has.
 A change of the settings applies at once, and is saved behind it
 (`store.File.SaveBehind`), however long the disk takes: only the latest of
 several, over an edit of the file it takes in first. A save that fails is told
-of, and tried again with the next change, before a backup, which fails without
-it, and as MixMusic quits. An edit of the file made after a save failed wins
+of, and tried again with the next change, before a backup, and as MixMusic
+quits. A backup or a restore of the settings fails without them. An edit of the file made after a save failed wins
 over the changes it couldn't save.
 `settings.json` may be edited while MixMusic runs: `App.watchSettings`
 watches it (`mygo.WatchFiles`, or a look every two seconds where it can't),

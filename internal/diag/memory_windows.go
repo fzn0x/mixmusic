@@ -22,10 +22,7 @@ type processMemoryCounters struct {
 	privateUsage               uintptr
 }
 
-var (
-	getProcessMemoryInfo     = syscall.NewLazyDLL("kernel32.dll").NewProc("K32GetProcessMemoryInfo")
-	setProcessWorkingSetSize = syscall.NewLazyDLL("kernel32.dll").NewProc("SetProcessWorkingSetSize")
-)
+var getProcessMemoryInfo = syscall.NewLazyDLL("kernel32.dll").NewProc("K32GetProcessMemoryInfo")
 
 // processMemory returns the process's working set, its resident size, and
 // its private bytes, as GetProcessMemoryInfo tells them.
@@ -43,17 +40,4 @@ func processMemory() (resident, footprint, private uint64) {
 		return 0, 0, 0
 	}
 	return uint64(c.workingSetSize), 0, uint64(c.privateUsage)
-}
-
-// trimWorkingSet takes every page out of the process's working set, as
-// EmptyWorkingSet does: SetProcessWorkingSetSize with both sizes -1.
-func trimWorkingSet() {
-	if setProcessWorkingSetSize.Find() != nil {
-		return
-	}
-	p, err := syscall.GetCurrentProcess()
-	if err != nil {
-		return
-	}
-	setProcessWorkingSetSize.Call(uintptr(p), ^uintptr(0), ^uintptr(0))
 }

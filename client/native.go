@@ -702,8 +702,6 @@ func (s *shell) start() {
 		s.win.OnMinimize(func() { s.update(s.idleVideo) }),
 		s.win.OnShow(func() { s.update(s.wakeVideo) }),
 		s.win.OnRestore(func() { s.update(s.wakeVideo) }),
-		// Away for a while, it hands back the memory it drew with.
-		s.restWhenAway(),
 		// Full screen, which the full-screen player follows (#605).
 		s.followFullScreen(),
 		// Music files dropped on the window play, as those opened with

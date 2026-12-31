@@ -117,3 +117,8 @@
   once as the memory passes 1 GB, the newest five kept. Capture mode's
   `act:memory` and `act:heap` use the same. Report a problem names the
   files there are (`System.MemoryFiles`).
+  Its `Rest` hands back what the process holds but doesn't use: Go's free
+  heap to the system, and on Windows every page of the working set, which
+  comes back as it is read; the window rests ten seconds after it was
+  minimized or hidden (`client/awayrest.go`, #1882), but for the pages of
+  a device it plays to on its own.

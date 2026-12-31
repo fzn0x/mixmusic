@@ -44,6 +44,12 @@ type Entry struct {
 	Facts
 	// Colors are a theme's colors, which the app shows as swatches.
 	Colors map[string]string `json:"colors,omitempty"`
+	// Fonts, Radius and Lyrics are a theme's faces, corners and look of the
+	// full-screen lyrics, which its card draws it in; the versions of
+	// MixMusic that don't know them pass over them.
+	Fonts  *Fonts  `json:"fonts,omitempty"`
+	Radius string  `json:"radius,omitempty"`
+	Lyrics *Lyrics `json:"lyrics,omitempty"`
 	// Permissions are those a plugin declares, and API the version of the
 	// plugin API it was written for.
 	Permissions []string `json:"permissions,omitempty"`

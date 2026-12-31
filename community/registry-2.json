@@ -38,7 +38,12 @@
         "tile-4": "#dfe6ff",
         "tile-text": "#040a2c",
         "youtube": "#ff6b7a"
-      }
+      },
+      "fonts": {
+        "body": "Selawik, 'Segoe UI', 'Noto Sans', system-ui, sans-serif",
+        "display": "Selawik, 'Segoe UI', 'Noto Sans', system-ui, sans-serif"
+      },
+      "radius": "8px"
     },
     {
       "id": "dracula",
@@ -81,7 +86,12 @@
         "tile-4": "#50fa7b",
         "tile-text": "#282a36",
         "youtube": "#ff5555"
-      }
+      },
+      "fonts": {
+        "body": "Selawik, 'Segoe UI', 'Noto Sans', system-ui, sans-serif",
+        "display": "Selawik, 'Segoe UI', 'Noto Sans', system-ui, sans-serif"
+      },
+      "radius": "8px"
     },
     {
       "id": "neon-nights",
@@ -119,7 +129,12 @@
         "tile-4": "#ffd23e",
         "tile-text": "#0b0618",
         "youtube": "#ff5b6e"
-      }
+      },
+      "fonts": {
+        "body": "Selawik, 'Segoe UI', 'Noto Sans', system-ui, sans-serif",
+        "display": "Selawik, 'Segoe UI', 'Noto Sans', system-ui, sans-serif"
+      },
+      "radius": "4px"
     },
     {
       "id": "paper-mint",
@@ -157,7 +172,8 @@
         "tile-4": "#8a6510",
         "tile-text": "#ffffff",
         "youtube": "#d02a2a"
-      }
+      },
+      "radius": "12px"
     }
   ],
   "plugins": [

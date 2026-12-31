@@ -240,7 +240,10 @@ func entry(dir string, kind addons.Kind, name string) (addons.Entry, error) {
 		if err := errors.Join(err, lerr, knownFields(data), t.CheckContrast()); err != nil {
 			return e, err
 		}
-		e = addons.Entry{ID: t.ID, Name: t.Name, Version: t.Version, Author: t.Author, Description: t.Description, Preview: t.Preview, Scheme: t.Scheme, Facts: facts, Colors: t.Colors}
+		e = addons.Entry{ID: t.ID, Name: t.Name, Version: t.Version, Author: t.Author, Description: t.Description, Preview: t.Preview, Scheme: t.Scheme, Facts: facts, Colors: t.Colors, Radius: t.Radius, Lyrics: t.Lyrics}
+		if t.Fonts != (addons.Fonts{}) {
+			e.Fonts = &t.Fonts
+		}
 		files = t.Files
 	default:
 		p, err := addons.ParsePlugin(data)

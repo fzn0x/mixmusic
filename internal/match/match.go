@@ -316,13 +316,46 @@ func apart(a, b media.Track) int {
 	return max(a.DurationMs-b.DurationMs, b.DurationMs-a.DurationMs)
 }
 
-// sameName tells that a and b name one artist: they share more than half
-// their words, "the" and "and" aside, or differ only in their spaces and
-// marks, as AC/DC and ACDC.
+// sameName tells that a and b name one artist: they, or one of the names
+// each credits, share more than half the words of the longer, "the" and
+// "and" aside, or differ only in their spaces and marks, as AC/DC and ACDC.
+// "Prince" is one of the names "Prince & The Revolution" credits, but
+// "Future Orchestra" adds a word to "Future": another artist's (#1876).
 func sameName(a, b string) bool {
-	x, y := nameWords(a), nameWords(b)
-	return similarity(x, y) > 0.5 || len(x) > 0 && strings.Join(x, "") == strings.Join(y, "")
+	if sameWords(nameWords(a), nameWords(b)) {
+		return true
+	}
+	for _, x := range creditedNames(a) {
+		for _, y := range creditedNames(b) {
+			if sameWords(nameWords(x), nameWords(y)) {
+				return true
+			}
+		}
+	}
+	return false
 }
+
+// sameWords tells that two names, by their words, share more than half the
+// words of the longer one, or are the same once their spaces are gone.
+func sameWords(x, y []string) bool {
+	if len(x) == 0 || len(y) == 0 {
+		return false
+	}
+	if strings.Join(x, "") == strings.Join(y, "") {
+		return true
+	}
+	return 2*sharedWords(x, y) > max(len(x), len(y))
+}
+
+// creditedNames are the names that name credits together: "Prince" and "The
+// Revolution" of "Prince & The Revolution".
+func creditedNames(name string) []string {
+	return slices.DeleteFunc(nameJoins.Split(name, -1), func(s string) bool { return strings.TrimSpace(s) == "" })
+}
+
+// nameJoins are what join the names of a credit: "&", "+", a comma, "and",
+// "feat.".
+var nameJoins = regexp.MustCompile(`(?i)\s*[&+,]\s*|\s+(?:and|feat\.?|ft\.|featuring)\s+`)
 
 // nameWords are the words of an artist's name, without the "the" and "and"
 // that many have, unless it has no others.
@@ -515,6 +548,11 @@ func similarity(a, b []string) float64 {
 	if len(a) == 0 || len(b) == 0 {
 		return 0
 	}
+	return float64(sharedWords(a, b)) / float64(min(len(a), len(b)))
+}
+
+// sharedWords is how many words of the shorter list the other has.
+func sharedWords(a, b []string) int {
 	if len(a) > len(b) {
 		a, b = b, a
 	}
@@ -522,11 +560,11 @@ func similarity(a, b []string) float64 {
 	for _, w := range b {
 		set[w] = true
 	}
-	shared := 0
+	n := 0
 	for _, w := range a {
 		if set[w] {
-			shared++
+			n++
 		}
 	}
-	return float64(shared) / float64(len(a))
+	return n
 }

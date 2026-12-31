@@ -15,6 +15,11 @@ test.describe("make a theme", () => {
     await colour(page, "accent").fill("#ff0000");
     const play = page.locator(".make-preview .draw-play").first();
     await expect.poll(() => play.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(255, 0, 0)");
+    // A colour on its way keeps the last good one in the drawing.
+    await colour(page, "accent").fill("#ff000");
+    await expect(colour(page, "accent")).toHaveAttribute("aria-invalid", "true");
+    await expect(page.locator("[data-make-problems] li", { hasText: "Not a colour: accent." })).toBeVisible();
+    expect(await play.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(255, 0, 0)");
     await page.getByLabel("Corners, in pixels").fill("20");
     await expect.poll(() => page.locator(".make-preview .draw").first().evaluate((el) => el.style.getPropertyValue("--radius").trim())).toBe("20px");
     expect(seen.console, "console errors").toEqual([]);

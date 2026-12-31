@@ -196,6 +196,7 @@
   const copy = d.querySelector("[data-make-link]");
   const github = d.querySelector("[data-make-github]");
   let tellTimer = 0;
+  const lastGood = {};
 
   function changed() {
     const m = manifest();
@@ -207,8 +208,9 @@
       colors[key].text.setAttribute("aria-invalid", String(!c));
       if (c && d.activeElement !== colors[key].pick) colors[key].pick.value = hex(key === "bg" ? bg : over(c, bg));
     }
-    // The drawing.
-    const decls = KEYS.filter((k) => parsed[k]).map((k) => `--c-${k}: ${m.colors[k]}`);
+    // The drawing, in the last good value of a colour being typed.
+    for (const k of KEYS) if (parsed[k]) lastGood[k] = m.colors[k];
+    const decls = KEYS.filter((k) => lastGood[k]).map((k) => `--c-${k}: ${lastGood[k]}`);
     decls.push(`--f-body: ${fontList(m.fonts?.body || "")}`, `--f-display: ${fontList(m.fonts?.display || m.fonts?.body || "")}`, `--radius: ${m.radius || "8px"}`);
     for (const el of drawings) el.setAttribute("style", decls.join("; "));
     // The pairs.

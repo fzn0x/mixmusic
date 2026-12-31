@@ -795,6 +795,12 @@ html:not(.js) .search,
 /* Narrow windows: the drawer opens over the page from the menu button,
    as Material's modal drawer, and goes with Escape, the scrim, its close
    button or a link. Without script it shows above the doc. */
+/* A bar with the docs' search field has room for the nav from 980 px: below
+   that the nav goes, and the theme button and GitHub stay at the end. */
+@media (max-width: 979.98px) {
+  .topbar:has(.search) .topbar-nav { display: none; }
+  .topbar:has(.search) .theme-toggle { margin-left: auto; }
+}
 @media (max-width: 899.98px) {
   .docs,
   .docs.has-toc { display: block; padding: 0 16px; }

@@ -9,9 +9,10 @@ import { languages } from "./pages.js";
 const bars = [
   { name: "home", path: "/", bar: ".appbar-inner" },
   { name: "docs", path: "/docs/", bar: ".topbar" },
+  { name: "Themes", path: "/themes/", bar: ".topbar" },
   ...languages.map((l) => ({ name: `home in ${l.tag}`, path: `/${l.dir}/`, bar: ".appbar-inner", chromium: true })),
 ];
-const widths = [480, 600, 700, 761, 800, 820, 860, 900, 960, 1000, 1080, 1100, 1280, 1440];
+const widths = [480, 600, 700, 761, 800, 820, 860, 900, 920, 940, 960, 980, 1000, 1080, 1100, 1280, 1440];
 
 for (const { name, path, bar, chromium } of bars) {
   test(`the ${name} page's top bar keeps its labels on one line inside it, at every width`, async ({ page, browserName }) => {

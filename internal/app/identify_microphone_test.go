@@ -84,7 +84,7 @@ func TestIdentifyMicrophone(t *testing.T) {
 	if got := a.settings.Get().Identify.Source; got != settings.IdentifyMicrophone {
 		t.Errorf("the source kept is %q", got)
 	}
-	if h := a.Identified(); len(h) != 1 || h[0].Source != settings.IdentifyMicrophone {
+	if h := waitKept(t, a, 1); len(h) != 1 || h[0].Source != settings.IdentifyMicrophone {
 		t.Errorf("history %+v", h)
 	}
 	// About 4 seconds of the mono sound, 16 kHz.

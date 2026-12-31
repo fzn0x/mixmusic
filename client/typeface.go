@@ -71,7 +71,7 @@ func (k *look) lyricsFace() string {
 // the user chose for lyrics, if any: the weight, the size and the rest stay the
 // style's.
 func (k *look) lyricStyle(id settings.LyricStyle) lyricStyle {
-	st := lyricStyleOf(id)
+	st := k.lyricStyleOf(id)
 	if k.lyrics != "" {
 		st.family = k.lyrics
 	}

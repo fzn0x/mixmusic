@@ -266,8 +266,8 @@ func (s *shell) lyricStage() {
 		// Its lyrics refresh with the page, as the side panel's do.
 		pg := s.newPage(panelPath)
 		ui.DynamicOn(func() stageKey {
-			set, w, in := s.prefs.Get(), size.Get(), safe.Get()
-			look := stageLook{lyricStyleOf(set.LyricsStyle).id, set.LyricsSize, set.LyricsBall, w.Width, w.Height, s.look.Get().strong, s.look.Get().lyrics}
+			set, w, in, k := s.prefs.Get(), size.Get(), safe.Get(), s.look.Get()
+			look := stageLook{k.lyricStyleOf(set.LyricsStyle).id, set.LyricsSize, set.LyricsBall, w.Width, w.Height, k.strong, k.lyrics}
 			return stageKey{look: look, track: s.curEntry.Get(), top: in.Top, bottom: in.Bottom, bar: bar.Get().Height}
 		}, func(key stageKey) { s.inPage(pg, func() { s.stageBody(key) }) })
 	})
@@ -290,7 +290,7 @@ func (s *shell) stageBody(key stageKey) {
 	view := &s.lyricsView.stage
 	view.scrolled = -1
 	if key.look != s.stage.look {
-		if style.clear && !lyricStyleOf(s.stage.look.style).clear {
+		if style.clear && !s.lk.lyricStyleOf(s.stage.look.style).clear {
 			// The ground was baked for a style that darkens all of it: this
 			// one's ink wouldn't read on it until its own is there.
 			s.stage.ground.clear()
@@ -490,7 +490,7 @@ func (s *shell) stageGlass(b ui.Element) {
 	switch {
 	case s.lk.strong:
 		b.Style(mygostyle.BorderWidth(s.lk.line), mygostyle.BorderColor(stageDim))
-	case lyricStyleOf(s.set.LyricsStyle).clear:
+	case s.lk.lyricStyleOf(s.set.LyricsStyle).clear:
 		b.Style(mygostyle.Background(stageInk.Alpha(0.12)), s.hover(mygostyle.Background(stageInk.Alpha(0.24))),
 			mygostyle.Shadow(mygostyle.BoxShadow{Y: 1, Color: stageInk.Alpha(0.2), Inset: true}, mygostyle.BoxShadow{Spread: 1, Color: stageInk.Alpha(0.07), Inset: true}))
 	}
@@ -520,10 +520,12 @@ func (s *shell) lyricsEmpty(o lyricsOptions, text string) {
 }
 
 // lyricStyleCommands choose the style of the lyrics from the command
-// palette, as the theme's commands choose a theme.
+// palette, as the theme's commands choose a theme: MixMusic's own and the
+// themes'.
 func (s *shell) lyricStyleCommands() []command {
-	cmds := make([]command, 0, len(lyricStyles))
-	for _, st := range lyricStyles {
+	styles := s.lk.lyricStyles()
+	cmds := make([]command, 0, len(styles))
+	for _, st := range styles {
 		cmds = append(cmds, command{"lyrics.style." + string(st.id), locales.LyricsStageStyle(st.title()), "", locales.CmdGroupLyrics(), func() {
 			s.set.LyricsStyle = st.id
 			s.save()

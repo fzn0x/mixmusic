@@ -197,7 +197,12 @@ func entry(dir string, kind addons.Kind, name string) (addons.Entry, error) {
 			return e, err
 		}
 		facts, err := addons.ParseFacts(data)
-		if err := errors.Join(err, knownFields(data), t.CheckContrast()); err != nil {
+		lyrics, lerr := addons.ParseLyrics(data)
+		if lyrics != nil && lerr == nil {
+			// The words sung read on every cover, a white one too.
+			lerr = lyrics.CheckContrast(addons.DefaultLyricsGround)
+		}
+		if err := errors.Join(err, lerr, knownFields(data), t.CheckContrast()); err != nil {
 			return e, err
 		}
 		e = addons.Entry{ID: t.ID, Name: t.Name, Version: t.Version, Author: t.Author, Description: t.Description, Preview: t.Preview, Scheme: t.Scheme, Facts: facts, Colors: t.Colors}
@@ -246,6 +251,7 @@ func knownFields(manifest []byte) error {
 	var theme struct {
 		addons.Theme
 		addons.Facts
+		Lyrics *addons.Lyrics `json:"lyrics"`
 	}
 	d := json.NewDecoder(bytes.NewReader(manifest))
 	d.DisallowUnknownFields()

@@ -519,8 +519,14 @@ belongs to its main thread: what finishes elsewhere comes back through
   states, translation and romanization (`lyricsChoicesWith` with `quiet`,
   which draws no switches) and scroll (`lyricsState.stage`), each line
   drawn by `stageLine` in the style of `lyricsstyles.go`, a table that
-  `settings.LyricStyles` and a test keep the same. Their ink is white, not
-  the theme's, over the track's cover (`stageGround`), read at 96 pixels
+  `settings.LyricStyles` and a test keep the same, then those of the themes
+  installed whose `theme.json` has a `lyrics` part (`lyricsthemes.go`,
+  #1626): Spotlight with what the part sets, kept in its bounds, named
+  `theme:<id>` in the settings. Their ink is white, not the app's theme's, but
+  in a theme's style, which may set the inks sung, those of each voice of a
+  duet (`lineVoice`) and the unsung one, each read on its ground at 4.5:1,
+  which darkens as far as they need (`addons.Ground`), over the track's cover
+  (`stageGround`), read at 96 pixels
   through `artworks.blurred`, which blurs it once as it loads, then
   stretched over the window by `paintStageGround` under a dark layer of the
   style's scrim and a gradient darkening the foot, so no blur of the window

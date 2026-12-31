@@ -11,13 +11,14 @@ import (
 	"github.com/fzn0x/mixmusic/locales"
 )
 
-// lyricStyleChoices are the lyrics' styles, in the order of
-// settings.LyricStyles, as Settings › Appearance offers them, named in the
-// language shown: built on each call, as the language may change.
-func lyricStyleChoices() []choice {
-	out := make([]choice, len(lyricStyles))
-	for i, st := range lyricStyles {
-		out[i] = choice{title: st.title(), description: st.about()}
+// lyricStyleChoices are the lyrics' styles, as Settings › Appearance offers
+// them: MixMusic's own, in the order of settings.LyricStyles, named in the
+// language shown, then the themes', by the themes' names and descriptions.
+// Built on each call, as the language may change.
+func lyricStyleChoices(styles []lyricStyle) []choice {
+	out := make([]choice, len(styles))
+	for i, st := range styles {
+		out[i] = choice{title: st.title(), description: st.description()}
 	}
 	return out
 }
@@ -29,8 +30,11 @@ func init() { addSettings("appearance", 35, (*shell).lyricStyleSettings) }
 // of what the three make, and show them.
 func (s *shell) lyricStyleSettings() {
 	s.group(locales.LyricStyleSettingsGroup(), func() {
-		stylev := ui.NewSignal(slices.Index(settings.LyricStyles, s.set.LyricsStyle))
-		options := lyricStyleChoices()
+		styles := s.lk.lyricStyles()
+		// A theme's style whose theme went shows as the first, as the lyrics do.
+		at := max(slices.IndexFunc(styles, func(st lyricStyle) bool { return st.id == s.set.LyricsStyle }), 0)
+		stylev := ui.NewSignal(at)
+		options := lyricStyleChoices(styles)
 		if s.lk.headings == headingsLight {
 			// Tiles' own words are lowercase, as the layout choices'.
 			for i, o := range options {
@@ -39,7 +43,7 @@ func (s *shell) lyricStyleSettings() {
 			}
 		}
 		s.choices("lyric-style", locales.LyricStyleSettingsGroup(), stylev, options, func() {
-			s.set.LyricsStyle = settings.LyricStyles[stylev.Peek()]
+			s.set.LyricsStyle = styles[stylev.Peek()].id
 			s.save()
 		})
 		s.found(locales.LyricStyleSettingsPreview(), locales.LyricStyleSettingsPreviewDesc(), func() { s.lyricPreview() })

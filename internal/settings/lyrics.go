@@ -4,6 +4,7 @@ import (
 	"math"
 	"regexp"
 	"slices"
+	"strings"
 )
 
 // The ways of showing lyrics in Latin letters (LyricsRomanize).
@@ -30,9 +31,24 @@ var languageRe = regexp.MustCompile(`^[a-z]{2,3}(-([A-Z][a-z]{3}|[A-Z]{2}))?$`)
 
 // LyricStyle chooses how the full-screen lyrics look: their face, weight
 // and size, how the lines away from the one sung fade and blur, and the glow
-// of the words sung. The stage has its own ink over the cover, so the
-// theme's colours don't change them.
+// of the words sung. The stage has its own ink over the cover, so the app's
+// theme's colours don't change them: a theme may have a style of the lyrics
+// of its own, though, which ThemeLyricStyle names (#1626).
 type LyricStyle string
+
+// themeLyricStyle starts the name of a theme's style of the lyrics.
+const themeLyricStyle = "theme:"
+
+// ThemeLyricStyle is the style of the lyrics of the theme id, which its
+// "lyrics" part sets.
+func ThemeLyricStyle(id string) LyricStyle { return LyricStyle(themeLyricStyle + id) }
+
+// Theme is the theme whose style of the lyrics st is, and ok whether it is
+// one.
+func (st LyricStyle) Theme() (id string, ok bool) {
+	id, ok = strings.CutPrefix(string(st), themeLyricStyle)
+	return id, ok && ValidID(id)
+}
 
 const (
 	// LyricStyleGlow is Quicksand, round and bold, with a soft glow on the
@@ -314,7 +330,10 @@ func (l Lyrics) clean() Lyrics {
 	if !languageRe.MatchString(l.LyricsCaptionLanguage) {
 		l.LyricsCaptionLanguage = ""
 	}
-	if !slices.Contains(LyricStyles, l.LyricsStyle) {
+	// A theme's style stays while its theme isn't installed, which the
+	// lyrics show in the first style meanwhile: it may come back, as from a
+	// backup.
+	if _, theme := l.LyricsStyle.Theme(); !theme && !slices.Contains(LyricStyles, l.LyricsStyle) {
 		l.LyricsStyle = LyricStyles[0]
 	}
 	if !(l.LyricsSize >= MinLyricsSize && l.LyricsSize <= MaxLyricsSize) {

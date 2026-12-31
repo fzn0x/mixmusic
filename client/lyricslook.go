@@ -148,6 +148,31 @@ func duetSide(ly lyrics.Lyrics, id string) (style.Alignment, bool) {
 	return style.Start, false
 }
 
+// duetVoice is the voice of a duet that the singer id sings in, as duetSide
+// sets the singers apart: the first singer's, the second's, or theirs
+// together; noVoice for lyrics that don't tell.
+func duetVoice(ly lyrics.Lyrics, id string) int {
+	side, ok := duetSide(ly, id)
+	switch {
+	case !ok:
+		return noVoice
+	case side == style.Center:
+		return bothVoices
+	case side == style.End:
+		return secondVoice
+	}
+	return firstVoice
+}
+
+// lineVoice is the voice of a duet line sings in, where Settings sets a duet's
+// singers apart: a theme's style of the lyrics may give each its ink.
+func (s *shell) lineVoice(ly lyrics.Lyrics, line lyrics.Line) int {
+	if !s.set.LyricsDuets {
+		return noVoice
+	}
+	return duetVoice(ly, line.Singer)
+}
+
 // textAlign has e, which shows text, line up on side, a side of the view,
 // as its line does: at the side it starts from, as text does, unless told
 // otherwise.

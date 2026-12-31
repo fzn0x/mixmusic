@@ -96,6 +96,9 @@ type Theme struct {
 	Options []Option `json:"options"`
 	// Files lists the files of the theme, for the registry to install.
 	Files []string `json:"files,omitempty"`
+	// Lyrics is the theme's own look of the full-screen lyrics, if it has
+	// one: ParseTheme reads it from the manifest's "lyrics" (ParseLyrics).
+	Lyrics *Lyrics `json:"-"`
 
 	// Set by the app, not the manifest.
 	Builtin bool `json:"builtin"`
@@ -151,13 +154,33 @@ func ValidFile(name string) bool {
 	return fileRe.MatchString(name) && path.Clean(name) == name && !strings.Contains(name, "..")
 }
 
-// ParseTheme reads and checks a theme manifest.
+// ParseTheme reads and checks a theme manifest. Its lyrics part is left out
+// where ParseLyrics refuses it: the theme loads without it, as it does in the
+// versions of MixMusic that don't know the part.
 func ParseTheme(data []byte) (Theme, error) {
 	var t Theme
 	if err := json.Unmarshal(data, &t); err != nil {
 		return t, fmt.Errorf("theme.json: %w", err)
 	}
+	if l, err := ParseLyrics(data); err == nil {
+		t.Lyrics = l
+	}
 	return t, t.Validate()
+}
+
+// ParseLyrics reads and checks the lyrics part of a theme's manifest: nil
+// where it has none.
+func ParseLyrics(manifest []byte) (*Lyrics, error) {
+	var m struct {
+		Lyrics *Lyrics `json:"lyrics"`
+	}
+	if err := json.Unmarshal(manifest, &m); err != nil {
+		return nil, fmt.Errorf("theme.json: %w", err)
+	}
+	if m.Lyrics == nil {
+		return nil, nil
+	}
+	return m.Lyrics, m.Lyrics.Validate()
 }
 
 // Validate checks a theme manifest.

@@ -209,6 +209,12 @@ of its own.
   [Lucid](https://github.com/drago-oo/lucid-theme), by drago-oo, and the
   player bar's shadow is
   [Clarity](https://github.com/alfzcore/Clarity-Theme)'s, by Al Farrizi.
+- **The marketplace's Lyric Glow and Dynamic Background themes** are
+  unofficial ports, each with its licence in its folder, of
+  [Lyric Glow](https://github.com/LMatiuxXcd/lyric-glow), by MatiuxXcd, and
+  [Dynamic Background](https://github.com/chengggit/YouTube-Music-Dynamic-Theme),
+  by chengggit: the look of their full-screen lyrics, their moving ground and
+  their colours.
 - **[pywal](https://github.com/dylanaraps/pywal)** and
   **[matugen](https://github.com/InioX/matugen)**, whose colour files
   MixMusic follows.

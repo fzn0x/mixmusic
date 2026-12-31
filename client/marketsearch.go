@@ -46,6 +46,9 @@ type marketQuery struct {
 	shown, entries int
 	had            map[string]bool
 	seenFor        string
+	// clearedFor is the n of the link the search was last cleared for, as it
+	// hid that link's card: once, so that the search works after it.
+	clearedFor int
 }
 
 // installedOr tells whether an add-on is installed, as installed does, or
@@ -179,7 +182,16 @@ func (s *shell) marketTools(kind addons.Kind, q *marketQuery) {
 			in := s.filterBox("market-search-"+string(kind), placeholder, placeholder, q.text, false, func() { q.text.Set("") })
 			in.OnChange(func() { q.typedAt = ui.Current().Now() })
 			labels := marketSortLabels()
-			chosen := ui.NewSignal(labels[min(max(q.sort.Peek(), 0), len(labels)-1)])
+			label := func() string { return labels[min(max(q.sort.Peek(), 0), len(labels)-1)] }
+			chosen := ui.NewSignal(label())
+			// The sort forgotten as the Marketplace closed shows as Back
+			// brings back the page the router kept, which isn't made again.
+			ui.Effect(func() {
+				q.sort.Get()
+				if l := label(); chosen.Peek() != l {
+					chosen.Set(l)
+				}
+			})
 			s.selectOf(chosen, labels).Key("market-sort-" + string(kind)).Style(k.wideField(180)).Label(locales.TrackToolsSortBy()).OnChange(func() {
 				if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 					q.sort.Set(i)
@@ -195,6 +207,11 @@ func (s *shell) marketTools(kind addons.Kind, q *marketQuery) {
 // that none matches. Called as the cards are made again, it tells nothing
 // twice.
 func (s *shell) marketTell(kind addons.Kind, q *marketQuery) {
+	// A Marketplace the router keeps under the page tells nothing: the one
+	// that shows does.
+	if !s.cur.showing() {
+		return
+	}
 	c := ui.Current()
 	now := strings.TrimSpace(q.text.Peek()) + "\x00" + strconv.Itoa(q.filter.Peek()) + "\x00" + strconv.Itoa(q.shown)
 	if q.told == now {
@@ -202,6 +219,9 @@ func (s *shell) marketTell(kind addons.Kind, q *marketQuery) {
 	}
 	narrows := strings.TrimSpace(q.text.Peek()) != "" || q.filter.Peek() != 0
 	tell := func() {
+		if q.told == now {
+			return
+		}
 		q.told = now
 		switch {
 		case !narrows:

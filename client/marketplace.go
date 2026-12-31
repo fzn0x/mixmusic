@@ -87,8 +87,9 @@ func (s *shell) marketplacePage(r *ui.Route) {
 				shown := marketShown(entries, kind, q.text.Get(), q.filter.Get(), q.sort.Get(), installed)
 				// A link to a card the search hides shows it: the search
 				// goes, as the link asked for that card.
-				if at.id != "" && !slices.ContainsFunc(shown, func(e addons.Entry) bool { return e.ID == at.id }) &&
+				if at.id != "" && q.clearedFor != at.n && !slices.ContainsFunc(shown, func(e addons.Entry) bool { return e.ID == at.id }) &&
 					slices.ContainsFunc(entries, func(e addons.Entry) bool { return e.ID == at.id }) {
+					q.clearedFor = at.n
 					ui.Current().Post(q.clear)
 				}
 				q.shown, q.entries = len(shown), len(entries)
@@ -102,7 +103,16 @@ func (s *shell) marketplacePage(r *ui.Route) {
 						none = locales.MarketplaceNoPluginMatches()
 					}
 					s.emptyLine(none)
-					s.button("market-clear-"+string(kind), locales.MarketplaceClearSearch(), false).OnClick(q.clear)
+					s.button("market-clear-"+string(kind), locales.MarketplaceClearSearch(), false).OnClick(func() {
+						q.clear()
+						// The button goes as the cards come back: the box
+						// takes the focus.
+						ui.Current().Post(func() {
+							if box, ok := s.fields["market-search-"+string(kind)]; ok && box.Valid() {
+								s.focusOn(box)
+							}
+						})
+					})
 					return
 				}
 				ui.Row().Style(style.Wrap(true), style.Gap(10), style.Align(style.Start)).Children(func() {

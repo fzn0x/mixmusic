@@ -1,0 +1,346 @@
+/*
+ * The Themes page and each theme's (#1625), over docs.css: the cards, the
+ * controls that search and filter them, and the drawings of MixMusic in a
+ * theme's look. A drawing takes the theme's colours, faces and corners from
+ * the custom properties of its style attribute, which tools/sitethemes
+ * writes: --c-<colour> as theme.json names them, --f-body, --f-display and
+ * --radius, and --l-* for its full-screen lyrics. Everything else here is
+ * the site's own, light or dark as the site is. Nothing moves.
+ */
+
+/* MixMusic's own faces, which it comes with, so that a theme that names one
+   shows in it: Latin letters, from fonts/, under the licences beside them.
+   Selawik is the site's already (styles.css). A face loads only once a
+   drawing asks for it. */
+@font-face {
+  font-family: Selawik;
+  src: url("assets/fonts/selawk.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Selawik;
+  src: url("assets/fonts/selawksb.woff2") format("woff2");
+  font-weight: 500 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: Selawik;
+  src: url("assets/fonts/selawkb.woff2") format("woff2");
+  font-weight: 700 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Quicksand;
+  src: url("assets/fonts/quicksand-regular.woff2") format("woff2");
+  font-weight: 400 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: Quicksand;
+  src: url("assets/fonts/quicksand-bold.woff2") format("woff2");
+  font-weight: 700 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Roboto Flex";
+  src: url("assets/fonts/robotoflex-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Roboto Flex";
+  src: url("assets/fonts/robotoflex-medium.woff2") format("woff2");
+  font-weight: 500 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Roboto Flex";
+  src: url("assets/fonts/robotoflex-bold.woff2") format("woff2");
+  font-weight: 700 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Archivo SemiCondensed";
+  src: url("assets/fonts/archivo-semicondensed-extrabold.woff2") format("woff2");
+  font-weight: 700 900;
+  font-display: swap;
+}
+
+.topbar-nav a[aria-current] { background: var(--secondary-container); color: var(--on-secondary-container); }
+
+/* The page. */
+.themes { max-width: 1200px; margin: 0 auto; padding: clamp(24px, 5vw, 56px) 24px 24px; }
+.themes-head h1,
+.theme-head h1 { margin: 0 0 8px; font-size: clamp(2rem, 1.4rem + 2.6vw, 3rem); line-height: 1.1; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.themes-lead { max-width: 44rem; margin: 0 0 24px; color: var(--on-surface-variant); font-size: 1.0625rem; line-height: 1.5; }
+
+/* The controls: shown by themes.js, which they need. */
+.themes-tools[hidden] { display: none; }
+.themes-tools { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end; margin: 0 0 12px; }
+.themes-field { display: grid; gap: 4px; min-width: 0; }
+.themes-search { flex: 1 1 260px; }
+.themes-field label { color: var(--on-surface-variant); font-size: 0.8125rem; font-weight: 600; }
+.themes-field input,
+.themes-field select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-m);
+  background: var(--surface-container);
+  color: var(--on-surface);
+  font: inherit;
+  font-size: 0.9375rem;
+}
+.themes-field select { padding-right: 8px; }
+.themes-field input:focus-visible,
+.themes-field select:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
+.themes-count { margin: 0 0 16px; color: var(--on-surface-variant); font-size: 0.875rem; }
+
+/* The cards. */
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 264px), 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.theme-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 12px 14px;
+  border-radius: var(--radius-l);
+  background: var(--surface-container);
+  transition: background-color var(--fast) var(--ease);
+}
+.theme-card[hidden] { display: none; }
+.theme-card:hover { background: var(--surface-high); }
+.theme-card:has(a:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.theme-card .draw { order: -1; margin-bottom: 6px; }
+.theme-card-name { margin: 0; font-size: 1.125rem; line-height: 1.3; }
+.theme-card-name a { color: var(--on-surface); text-decoration: none; }
+.theme-card-name a:focus-visible { outline: none; }
+/* The card is the link's, as far as a pointer goes. */
+.theme-card-name a::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.theme-card-by { margin: 0; color: var(--on-surface-variant); font-size: 0.875rem; overflow-wrap: anywhere; }
+.theme-card-facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; padding: 0; list-style: none; }
+.theme-card-facts li {
+  padding: 2px 10px;
+  border: 1px solid var(--outline-variant);
+  border-radius: 999px;
+  color: var(--on-surface-variant);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.themes-empty { padding: 32px 0; }
+.themes-empty[hidden] { display: none; }
+.themes-empty p { margin: 0 0 12px; font-size: 1.0625rem; }
+
+.themes-make { max-width: 44rem; margin: 56px 0 0; padding-top: 24px; border-top: 1px solid var(--outline-variant); line-height: 1.6; }
+.themes-make h2 { margin: 0 0 8px; font-size: 1.5rem; }
+.themes-make p { margin: 0 0 12px; color: var(--prose); }
+
+/* A theme's page. */
+.theme-back { margin: 0 0 16px; }
+.theme-back a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--primary); font-weight: 600; text-decoration: none; }
+.theme-back a:hover { text-decoration: underline; }
+.theme-head .theme-card-facts { margin: 0 0 20px; }
+.theme-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.theme-hint { max-width: 44rem; margin: 12px 0 0; color: var(--on-surface-variant); font-size: 0.9375rem; line-height: 1.5; }
+.theme-section { margin: 48px 0 0; }
+.theme-section > h2 { margin: 0 0 16px; font-size: 1.5rem; }
+.theme-drawings { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.theme-drawing { margin: 0; min-width: 0; }
+.theme-drawing-wide { grid-column: 1 / -1; }
+.theme-drawing figcaption { margin-top: 8px; color: var(--on-surface-variant); font-size: 0.875rem; }
+.theme-note { max-width: 44rem; margin: 16px 0 0; color: var(--on-surface-variant); font-size: 0.875rem; line-height: 1.5; }
+.theme-about { display: grid; grid-template-columns: max-content 1fr; gap: 8px 24px; margin: 0; }
+.theme-about dt { color: var(--on-surface-variant); font-weight: 600; }
+.theme-about dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.theme-table { max-width: 100%; overflow-x: auto; }
+.theme-table caption { padding-bottom: 8px; color: var(--on-surface-variant); font-size: 0.875rem; text-align: start; }
+.theme-table code { overflow-wrap: anywhere; }
+.swatch {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  margin-inline-end: 8px;
+  vertical-align: -0.2em;
+  border: 1px solid var(--outline-variant);
+  border-radius: 4px;
+  forced-color-adjust: none;
+}
+@media (max-width: 699.98px) {
+  .theme-drawings { grid-template-columns: 1fr; }
+}
+@media (max-width: 399.98px) {
+  .themes { padding-left: 16px; padding-right: 16px; }
+  .theme-about { grid-template-columns: 1fr; gap: 2px; }
+  .theme-about dd { margin-bottom: 8px; }
+}
+
+/* The drawings. Each is a container its parts measure themselves by, so a
+   drawing keeps its proportions at any width; --k scales a theme's corners,
+   which MixMusic draws at a window's size, to the drawing's. */
+.draw {
+  --k: 0.4;
+  --r: calc(var(--radius) * var(--k));
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--outline-variant);
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--f-body);
+  line-height: 1.25;
+  forced-color-adjust: none;
+}
+.draw-big { --k: 0.75; }
+.draw p { margin: 0; }
+.draw i { display: block; }
+.t1 { background: var(--c-tile-1); }
+.t2 { background: var(--c-tile-2); }
+.t3 { background: var(--c-tile-3); }
+.t4 { background: var(--c-tile-4); }
+
+/* Home: the sidebar, the greeting and the tiles, and the player bar. */
+.draw-home { display: grid; grid-template-rows: 1fr auto; aspect-ratio: 16 / 10; }
+.draw-big.draw-home { aspect-ratio: 16 / 8; }
+.draw-window { display: grid; grid-template-columns: 13% 1fr; min-height: 0; }
+.draw-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4cqi;
+  padding-top: 4cqi;
+  background: var(--c-surface);
+  border-inline-end: 1px solid var(--c-border);
+}
+.draw-mark { width: 5cqi; height: 5cqi; border-radius: 50%; border: 1cqi solid var(--c-accent); box-sizing: border-box; }
+.draw-nav { width: 5.5cqi; height: 1.6cqi; border-radius: 1cqi; background: var(--c-text-muted); opacity: 0.6; }
+.draw-nav.is-on { background: var(--c-accent); opacity: 1; }
+.draw-page { display: flex; flex-direction: column; gap: 3cqi; min-width: 0; padding: 4.5cqi 5cqi; }
+.draw-hello { font-family: var(--f-display); font-weight: 700; font-size: 6cqi; line-height: 1.1; white-space: nowrap; }
+.draw-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4cqi; }
+.draw-tile {
+  display: flex;
+  align-items: flex-end;
+  min-height: 9cqi;
+  padding: 1.6cqi 2.4cqi;
+  border-radius: var(--r);
+  color: var(--c-tile-text);
+  font-weight: 700;
+  font-size: 3.6cqi;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.draw-big .draw-page { gap: 2cqi; padding: 3cqi 3.5cqi; }
+.draw-big .draw-hello { font-size: 4cqi; }
+.draw-big .draw-tiles { grid-template-columns: repeat(4, 1fr); gap: 1.6cqi; }
+.draw-big .draw-tile { min-height: 7cqi; padding: 1.2cqi 1.6cqi; font-size: 2cqi; }
+.draw-cap { color: var(--c-text-muted); font-weight: 600; font-size: 2cqi; margin-top: 1cqi !important; }
+.draw-covers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6cqi; }
+.draw-album { display: grid; gap: 0.8cqi; min-width: 0; }
+.draw-album i { aspect-ratio: 1; border-radius: var(--r); }
+.draw-album b { font-weight: 600; font-size: 1.8cqi; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.draw-big .draw-covers { width: 70%; }
+.draw-bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 2.6cqi;
+  row-gap: 1.4cqi;
+  padding: 2.2cqi 3cqi;
+  background: var(--c-surface-2);
+  border-top: 1px solid var(--c-border);
+}
+.draw-cover { grid-row: 1 / span 2; width: 9cqi; height: 9cqi; border-radius: var(--r); }
+.draw-song { display: grid; min-width: 0; font-size: 3.2cqi; }
+.draw-song b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.draw-song span { color: var(--c-text-muted); font-size: 2.8cqi; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.draw-big .draw-bar { padding: 1.4cqi 2cqi; column-gap: 1.6cqi; row-gap: 0.8cqi; }
+.draw-big .draw-cover { width: 5.5cqi; height: 5.5cqi; }
+.draw-big .draw-song { font-size: 1.8cqi; }
+.draw-big .draw-song span { font-size: 1.6cqi; }
+/* The play button: the accent's, round, its triangle in accent-text. */
+.draw-play {
+  position: relative;
+  width: 7cqi;
+  height: 7cqi;
+  border-radius: 50%;
+  background: var(--c-accent);
+}
+.draw-play::after {
+  content: "";
+  position: absolute;
+  left: 38%;
+  top: 30%;
+  border-style: solid;
+  border-width: 1.6cqi 0 1.6cqi 2.6cqi;
+  border-color: transparent transparent transparent var(--c-accent-text);
+}
+.draw-bar .draw-play { grid-row: 1 / span 2; grid-column: 3; }
+.draw-big .draw-bar .draw-play { width: 4.6cqi; height: 4.6cqi; }
+.draw-big .draw-bar .draw-play::after { border-width: 1cqi 0 1cqi 1.6cqi; }
+.draw-seek { position: relative; display: block; height: 0.9cqi; border-radius: 1cqi; background: var(--c-surface-3); }
+.draw-seek i { width: 38%; height: 100%; border-radius: inherit; background: var(--c-accent); }
+.draw-bar .draw-seek { grid-column: 2; grid-row: 2; }
+.draw-big .draw-bar .draw-seek { height: 0.6cqi; }
+
+/* Now playing: the cover, the song, the controls and the chips. */
+.draw-now { display: grid; grid-template-columns: 46% 1fr; gap: 6cqi; align-items: center; aspect-ratio: 4 / 3; padding: 7cqi; }
+.draw-art { aspect-ratio: 1; border-radius: var(--r); background: linear-gradient(135deg, var(--c-tile-1), var(--c-tile-2) 55%, var(--c-tile-3)); }
+.draw-now-side { display: grid; gap: 3cqi; min-width: 0; }
+.draw-now-title { font-family: var(--f-display); font-weight: 700; font-size: 7cqi; line-height: 1.05; overflow-wrap: anywhere; }
+.draw-now-by { margin-top: -1.5cqi !important; color: var(--c-text-muted); font-size: 4cqi; }
+.draw-now .draw-seek { height: 1.4cqi; }
+.draw-controls { display: flex; align-items: center; gap: 4cqi; }
+.draw-controls .draw-play { width: 11cqi; height: 11cqi; }
+.draw-controls .draw-play::after { border-width: 2.4cqi 0 2.4cqi 3.8cqi; }
+.draw-step { width: 0; height: 0; border-style: solid; border-width: 2cqi 3cqi 2cqi 0; border-color: transparent var(--c-text) transparent transparent; }
+.draw-step.is-next { border-width: 2cqi 0 2cqi 3cqi; border-color: transparent transparent transparent var(--c-text); }
+.draw-chips { display: flex; flex-wrap: wrap; gap: 2cqi; }
+.draw-chip { padding: 1cqi 3cqi; border-radius: var(--r); background: var(--c-surface-2); color: var(--c-text); font-size: 3.4cqi; font-weight: 600; white-space: nowrap; }
+.draw-chip.is-on { background: var(--c-accent); color: var(--c-accent-text); }
+
+/* The full-screen lyrics: the cover's colours under a ground as dark as the
+   style's, the cover in its corner, and the lines: the one sung in the
+   style's ink, the words to come fainter, the others fading and blurring
+   the farther they lie. */
+.draw-lyrics {
+  display: grid;
+  align-items: center;
+  aspect-ratio: 4 / 3;
+  background: linear-gradient(135deg, var(--c-tile-1), var(--c-tile-2) 55%, var(--c-tile-3));
+  color: var(--l-unsung);
+  font-family: var(--l-font);
+}
+.draw-scrim { position: absolute; inset: 0; background: #000; opacity: var(--l-ground); }
+.draw-lyrics-cover {
+  position: absolute;
+  left: 6cqi;
+  top: 6cqi;
+  width: 14cqi;
+  height: 14cqi;
+  border-radius: calc(var(--l-cover) * 0.1cqi);
+  background: linear-gradient(135deg, var(--c-tile-1), var(--c-tile-2) 55%, var(--c-tile-3));
+  box-shadow: 0 0.6cqi 2cqi rgba(0, 0, 0, 0.4);
+}
+.draw-lines { position: relative; display: grid; gap: calc(var(--l-size) * 0.5cqi); padding: 24cqi 7cqi 8cqi; }
+.ly {
+  font-weight: var(--l-weight);
+  font-size: calc(var(--l-size) * 2.1cqi);
+  line-height: var(--l-leading);
+  overflow-wrap: anywhere;
+}
+.ly-near { opacity: var(--l-dim); filter: blur(calc(var(--l-blur) * 0.025cqi)); }
+.ly-far { opacity: calc(var(--l-dim) * 0.6); filter: blur(calc(var(--l-blur) * 0.05cqi)); }
+.ly-sung { color: var(--l-sung); text-shadow: 0 0 calc(var(--l-glow) * 0.12cqi) var(--l-sung); }
+.ly-later { opacity: var(--l-later); }

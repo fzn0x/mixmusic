@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% import "macros/themes.html" as draw %}
+
+{#- A theme's page, /themes/<id>/ (#1625), made by tools/sitethemes from its
+    theme.json: MixMusic's Home, Now playing and full-screen lyrics drawn in
+    its look, what it tells of itself, its colours and the contrast of the
+    words read in them, its files, and a link that opens it in MixMusic: the
+    marketplace at a community theme, Settings › Appearance for one MixMusic
+    comes with. #}
+
+{%- block title %}{{ page.title }}, a MixMusic theme{% endblock title %}
+{%- block description %}{{ page.description }}{% endblock description %}
+{%- block meta %}
+  {%- set social_base = config.extra.canonical_url | trim_end(pat='/') %}
+  {%- set social_title = page.title ~ ", a MixMusic theme" %}
+  {%- set social_description = page.description %}
+  {%- set social_url = social_base ~ current_path %}
+  {%- set social_kind = "website" %}
+  {% include "partials/social.html" %}
+{%- endblock meta %}
+{%- block head %}
+  <link rel="stylesheet" href="{{ get_url(path='themes.css') }}" />
+{%- endblock head %}
+{%- block themes_current %} aria-current="true"{% endblock themes_current %}
+
+{%- block body %}
+  {%- set home = config.base_url | trim_end(pat='/') ~ '/' %}
+  {%- set x = page.extra %}
+  <main id="content" class="themes theme-page">
+    <p class="theme-back"><a href="{{ get_url(path='@/themes/_index.md') }}"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-back" /></svg>All themes</a></p>
+    <header class="theme-head">
+      <h1>{{ page.title }}</h1>
+      <p class="themes-lead">{{ page.description }}</p>
+      <ul class="theme-card-facts" aria-label="What it is">
+        <li>{% if x.scheme == "light" %}Light{% else %}Dark{% endif %}</li>
+        <li>{% if x.builtin %}Built in{% else %}Community{% endif %}</li>
+        {%- for tag in x.tags %}
+        <li>{{ tag }}</li>
+        {%- endfor %}
+      </ul>
+      <div class="theme-actions">
+        <a class="btn btn-filled" href="{{ x.open }}">Open in MixMusic</a>
+        <a class="btn btn-tonal" href="{{ home }}#download">Download MixMusic</a>
+      </div>
+      {%- if x.builtin %}
+      <p class="theme-hint">MixMusic comes with {{ page.title }}: this opens Settings › Appearance, where you choose it. Nothing opens? Download MixMusic first.</p>
+      {%- else %}
+      <p class="theme-hint">This opens MixMusic's marketplace at {{ page.title }}, where you install it. Nothing opens? Download MixMusic first, or find {{ page.title }} in its marketplace yourself.</p>
+      {%- endif %}
+    </header>
+
+    <section class="theme-section" aria-labelledby="look-title">
+      <h2 id="look-title">How it looks</h2>
+      <div class="theme-drawings">
+        <figure class="theme-drawing theme-drawing-wide">
+          {{ draw::home(look=x.look, big=true) }}
+          <figcaption>Home</figcaption>
+        </figure>
+        <figure class="theme-drawing">
+          {{ draw::now(look=x.look) }}
+          <figcaption>Now playing</figcaption>
+        </figure>
+        <figure class="theme-drawing">
+          {{ draw::lyrics(look=x.look, style=x.lyrics) }}
+          <figcaption>{% if x.own_lyrics %}The full-screen lyrics, in its own style{% else %}The full-screen lyrics, in MixMusic's Spotlight style{% endif %}</figcaption>
+        </figure>
+      </div>
+      <p class="theme-note">Drawn from its theme.json, with the typefaces your browser has. MixMusic draws the same colours and corners; a theme's effects, as moving lights, show in the app alone.</p>
+    </section>
+
+    <section class="theme-section prose" aria-labelledby="about-title">
+      <h2 id="about-title">About it</h2>
+      <dl class="theme-about">
+        <dt>Author</dt><dd>{{ x.author }}</dd>
+        <dt>Version</dt><dd>{{ x.version }}</dd>
+        <dt>Licence</dt><dd>{{ x.license }}</dd>
+        {%- if x.based_on %}
+        <dt>Based on</dt><dd><a href="{{ x.based_on.url }}">{{ x.based_on.name }}</a> by {{ x.based_on.author }}, under {{ x.based_on.license }}</dd>
+        {%- endif %}
+        {%- if x.homepage %}
+        <dt>Its page</dt><dd><a href="{{ x.homepage }}">{{ x.homepage }}</a></dd>
+        {%- endif %}
+        <dt>Added</dt><dd><time datetime="{{ page.date | date(format='%Y-%m-%d') }}">{{ page.date | date(format="%B %-d, %Y") }}</time></dd>
+        <dt>Its files</dt><dd><a href="{{ x.files }}">On GitHub</a></dd>
+      </dl>
+    </section>
+
+    <section class="theme-section prose" aria-labelledby="colours-title">
+      <h2 id="colours-title">Its colours</h2>
+      <div class="theme-table">
+        <table>
+          <caption>The colours of theme.json, by their names there</caption>
+          <thead><tr><th scope="col">Colour</th><th scope="col">Value</th></tr></thead>
+          <tbody>
+            {%- for c in x.colors %}
+            <tr><th scope="row"><span class="swatch" style="background: {{ c.value }}" aria-hidden="true"></span>{{ c.name }}</th><td><code>{{ c.value }}</code></td></tr>
+            {%- endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="contrast-title">Words and what they're read on</h3>
+      <p>MixMusic sets its words in these pairs. Each needs a contrast of 4.5:1 at least, as WCAG's level AA asks of text.</p>
+      <div class="theme-table">
+        <table>
+          <caption>The contrast of each pair</caption>
+          <thead><tr><th scope="col">Words</th><th scope="col">On</th><th scope="col">Contrast</th></tr></thead>
+          <tbody>
+            {%- for p in x.pairs %}
+            <tr>
+              <th scope="row"><span class="swatch" style="background: {{ p.ink_value }}" aria-hidden="true"></span>{{ p.ink }}</th>
+              <td><span class="swatch" style="background: {{ p.ground_value }}" aria-hidden="true"></span>{{ p.ground }}</td>
+              <td>{{ p.ratio }}:1{% if not p.reads %}, under 4.5:1{% endif %}</td>
+            </tr>
+            {%- endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    {% include "partials/make-theme.html" %}
+  </main>
+{%- endblock body %}

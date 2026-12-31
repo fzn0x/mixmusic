@@ -81,6 +81,7 @@ func TestPages(t *testing.T) {
   "radius": "12px"`),
 		"community/themes/given/theme.json": manifest("given", `,
   "tags": ["neon", "cool"],
+  "lyrics": {"weight": 500},
   "license": "MIT OR GPL-3.0-only",
   "homepage": "https://example.com/given",
   "basedOn": {"name": "A \"palette\"", "author": "Its author", "url": "https://example.com/p", "license": "MIT"}`),
@@ -104,6 +105,7 @@ func TestPages(t *testing.T) {
 		// A built-in theme is the repository's, under its licence.
 		`license = "` + addons.License + `"`,
 		`open = "mixmusic://settings/appearance"`,
+		`own_lyrics = false`,
 		`files = "https://github.com/fzn0x/mixmusic/tree/main/builtin/themes/plain"`,
 		// A display face left out is the body's, and the faces and corners
 		// go with the colours.
@@ -126,6 +128,8 @@ func TestPages(t *testing.T) {
 		`license = "MIT OR GPL-3.0-only"`,
 		`homepage = "https://example.com/given"`,
 		`open = "mixmusic://marketplace/themes?theme=given"`,
+		`own_lyrics = true`,
+		`--l-weight: 500;`,
 		`files = "https://github.com/fzn0x/mixmusic/tree/main/community/themes/given"`,
 		"[extra.based_on]\nname = \"A \\\"palette\\\"\"\nauthor = \"Its author\"\nurl = \"https://example.com/p\"\nlicense = \"MIT\"\n",
 		// A theme that names no face takes MixMusic's, nor corners, 8 px.

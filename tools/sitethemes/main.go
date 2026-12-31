@@ -207,6 +207,8 @@ func page(t theme) string {
 	line("homepage", tomlString(t.Homepage))
 	line("look", tomlString(look(t.Theme)))
 	line("lyrics", tomlString(lyrics(t.Theme)))
+	// Whether the lyrics are the theme's own style, or MixMusic's Spotlight.
+	line("own_lyrics", strconv.FormatBool(t.Lyrics != nil))
 	line("open", tomlString(openLink(t.Theme)))
 	line("files", tomlString(repo+t.dir))
 	if o := t.BasedOn; o != nil {

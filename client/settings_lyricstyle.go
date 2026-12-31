@@ -31,14 +31,17 @@ func init() { addSettings("appearance", 35, (*shell).lyricStyleSettings) }
 func (s *shell) lyricStyleSettings() {
 	s.group(locales.LyricStyleSettingsGroup(), func() {
 		styles := s.lk.lyricStyles()
-		// A theme's style whose theme went shows as the first, as the lyrics do.
-		at := max(slices.IndexFunc(styles, func(st lyricStyle) bool { return st.id == s.set.LyricsStyle }), 0)
-		stylev := ui.NewSignal(at)
+		// A theme's style whose theme went has none chosen, as the lyrics show
+		// in the first meanwhile: a press on any, the first too, chooses it.
+		stylev := ui.NewSignal(slices.IndexFunc(styles, func(st lyricStyle) bool { return st.id == s.set.LyricsStyle }))
 		options := lyricStyleChoices(styles)
 		if s.lk.headings == headingsLight {
-			// Tiles' own words are lowercase, as the layout choices'.
+			// Tiles' own words are lowercase, as the layout choices': a theme's
+			// name stays as the theme writes it, as on its card.
 			for i, o := range options {
-				o.title = s.lk.words(o.title)
+				if styles[i].theme == "" {
+					o.title = s.lk.words(o.title)
+				}
 				options[i] = o
 			}
 		}

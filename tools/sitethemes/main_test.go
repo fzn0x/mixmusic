@@ -191,18 +191,27 @@ func TestCleans(t *testing.T) {
 
 // TestLyrics draws a theme's lyrics as MixMusic does: Spotlight's where the
 // part sets nothing, its numbers kept in their bounds, a colour sung too dark
-// for white, and the ground as dark as the words sung need.
+// for white, the shade as dark as the words sung need, and the other lines
+// and the words to come in the colour unsung, or the one sung, each as faint
+// and as blurred as its distance from the line sung makes it.
 func TestLyrics(t *testing.T) {
 	for _, c := range []struct {
 		name, part string
 		want       []string
 	}{
-		{"none", "", []string{"--l-font: Selawik, sans-serif", "--l-weight: 700", "--l-size: 3.2", "--l-leading: 1.1", "--l-sung: #ffffff", "--l-unsung: #ffffff", "--l-dim: 0.58", "--l-blur: 10", "--l-glow: 0", "--l-cover: 16", "--l-ground: 0.64"}},
-		{"its own", `{"font": "Georgia, serif", "weight": 400, "size": 2, "lineHeight": 1.4, "unsung": "#ffe0f0", "fade": 0.4, "blur": 0, "glow": 6, "cover": 0, "ground": 0.8}`,
-			[]string{"--l-font: Georgia, serif", "--l-weight: 400", "--l-size: 2", "--l-leading: 1.4", "--l-unsung: #ffe0f0", "--l-dim: 0.4", "--l-blur: 0", "--l-glow: 6", "--l-cover: 0", "--l-ground: 0.8"}},
-		{"too dark to sing in", `{"sung": "#202020"}`, []string{"--l-sung: #ffffff", "--l-ground: 0.64"}},
-		// A light pink sung reads on a white cover only under a darker ground.
-		{"a ground too light for the colour sung", `{"sung": "#ff8ac0", "ground": 0.6}`, []string{"--l-sung: #ff8ac0"}},
+		{"none", "", []string{"--l-font: Selawik, sans-serif", "--l-weight: 700", "--l-size: 3.2", "--l-leading: 1.1", "--l-waiting: 0.95",
+			"--l-sung: #ffffff", "--l-rest: #ffffff", "--l-glow: 0", "--l-cover: 16", "--l-shade: 0.64",
+			// Spotlight's words to come; the lines by ripple's depths, of
+			// Spotlight's fade 0.58 and blur 10.
+			"--l-later: 0.5", "--l-o-p1: 0.51", "--l-b-p1: 0", "--l-o-m1: 0.418", "--l-b-m1: 1.9", "--l-o-p2: 0.418", "--l-o-m2: 0.302", "--l-b-m2: 4.2"}},
+		{"its own", `{"font": "Georgia, serif", "weight": 400, "size": 2, "lineHeight": 1.4, "sung": "#ffd0e8", "unsung": "#ffe0f0", "fade": 0.4, "blur": 0, "glow": 6, "cover": 0, "ground": 0.8}`,
+			[]string{"--l-font: Georgia, serif", "--l-weight: 400", "--l-size: 2", "--l-leading: 1.4", "--l-sung: #ffd0e8", "--l-rest: #ffe0f0", "--l-glow: 6", "--l-cover: 0", "--l-shade: 0.8",
+				// As faint as the next line, of the fade 0.4.
+				"--l-later: 0.352", "--l-o-p1: 0.352", "--l-b-m2: 0"}},
+		{"too dark to sing in", `{"sung": "#202020"}`, []string{"--l-sung: #ffffff", "--l-rest: #ffffff", "--l-shade: 0.64"}},
+		{"sung, and the rest in it", `{"sung": "#ffd0e8"}`, []string{"--l-sung: #ffd0e8", "--l-rest: #ffd0e8"}},
+		// A light pink sung reads on a white cover only under a darker shade.
+		{"a shade too light for the colour sung", `{"sung": "#ff8ac0", "ground": 0.64}`, []string{"--l-sung: #ff8ac0"}},
 	} {
 		th := addons.Theme{}
 		if c.part != "" {
@@ -218,10 +227,10 @@ func TestLyrics(t *testing.T) {
 				t.Errorf("%s: %q has no %q", c.name, got, w)
 			}
 		}
-		if c.name == "a ground too light for the colour sung" {
-			g, _ := strconv.ParseFloat(regexp.MustCompile(`--l-ground: ([\d.]+)`).FindStringSubmatch(got)[1], 64)
-			if g <= 0.6 {
-				t.Errorf("%s: ground %v, want darker than the 0.6 asked, for #ff8ac0 to read", c.name, g)
+		if c.name == "a shade too light for the colour sung" {
+			g, _ := strconv.ParseFloat(regexp.MustCompile(`--l-shade: ([\d.]+)`).FindStringSubmatch(got)[1], 64)
+			if g <= 0.64 {
+				t.Errorf("%s: shade %v, want darker than the 0.64 asked, for #ff8ac0 to read", c.name, g)
 			}
 		}
 	}
@@ -239,7 +248,7 @@ func TestSpotlightIsTheApps(t *testing.T) {
 		t.Fatal("no Spotlight in client/lyricsstyles.go as this test reads it: change the test with it")
 	}
 	n := func(i int) float64 { v, _ := strconv.ParseFloat(m[i], 64); return v }
-	got := []float64{float64(spotlight.weight), spotlight.size, spotlight.leading, spotlight.dim, spotlight.later, spotlight.blur, spotlight.cover, addons.DefaultLyricsGround}
+	got := []float64{float64(spotlight.weight), spotlight.size, spotlight.leading, spotlight.dim, spotlight.later, spotlight.blur, spotlight.cover, spotlight.shade}
 	want := []float64{n(1), n(2), n(3), n(4), n(5), n(6), n(7), n(8)}
 	for i := range want {
 		if got[i] != want[i] {

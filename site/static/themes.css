@@ -310,37 +310,42 @@
 .draw-chip { padding: 1cqi 3cqi; border-radius: var(--r); background: var(--c-surface-2); color: var(--c-text); font-size: 3.4cqi; font-weight: 600; white-space: nowrap; }
 .draw-chip.is-on { background: var(--c-accent); color: var(--c-accent-text); }
 
-/* The full-screen lyrics: the cover's colours under a ground as dark as the
-   style's, the cover in its corner, and the lines: the one sung in the
-   style's ink, the words to come fainter, the others fading and blurring
-   the farther they lie. */
+/* The full-screen lyrics: the cover's colours under the style's shade, the
+   cover in its corner, and the lines: the one sung in the style's ink, its
+   words to come fainter, and the others in the rest's ink, a little smaller,
+   each as faint and as blurred as its distance makes it (internal/ripple,
+   which tools/sitethemes reads). Blurs and corners are the app's pixels at
+   a window 1280 wide, scaled to the drawing. */
 .draw-lyrics {
   display: grid;
   align-items: center;
   aspect-ratio: 4 / 3;
   background: linear-gradient(135deg, var(--c-tile-1), var(--c-tile-2) 55%, var(--c-tile-3));
-  color: var(--l-unsung);
+  color: var(--l-rest);
   font-family: var(--l-font);
 }
-.draw-scrim { position: absolute; inset: 0; background: #000; opacity: var(--l-ground); }
+.draw-scrim { position: absolute; inset: 0; background: #000; opacity: var(--l-shade); }
 .draw-lyrics-cover {
   position: absolute;
   left: 6cqi;
   top: 6cqi;
   width: 14cqi;
   height: 14cqi;
-  border-radius: calc(var(--l-cover) * 0.1cqi);
+  border-radius: calc(var(--l-cover) * 100cqi / 1280);
   background: linear-gradient(135deg, var(--c-tile-1), var(--c-tile-2) 55%, var(--c-tile-3));
   box-shadow: 0 0.6cqi 2cqi rgba(0, 0, 0, 0.4);
 }
 .draw-lines { position: relative; display: grid; gap: calc(var(--l-size) * 0.5cqi); padding: 24cqi 7cqi 8cqi; }
 .ly {
   font-weight: var(--l-weight);
-  font-size: calc(var(--l-size) * 2.1cqi);
+  font-size: calc(var(--l-size) * 2.1cqi * var(--l-waiting));
   line-height: var(--l-leading);
   overflow-wrap: anywhere;
 }
-.ly-near { opacity: var(--l-dim); filter: blur(calc(var(--l-blur) * 0.025cqi)); }
-.ly-far { opacity: calc(var(--l-dim) * 0.6); filter: blur(calc(var(--l-blur) * 0.05cqi)); }
-.ly-sung { color: var(--l-sung); text-shadow: 0 0 calc(var(--l-glow) * 0.12cqi) var(--l-sung); }
+.ly-now { font-size: calc(var(--l-size) * 2.1cqi); }
+.ly-m2 { opacity: var(--l-o-m2); filter: blur(calc(var(--l-b-m2) * 100cqi / 1280)); }
+.ly-m1 { opacity: var(--l-o-m1); filter: blur(calc(var(--l-b-m1) * 100cqi / 1280)); }
+.ly-p1 { opacity: var(--l-o-p1); filter: blur(calc(var(--l-b-p1) * 100cqi / 1280)); }
+.ly-p2 { opacity: var(--l-o-p2); filter: blur(calc(var(--l-b-p2) * 100cqi / 1280)); }
+.ly-sung { color: var(--l-sung); text-shadow: 0 0 calc(var(--l-glow) * 100cqi / 1280) var(--l-sung); }
 .ly-later { opacity: var(--l-later); }

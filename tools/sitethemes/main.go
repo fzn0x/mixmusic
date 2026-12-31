@@ -36,6 +36,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/addons"
 	"github.com/fzn0x/mixmusic/internal/colors"
+	"github.com/fzn0x/mixmusic/internal/ripple"
 )
 
 // marker is the line under the front matter's first that tells a page this
@@ -272,15 +273,25 @@ func look(t addons.Theme) string {
 // which a theme's lyrics part changes (client/lyricsstyles.go): a test keeps
 // the two the same.
 var spotlight = struct {
-	weight                                 int
-	size, leading, dim, later, blur, cover float64
-}{weight: 700, size: 3.2, leading: 1.1, dim: 0.58, later: 0.5, blur: 10, cover: 16}
+	weight                                        int
+	size, leading, dim, later, blur, cover, shade float64
+}{weight: 700, size: 3.2, leading: 1.1, dim: 0.58, later: 0.5, blur: 10, cover: 16, shade: 0.64}
+
+// lines are the lines the drawing of the lyrics shows around the one sung, by
+// their distance from it, and the names of their classes (macros/themes.html).
+var lines = []struct {
+	dist int
+	name string
+}{{-2, "m2"}, {-1, "m1"}, {1, "p1"}, {2, "p2"}}
 
 // lyrics is the style of the drawing of t's full-screen lyrics: Spotlight's,
 // with what its lyrics part sets, each kept in its bounds, as MixMusic does
 // (client/lyricsthemes.go). A colour sung that doesn't read on a dark cover
-// is left out, for white, and the ground darkens as far as the words sung
-// need to read on a white one.
+// is left out, for white, and the shade darkens as far as the words sung
+// need to read on a white one. The other lines take the colour unsung, or the
+// one sung, as faint and as blurred as their distance makes them
+// (internal/ripple), and so do the words to come: as Spotlight has them, or,
+// in a theme's own style, as faint as the next line.
 func lyrics(t addons.Theme) string {
 	l := addons.Lyrics{}
 	if t.Lyrics != nil {
@@ -311,34 +322,46 @@ func lyrics(t addons.Theme) string {
 		}
 	}
 	inks := slices.Clone(addons.StageInks)
-	sung, unsung := "#ffffff", "#ffffff"
+	sung := "#ffffff"
 	if c, ok := colors.Parse(l.Sung); l.Sung != "" && ok && addons.Reads(c, addons.LyricsGround.Max) {
 		sung = l.Sung
 		inks = append(inks, c)
 	}
+	rest := sung
 	if _, ok := colors.Parse(l.Unsung); l.Unsung != "" && ok {
-		unsung = l.Unsung
+		rest = l.Unsung
 	}
-	want := addons.DefaultLyricsGround
+	want := spotlight.shade
 	if l.Ground != nil {
 		want = *l.Ground
 	}
-	ground, _ := addons.Ground(want, inks...)
+	shade, _ := addons.Ground(want, inks...)
 	num := func(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) }
-	return strings.Join([]string{
+	// To three places: what a screen tells apart.
+	round := func(v float64) string { return num(float64(int(v*1000+0.5)) / 1000) }
+	decls := []string{
 		"--l-font: " + font,
 		"--l-weight: " + strconv.Itoa(weight),
 		"--l-size: " + num(size),
 		"--l-leading: " + num(leading),
+		"--l-waiting: " + num(ripple.Waiting),
 		"--l-sung: " + sung,
-		"--l-unsung: " + unsung,
-		"--l-dim: " + num(dim),
-		"--l-later: " + num(spotlight.later),
-		"--l-blur: " + num(blur),
+		"--l-rest: " + rest,
 		"--l-glow: " + num(glow),
 		"--l-cover: " + num(cover),
-		"--l-ground: " + num(float64(int(ground*1000+0.5))/1000),
-	}, "; ")
+		"--l-shade: " + round(shade),
+	}
+	later := spotlight.later
+	if t.Lyrics != nil {
+		next, _ := ripple.Depth(1)
+		later = dim * float64(next)
+	}
+	decls = append(decls, "--l-later: "+round(later))
+	for _, ln := range lines {
+		o, b := ripple.Depth(ln.dist)
+		decls = append(decls, "--l-o-"+ln.name+": "+round(dim*float64(o)), "--l-b-"+ln.name+": "+round(blur*float64(b)))
+	}
+	return strings.Join(decls, "; ")
 }
 
 // openLink is the link that opens t in MixMusic: the marketplace at a

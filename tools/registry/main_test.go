@@ -114,6 +114,41 @@ func TestThemesTellOfThemselves(t *testing.T) {
 	}
 }
 
+// TestThemeLyrics lists a theme whose lyrics part reads, and refuses one whose
+// words sung don't on a white cover, or that has a field the part doesn't know.
+func TestThemeLyrics(t *testing.T) {
+	community := filepath.Join("..", "..", "community")
+	const id = "paper-mint"
+	theme, err := os.ReadFile(filepath.Join(community, "themes", id, "theme.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	at := bytes.LastIndexByte(theme, '}')
+	if at < 0 {
+		t.Fatal("paper-mint's theme.json isn't an object")
+	}
+	dir := filepath.Join(t.TempDir(), "themes", id)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct{ part, says string }{
+		{`{"sung": "#ffd400", "ground": 0.8, "glow": 12}`, ""},
+		{`{"sung": "#ffd400", "ground": 0.6}`, "lyrics.ground is 0.6"},
+		{`{"sung": "#203040"}`, "lyrics.sung, #203040, is too dark"},
+		{`{"size": 9}`, "lyrics.size must be from"},
+		{`{"colour": "#ffffff"}`, `unknown field "colour"`},
+	} {
+		with := append(bytes.TrimRight(slices.Clone(theme[:at]), " \r\n\t"), []byte(`, "lyrics": `+c.part+"}\n")...)
+		if err := os.WriteFile(filepath.Join(dir, "theme.json"), with, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		_, err = collect(filepath.Dir(filepath.Dir(dir)), addons.KindTheme, nil, 0)
+		if c.says == "" && err != nil || c.says != "" && (err == nil || !strings.Contains(err.Error(), c.says)) {
+			t.Errorf("a theme whose lyrics are %s: %v, want %q", c.part, err, c.says)
+		}
+	}
+}
+
 // TestOlderVersionsInstallThem holds the community's themes to what MixMusic
 // 0.5.0 to 0.5.16 install. They pass over a field they don't know at the top
 // level of theme.json, but refuse a theme with another color than these 18, a

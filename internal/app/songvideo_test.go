@@ -233,8 +233,10 @@ func TestPairsKept(t *testing.T) {
 	if (keptPair{At: now.Unix(), Rule: 1}).fresh(now) || !(keptPair{At: now.Unix(), Rule: pairsRule}).fresh(now) {
 		t.Error("a song's video isn't looked up again after the rule changed")
 	}
+	// A video found is kept, but as an older rule found it (#1892), as the
+	// live clip of "Unspecial" was.
 	video := media.Track{ID: "yt:v"}
-	if !(keptPair{At: now.Unix(), Video: &video}).fresh(now) {
-		t.Error("a video found is looked up again")
+	if !(keptPair{At: now.Unix(), Video: &video, Rule: pairsRule}).fresh(now) || (keptPair{At: now.Unix(), Video: &video, Rule: 2}).fresh(now) {
+		t.Error("a video found is looked up again, or one an older rule found isn't")
 	}
 }

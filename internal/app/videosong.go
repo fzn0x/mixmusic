@@ -53,7 +53,7 @@ func (p *Player) OtherOf(ctx context.Context, t media.Track) (media.Track, error
 	if o := other(k); o != nil {
 		if o.OfficialVideo() {
 			// The video of this song plays as it, once the user goes back.
-			a.videoSongs.keep(a.pairsFile(videoSongsFile), o.ID, keptPair{At: time.Now().Unix(), Song: &t})
+			a.videoSongs.keep(a.pairsFile(videoSongsFile), o.ID, keptPair{At: time.Now().Unix(), Song: &t, Rule: pairsRule})
 		}
 		return *o, nil
 	}

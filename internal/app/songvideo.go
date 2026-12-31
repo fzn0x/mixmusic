@@ -69,10 +69,13 @@ var (
 const pairsKept = 1000
 
 // pairsRule is how pairs are looked for now, counted up by each change that
-// finds more: that there is none, as a rule before found, is looked up again
-// rather than kept (#1855; 2, titles in two scripts and videos listed as
-// episodes, #1875).
-const pairsRule = 2
+// finds more, or better: what a rule before found, that there is none or a
+// pair, is looked up again rather than kept (#1855; 2, titles in two scripts and
+// videos listed as episodes, #1875; 3, the video nearest the song's length of
+// both searches, the title alone, and artists by their pages, #1892, which
+// takes a music video over the live clip found before). The user's choice of
+// the cover stays.
+const pairsRule = 3
 
 // PairsRule is pairsRule, for the tests of the windows, which write the files
 // that keep the pairs.
@@ -89,14 +92,14 @@ type keptPair struct {
 	Song  *media.Track `json:"song,omitempty"`
 	// Hidden is the user's choice of the cover for this song.
 	Hidden bool `json:"hidden,omitempty"`
-	// Rule is the pairsRule that found there is none.
+	// Rule is the pairsRule that found the pair, or that there is none.
 	Rule int `json:"rule,omitempty"`
 }
 
 func (k keptPair) fresh(now time.Time) bool {
 	age := now.Sub(time.Unix(k.At, 0))
 	if k.Video != nil || k.Song != nil {
-		return age < pairedFor
+		return age < pairedFor && k.Rule >= pairsRule
 	}
 	return age < unpairedFor && k.Rule >= pairsRule
 }
@@ -171,7 +174,7 @@ func (sv *pairs) hide(path, id string, video *media.Track, hidden bool) {
 	now := time.Now()
 	k := sv.kept[id]
 	if video != nil && (k.Video == nil || !k.fresh(now)) {
-		k = keptPair{At: now.Unix(), Video: video}
+		k = keptPair{At: now.Unix(), Video: video, Rule: pairsRule}
 	}
 	k.Hidden = hidden
 	sv.kept[id] = k
@@ -222,6 +225,7 @@ func (sv *pairs) of(ctx context.Context, path string, t media.Track, find func(c
 	switch {
 	case err == nil:
 		set(&k, &found)
+		k.Rule = pairsRule
 	case errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded):
 		sv.mu.Unlock()
 		return keptPair{}, err

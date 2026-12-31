@@ -13,6 +13,9 @@
 // files' contents, which -history names. A theme not committed there yet is
 // dated now.
 //
+// It writes site/data/themes.json too: each theme's look, which the page that
+// makes a theme in the browser starts from (#1634).
+//
 // The pages are not committed: build the site after running this.
 //
 //	go run ./tools/sitethemes && zola --root site build
@@ -20,6 +23,7 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -114,7 +118,39 @@ func run(root, out string, added dated) (int, error) {
 			return 0, err
 		}
 	}
-	return len(themes), nil
+	return len(themes), writeData(filepath.Join(root, "site", "data", "themes.json"), themes)
+}
+
+// startTheme is a theme as the page that makes one in the browser starts
+// from it (#1634): what MixMusic's reader accepted of its look.
+type startTheme struct {
+	ID      string            `json:"id"`
+	Name    string            `json:"name"`
+	Author  string            `json:"author"`
+	Scheme  string            `json:"scheme"`
+	Builtin bool              `json:"builtin"`
+	Colors  map[string]string `json:"colors"`
+	Fonts   addons.Fonts      `json:"fonts"`
+	Radius  string            `json:"radius"`
+}
+
+// writeData writes site/data/themes.json, every theme to start from, by
+// name, for the page that makes a theme in the browser: its template reads
+// it with load_data.
+func writeData(path string, themes []theme) error {
+	start := make([]startTheme, 0, len(themes))
+	for _, t := range themes {
+		start = append(start, startTheme{ID: t.ID, Name: t.Name, Author: t.Author, Scheme: t.Scheme, Builtin: t.Builtin, Colors: t.Colors, Fonts: t.Fonts, Radius: t.Radius})
+	}
+	slices.SortFunc(start, func(a, b startTheme) int { return strings.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name)) })
+	data, err := json.MarshalIndent(map[string]any{"themes": start}, "", " ")
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(path, append(data, '\n'), 0o644)
 }
 
 // read reads the themes of the folder dir of root, each as MixMusic's theme

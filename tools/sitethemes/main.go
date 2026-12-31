@@ -369,7 +369,7 @@ func lyrics(t addons.Theme) string {
 	}
 	inks := slices.Clone(addons.StageInks)
 	sung := "#ffffff"
-	if c, ok := colors.Parse(l.Sung); l.Sung != "" && ok && addons.Reads(c, addons.LyricsGround.Max) {
+	if c, ok := colors.Parse(l.Sung); l.Sung != "" && ok && addons.Reads(c, addons.LyricsShade.Max) {
 		sung = l.Sung
 		inks = append(inks, c)
 	}
@@ -377,7 +377,7 @@ func lyrics(t addons.Theme) string {
 	// shade too, as in the app.
 	if sg := l.Singers; sg != nil {
 		for _, s := range []string{sg.First, sg.Second, sg.Together} {
-			if c, ok := colors.Parse(s); s != "" && ok && addons.Reads(c, addons.LyricsGround.Max) {
+			if c, ok := colors.Parse(s); s != "" && ok && addons.Reads(c, addons.LyricsShade.Max) {
 				inks = append(inks, c)
 			}
 		}
@@ -387,10 +387,10 @@ func lyrics(t addons.Theme) string {
 		rest = l.Unsung
 	}
 	want := spotlight.shade
-	if l.Ground != nil {
-		want = *l.Ground
+	if l.Shade != nil {
+		want = *l.Shade
 	}
-	shade, _ := addons.Ground(want, inks...)
+	shade, _ := addons.Shade(want, inks...)
 	num := func(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) }
 	// To three places: what a screen tells apart.
 	round := func(v float64) string { return num(float64(int(v*1000+0.5)) / 1000) }

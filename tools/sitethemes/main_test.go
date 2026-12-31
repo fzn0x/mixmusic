@@ -256,7 +256,7 @@ func TestLyrics(t *testing.T) {
 			// Spotlight's words to come; the lines by ripple's depths, of
 			// Spotlight's fade 0.58 and blur 10.
 			"--l-later: 0.5", "--l-o-p1: 0.51", "--l-b-p1: 0", "--l-o-m1: 0.418", "--l-b-m1: 1.9", "--l-o-p2: 0.418", "--l-o-m2: 0.302", "--l-b-m2: 4.2"}},
-		{"its own", `{"font": "Georgia, serif", "weight": 400, "size": 2, "lineHeight": 1.4, "sung": "#ffd0e8", "unsung": "#ffe0f0", "fade": 0.4, "blur": 0, "glow": 6, "cover": 0, "ground": 0.8}`,
+		{"its own", `{"font": "Georgia, serif", "weight": 400, "size": 2, "lineHeight": 1.4, "sung": "#ffd0e8", "unsung": "#ffe0f0", "fade": 0.4, "blur": 0, "glow": 6, "cover": 0, "shade": 0.8}`,
 			[]string{"--l-font: 'Georgia', serif", "--l-weight: 400", "--l-size: 2", "--l-leading: 1.4", "--l-sung: #ffd0e8", "--l-rest: #ffe0f0", "--l-glow: 6", "--l-cover: 0", "--l-shade: 0.8",
 				// As faint as the next line, of the fade 0.4.
 				"--l-later: 0.352", "--l-o-p1: 0.352", "--l-b-m2: 0"}},
@@ -265,7 +265,7 @@ func TestLyrics(t *testing.T) {
 		{"too dark to sing in", `{"sung": "#202020"}`, []string{"--l-sung: #ffffff", "--l-rest: #ffffff", "--l-shade: 0.64"}},
 		{"sung, and the rest in it", `{"sung": "#ffd0e8"}`, []string{"--l-sung: #ffd0e8", "--l-rest: #ffd0e8"}},
 		// A light pink sung reads on a white cover only under a darker shade.
-		{"a shade too light for the colour sung", `{"sung": "#ff8ac0", "ground": 0.64}`, []string{"--l-sung: #ff8ac0"}},
+		{"a shade too light for the colour sung", `{"sung": "#ff8ac0", "shade": 0.64}`, []string{"--l-sung: #ff8ac0"}},
 	} {
 		th := addons.Theme{}
 		if c.part != "" {

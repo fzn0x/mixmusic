@@ -15,9 +15,12 @@ import (
 // pairing, the counterpart of the song in its "next" answer, then by a
 // search of videos for the song's title and artist, of which the one
 // MatchVideo takes, and then for its artist and title: a search may leave the
-// official video out one way round and have it first the other (#1855). Where
-// neither has one, an episode of the song's artist of the song's title may be
-// it, as YouTube Music lists some artists' videos (episodeVideo). It returns
+// official video out one way round and have it first the other (#1855). A
+// video of about the song's length counts at once; a much longer one only once
+// both searches were made, the most played of them (#1892). Where neither has
+// one, an episode of the song's artist of the song's title may be it, as
+// YouTube Music lists some artists' videos (episodeVideo), and then a search
+// for the title alone, which may list a video the others leave out. It returns
 // ErrNotFound when the song has none, or the error of an episode's queue that
 // didn't come, where nothing else was found.
 //
@@ -47,7 +50,16 @@ func (c *Client) VideoOf(ctx context.Context, song media.Track) (media.Track, er
 	}
 	asked := map[string]bool{} // the episodes asked about (episodeVideo)
 	var episodeErr error
-	for _, query := range []string{song.Title + " " + song.ArtistNames(), song.ArtistNames() + " " + song.Title} {
+	// A video much longer than the song, as a live clip with its talk, is
+	// taken only once both searches were made: the other may have one nearer
+	// the song's length, as the music video of "Unspecial" is (#1892). The title
+	// alone is searched for where neither has a video: an answer may leave the
+	// video out for both, as for 離開我的依賴.
+	var longer media.Track
+	for i, query := range []string{song.Title + " " + song.ArtistNames(), song.ArtistNames() + " " + song.Title, song.Title} {
+		if i == 2 && longer.ID != "" {
+			break
+		}
 		items, err := Here{c}.Search(ctx, query, FilterVideos)
 		if err != nil {
 			return media.Track{}, err
@@ -58,8 +70,14 @@ func (c *Client) VideoOf(ctx context.Context, song media.Track) (media.Track, er
 				found = append(found, *it.Track)
 			}
 		}
-		if v, ok := MatchVideo(song, found); ok {
-			return v, nil
+		if v, near, ok := matchVideo(song, found); ok {
+			if near {
+				return v, nil
+			}
+			if longer.ID == "" || moreLikely(v, longer) {
+				longer = v
+			}
+			continue
 		}
 		// An episode's queue that didn't come leaves the next search to make,
 		// which may have the video: its error tells only where none has.
@@ -70,6 +88,9 @@ func (c *Client) VideoOf(ctx context.Context, song media.Track) (media.Track, er
 		if err != nil {
 			episodeErr = err
 		}
+	}
+	if longer.ID != "" {
+		return longer, nil
 	}
 	if episodeErr != nil {
 		return media.Track{}, episodeErr
@@ -156,20 +177,29 @@ const (
 // answer of a search of videos: one of an artist of the song, whose title
 // is the song's once the artists' names and words like official, video, HD
 // and 4K are set aside, and whose length is one a video of the song may have:
-// the first of about the song's length, or else the first longer one. A lyric
+// the first of about the song's length, or else the most played longer one. A lyric
 // video, a karaoke, cover, live, remix, slowed, sped up, nightcore, 8D or loop
 // version, or an upload of hours, has other words in its title or another
 // length, so it is left out, unless the song is one itself. Only videos
 // YouTube Music calls official count.
 func MatchVideo(song media.Track, tracks []media.Track) (media.Track, bool) {
+	v, _, ok := matchVideo(song, tracks)
+	return v, ok
+}
+
+// matchVideo is MatchVideo, and near tells whether the video is of about the
+// song's length: no more than videoLonger seconds longer. Of the longer ones,
+// the most played counts, the nearest the song's length of those played as
+// much: YouTube Music gives a music video and its live clip the same title
+// (#1892).
+func matchVideo(song media.Track, tracks []media.Track) (v media.Track, near, ok bool) {
 	if song.DurationMs <= 0 || len(song.Artists) == 0 {
-		return media.Track{}, false
+		return media.Track{}, false, false
 	}
 	want := titleWords(song.Title, song.Artists)
 	if len(want) == 0 {
-		return media.Track{}, false
+		return media.Track{}, false, false
 	}
-	longer, ok := media.Track{}, false
 	for _, t := range tracks {
 		d := t.DurationMs - song.DurationMs
 		switch {
@@ -179,19 +209,32 @@ func MatchVideo(song media.Track, tracks []media.Track) (media.Track, bool) {
 			!sameTitle(titleWords(t.Title, song.Artists), want):
 			continue
 		case d <= videoLonger*1000:
-			return t, true
-		case !ok:
-			longer, ok = t, true
+			return t, true, true
+		case !ok || moreLikely(t, v):
+			v, ok = t, true
 		}
 	}
-	return longer, ok
+	return v, false, ok
 }
 
-// sharesArtist reports whether a and b have an artist of the same name.
+// moreLikely reports whether a, a video longer than its song by more than
+// videoLonger, is more likely its music video than b: the more played, as a
+// music video is played more than a clip or a cut of it, then the one nearer
+// the song's length (#1892).
+func moreLikely(a, b media.Track) bool {
+	if a.Plays != b.Plays {
+		return a.Plays > b.Plays
+	}
+	return a.DurationMs < b.DurationMs
+}
+
+// sharesArtist reports whether a and b have an artist of the same name, or of
+// the same page: YouTube Music names one artist in more than one way, as
+// 王艷薇 and Wang Yanwei (#1892).
 func sharesArtist(a, b []media.Ref) bool {
 	for _, x := range a {
 		for _, y := range b {
-			if strings.EqualFold(strings.TrimSpace(x.Name), strings.TrimSpace(y.Name)) && x.Name != "" {
+			if strings.EqualFold(strings.TrimSpace(x.Name), strings.TrimSpace(y.Name)) && x.Name != "" || x.ID != "" && x.ID == y.ID {
 				return true
 			}
 		}

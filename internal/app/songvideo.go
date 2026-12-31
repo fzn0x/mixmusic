@@ -69,10 +69,13 @@ var (
 const pairsKept = 1000
 
 // pairsRule is how pairs are looked for now, counted up by each change that
-// finds more: that there is none, as a rule before found, is looked up again
-// rather than kept (#1855; 2, titles in two scripts and videos listed as
-// episodes, #1875).
-const pairsRule = 2
+// finds more, or better: what a rule before found, that there is none or a
+// pair, is looked up again rather than kept (#1855; 2, titles in two scripts and
+// videos listed as episodes, #1875; 3, the video nearest the song's length of
+// both searches, the title alone, and artists by their pages, #1892, which
+// takes a music video over the live clip found before). The user's choice of
+// the cover stays.
+const pairsRule = 3
 
 // PairsRule is pairsRule, for the tests of the windows, which write the files
 // that keep the pairs.
@@ -89,16 +92,25 @@ type keptPair struct {
 	Song  *media.Track `json:"song,omitempty"`
 	// Hidden is the user's choice of the cover for this song.
 	Hidden bool `json:"hidden,omitempty"`
-	// Rule is the pairsRule that found there is none.
+	// Rule is the pairsRule that found the pair, or that there is none.
 	Rule int `json:"rule,omitempty"`
 }
 
+// fresh reports whether k is trusted as it is: young enough, and of the rule
+// of now. A video's song is, of any rule, which no change has made better: it
+// is the song the user came from, at times (OtherOf).
 func (k keptPair) fresh(now time.Time) bool {
+	return k.young(now) && (k.Song != nil || k.Rule >= pairsRule)
+}
+
+// young reports whether the file keeps k: one of an older rule too, with the
+// user's choice of the cover, until its song is looked up again (#1892).
+func (k keptPair) young(now time.Time) bool {
 	age := now.Sub(time.Unix(k.At, 0))
 	if k.Video != nil || k.Song != nil {
 		return age < pairedFor
 	}
-	return age < unpairedFor && k.Rule >= pairsRule
+	return age < unpairedFor
 }
 
 // pairs holds the pairs found one way: the videos of songs, or the songs of
@@ -170,12 +182,12 @@ func (sv *pairs) hide(path, id string, video *media.Track, hidden bool) {
 	sv.load(path)
 	now := time.Now()
 	k := sv.kept[id]
-	if video != nil && (k.Video == nil || !k.fresh(now)) {
-		k = keptPair{At: now.Unix(), Video: video}
+	if video != nil && (k.Video == nil || !k.young(now)) {
+		k = keptPair{At: now.Unix(), Video: video, Rule: pairsRule}
 	}
 	k.Hidden = hidden
 	sv.kept[id] = k
-	if !k.fresh(now) {
+	if !k.young(now) {
 		sv.mu.Unlock()
 		return
 	}
@@ -222,6 +234,7 @@ func (sv *pairs) of(ctx context.Context, path string, t media.Track, find func(c
 	switch {
 	case err == nil:
 		set(&k, &found)
+		k.Rule = pairsRule
 	case errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded):
 		sv.mu.Unlock()
 		return keptPair{}, err
@@ -319,7 +332,7 @@ func savePairs(f *store.File[map[string]keptPair], kept map[string]keptPair) {
 // latest returns the pairs to keep: the fresh ones, pairsKept of them at
 // most, the latest. Its caller holds sv.mu.
 func (sv *pairs) latest(now time.Time) map[string]keptPair {
-	maps.DeleteFunc(sv.kept, func(_ string, k keptPair) bool { return !k.fresh(now) })
+	maps.DeleteFunc(sv.kept, func(_ string, k keptPair) bool { return !k.young(now) })
 	keys := slices.Collect(maps.Keys(sv.kept))
 	slices.SortFunc(keys, func(a, b string) int { return cmp.Compare(sv.kept[b].At, sv.kept[a].At) })
 	for _, k := range keys[min(len(keys), pairsKept):] {

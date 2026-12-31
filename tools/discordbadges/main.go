@@ -1,10 +1,10 @@
 // Command discordbadges draws the badges the Discord status can show at the
 // corner of the cover (#352): brand/discord's PNGs, which Discord reads
-// from GitHub. Each is a mark of MixMusic's own on a dark ground, not the
-// services' icons that the app has beside their tracks: a disc for Spotify,
-// a square for YouTube Music, a record for a file on the computer, and two
-// bars for a paused track. Discord shows them round, so each mark keeps to
-// the middle.
+// from GitHub. Spotify's and YouTube Music's are the services' icons, the
+// app's marks of their tracks (brand), in the services' colours (#1874); the
+// others are marks of MixMusic's own on a dark ground: a record for a file on
+// the computer, and two bars for a paused track. Discord shows them round:
+// an icon, round itself, fills its badge, and a mark keeps to the middle.
 //
 //	go run ./tools/discordbadges
 package main
@@ -18,6 +18,10 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+
+	"golang.org/x/image/vector"
+
+	"github.com/fzn0x/mixmusic/brand"
 )
 
 // size is the badges' width and height, in pixels: Discord shows them
@@ -28,32 +32,48 @@ const size = 256
 // edges.
 const samples = 4
 
+// iconView is the width and height of the icons' view, in their own units.
+const iconView = 24
+
+// cutRadius is the radius of the disc behind an icon, as a part of the
+// badge's width, in the colour its cut-outs show: wider than the cut-outs
+// reach, and under the icon's own edge, which stays the icon's.
+const cutRadius = 0.45
+
 // The colours of the badges: a dark grey ground, which shows on Discord's
-// dark cards and light ones, and the marks, the services' in the Mix
-// theme's colours.
+// dark cards and light ones; the icons in the colours Simple Icons gives
+// them, Spotify's cut out to black and YouTube Music's to white, as the
+// services show them; and white marks.
 var (
-	ground  = color.NRGBA{0x30, 0x30, 0x30, 0xff}
-	spotify = color.NRGBA{0x1e, 0xd7, 0x60, 0xff}
-	youtube = color.NRGBA{0xff, 0x40, 0x40, 0xff}
-	white   = color.NRGBA{0xff, 0xff, 0xff, 0xff}
+	ground       = color.NRGBA{0x30, 0x30, 0x30, 0xff}
+	spotify      = color.NRGBA{0x1e, 0xd7, 0x60, 0xff}
+	youtubeMusic = color.NRGBA{0xff, 0x00, 0x00, 0xff}
+	black        = color.NRGBA{0x00, 0x00, 0x00, 0xff}
+	white        = color.NRGBA{0xff, 0xff, 0xff, 0xff}
 )
 
 // A shape tells whether a point of the badge, from (0, 0) at its top left
 // to (1, 1), is in its mark.
 type shape func(x, y float64) bool
 
-// badges are the badges, by their files' names, and their marks.
-var badges = map[string]struct {
-	ink  color.NRGBA
+// A badge is either a service's icon, the path of an SVG of iconView, in
+// ink with its cut-outs in cut, or a mark in ink.
+type badge struct {
+	icon string
+	cut  color.NRGBA
 	mark shape
-}{
-	"spotify":       {spotify, disc(0.5, 0.5, 0.25)},
-	"youtube-music": {youtube, rect(0.29, 0.29, 0.71, 0.71)},
-	"computer": {white, func(x, y float64) bool {
+	ink  color.NRGBA
+}
+
+// badges are the badges, by their files' names.
+var badges = map[string]badge{
+	"spotify":       {icon: brand.SpotifyIcon, cut: black, ink: spotify},
+	"youtube-music": {icon: brand.YouTubeMusicIcon, cut: white, ink: youtubeMusic},
+	"computer": {ink: white, mark: func(x, y float64) bool {
 		r := math.Hypot(x-0.5, y-0.5)
 		return (r >= 0.19 && r <= 0.28) || r <= 0.06
 	}},
-	"paused": {white, func(x, y float64) bool {
+	"paused": {ink: white, mark: func(x, y float64) bool {
 		return rect(0.35, 0.29, 0.45, 0.71)(x, y) || rect(0.55, 0.29, 0.65, 0.71)(x, y)
 	}},
 }
@@ -75,10 +95,39 @@ func main() {
 		log.Fatal(err)
 	}
 	for name, b := range badges {
-		if err := write(filepath.Join(*out, name+".png"), draw(b.mark, b.ink)); err != nil {
+		img, err := b.draw()
+		if err != nil {
+			log.Fatalf("%s: %v", name, err)
+		}
+		if err := write(filepath.Join(*out, name+".png"), img); err != nil {
 			log.Fatal(err)
 		}
 	}
+}
+
+// draw draws the badge: its icon, on a disc of its cut's colour, or its mark,
+// on the ground.
+func (b badge) draw() (*image.NRGBA, error) {
+	if b.icon == "" {
+		return draw(b.mark, b.ink), nil
+	}
+	segs, err := parsePath(b.icon)
+	if err != nil {
+		return nil, err
+	}
+	img := draw(disc(0.5, 0.5, cutRadius), b.cut)
+	var r vector.Rasterizer
+	r.Reset(size, size)
+	trace(&r, segs, float64(size)/iconView)
+	cover := image.NewAlpha(img.Bounds())
+	r.Draw(cover, cover.Bounds(), image.Opaque, image.Point{})
+	for i, a := range cover.Pix {
+		at := img.PixOffset(i%size, i/size)
+		under := color.NRGBA{img.Pix[at], img.Pix[at+1], img.Pix[at+2], 0xff}
+		c := mix(under, b.ink, float64(a)/0xff)
+		img.Pix[at], img.Pix[at+1], img.Pix[at+2] = c.R, c.G, c.B
+	}
+	return img, nil
 }
 
 // draw draws mark in ink on the ground.

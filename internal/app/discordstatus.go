@@ -32,6 +32,12 @@ var DiscordPlaceholders = []string{"title", "artist", "album", "service", "speed
 // whatever the Discord application, the user's own too.
 const discordBadges = "https://raw.githubusercontent.com/fzn0x/mixmusic/main/brand/discord/"
 
+// discordBadgesDrawn ends the address of each badge, telling which drawing
+// of the badges it asks for. Discord keeps a copy of a picture by its
+// address, so a new drawing, as the services' icons (#1874), takes a new
+// one, which GitHub serves the same file at.
+const discordBadgesDrawn = ".png?v=2"
+
 // The badges of the Discord status, by the names of their files: the
 // services' and the one of a paused track.
 const (
@@ -45,15 +51,15 @@ const (
 // is, as BadgeSpotify, or "" for another image, as a cover.
 func DiscordBadge(image string) string {
 	file, ours := strings.CutPrefix(image, discordBadges)
-	name, png := strings.CutSuffix(file, ".png")
-	if ours && png && slices.Contains([]string{BadgeYouTube, BadgeSpotify, BadgeComputer, BadgePaused}, name) {
+	name, drawn := strings.CutSuffix(file, discordBadgesDrawn)
+	if ours && drawn && slices.Contains([]string{BadgeYouTube, BadgeSpotify, BadgeComputer, BadgePaused}, name) {
 		return name
 	}
 	return ""
 }
 
 // discordBadgeImage is the address of the badge name.
-func discordBadgeImage(name string) string { return discordBadges + name + ".png" }
+func discordBadgeImage(name string) string { return discordBadges + name + discordBadgesDrawn }
 
 // DiscordExtras are what the Discord status shows of the track that the
 // player's report doesn't tell: the artist's picture from their page on

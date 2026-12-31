@@ -60,7 +60,7 @@ func TestDiscordActivityPictures(t *testing.T) {
 		}, artist, "https://example.com/artist.jpg", "Tame Impala", "https://example.com/544.jpg", "Currents by Tame Impala"},
 		{"the artist's picture, not known yet", func(d *settings.Desktop) {
 			d.DiscordLargeImage, d.DiscordSmallImage = settings.DiscordImageArtist, settings.DiscordImageBadge
-		}, DiscordExtras{}, discordBadges + "youtube-music.png", "YouTube Music", "", ""},
+		}, DiscordExtras{}, discordBadgeImage(BadgeYouTube), "YouTube Music", "", ""},
 		{"custom pictures", func(d *settings.Desktop) {
 			d.DiscordLargeImage, d.DiscordSmallImage = settings.DiscordImageCustom, settings.DiscordImageCustom
 			d.DiscordLargeURL, d.DiscordSmallURL = "https://example.com/l.png", "https://example.com/s.png"

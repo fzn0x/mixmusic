@@ -28,6 +28,7 @@ type homeArrange struct {
 	focus  string
 	memos  map[string]*homeMemo
 	picked pickedMemo
+	grips  grips
 }
 
 // arrangeDrag is a row of a list the user arranges dragged: the list's
@@ -301,22 +302,12 @@ func (s *shell) homeEditRow(a arrangement, i int, e settings.HomeShelf) {
 // anything, and end builds its buttons.
 func (s *shell) arrangeRow(a arrangement, i int, e settings.Arranged, label string, sub []string, end func()) {
 	k := &s.lk
-	// gripping is whether the grip, on phones, drags the row.
-	gripping := ui.NewSignal(false)
 	row := ui.Row().Key(a.list+"-row-"+e.Key).Style(k.arrangedRow(sub), style.PaddingEnd(8), style.Radius(k.radiusSm), style.Background(k.surface2),
-		s.hover(style.Background(k.surface2.Mix(k.text, 0.06))), style.When(gripping.Get, style.Opacity(0.4))).Label(label).Focusable()
+		s.hover(style.Background(k.surface2.Mix(k.text, 0.06)))).Label(label).Focusable()
 	s.keepsClear(row)
-	if onPhone {
-		// On phones, tablets and TVs, only the grip handle starts a drag so
-		// swiping the card body scrolls the list (#1244).
-		row.Style(style.PaddingStart(0), style.Gap(4))
-	} else {
-		row.Style(style.PaddingStart(16), style.Gap(12), style.Cursor(style.CursorGrab))
-		row.Drag(arrangeDrag{a.list, e.Key})
-	}
 	// The accent's line shows where it goes: below, from above, and
 	// above, from below.
-	dragOrder(s, row, func(d arrangeDrag) orderLine {
+	line := func(d arrangeDrag) orderLine {
 		switch {
 		case d.list != a.list || d.key == e.Key:
 			return lineNone
@@ -324,7 +315,18 @@ func (s *shell) arrangeRow(a arrangement, i int, e settings.Arranged, label stri
 			return lineBottom
 		}
 		return lineTop
-	}, func(d arrangeDrag) { s.arrangeMoved(a, d.key, e.Key) })
+	}
+	var gripped func(ui.PointerEvent)
+	if onPhone {
+		// On phones, tablets and TVs, only the grip handle starts a drag so
+		// swiping the card body scrolls the list (#1244).
+		row.Style(style.PaddingStart(0), style.Gap(4))
+		gripped = s.gripRow(a, e.Key, row, line)
+	} else {
+		row.Style(style.PaddingStart(16), style.Gap(12), style.Cursor(style.CursorGrab))
+		row.Drag(arrangeDrag{a.list, e.Key})
+		dragOrder(s, row, line, func(d arrangeDrag) { s.arrangeMoved(a, d.key, e.Key) })
+	}
 	step := func(to int) {
 		if to >= 0 && to < len(a.shown) {
 			s.arrangeMoved(a, e.Key, a.shown[to].Key)
@@ -340,12 +342,8 @@ func (s *shell) arrangeRow(a arrangement, i int, e settings.Arranged, label stri
 	}
 	row.Children(func() {
 		if onPhone {
-			grip := ui.Box().Key(a.list+"-grip-"+e.Key).Style(style.Width(44), style.Height(k.rowHeight(sub)), style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Cursor(style.CursorGrab),
-				style.When(gripping.Get, style.Background(k.surface3), style.Radius(k.radiusSm)))
-			// A finger moving on it drags at once, without holding it first,
-			// as what drags along the way the page scrolls does.
-			grip.Drag(arrangeDrag{a.list, e.Key}).DragAxis(style.Vertical).OnPointer(func(ui.PointerEvent) {})
-			grip.OnDragging(func(on bool) { gripping.Set(on) })
+			grip := ui.Box().Key(a.list+"-grip-"+e.Key).Style(style.Width(44), style.Height(k.rowHeight(sub)), style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Cursor(style.CursorGrab))
+			grip.DragAxis(style.Vertical).OnPointer(gripped)
 			grip.Children(func() { s.grip() })
 		} else {
 			s.grip()

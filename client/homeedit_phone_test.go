@@ -94,6 +94,69 @@ func TestPhoneEditHomeScrollsOverCardsAndDragsByGrip(t *testing.T) {
 	}
 }
 
+// TestPhoneGripScrollsThePage holds a grip near the foot of Edit home: the page
+// scrolls under the finger, the row stays with it, and it goes to a place that
+// didn't show as the drag began. A drag the system takes away moves nothing.
+func TestPhoneGripScrollsThePage(t *testing.T) {
+	wasPhone := onPhone
+	onPhone = true
+	t.Cleanup(func() { onPhone = wasPhone })
+	s := newTestShell(t)
+	tt := testerOf(t, s, 390, 844)
+	s.loads["home:youtube"] = &loaded[[]media.Shelf]{done: true, value: shelves(16, 2)}
+	show(s, tt, "/")
+	openHomeEdit(t, s, tt, "Shelf 0", "Shelf 1", "Shelf 2")
+	const name = "Shelf 0, YouTube Music"
+	row, _ := tt.Find(name)
+	x, y, foot := row.X+22, row.Y+row.H/2, 844-ui.Untrack(s.footRoom)-8
+	drag := func() {
+		tt.FingerDown(pt(x, y))
+		for step := float32(1); step <= 8; step++ {
+			tt.FingerMove(pt(x, y+(foot-y)*step/8))
+			tt.Advance(16 * time.Millisecond)
+		}
+		for range 60 {
+			tt.Advance(16 * time.Millisecond)
+		}
+	}
+	drag()
+	scrolled := s.pageScrolled().Y()
+	if scrolled < 100 {
+		t.Fatalf("held near the foot of the page, it scrolled to %v", scrolled)
+	}
+	if at, ok := tt.Find(name); !ok || foot < at.Y || foot > at.Y+at.H {
+		t.Errorf("the finger is at %v, and the row it drags at %v", foot, at)
+	}
+	over := s.gripped().Peek().onto
+	if over == "" {
+		t.Fatal("the row is over none")
+	}
+	tt.FingerUp(pt(x, foot))
+	settle(tt)
+	drain(s)
+	tt.Frame()
+	if s.gripped().Peek() != (gripDrag{}) {
+		t.Errorf("let go of, %+v is dragged", s.gripped().Peek())
+	}
+	got := keysOf(homeKept(t, s))
+	at := slices.Index(got, "youtube:title:Shelf 0")
+	if at < 1 || got[at-1] != over {
+		t.Fatalf("dragged onto %q, settings.json keeps %q", over, got)
+	}
+	s.pageScrolled().ScrollTo(0, 0)
+	settle(tt)
+	row, _ = tt.Find("Shelf 1, YouTube Music")
+	y = row.Y + row.H/2
+	drag()
+	tt.FingerCancel()
+	settle(tt)
+	drain(s)
+	tt.Frame()
+	if now := keysOf(homeKept(t, s)); !slices.Equal(now, got) || s.gripped().Peek() != (gripDrag{}) {
+		t.Errorf("a drag taken away keeps %q, and drags %+v", now, s.gripped().Peek())
+	}
+}
+
 // TestPhoneEditHomeHeaderSpacingAndPin adds top spacing under the system
 // header in Edit home and pins the action buttons while scrolling (#1244).
 func TestPhoneEditHomeHeaderSpacingAndPin(t *testing.T) {

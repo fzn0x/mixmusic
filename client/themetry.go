@@ -1,15 +1,15 @@
 package main
 
 // Trying a theme of the Marketplace (#1891). Try it, on the card of a theme
-// that isn't installed, downloads its manifest, all a theme is, and the
-// window wears it at once, in place of the theme the settings choose, both
-// in light and dark mode, and with its own colours over a colour file's. A
-// bar at the top of the window, on every page, names it and has Install,
-// which installs it and keeps it on, and Back to the user's own theme, as
-// Escape does. Nothing is saved meanwhile: the settings keep the user's
-// theme, which the window wears again on Back, as when it opens next. The
-// contrast, the accent that follows the artwork and the rest of the look
-// stay the user's.
+// that isn't installed, downloads its manifest, all a theme is, and every
+// window of MixMusic wears it at once, in place of the theme the settings
+// choose, both in light and dark mode, and with its own colours over a
+// colour file's. A bar at the top of the main window, on every page, names
+// it and has Install, which installs it and keeps it on, and Back to the
+// user's own theme, as Escape does on a computer. Nothing is saved
+// meanwhile: the settings keep the user's theme, which the windows wear
+// again on Back, as when MixMusic opens next. The contrast, the accent that
+// follows the artwork and the rest of the look stay the user's.
 
 import (
 	"context"
@@ -23,20 +23,30 @@ import (
 	"github.com/fzn0x/mixmusic/locales"
 )
 
-// themeTrial is the theme the window tries.
-type themeTrial struct {
+// trial is the theme MixMusic tries, which every window wears. It belongs
+// to the main thread.
+var trial struct {
 	// theme is the theme tried, nil while none is, and entry its entry of
 	// the registry, which Install installs.
 	theme *addons.Theme
 	entry addons.Entry
+	// dark is whether the user's settings had the dark theme show as the
+	// trial began: the computer's mode, or the hours', which the theme tried,
+	// light or dark, keeps from being read again while it shows.
+	dark bool
 	// getting is the id of the theme that downloads to be tried, and failed
-	// those that couldn't, until they're tried again.
+	// those that couldn't, until they're tried again; a download that lands
+	// once getting names another, or none, is let go.
 	getting string
 	failed  map[string]bool
-	// installing is set while Install installs the theme tried.
-	installing bool
-	// ver counts its changes, which the bar and the cards follow.
-	ver *ui.Signal[int]
+	// installing is the id of the theme that Install installs.
+	installing string
+	// told is the theme the bar was told of, and gave the focus to, and
+	// refocus the card whose Try it takes the focus back once it shows.
+	told, refocus string
+	// shells are the windows, which each wear the theme tried (followTrial).
+	shells map[*shell]bool
+	ver    *ui.Signal[int]
 }
 
 // tryFetch downloads a theme of the registry to try, and tryInstall
@@ -51,110 +61,158 @@ var (
 )
 
 // trialSig follows the theme tried.
-func (s *shell) trialSig() *ui.Signal[int] {
-	if s.trial.ver == nil {
-		s.trial.ver = ui.NewSignal(0)
+func trialSig() *ui.Signal[int] {
+	if trial.ver == nil {
+		trial.ver = ui.NewSignal(0)
 	}
-	return s.trial.ver
+	return trial.ver
 }
 
-// trialChanged tells the bar and the cards that the theme tried changed.
-func (s *shell) trialChanged() {
-	s.trialSig().Set(s.trialSig().Peek() + 1)
-	s.touch()
+// followTrial has s wear the theme tried as it changes, until it closes.
+func (s *shell) followTrial() (stop func()) {
+	if trial.shells == nil {
+		trial.shells = map[*shell]bool{}
+	}
+	trial.shells[s] = true
+	return func() { delete(trial.shells, s) }
 }
 
-// wearTrial has set, the settings the look is made of, wear the theme tried,
-// and returns the themes the look picks it from.
-func (s *shell) wearTrial(set *settings.Settings) []addons.Theme {
-	t := s.trial.theme
+// trialChanged tells the bar and the cards that the theme tried changed, and
+// with restyle, has every window wear what it is now.
+func trialChanged(restyle bool) {
+	trialSig().Set(trialSig().Peek() + 1)
+	for sh := range trial.shells {
+		if restyle {
+			sh.restyle()
+		}
+		sh.touch()
+	}
+}
+
+// wearTrial has set, the settings a look is made of, wear the theme tried,
+// and returns themes, the themes a look picks from, with it.
+func wearTrial(set *settings.Settings, themes []addons.Theme) []addons.Theme {
+	t := trial.theme
 	if t == nil {
-		return s.inv.Themes
+		return themes
 	}
 	set.Theme, set.FollowSystem, set.ColorSource = t.ID, false, settings.ColorsTheme
-	return append(slices.Clip(s.inv.Themes), *t)
+	return append(slices.Clip(themes), *t)
+}
+
+// computerDark is the computer's mode, as the look reads it: while a theme
+// is tried, the mode the user's settings had as the trial began, since the
+// windows' own mode is the theme tried's then.
+func computerDark() bool {
+	if trial.theme != nil {
+		return trial.dark
+	}
+	return isDark()
 }
 
 // tryButton is Try it, on the card of e, a theme that isn't installed, in
 // the row of its buttons; it says so there if the theme couldn't come.
 func (s *shell) tryButton(e addons.Entry) {
 	k := &s.lk
-	tr := &s.trial
 	switch {
-	case tr.theme != nil && tr.theme.ID == e.ID:
+	case trial.theme != nil && trial.theme.ID == e.ID:
 		return // the bar has it
-	case tr.failed[e.ID]:
+	case trial.failed[e.ID]:
 		ui.Text(k.sentence(locales.MarketplaceTryFailed())).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
 	}
-	label := locales.MarketplaceTryIt()
-	if tr.getting == e.ID {
+	label, name := locales.MarketplaceTryIt(), locales.MarketplaceTryTitle(e.Name)
+	if trial.getting == e.ID {
 		label = locales.MarketplaceTrying()
+		name = label
 	}
-	s.button("try-"+e.ID, label, false).Label(locales.MarketplaceTryTitle(e.Name)).Disabled(tr.getting != "").OnClick(func() {
+	b := s.button("try-"+e.ID, label, false).Label(name).Disabled(trial.getting != "" || trial.installing != "").OnClick(func() {
 		s.tryTheme(e)
 	})
+	if trial.refocus == e.ID {
+		trial.refocus = ""
+		s.focusOn(b)
+	}
 }
 
-// tryTheme downloads e, a theme of the registry, and wears it.
+// tryTheme downloads e, a theme of the registry, and every window wears it.
 func (s *shell) tryTheme(e addons.Entry) {
-	tr := &s.trial
-	if tr.getting != "" {
+	if trial.getting != "" || trial.installing != "" {
 		return
 	}
-	tr.getting = e.ID
-	delete(tr.failed, e.ID)
-	s.trialChanged()
+	trial.getting = e.ID
+	delete(trial.failed, e.ID)
+	trialChanged(false)
 	go func() {
 		t, err := tryFetch(s, e.ID)
 		s.update(func() {
-			tr.getting = ""
+			if trial.getting != e.ID {
+				return // gone back, or another theme chosen, meanwhile
+			}
+			trial.getting = ""
 			if err != nil {
-				if tr.failed == nil {
-					tr.failed = map[string]bool{}
+				if trial.failed == nil {
+					trial.failed = map[string]bool{}
 				}
-				tr.failed[e.ID] = true
-				s.trialChanged()
+				trial.failed[e.ID] = true
+				trialChanged(false)
+				if s.ctx != nil {
+					s.ctx.Announce(locales.MarketplaceTryFailed())
+				}
 				return
 			}
-			tr.theme, tr.entry = &t, e
-			s.trialChanged()
-			s.restyle()
+			if trial.theme == nil {
+				trial.dark = s.lk.systemDark
+			}
+			trial.theme, trial.entry = &t, e
+			trialChanged(true)
 		})
 	}()
 }
 
-// endTrial wears the user's own theme again.
-func (s *shell) endTrial() {
-	if s.trial.theme == nil {
+// endTrial wears the user's own theme again, and lets go of a theme that
+// downloads to be tried. Nothing ends while Install installs.
+func endTrial() {
+	if trial.installing != "" {
 		return
 	}
-	s.trial.theme, s.trial.installing = nil, false
-	s.trialChanged()
-	s.restyle()
+	trial.getting = ""
+	if trial.theme == nil {
+		return
+	}
+	trial.theme, trial.told = nil, ""
+	trialChanged(true)
+}
+
+// backFromTrial is the bar's Back, and Escape: the user's theme again, and
+// the focus on the card the theme was tried from, where it shows.
+func backFromTrial() {
+	if trial.theme == nil || trial.installing != "" {
+		return
+	}
+	trial.refocus = trial.theme.ID
+	endTrial()
 }
 
 // installTrial installs the theme tried, and keeps it on: the settings
-// choose it, as Use it does.
+// choose it, as Use it does, for the mode the user's settings show.
 func (s *shell) installTrial() {
-	tr := &s.trial
-	if tr.theme == nil || tr.installing {
+	if trial.theme == nil || trial.installing != "" {
 		return
 	}
-	tr.installing = true
-	s.trialChanged()
-	e := tr.entry
+	e := trial.entry
+	trial.installing = e.ID
+	trialChanged(false)
 	go func() {
 		inv, err := tryInstall(s, e.ID)
 		s.update(func() {
-			tr.installing = false
-			if err != nil {
-				s.trialChanged()
-				s.tell(noticeOf(err))
+			if trial.installing != e.ID {
 				return
 			}
-			if tr.theme == nil || tr.theme.ID != e.ID {
-				s.trialChanged()
-				return // the user went back meanwhile
+			trial.installing = ""
+			if err != nil {
+				trialChanged(false)
+				s.tell(noticeOf(err))
+				return
 			}
 			// Installed, the theme is among the user's, and chosen: the look
 			// made again shows it as it did.
@@ -168,14 +226,17 @@ func (s *shell) installTrial() {
 // trialBar is the bar of the theme tried, at the top of the window, over the
 // pages, between the rail and the side panel, or under a phone's status bar.
 // Each theme tried is told to screen readers as it shows, and gives the bar
-// the focus.
+// the focus, once: a window made again meanwhile leaves the focus be.
 func (s *shell) trialBar() {
-	ui.Show(func() bool { s.trialSig().Get(); return s.trial.theme != nil }, func() {
+	ui.Show(func() bool { trialSig().Get(); return trial.theme != nil }, func() {
 		k := &s.lk
-		tr := &s.trial
 		c := ui.Current()
 		safe := c.SafeArea()
-		ui.Shortcut(0, ui.KeyEscape, s.endTrial)
+		// A phone's and a TV's Back come as Escape first: they go back a
+		// page, as ever, and the bar's Back is the way out of the trial.
+		if !onPhone {
+			ui.Shortcut(0, ui.KeyEscape, backFromTrial)
+		}
 		place := style.Dynamic(func() style.Attr {
 			top := s.topBarHeight()
 			panel := float32(0)
@@ -191,14 +252,13 @@ func (s *shell) trialBar() {
 			}
 			return style.Of(style.InsetStart(start), style.InsetEnd(end), style.Top(top+pickGap))
 		})
-		told := ""
 		ui.Row().Key("trial").Style(style.Position(style.Absolute), place, style.Padding(0, 16), style.Justify(style.Center)).PassThrough(true).Children(func() {
 			ui.Dynamic(func() {
-				s.trialSig().Get()
-				if tr.theme == nil {
+				trialSig().Get()
+				if trial.theme == nil {
 					return
 				}
-				name, mine := tr.theme.Name, s.ownThemeName()
+				name, mine := trial.theme.Name, s.ownThemeName()
 				bar := ui.Row().Key("trial-bar").Style(style.MinHeight(pickBar), style.Padding(8), style.PaddingStart(20), style.Gap(8), style.Wrap(true),
 					style.Align(style.Center), style.Justify(style.Center), style.Shadow(style.BoxShadow{X: 0, Y: 6, Blur: 20, Spread: -6, Color: style.RGBA(0, 0, 0, 0.3)}),
 					style.Shrink(1), style.MinWidth(0)).Label(locales.ThemeTryBar(name))
@@ -207,14 +267,15 @@ func (s *shell) trialBar() {
 				bar.Style(style.Radius(k.round(pickBar)))
 				bar.Children(func() {
 					ui.Text(locales.ThemeTryBar(name)).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.Shrink(1), style.MinWidth(0), style.MarginEnd(8))
+					busy := trial.installing != ""
 					label := locales.MarketplaceInstall()
-					if tr.installing {
+					if busy {
 						label = locales.MarketplaceInstalling()
 					}
-					install := s.button("trial-install", label, true).Label(locales.MarketplaceInstallTitle(name)).Disabled(tr.installing).OnClick(s.installTrial)
-					s.button("trial-back", locales.ThemeTryBack(mine), false).OnClick(s.endTrial)
-					if told != tr.theme.ID {
-						told = tr.theme.ID
+					install := s.button("trial-install", label, true).Label(locales.MarketplaceInstallTitle(name)).Disabled(busy).OnClick(s.installTrial)
+					s.button("trial-back", locales.ThemeTryBack(mine), false).Disabled(busy).OnClick(backFromTrial)
+					if trial.told != trial.theme.ID {
+						trial.told = trial.theme.ID
 						c.Announce(locales.ThemeTryAnnounce(name, mine))
 						s.focusOn(install)
 					}
@@ -225,10 +286,13 @@ func (s *shell) trialBar() {
 }
 
 // ownThemeName is the name of the theme the settings choose, which the
-// window wears again on Back.
+// windows wear again on Back.
 func (s *shell) ownThemeName() string {
 	if t, ok := s.activeTheme(); ok {
 		return t.Name
 	}
 	return s.set.ActiveTheme(s.lk.systemDark)
 }
+
+// endTrial, as a shell's: a theme chosen ends the one tried.
+func (s *shell) endTrial() { endTrial() }

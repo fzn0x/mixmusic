@@ -145,9 +145,7 @@ type shell struct {
 	// what refresh read last, which save tells the changes from.
 	set, base settings.Settings
 	inv       addons.Inventory
-	// trial is the theme of the Marketplace the window tries (themetry.go).
-	trial themeTrial
-	lk    look
+	lk        look
 	// colorFile is what the app read of the colour file the settings
 	// name, and oneMode is set while the look wears a file with one set of
 	// colours, which decides light or dark.
@@ -725,6 +723,7 @@ func (s *shell) start() {
 // computer's appearance change, until it closes, and runs stop then too.
 func (s *shell) follow(stop ...func()) {
 	s.stop = append(s.stop,
+		s.followTrial(),
 		s.followPlayer(),
 		s.a.Watch(func() { s.update(s.refresh) }),
 		s.followLyricsTiming(),
@@ -843,7 +842,7 @@ func (s *shell) restyle() {
 	set := s.worn()
 	set.FontScale = s.textScale()
 	// A theme tried, its own colours (themetry.go).
-	themes := s.wearTrial(&set)
+	themes := wearTrial(&set, s.inv.Themes)
 	var file colorfile.Colors
 	if set.ColorSource != settings.ColorsTheme && !onPhone {
 		file = s.colorFile.Colors
@@ -863,7 +862,7 @@ func (s *shell) restyle() {
 		if bySystem {
 			setAppearance(mygo.ThemeSystem)
 		}
-		s.lk = newLook(set, themes, set.DarkAt(themeClock(), isDark()), s.artColor, file)
+		s.lk = newLook(set, themes, set.DarkAt(themeClock(), computerDark()), s.artColor, file)
 		switch {
 		case bySystem:
 		case s.lk.dark:
@@ -872,6 +871,10 @@ func (s *shell) restyle() {
 			setAppearance(mygo.ThemeLight)
 		}
 		s.followThemeHours()
+	}
+	if trial.theme != nil {
+		// A theme tried offers no style of the lyrics to choose and keep.
+		s.lk.themeLyrics = themeLyricStyles(s.inv.Themes)
 	}
 	s.art.phosphor = s.lk.fx.phosphor
 	s.plugins.SetTheme(pluginTheme(&s.lk))
@@ -1341,7 +1344,8 @@ func (s *shell) themeHourTick() {
 	if s.hoursClosed {
 		return
 	}
-	if !s.oneMode && s.set.DarkAt(themeClock(), isDark()) != s.lk.systemDark {
+	// A theme tried shows in both modes, until the trial ends (themetry.go).
+	if trial.theme == nil && !s.oneMode && s.set.DarkAt(themeClock(), isDark()) != s.lk.systemDark {
 		s.restyle()
 		s.touch()
 		return

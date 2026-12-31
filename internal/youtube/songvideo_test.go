@@ -424,8 +424,28 @@ func TestVideoOfTheTitleAlone(t *testing.T) {
 			t.Errorf("%s: searched %q", name, *asked)
 		}
 	}
-	// Another artist of the same name, of another page, isn't hers.
+	// Two artists of other names and of other pages aren't one.
 	if sharesArtist([]media.Ref{{ID: "yt:a", Name: "Someone"}}, []media.Ref{{ID: "yt:b", Name: "Other"}}) {
 		t.Error("two artists of other names and pages are one")
+	}
+}
+
+// TestMatchVideoMostPlayed takes, of the official videos much longer than the
+// song, the most played, as a music video is played more than its clip or cut,
+// and of those played as much, the nearest the song's length (#1892).
+func TestMatchVideoMostPlayed(t *testing.T) {
+	s := media.Track{ID: "yt:s", Title: "Love wins all", Artists: []media.Ref{{Name: "IU"}}, DurationMs: 272000}
+	video := func(id string, secs int, plays int64) media.Track {
+		return media.Track{ID: "yt:" + id, Title: "Love wins all", Artists: []media.Ref{{Name: "IU"}}, DurationMs: secs * 1000, Video: true, VideoType: media.VideoOfficial, Plays: plays}
+	}
+	mv, clip := video("mv", 323, 90_000_000), video("clip", 300, 2_000_000)
+	for _, order := range [][]media.Track{{mv, clip}, {clip, mv}} {
+		if got, ok := MatchVideo(s, order); !ok || got.ID != "yt:mv" {
+			t.Errorf("of %s and %s, %q", order[0].ID, order[1].ID, got.ID)
+		}
+	}
+	far, near := video("far", 330, 0), video("near", 300, 0)
+	if got, _ := MatchVideo(s, []media.Track{far, near}); got.ID != "yt:near" {
+		t.Errorf("of two played as much, %q, not the nearer", got.ID)
 	}
 }

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -238,5 +239,43 @@ func TestPairsKept(t *testing.T) {
 	video := media.Track{ID: "yt:v"}
 	if !(keptPair{At: now.Unix(), Video: &video, Rule: pairsRule}).fresh(now) || (keptPair{At: now.Unix(), Video: &video, Rule: 2}).fresh(now) {
 		t.Error("a video found is looked up again, or one an older rule found isn't")
+	}
+}
+
+// TestPairOfOlderRuleKeepsCover keeps a video found by an older rule, with the
+// user's choice of the cover, in the file while other songs are looked up, and
+// looks its song up again once it plays, keeping the choice (#1892).
+func TestPairOfOlderRuleKeepsCover(t *testing.T) {
+	var sv pairs
+	path := filepath.Join(t.TempDir(), "song-videos.json")
+	sv.mu.Lock()
+	sv.load(path)
+	old := media.Track{ID: "yt:old", Video: true, VideoType: media.VideoOfficial}
+	sv.kept["yt:a"] = keptPair{At: time.Now().Unix(), Video: &old, Hidden: true}
+	sv.mu.Unlock()
+	var asked []string
+	newer := media.Track{ID: "yt:new", Video: true, VideoType: media.VideoOfficial}
+	find := func(_ context.Context, t media.Track) (media.Track, error) {
+		asked = append(asked, t.ID)
+		if t.ID == "yt:a" {
+			return newer, nil
+		}
+		return media.Track{}, youtube.ErrNotFound
+	}
+	set := func(k *keptPair, v *media.Track) { k.Video = v }
+	if _, err := sv.of(t.Context(), path, media.Track{ID: "yt:b"}, find, set); err != nil {
+		t.Fatal(err)
+	}
+	k, err := sv.of(t.Context(), path, media.Track{ID: "yt:a"}, find, set)
+	if err != nil || k.Video == nil || k.Video.ID != "yt:new" || !k.Hidden || k.Rule != pairsRule {
+		t.Errorf("the song's pair is %+v, %v", k, err)
+	}
+	if !slices.Equal(asked, []string{"yt:b", "yt:a"}) {
+		t.Errorf("looked up %q", asked)
+	}
+	// A video's song, of any rule, stays.
+	song := media.Track{ID: "yt:song"}
+	if !(keptPair{At: time.Now().Unix(), Song: &song}).fresh(time.Now()) {
+		t.Error("a video's song is looked up again")
 	}
 }

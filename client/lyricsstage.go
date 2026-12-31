@@ -7,7 +7,6 @@ import (
 	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
-	"github.com/fzn0x/mixmusic/internal/coverwash"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -411,7 +410,10 @@ func (s *shell) coverBehind(e ui.Element, ground *movingGround, st lyricStyle, c
 			p.FillGradient(r, ui.LinearGradient{From: mygostyle.Transparent, To: mygostyle.RGBA(0, 0, 0, stageFoot), Angle: 180}, 0)
 			return
 		}
-		ground.paint(p, r, coverwash.Look{Edge: black, Scrim: st.scrim, Foot: st.foot()}, s.groundBeats(), s.st.Playing, still)
+		look := st.groundLook()
+		look.Edge = black
+		ground.clock.SetPace(float64(st.pace))
+		ground.paint(p, r, look, s.groundBeats(), s.st.Playing && !st.still, still)
 	})
 	ui.Effect(func() {
 		var none bool

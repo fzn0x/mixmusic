@@ -5,6 +5,7 @@ import (
 
 	mygostyle "github.com/egoist/mygo/style"
 
+	"github.com/fzn0x/mixmusic/internal/coverwash"
 	"github.com/fzn0x/mixmusic/internal/ripple"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -31,6 +32,16 @@ type lyricStyle struct {
 	// style sets them: each reads on the ground of the style (scrim).
 	ink, unsung mygostyle.Color
 	voices      [3]mygostyle.Color
+	// Only a theme's style sets these too (#1632): still has the ground stand
+	// still while music plays, pace is how fast it moves, a share of its own
+	// speed, 0 for 1, and calm and vivid how much less it warps and how much
+	// stronger its colours are (coverwash.Look). rest is how big the lines not
+	// sung are, 0 for ripple.Waiting, and motion how each word moves as it is
+	// sung.
+	still             bool
+	pace, calm, vivid float32
+	rest              float32
+	motion            wordMotion
 	// family, weight and size set the line sung now, size in rem, as
 	// look.size takes it, and leading its line height, a multiple of its
 	// size. There is no letter spacing: the words sung are painted from a
@@ -233,5 +244,18 @@ func (st lyricStyle) depthAt(dist int, flat bool) lineFade {
 	if flat {
 		blur = 0
 	}
-	return lineFade{opacity: st.dim * opacity, blur: st.blur * blur, scale: ripple.Waiting}
+	return lineFade{opacity: st.dim * opacity, blur: st.blur * blur, scale: st.restScale()}
+}
+
+// restScale is how big the lines not sung are, a share of the line sung's size.
+func (st lyricStyle) restScale() float32 {
+	if st.rest > 0 {
+		return st.rest
+	}
+	return ripple.Waiting
+}
+
+// groundLook is what the style's ground lays over the cover, but for its edge.
+func (st lyricStyle) groundLook() coverwash.Look {
+	return coverwash.Look{Scrim: st.scrim, Foot: st.foot(), Calm: st.calm, Vivid: st.vivid}
 }

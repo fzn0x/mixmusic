@@ -344,3 +344,38 @@ func TestThemeLyricInksAsTheSongGoesOn(t *testing.T) {
 		}
 	}
 }
+
+// TestThemeLyricMotion makes a theme's ground, the size of its lines not sung
+// and the motion of its words, each in its bounds (#1632), and has a ground the
+// theme holds still stand still on the stage while music plays.
+func TestThemeLyricMotion(t *testing.T) {
+	num := func(v float64) *float64 { return &v }
+	off := false
+	st := themeLyricStyle(addons.Theme{ID: "calm", Name: "Calm", Lyrics: &addons.Lyrics{
+		Ground: &addons.LyricsGround{Moving: &off, Speed: num(3), Warp: num(0.25), Saturation: num(0.1)}, Rest: num(0.5), Motion: "wave",
+	}})
+	if !st.still || st.pace != 1.5 || st.calm != 0.75 || st.vivid != float32(addons.LyricsSaturation.Min)-1 || st.rest != 0.8 || st.motion != motionWave {
+		t.Errorf("the style is %+v", st)
+	}
+	if got := st.depthAt(2, false).scale; got != 0.8 {
+		t.Errorf("a line not sung is %v of the size, not 0.8", got)
+	}
+	if got := lyricStyles[0].depthAt(2, false).scale; got != ripple.Waiting {
+		t.Errorf("Spotlight's lines not sung are %v of the size", got)
+	}
+	if motion := themeLyricStyle(addons.Theme{ID: "x", Lyrics: &addons.Lyrics{Motion: "dip"}}).motion; motion != motionDip {
+		t.Errorf("dip is %v", motion)
+	}
+
+	s, tt := stageOn(t, stageSong, 15200*time.Millisecond, true)
+	installLyricsTheme(t, s, "still", "Still Ground", `{"ground": {"moving": false}}`)
+	s.setPref(func(set *settings.Settings) { set.LyricsStyle = settings.ThemeLyricStyle("still") })
+	drain(s)
+	tt.Frame()
+	tt.Advance(time.Second)
+	was := s.stage.ground.clock.Time()
+	tt.Advance(3 * time.Second)
+	if now := s.stage.ground.clock.Time(); now != was || s.stage.ground.clock.Moving() {
+		t.Errorf("the theme's still ground moved from %v to %v while music plays", was, now)
+	}
+}

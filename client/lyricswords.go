@@ -52,6 +52,8 @@ type sungOptions struct {
 	// glow is the blur of the glow behind the words sung, in DIPs, as the
 	// Glow style of the full-screen lyrics has it; 0 for none.
 	glow float32
+	// motion is how each word moves as it is sung, as the style has it.
+	motion wordMotion
 }
 
 // sungTextWith makes e, the text element of a line of lyrics in font,
@@ -88,7 +90,7 @@ func (s *shell) sungTextWith(e ui.Element, text string, font ui.Font, lit, dim s
 		clock.pos += o.shift
 		g := l.layout(sungKey{text, font, r.W - 2*padX, dir}, o.look, words)
 		at := clock.at(p.Now())
-		ink := sungInk{lit: p.Theme().Resolve(lit), dim: p.Theme().Resolve(dim), glow: o.glow}
+		ink := sungInk{lit: p.Theme().Resolve(lit), dim: p.Theme().Resolve(dim), glow: o.glow, motion: o.motion}
 		fill, wake := l.light(words, at, whole)
 		// The steps of the light's edge meet on whole pixels, but not in a line
 		// that grows as it becomes the one sung: it has fewer.
@@ -424,6 +426,8 @@ func sungFont(font ui.Font, leading float32) style.Attr {
 type sungInk struct {
 	lit, dim style.Color
 	glow     float32
+	// motion is how each word moves as it is sung.
+	motion wordMotion
 }
 
 // at is the ink light of the way from dim to lit.

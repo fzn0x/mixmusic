@@ -72,6 +72,34 @@ func themeLyricStyle(th addons.Theme) lyricStyle {
 	// don't change as it becomes the one sung, as in MixMusic's own styles.
 	next, _ := ripple.Depth(1)
 	st.later = st.dim * next
+	// How the ground moves, the lines not sung show, and each word moves
+	// (#1632): calm, in bounds, and still where the system asks for less
+	// motion, as MixMusic's own.
+	if g := l.Ground; g != nil {
+		if g.Moving != nil {
+			st.still = !*g.Moving
+		}
+		if g.Speed != nil {
+			st.pace = float32(addons.LyricsSpeed.Clamp(*g.Speed))
+		}
+		if g.Warp != nil {
+			st.calm = 1 - float32(addons.LyricsWarp.Clamp(*g.Warp))
+		}
+		if g.Saturation != nil {
+			st.vivid = float32(addons.LyricsSaturation.Clamp(*g.Saturation)) - 1
+		}
+	}
+	if l.Rest != nil {
+		st.rest = float32(addons.LyricsRest.Clamp(*l.Rest))
+	}
+	switch l.Motion {
+	case "none":
+		st.motion = motionNone
+	case "wave":
+		st.motion = motionWave
+	case "dip":
+		st.motion = motionDip
+	}
 	inks := slices.Clone(addons.StageInks)
 	sung := func(c string) mygostyle.Color {
 		parsed, ok := colors.Parse(c)

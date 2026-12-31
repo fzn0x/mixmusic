@@ -246,7 +246,8 @@ func (g *movingGround) onGPU(p *ui.Painter, r ui.Rect, v coverwash.View) *ui.Bit
 		fx, e := movingShader(), v.Look.Edge
 		fx.values.Float(fx.time, float32(v.Time)).Float(fx.mix, v.Mix).Float(fx.zoom, float32(v.Zoom)).Float(fx.scrim, v.Look.Scrim).Float(fx.foot, v.Look.Foot).
 			Vec3(fx.edge, float32(e.R)/255, float32(e.G)/255, float32(e.B)/255).
-			Float(fx.grain, float32(math.Mod(math.Floor(v.Time*60), 1024)))
+			Float(fx.grain, float32(math.Mod(math.Floor(v.Time*60), 1024))).
+			Float(fx.strength, v.Look.Strength()).Float(fx.saturation, v.Look.Saturation())
 		g.canvas.Draw(p, func(cp *ui.Painter) {
 			fx.wash.Draw(cp, ui.Rect{W: float32(w), H: float32(h)}, shader.Options{Values: fx.values, Images: [4]*ui.Bitmap{from, g.cur.bmp}})
 		})
@@ -267,6 +268,7 @@ type movingFx struct {
 	wash                                      *shader.Shader
 	values                                    *shader.Values
 	time, mix, zoom, scrim, foot, edge, grain shader.Uniform
+	strength, saturation                      shader.Uniform
 }
 
 // movingShader compiles the ground's shader the first time one shows.
@@ -275,9 +277,8 @@ var movingShader = sync.OnceValue(func() *movingFx {
 	fx := &movingFx{
 		wash: wash, values: wash.NewValues(),
 		time: wash.Uniform("Time"), mix: wash.Uniform("Mix"), zoom: wash.Uniform("Zoom"), scrim: wash.Uniform("Scrim"), foot: wash.Uniform("Foot"),
-		edge: wash.Uniform("Edge"), grain: wash.Uniform("Grain"),
+		edge: wash.Uniform("Edge"), grain: wash.Uniform("Grain"), strength: wash.Uniform("Strength"), saturation: wash.Uniform("Saturation"),
 	}
-	fx.values.Float(wash.Uniform("Strength"), coverwash.WarpStrength).Float(wash.Uniform("Vignette"), coverwash.Vignette).
-		Float(wash.Uniform("Dither"), coverwash.Dither)
+	fx.values.Float(wash.Uniform("Vignette"), coverwash.Vignette).Float(wash.Uniform("Dither"), coverwash.Dither)
 	return fx
 })

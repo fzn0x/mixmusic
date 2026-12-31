@@ -335,5 +335,5 @@ func (s *shell) stageLineText(v stageLineView, size float32) ui.Element {
 	// The line's layout of the words has no letter spacing, nor does its text.
 	e := textAlign(ui.Text(v.text).Style(mygostyle.FontSize(size), mygostyle.LineHeight(st.leading), mygostyle.TextColor(ink)), v.text, v.side)
 	return s.sungTextWith(e, v.text, font, ink, st.laterInk(v.voice), v.words, 0, 0, sungOptions{ball: v.feed, state: v.state, shift: v.shift,
-		look: sungLook{align: ownSide(v.text, v.side), leading: st.leading}, glow: glow})
+		look: sungLook{align: ownSide(v.text, v.side), leading: st.leading}, glow: glow, motion: st.motion})
 }

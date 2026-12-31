@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/egoist/mygo/ui"
@@ -145,7 +146,8 @@ func TestLinkOpensTheMarketplaceAtACard(t *testing.T) {
 			}
 			opens(s, tt, "/marketplace/themes?theme=theme-13")
 			at("/marketplace/themes", "Theme 13")
-			if got := focusedNow(tt).Description; got != "Colours number 13." {
+			// What it is, then what it says of itself (#1890).
+			if got := focusedNow(tt).Description; !strings.HasPrefix(got, marketAbout(addons.Entry{Author: "A"}, false)) || !strings.HasSuffix(got, "Colours number 13.") {
 				t.Errorf("the card is described as %q", got)
 			}
 			// From the other tab, and again once the user scrolled off.
@@ -249,7 +251,9 @@ func TestLinkToTheMarketplaceForgotten(t *testing.T) {
 		drain(s)
 		settle(tt)
 		show(s, tt, "/marketplace/themes")
-		if _, ok := tt.AccessByRole(ui.RoleGroup, "Theme 13"); ok || s.marketAt().Peek().id != "" {
+		// Every theme's card is a group of its name (#1890): the link's is
+		// the one with the focus.
+		if focusedNow(tt).Name == "Theme 13" || s.marketAt().Peek().id != "" {
 			t.Errorf("left by %s, the marketplace still shows the link's theme", how)
 		}
 	}

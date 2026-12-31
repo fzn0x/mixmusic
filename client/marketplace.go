@@ -170,6 +170,11 @@ func (s *shell) marketCard(kind addons.Kind, e addons.Entry, baseURL string) ui.
 	version, builtin, has := s.installed(kind, e.ID)
 	outdated := has && !builtin && version != e.Version
 	card := ui.Column().Key(string(kind)+"-"+e.ID).Style(style.Width(300), style.BorderWidth(k.line), style.BorderColor(k.border), style.Radius(k.radius), style.Overflow(style.Clip))
+	if kind == addons.KindTheme {
+		// Read as one: its name, then dark or light, by whom, and whether
+		// it's installed.
+		card.Role(ui.RoleGroup).Label(e.Name).Description(marketAbout(e, has))
+	}
 	card.Children(func() {
 		preview := ui.Box().Key("preview").Style(style.Height(120), style.Width(style.Fill), style.Align(style.Center), style.Justify(style.Center))
 		shows := preview.InView(ui.InViewOptions{})
@@ -195,13 +200,7 @@ func (s *shell) marketCard(kind addons.Kind, e addons.Entry, baseURL string) ui.
 					return nil
 				}).Fit(ui.Cover).Style(style.Width(style.Fill), style.Height(style.Fill))
 			default:
-				ui.Row().Style(style.Gap(4)).Children(func() {
-					for i := 1; i <= 4; i++ {
-						if t, ok := parseColor(e.Colors["tile-"+count(i)]); ok {
-							ui.Box().Style(style.Width(22), style.Height(22), style.Background(col(t)))
-						}
-					}
-				})
+				s.marketDrawing(entryTheme(e))
 			}
 		})
 		ui.Column().Style(style.Padding(16), style.Gap(6)).Children(func() {
@@ -212,6 +211,9 @@ func (s *shell) marketCard(kind addons.Kind, e addons.Entry, baseURL string) ui.
 			}
 			if len(e.Permissions) > 0 {
 				ui.Text(k.sentence(locales.MarketplaceAsksForList(strings.Join(e.Permissions, ", ")))).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted))
+			}
+			if kind == addons.KindTheme {
+				s.marketCredits(e)
 			}
 			ui.Row().Style(style.Gap(8), style.Margin(8, 0, 0)).Children(func() {
 				busy := s.installingAddon == e.ID

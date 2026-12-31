@@ -6,6 +6,7 @@
 // robots.txt as cloudflare.yml does:
 //
 //   go run ./tools/sitedocs
+//   go run ./tools/sitethemes
 //   zola --root site build --base-url https://mixmusic.functionx.dev
 //   printf 'User-agent: *\nAllow: /\n\nSitemap: https://mixmusic.functionx.dev/sitemap.xml\n' > site/public/robots.txt
 //   cd site && npx wrangler deploy

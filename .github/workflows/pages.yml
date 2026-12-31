@@ -5,7 +5,8 @@ name: Pages
 # and the docs, which tools/sitedocs makes its /docs/ pages of. Those are
 # docs/ and the root's Markdown files that name their place, as
 # CONTRIBUTING.md does: tools/sitedocs's tests check that the paths below
-# list each of those.
+# list each of those. And the themes, which tools/sitethemes makes the
+# Themes page's pages of, with the code they are read and drawn by.
 on:
   push:
     branches: [main]
@@ -22,6 +23,7 @@ on:
       - "community/themes/**"
       - "internal/addons/**"
       - "internal/colors/**"
+      - "internal/ripple/**"
       - "go.mod"
       - "flake.nix"
       - "flake.lock"

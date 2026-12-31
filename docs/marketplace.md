@@ -73,7 +73,9 @@ window, on every page, says **Trying** and its name. Look around as you
 like; the bar stays.
 
 - **install** on the bar installs the theme and keeps it on.
-- **Back to** your theme, or <kbd>Esc</kbd>, wears your own theme again.
+- **Back to** your theme, or <kbd>Esc</kbd> on a computer, wears your own
+  theme again. On a phone or a TV, the system's Back goes back a page as
+  ever, and the theme stays on.
 
 Nothing is saved while you try: close MixMusic and it opens in your own
 theme. Your contrast, and the accent that follows the artwork, stay as you

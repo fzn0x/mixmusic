@@ -44,6 +44,8 @@ type stageLine struct {
 	side  mygostyle.Alignment
 	vocal *lineVocal
 	rest  *lyricsBreak
+	// voice is the voice of a duet the line is sung in (lineVoice).
+	voice int
 }
 
 // ballNext is the line after the one sung, as the ball goes on to it: set
@@ -95,7 +97,7 @@ func (s *shell) stageLine(a stageLine) {
 		style: a.style, scale: s.stage.lineScale(), text: a.text, roman: a.roman, meaning: a.meaning,
 		words: a.words, active: active, look: look, reading: readingNow, from: from, ball: a.ball,
 		rig: &s.stage.ball, line: a.index, motion: s.set.LyricsBallMotion, next: a.next, shift: a.shift,
-		side: a.side, spacing: s.lyricsSpacing(), vocal: a.vocal, rest: a.rest,
+		side: a.side, spacing: s.lyricsSpacing(), vocal: a.vocal, rest: a.rest, voice: a.voice,
 	})
 	if a.synced && !s.st.Loading {
 		col.Style(mygostyle.Cursor(mygostyle.CursorPointer))
@@ -181,6 +183,9 @@ type stageLineView struct {
 	// it, the first line, whose dots show there.
 	vocal *lineVocal
 	rest  *lyricsBreak
+	// voice is the voice of a duet the line is sung in, whose ink a theme's
+	// style may set (lyricStyle.sung).
+	voice int
 }
 
 // stageLineRoom is how big the text of a line in the style st is, and the room
@@ -215,7 +220,7 @@ func (s *shell) stageLineView(v stageLineView) ui.Element {
 		// The line gives the ball's rig where its words lie, and the box of its
 		// column tells where the next line begins.
 		v.feed = &ballFeed{
-			rig: v.rig, look: ballLook{ink: stageInk, radius: min(max(0.11*size, 4), 12)},
+			rig: v.rig, look: ballLook{ink: st.sung(v.voice), radius: min(max(0.11*size, 4), 12)},
 			line: v.line, motion: v.motion, top: top, col: col,
 			hasNext: v.next.ok, nextText: v.next.text, nextWord: v.next.word, nextSide: v.next.side,
 		}
@@ -274,9 +279,9 @@ func (s *shell) stageLineView(v stageLineView) ui.Element {
 			// the line sung else, which the ball's flight to the next takes in.
 			above := v.rest != nil && v.rest.before == v.line
 			if above {
-				s.breakDots(*v.rest, v.shift, 0.3*size, stageInk, v.side, 0).Style(mygostyle.Padding(0, 0, 0.2*size, 0))
+				s.breakDots(*v.rest, v.shift, 0.3*size, st.sung(noVoice), v.side, 0).Style(mygostyle.Padding(0, 0, 0.2*size, 0))
 			}
-			rise(s.stageLineText(v, size), stageInk, stageInk.Alpha(st.later))
+			rise(s.stageLineText(v, size), st.sung(v.voice), st.laterInk(v.voice))
 			dim := stageDim
 			if st.strong {
 				dim = stageInk // under a line that rests, fainter itself
@@ -286,7 +291,7 @@ func (s *shell) stageLineView(v stageLineView) ui.Element {
 				if v.active && len(v.vocal.words) > 0 {
 					ink = st.vocalsLater()
 				}
-				rise(s.vocalRow(v.vocal, size, v.active, stageInk, ink, st.family, v.shift, v.side), dim, ink)
+				rise(s.vocalRow(v.vocal, size, v.active, st.sung(v.voice), ink, st.family, v.shift, v.side), dim, ink)
 			}
 			if v.roman != "" {
 				roman := textAlign(ui.Text(v.roman).Style(mygostyle.Font(st.family), mygostyle.FontSize(0.55*size), mygostyle.FontWeight(400), mygostyle.TextColor(dim)), v.roman, v.side)
@@ -297,7 +302,7 @@ func (s *shell) stageLineView(v stageLineView) ui.Element {
 				rise(meaning, dim, dim)
 			}
 			if v.rest != nil && !above {
-				s.breakDots(*v.rest, v.shift, 0.3*size, stageInk, v.side, 0).Style(mygostyle.Padding(0.2*size, 0, 0, 0))
+				s.breakDots(*v.rest, v.shift, 0.3*size, st.sung(noVoice), v.side, 0).Style(mygostyle.Padding(0.2*size, 0, 0, 0))
 			}
 		})
 	})
@@ -316,18 +321,19 @@ func (s *shell) stageLineText(v stageLineView, size float32) ui.Element {
 		return textAlign(ui.Text(v.text).Style(mygostyle.Font(st.family), mygostyle.FontSize(size), mygostyle.FontWeight(mygostyle.Weight(st.weight)), mygostyle.LineHeight(st.leading), mygostyle.TextColor(ink)), v.text, v.side)
 	}
 	if !v.active {
-		return plain(stageInk)
+		return plain(st.restInk(v.voice))
 	}
+	ink := st.sung(v.voice)
 	glow := st.glow * v.scale
 	if len(v.words) == 0 {
-		e := plain(stageInk)
+		e := plain(ink)
 		if glow > 0 {
-			e.Style(ui.TextShadow(0, 0, glow, stageInk.Alpha(sungGlowing)))
+			e.Style(ui.TextShadow(0, 0, glow, ink.Alpha(sungGlowing)))
 		}
 		return e
 	}
 	// The line's layout of the words has no letter spacing, nor does its text.
-	e := textAlign(ui.Text(v.text).Style(mygostyle.FontSize(size), mygostyle.LineHeight(st.leading), mygostyle.TextColor(stageInk)), v.text, v.side)
-	return s.sungTextWith(e, v.text, font, stageInk, stageInk.Alpha(st.later), v.words, 0, 0, sungOptions{ball: v.feed, state: v.state, shift: v.shift,
+	e := textAlign(ui.Text(v.text).Style(mygostyle.FontSize(size), mygostyle.LineHeight(st.leading), mygostyle.TextColor(ink)), v.text, v.side)
+	return s.sungTextWith(e, v.text, font, ink, st.laterInk(v.voice), v.words, 0, 0, sungOptions{ball: v.feed, state: v.state, shift: v.shift,
 		look: sungLook{align: ownSide(v.text, v.side), leading: st.leading}, glow: glow})
 }

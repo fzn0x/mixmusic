@@ -1182,7 +1182,7 @@ func (s *shell) lyricLineBody(l lyricLineOf) {
 		}
 		stl := stageLine{style: *o.stage, index: i, active: active, line: line, text: text, roman: roman, meaning: meaning,
 			words: words, synced: synced, flat: st.flat, reading: l.readingNow, ball: l.ball, next: next, shift: shift,
-			side: side, vocal: vocal}
+			side: side, vocal: vocal, voice: s.lineVoice(ly, line)}
 		if dots {
 			stl.rest = &brk
 		}

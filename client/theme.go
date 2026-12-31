@@ -95,6 +95,9 @@ type look struct {
 	// lyrics is the face the user chose for lyrics, "" for none (lyricsFace,
 	// lyricStyle).
 	lyrics string
+	// themeLyrics are the styles of the full-screen lyrics of the themes
+	// installed (themeLyricStyles).
+	themeLyrics []lyricStyle
 }
 
 // fallbackTheme is the Mix theme's tokens, for a theme that lacks some.
@@ -275,6 +278,7 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 		k.display = f
 	}
 	k.lyrics = chosenFace(s.LyricsFont)
+	k.themeLyrics = themeLyricStyles(themes)
 	k.layoutOf(design)
 	if strong {
 		k.strengthenLayout()

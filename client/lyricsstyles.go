@@ -12,11 +12,25 @@ import (
 
 // lyricStyle is how the full-screen lyrics (lyricsstage.go) look in one
 // style: what their lines are set in, how those away from the line sung
-// fade and blur, and the glow of the words sung. The theme's colours don't
-// reach them: the stage sets its own ink over the cover. A style is data:
-// the stage draws all of them the same way.
+// fade and blur, and the glow of the words sung. The app's theme's colours
+// don't reach them: the stage sets its own ink over the cover, but in the
+// style of a theme's own, which may set the inks of the words too
+// (themeLyricStyle). A style is data: the stage draws all of them the same
+// way.
 type lyricStyle struct {
 	id settings.LyricStyle
+	// theme is the theme whose style it is, "" for one of MixMusic's, and
+	// name and about what Settings calls it and says of it: the theme's own
+	// words, which have no others.
+	theme, name, about string
+	// ink is the colour of the words sung, not set for the stage's ink;
+	// unsung that of the words to come and of the other lines, before they
+	// fade, not set for ink, fainter for the words to come (later); voices
+	// those of the words a duet's first singer sings, its second and both,
+	// where the listener sets them apart, not set for ink. Only a theme's
+	// style sets them: each reads on the ground of the style (scrim).
+	ink, unsung mygostyle.Color
+	voices      [3]mygostyle.Color
 	// family, weight and size set the line sung now, size in rem, as
 	// look.size takes it, and leading its line height, a multiple of its
 	// size. There is no letter spacing: the words sung are painted from a
@@ -94,8 +108,12 @@ var lyricStyles = []lyricStyle{
 }
 
 // title is the name of the style, and about says what it looks like, in
-// the language shown: what Settings and the command palette call it.
+// the language shown: what Settings and the command palette call it. A
+// theme's style has the theme's name, and its description.
 func (st lyricStyle) title() string {
+	if st.theme != "" {
+		return st.name
+	}
 	switch st.id {
 	case settings.LyricStyleGlow:
 		return locales.LyricsStyleGlow()
@@ -113,7 +131,10 @@ func (st lyricStyle) title() string {
 	return locales.LyricsStyleSpotlight()
 }
 
-func (st lyricStyle) about() string {
+func (st lyricStyle) description() string {
+	if st.theme != "" {
+		return st.about
+	}
 	switch st.id {
 	case settings.LyricStyleGlow:
 		return locales.LyricsStyleGlowAbout()
@@ -141,12 +162,52 @@ func lyricStyleOf(id settings.LyricStyle) lyricStyle {
 }
 
 // in is st as it shows in the high contrast form (strongcontrast.go), for a
-// strong that is set: its fainter inks read at strongText on black.
+// strong that is set: its fainter inks read at strongText on black, and a
+// theme's inks give way to the stage's.
 func (st lyricStyle) in(strong bool) lyricStyle {
 	if strong {
 		st.strong, st.dim, st.later, st.blur, st.glow = true, 0.66, 0.66, 0, 0
+		st.ink, st.unsung, st.voices = mygostyle.Color{}, mygostyle.Color{}, [3]mygostyle.Color{}
 	}
 	return st
+}
+
+// The voices of a duet whose singers are set apart (duetVoice): its first
+// singer, its second, and them together. noVoice is a line of no one's.
+const (
+	noVoice = iota
+	firstVoice
+	secondVoice
+	bothVoices
+)
+
+// sung is the ink of the words sung in the voice, noVoice for a line of no
+// one's.
+func (st lyricStyle) sung(voice int) mygostyle.Color {
+	if voice > noVoice && voice <= len(st.voices) && st.voices[voice-1].IsSet() {
+		return st.voices[voice-1]
+	}
+	if st.ink.IsSet() {
+		return st.ink
+	}
+	return stageInk
+}
+
+// laterInk is the ink of the words to come of the line sung in the voice.
+func (st lyricStyle) laterInk(voice int) mygostyle.Color {
+	if st.unsung.IsSet() {
+		return st.unsung
+	}
+	return st.sung(voice).Alpha(st.later)
+}
+
+// restInk is the ink of a line in the voice that isn't sung, before it fades
+// by its distance from the line sung.
+func (st lyricStyle) restInk(voice int) mygostyle.Color {
+	if st.unsung.IsSet() {
+		return st.unsung
+	}
+	return st.sung(voice)
 }
 
 // vocalsLater is the ink of the background vocals to come, in the line sung:

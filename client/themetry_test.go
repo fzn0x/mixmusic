@@ -249,20 +249,33 @@ func TestTryThemeOnce(t *testing.T) {
 // the download, landing after, is let go.
 func TestTryThemeLate(t *testing.T) {
 	s, _, _ := trialShell(t, nil)
-	release, done := make(chan struct{}), make(chan struct{})
+	release, landed := make(chan struct{}), make(chan struct{})
 	fetch := tryFetch
 	tryFetch = func(sh *shell, id string) (addons.Theme, error) {
-		defer close(done)
 		<-release
 		return fetch(sh, id)
 	}
+	was := trialLanded
+	t.Cleanup(func() { trialLanded = was })
+	trialLanded = func() { close(landed) }
 	tt := tester(t, s)
 	show(s, tt, "/marketplace/themes")
 	click(t, s, tt, "try it")
 	s.chooseTheme("daylight")
 	close(release)
-	<-done
-	tried(t, s, tt)
+	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(5 * time.Millisecond) {
+		drain(s)
+		select {
+		case <-landed:
+		default:
+			if time.Now().After(deadline) {
+				t.Fatal("the download never landed")
+			}
+			continue
+		}
+		break
+	}
+	tt.Frame()
 	if trial.theme != nil || tt.HasText("Trying Ocean") || s.svc.Preferences.Get().Theme != "daylight" {
 		t.Errorf("late: trying %v, theme %q, %q", trial.theme != nil, s.svc.Preferences.Get().Theme, tt.Texts())
 	}
@@ -319,5 +332,130 @@ func TestTryThemeOverColorFile(t *testing.T) {
 	drain(s)
 	if s.lk.bg != fileGround {
 		t.Errorf("back: the ground %v, not the file's %v", s.lk.bg, fileGround)
+	}
+}
+
+// TestTryThemeAcrossTheHours tries Ocean while the themes go by the hours, in
+// the light ones; the dark ones' hour comes meanwhile. The bar's Back names the
+// dark mode's theme then, and Install makes Ocean the dark mode's theme, which
+// stays on.
+func TestTryThemeAcrossTheHours(t *testing.T) {
+	at := time.Date(2027, 1, 1, 17, 55, 0, 0, time.Local)
+	wasClock, wasAfter, wasSet := themeClock, themeAfter, setAppearance
+	t.Cleanup(func() { themeClock, themeAfter, setAppearance = wasClock, wasAfter, wasSet })
+	themeClock = func() time.Time { return at }
+	themeAfter = func(time.Duration, func()) *time.Timer { return time.NewTimer(time.Hour) }
+	setAppearance = func(mygo.ThemeSource) {}
+	s, _, _ := trialShell(t, func(st *settings.Settings) {
+		st.FollowSystem, st.LightTheme, st.DarkTheme = true, "daylight", "midnight"
+		st.ThemeHours = settings.ThemeHours{On: true, Dark: "18:00", Light: "06:00"}
+	})
+	t.Cleanup(s.closeThemeHours)
+	tt := tester(t, s)
+	tryOcean(t, s, tt)
+	if !tt.HasText("Back to Daylight") {
+		t.Fatalf("in the light hours: %q", tt.Texts())
+	}
+	at = time.Date(2027, 1, 1, 18, 5, 0, 0, time.Local)
+	s.themeHourTick()
+	drain(s)
+	tt.Frame()
+	if !tt.HasText("Back to Midnight") || s.lk.dark {
+		t.Fatalf("in the dark hours: dark %v, %q", s.lk.dark, tt.Texts())
+	}
+	click(t, s, tt, "install Ocean")
+	tried(t, s, tt)
+	got := s.svc.Preferences.Get()
+	if got.DarkTheme != "ocean" || got.LightTheme != "daylight" || s.lk.dark || trial.theme != nil {
+		t.Errorf("installed: dark %q, light %q, dark look %v", got.DarkTheme, got.LightTheme, s.lk.dark)
+	}
+}
+
+// TestTryThemeChosenWhileInstalling: a theme chosen while the one tried
+// installs ends the trial at once, and stays: the theme tried, once
+// installed, is offered with use it, not worn.
+func TestTryThemeChosenWhileInstalling(t *testing.T) {
+	s, _, _ := trialShell(t, nil)
+	release := make(chan struct{})
+	install := tryInstall
+	tryInstall = func(sh *shell, id string) (addons.Inventory, error) {
+		<-release
+		return install(sh, id)
+	}
+	tt := tester(t, s)
+	tryOcean(t, s, tt)
+	click(t, s, tt, "install Ocean")
+	drain(s)
+	s.chooseTheme("midnight")
+	drain(s)
+	tt.Frame()
+	if trial.theme != nil || !s.lk.dark || tt.HasText("Trying Ocean") {
+		t.Fatalf("chosen while installing: trying %v, dark %v", trial.theme != nil, s.lk.dark)
+	}
+	close(release)
+	for deadline := time.Now().Add(5 * time.Second); !slices.ContainsFunc(s.inv.Themes, func(th addons.Theme) bool { return th.ID == "ocean" }); time.Sleep(5 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatal("Ocean never installed")
+		}
+		drain(s)
+	}
+	drain(s)
+	tt.Frame()
+	if got := s.svc.Preferences.Get(); got.Theme != "midnight" || !s.lk.dark || !tt.HasText("Installed Ocean") {
+		t.Errorf("installed after: theme %q, dark %v, %q", got.Theme, s.lk.dark, tt.Texts())
+	}
+}
+
+// TestTryThemeSettingsEnd: a theme of a mode chosen in Settings, or Follow
+// the computer turned off, ends the trial.
+func TestTryThemeSettingsEnd(t *testing.T) {
+	t.Run("a mode's theme", func(t *testing.T) {
+		s, _, _ := trialShell(t, func(st *settings.Settings) {
+			st.FollowSystem, st.LightTheme, st.DarkTheme = true, "daylight", "aurora"
+		})
+		tt := tester(t, s)
+		tryOcean(t, s, tt)
+		tt.Resize(1280, 14000) // Settings › Appearance whole
+		show(s, tt, "/settings/appearance")
+		settle(tt)
+		click(t, s, tt, "Theme in light mode")
+		settle(tt)
+		tt.Key(0, ui.KeyDown)
+		tt.Frame()
+		tt.Key(0, ui.KeyEnter)
+		drain(s)
+		tt.Frame()
+		if light := s.svc.Preferences.Get().LightTheme; trial.theme != nil || tt.HasText("Trying Ocean") || light == "daylight" {
+			t.Errorf("chosen: trying %v, light %q", trial.theme != nil, light)
+		}
+	})
+	t.Run("Follow", func(t *testing.T) {
+		s, _, _ := trialShell(t, func(st *settings.Settings) { st.FollowSystem = true })
+		tt := tester(t, s)
+		tryOcean(t, s, tt)
+		tt.Resize(1280, 14000) // Settings › Appearance whole
+		show(s, tt, "/settings/appearance")
+		settle(tt)
+		clickRole(t, s, tt, ui.RoleSwitch, "Follow the computer")
+		drain(s)
+		tt.Frame()
+		if trial.theme != nil || tt.HasText("Trying Ocean") || s.svc.Preferences.Get().FollowSystem {
+			t.Errorf("Follow off: trying %v", trial.theme != nil)
+		}
+	})
+}
+
+// TestTryThemeBackElsewhere: Back on another page than the Marketplace leaves
+// the focus where it is, and the card takes none later.
+func TestTryThemeBackElsewhere(t *testing.T) {
+	s, _, _ := trialShell(t, nil)
+	tt := tester(t, s)
+	tryOcean(t, s, tt)
+	show(s, tt, "/settings/appearance")
+	click(t, s, tt, "Back to Aurora")
+	drain(s)
+	show(s, tt, "/marketplace/themes")
+	if focusedName(tt) == "Try Ocean without installing it" {
+		t.Error("the card took the focus on a later visit")
 	}
 }

@@ -796,8 +796,8 @@ bar or side panel:
   `videoHandler` allows it itself (#1784).
 - Along the foot, a bar with Home, Search, Library and More (`footTabs`). It
   looks as MyGo's `mobile.BottomBar`, but its tabs are buttons on a phone:
-  MyGo never tells Android which of its own bar's tabs is chosen
-  (egoist/mygo#4616). More lists the rail's other pages, with Podcasts. A
+  up to its beta.17 MyGo never told Android which of its own bar's tabs is
+  chosen (egoist/mygo#4616). More lists the rail's other pages, with Podcasts. A
   tab starts the history afresh at its page, as phones' tabs do. A page any
   tab reaches, as an album's, keeps lit the tab it was reached from.
 - Search shows the search box over its page. Before a search, the page has
@@ -1024,9 +1024,9 @@ system's picker gives into the folder. The index scans the folders as a
 computer's, and inotify watches it on Android. Tests stand in for a phone
 with `Options.PhoneMusic`, and for the shared storage with its `Storage`.
 
-On iPhones and iPads each change of what a screen reader reads has MyGo
-give VoiceOver every element again, and it may lose its place
-(egoist/mygo#4577). So what changes by itself there as a song plays tells it
+On iPhones and iPads each change of what a screen reader reads had MyGo
+give VoiceOver every element again, up to its beta.17, and it could lose its
+place (egoist/mygo#4577). So what changes by itself there as a song plays tells it
 seldom (`voiceoverplace.go`, #1668): a seek bar tells its place through
 `tellsPlace`, at every tenth second of the song and at once after a seek, a
 pause or another song, `besideBar` hides the time played beside it, a sleep
@@ -1046,13 +1046,14 @@ while it loads (`titleByHead`).
 
 On iPhones and iPads a switch, a check box and the header of what opens in
 a page tell their state in words, as their value (`tellsOn`, `tellsOpen`,
-`voiceover.go`, #1667): MyGo doesn't tell VoiceOver what is off, nor what is
-open (egoist/mygo#4576). Make a switch with `switchOf`, a check box with
-`checkboxOf`, and one the app draws itself with `checkboxBase`, which do it.
+`voiceover.go`, #1667): up to its beta.17 MyGo didn't tell VoiceOver what is
+off, nor what is open (egoist/mygo#4576), and it tells what is open from iOS 18
+on. Make a switch with `switchOf`, a check box with `checkboxOf`, and one the
+app draws itself with `checkboxBase`, which do it.
 
-TalkBack gets every element of the window as one flat list, in which nothing
-scrolls (egoist/mygo#4575): a swipe past the last row in view went on to the
-player bar. A view that says it scrolls doesn't help, as TalkBack scrolls it
+Up to MyGo's beta.17 TalkBack got every element of the window as one flat list,
+in which nothing scrolls (egoist/mygo#4575): a swipe past the last row in view
+went on to the player bar. A view that says it scrolls doesn't help, as TalkBack scrolls it
 only past the last element of all, the tabs at the foot. So the window goes
 along with TalkBack (`readalong.go`, #1665): `internal/phoneaccess`, a native
 module in Kotlin, hears on the parent of MyGo's view which element TalkBack
@@ -1117,13 +1118,15 @@ gives none to a control that is off, which scrolls as those around it do, and th
 one of what scrolls to every link in a text, which scrolls as its text does. `Part` is
 the part of the window that holds it, by which a tile that goes on under an iPad's
 side panel isn't taken for a row of that panel's. Only the main window is followed,
-and not an iPad's mini player. On MyGo's beta.17 each change of the window sends
+and not an iPad's mini player. Up to MyGo's beta.17 each change of the window sent
 VoiceOver to the page (egoist/mygo#4577), so that after a scroll `Land` sends it
-back to what it was at. It does nothing where MyGo keeps its elements.
+back to what it was at. It does nothing where MyGo keeps its elements, as its
+beta.20 does.
 
-MyGo's release after beta.17 has `accessibilityScroll` and keeps the elements. The
-Swift goes once a row of a list on a page comes into view there too, and a touch
-finds what is on top. The Kotlin goes once MyGo's lists scroll for TalkBack.
+MyGo's beta.20 has `accessibilityScroll`, keeps the elements, brings a row of a
+list on a page into view, finds what is on top for a touch, and scrolls its lists
+for TalkBack. The Swift and the Kotlin go once each is tried on a device without
+them.
 
 ## Configuration
 

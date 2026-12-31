@@ -76,7 +76,7 @@
 
     <ul class="theme-grid" data-theme-grid>
       {%- for p in section.pages %}
-      <li class="theme-card" data-name="{{ p.title | lower }}" data-author="{{ p.extra.author | lower }}" data-tags="{{ p.extra.tags | join(sep=' ') }}" data-scheme="{{ p.extra.scheme }}" data-source="{% if p.extra.builtin %}builtin{% else %}community{% endif %}" data-date="{{ p.date }}">
+      <li class="theme-card" data-name="{{ p.title | lower }}" data-author="{{ p.extra.author | lower }}" data-tags="{{ p.extra.tags | join(sep=' ') }}" data-scheme="{{ p.extra.scheme }}" data-source="{% if p.extra.builtin %}builtin{% else %}community{% endif %}" data-date="{{ p.date }}" data-order="{{ loop.index }}">
         <h2 class="theme-card-name"><a href="{{ p.permalink | safe }}">{{ p.title }}</a></h2>
         {{ draw::home(look=p.extra.look) }}
         <p class="theme-card-by">by {{ p.extra.author }}</p>

@@ -56,13 +56,11 @@
       c.hidden = !fits;
       if (fits) shown++;
     }
-    const order = [...cards].sort((a, b) => {
-      if (state.sort === "newest") {
-        const by = Date.parse(b.dataset.date) - Date.parse(a.dataset.date);
-        if (by) return by;
-      }
-      return names.compare(a.dataset.name, b.dataset.name);
-    });
+    // Newest first is the order the page was built in, which settles the
+    // themes of one day as it does without this script.
+    const order = [...cards].sort((a, b) =>
+      state.sort === "newest" ? a.dataset.order - b.dataset.order : names.compare(a.dataset.name, b.dataset.name),
+    );
     // Moved only where the order changed, so that a card keeps the focus.
     order.forEach((c, i) => {
       if (grid.children[i] !== c) grid.insertBefore(c, grid.children[i] ?? null);

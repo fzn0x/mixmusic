@@ -10114,7 +10114,7 @@
   "librarySongsTitle": "Songs in your library",
   "librarySortAToZ": "A to Z",
   "@librarySortAToZ": {
-    "description": "Button beside a Sort by menu of the library, while it sorts by title: it shows the other way, Z to A, when clicked."
+    "description": "Button beside a Sort by menu of the library, while it sorts by title: it shows the other way, Z to A, when clicked. A choice of the Marketplace's Sort by menu too: the themes or plugins by name."
   },
   "librarySortAdded": "Recently added",
   "@librarySortAdded": {
@@ -10134,7 +10134,7 @@
   },
   "librarySortNewest": "Newest first",
   "@librarySortNewest": {
-    "description": "Button beside the Sort by menu of Library › Mixes, while it sorts by a time: it shows the other way, Oldest first, when clicked."
+    "description": "Button beside the Sort by menu of Library › Mixes, while it sorts by a time: it shows the other way, Oldest first, when clicked. A choice of the Marketplace's Sort by menu too: the themes or plugins that reached the Marketplace last come first."
   },
   "librarySortOldest": "Oldest first",
   "@librarySortOldest": {
@@ -10185,7 +10185,7 @@
   },
   "libraryTagsAll": "All",
   "@libraryTagsAll": {
-    "description": "The first chip of the row of tags, chosen while no tag is: above Library › Mixes it shows every mix, and in Library › Tags all that has a tag."
+    "description": "The first chip of the row of tags, chosen while no tag is: above Library › Mixes it shows every mix, and in Library › Tags all that has a tag. A chip of the Marketplace's filters too, beside Dark, Light and Installed: every theme or plugin."
   },
   "libraryTagsBack": "Back",
   "@libraryTagsBack": {
@@ -22002,7 +22002,7 @@
   "trackToolsSortArtist": "Artist",
   "trackToolsSortBy": "Sort by",
   "@trackToolsSortBy": {
-    "description": "What screen readers call the menu that sorts the tracks of a list, or the results of a search, beside them; its choices are the orders, as Length."
+    "description": "What screen readers call the menu that sorts the tracks of a list, or the results of a search, beside them; its choices are the orders, as Length. The name of the Marketplace's sort menu too."
   },
   "trackToolsSortLength": "Length",
   "trackToolsSortPlays": "Plays",

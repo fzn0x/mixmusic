@@ -126,9 +126,9 @@ tells.
 | The symbol of Opus on them | the Opus project's, from its logo in libopus | libopus's BSD license | [opus/LICENSE.libopus](../opus/LICENSE.libopus) |
 | The IPA dictionary, downloaded the first time you turn romaji on | kagome-dict's, made from mecab-ipadic 2.7.0-20070801 | MIT for kagome-dict, and the notice of mecab-ipadic | [LICENSE.kagome-dict](../internal/romaji/LICENSE.kagome-dict), [NOTICE.ipadic](../internal/romaji/NOTICE.ipadic) |
 | Selawik, the interface's face | by Microsoft | SIL Open Font License 1.1 | [fonts/OFL.txt](../fonts/OFL.txt) |
-| Quicksand, the Mochi theme's face | by Andrew Paglinawan | SIL Open Font License 1.1 | [fonts/quicksand-OFL.txt](../fonts/quicksand-OFL.txt) |
-| Roboto Flex, the Material themes' face | by Google Fonts | SIL Open Font License 1.1 | [fonts/robotoflex-OFL.txt](../fonts/robotoflex-OFL.txt) |
-| Archivo, the Walnut themes' headings | by Omnibus-Type | SIL Open Font License 1.1 | [fonts/archivo-OFL.txt](../fonts/archivo-OFL.txt) |
+| Quicksand, the Mochi theme's face, also on the website's Themes page, `site/static/assets/fonts` | by Andrew Paglinawan | SIL Open Font License 1.1 | [fonts/quicksand-OFL.txt](../fonts/quicksand-OFL.txt) |
+| Roboto Flex, the Material themes' face, also on the website's Themes page, `site/static/assets/fonts` | by Google Fonts | SIL Open Font License 1.1 | [fonts/robotoflex-OFL.txt](../fonts/robotoflex-OFL.txt) |
+| Archivo, the Walnut themes' headings, also on the website's Themes page, `site/static/assets/fonts` | by Omnibus-Type | SIL Open Font License 1.1 | [fonts/archivo-OFL.txt](../fonts/archivo-OFL.txt) |
 | Inter Display, the Glass lyrics' face | by Rasmus Andersson and the Inter Project Authors | SIL Open Font License 1.1 | [fonts/interdisplay-OFL.txt](../fonts/interdisplay-OFL.txt) |
 
 The Go modules MixMusic is built with keep their own licences: MyGo and

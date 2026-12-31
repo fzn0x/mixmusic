@@ -2,13 +2,16 @@
 # preview it, `zola --root site build` to build it into site/public, after
 # `go run ./tools/sitedocs`, which makes the docs' pages from docs/*.md, the
 # folders of docs/ with a README.md, and CONTRIBUTING.md, CODE_OF_CONDUCT.md
-# and SECURITY.md. Then `go run ./tools/sitefinish` makes the landing page
-# in each language of i18n/, the sitemap's alternates and llms.txt.
+# and SECURITY.md, and `go run ./tools/sitethemes`, which makes a page of
+# each theme in content/themes. Then `go run ./tools/sitefinish` makes the
+# landing page in each language of i18n/, the sitemap's alternates and
+# llms.txt.
 #
 # templates/index.html is the landing page; static/ holds its stylesheet,
 # script and assets, copied as they are, and data/faq.toml the questions
 # its FAQ answers. The docs are content/docs, shown by templates/docs and
-# styled by static/docs.css.
+# styled by static/docs.css. The Themes page is content/themes, shown by
+# templates/themes and styled by static/themes.css.
 
 # GitHub Pages' address. cloudflare.yml builds the copy at
 # https://mixmusic.functionx.dev with --base-url.

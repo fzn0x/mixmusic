@@ -141,7 +141,7 @@ func TestVideoOfSearchesBothWays(t *testing.T) {
 	for _, c := range []struct {
 		has   string
 		asked []string
-	}{{title, []string{title}}, {artist, []string{title, artist}}, {"", []string{title, artist}}} {
+	}{{title, []string{title}}, {artist, []string{title, artist}}, {"", []string{title, artist, "Never Gonna Give You Up"}}} {
 		var asked []string
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			var body struct{ Query string }
@@ -301,6 +301,10 @@ func TestVideoOfAnEpisode(t *testing.T) {
 			switch {
 			case body.Query != "":
 				searched = append(searched, body.Query)
+				if answers[body.Query] == nil { // the title alone, which finds nothing here
+					_, _ = w.Write([]byte("{}"))
+					return
+				}
 				answer := bytes.ReplaceAll(answers[body.Query], []byte(`"text":"aespa"`), []byte(`"text":"`+c.artist+`"`))
 				if c.other && body.Query == "aespa Whiplash" {
 					answer = bytes.ReplaceAll(answer, []byte("jWQx2f-CErU"), []byte("zzzzzzzzzzz"))
@@ -333,7 +337,9 @@ func TestVideoOfAnEpisode(t *testing.T) {
 			!c.want && !c.fails && !errors.Is(err, ErrNotFound) || c.fails && (err == nil || errors.Is(err, ErrNotFound)) {
 			t.Errorf("%s: %+v, %v", c.name, v, err)
 		}
-		if !c.want && len(searched) != 2 {
+		// Where none is found, the title alone is searched for too: an empty
+		// answer is asked for again, past the local search (Here.Search).
+		if !c.want && len(slices.Compact(searched)) != 3 {
 			t.Errorf("%s: searched %q", c.name, searched)
 		}
 		want := []string{"jWQx2f-CErU"}
@@ -343,5 +349,83 @@ func TestVideoOfAnEpisode(t *testing.T) {
 		if !slices.Equal(asked, want) {
 			t.Errorf("%s: the queues asked are of %q", c.name, asked)
 		}
+	}
+}
+
+// videoSearches answers a song's "next" with no pairing, and each search for
+// videos with the recorded answer of answers named by its query, in testdata:
+// asked tells the queries in the order they came.
+func videoSearches(t *testing.T, answers map[string]string) (y *Client, asked *[]string) {
+	t.Helper()
+	var queries []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body struct{ Query string }
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Error(err)
+		}
+		if body.Query == "" {
+			_, _ = w.Write([]byte("{}"))
+			return
+		}
+		queries = append(queries, body.Query)
+		name, ok := answers[body.Query]
+		if !ok {
+			_, _ = w.Write([]byte("{}"))
+			return
+		}
+		data, err := os.ReadFile(filepath.Join("testdata", name))
+		if err != nil {
+			t.Error(err)
+		}
+		_, _ = w.Write(data)
+	}))
+	t.Cleanup(srv.Close)
+	y = New()
+	y.BaseURL = srv.URL
+	return y, &queries
+}
+
+// TestVideoOfNearestOfBothSearches takes the music video of "Unspecial" over
+// its live clip, as YouTube Music answered on 2026-12-31 (#1892): both are its
+// official videos, of its title and artist, and the first search has only the
+// clip, 31 s longer than the song, the second the video, 21 s longer, first.
+func TestVideoOfNearestOfBothSearches(t *testing.T) {
+	y, asked := videoSearches(t, map[string]string{
+		"Unspecial TAEYEON": "search-videos-unspecial.json",
+		"TAEYEON Unspecial": "search-videos-unspecial-artist-first.json",
+	})
+	song := media.Track{ID: "yt:song-unspec", Title: "Unspecial", Artists: []media.Ref{{Name: "TAEYEON"}}, DurationMs: 198000}
+	v, err := y.VideoOf(t.Context(), song)
+	if err != nil || v.ID != "yt:facbcD1b2B4" {
+		t.Errorf("the video of Unspecial is %q, %v, not its music video", v.ID, err)
+	}
+	if !slices.Equal(*asked, []string{"Unspecial TAEYEON", "TAEYEON Unspecial"}) {
+		t.Errorf("searched %q", *asked)
+	}
+}
+
+// TestVideoOfTheTitleAlone finds the music video of 離開我的依賴 by searching for
+// its title alone, as neither search with its artist has it, as YouTube Music
+// answered on 2026-12-31 (#1892): the video's artist is the song's by her page,
+// whichever of her names a song gives.
+func TestVideoOfTheTitleAlone(t *testing.T) {
+	for _, name := range []string{"王艷薇", "Wang Yanwei"} {
+		y, asked := videoSearches(t, map[string]string{
+			"離開我的依賴 " + name: "search-videos-yibai.json",
+			name + " 離開我的依賴": "search-videos-yibai.json",
+			"離開我的依賴":         "search-videos-yibai-title.json",
+		})
+		song := media.Track{ID: "yt:RFNRzN3jDmk", Title: "離開我的依賴", Artists: []media.Ref{{ID: "yt:UCxulLJIryC9xc3BheiPfSNw", Name: name}}, DurationMs: 234000}
+		v, err := y.VideoOf(t.Context(), song)
+		if err != nil || v.ID != "yt:p13tH7Etlzc" {
+			t.Errorf("%s: the video is %q, %v", name, v.ID, err)
+		}
+		if len(*asked) != 3 || (*asked)[2] != "離開我的依賴" {
+			t.Errorf("%s: searched %q", name, *asked)
+		}
+	}
+	// Another artist of the same name, of another page, isn't hers.
+	if sharesArtist([]media.Ref{{ID: "yt:a", Name: "Someone"}}, []media.Ref{{ID: "yt:b", Name: "Other"}}) {
+		t.Error("two artists of other names and pages are one")
 	}
 }

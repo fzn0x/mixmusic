@@ -145,7 +145,9 @@ type shell struct {
 	// what refresh read last, which save tells the changes from.
 	set, base settings.Settings
 	inv       addons.Inventory
-	lk        look
+	// trial is the theme of the Marketplace the window tries (themetry.go).
+	trial themeTrial
+	lk    look
 	// colorFile is what the app read of the colour file the settings
 	// name, and oneMode is set while the look wears a file with one set of
 	// colours, which decides light or dark.
@@ -840,14 +842,16 @@ func (s *shell) refresh() {
 func (s *shell) restyle() {
 	set := s.worn()
 	set.FontScale = s.textScale()
+	// A theme tried, its own colours (themetry.go).
+	themes := s.wearTrial(&set)
 	var file colorfile.Colors
-	if s.colorsFromFile() {
+	if set.ColorSource != settings.ColorsTheme && !onPhone {
 		file = s.colorFile.Colors
 	}
 	dark, one := fileMode(file)
 	if s.oneMode = one; one {
 		s.stopThemeHour()
-		s.lk = newLook(set, s.inv.Themes, dark, s.artColor, file)
+		s.lk = newLook(set, themes, dark, s.artColor, file)
 		if s.lk.dark {
 			setAppearance(mygo.ThemeDark)
 		} else {
@@ -855,11 +859,11 @@ func (s *shell) restyle() {
 		}
 	} else {
 		// Themes that go by the hours set the window's mode as a theme does.
-		bySystem := s.set.FollowSystem && !s.set.ByHours()
+		bySystem := set.FollowSystem && !set.ByHours()
 		if bySystem {
 			setAppearance(mygo.ThemeSystem)
 		}
-		s.lk = newLook(set, s.inv.Themes, s.set.DarkAt(themeClock(), isDark()), s.artColor, file)
+		s.lk = newLook(set, themes, set.DarkAt(themeClock(), isDark()), s.artColor, file)
 		switch {
 		case bySystem:
 		case s.lk.dark:

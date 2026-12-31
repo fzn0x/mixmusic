@@ -82,6 +82,7 @@ func (s *shell) window() {
 		})
 		s.inked(func() {
 			ui.Show(func() bool { return !s.fullOpen() }, s.picksBar)
+			ui.Show(func() bool { return !s.fullOpen() }, s.trialBar)
 			// Escape closes the full-screen player, or leaves full screen,
 			// once the bar of the tracks selected had it.
 			s.fullScreenEscape()

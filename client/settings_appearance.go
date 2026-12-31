@@ -233,6 +233,8 @@ func (s *shell) chooseTheme(id string) {
 		s.set.LightTheme = id
 	}
 	s.save()
+	// A theme chosen ends the one tried (themetry.go).
+	s.endTrial()
 }
 
 // themeSelect chooses the theme of a mode of the computer, among the

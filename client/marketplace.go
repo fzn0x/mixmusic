@@ -251,6 +251,9 @@ func (s *shell) marketCard(kind addons.Kind, e addons.Entry, baseURL string) ui.
 						}
 					})
 				}
+				if kind == addons.KindTheme && !has {
+					s.tryButton(e)
+				}
 				// The theme shown, which, while the themes follow the system,
 				// is the light or the dark one.
 				if has && kind == addons.KindTheme {

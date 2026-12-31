@@ -44531,6 +44531,26 @@ func (msgs Messages) MarketplaceAsksForList(permissions string) string {
 	return Catalog.Format(msgs.locale, "marketplaceAsksForList", map[string]any{"permissions": permissions})
 }
 
+// MarketplaceBasedOn says "Based on {theme} by {author}"
+// in the language the app shows.
+//
+// On a theme's card in the Marketplace: what the theme was made from, a
+// theme or a palette of another app, and who made that. {theme} is a link
+// to its page.
+func MarketplaceBasedOn(theme string, author string) string {
+	return Catalog.Say("marketplaceBasedOn", map[string]any{"theme": theme, "author": author})
+}
+
+// MarketplaceBasedOn says "Based on {theme} by {author}"
+// in the language of msgs.
+//
+// On a theme's card in the Marketplace: what the theme was made from, a
+// theme or a palette of another app, and who made that. {theme} is a link
+// to its page.
+func (msgs Messages) MarketplaceBasedOn(theme string, author string) string {
+	return Catalog.Format(msgs.locale, "marketplaceBasedOn", map[string]any{"theme": theme, "author": author})
+}
+
 // MarketplaceBuiltIn says "built in"
 // in the language the app shows.
 func MarketplaceBuiltIn() string {
@@ -44553,6 +44573,26 @@ func MarketplaceByAuthor(version string, author string) string {
 // in the language of msgs.
 func (msgs Messages) MarketplaceByAuthor(version string, author string) string {
 	return Catalog.Format(msgs.locale, "marketplaceByAuthor", map[string]any{"version": version, "author": author})
+}
+
+// MarketplaceCardAbout says "{scheme, select, light {Light theme} dark {Dark theme} other {Theme}} by {author}{installed, select, yes {, installed…"
+// in the language the app shows.
+//
+// What screen readers read of a theme's card in the Marketplace, after its
+// name: whether it's dark or light, who made it, and whether it's
+// installed.
+func MarketplaceCardAbout(scheme string, author string, installed string) string {
+	return Catalog.Say("marketplaceCardAbout", map[string]any{"scheme": scheme, "author": author, "installed": installed})
+}
+
+// MarketplaceCardAbout says "{scheme, select, light {Light theme} dark {Dark theme} other {Theme}} by {author}{installed, select, yes {, installed…"
+// in the language of msgs.
+//
+// What screen readers read of a theme's card in the Marketplace, after its
+// name: whether it's dark or light, who made it, and whether it's
+// installed.
+func (msgs Messages) MarketplaceCardAbout(scheme string, author string, installed string) string {
+	return Catalog.Format(msgs.locale, "marketplaceCardAbout", map[string]any{"scheme": scheme, "author": author, "installed": installed})
 }
 
 // MarketplaceClearSearch says "Clear the search and filters"
@@ -44619,6 +44659,22 @@ func (msgs Messages) MarketplaceEnable() string {
 	return Catalog.Format(msgs.locale, "marketplaceEnable", nil)
 }
 
+// MarketplaceHomepage says "Its page"
+// in the language the app shows.
+//
+// A link on a theme's card in the Marketplace, to the theme's own web page.
+func MarketplaceHomepage() string {
+	return Catalog.Say("marketplaceHomepage", nil)
+}
+
+// MarketplaceHomepage says "Its page"
+// in the language of msgs.
+//
+// A link on a theme's card in the Marketplace, to the theme's own web page.
+func (msgs Messages) MarketplaceHomepage() string {
+	return Catalog.Format(msgs.locale, "marketplaceHomepage", nil)
+}
+
 // MarketplaceInstall says "install"
 // in the language the app shows.
 func MarketplaceInstall() string {
@@ -44665,6 +44721,24 @@ func MarketplaceInstalling() string {
 // in the language of msgs.
 func (msgs Messages) MarketplaceInstalling() string {
 	return Catalog.Format(msgs.locale, "marketplaceInstalling", nil)
+}
+
+// MarketplaceLicense says "License: {license}"
+// in the language the app shows.
+//
+// On a theme's card in the Marketplace: the license it is published under,
+// as an SPDX expression, as "MIT OR GPL-3.0-only".
+func MarketplaceLicense(license string) string {
+	return Catalog.Say("marketplaceLicense", map[string]any{"license": license})
+}
+
+// MarketplaceLicense says "License: {license}"
+// in the language of msgs.
+//
+// On a theme's card in the Marketplace: the license it is published under,
+// as an SPDX expression, as "MIT OR GPL-3.0-only".
+func (msgs Messages) MarketplaceLicense(license string) string {
+	return Catalog.Format(msgs.locale, "marketplaceLicense", map[string]any{"license": license})
 }
 
 // MarketplaceLight says "Light"

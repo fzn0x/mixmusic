@@ -2,9 +2,11 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/egoist/mygo/ui"
@@ -66,10 +68,10 @@ func TestMarketCardsDrawn(t *testing.T) {
 	if len(cards) != len(reg.Themes) {
 		t.Fatalf("theme cards read as one: %d of %d", len(cards), len(reg.Themes))
 	}
-	if got, want := cards["Dracula"].Description, locales.MarketplaceCardAbout("dark", "abuamar142", "no"); got != want {
+	if got, want := cards["Dracula"].Description, locales.MarketplaceCardAbout("dark", "abuamar142", "no"); !strings.HasPrefix(got, want+"\n") {
 		t.Errorf("Dracula's card is read as %q, want %q", got, want)
 	}
-	if got, want := cards["Paper Mint"].Description, locales.MarketplaceCardAbout("light", "MixMusic community", "no"); got != want {
+	if got, want := cards["Paper Mint"].Description, locales.MarketplaceCardAbout("light", "MixMusic community", "no"); !strings.HasPrefix(got, want+"\n") {
 		t.Errorf("Paper Mint's card is read as %q, want %q", got, want)
 	}
 	texts := tt.Texts()
@@ -81,5 +83,41 @@ func TestMarketCardsDrawn(t *testing.T) {
 	}
 	if dir := os.Getenv("MIXMUSIC_RENDER"); dir != "" {
 		renderTo(t, s, tt, dir, "marketplace-cards")
+	}
+}
+
+// TestMarketCardsArrows moves the focus between the cards with the arrows,
+// Home and End, and Tab into a card's buttons.
+func TestMarketCardsArrows(t *testing.T) {
+	s := newTestShell(t)
+	reg := drawnMarket(t)
+	s.loads["registry"] = &loaded[addons.Registry]{done: true, answers: 1, value: reg}
+	tt := testerOf(t, s, 1100, 900)
+	show(s, tt, "/marketplace/themes")
+	names := entryNames(marketShown(reg.Themes, addons.KindTheme, "", 0, marketNewest, func(string) bool { return false }))
+	if err := tt.Focus(names[0]); err != nil {
+		t.Fatalf("the first card, %s: %v", names[0], err)
+	}
+	at := func(want string, how string) {
+		t.Helper()
+		if got := focusedNow(tt); got.Name != want || got.Role != ui.RoleGroup {
+			t.Errorf("%s: the focus is on %q, a %v, want %s's card", how, got.Name, got.Role, want)
+		}
+	}
+	for _, step := range []struct {
+		key  ui.Key
+		want string
+	}{
+		{ui.KeyRight, names[1]}, {ui.KeyDown, names[2]}, {ui.KeyLeft, names[1]}, {ui.KeyUp, names[0]},
+		{ui.KeyUp, names[0]}, {ui.KeyEnd, names[len(names)-1]}, {ui.KeyRight, names[len(names)-1]}, {ui.KeyHome, names[0]},
+	} {
+		pressKey(s, tt, 0, step.key)
+		drain(s)
+		settle(tt)
+		at(step.want, fmt.Sprintf("key %d", step.key))
+	}
+	pressKey(s, tt, 0, ui.KeyTab)
+	if got := focusedNow(tt); got.Role != ui.RoleButton {
+		t.Errorf("Tab from a card goes to %q, a %v, not its button", got.Name, got.Role)
 	}
 }

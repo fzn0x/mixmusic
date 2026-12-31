@@ -1,6 +1,9 @@
 package main
 
 import (
+	"encoding/json"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -150,5 +153,92 @@ func TestMarketplaceSearches(t *testing.T) {
 				t.Errorf("back in the marketplace: %q", got)
 			}
 		})
+	}
+}
+
+// installTheme puts a theme of the registry's in the add-ons folder, as an
+// install does: Mix's look, under e's id and name.
+func installTheme(t *testing.T, s *shell, e addons.Entry) {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join("..", "builtin", "themes", "mix", "theme.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var manifest map[string]any
+	if err := json.Unmarshal(data, &manifest); err != nil {
+		t.Fatal(err)
+	}
+	manifest["id"], manifest["name"], manifest["version"], manifest["author"] = e.ID, e.Name, e.Version, e.Author
+	delete(manifest, "builtin")
+	if data, err = json.Marshal(manifest); err != nil {
+		t.Fatal(err)
+	}
+	dir := filepath.Join(s.svc.System.Info().DataDir, "addons", "themes", e.ID)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "theme.json"), data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s.svc.Addons.Reload()
+	s.refresh()
+}
+
+// TestMarketplaceInstalledKeepsRemoved keeps the card of a theme removed under
+// the Installed chip, with the focus on it, until the chip changes: had it
+// gone, the focus would have gone on to the next card's remove, and a second
+// Enter removed that theme too.
+func TestMarketplaceInstalledKeepsRemoved(t *testing.T) {
+	s := newTestShell(t)
+	reg := searchedMarket()
+	s.loads["registry"] = &loaded[addons.Registry]{done: true, answers: 1, value: reg}
+	installTheme(t, s, reg.Themes[1]) // Paper
+	installTheme(t, s, reg.Themes[2]) // Café
+	tt := testerOf(t, s, 1100, 900)
+	show(s, tt, "/marketplace/themes")
+	if err := tt.Click(locales.MarketplaceShowInstalled()); err != nil {
+		t.Fatal(err)
+	}
+	drain(s)
+	settle(tt)
+	if got := shownCards(tt); !slices.Equal(got, []string{"Paper", "Café"}) {
+		t.Fatalf("installed: %q", got)
+	}
+	remove, ok := buttonNamed(tt, locales.MarketplaceRemove())
+	if !ok {
+		t.Fatalf("no remove: %q", tt.Texts())
+	}
+	tt.ClickAt(pt(remove.Bounds.X+remove.Bounds.W/2, remove.Bounds.Y+remove.Bounds.H/2))
+	// The app's notice of the change, which tests don't get, refreshes the
+	// window.
+	refreshed := func() {
+		drain(s)
+		s.update(s.refresh)
+		drain(s)
+		settle(tt)
+	}
+	refreshed()
+	pressKey(s, tt, 0, ui.KeyEnter)
+	refreshed()
+	there := func(id string) bool {
+		_, err := os.Stat(filepath.Join(s.svc.System.Info().DataDir, "addons", "themes", id))
+		return err == nil
+	}
+	if there("paper") || !there("cafe") {
+		t.Errorf("after remove and Enter: Paper there %v, Café %v; want Paper removed and Café kept", there("paper"), there("cafe"))
+	}
+	if got := shownCards(tt); !slices.Equal(got, []string{"Paper", "Café"}) {
+		t.Errorf("the removed theme's card went under Installed: %q", got)
+	}
+	// The chip chosen again shows what is installed now.
+	for _, chip := range []string{locales.LibraryTagsAll(), locales.MarketplaceShowInstalled()} {
+		if err := tt.Click(chip); err != nil {
+			t.Fatal(err)
+		}
+		drain(s)
+		settle(tt)
+	}
+	if got := shownCards(tt); len(got) != 1 {
+		t.Errorf("installed, chosen again: %q", got)
 	}
 }

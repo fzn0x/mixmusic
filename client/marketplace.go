@@ -83,7 +83,7 @@ func (s *shell) marketplacePage(r *ui.Route) {
 					s.emptyLine(locales.MarketplaceNothingHere())
 					return
 				}
-				installed := func(id string) bool { _, _, ok := s.installed(kind, id); return ok }
+				installed := q.installedOr(func(id string) bool { _, _, ok := s.installed(kind, id); return ok })
 				shown := marketShown(entries, kind, q.text.Get(), q.filter.Get(), q.sort.Get(), installed)
 				// A link to a card the search hides shows it: the search
 				// goes, as the link asked for that card.

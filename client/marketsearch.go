@@ -35,12 +35,32 @@ const (
 
 // marketQuery is what a tab of the marketplace searches for and how it sorts:
 // typedAt is when the text last changed, and told what was last told of it.
+// had are the add-ons installed while the search was seenFor: under the
+// Installed chip, one removed meanwhile keeps its card, so that the focus
+// stays on it rather than going on to the next card's remove.
 type marketQuery struct {
 	text           *ui.Signal[string]
 	filter, sort   *ui.Signal[int]
 	typedAt        time.Time
 	told           string
 	shown, entries int
+	had            map[string]bool
+	seenFor        string
+}
+
+// installedOr tells whether an add-on is installed, as installed does, or
+// was, since the search or the chip last changed.
+func (q *marketQuery) installedOr(installed func(id string) bool) func(id string) bool {
+	now := q.text.Peek() + "\x00" + strconv.Itoa(q.filter.Peek())
+	if q.seenFor != now || q.had == nil {
+		q.seenFor, q.had = now, map[string]bool{}
+	}
+	return func(id string) bool {
+		if installed(id) {
+			q.had[id] = true
+		}
+		return q.had[id]
+	}
 }
 
 // marketFilters are the filters of the chips of kind's tab: a plugin is

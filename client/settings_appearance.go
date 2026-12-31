@@ -78,12 +78,20 @@ func (s *shell) themeSettings() {
 		if s.set.FollowSystem {
 			s.row(locales.AppearanceInLightMode(), "", func() { s.themeSelect("light-theme", locales.AppearanceThemeInLightMode(), &s.set.LightTheme) })
 			s.row(locales.AppearanceInDarkMode(), "", func() { s.themeSelect("dark-theme", locales.AppearanceThemeInDarkMode(), &s.set.DarkTheme) })
-			// The time of day in place of the computer's mode (#1852).
-			s.row(locales.AppearanceThemeHours(), locales.AppearanceThemeHoursDescription(), func() {
-				s.toggle(func(st *settings.Settings) *bool { return &st.ThemeHours.On }, locales.AppearanceThemeHours()).Key("theme-hours")
-			}, "dark light night day time schedule automatic")
-			if s.set.ThemeHours.On {
-				s.row(locales.AppearanceThemeHoursDark(), "", func() { s.themeHourTimes() })
+			// The time of day in place of the computer's mode (#1852), but for a
+			// colour file of one mode, which decides it. The description names
+			// the computer, so a phone goes without it.
+			if !s.oneMode {
+				hours := ""
+				if !onPhone {
+					hours = locales.AppearanceThemeHoursDescription()
+				}
+				s.row(locales.AppearanceThemeHours(), hours, func() {
+					s.toggle(func(st *settings.Settings) *bool { return &st.ThemeHours.On }, locales.AppearanceThemeHours()).Key("theme-hours")
+				}, "dark light night day time schedule automatic")
+				if s.set.ThemeHours.On {
+					s.row(locales.AppearanceThemeHoursDark(), "", func() { s.themeHourTimes() })
+				}
 			}
 		}
 		s.contrastRow()

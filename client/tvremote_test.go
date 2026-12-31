@@ -10,6 +10,7 @@ import (
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/addons"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -180,8 +181,10 @@ func TestTVRemoteLeavesSliders(t *testing.T) {
 func TestTVRemoteWalks(t *testing.T) {
 	tabs, _ := asTV(t)
 	for _, path := range []string{"/", "/search", "/library", "/stats", "/now-playing",
-		"/settings", "/settings/playback", "/settings/accounts", "/settings/plugins", "/settings/shortcuts", "/settings/about"} {
+		"/settings", "/settings/playback", "/settings/accounts", "/settings/plugins", "/settings/shortcuts", "/settings/about",
+		"/marketplace/themes", "/marketplace/plugins"} {
 		s := newTestShell(t)
+		s.loads["registry"] = &loaded[addons.Registry]{done: true, answers: 1, value: drawnMarket(t)}
 		s.p.PlayTracks(testTracks, 0)
 		s.settle(t, func(st player.State) bool { return st.Playing })
 		s.p.Pause()

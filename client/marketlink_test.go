@@ -147,7 +147,7 @@ func TestLinkOpensTheMarketplaceAtACard(t *testing.T) {
 			opens(s, tt, "/marketplace/themes?theme=theme-13")
 			at("/marketplace/themes", "Theme 13")
 			// What it is, then what it says of itself (#1890).
-			if got := focusedNow(tt).Description; !strings.HasPrefix(got, marketAbout(addons.Entry{Author: "A"}, false)) || !strings.HasSuffix(got, "Colours number 13.") {
+			if got := focusedNow(tt).Description; !strings.HasPrefix(got, marketAbout(addons.Entry{Author: "A"}, marketNotInstalled)) || !strings.HasSuffix(got, "Colours number 13.") {
 				t.Errorf("the card is described as %q", got)
 			}
 			// From the other tab, and again once the user scrolled off.

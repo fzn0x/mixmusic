@@ -218,7 +218,9 @@ func TestDate(t *testing.T) {
 		Themes:  []addons.Entry{{ID: "old"}, {ID: "bad"}, {ID: "new"}},
 		Plugins: []addons.Entry{{ID: "kept"}, {ID: "old"}},
 	}
-	date(&reg, before, "2026-12-31")
+	if err := date(&reg, before, "2026-12-31"); err != nil {
+		t.Fatal(err)
+	}
 	got := map[string]string{}
 	for _, e := range reg.Themes {
 		got["theme "+e.ID] = e.Added
@@ -229,5 +231,19 @@ func TestDate(t *testing.T) {
 	want := map[string]string{"theme old": "2026-10-19", "theme bad": "2026-12-31", "theme new": "2026-12-31", "plugin kept": "2026-12-10", "plugin old": "2026-12-31"}
 	if !maps.Equal(got, want) {
 		t.Errorf("dates %v, want %v", got, want)
+	}
+}
+
+// TestDateRefusesUnread fails on a registry it can't read, as a merge leaves
+// one, rather than date every add-on today; a registry not written yet dates
+// them all today.
+func TestDateRefusesUnread(t *testing.T) {
+	reg := addons.Registry{Themes: []addons.Entry{{ID: "old"}}}
+	conflict := []byte("{\"themes\": [\n<<<<<<< HEAD\n{\"id\": \"old\", \"added\": \"2026-10-19\"}\n=======\n>>>>>>> other\n]}")
+	if err := date(&reg, conflict, "2026-12-31"); err == nil {
+		t.Errorf("a registry with a conflict's marks dated %q", reg.Themes[0].Added)
+	}
+	if err := date(&reg, nil, "2026-12-31"); err != nil || reg.Themes[0].Added != "2026-12-31" {
+		t.Errorf("no registry yet: %q, %v", reg.Themes[0].Added, err)
 	}
 }

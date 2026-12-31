@@ -63,8 +63,13 @@ func main() {
 	plugins, err2 := collect(community, addons.KindPlugin, builtin, addons.PluginAPI)
 	reg.Themes, reg.Plugins = themes, plugins
 	out := filepath.Join(community, "registry-2.json")
-	current, _ := os.ReadFile(out)
-	date(&reg, current, time.Now().UTC().Format(time.DateOnly))
+	current, err := os.ReadFile(out)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		log.Fatal(err)
+	}
+	if err := date(&reg, current, time.Now().UTC().Format(time.DateOnly)); err != nil {
+		log.Fatal(err)
+	}
 	if err := errors.Join(err, err2, reg.Validate(), checkWeb(community)); err != nil {
 		log.Fatalf("invalid add-ons:\n%v", err)
 	}
@@ -95,10 +100,16 @@ func main() {
 }
 
 // date gives each entry of reg the day it reached the registry: the one the
-// registry written before, current, says, or today for one it lacks.
-func date(reg *addons.Registry, current []byte, today string) {
+// registry written before, current, says, or today for one it lacks. A
+// registry it can't read, as one a merge left its conflict's marks in, fails:
+// every add-on would be dated today.
+func date(reg *addons.Registry, current []byte, today string) error {
 	var before addons.Registry
-	_ = json.Unmarshal(current, &before)
+	if len(current) > 0 {
+		if err := json.Unmarshal(current, &before); err != nil {
+			return fmt.Errorf("community/registry-2.json can't be read, to keep the days of its add-ons: %w", err)
+		}
+	}
 	for _, d := range []struct{ now, was []addons.Entry }{{reg.Themes, before.Themes}, {reg.Plugins, before.Plugins}} {
 		for i := range d.now {
 			d.now[i].Added = today
@@ -109,6 +120,7 @@ func date(reg *addons.Registry, current []byte, today string) {
 			}
 		}
 	}
+	return nil
 }
 
 // checkWeb checks registry.json, the frozen registry of MixMusic 0.4 and

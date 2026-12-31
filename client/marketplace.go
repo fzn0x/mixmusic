@@ -47,6 +47,18 @@ func (s *shell) marketplacePage(r *ui.Route) {
 		}).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Margin(0, 0, 24))
 		s.sectionView(r, func(tab string) {
 			follow(tab)
+			kind := addons.KindTheme
+			if marketTabs[max(slices.Index(marketTabs, tab), 0)] == "plugins" {
+				kind = addons.KindPlugin
+			}
+			q := s.marketQueryOf(kind)
+			// Its own island, which the search doesn't make again as it
+			// changes: the box keeps its text and the focus.
+			s.island(func() {
+				if reg := registry(); reg.done && reg.err == nil && len(marketEntries(reg.value, kind)) > 0 {
+					s.marketTools(kind, q)
+				}
+			})
 			s.island(func() {
 				reg := registry()
 				switch {
@@ -57,10 +69,7 @@ func (s *shell) marketplacePage(r *ui.Route) {
 					s.problem(reg.err, func() { s.forget("registry") })
 					return
 				}
-				kind, entries := addons.KindTheme, reg.value.Themes
-				if marketTabs[max(slices.Index(marketTabs, tab), 0)] == "plugins" {
-					kind, entries = addons.KindPlugin, reg.value.Plugins
-				}
+				entries := marketEntries(reg.value, kind)
 				// The link is the page's that shows, not of those the router
 				// keeps under it.
 				at := s.marketAt().Get()
@@ -74,8 +83,30 @@ func (s *shell) marketplacePage(r *ui.Route) {
 					s.emptyLine(locales.MarketplaceNothingHere())
 					return
 				}
+				installed := func(id string) bool { _, _, ok := s.installed(kind, id); return ok }
+				shown := marketShown(entries, kind, q.text.Get(), q.filter.Get(), q.sort.Get(), installed)
+				// A link to a card the search hides shows it: the search
+				// goes, as the link asked for that card.
+				if at.id != "" && !slices.ContainsFunc(shown, func(e addons.Entry) bool { return e.ID == at.id }) &&
+					slices.ContainsFunc(entries, func(e addons.Entry) bool { return e.ID == at.id }) {
+					ui.Current().Post(q.clear)
+				}
+				q.shown, q.entries = len(shown), len(entries)
+				s.marketTell(kind, q)
+				if q.narrows() {
+					ui.Text(locales.MarketplaceShown(len(shown), len(entries))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Margin(0, 0, 12))
+				}
+				if len(shown) == 0 {
+					none := locales.MarketplaceNoThemeMatches()
+					if kind == addons.KindPlugin {
+						none = locales.MarketplaceNoPluginMatches()
+					}
+					s.emptyLine(none)
+					s.button("market-clear-"+string(kind), locales.MarketplaceClearSearch(), false).OnClick(q.clear)
+					return
+				}
 				ui.Row().Style(style.Wrap(true), style.Gap(10), style.Align(style.Start)).Children(func() {
-					for _, e := range entries {
+					for _, e := range shown {
 						card := s.marketCard(kind, e, reg.value.BaseURL)
 						if e.ID == at.id {
 							// The name is the card's, and what it is, its description.
@@ -96,6 +127,14 @@ func (s *shell) marketplacePage(r *ui.Route) {
 			s.install(addons.KindPlugin, e)
 		})
 	})
+}
+
+// marketEntries are the add-ons of kind the registry has.
+func marketEntries(reg addons.Registry, kind addons.Kind) []addons.Entry {
+	if kind == addons.KindPlugin {
+		return reg.Plugins
+	}
+	return reg.Themes
 }
 
 // warningOf is what installing a plugin asks, with what it asks for.

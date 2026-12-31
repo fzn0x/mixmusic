@@ -582,8 +582,10 @@ type shell struct {
 	pluginToInstall  addons.Entry
 	confirmingPlugin bool
 	// The add-on a link opened the marketplace at (marketlink.go).
-	marketSig  *ui.Signal[marketLink]
-	marketFind marketFind
+	marketSig *ui.Signal[marketLink]
+	// marketQueries are the searches of the marketplace's tabs (marketsearch.go).
+	marketQueries map[addons.Kind]*marketQuery
+	marketFind    marketFind
 	// The downloads: what the pages miss of their collections, the
 	// collection the downloads page shows, the tracks it lists, and the
 	// move of their folder under way, which moveDone of moveTotal bytes

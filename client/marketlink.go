@@ -82,6 +82,7 @@ func (s *shell) marketAt() *ui.Signal[marketLink] {
 func (s *shell) leaveMarket(path string) {
 	if at := s.marketAt(); path != "/marketplace" && !strings.HasPrefix(path, "/marketplace/") {
 		at.Set(marketLink{n: at.Peek().n})
+		s.forgetMarketQueries()
 	}
 }
 

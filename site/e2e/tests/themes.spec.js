@@ -17,6 +17,14 @@ test.describe("the Themes page", () => {
     const dates = await cards(page).evaluateAll((cs) => cs.map((c) => Date.parse(c.dataset.date)));
     expect(dates.every(Number.isFinite), "every card's date reads").toBe(true);
     expect(dates, "newest first").toEqual([...dates].sort((a, b) => b - a));
+    // The order the page was built in, as without the script: themes of one
+    // day, as Material and Material Dark, keep it.
+    const built = (cs) => cs.map((c) => Number(c.dataset.order));
+    const ordinal = Array.from({ length: total }, (_, i) => i + 1);
+    expect(await cards(page).evaluateAll(built), "the built order").toEqual(ordinal);
+    await page.getByLabel("Sort").selectOption("name");
+    await page.getByLabel("Sort").selectOption("newest");
+    expect(await cards(page).evaluateAll(built), "the built order, again").toEqual(ordinal);
     const dracula = page.getByRole("link", { name: "Dracula", exact: true });
     await expect(dracula).toHaveAttribute("href", /\/themes\/dracula\/$/);
     await expect(page.getByRole("heading", { name: "Dracula", level: 2 })).toBeVisible();

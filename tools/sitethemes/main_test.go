@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -172,6 +173,16 @@ func TestFontsQuotedAgain(t *testing.T) {
 // as its contrast is measured, and an ink over the ground it is read on.
 func TestSwatches(t *testing.T) {
 	th := addons.Theme{Colors: map[string]string{"bg": "#000000", "surface-2": "rgba(255, 255, 255, 0.5)", "text": "#ffffff", "text-muted": "rgba(255, 255, 255, 0.5)"}}
+	// The page's pairs show their colours so too.
+	var full addons.Theme
+	if err := json.Unmarshal([]byte(manifest("glass", "")), &full); err != nil {
+		t.Fatal(err)
+	}
+	full.Colors["text-muted"] = "rgba(255, 255, 255, 0.5)"
+	full.Colors["surface-2"] = "rgba(255, 255, 255, 0.5)"
+	if pg := page(theme{Theme: full}); !strings.Contains(pg, "ink = \"text-muted\"\nground = \"surface-2\"\nink_value = \"#c4c4c4\"\nground_value = \"#888888\"\n") {
+		t.Errorf("the pair of text-muted on surface-2 doesn't show its colours as they show:\n%s", pg)
+	}
 	for _, c := range []struct {
 		key  string
 		on   []string

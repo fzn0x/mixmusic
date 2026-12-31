@@ -44555,6 +44555,24 @@ func (msgs Messages) MarketplaceByAuthor(version string, author string) string {
 	return Catalog.Format(msgs.locale, "marketplaceByAuthor", map[string]any{"version": version, "author": author})
 }
 
+// MarketplaceClearSearch says "Clear the search and filters"
+// in the language the app shows.
+//
+// A button under "No theme matches" in the Marketplace: it empties the
+// search box and goes back to all themes or plugins.
+func MarketplaceClearSearch() string {
+	return Catalog.Say("marketplaceClearSearch", nil)
+}
+
+// MarketplaceClearSearch says "Clear the search and filters"
+// in the language of msgs.
+//
+// A button under "No theme matches" in the Marketplace: it empties the
+// search box and goes back to all themes or plugins.
+func (msgs Messages) MarketplaceClearSearch() string {
+	return Catalog.Format(msgs.locale, "marketplaceClearSearch", nil)
+}
+
 // MarketplaceCommunity says "Made by the community, reviewed in the open. {link}."
 // in the language the app shows.
 //
@@ -44571,6 +44589,22 @@ func MarketplaceCommunity(link string) string {
 // marketplaceShareYours, a link to how to share one.
 func (msgs Messages) MarketplaceCommunity(link string) string {
 	return Catalog.Format(msgs.locale, "marketplaceCommunity", map[string]any{"link": link})
+}
+
+// MarketplaceDark says "Dark"
+// in the language the app shows.
+//
+// A filter chip of the Marketplace's themes: only the dark themes show.
+func MarketplaceDark() string {
+	return Catalog.Say("marketplaceDark", nil)
+}
+
+// MarketplaceDark says "Dark"
+// in the language of msgs.
+//
+// A filter chip of the Marketplace's themes: only the dark themes show.
+func (msgs Messages) MarketplaceDark() string {
+	return Catalog.Format(msgs.locale, "marketplaceDark", nil)
 }
 
 // MarketplaceEnable says "enable"
@@ -44633,6 +44667,22 @@ func (msgs Messages) MarketplaceInstalling() string {
 	return Catalog.Format(msgs.locale, "marketplaceInstalling", nil)
 }
 
+// MarketplaceLight says "Light"
+// in the language the app shows.
+//
+// A filter chip of the Marketplace's themes: only the light themes show.
+func MarketplaceLight() string {
+	return Catalog.Say("marketplaceLight", nil)
+}
+
+// MarketplaceLight says "Light"
+// in the language of msgs.
+//
+// A filter chip of the Marketplace's themes: only the light themes show.
+func (msgs Messages) MarketplaceLight() string {
+	return Catalog.Format(msgs.locale, "marketplaceLight", nil)
+}
+
 // MarketplaceNoPlugin says "The marketplace doesn't have this plugin"
 // in the language the app shows.
 //
@@ -44651,6 +44701,24 @@ func (msgs Messages) MarketplaceNoPlugin() string {
 	return Catalog.Format(msgs.locale, "marketplaceNoPlugin", nil)
 }
 
+// MarketplaceNoPluginMatches says "No plugin matches"
+// in the language the app shows.
+//
+// The Marketplace's plugins tab, when no plugin has every word searched
+// for, of the filter chosen.
+func MarketplaceNoPluginMatches() string {
+	return Catalog.Say("marketplaceNoPluginMatches", nil)
+}
+
+// MarketplaceNoPluginMatches says "No plugin matches"
+// in the language of msgs.
+//
+// The Marketplace's plugins tab, when no plugin has every word searched
+// for, of the filter chosen.
+func (msgs Messages) MarketplaceNoPluginMatches() string {
+	return Catalog.Format(msgs.locale, "marketplaceNoPluginMatches", nil)
+}
+
 // MarketplaceNoTheme says "The marketplace doesn't have this theme"
 // in the language the app shows.
 //
@@ -44667,6 +44735,24 @@ func MarketplaceNoTheme() string {
 // doesn't have.
 func (msgs Messages) MarketplaceNoTheme() string {
 	return Catalog.Format(msgs.locale, "marketplaceNoTheme", nil)
+}
+
+// MarketplaceNoThemeMatches says "No theme matches"
+// in the language the app shows.
+//
+// The Marketplace's themes tab, when no theme has every word searched for,
+// of the filter chosen.
+func MarketplaceNoThemeMatches() string {
+	return Catalog.Say("marketplaceNoThemeMatches", nil)
+}
+
+// MarketplaceNoThemeMatches says "No theme matches"
+// in the language of msgs.
+//
+// The Marketplace's themes tab, when no theme has every word searched for,
+// of the filter chosen.
+func (msgs Messages) MarketplaceNoThemeMatches() string {
+	return Catalog.Format(msgs.locale, "marketplaceNoThemeMatches", nil)
 }
 
 // MarketplaceNothingHere says "Nothing here yet: be the first to share one."
@@ -44729,6 +44815,42 @@ func (msgs Messages) MarketplaceRemoved(name string) string {
 	return Catalog.Format(msgs.locale, "marketplaceRemoved", map[string]any{"name": name})
 }
 
+// MarketplaceSearchPlugins says "Search plugins"
+// in the language the app shows.
+//
+// The placeholder and name of the Marketplace's search box, on its plugins
+// tab: it finds a name, an author or words of the description.
+func MarketplaceSearchPlugins() string {
+	return Catalog.Say("marketplaceSearchPlugins", nil)
+}
+
+// MarketplaceSearchPlugins says "Search plugins"
+// in the language of msgs.
+//
+// The placeholder and name of the Marketplace's search box, on its plugins
+// tab: it finds a name, an author or words of the description.
+func (msgs Messages) MarketplaceSearchPlugins() string {
+	return Catalog.Format(msgs.locale, "marketplaceSearchPlugins", nil)
+}
+
+// MarketplaceSearchThemes says "Search themes"
+// in the language the app shows.
+//
+// The placeholder and name of the Marketplace's search box, on its themes
+// tab: it finds a name, an author, a tag or words of the description.
+func MarketplaceSearchThemes() string {
+	return Catalog.Say("marketplaceSearchThemes", nil)
+}
+
+// MarketplaceSearchThemes says "Search themes"
+// in the language of msgs.
+//
+// The placeholder and name of the Marketplace's search box, on its themes
+// tab: it finds a name, an author, a tag or words of the description.
+func (msgs Messages) MarketplaceSearchThemes() string {
+	return Catalog.Format(msgs.locale, "marketplaceSearchThemes", nil)
+}
+
 // MarketplaceShareYours says "Share yours"
 // in the language the app shows.
 func MarketplaceShareYours() string {
@@ -44739,6 +44861,44 @@ func MarketplaceShareYours() string {
 // in the language of msgs.
 func (msgs Messages) MarketplaceShareYours() string {
 	return Catalog.Format(msgs.locale, "marketplaceShareYours", nil)
+}
+
+// MarketplaceShowInstalled says "Installed"
+// in the language the app shows.
+//
+// A filter chip of the Marketplace: only the themes or plugins that are
+// installed show.
+func MarketplaceShowInstalled() string {
+	return Catalog.Say("marketplaceShowInstalled", nil)
+}
+
+// MarketplaceShowInstalled says "Installed"
+// in the language of msgs.
+//
+// A filter chip of the Marketplace: only the themes or plugins that are
+// installed show.
+func (msgs Messages) MarketplaceShowInstalled() string {
+	return Catalog.Format(msgs.locale, "marketplaceShowInstalled", nil)
+}
+
+// MarketplaceShown says "{shown} of {total}"
+// in the language the app shows.
+//
+// Under the Marketplace's search box, while a search or a filter hides
+// some: how many themes or plugins show of all of them, as "3 of 12".
+// Screen readers hear it too.
+func MarketplaceShown(shown int, total int) string {
+	return Catalog.Say("marketplaceShown", map[string]any{"shown": shown, "total": total})
+}
+
+// MarketplaceShown says "{shown} of {total}"
+// in the language of msgs.
+//
+// Under the Marketplace's search box, while a search or a filter hides
+// some: how many themes or plugins show of all of them, as "3 of 12".
+// Screen readers hear it too.
+func (msgs Messages) MarketplaceShown(shown int, total int) string {
+	return Catalog.Format(msgs.locale, "marketplaceShown", map[string]any{"shown": shown, "total": total})
 }
 
 // MarketplaceThemes says "themes"

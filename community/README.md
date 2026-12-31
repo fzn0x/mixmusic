@@ -38,6 +38,9 @@ and stays as it is.
    go run ./tools/registry -check
    ```
 
+   The registry dates your add-on the day you run it, and keeps that day:
+   the marketplace sorts the newest first by it.
+
 6. Open a pull request titled `feat(community): add the <name> theme` (or
    plugin), with a screenshot of it in MixMusic.
 

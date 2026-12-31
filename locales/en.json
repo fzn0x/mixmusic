@@ -12564,6 +12564,10 @@
       }
     }
   },
+  "marketplaceClearSearch": "Clear the search and filters",
+  "@marketplaceClearSearch": {
+    "description": "A button under \"No theme matches\" in the Marketplace: it empties the search box and goes back to all themes or plugins."
+  },
   "marketplaceCommunity": "Made by the community, reviewed in the open. {link}.",
   "@marketplaceCommunity": {
     "description": "Above the Marketplace's themes and plugins. {link} is marketplaceShareYours, a link to how to share one.",
@@ -12573,6 +12577,10 @@
         "example": "Share yours"
       }
     }
+  },
+  "marketplaceDark": "Dark",
+  "@marketplaceDark": {
+    "description": "A filter chip of the Marketplace's themes: only the dark themes show."
   },
   "marketplaceEnable": "enable",
   "marketplaceInstall": "install",
@@ -12593,13 +12601,25 @@
     }
   },
   "marketplaceInstalling": "installing…",
+  "marketplaceLight": "Light",
+  "@marketplaceLight": {
+    "description": "A filter chip of the Marketplace's themes: only the light themes show."
+  },
   "marketplaceNoPlugin": "The marketplace doesn't have this plugin",
   "@marketplaceNoPlugin": {
     "description": "A toast, as a mixmusic:// link opened the Marketplace at a plugin that it doesn't have."
   },
+  "marketplaceNoPluginMatches": "No plugin matches",
+  "@marketplaceNoPluginMatches": {
+    "description": "The Marketplace's plugins tab, when no plugin has every word searched for, of the filter chosen."
+  },
   "marketplaceNoTheme": "The marketplace doesn't have this theme",
   "@marketplaceNoTheme": {
     "description": "A toast, as a mixmusic:// link opened the Marketplace at a theme that it doesn't have."
+  },
+  "marketplaceNoThemeMatches": "No theme matches",
+  "@marketplaceNoThemeMatches": {
+    "description": "The Marketplace's themes tab, when no theme has every word searched for, of the filter chosen."
   },
   "marketplaceNothingHere": "Nothing here yet: be the first to share one.",
   "marketplaceOlder": "made for an older MixMusic",
@@ -12613,7 +12633,31 @@
       }
     }
   },
+  "marketplaceSearchPlugins": "Search plugins",
+  "@marketplaceSearchPlugins": {
+    "description": "The placeholder and name of the Marketplace's search box, on its plugins tab: it finds a name, an author or words of the description."
+  },
+  "marketplaceSearchThemes": "Search themes",
+  "@marketplaceSearchThemes": {
+    "description": "The placeholder and name of the Marketplace's search box, on its themes tab: it finds a name, an author, a tag or words of the description."
+  },
   "marketplaceShareYours": "Share yours",
+  "marketplaceShowInstalled": "Installed",
+  "@marketplaceShowInstalled": {
+    "description": "A filter chip of the Marketplace: only the themes or plugins that are installed show."
+  },
+  "marketplaceShown": "{shown} of {total}",
+  "@marketplaceShown": {
+    "description": "Under the Marketplace's search box, while a search or a filter hides some: how many themes or plugins show of all of them, as \"3 of 12\". Screen readers hear it too.",
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "marketplaceThemes": "themes",
   "marketplaceTitle": "Marketplace",
   "marketplaceUpdateTo": "update to {version}",

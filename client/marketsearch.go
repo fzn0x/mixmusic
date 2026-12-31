@@ -186,8 +186,7 @@ func (s *shell) marketTools(kind addons.Kind, q *marketQuery) {
 			chosen := ui.NewSignal(label())
 			// The sort forgotten as the Marketplace closed shows as Back
 			// brings back the page the router kept, which isn't made again.
-			ui.Effect(func() {
-				q.sort.Get()
+			ui.Watch(q.sort.Get, func(int, int) {
 				if l := label(); chosen.Peek() != l {
 					chosen.Set(l)
 				}

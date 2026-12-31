@@ -2,9 +2,13 @@ package app
 
 import (
 	"errors"
+	"io/fs"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
+	"github.com/fzn0x/mixmusic/internal/backup"
 	"github.com/fzn0x/mixmusic/internal/settings"
 )
 
@@ -32,7 +36,13 @@ func heldApp(t *testing.T, text string) (*App, *heldSaves) {
 	a.settings.SaveBehind(a.settingsSaved, func() error {
 		select {
 		case h.asked <- struct{}{}:
-			return <-h.let
+		case <-ended:
+			return nil
+		}
+		// A test that failed as a save waited lets it go as it ends.
+		select {
+		case err := <-h.let:
+			return err
 		case <-ended:
 			return nil
 		}
@@ -121,6 +131,23 @@ func TestUnsavedSettingsAreTold(t *testing.T) {
 	if got := prefs.Get().Crossfade; got != 5 {
 		t.Errorf("crossfade %d, want 5", got)
 	}
+	// A backup isn't written without the change.
+	backupPath := filepath.Join(t.TempDir(), "mixmusic-backup.zip")
+	wrote := make(chan error, 1)
+	go func() { wrote <- a.Backups().Write(backupPath, backup.Parts) }()
+	h.waits()
+	h.goes(errDiskFull)
+	select {
+	case err := <-wrote:
+		if !errors.Is(err, errDiskFull) {
+			t.Errorf("the backup = %v", err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("the backup didn't end")
+	}
+	if _, err := os.Stat(backupPath); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("a backup was written without the change: %v", err)
+	}
 	go a.keepPending()
 	h.waits()
 	h.goes(nil)
@@ -174,7 +201,8 @@ func TestEditAsSettingsAreSaved(t *testing.T) {
 	h.waits()
 	h.goes(nil)
 	until(t, "the edit told", func() bool { return prefs.File().Seq == seq+1 })
-	if f := prefs.File(); f.Notice.Kind != NoticeApplied || len(f.Notice.Unknown) != 1 {
+	// Crossfade 6 is in range: that the change waiting goes over it isn't told.
+	if f := prefs.File(); f.Notice.Kind != NoticeApplied || len(f.Notice.Unknown) != 1 || len(f.Notice.Adjusted) != 0 {
 		t.Errorf("File = %+v", f)
 	}
 	if s := savedSettings(t, a); s.Theme != "aurora" || s.Crossfade != 5 || s.SpotifyClientID != "chosen" {

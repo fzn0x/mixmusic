@@ -255,8 +255,12 @@ func (a *App) takeSettings(c store.Change[settings.Settings]) {
 	}
 	told := a.settingsRead()
 	var report settings.Report
+	// What the file holds is checked against what it gives, not the settings
+	// kept, whose changes waiting to be saved may go over it.
 	if c.Data != nil {
-		report = settings.Inspect(c.Data, c.Value)
+		if theirs, err := settings.Decode(c.Data); err == nil {
+			report = settings.Inspect(c.Data, theirs)
+		}
 	}
 	if c.Data != nil && (c.Changed || told || !report.Empty()) {
 		a.fileMu.Lock()

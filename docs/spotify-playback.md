@@ -56,13 +56,14 @@ How the match is made:
    clean track whose closest song is explicit looks among the videos
    too, and takes a clean one that is close enough over the explicit song.
 2. **The score.** Each result scores from 0 to 1:
-   - 45% for the title: the share of the words of the shorter title that
-     the other has, once both are in lower case, without accents and
-     punctuation, and without what names a release rather than the song,
-     as "(Remastered 2011)", "- Radio Edit" or "[Official Video]". An
-     artist's name before or after " - " doesn't count against a video or
-     a matching artist's track, and English filler words ("in", "the",
-     "of", "and" and the like) don't count when a title has other words;
+   - 45% for the title: the lower of the share of the words of the shorter
+     title, and of its words other than English filler ("in", "the", "of",
+     "and" and the like), that the other has, once both are in lower case,
+     without accents and punctuation, and without what names a release
+     rather than the song, as "(Remastered 2011)", "- Radio Edit" or
+     "[Official Video]". An artist's name before or after " - " doesn't
+     count against a video or a matching artist's track, and extra
+     bracketed tags don't count against an all-filler title;
    - 35% for the artists: one of the track's artists is the result's, or
      its title names them, as uploads called "Artist - Song" do;
    - 20% for the length: within 2 seconds counts whole, within 5 seconds
@@ -78,9 +79,10 @@ How the match is made:
    words, and whose length is more than 5 seconds off, is another song
    and never plays, nor does one that shares fewer, "Don't" being a word
    of its own that "Can't" isn't. Nor does a much longer unrelated title
-   where the shorter shares less than half of its words, except for
-   bilingual or subtitled " - " segments, bracketed extras on one side,
-   and fan uploads within 5 seconds of the track's length. Nor does a
+   where the shorter shares less than half of its words or non-filler
+   words, except for bilingual or subtitled " - " segments within 5
+   seconds of the track's known length, extra bracketed tags on one side,
+   and user-uploaded videos within 5 seconds of the track's known length. Nor does a
    song, or an official video, by another artist, whose title or length
    isn't the track's either. An official video is its artist's, or the
    artist's its title names, as "Artist - Song". Two names are one

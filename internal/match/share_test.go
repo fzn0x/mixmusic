@@ -561,49 +561,79 @@ func TestMatchInTheDark(t *testing.T) {
 
 // TestBestTitleWords rejects titles that share only English filler words or
 // embed a short title inside a much longer unrelated one, while keeping
-// bilingual/subtitled titles, parentheticals, and length-matched fan uploads
+// bilingual/subtitled segments within 5 seconds, extra bracketed groups,
+// all-filler titles with bracketed tags, and length-matched user uploads
 // (#1907).
 func TestBestTitleWords(t *testing.T) {
 	for _, tc := range []struct {
 		name, artist, want, cand string
 		wantMs, candMs           int
-		video, official, same    bool
+		videoType                string
+		same, zeroOverlap        bool
 	}{
-		{"filler word only: in the", "Bring Me The Horizon", "in the dark", "in the end", 271000, 271000, false, false, false},
-		{"filler word only: in the inside longer", "Bring Me The Horizon", "in the dark", "Dancing in the Street", 271000, 271000, false, false, false},
-		{"filler word only: the", "Band", "The End", "The Sun", 200000, 200000, false, false, false},
-		{"filler words dominate", "Coldplay", "A Sky Full of Stars", "A Head Full of Dreams", 268000, 268000, false, false, false},
-		{"half of own words off in length", "Band", "Love in the Dark", "Dancing in the Dark", 200000, 230000, false, false, false},
-		{"short title in long unrelated official video, apart", "Bring Me The Horizon", "One Day", "One Day The Only Butterflies Left Will Be In Your Chest As You March Towards Your Death (L... (feat. Amy Lee)", 294000, 237000, true, true, false},
-		{"short title in long unrelated official video, same length", "Bring Me The Horizon", "One Day", "One Day The Only Butterflies Left Will Be In Your Chest As You March Towards Your Death (L... (feat. Amy Lee)", 237000, 237000, true, true, false},
-		{"short title in longer official title", "Artist", "Stay", "Stay With Me", 200000, 200000, true, true, false},
-		{"article title in longer official title", "Artist", "The End", "The End Of The World", 200000, 200000, true, true, false},
-		{"artist prefix matches words of unrelated song", "Bring Me The Horizon", "Bring Me To Life", "Bring Me The Horizon - Some Unrelated Song", 236000, 236000, true, false, false},
-		{"artist prefix on official video", "Bring Me The Horizon", "in the dark", "Bring Me The Horizon - in the dark (Official Video)", 271000, 271000, true, true, true},
-		{"bracketed extra on video", "Bring Me The Horizon", "in the dark", "in the dark (Live at Wembley Arena)", 271000, 281000, true, false, true},
-		{"bilingual segment Chinese", "Fei Yu-ching", "一翦梅", "一翦梅 - Yi Jian Mei (xue hua piao piao bei feng xiao xiao)", 235000, 235000, false, false, true},
-		{"bilingual segment Japanese", "Yuko Ando", "衝撃", "衝撃 - Shogeki", 182000, 182000, false, false, true},
-		{"bilingual segment romanized", "Yuko Ando", "Shogeki", "衝撃 - Shogeki", 182000, 182000, false, false, true},
-		{"bilingual segment katakana", "Sou", "ミスターフィクサー", "ミスターフィクサー - Mr. Fixer", 220000, 220000, false, false, true},
-		{"bilingual segment long Japanese", "Miku Sawai", "卒業メモリーズ〜サヨナラ、あなた。〜", "卒業メモリーズ〜サヨナラ、あなた。〜 - Sotsugyou Memories Sayonara Anata", 356000, 356000, false, false, true},
-		{"subtitle in parentheses", "SIENNA SPIRO", "The End Of The World", "The End Of The World (From “Avengers: Doomsday”)", 171000, 171000, false, false, true},
-		{"subtitle after dash", "SIENNA SPIRO", "The End Of The World", "The End Of The World - From “Avengers: Doomsday”", 171000, 171000, false, false, true},
-		{"fan upload with translation", "EsDeeKid", "4 Raws", "EsDeeKid - 4 Raws (Türkçe Çeviri)", 147000, 147000, true, false, true},
-		{"fan upload with OST prefix", "Hans Zimmer", "Cornfield Chase", "Interstellar OST 02 Cornfield Chase by Hans Zimmer", 127000, 128000, true, false, true},
-		{"all-filler title matches itself", "Band", "In The", "In The", 120000, 120000, false, false, true},
+		{"filler word only: in the", "Bring Me The Horizon", "in the dark", "in the end", 271000, 271000, "", false, false},
+		{"filler word only: in the inside longer", "Bring Me The Horizon", "in the dark", "Dancing in the Street", 271000, 271000, "", false, false},
+		{"filler word only: the", "Band", "The End", "The Sun", 200000, 200000, "", false, false},
+		{"filler words dominate", "Coldplay", "A Sky Full of Stars", "A Head Full of Dreams", 268000, 268000, "", false, false},
+		{"half of own words off in length", "Band", "Love in the Dark", "Dancing in the Dark", 200000, 230000, "", false, false},
+		{"short title in long unrelated official video, apart", "Bring Me The Horizon", "One Day", "One Day The Only Butterflies Left Will Be In Your Chest As You March Towards Your Death (L... (feat. Amy Lee)", 294000, 237000, media.VideoOfficial, false, false},
+		{"short title in long unrelated official video, same length", "Bring Me The Horizon", "One Day", "One Day The Only Butterflies Left Will Be In Your Chest As You March Towards Your Death (L... (feat. Amy Lee)", 237000, 237000, media.VideoOfficial, false, false},
+		{"short title in longer official title", "Artist", "Stay", "Stay With Me", 200000, 200000, media.VideoOfficial, false, false},
+		{"article title in longer official title", "Artist", "The End", "The End Of The World", 200000, 200000, media.VideoOfficial, false, false},
+		{"artist prefix matches words of unrelated song", "Bring Me The Horizon", "Bring Me To Life", "Bring Me The Horizon - Some Unrelated Song", 236000, 236000, media.VideoUser, false, true},
+		{"stripped artist prefix single shared word", "The Killers", "Read My Mind", "The Killers - Mind", 246000, 180000, "", false, false},
+		{"stripped artist prefix two-word unrelated", "The Killers", "Read My Mind", "The Killers - Mind Game", 246000, 180000, "", false, false},
+		{"stripped trailing artist prefix on song", "The Killers", "Read My Mind", "Mind - The Killers", 246000, 180000, "", false, false},
+		{"dash segment much longer apart", "Band", "Intro", "Intro - Some Much Longer Song", 60000, 240000, "", false, false},
+		{"dash segment part two apart", "Band", "The End", "The End - Pt. 2", 60000, 240000, "", false, false},
+		{"fan upload unknown duration rejected", "Bring Me The Horizon", "One Day", "One Day The Only Butterflies Left Will Be In Your Chest As You March Towards Your Death", 294000, 0, media.VideoUser, false, false},
+		{"fan upload far apart rejected", "Hans Zimmer", "Cornfield Chase", "Interstellar OST 02 Cornfield Chase by Hans Zimmer", 127000, 145000, media.VideoUser, false, false},
+		{"official source music not treated as fan upload", "Hans Zimmer", "Cornfield Chase", "Interstellar OST 02 Cornfield Chase by Hans Zimmer", 127000, 128000, "MUSIC_VIDEO_TYPE_OFFICIAL_SOURCE_MUSIC", false, false},
+		{"all-filler title rejects extra word", "Band", "In The", "In The Dark", 120000, 120000, "", false, false},
+		{"all-filler title rejects extra word with brackets", "BTS", "ON", "ON Track (Live)", 246000, 246000, "", false, false},
+		{"artist prefix on official video", "Bring Me The Horizon", "in the dark", "Bring Me The Horizon - in the dark (Official Video)", 271000, 271000, media.VideoOfficial, true, false},
+		{"bracketed extra on video", "Bring Me The Horizon", "in the dark", "in the dark (Live at Wembley Arena)", 271000, 281000, media.VideoUser, true, false},
+		{"both sides bracketed with extra tag", "Artist", "Stay (Acoustic)", "Stay (Acoustic) (From “The Movie Soundtrack”)", 200000, 200000, "", true, false},
+		{"all-filler title with live tag", "BTS", "ON", "ON (Live)", 246000, 246000, "", true, false},
+		{"all-filler title with soundtrack tag", "BTS", "ON", "ON (From “Movie”)", 246000, 246000, "", true, false},
+		{"two-word all-filler title with live tag", "Band", "In The", "In The (Live)", 120000, 120000, "", true, false},
+		{"bilingual segment Chinese", "Fei Yu-ching", "一翦梅", "一翦梅 - Yi Jian Mei (xue hua piao piao bei feng xiao xiao)", 235000, 235000, "", true, false},
+		{"bilingual segment Japanese", "Yuko Ando", "衝撃", "衝撃 - Shogeki", 182000, 182000, "", true, false},
+		{"bilingual segment romanized", "Yuko Ando", "Shogeki", "衝撃 - Shogeki", 182000, 182000, "", true, false},
+		{"bilingual segment katakana", "Sou", "ミスターフィクサー", "ミスターフィクサー - Mr. Fixer", 220000, 220000, "", true, false},
+		{"bilingual segment long Japanese", "Miku Sawai", "卒業メモリーズ〜サヨナラ、あなた。〜", "卒業メモリーズ〜サヨナラ、あなた。〜 - Sotsugyou Memories Sayonara Anata", 356000, 356000, "", true, false},
+		{"subtitle in parentheses", "SIENNA SPIRO", "The End Of The World", "The End Of The World (From “Avengers: Doomsday”)", 171000, 171000, "", true, false},
+		{"subtitle after dash", "SIENNA SPIRO", "The End Of The World", "The End Of The World - From “Avengers: Doomsday”", 171000, 171000, "", true, false},
+		{"fan upload with translation", "EsDeeKid", "4 Raws", "EsDeeKid - 4 Raws (Türkçe Çeviri)", 147000, 147000, media.VideoUser, true, false},
+		{"fan upload with OST prefix", "Hans Zimmer", "Cornfield Chase", "Interstellar OST 02 Cornfield Chase by Hans Zimmer", 127000, 128000, media.VideoUser, true, false},
+		{"all-filler title matches itself", "Band", "In The", "In The", 120000, 120000, "", true, false},
 	} {
 		want := media.Track{ID: "sp:" + tc.name, Source: media.SourceSpotify, Title: tc.want, Artists: []media.Ref{{Name: tc.artist}}, DurationMs: tc.wantMs}
-		cand := track(tc.cand, tc.artist, tc.candMs, tc.video)
-		if tc.official {
-			cand.VideoType = media.VideoOfficial
-		}
-		if got := !anotherSong(want, cand); got != tc.same {
-			t.Errorf("%s: same = %v, want %v (score %.2f)", tc.name, got, tc.same, Score(want, cand))
-		}
-		if !tc.same {
+		cand := track(tc.cand, tc.artist, tc.candMs, tc.videoType != "")
+		cand.VideoType = tc.videoType
+		if tc.same {
+			if anotherSong(want, cand) {
+				t.Errorf("%s: rejected by anotherSong (score %.2f)", tc.name, Score(want, cand))
+			}
+			if best, ok := Best(want, items(cand)); !ok || best.ID != cand.ID {
+				t.Errorf("%s: Best = %q, %v (score %.2f)", tc.name, best.Title, ok, Score(want, cand))
+			}
+		} else {
+			if !tc.zeroOverlap && !anotherSong(want, cand) {
+				t.Errorf("%s: not rejected by anotherSong (score %.2f)", tc.name, Score(want, cand))
+			}
 			if best, ok := Best(want, items(cand)); ok {
-				t.Errorf("%s: Best accepted %q", tc.name, best.Title)
+				t.Errorf("%s: Best accepted %q (score %.2f)", tc.name, best.Title, Score(want, cand))
 			}
 		}
+	}
+	// An apostrophe-split match still rejects when only filler words overlap.
+	want := media.Track{ID: "sp:dont-in", Source: media.SourceSpotify, Title: "L'in", Artists: []media.Ref{{Name: "Band"}}, DurationMs: 180000}
+	if best, ok := Best(want, items(track("in other", "Band", 180000, false))); ok {
+		t.Errorf("apostrophe filler overlap accepted %q", best.Title)
+	}
+	// Non-filler titles still keep filler differences in Score.
+	if s := Score(track("in the dark", "Band", 180000, false), track("dark sky", "Band", 180000, false)); s >= 1.0 {
+		t.Errorf("Score ignored filler mismatch in full-word comparison: %.2f", s)
 	}
 }

@@ -156,4 +156,12 @@ test.describe("a theme's page", () => {
     // Dracula's bg #282a36, tile-2 #ff79c6 and tile-text #282a36.
     expect(drawn).toEqual({ ground: "rgb(40, 42, 54)", tile: "rgb(255, 121, 198)", ink: "rgb(40, 42, 54)" });
   });
+
+  test("draws a theme's lyrics in its bundled face", async ({ page, seen }) => {
+    await load(page, "/themes/dynamic-background/");
+    const loaded = await page.evaluate(() => [...document.fonts].some((f) => f.family.replace(/^['"]|['"]$/g, "") === "Inter Display Bold" && f.status === "loaded"));
+    expect(loaded, "Inter Display Bold loaded for Dynamic Background's lyrics").toBe(true);
+    expect(seen.failed, "failed requests").toEqual([]);
+    expect(seen.console, "console errors").toEqual([]);
+  });
 });

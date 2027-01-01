@@ -16,10 +16,12 @@
   {%- set social_kind = "website" %}
   {% include "partials/social.html" %}
 {%- endblock meta %}
+{%- block site_text %}{% include "partials/themes-text.html" %}{% endblock site_text %}
 {%- block head %}
   <link rel="stylesheet" href="{{ get_url(path='themes.css') }}" />
   <script src="{{ get_url(path='themes.js') }}" defer></script>
 {%- endblock head %}
+{%- block languages %}{% include "partials/themes-languages.html" %}{% endblock languages %}
 {%- block themes_current %} aria-current="page"{% endblock themes_current %}
 
 {%- block body %}
@@ -70,9 +72,11 @@
     <ul class="theme-grid" data-theme-grid>
       {%- for p in section.pages %}
       <li class="theme-card" data-name="{{ p.title }}" data-author="{{ p.extra.author }}" data-tags="{{ p.extra.tags_line }}" data-scheme="{{ p.extra.scheme }}" data-source="{% if p.extra.builtin %}builtin{% else %}community{% endif %}" data-date="{{ p.extra.added }}">
-        <h2 class="theme-card-name"><a href="{{ p.permalink | safe }}">{{ p.title }}</a></h2>
+        {#- A theme's name, its author and its tags are its own, in English on
+            each language's copy of the page. #}
+        <h2 class="theme-card-name" translate="no" lang="en"><a href="{{ p.permalink | safe }}">{{ p.title }}</a></h2>
         {#- A drawing of Home in the theme: a picture, hidden from screen readers. #}
-        <div class="draw draw-home" style="{{ p.extra.look }}" aria-hidden="true">
+        <div class="draw draw-home" style="{{ p.extra.look }}" aria-hidden="true" dir="ltr">
           <div class="draw-window">
             <div class="draw-rail">
               <i class="draw-mark"></i>
@@ -98,12 +102,12 @@
             <span class="draw-seek"><i></i></span>
           </div>
         </div>
-        <p class="theme-card-by">by {{ p.extra.author }}</p>
+        <p class="theme-card-by">by <span translate="no" lang="en">{{ p.extra.author }}</span></p>
         <ul class="theme-card-facts" aria-label="What it is">
           <li>{% if p.extra.scheme == "light" %}Light{% else %}Dark{% endif %}</li>
           <li>{% if p.extra.builtin %}Built in{% else %}Community{% endif %}</li>
           {%- for tag in p.extra.tags %}
-          <li>{{ tag }}</li>
+          <li translate="no" lang="en">{{ tag }}</li>
           {%- endfor %}
         </ul>
       </li>

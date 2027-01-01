@@ -409,3 +409,12 @@
 @media (max-width: 899.98px) {
   .make { grid-template-columns: 1fr; }
 }
+
+/* The Themes pages' languages, under the footer's links (#1637): each
+   language's copy of the page, as the landing page's footer has them. */
+.footer-langs { grid-column: 2; }
+.footer-langs ul { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; }
+.footer-langs a { display: inline-block; padding: 6px 0; color: var(--on-surface-variant); text-decoration: none; }
+.footer-langs a:hover { color: var(--primary); text-decoration: underline; }
+.footer-langs a[aria-current="page"] { color: var(--on-surface); font-weight: 700; }
+@media (max-width: 899.98px) { .footer-langs { grid-column: auto; } }

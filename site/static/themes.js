@@ -11,6 +11,14 @@
   const grid = d.querySelector("[data-theme-grid]");
   if (!form || !grid) return;
   const count = d.querySelector("[data-theme-count]");
+  // The words of the page's language, #site-text (#1637), with {name}s filled,
+  // or the English ones.
+  let text = {};
+  try {
+    text = JSON.parse(d.getElementById("site-text")?.textContent || "{}");
+  } catch {}
+  const say = (key, english, values) =>
+    typeof text[key] === "string" ? text[key].replace(/\{(\w+)\}/g, (m, k) => (k in values ? String(values[k]) : m)) : english;
   const empty = d.querySelector("[data-theme-empty]");
   const cards = [...grid.querySelectorAll(".theme-card")];
   const total = cards.length;
@@ -78,7 +86,7 @@
     });
     empty.hidden = shown > 0;
     // Told once the typing pauses, not at each letter; at once the first time.
-    const text = shown === total ? `${total} themes` : `${shown} of ${total} themes`;
+    const text = shown === total ? say("themes_count", `${total} themes`, { total }) : say("themes_count_of", `${shown} of ${total} themes`, { shown, total });
     clearTimeout(told);
     if (!count.textContent) count.textContent = text;
     else

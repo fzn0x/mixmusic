@@ -7,15 +7,18 @@
   <meta property="og:site_name" content="MixMusic" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:type" content="{{ social_kind }}" />
-  <meta property="og:title" content="{{ social_title }}" />
-  <meta property="og:description" content="{{ social_description }}" />
+  {#- social_keep: the title and description are a theme's own, kept in
+      English on each language's copy of its page (tools/sitefinish). #}
+  {%- set keep = "" %}{% if social_keep is defined and social_keep %}{% set keep = ' translate="no"' %}{% endif %}
+  <meta property="og:title" content="{{ social_title }}"{{ keep | safe }} />
+  <meta property="og:description" content="{{ social_description }}"{{ keep | safe }} />
   <meta property="og:url" content="{{ social_url }}" />
   <meta property="og:image" content="{{ social_base }}/assets/og.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="MixMusic's window in its default look: the sidebar, a song's cover, up next and the player bar." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="{{ social_title }}" />
-  <meta name="twitter:description" content="{{ social_description }}" />
+  <meta name="twitter:title" content="{{ social_title }}"{{ keep | safe }} />
+  <meta name="twitter:description" content="{{ social_description }}"{{ keep | safe }} />
   <meta name="twitter:image" content="{{ social_base }}/assets/og.jpg" />
   <meta name="twitter:image:alt" content="MixMusic's window in its default look: the sidebar, a song's cover, up next and the player bar." />

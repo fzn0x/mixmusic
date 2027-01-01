@@ -1,13 +1,17 @@
 <!doctype html>
-<html lang="en">
+{#- data-base: the address this copy is built for, which tools/sitefinish
+    reads on the pages it makes a copy of in each language, as the Themes
+    pages (#1637). #}
+<html lang="en" data-base="{{ config.base_url | trim_end(pat='/') }}/">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{% block title %}MixMusic{% endblock title %}</title>
-  <meta name="description" content="{% block description %}{{ config.description }}{% endblock description %}" />
+  <title{% block title_keep %}{% endblock title_keep %}>{% block title %}MixMusic{% endblock title %}</title>
+  <meta name="description" content="{% block description %}{{ config.description }}{% endblock description %}"{% block description_keep %}{% endblock description_keep %} />
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" content="#fff8f8" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
+  {%- block site_text %}{% endblock site_text %}
   {% include "partials/theme.html" %}
   <link rel="icon" type="image/png" href="{{ get_url(path='assets/icon.png') }}" />
   {%- block meta %}{% endblock meta %}
@@ -73,6 +77,7 @@
         <a href="https://github.com/fzn0x/mixmusic/blob/main/CHANGELOG.md">Changelog</a>
         <a href="{{ home }}#download">Download</a>
       </nav>
+      {%- block languages %}{% endblock languages %}
     </div>
     <div class="footer-wordmark" aria-hidden="true"><span><span data-w="mi"></span><span class="footer-wordmark-accent" data-w="x"></span><span data-w="music"></span></span></div>
   </footer>

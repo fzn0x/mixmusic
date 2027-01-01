@@ -617,6 +617,13 @@ func TestBestTitleWords(t *testing.T) {
 		{"quoted title with artist and M/V", "TWICE", "FANCY", `TWICE "FANCY" M/V`, 213000, 213000, media.VideoOfficial, true},
 		{"quoted title with korean bracket and Official MV", "BTS", "Dynamite", "BTS (방탄소년단) 'Dynamite' Official MV", 199000, 199000, media.VideoOfficial, true},
 		{"all-filler title with artist and Official MV", "BTS", "ON", "BTS - ON Official MV", 246000, 246000, media.VideoOfficial, true},
+		{"all-filler title with quoted artist and Official MV", "BTS", "ON", `BTS "ON" Official MV`, 246000, 246000, media.VideoOfficial, true},
+		{"all-filler title with korean bracket and Official MV", "BTS", "ON", "BTS (방탄소년단) 'ON' Official MV", 246000, 246000, media.VideoOfficial, true},
+		{"all-filler title with extra word and Official MV rejected", "BTS", "ON", "BTS ON Track Official MV", 246000, 246000, media.VideoOfficial, false},
+		{"hyphenated release label apart", "Band", "Stay", "Stay - 24-Bit Remaster", 200000, 210000, "", true},
+		{"hyphenated release label unknown duration", "Band", "Stay", "Stay - 24-Bit Remaster", 200000, 0, "", true},
+		{"title starting with Ft. identical", "Steve Earle", "Ft. Worth Blues", "Ft. Worth Blues", 240000, 240000, "", true},
+		{"title starting with Ft. official video", "Steve Earle", "Ft. Worth Blues", "Steve Earle - Ft. Worth Blues (Official Video)", 240000, 240000, media.VideoOfficial, true},
 		{"bracketed extra on video", "Bring Me The Horizon", "in the dark", "in the dark (Live at Wembley Arena)", 271000, 281000, media.VideoUser, true},
 		{"both sides bracketed with extra tag", "Artist", "Stay (Acoustic)", "Stay (Acoustic) (From “The Movie Soundtrack”)", 200000, 200000, "", true},
 		{"refined live tag", "Artist", "Stay (Live)", "Stay (Live at Wembley Arena)", 200000, 200000, "", true},
@@ -694,8 +701,23 @@ func TestBestTitleWords(t *testing.T) {
 	if tagRefines("(Extended)", "(Extended Club Mix)") {
 		t.Error("tagRefines collapsed (Extended Club Mix) into (Extended)")
 	}
-	if got := CleanTitle("Song - feat. Guest"); got != "Song" {
-		t.Errorf("CleanTitle(Song - feat. Guest) = %q, want %q", got, "Song")
+	if got := CleanTitle("Stay - 24-Bit Remaster"); got != "Stay" {
+		t.Errorf("CleanTitle(Stay - 24-Bit Remaster) = %q, want %q", got, "Stay")
+	}
+	if got := CleanTitle("Song - Lo-Fi Version"); got != "Song" {
+		t.Errorf("CleanTitle(Song - Lo-Fi Version) = %q, want %q", got, "Song")
+	}
+	if got := CleanTitle("Daft Punk – One More Time – 24-Bit Remaster"); got != "Daft Punk – One More Time" {
+		t.Errorf("CleanTitle(en dash 24-Bit Remaster) = %q, want %q", got, "Daft Punk – One More Time")
+	}
+	if got := CleanTitle("Ft. Worth Blues"); got != "Ft. Worth Blues" {
+		t.Errorf("CleanTitle(Ft. Worth Blues) = %q, want %q", got, "Ft. Worth Blues")
+	}
+	if got := CleanTitle("Steve Earle - Ft. Worth Blues"); got != "Steve Earle - Ft. Worth Blues" {
+		t.Errorf("CleanTitle(Steve Earle - Ft. Worth Blues) = %q, want %q", got, "Steve Earle - Ft. Worth Blues")
+	}
+	if got := CleanTitle("   ft. Guest"); got != "   ft. Guest" {
+		t.Errorf("CleanTitle(   ft. Guest) = %q, want %q", got, "   ft. Guest")
 	}
 	if got := CleanTitle("Daft Punk – One More Time – Radio Edit"); got != "Daft Punk – One More Time" {
 		t.Errorf("CleanTitle(en dash remaster) = %q, want %q", got, "Daft Punk – One More Time")

@@ -46,7 +46,9 @@ func accountOnceApp(t *testing.T) (*App, *atomic.Int32) {
 // first; the plays of other tracks ask signed out, as before.
 func TestPlayAsAccountOnce(t *testing.T) {
 	a, asAccount := accountOnceApp(t)
-	if err := a.matcher.Known.Set(map[string]media.Track{"spotify:1": ytTrack("bbbbbbbbbbb")}); err != nil {
+	matched := ytTrack("bbbbbbbbbbb")
+	matched.Title = "Matched"
+	if err := a.matcher.Known.Set(map[string]media.Track{"spotify:1": matched}); err != nil {
 		t.Fatal(err)
 	}
 	p := &Player{a}

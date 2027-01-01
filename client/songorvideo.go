@@ -99,9 +99,49 @@ func (s *shell) songOrVideo(key string) {
 	}
 	chosen := ui.NewSignal(at(s.otherLook.Peek()))
 	ui.Watch(s.otherLook.Get, func(look, _ otherLook) { chosen.Set(at(look)) })
-	s.segmented(key, locales.NowSongOrVideo(), chosen, func() {
+	// As it shows, the switch looks up whether the song has a video, again
+	// for each song that plays.
+	ui.Watch(func() string {
+		s.play.Get()
+		cur, _ := s.st.Current()
+		return cur.UID
+	}, func(string, string) { s.lookForVideo() })
+	// What the app keeps greys Video from the switch's first frame; a lookup
+	// that answers later tells it by noVideo.
+	none := func(i int) bool {
+		s.play.Get()
+		cur, ok := s.st.Current()
+		return i == 1 && ok && !cur.Track.OfficialVideo() && (s.noVideo.Get() == cur.UID || s.svc.Player.NoOther(cur.Track))
+	}
+	s.segmentedOff(key, locales.NowSongOrVideo(), chosen, func() {
 		s.playVideo(chosen.Peek() == 1, func() {})
-	}, locales.TopbarKindSong(), locales.TopbarKindVideo())
+	}, none, locales.NowNoVideo(), locales.TopbarKindSong(), locales.TopbarKindVideo())
+}
+
+// lookForVideo looks up whether the song that plays has an official video, as
+// the switch shows for it, once for each entry: Video is greyed for a song
+// known to have none (#1861). What the app keeps answers at once; an answer
+// for an entry that no longer plays, or a lookup that failed, greys nothing.
+func (s *shell) lookForVideo() {
+	cur, ok := s.st.Current()
+	if !ok || cur.Track.OfficialVideo() || cur.Other != nil || !s.hasOther() {
+		return
+	}
+	uid, track := cur.UID, cur.Track
+	if s.videoAsked == uid || s.svc.Player.NoOther(track) {
+		return
+	}
+	s.videoAsked = uid
+	startLoad(func() {
+		ctx, cancel := context.WithTimeout(context.Background(), otherWait)
+		defer cancel()
+		err := s.svc.Player.LookUpOther(ctx, track)
+		s.update(func() {
+			if cur, ok := s.st.Current(); err == nil && ok && cur.UID == uid && s.svc.Player.NoOther(track) {
+				s.noVideo.Set(uid)
+			}
+		})
+	})
 }
 
 // playVideo has what plays go on as its official music video, with its
@@ -179,6 +219,7 @@ func (s *shell) playVideo(video bool, unanswered func()) {
 				unanswered()
 				s.tell(player.Notice{Message: locales.IdentifyErrorOffline(sourceName(media.SourceYouTube)), Error: true})
 			case video:
+				s.noVideo.Set(look.uid)
 				s.tell(notice(locales.NowNoVideo()))
 			default:
 				picture()

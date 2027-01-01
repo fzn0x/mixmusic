@@ -159,6 +159,11 @@ type shell struct {
 	otherAsks int
 	// otherLook is what that switch looks for, the zero value for nothing.
 	otherLook *ui.Signal[otherLook]
+	// noVideo is the entry of the song known to have no official video, whose
+	// Video the switch greys, and videoAsked the entry looked up last as the
+	// switch showed (songorvideo.go, #1861).
+	noVideo    *ui.Signal[string]
+	videoAsked string
 	// hidVideo is the entry whose video the command hid, which it brings back
 	// when it runs again; empty for none, or once the videos show again.
 	hidVideo string

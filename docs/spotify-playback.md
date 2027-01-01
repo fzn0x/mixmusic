@@ -61,9 +61,14 @@ How the match is made:
      "and" and the like), that the other has, once both are in lower case,
      without accents and punctuation, and without what names a release
      rather than the song, as "(Remastered 2011)", "- Radio Edit" or
-     "[Official Video]". An artist's name before or after " - " doesn't
-     count against a video or a matching artist's track, and extra
-     bracketed tags don't count against an all-filler title;
+     "[Official Video]", or an unbracketed featured artist such as
+     "ft. Guest". An artist's name before or after a spaced hyphen, en dash,
+     or em dash doesn't count against a video or a matching artist's track,
+     unless it is a self-titled song before or after a version suffix such
+     as "Live". Extra bracketed tags and extra detail inside a matching
+     version tag don't count against an all-filler title, and an exact
+     dash-separated segment within 5 seconds of the track's known length
+     scores whole;
    - 35% for the artists: one of the track's artists is the result's, or
      its title names them, as uploads called "Artist - Song" do;
    - 20% for the length: within 2 seconds counts whole, within 5 seconds
@@ -80,9 +85,12 @@ How the match is made:
    and never plays, nor does one that shares fewer, "Don't" being a word
    of its own that "Can't" isn't. Nor does a much longer unrelated title
    where the shorter shares less than half of its words or non-filler
-   words, except for bilingual or subtitled " - " segments within 5
-   seconds of the track's known length, extra bracketed tags on one side,
-   and user-uploaded videos within 5 seconds of the track's known length. Nor does a
+   words, except for bilingual or subtitled dash-separated segments within 5
+   seconds of the track's known length, extra or refined bracketed tags on
+   one side, upload labels and credited artist names on videos,
+   and user-uploaded videos within 5 seconds of the track's known length.
+   A cached match whose score falls below 0.6 after artist stripping is
+   also dropped and searched again. Nor does a
    song, or an official video, by another artist, whose title or length
    isn't the track's either. An official video is its artist's, or the
    artist's its title names, as "Artist - Song". Two names are one

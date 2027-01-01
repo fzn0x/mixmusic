@@ -561,52 +561,79 @@ func TestMatchInTheDark(t *testing.T) {
 
 // TestBestTitleWords rejects titles that share only English filler words or
 // embed a short title inside a much longer unrelated one, while keeping
-// bilingual/subtitled segments within 5 seconds, extra bracketed groups,
-// all-filler titles with bracketed tags, and length-matched user uploads
-// (#1907).
+// bilingual/subtitled dash-separated segments within 5 seconds, extra or
+// refined bracketed tags, unbracketed featured credits, upload labels,
+// all-filler titles with bracketed tags or exact dash segments, and
+// length-matched user uploads (#1907).
 func TestBestTitleWords(t *testing.T) {
 	for _, tc := range []struct {
 		name, artist, want, cand string
 		wantMs, candMs           int
 		videoType                string
-		same, zeroOverlap        bool
+		same                     bool
 	}{
-		{"filler word only: in the", "Bring Me The Horizon", "in the dark", "in the end", 271000, 271000, "", false, false},
-		{"filler word only: in the inside longer", "Bring Me The Horizon", "in the dark", "Dancing in the Street", 271000, 271000, "", false, false},
-		{"filler word only: the", "Band", "The End", "The Sun", 200000, 200000, "", false, false},
-		{"filler words dominate", "Coldplay", "A Sky Full of Stars", "A Head Full of Dreams", 268000, 268000, "", false, false},
-		{"half of own words off in length", "Band", "Love in the Dark", "Dancing in the Dark", 200000, 230000, "", false, false},
-		{"short title in long unrelated official video, apart", "Bring Me The Horizon", "One Day", "One Day The Only Butterflies Left Will Be In Your Chest As You March Towards Your Death (L... (feat. Amy Lee)", 294000, 237000, media.VideoOfficial, false, false},
-		{"short title in long unrelated official video, same length", "Bring Me The Horizon", "One Day", "One Day The Only Butterflies Left Will Be In Your Chest As You March Towards Your Death (L... (feat. Amy Lee)", 237000, 237000, media.VideoOfficial, false, false},
-		{"short title in longer official title", "Artist", "Stay", "Stay With Me", 200000, 200000, media.VideoOfficial, false, false},
-		{"article title in longer official title", "Artist", "The End", "The End Of The World", 200000, 200000, media.VideoOfficial, false, false},
-		{"artist prefix matches words of unrelated song", "Bring Me The Horizon", "Bring Me To Life", "Bring Me The Horizon - Some Unrelated Song", 236000, 236000, media.VideoUser, false, true},
-		{"stripped artist prefix single shared word", "The Killers", "Read My Mind", "The Killers - Mind", 246000, 180000, "", false, false},
-		{"stripped artist prefix two-word unrelated", "The Killers", "Read My Mind", "The Killers - Mind Game", 246000, 180000, "", false, false},
-		{"stripped trailing artist prefix on song", "The Killers", "Read My Mind", "Mind - The Killers", 246000, 180000, "", false, false},
-		{"dash segment much longer apart", "Band", "Intro", "Intro - Some Much Longer Song", 60000, 240000, "", false, false},
-		{"dash segment part two apart", "Band", "The End", "The End - Pt. 2", 60000, 240000, "", false, false},
-		{"fan upload unknown duration rejected", "Bring Me The Horizon", "One Day", "One Day The Only Butterflies Left Will Be In Your Chest As You March Towards Your Death", 294000, 0, media.VideoUser, false, false},
-		{"fan upload far apart rejected", "Hans Zimmer", "Cornfield Chase", "Interstellar OST 02 Cornfield Chase by Hans Zimmer", 127000, 145000, media.VideoUser, false, false},
-		{"official source music not treated as fan upload", "Hans Zimmer", "Cornfield Chase", "Interstellar OST 02 Cornfield Chase by Hans Zimmer", 127000, 128000, "MUSIC_VIDEO_TYPE_OFFICIAL_SOURCE_MUSIC", false, false},
-		{"all-filler title rejects extra word", "Band", "In The", "In The Dark", 120000, 120000, "", false, false},
-		{"all-filler title rejects extra word with brackets", "BTS", "ON", "ON Track (Live)", 246000, 246000, "", false, false},
-		{"artist prefix on official video", "Bring Me The Horizon", "in the dark", "Bring Me The Horizon - in the dark (Official Video)", 271000, 271000, media.VideoOfficial, true, false},
-		{"bracketed extra on video", "Bring Me The Horizon", "in the dark", "in the dark (Live at Wembley Arena)", 271000, 281000, media.VideoUser, true, false},
-		{"both sides bracketed with extra tag", "Artist", "Stay (Acoustic)", "Stay (Acoustic) (From “The Movie Soundtrack”)", 200000, 200000, "", true, false},
-		{"all-filler title with live tag", "BTS", "ON", "ON (Live)", 246000, 246000, "", true, false},
-		{"all-filler title with soundtrack tag", "BTS", "ON", "ON (From “Movie”)", 246000, 246000, "", true, false},
-		{"two-word all-filler title with live tag", "Band", "In The", "In The (Live)", 120000, 120000, "", true, false},
-		{"bilingual segment Chinese", "Fei Yu-ching", "一翦梅", "一翦梅 - Yi Jian Mei (xue hua piao piao bei feng xiao xiao)", 235000, 235000, "", true, false},
-		{"bilingual segment Japanese", "Yuko Ando", "衝撃", "衝撃 - Shogeki", 182000, 182000, "", true, false},
-		{"bilingual segment romanized", "Yuko Ando", "Shogeki", "衝撃 - Shogeki", 182000, 182000, "", true, false},
-		{"bilingual segment katakana", "Sou", "ミスターフィクサー", "ミスターフィクサー - Mr. Fixer", 220000, 220000, "", true, false},
-		{"bilingual segment long Japanese", "Miku Sawai", "卒業メモリーズ〜サヨナラ、あなた。〜", "卒業メモリーズ〜サヨナラ、あなた。〜 - Sotsugyou Memories Sayonara Anata", 356000, 356000, "", true, false},
-		{"subtitle in parentheses", "SIENNA SPIRO", "The End Of The World", "The End Of The World (From “Avengers: Doomsday”)", 171000, 171000, "", true, false},
-		{"subtitle after dash", "SIENNA SPIRO", "The End Of The World", "The End Of The World - From “Avengers: Doomsday”", 171000, 171000, "", true, false},
-		{"fan upload with translation", "EsDeeKid", "4 Raws", "EsDeeKid - 4 Raws (Türkçe Çeviri)", 147000, 147000, media.VideoUser, true, false},
-		{"fan upload with OST prefix", "Hans Zimmer", "Cornfield Chase", "Interstellar OST 02 Cornfield Chase by Hans Zimmer", 127000, 128000, media.VideoUser, true, false},
-		{"all-filler title matches itself", "Band", "In The", "In The", 120000, 120000, "", true, false},
+		{"filler word only: in the", "Bring Me The Horizon", "in the dark", "in the end", 271000, 271000, "", false},
+		{"filler word only: in the inside longer", "Bring Me The Horizon", "in the dark", "Dancing in the Street", 271000, 271000, "", false},
+		{"filler word only: the", "Band", "The End", "The Sun", 200000, 200000, "", false},
+		{"filler words dominate", "Coldplay", "A Sky Full of Stars", "A Head Full of Dreams", 268000, 268000, "", false},
+		{"half of own words off in length", "Band", "Love in the Dark", "Dancing in the Dark", 200000, 230000, "", false},
+		{"close-duration half overlap long title", "TWICE", "Love Line", "Love Story in the Dark", 197000, 197000, "", false},
+		{"apostrophe allowance long title", "TWICE", "L'Amour", "Amour Story in the Dark", 197000, 197000, "", false},
+		{"short title in long unrelated official video, apart", "Bring Me The Horizon", "One Day", "One Day The Only Butterflies Left Will Be In Your Chest As You March Towards Your Death (L... (feat. Amy Lee)", 294000, 237000, media.VideoOfficial, false},
+		{"short title in long unrelated official video, same length", "Bring Me The Horizon", "One Day", "One Day The Only Butterflies Left Will Be In Your Chest As You March Towards Your Death (L... (feat. Amy Lee)", 237000, 237000, media.VideoOfficial, false},
+		{"short title in longer official title", "Artist", "Stay", "Stay With Me", 200000, 200000, media.VideoOfficial, false},
+		{"artist word not stripped loosely", "Bring Me The Horizon", "Stay", "Stay With Me", 200000, 200000, media.VideoOfficial, false},
+		{"single video word not stripped", "Band", "Stay", "Stay Video Games", 200000, 200000, media.VideoOfficial, false},
+		{"article title in longer official title", "Artist", "The End", "The End Of The World", 200000, 200000, media.VideoOfficial, false},
+		{"artist prefix matches words of unrelated song", "Bring Me The Horizon", "Bring Me To Life", "Bring Me The Horizon - Some Unrelated Song", 236000, 236000, media.VideoUser, false},
+		{"stripped artist prefix single shared word", "The Killers", "Read My Mind", "The Killers - Mind", 246000, 180000, "", false},
+		{"stripped artist prefix two-word unrelated", "The Killers", "Read My Mind", "The Killers - Mind Game", 246000, 180000, "", false},
+		{"stripped trailing artist prefix on song", "The Killers", "Read My Mind", "Mind - The Killers", 246000, 180000, "", false},
+		{"self-titled artist different song", "Bad Company", "Bad Company", "Bad Company - Feel Like Makin' Love", 290000, 290000, "", false},
+		{"self-titled artist different song live", "Bad Company", "Bad Company", "Bad Company - Feel Like Makin' Love (Live)", 290000, 290000, "", false},
+		{"different version tags rejected", "Artist", "Stay (Acoustic)", "Stay (Live at Wembley Arena)", 200000, 200000, "", false},
+		{"refined tag with extra version word rejected", "Artist", "Stay (Live)", "Stay (Live Acoustic Remix Extended)", 200000, 200000, "", false},
+		{"dash segment much longer apart", "Band", "Intro", "Intro - Some Much Longer Song", 60000, 240000, "", false},
+		{"dash segment part two apart", "Band", "The End", "The End - Pt. 2", 60000, 240000, "", false},
+		{"all-filler dash segment apart rejected", "BTS", "ON", "ON - From Movie", 246000, 255000, "", false},
+		{"fan upload unknown duration rejected", "Bring Me The Horizon", "One Day", "One Day The Only Butterflies Left Will Be In Your Chest As You March Towards Your Death", 294000, 0, media.VideoUser, false},
+		{"fan upload far apart rejected", "Hans Zimmer", "Cornfield Chase", "Interstellar OST 02 Cornfield Chase by Hans Zimmer", 127000, 145000, media.VideoUser, false},
+		{"official source music not treated as fan upload", "Hans Zimmer", "Cornfield Chase", "Interstellar OST 02 Cornfield Chase by Hans Zimmer", 127000, 128000, "MUSIC_VIDEO_TYPE_OFFICIAL_SOURCE_MUSIC", false},
+		{"all-filler title rejects extra word", "Band", "In The", "In The Dark", 120000, 120000, "", false},
+		{"all-filler title rejects extra word with brackets", "BTS", "ON", "ON Track (Live)", 246000, 246000, "", false},
+		{"artist prefix on official video", "Bring Me The Horizon", "in the dark", "Bring Me The Horizon - in the dark (Official Video)", 271000, 271000, media.VideoOfficial, true},
+		{"en dash artist prefix on official video", "Bring Me The Horizon", "in the dark", "Bring Me The Horizon – in the dark (Official Video)", 271000, 271000, media.VideoOfficial, true},
+		{"em dash artist prefix on official video", "Bring Me The Horizon", "in the dark", "Bring Me The Horizon — in the dark (Official Video)", 271000, 271000, media.VideoOfficial, true},
+		{"unbracketed ft credit on official video", "Daft Punk", "Instant Crush", "Daft Punk - Instant Crush (Official Video) ft. Julian Casablancas", 337000, 337000, media.VideoOfficial, true},
+		{"artist segment feat preserves song title", "Calvin Harris", "This Is What You Came For", "Calvin Harris feat. Rihanna - This Is What You Came For (Official Video)", 222000, 222000, media.VideoOfficial, true},
+		{"unbracketed official music video label", "Band", "Stay", "Band - Stay Official Music Video", 200000, 200000, media.VideoOfficial, true},
+		{"quoted title with artist and M/V", "TWICE", "FANCY", `TWICE "FANCY" M/V`, 213000, 213000, media.VideoOfficial, true},
+		{"quoted title with korean bracket and Official MV", "BTS", "Dynamite", "BTS (방탄소년단) 'Dynamite' Official MV", 199000, 199000, media.VideoOfficial, true},
+		{"all-filler title with artist and Official MV", "BTS", "ON", "BTS - ON Official MV", 246000, 246000, media.VideoOfficial, true},
+		{"bracketed extra on video", "Bring Me The Horizon", "in the dark", "in the dark (Live at Wembley Arena)", 271000, 281000, media.VideoUser, true},
+		{"both sides bracketed with extra tag", "Artist", "Stay (Acoustic)", "Stay (Acoustic) (From “The Movie Soundtrack”)", 200000, 200000, "", true},
+		{"refined live tag", "Artist", "Stay (Live)", "Stay (Live at Wembley Arena)", 200000, 200000, "", true},
+		{"refined live tag reversed", "Artist", "Stay (Live at Wembley Arena)", "Stay (Live)", 200000, 200000, "", true},
+		{"refined live tag with bonus tag", "Artist", "Stay (Live)", "Stay (Live at Wembley Arena) (Bonus Track)", 200000, 200000, "", true},
+		{"self-titled artist live suffix", "Bad Company", "Bad Company", "Bad Company - Live", 290000, 290000, "", true},
+		{"self-titled artist live suffix en dash", "Bad Company", "Bad Company", "Bad Company – Live", 290000, 290000, "", true},
+		{"self-titled artist self-titled segment", "Bad Company", "Bad Company", "Bad Company - Bad Company", 290000, 290000, "", true},
+		{"all-filler title with live tag", "BTS", "ON", "ON (Live)", 246000, 246000, "", true},
+		{"all-filler title with soundtrack tag", "BTS", "ON", "ON (From “Movie”)", 246000, 246000, "", true},
+		{"all-filler title with exact dash segment", "BTS", "ON", "ON - From Movie", 246000, 246000, "", true},
+		{"all-filler title with exact en dash segment", "BTS", "ON", "ON – From Movie", 246000, 246000, "", true},
+		{"two-word all-filler title with live tag", "Band", "In The", "In The (Live)", 120000, 120000, "", true},
+		{"bilingual segment Chinese", "Fei Yu-ching", "一翦梅", "一翦梅 - Yi Jian Mei (xue hua piao piao bei feng xiao xiao)", 235000, 235000, "", true},
+		{"bilingual segment Chinese en dash", "Fei Yu-ching", "一翦梅", "一翦梅 – Yi Jian Mei", 235000, 235000, "", true},
+		{"bilingual segment Japanese", "Yuko Ando", "衝撃", "衝撃 - Shogeki", 182000, 182000, "", true},
+		{"bilingual segment romanized", "Yuko Ando", "Shogeki", "衝撃 - Shogeki", 182000, 182000, "", true},
+		{"bilingual segment katakana", "Sou", "ミスターフィクサー", "ミスターフィクサー - Mr. Fixer", 220000, 220000, "", true},
+		{"bilingual segment long Japanese", "Miku Sawai", "卒業メモリーズ〜サヨナラ、あなた。〜", "卒業メモリーズ〜サヨナラ、あなた。〜 - Sotsugyou Memories Sayonara Anata", 356000, 356000, "", true},
+		{"subtitle in parentheses", "SIENNA SPIRO", "The End Of The World", "The End Of The World (From “Avengers: Doomsday”)", 171000, 171000, "", true},
+		{"subtitle after dash", "SIENNA SPIRO", "The End Of The World", "The End Of The World - From “Avengers: Doomsday”", 171000, 171000, "", true},
+		{"fan upload with translation", "EsDeeKid", "4 Raws", "EsDeeKid - 4 Raws (Türkçe Çeviri)", 147000, 147000, media.VideoUser, true},
+		{"fan upload with OST prefix", "Hans Zimmer", "Cornfield Chase", "Interstellar OST 02 Cornfield Chase by Hans Zimmer", 127000, 128000, media.VideoUser, true},
+		{"all-filler title matches itself", "Band", "In The", "In The", 120000, 120000, "", true},
 	} {
 		want := media.Track{ID: "sp:" + tc.name, Source: media.SourceSpotify, Title: tc.want, Artists: []media.Ref{{Name: tc.artist}}, DurationMs: tc.wantMs}
 		cand := track(tc.cand, tc.artist, tc.candMs, tc.videoType != "")
@@ -619,13 +646,31 @@ func TestBestTitleWords(t *testing.T) {
 				t.Errorf("%s: Best = %q, %v (score %.2f)", tc.name, best.Title, ok, Score(want, cand))
 			}
 		} else {
-			if !tc.zeroOverlap && !anotherSong(want, cand) {
+			if !anotherSong(want, cand) {
 				t.Errorf("%s: not rejected by anotherSong (score %.2f)", tc.name, Score(want, cand))
 			}
 			if best, ok := Best(want, items(cand)); ok {
 				t.Errorf("%s: Best accepted %q (score %.2f)", tc.name, best.Title, Score(want, cand))
 			}
 		}
+	}
+	// A cached unrelated video whose artist prefix hid the mismatch is dropped
+	// and searched again.
+	bringMe := media.Track{ID: "sp:bring-me", Source: media.SourceSpotify, Title: "Bring Me To Life",
+		Artists: []media.Ref{{Name: "Bring Me The Horizon"}}, DurationMs: 236000}
+	wrongCached := track("Bring Me The Horizon - Some Unrelated Song", "Bring Me The Horizon", 236000, true)
+	wrongCached.VideoType = media.VideoUser
+	rightSong := track("Bring Me To Life", "Bring Me The Horizon", 236000, false)
+	known := matches(t)
+	if err := known.Set(map[string]media.Track{bringMe.ID: wrongCached}); err != nil {
+		t.Fatal(err)
+	}
+	m := New(&fakeSearch{songs: items(rightSong)}, known)
+	if got, ok := m.Matched(bringMe); ok {
+		t.Errorf("still matched cached mismatch %q", got.Title)
+	}
+	if got, err := m.Match(context.Background(), bringMe); err != nil || got.ID != rightSong.ID {
+		t.Errorf("re-match = %q, %v", got.Title, err)
 	}
 	// An apostrophe-split match still rejects when only filler words overlap.
 	want := media.Track{ID: "sp:dont-in", Source: media.SourceSpotify, Title: "L'in", Artists: []media.Ref{{Name: "Band"}}, DurationMs: 180000}

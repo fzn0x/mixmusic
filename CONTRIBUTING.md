@@ -797,13 +797,21 @@ After Zola, [tools/sitefinish](tools/sitefinish) finishes the site:
   phone in front of it, and the made-up queue keep their English
   (`translate="no"`). The docs
   stay in English.
-- **The alternates search engines read**: each landing page's `hreflang`
+- **The Themes pages in each language**, at `/<language>/themes/` and
+  `/<language>/themes/<id>/`, the same way. A theme's own words, its name,
+  description, author, tags and licence, stay as its author wrote them
+  (`translate="no" lang="en"`). Within a piece, such an element reads as a
+  placeholder, `{kept_a}`, so one translation serves every theme: a
+  translation keeps each, alone in its element as the English has it, and
+  may move it where its grammar puts it.
+- **The alternates search engines read**: each translated page's `hreflang`
   links, canonical address and Open Graph locale, the language menus, and
   the sitemap.
 - **`llms.txt` and `llms-full.txt`**, for AI agents: what MixMusic is, and
   every page of the docs.
 
-After changing the landing page's words, build the site, run
+After changing the words of the landing page or the Themes pages, build the
+site with its themes' pages (`go run ./tools/sitethemes` before Zola), run
 `go run ./tools/sitefinish -extract` to update strings.json, and translate
 what changed in each language's file (`go test ./tools/sitefinish` checks
 that each translation keeps its piece's tags and placeholders). A piece

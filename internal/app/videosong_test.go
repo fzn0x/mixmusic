@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -335,5 +336,41 @@ func TestNoOther(t *testing.T) {
 	}
 	if err := p.LookUpOther(t.Context(), instantCrushSong); err != nil || p.NoOther(instantCrushSong) || p.NoOther(officialCrush) {
 		t.Errorf("a song with its video: %v, known none %v, the video %v", err, p.NoOther(instantCrushSong), p.NoOther(officialCrush))
+	}
+}
+
+// TestOneLookupAtOnce: two asking for the video of one song at once, as the
+// picture and the switch do, share one lookup.
+func TestOneLookupAtOnce(t *testing.T) {
+	a, asked, _ := pairsApp(t, t.TempDir())
+	find := a.songVideos.find
+	release := make(chan struct{})
+	a.songVideos.find = func(ctx context.Context, song media.Track) (media.Track, error) {
+		<-release
+		return find(ctx, song)
+	}
+	p := &Player{a}
+	song := ytTrack("noVideoOf03")
+	var both sync.WaitGroup
+	for range 2 {
+		both.Go(func() {
+			if err := p.LookUpOther(t.Context(), song); err != nil {
+				t.Error(err)
+			}
+		})
+	}
+	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(5 * time.Millisecond) {
+		a.songVideos.mu.Lock()
+		waiting := len(a.songVideos.asking)
+		a.songVideos.mu.Unlock()
+		if waiting == 1 || time.Now().After(deadline) {
+			break
+		}
+	}
+	time.Sleep(20 * time.Millisecond) // the second one reaches the wait
+	close(release)
+	both.Wait()
+	if n := asked.Load(); n != 1 || !p.NoOther(song) {
+		t.Errorf("%d lookups for two at once, known none %v", n, p.NoOther(song))
 	}
 }

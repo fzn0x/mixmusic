@@ -10,8 +10,9 @@ package app
 // The video is found by YouTube Music's own pairing or a search
 // (youtube.Client.VideoOf), both of its app API, which Google doesn't
 // document: where that fails, changes or holds no video, the song keeps
-// its cover with no error. Nothing is looked up, and nothing measured,
-// while the setting is off. What was found, and that a song has no video,
+// its cover with no error. Nothing is measured while the setting is off, and
+// nothing looked up, but as the switch between the song and its video shows
+// (LookUpOther, #1861). What was found, and that a song has no video,
 // is kept in song-videos.json in the cache folder, so that a song isn't
 // looked up at every play.
 
@@ -124,6 +125,9 @@ type pairs struct {
 	file   *store.File[map[string]keptPair]
 	kept   map[string]keptPair
 	held   map[string]time.Time
+	// asking holds a channel for each track looked up now, closed as the
+	// lookup ends: another caller waits for it rather than ask again.
+	asking map[string]chan struct{}
 }
 
 // songHasVideo reports whether t is a song whose music video may show: of
@@ -209,15 +213,41 @@ func (a *App) pairOf(ctx context.Context, song media.Track) (keptPair, error) {
 func (sv *pairs) of(ctx context.Context, path string, t media.Track, find func(context.Context, media.Track) (media.Track, error), set func(*keptPair, *media.Track)) (keptPair, error) {
 	sv.mu.Lock()
 	sv.load(path)
-	now := time.Now()
-	if k, ok := sv.kept[t.ID]; ok && k.fresh(now) {
+	for {
+		now := time.Now()
+		if k, ok := sv.kept[t.ID]; ok && k.fresh(now) {
+			sv.mu.Unlock()
+			return k, nil
+		}
+		if until, ok := sv.held[t.ID]; ok && now.Before(until) {
+			sv.mu.Unlock()
+			return keptPair{}, ErrNoSongVideo
+		}
+		wait, asking := sv.asking[t.ID]
+		if !asking {
+			break
+		}
+		// Looked up already, as by the picture and the switch at once: its
+		// answer is this one's.
 		sv.mu.Unlock()
-		return k, nil
+		select {
+		case <-wait:
+		case <-ctx.Done():
+			return keptPair{}, ctx.Err()
+		}
+		sv.mu.Lock()
 	}
-	if until, ok := sv.held[t.ID]; ok && now.Before(until) {
+	if sv.asking == nil {
+		sv.asking = map[string]chan struct{}{}
+	}
+	done := make(chan struct{})
+	sv.asking[t.ID] = done
+	defer func() {
+		sv.mu.Lock()
+		delete(sv.asking, t.ID)
 		sv.mu.Unlock()
-		return keptPair{}, ErrNoSongVideo
-	}
+		close(done)
+	}()
 	if sv.find != nil {
 		find = sv.find
 	}
@@ -226,7 +256,7 @@ func (sv *pairs) of(ctx context.Context, path string, t media.Track, find func(c
 
 	found, err := find(ctx, t)
 	sv.mu.Lock()
-	now = time.Now()
+	now := time.Now()
 	if k, ok := sv.kept[t.ID]; ok {
 		prev = k // the user may have chosen the cover meanwhile
 	}
@@ -270,11 +300,15 @@ func (sv *pairs) known(path, id string) (keptPair, bool) {
 }
 
 // fresh returns the pair kept for the track id, as it is trusted now: not a
-// lookup that failed a moment ago, which known reports.
-func (sv *pairs) fresh(path, id string) (keptPair, bool) {
+// lookup that failed a moment ago, which known reports. Before the file was
+// read, as by a lookup beside the main thread, nothing is known: the windows
+// ask as they draw, and read no file.
+func (sv *pairs) fresh(id string) (keptPair, bool) {
 	sv.mu.Lock()
 	defer sv.mu.Unlock()
-	sv.load(path)
+	if !sv.loaded {
+		return keptPair{}, false
+	}
 	k, ok := sv.kept[id]
 	return k, ok && k.fresh(time.Now())
 }

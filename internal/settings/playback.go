@@ -250,8 +250,9 @@ type Playback struct {
 	// now playing page, muted, over the song's own sound, in place of its
 	// cover (#686). It is off at first: it looks the video up in data of
 	// YouTube Music that Google doesn't document, and measures where the
-	// song starts in it, which reads both recordings' audio. Nothing is
-	// looked up while it is off.
+	// song starts in it, which reads both recordings' audio. While it is
+	// off, nothing is measured, and a song is looked up only as the switch
+	// between it and its video shows (#1861).
 	SongVideos bool `json:"songVideos"`
 	// MusicVideoLarger widens the picture of music videos to the now
 	// playing page's width, at its own shape, the names, the controls and

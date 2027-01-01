@@ -49123,6 +49123,8 @@ func (msgs Messages) NowNoSong() string {
 // A notice after the listener chose Video in the switch between a song and
 // its music video, for a song whose official music video MixMusic didn't
 // find on YouTube Music: there may be one it missed. The song plays on.
+// Also the tooltip of Video, greyed for such a song, which screen readers
+// read as its description.
 func NowNoVideo() string {
 	return Catalog.Say("nowNoVideo", nil)
 }
@@ -49133,6 +49135,8 @@ func NowNoVideo() string {
 // A notice after the listener chose Video in the switch between a song and
 // its music video, for a song whose official music video MixMusic didn't
 // find on YouTube Music: there may be one it missed. The song plays on.
+// Also the tooltip of Video, greyed for such a song, which screen readers
+// read as its description.
 func (msgs Messages) NowNoVideo() string {
 	return Catalog.Format(msgs.locale, "nowNoVideo", nil)
 }

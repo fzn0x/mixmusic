@@ -294,3 +294,38 @@ fake Soloist of the tests is the test binary itself.
   `Manager.Remove` delete.
 - **The network settings of MixMusic** reach the downloads, not Soloist
   itself, which connects as the system does.
+
+### Playing on Soloist
+
+"In MixMusic, through Spotify Soloist" (#1629) plays Spotify tracks on
+Soloist where Spotify has it, Linux too. The player knows one device of
+MixMusic's own, `ownSpotify` (`internal/app/spotifyown.go`), which hands
+each command to the hidden page's `hereDevice` or to Soloist's
+`soloistDevice` (`soloistplay.go`), as the settings choose.
+
+- **Its API.** `internal/soloist/ws.go` is a small WebSocket client of its
+  own, so that no module comes in for it (the Nix build's vendorHash and
+  the Flathub sources would change), and `api.go` keeps Soloist's state as
+  its events tell it. Soloist's commands carry no ID, so they go one at a
+  time, each waiting for its `command_result` or `error`.
+- **It tells, rather than being asked.** Each change of the track or of
+  whether it plays calls `Player.HereChanged`, and `State` answers from the
+  state kept: asking costs nothing.
+- **A track starts** with `set_volume` at the player's volume, on the
+  settings' curve, then `play` with its URI, and counts as started once
+  Soloist tells it plays it, or its copy for the listener's country, and
+  that it moves. A start into the track seeks after that: `play` takes no
+  position.
+- **Failures.** A track that doesn't start within 10 seconds, stands
+  still for as long as Soloist says it plays, or stops as Soloist ends
+  counts as a failure of that track: Soloist is restarted
+  (`Session.Restart`), which counts nothing against its build, and the
+  track starts again from where it was (`Player.HereFailed`). After three,
+  the player plays it from YouTube Music and says why once. A refusal for
+  want of the Spotify Connect sign-in isn't tried again.
+- **One track at a time.** `play` takes one URI, and a track added to
+  Spotify's queue stays there whatever MixMusic plays next, so the player
+  tells Soloist each track as the one before ends.
+- **Its use ends** 10 seconds after the player last used it, while it
+  plays nothing: the player asks it what it plays all the while a track is
+  there, paused too. `Manager` then ends it five minutes later.

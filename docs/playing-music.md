@@ -611,15 +611,16 @@ Some videos, podcasts and long ones more often than songs, carry several audio t
 
 ## How Spotify tracks play
 
-"How Spotify tracks play", in Settings › Playback › Spotify tracks, has three choices. Signing in to Spotify comes first: see [Spotify](spotify.md). [How Spotify tracks play](spotify-playback.md), under How it works, tells what each way does inside.
+"How Spotify tracks play", in Settings › Playback › Spotify tracks, has three choices, and a fourth on the computers Spotify has Soloist for. Signing in to Spotify comes first: see [Spotify](spotify.md). [How Spotify tracks play](spotify-playback.md), under How it works, tells what each way does inside.
 
 - **In MixMusic, from Spotify,** the default on Windows and macOS. MixMusic plays the track itself, at Spotify's own quality, with no Spotify app open, and shows among your Spotify devices while it plays. It needs Spotify Premium, and Windows or macOS, whose web views can play Spotify's protected audio; on Linux the choice is greyed out and says why. A sign-in made before MixMusic played Spotify itself doesn't allow it: Settings › Playback then asks you to sign in again, and until you do, Spotify tracks play from YouTube Music.
+- **In MixMusic, through Spotify Soloist,** on Windows on x86-64, macOS on Apple silicon and Linux. [Spotify Soloist](how-it-works.md#spotify-soloist), Spotify's own player without a window, which MixMusic runs, plays the track at Spotify's quality. It needs Spotify Premium, Soloist installed with a key of your own in Settings › Playback › Tools, and MixMusic chosen once among the devices of a Spotify app on the same network, which signs Soloist in. It's the way to hear Spotify's own audio in MixMusic on Linux. In `settings.json`, this is `"spotifyPlayback": "soloist"`.
 - **On Spotify Connect,** the default on Linux. A Spotify device plays the track: your Spotify app on this computer, your phone or a speaker. It needs Spotify Premium and a device with Spotify open. The Device row under the choice, or the devices button by the player, picks the device; by default, the active one. The player bar says "on Spotify".
 - **In MixMusic, from YouTube Music.** MixMusic plays the track's recording on YouTube Music, with the equalizer, crossfade and the visualizer. It works without Premium. The player bar says "via YouTube Music", and Find another YouTube Music match in the track's menu looks again when the recording is wrong. In `settings.json`, this is `"spotifyPlayback": "match"`.
 
-When Spotify can't play a track the way you chose, MixMusic plays it from YouTube Music instead, and says why once. Spotify's [podcast episodes](podcasts.md) play only from Spotify, in the first two ways.
+When Spotify can't play a track the way you chose, MixMusic plays it from YouTube Music instead, and says why once. Spotify's [podcast episodes](podcasts.md) play only from Spotify, in every way but from YouTube Music.
 
-While Spotify plays a track, in MixMusic or on Spotify Connect, its sound is Spotify's: the equalizer, Even loudness, the speed and crossfade leave it as it is.
+While Spotify plays a track, in MixMusic, through Spotify Soloist or on Spotify Connect, its sound is Spotify's: the equalizer, Even loudness, the speed and crossfade leave it as it is.
 
 ## Audio quality
 

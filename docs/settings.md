@@ -111,10 +111,11 @@ How MixMusic plays; [Playing music](playing-music.md) tells all of it.
 [How Spotify tracks play](playing-music.md#how-spotify-tracks-play):
 
 - **In MixMusic, from Spotify** (Premium, on Windows and macOS).
+- **[In MixMusic, through Spotify Soloist](spotify-playback.md#in-mixmusic-through-spotify-soloist)** (Premium and a Soloist key, on Windows on x86-64, macOS on Apple silicon and Linux). Until Soloist is installed with its key under Tools, a line says so.
 - **On Spotify Connect**, with the **Device** that plays them.
 - **In MixMusic, from YouTube Music**.
 
-Under them, how to hear Spotify in [lossless](spotify-playback.md#lossless), which On Spotify Connect alone plays. See [Spotify](spotify.md).
+Under them, but through Spotify Soloist, how to hear Spotify in [lossless](spotify-playback.md#lossless). See [Spotify](spotify.md).
 
 #### Audio quality
 

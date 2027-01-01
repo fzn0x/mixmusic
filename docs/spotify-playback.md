@@ -1,10 +1,11 @@
 # How Spotify tracks play
 <!-- docs: group=inside order=40 -->
 
-MixMusic plays Spotify tracks three ways: in MixMusic through Spotify's own player, on Spotify Connect, or from their recording on YouTube Music.
+MixMusic plays Spotify tracks four ways: in MixMusic through Spotify's own player in a hidden page, in MixMusic through Spotify Soloist, on Spotify Connect, or from their recording on YouTube Music.
 
 You choose the way in Settings › Playback › Spotify tracks. Each needs a
-Spotify sign-in. With your web session, tracks play from YouTube Music;
+Spotify sign-in, for the tracks to come from; through Spotify Soloist, the
+sign-in that plays them is Soloist's own. With your web session, tracks play from YouTube Music;
 MixMusic's own player and Spotify Connect take a sign-in with a Spotify
 app of your own. Signed in with your web session while In MixMusic or On
 Spotify Connect is chosen, MixMusic says once, as you sign in or as the first Spotify track
@@ -15,21 +16,21 @@ what to do when Spotify refuses the sign-in. For the code, read
 [the player's part of the architecture](architecture/player.md) and
 [its web views](architecture/webviews.md).
 
-## The three ways at a glance
+## The four ways at a glance
 
-| | In MixMusic, from Spotify | On Spotify Connect | In MixMusic, from YouTube Music |
-|---|---|---|---|
-| Who plays the audio | Spotify's player, inside MixMusic | a Spotify app or device | MixMusic's own engine |
-| The audio | Spotify's, at Spotify's quality | Spotify's, at Spotify's quality | the track's recording on YouTube Music |
-| Lossless | no | yes, once it's on in the device's Spotify ([how](#lossless)) | no |
-| Needs Premium | yes | yes | no |
-| Systems | Windows and macOS | every system, with a device that has Spotify open | every system |
-| Equalizer, crossfade, speed, Even loudness | no | no | yes |
-| Visualizer | on Windows, and macOS 14.2 and later | on Windows, for the Spotify app on this computer | yes |
-| Cast, 5.1 | no | no | yes |
-| Podcast episodes | yes | yes | no |
-| Default | on Windows and macOS | on Linux | no |
-| In settings.json | `"spotifyPlayback": "here"` | `"connect"` | `"match"` |
+| | In MixMusic, from Spotify | In MixMusic, through Spotify Soloist | On Spotify Connect | In MixMusic, from YouTube Music |
+|---|---|---|---|---|
+| Who plays the audio | Spotify's player, inside MixMusic | Spotify Soloist, which MixMusic runs | a Spotify app or device | MixMusic's own engine |
+| The audio | Spotify's, at Spotify's quality | Spotify's, at Spotify's quality | Spotify's, at Spotify's quality | the track's recording on YouTube Music |
+| Lossless | no | in the quality set for it in a Spotify app | yes, once it's on in the device's Spotify ([how](#lossless)) | no |
+| Needs Premium | yes | yes, and a Soloist key of your own | yes | no |
+| Systems | Windows and macOS | Windows on x86-64, macOS on Apple silicon, Linux | every system, with a device that has Spotify open | every system |
+| Equalizer, crossfade, speed, Even loudness | no | no | no | yes |
+| Visualizer | on Windows, and macOS 14.2 and later | no | on Windows, for the Spotify app on this computer | yes |
+| Cast, 5.1 | no | no | no | yes |
+| Podcast episodes | yes | yes | yes | no |
+| Default | on Windows and macOS | no | on Linux | no |
+| In settings.json | `"spotifyPlayback": "here"` | `"soloist"` | `"connect"` | `"match"` |
 
 When the way you chose can't play a track, as when no device answers or
 Spotify can't play in MixMusic, the track plays from YouTube Music
@@ -182,6 +183,38 @@ or macOS.
   at most, the track loads: it can't be paused or moved, so a click can't
   start its load over (#184).
 
+## In MixMusic, through Spotify Soloist
+
+[Spotify Soloist](how-it-works.md#spotify-soloist), Spotify's own player
+without a window, plays the track, and MixMusic runs it. It needs Spotify
+Premium, Soloist installed with a key of your own, in Settings › Playback ›
+Tools, and a computer Spotify has Soloist for: Windows on x86-64, macOS on
+Apple silicon, or Linux, where nothing else in MixMusic plays Spotify's
+own audio. The choice shows only there.
+
+- **Its sign-in.** Soloist signs in through Spotify Connect: once, open
+  Spotify on your phone or a computer on the same network, and choose
+  MixMusic among its devices. Soloist keeps that sign-in. Until then, the
+  track plays from YouTube Music, and MixMusic says why once. It needs no
+  Client ID: signed in to MixMusic with your web session, Spotify tracks
+  play through Soloist all the same.
+- **How MixMusic follows it.** MixMusic starts Soloist as the first
+  Spotify track plays, steers it over its WebSocket API on this computer,
+  and follows what it tells of each change, rather than asking. A paused
+  Spotify track keeps it. Ten seconds after other music took its place,
+  MixMusic lets go of it, and it ends five minutes later, unless a Spotify
+  track comes first.
+- **When it fails.** A track Soloist doesn't start within 10 seconds, or
+  that it says it plays but stands still for 10 seconds, or that it stops
+  as it ends by itself, starts again on a Soloist started anew, from where
+  it was. After three tries, the track plays on from YouTube Music, and
+  MixMusic says why once.
+- **The sound.** Soloist plays at your volume, on the same curve as
+  MixMusic's own, on the system's default device. The output device
+  chosen in Settings › Playback, the equalizer, crossfade, Even loudness,
+  speed and the visualizer don't reach it. Soloist takes one track at a
+  time, so a moment of silence comes between two Spotify tracks.
+
 ## On Spotify Connect
 
 A Spotify device plays the track: the Spotify app on this computer, your
@@ -220,9 +253,10 @@ or later) and some Spotify Connect devices. It needs Spotify Premium; in
 the countries where Spotify sells Premium Lite, Standard and Platinum, as
 India, Indonesia, the UAE, Saudi Arabia and South Africa, it needs
 **Premium Platinum**, and Lite and Standard don't have it. So in MixMusic,
-Spotify tracks play losslessly **On Spotify Connect** alone. In MixMusic,
-from Spotify, Spotify's player in MixMusic gets its usual, lossy audio,
-and from YouTube Music the track is YouTube Music's recording.
+Spotify tracks play losslessly **On Spotify Connect**, and through
+**Spotify Soloist** in the quality set for it in a Spotify app. In
+MixMusic, from Spotify, Spotify's player in MixMusic gets its usual, lossy
+audio, and from YouTube Music the track is YouTube Music's recording.
 
 To listen in lossless:
 
@@ -240,7 +274,7 @@ Lossless doesn't cover music videos, podcasts or audiobooks, and a weak
 connection, Bluetooth or a device without lossless can play it lossy.
 [Spotify's help](https://support.spotify.com/article/lossless-audio-quality/)
 tells more. Settings › Playback › Spotify tracks tells the same, under the
-three ways.
+ways, but through Spotify Soloist.
 
 ## Premium and development mode
 

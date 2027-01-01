@@ -1062,8 +1062,9 @@ func (s *shell) segmented(key, label string, selected *ui.Signal[int], changed f
 
 // segmentedOff is segmented, whose option i is greyed while off tells: a
 // computer's can't be chosen then, by pointer, keys or a screen reader, and
-// its tooltip, which screen readers read too, says why, offSays; a phone's,
-// which has no hover, is chosen all the same, for changed to say it (#1861).
+// its tooltip, which screen readers read too, says why, offSays; a phone's, a
+// tablet's or a TV's, which have no hover, is chosen all the same, for changed
+// to say it (#1861).
 func (s *shell) segmentedOff(key, label string, selected *ui.Signal[int], changed func(), off func(i int) bool, offSays string, labels ...string) {
 	k := &s.lk
 	size := ui.Current().Size()
@@ -1150,6 +1151,21 @@ func (s *shell) segmentedOff(key, label string, selected *ui.Signal[int], change
 				// A tooltip is read out as the description too.
 				part.Style(style.When(dim, style.TextColor(k.muted))).Tooltip(why)
 				if !onPhone {
+					// Greyed under the focus, or the keys' choice, it gives both to
+					// the option chosen, before it takes no input.
+					n, part := n, part
+					ui.Watch(dim, func(d, was bool) {
+						back := slicesIndex(shown, selected.Peek())
+						if !d || was || back < 0 || back == n {
+							return
+						}
+						if at.Peek() == n {
+							at.Set(back)
+						}
+						if part.Focused() {
+							parts[back].Focus()
+						}
+					})
 					part.Disabled(dim)
 				}
 			}

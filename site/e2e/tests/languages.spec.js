@@ -88,3 +88,57 @@ test.describe("languages", () => {
     expect((await request.get("/llms-full.txt")).status()).toBe(200);
   });
 });
+
+// The Themes page and each theme's, in each language (#1637): their words
+// translated, the themes' own names in English, their previews left to
+// right on a page read right to left, and their links in their language.
+test.describe("the Themes pages' languages", () => {
+  test.skip(({ browserName }) => browserName !== "chromium", "the languages' pages are checked in Chromium");
+
+  for (const l of languages) {
+    test(`the Themes page in ${l.tag}, and a theme's`, async ({ page, seen }) => {
+      await load(page, `/${l.dir}/themes/`);
+      const got = await page.evaluate(() => ({
+        lang: document.documentElement.lang,
+        dir: document.documentElement.dir,
+        canonical: document.querySelector('link[rel="canonical"]')?.href,
+        alternates: document.querySelectorAll('link[rel="alternate"][hreflang]').length,
+        footer: [...document.querySelectorAll(".footer-langs a")].map((a) => [a.lang, a.getAttribute("aria-current")]),
+        search: document.querySelector("label[for=theme-q]")?.textContent.trim(),
+        count: document.querySelector("[data-theme-count]")?.textContent,
+        dracula: document.querySelector('.theme-card-name a[href$="/themes/dracula/"]'),
+        previews: [...document.querySelectorAll(".draw")].every((d) => getComputedStyle(d).direction === "ltr"),
+        wide: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      }));
+      expect(got.lang).toBe(l.tag);
+      expect(got.dir).toBe(l.rtl ? "rtl" : "");
+      expect(got.canonical).toMatch(new RegExp(`/${l.dir}/themes/$`));
+      expect(got.alternates).toBe(all + 1);
+      expect(got.footer.filter(([, current]) => current === "page")).toEqual([[l.tag, "page"]]);
+      expect(got.footer).toHaveLength(all);
+      expect(got.search, "the search's label is translated").not.toBe("Search");
+      expect(got.count, "the count is in the page's language").not.toMatch(/ themes$/);
+      expect(got.previews, "the previews read left to right").toBe(true);
+      expect(got.wide, "the page is wider than the window").toBe(false);
+      const dracula = page.locator(".theme-card-name a", { hasText: "Dracula" }).first();
+      await expect(dracula).toHaveAttribute("href", new RegExp(`/${l.dir}/themes/dracula/$`));
+      await dracula.click();
+      await expect(page).toHaveURL(new RegExp(`/${l.dir}/themes/dracula/$`));
+      await expect(page.locator("h1")).toHaveText("Dracula");
+      await expect(page.locator("h1")).toHaveAttribute("lang", "en");
+      expect(await page.evaluate(() => document.documentElement.lang)).toBe(l.tag);
+      await expect(page.locator(".theme-back a")).toHaveAttribute("href", new RegExp(`/${l.dir}/themes/$`));
+      expect(seen.console, "console errors").toEqual([]);
+      expect(seen.failed, "failed requests").toEqual([]);
+      expect(seen.outside, "requests outside the site").toEqual([]);
+    });
+  }
+
+  test("the sitemap lists each language's Themes pages", async ({ request }) => {
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    for (const l of languages) {
+      expect(sitemap).toContain(`/${l.dir}/themes/</loc>`);
+      expect(sitemap).toContain(`/${l.dir}/themes/dracula/</loc>`);
+    }
+  });
+});

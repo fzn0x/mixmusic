@@ -153,8 +153,9 @@ func TestSongOrVideoNone(t *testing.T) {
 	s, tt := swapShell(t, song, map[string]*media.Track{song.ID: nil})
 	// Known to have none, Video is greyed: it says why, and a click does
 	// nothing (#1861).
-	if a, ok := tt.AccessByRole(ui.RoleRadio, "video"); !ok || !a.Disabled || a.Description != "No official video of this song was found" {
-		t.Fatalf("Video reads %+v (found %v), not greyed", a, ok)
+	until(t, s, tt, "Video greyed", func() bool { return videoRadio(t, tt).Disabled })
+	if a := videoRadio(t, tt); a.Description != "No official video of this song was found" {
+		t.Fatalf("Video says %q, not why", a.Description)
 	}
 	if err := tt.Click("video"); err != nil {
 		t.Fatal(err)
@@ -835,7 +836,7 @@ func TestSongOrVideoGreyed(t *testing.T) {
 				w = 390
 			}
 			s, tt := coverShell(t, place, w, false, map[string]*media.Track{song.ID: nil})
-			settle(tt)
+			until(t, s, tt, "why", func() bool { return videoRadio(t, tt).Description != "" })
 			a := videoRadio(t, tt)
 			if a.Description != locales.NowNoVideo() {
 				t.Errorf("Video says %q, not why", a.Description)
@@ -920,10 +921,11 @@ func TestSongOrVideoGreysOnceKnown(t *testing.T) {
 	s := finderShell(t, f)
 	s.p.PlayTracks([]media.Track{song, other}, 0)
 	playsTrack(t, s, song.ID)
+	looked := lookups(t)
 	tt := testerOf(t, s, 1600, 1000)
 	show(s, tt, "/")
-	if n := f.count(); n != 0 {
-		t.Fatalf("looked up %d times with no switch shown", n)
+	if s.videoAsked != "" {
+		t.Fatalf("looked up %s with no switch shown", s.videoAsked)
 	}
 	show(s, tt, "/now-playing")
 	until(t, s, tt, "the lookup", func() bool { return f.count() == 1 })
@@ -935,9 +937,7 @@ func TestSongOrVideoGreysOnceKnown(t *testing.T) {
 
 	s.p.Next()
 	playsTrack(t, s, other.ID)
-	until(t, s, tt, "the next song's lookup", func() bool { return f.count() == 2 })
-	s.settle(t, nil)
-	drain(s)
+	until(t, s, tt, "the next song's answer", func() bool { return looked() == 2 })
 	tt.Frame()
 	if videoRadio(t, tt).Disabled {
 		t.Error("greyed after a lookup that failed")
@@ -953,15 +953,14 @@ func TestSongOrVideoGreysItsOwn(t *testing.T) {
 	s := finderShell(t, f)
 	s.p.PlayTracks([]media.Track{song, next}, 0)
 	playsTrack(t, s, song.ID)
+	looked := lookups(t)
 	tt := testerOf(t, s, 1600, 1000)
 	show(s, tt, "/now-playing")
 	until(t, s, tt, "the lookup", func() bool { return f.count() == 1 })
 	s.p.Next()
 	playsTrack(t, s, next.ID)
 	close(f.release) // the first song's answer, none, comes now
-	until(t, s, tt, "both lookups", func() bool { return f.count() == 2 })
-	s.settle(t, nil)
-	drain(s)
+	until(t, s, tt, "both answers", func() bool { return looked() == 2 })
 	tt.Frame()
 	if videoRadio(t, tt).Disabled {
 		t.Fatal("the first song's answer greyed the next one's Video")
@@ -972,5 +971,150 @@ func TestSongOrVideoGreysItsOwn(t *testing.T) {
 	tt.Frame()
 	if !videoRadio(t, tt).Disabled {
 		t.Error("the song known to have none isn't greyed as it plays again")
+	}
+}
+
+// lookups counts the answers of the switch's lookups (videoLooked).
+func lookups(t *testing.T) func() int {
+	t.Helper()
+	var mu sync.Mutex
+	n := 0
+	was := videoLooked
+	t.Cleanup(func() { videoLooked = was })
+	videoLooked = func() {
+		mu.Lock()
+		n++
+		mu.Unlock()
+	}
+	return func() int {
+		mu.Lock()
+		defer mu.Unlock()
+		return n
+	}
+}
+
+// TestSongOrVideoHiddenPage: the now playing page the router keeps while
+// another shows looks up nothing for the songs that play meanwhile, and does
+// as it shows again.
+func TestSongOrVideoHiddenPage(t *testing.T) {
+	song, _ := songAndVideo()
+	next := testTrack("yt:sOng0000004", "Later", "Laila Ayu", "Pantura", media.SourceYouTube)
+	f := &videoFinder{}
+	s := finderShell(t, f)
+	close(f.release)
+	looked := lookups(t)
+	s.p.PlayTracks([]media.Track{song, next}, 0)
+	playsTrack(t, s, song.ID)
+	tt := testerOf(t, s, 1600, 1000)
+	show(s, tt, "/now-playing")
+	until(t, s, tt, "the first answer", func() bool { return looked() == 1 })
+	show(s, tt, "/")
+	s.p.Next()
+	playsTrack(t, s, next.ID)
+	drain(s)
+	tt.Frame()
+	if cur, _ := s.st.Current(); s.videoAsked == cur.UID || f.count() != 1 {
+		t.Fatalf("looked up %d times, the hidden page for %s", f.count(), s.videoAsked)
+	}
+	show(s, tt, "/now-playing")
+	until(t, s, tt, "the next song's lookup", func() bool { return f.count() == 2 })
+}
+
+// TestSongOrVideoVideoAsSong: an official video that plays as its song, whose
+// song is known to have no video, keeps Video, which plays it.
+func TestSongOrVideoVideoAsSong(t *testing.T) {
+	song, video := songAndVideo()
+	s := pairShellWith(t, func(a *app.App) player.Services { return songsPlayer{testPlayer{a: a}} },
+		map[string]*media.Track{video.ID: &song, song.ID: nil})
+	// What the app keeps is read, as a lookup of another song's does: the song
+	// is known to have none.
+	if err := s.svc.Player.LookUpOther(t.Context(), song); err != nil || !s.svc.Player.NoOther(song) {
+		t.Fatalf("the song isn't known to have none: %v", err)
+	}
+	s.p.PlayTracks([]media.Track{video}, 0)
+	playsTrack(t, s, song.ID)
+	if cur, _ := s.p.State().Current(); cur.Other == nil {
+		t.Fatal("the video doesn't play as its song")
+	}
+	tt := testerOf(t, s, 1600, 1000)
+	show(s, tt, "/now-playing")
+	settle(tt)
+	if videoRadio(t, tt).Disabled {
+		t.Fatal("Video is greyed for a video that plays as its song")
+	}
+	click(t, s, tt, "video")
+	playsTrack(t, s, video.ID)
+}
+
+// TestSongOrVideoGreyedUnderFocus: Video greyed as the keys stand on it gives
+// the focus, and the choice, back to Song.
+func TestSongOrVideoGreyedUnderFocus(t *testing.T) {
+	song, _ := songAndVideo()
+	f := &videoFinder{}
+	s := finderShell(t, f)
+	looked := lookups(t)
+	s.p.PlayTracks([]media.Track{song}, 0)
+	playsTrack(t, s, song.ID)
+	tt := testerOf(t, s, 1600, 1000)
+	show(s, tt, "/now-playing")
+	until(t, s, tt, "the lookup", func() bool { return f.count() == 1 })
+	if err := tt.Focus("song"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Key(0, ui.KeyRight)
+	tt.Frame()
+	close(f.release)
+	until(t, s, tt, "the answer", func() bool { return looked() == 1 })
+	tt.Frame()
+	if a := videoRadio(t, tt); !a.Disabled || a.Checked || !tt.Focused("song") {
+		t.Errorf("greyed under the keys: disabled %v, checked %v, the focus on Song %v", a.Disabled, a.Checked, tt.Focused("song"))
+	}
+}
+
+// TestSongOrVideoLooksSeekNone: the answer that the song has no video, which
+// greys Video, comes while the page's seek bar is in the user's hand, and
+// leaves it there.
+func TestSongOrVideoLooksSeekNone(t *testing.T) {
+	song, _ := songAndVideo()
+	f := &videoFinder{}
+	s := finderShell(t, f)
+	s.p.PlayTracks([]media.Track{song}, 0)
+	playsTrack(t, s, song.ID)
+	s.p.Time(250*time.Millisecond, 0)
+	s.settle(t, func(st player.State) bool { return st.Playing && !st.Loading })
+	tt := testerOf(t, s, 1600, 1000)
+	show(s, tt, "/now-playing")
+	until(t, s, tt, "the lookup", func() bool { return f.count() == 1 })
+	click(t, s, tt, "video") // asked while the switch's lookup goes on
+	var bar ui.Rect
+	for _, a := range tt.AccessAll() {
+		if a.Name == locales.PlayerSeek() && (bar.W == 0 || a.Bounds.Y < bar.Y) {
+			bar = a.Bounds
+		}
+	}
+	y := bar.Y + bar.H/2
+	looked := lookups(t)
+	tt.Press(pt(bar.X+bar.W/2, y), 0)
+	tt.MoveTo(pt(bar.X+bar.W*0.6, y))
+	tt.Frame()
+	close(f.release)
+	// Both answers land, the switch's and the press's, with no frame drawn
+	// meanwhile: a press held over frames is a long one.
+	for deadline := time.Now().Add(10 * time.Second); looked() == 0 || s.otherLook.Peek().uid != ""; time.Sleep(5 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatal("the answers never came")
+		}
+		drain(s)
+	}
+	tt.Frame()
+	if !tt.HasText(locales.NowNoVideo()) || !videoRadio(t, tt).Disabled {
+		t.Errorf("once known: the notice %v, Video greyed %v", tt.HasText(locales.NowNoVideo()), videoRadio(t, tt).Disabled)
+	}
+	tt.MoveTo(pt(bar.X+bar.W*0.75, y))
+	tt.Release(pt(bar.X+bar.W*0.75, y))
+	s.settle(t, nil)
+	at, whole := s.p.State().Position, time.Duration(song.DurationMs)*time.Millisecond
+	if share := float64(at) / float64(whole); share < 0.7 || share > 0.8 {
+		t.Errorf("let go at three quarters, the song is at %v of %v", at, whole)
 	}
 }

@@ -230,6 +230,7 @@ func (sv *pairs) of(ctx context.Context, path string, t media.Track, find func(c
 		// Looked up already, as by the picture and the switch at once: its
 		// answer is this one's.
 		sv.mu.Unlock()
+		pairWaits()
 		select {
 		case <-wait:
 		case <-ctx.Done():
@@ -331,6 +332,10 @@ func (sv *pairs) again(id string) {
 	defer sv.mu.Unlock()
 	delete(sv.held, id)
 }
+
+// pairWaits runs as a lookup waits for another of the same track: tests wait
+// for it.
+var pairWaits = func() {}
 
 // songVideosFile keeps the videos of songs, in the cache folder.
 const songVideosFile = "song-videos.json"

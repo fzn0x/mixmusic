@@ -88,6 +88,10 @@ func (p *Player) LookUpOther(ctx context.Context, t media.Track) error {
 	return err
 }
 
+// LookAgain has the video of the song t looked up at once, though its lookup
+// failed a moment ago: as the network comes back (#1861).
+func (p *Player) LookAgain(t media.Track) { p.a.songVideos.again(t.ID) }
+
 // songOfVideo is the pair of video and its song, looked up unless it is kept.
 func (a *App) songOfVideo(ctx context.Context, video media.Track) (keptPair, error) {
 	return a.videoSongs.of(ctx, a.pairsFile(videoSongsFile), video, a.youtube.SongOf, func(k *keptPair, song *media.Track) { k.Song = song })

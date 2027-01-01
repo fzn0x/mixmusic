@@ -94,7 +94,7 @@ func streams(t media.Track, spotify settings.SpotifyPlayback, here Device) bool 
 	case media.SourceYouTube:
 		return true
 	case media.SourceSpotify:
-		return spotify == settings.SpotifyPlaybackMatch || spotify == settings.SpotifyPlaybackHere && here == nil
+		return spotify == settings.SpotifyPlaybackMatch || (spotify == settings.SpotifyPlaybackHere || spotify == settings.SpotifyPlaybackSoloist) && here == nil
 	}
 	return false
 }

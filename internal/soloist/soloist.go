@@ -128,6 +128,13 @@ type Manager struct {
 	idle *time.Timer
 }
 
+// BuildHere tells whether Spotify has a build of Soloist for this computer, a
+// phone or a tablet if phone.
+func BuildHere(phone bool) bool {
+	_, err := (&Manager{Phone: phone}).archive()
+	return err == nil
+}
+
 // archive returns the name of Spotify's build for this system: ErrNoBuild on
 // phones and tablets, Intel Macs and Windows on Arm.
 func (m *Manager) archive() (string, error) {

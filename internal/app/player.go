@@ -115,7 +115,7 @@ func (p *Player) Prepare(ctx context.Context, track media.Track) (PlaybackSource
 			}
 			return p.PrepareStream(ctx, track)
 		}
-		if mode == settings.SpotifyPlaybackConnect || mode == settings.SpotifyPlaybackHere {
+		if mode == settings.SpotifyPlaybackConnect || mode == settings.SpotifyPlaybackHere || mode == settings.SpotifyPlaybackSoloist {
 			if p.a.offline() {
 				if p.a.playsOffline(track) {
 					return p.PrepareStream(ctx, track)

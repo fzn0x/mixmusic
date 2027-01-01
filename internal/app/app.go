@@ -417,8 +417,10 @@ type App struct {
 	// network is the proxy's password and Test connection (network.go).
 	network networkState
 	// here is MixMusic's own Spotify device, which the player plays
-	// Spotify tracks on where it can.
-	here spotifyHere
+	// Spotify tracks on where it can, and soloistPlay Spotify Soloist as
+	// another (spotifyown.go).
+	here        spotifyHere
+	soloistPlay soloistPlay
 	// cast is the cast devices found, and the one the player plays on.
 	cast castState
 	// remote is remote control's: the server, the computers found and
@@ -537,6 +539,7 @@ func New(opts Options) (*App, error) {
 	a := &App{opts: opts, lastCrash: opts.LastCrash}
 	a.here.a = a
 	a.songVideos.find = opts.FindVideo
+	a.soloistPlay.a = a
 	a.presence.artistOf = (&Catalog{a}).DiscordArtistImage
 	a.presence.qualityOf = a.discordQualityNow
 	a.presence.tv = opts.TVApp
@@ -770,6 +773,10 @@ func (a *App) apply(s settings.Settings) {
 	// otherwise, or is off.
 	if a.spotifyPlays(s) != settings.SpotifyPlaybackHere {
 		a.here.close()
+	}
+	// Soloist runs while Spotify tracks play on it, and stops a while after.
+	if a.spotifyPlays(s) != settings.SpotifyPlaybackSoloist {
+		a.soloistPlay.Stop()
 	}
 	a.followColorFile(s)
 	a.retitle()

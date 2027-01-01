@@ -47,8 +47,10 @@ func (a *App) startGoPlayer() (*player.Player, error) {
 	}
 	// A room this computer hosts holds the starts for its guests (roomhost.go).
 	p := player.New(playerServices{a}, roomStream{engineStream{a, e}, a}, connectDevice{a}, queue.Get())
-	if spotifyPlaysHere {
-		p.SpotifyHere(hereDevice{&a.here})
+	// MixMusic's own Spotify device, of the settings' choice (spotifyown.go),
+	// where one of them plays.
+	if spotifyPlaysHere || a.soloistRuns() {
+		p.SpotifyHere(ownSpotify{a})
 	}
 	a.speakerAtFirst(p)
 	l := newListener()

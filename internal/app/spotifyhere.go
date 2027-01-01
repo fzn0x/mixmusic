@@ -16,6 +16,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/internal/soloist"
 	"github.com/fzn0x/mixmusic/internal/volume"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -49,11 +50,24 @@ func EffectiveSpotifyPlayback(mode settings.SpotifyPlayback) settings.SpotifyPla
 }
 
 func effectiveSpotifyPlayback(playsHere bool, mode settings.SpotifyPlayback) settings.SpotifyPlayback {
-	if mode == settings.SpotifyPlaybackHere && !playsHere {
+	if mode == settings.SpotifyPlaybackHere && !playsHere || mode == settings.SpotifyPlaybackSoloist && !soloistRunsHere() {
 		return settings.SpotifyPlaybackMatch
 	}
 	return mode
 }
+
+// soloistRunsHere tells whether Spotify has Soloist for this computer
+// (soloist.Manager): Windows on x86-64, macOS on Apple silicon, Linux, not
+// phones and tablets. "In MixMusic through Spotify Soloist" plays from
+// YouTube Music elsewhere, as a settings file from another computer may say.
+func soloistRunsHere() bool { return soloist.BuildHere(onPhone) }
+
+// SoloistRunsHere tells whether Spotify has Soloist for this computer, for
+// the settings to offer its way to play Spotify tracks.
+func SoloistRunsHere() bool { return soloistRunsHere() }
+
+// soloistRuns tells whether Soloist runs on this computer.
+func (a *App) soloistRuns() bool { return soloistRunsHere() }
 
 // herePage is how the page of the device runs on goos. On macOS the page
 // of a hidden window is hidden, and WebKit slows its timers to once a

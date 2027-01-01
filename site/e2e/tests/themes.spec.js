@@ -41,11 +41,15 @@ test.describe("the Themes page", () => {
     await expect(page.locator("[data-theme-count]")).toHaveText(/^1 of \d+ themes$/);
     await search.fill("ABUAMAR");
     expect(await names(page), "by its author, in any case").toEqual(["Dracula"]);
-    // Tags in no theme's name or author.
+    // Tags in no theme's name or author: the themes found are those of the
+    // tag, as more come to the community.
+    const tagged = (tag) => shown(page).evaluateAll((cs, t) => cs.every((c) => c.dataset.tags.split(" ").includes(t)), tag);
     await search.fill("space");
-    expect(await names(page), "by a tag").toEqual(["Blue Galaxy"]);
+    expect(await names(page), "by a tag").toContain("Blue Galaxy");
+    expect(await tagged("space"), "only themes of the tag").toBe(true);
     await search.fill("minimal");
-    expect(await names(page), "by a tag").toEqual(["Paper Mint"]);
+    expect(await names(page), "by a tag").toContain("Paper Mint");
+    expect(await tagged("minimal"), "only themes of the tag").toBe(true);
   });
 
   test("filters by look, maker and tag, sorts by name, and goes back through each choice", async ({ page }) => {

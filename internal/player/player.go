@@ -807,6 +807,30 @@ func (p *Player) HereChanged() {
 	})
 }
 
+// HereFailed takes in MixMusic's own Spotify device failing under the track
+// it plays, as it stood still or ended. With why nil, the track is played on
+// it again from where it was; else it plays on from YouTube Music, with a
+// notice of why, as a track the device fails to start does.
+func (p *Player) HereFailed(why error) {
+	p.do(func() {
+		entry, ok := p.s.Current()
+		if !ok || p.here == nil || p.connect.device != p.here || !p.connect.active() || p.s.Source == nil {
+			return
+		}
+		at, playing := p.connect.progress, p.connect.playing
+		p.s.Buffering, p.s.Loading = true, playing
+		p.emit(StateChange)
+		p.report()
+		if why == nil {
+			p.playOnDevice(p.loadToken, entry, *p.s.Source, at, playing, p.here)
+			return
+		}
+		p.connect.stop(false)
+		p.fellBack(why)
+		p.streamInstead(p.loadToken, entry, at, playing)
+	})
+}
+
 // Close stops the player's goroutine and its following of a Spotify
 // device. The engines stay as they are.
 func (p *Player) Close() {

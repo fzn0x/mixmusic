@@ -369,6 +369,9 @@ func TestTables(t *testing.T) {
 			if a, b := marks(en), marks(tr); !slices.Equal(a, b) {
 				t.Errorf("%s: %q keeps %q, not %q", l.Tag, tr, b, a)
 			}
+			if !keepsKept(en, tr) {
+				t.Errorf("%s: %q doesn't keep each of %q as it is, with its placeholder alone in it", l.Tag, tr, keptPattern.FindAllString(en, -1))
+			}
 		}
 	}
 }

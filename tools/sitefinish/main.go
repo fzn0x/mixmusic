@@ -18,7 +18,7 @@
 // site/i18n/strings.json, every piece of the English page with what it is
 // and where, for translators: run it after changing the page's words.
 //
-//	go run ./tools/sitedocs && zola --root site build && go run ./tools/sitefinish
+//	go run ./tools/sitedocs && go run ./tools/sitethemes && zola --root site build && go run ./tools/sitefinish
 package main
 
 import (
@@ -33,7 +33,7 @@ import (
 
 func main() {
 	site := flag.String("site", "site", "the site's folder, with zola.toml, i18n and the built public")
-	extractOnly := flag.Bool("extract", false, "write i18n/strings.json from the built English page, and stop")
+	extractOnly := flag.Bool("extract", false, "write i18n/strings.json from the built English pages, and stop")
 	flag.Parse()
 	if err := run(*site, *extractOnly); err != nil {
 		fmt.Fprintln(os.Stderr, "sitefinish:", err)

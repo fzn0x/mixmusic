@@ -112,21 +112,23 @@ func relative(u string) bool {
 		!strings.Contains(u, ":")
 }
 
-// up moves the relative addresses of n a folder up, as the pages of the
-// languages are a folder down: "assets/icon.png" is "../assets/icon.png".
-func up(n *html.Node) {
+// up has the relative addresses of n start with prefix, the way from a
+// language's copy of a page to its English one's folder: on the landing page,
+// a folder up, as "assets/icon.png" is "../assets/icon.png"; on a theme's, up
+// to the root and down to it again, "../../../themes/dracula/".
+func up(n *html.Node, prefix string) {
 	for i, a := range n.Attr {
 		switch a.Key {
 		case "src", "href", "poster":
 			if relative(a.Val) {
-				n.Attr[i].Val = "../" + strings.TrimSpace(a.Val)
+				n.Attr[i].Val = prefix + strings.TrimSpace(a.Val)
 			}
 		case "srcset":
 			parts := strings.Split(a.Val, ",")
 			for j, p := range parts {
 				p = strings.TrimSpace(p)
 				if relative(p) {
-					parts[j] = "../" + p
+					parts[j] = prefix + p
 				} else {
 					parts[j] = p
 				}
@@ -195,7 +197,10 @@ func finish(doc *html.Node, l language, canonical, path string) {
 	root.Attr = slices.DeleteFunc(root.Attr, func(a html.Attribute) bool { return a.Key == "data-base" })
 	if l.Dir != "" {
 		setAttr(root, "data-root", strings.Repeat("../", depth(l, path)))
-		each(doc, up)
+		// The English page's relative addresses, from the language's copy: a
+		// folder up for each of the copy's, and down the page's path again.
+		prefix := strings.Repeat("../", depth(l, path)) + path
+		each(doc, func(n *html.Node) { up(n, prefix) })
 	}
 	// What a page finished before has: its alternates and locales.
 	each(head, func(n *html.Node) {

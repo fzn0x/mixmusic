@@ -238,6 +238,23 @@ func keptKey(n *html.Node) (string, map[string][]*html.Node) {
 	return key, held
 }
 
+// keptPattern finds a kept element with its placeholder in a unit's key, as
+// <span translate="no" lang="en">{kept_a}</span>.
+var keptPattern = regexp.MustCompile(`<[a-z]+\b[^>]*>\{kept_[a-z_]+\}</[a-z]+>`)
+
+// keepsKept reports whether the translation tr of the unit key keeps each kept
+// element of key as it is, once, with its placeholder alone in it: else the
+// words it stands for would be lost, or show as "{kept_a}".
+func keepsKept(key, tr string) bool {
+	kept := keptPattern.FindAllString(key, -1)
+	for _, k := range kept {
+		if strings.Count(tr, k) != 1 {
+			return false
+		}
+	}
+	return strings.Count(tr, "{kept_") == len(kept)
+}
+
 // restoreKept puts back, within n translated, the words each placeholder of
 // held stood for.
 func restoreKept(n *html.Node, held map[string][]*html.Node) {
@@ -521,7 +538,18 @@ func translate(doc *html.Node, table map[string]string) (missing []string) {
 		return r
 	}
 	visitor{
-		unit:  func(n *html.Node, key string) string { return keep(n, key, look(key)) },
+		unit: func(n *html.Node, key string) string {
+			r := look(key)
+			if r != "" && !keepsKept(key, r) {
+				// A translation that lost a kept element shows the English.
+				if !seen[key+"\x00kept"] {
+					seen[key+"\x00kept"] = true
+					missing = append(missing, key)
+				}
+				return ""
+			}
+			return keep(n, key, r)
+		},
 		text:  func(n *html.Node, key string) string { return keep(n.Parent, key, look(key)) },
 		value: func(_ *html.Node, key, _ string) string { return look(key) },
 		json:  func(key, _ string) string { return look(key) },

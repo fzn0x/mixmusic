@@ -161,3 +161,44 @@ func TestThemesPaths(t *testing.T) {
 		t.Errorf("%d pages, want %d", n, 2*len(languages))
 	}
 }
+
+// TestKeptLostShowsEnglish shows the English of a piece whose translation lost
+// a kept element's placeholder, or moved it out of its element, and counts it
+// as missing, as the name it stands for would be lost.
+func TestKeptLostShowsEnglish(t *testing.T) {
+	hi := languages[slices.IndexFunc(languages, func(l language) bool { return l.Dir == "hi" })]
+	by := `by <span translate="no" lang="en">{kept_a}</span>`
+	for _, tr := range []string{
+		`<span translate="no" lang="en"></span>{kept_a} द्वारा`,
+		`<span lang="en">{kept_a}</span> द्वारा`,
+		`<span translate="no" lang="en">{kept_a} जी</span> द्वारा`,
+		`द्वारा`,
+	} {
+		out, missing, err := page([]byte(themePage), hi, map[string]string{by: tr}, "https://example.test", "themes/dracula/")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(string(out), `<p class="theme-card-by">by <span translate="no" lang="en">Dracula Theme</span></p>`) || strings.Contains(string(out), "{kept_") {
+			t.Errorf("%q: the piece isn't the English", tr)
+		}
+		if !slices.Contains(missing, by) {
+			t.Errorf("%q: not counted as missing", tr)
+		}
+	}
+}
+
+// TestRelativeAddressesOfAThemePage has a theme page's relative addresses, in
+// a language's copy, reach what the English page's do.
+func TestRelativeAddressesOfAThemePage(t *testing.T) {
+	src := strings.Replace(themePage, `<ul translate="no" data-languages></ul>`, `<img src="cover.png" alt="" /><a href="../mix/">Mix</a>`, 1)
+	id := languages[slices.IndexFunc(languages, func(l language) bool { return l.Dir == "id" })]
+	out, _, err := page([]byte(src), id, nil, "https://example.test", "themes/dracula/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`src="../../../themes/dracula/cover.png"`, `href="../../../themes/dracula/../mix/"`} {
+		if !strings.Contains(string(out), want) {
+			t.Errorf("the page lacks %s", want)
+		}
+	}
+}

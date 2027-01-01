@@ -10,6 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/soloist"
 	"github.com/fzn0x/mixmusic/internal/tools"
 	"github.com/fzn0x/mixmusic/locales"
@@ -227,5 +228,35 @@ func TestSoloistNoBuild(t *testing.T) {
 		if _, ok := tt.AccessByRole(ui.RoleButton, locales.SoloistInstall()); ok || phone == tt.HasText("ffmpeg") {
 			t.Errorf("phone %v: %q", phone, tt.Texts())
 		}
+	}
+}
+
+// TestSoloistSpotifyChoice offers Spotify tracks through Spotify Soloist
+// where it runs, saves the choice, and tells, until Soloist is installed
+// with its key, that they play from YouTube Music (#1629).
+func TestSoloistSpotifyChoice(t *testing.T) {
+	if !app.SoloistRunsHere() {
+		t.Skip("Spotify has no Soloist for this system")
+	}
+	build := soloist.Status{Supported: true}
+	s, tt := soloistHere(t, &build, func(func(done, total int64)) error { return nil })
+	s.setPref(func(st *settings.Settings) { st.SpotifyOn, st.SpotifyPlayback = true, settings.SpotifyPlaybackMatch })
+	show(s, tt, "/settings/playback")
+	through := s.lk.words(locales.PlaybackThroughSoloist())
+	if !tt.HasText(locales.PlaybackThroughSoloistDesc()) || tt.HasText(locales.PlaybackSoloistSetUp()) {
+		t.Fatalf("Settings › Playback: %q", tt.Texts())
+	}
+	clickRole(t, s, tt, ui.RoleRadio, through)
+	until(t, s, tt, "the choice saved", func() bool {
+		return s.svc.Preferences.Get().SpotifyPlayback == settings.SpotifyPlaybackSoloist
+	})
+	until(t, s, tt, "the hint to set it up", func() bool { return tt.HasText(locales.PlaybackSoloistSetUp()) })
+	s.update(func() {
+		build = soloist.Status{Supported: true, Installed: true, Version: "2.1.1.14", Expires: time.Now().Add(80 * 24 * time.Hour)}
+	})
+	s.touch()
+	tt.Frame()
+	if key := soloistStatus(s).Key; tt.HasText(locales.PlaybackSoloistSetUp()) == key {
+		t.Errorf("installed, with a key %v: %q", key, tt.Texts())
 	}
 }

@@ -1057,6 +1057,14 @@ func (s *shell) choicesOf(key, label string, selected *ui.Signal[int], options [
 // label is "" is left out, keeping the others' indices. changed, if set,
 // runs as the user changes the choice.
 func (s *shell) segmented(key, label string, selected *ui.Signal[int], changed func(), labels ...string) {
+	s.segmentedOff(key, label, selected, changed, nil, "", labels...)
+}
+
+// segmentedOff is segmented, whose option i is greyed while off tells: a
+// computer's can't be chosen then, by pointer, keys or a screen reader, and
+// its tooltip, which screen readers read too, says why, offSays; a phone's,
+// which has no hover, is chosen all the same, for changed to say it (#1861).
+func (s *shell) segmentedOff(key, label string, selected *ui.Signal[int], changed func(), off func(i int) bool, offSays string, labels ...string) {
 	k := &s.lk
 	size := ui.Current().Size()
 	// As narrow as a phone, the segments take no more than the width they
@@ -1130,6 +1138,20 @@ func (s *shell) segmented(key, label string, selected *ui.Signal[int], changed f
 			}
 			if k.pill {
 				part.Style(style.Radius(tall / 2))
+			}
+			if off != nil {
+				dim := func() bool { return off(i) }
+				why := func() string {
+					if dim() {
+						return offSays
+					}
+					return ""
+				}
+				// A tooltip is read out as the description too.
+				part.Style(style.When(dim, style.TextColor(k.muted))).Tooltip(why)
+				if !onPhone {
+					part.Disabled(dim)
+				}
 			}
 			if k.strong {
 				// The track would clip a ring around it, and the one chosen is as

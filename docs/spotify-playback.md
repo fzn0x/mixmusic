@@ -59,7 +59,10 @@ How the match is made:
    - 45% for the title: the share of the words of the shorter title that
      the other has, once both are in lower case, without accents and
      punctuation, and without what names a release rather than the song,
-     as "(Remastered 2011)", "- Radio Edit" or "[Official Video]";
+     as "(Remastered 2011)", "- Radio Edit" or "[Official Video]". An
+     artist's name before or after " - " doesn't count against a video or
+     a matching artist's track, and English filler words ("in", "the",
+     "of", "and" and the like) don't count when a title has other words;
    - 35% for the artists: one of the track's artists is the result's, or
      its title names them, as uploads called "Artist - Song" do;
    - 20% for the length: within 2 seconds counts whole, within 5 seconds
@@ -71,12 +74,16 @@ How the match is made:
      track clean, or clean when Spotify marks it explicit: of an album's
      explicit and clean versions, the track gets its own.
 3. **The choice.** The best result plays when it scores 0.6 or more. One
-   that shares only half of the title's words, and whose length is more
-   than 5 seconds off, is another song and never plays, nor does one that
-   shares fewer, "Don't" being a word of its own that "Can't" isn't. Nor
-   does a song, or an official video, by another artist, whose title or
-   length isn't the track's either. An official video is its artist's, or
-   the artist's its title names, as "Artist - Song". Two names are one
+   that shares only half of the title's words, or half of its non-filler
+   words, and whose length is more than 5 seconds off, is another song
+   and never plays, nor does one that shares fewer, "Don't" being a word
+   of its own that "Can't" isn't. Nor does a much longer unrelated title
+   where the shorter shares less than half of its words, except for
+   bilingual or subtitled " - " segments, bracketed extras on one side,
+   and fan uploads within 5 seconds of the track's length. Nor does a
+   song, or an official video, by another artist, whose title or length
+   isn't the track's either. An official video is its artist's, or the
+   artist's its title names, as "Artist - Song". Two names are one
    artist's when they share more than half the words of the longer, or
    when one is a name the other credits with others, joined by "&", "+",
    a comma, "and", "feat.", "x", "with" or "vs.", as "Prince" of "Prince &

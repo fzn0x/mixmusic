@@ -128,6 +128,7 @@ func (s *shell) lyricsSourceRow(i int, order []settings.LyricsSource, on int) {
 		})).Label(locales.LyricsSourceRowLabel(text.name, state)).Focusable()
 	s.keepsClear(row)
 	row.Drag(lyricsSourceDrag{src.Key})
+	s.liftCopy(row)
 	row.OnDragging(func(on bool) {
 		dragged.Set(on)
 		s.dragged(on)

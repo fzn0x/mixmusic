@@ -139,7 +139,8 @@ const config = defineConfig({
     // WebKitGTK 6.0, which MyGo depends on, show the window and Google's
     // sign-in to YouTube Music. The tray icon needs no library: MyGo
     // serves it on D-Bus.
-    depends: ["libpulse0 | libasound2 | libasound2t64", "libsecret-1-0"],
+    // MyGo asks for GTK 4.6 alone, with which screen readers get nothing.
+    depends: ["libgtk-4-1 (>= 4.14)", "libpulse0 | libasound2 | libasound2t64", "libsecret-1-0"],
   },
   // iPhone and iPad (docs/architecture/phones.md). Each key that phones'
   // tasks need is here from the start, so that those changes keep out of

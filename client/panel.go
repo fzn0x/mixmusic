@@ -537,10 +537,9 @@ func (s *shell) queueNote(it player.Item, current bool) string {
 // them and its length as tail does, which screen readers read in its line's
 // name. On a phone or a tablet they are an upcoming entry's face (#1253): a
 // button that does tap, which plays the entry, or selects it while entries
-// are selected. The row drags at once under a
-// finger, so a swipe from it couldn't scroll the list; from its face it
-// does, as a swipe from a button does, and a finger held still on it lifts
-// the row to reorder it, as Android's lists do.
+// are selected. A swipe from it scrolls the list, as one from a button does,
+// and a finger held still on it lifts the row to reorder it, as Android's lists
+// do. Up to MyGo's beta.17 the row itself dragged at once under a finger.
 func (s *shell) queueWords(tap func(), it player.Item, current bool, lines, tail func()) {
 	words := func() {
 		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(2)).AccessHidden(true).Children(lines)

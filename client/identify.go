@@ -184,10 +184,7 @@ func (s *shell) identifySheet() {
 				s.identifiedCard(*t.Found, true)
 			case t.Err != nil:
 				problem := app.IdentifyErrorText(t.Err, t.Source)
-				s.errorAlert(ui.Text(problem).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger)), func() string {
-					s.identifyVer.Get()
-					return problem
-				})
+				errorAlert(ui.Text(problem).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger)))
 			}
 			ui.Text(locales.IdentifySends(app.IdentifyServiceName(key.Service))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		})

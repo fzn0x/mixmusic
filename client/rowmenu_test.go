@@ -129,7 +129,7 @@ func TestPhoneRowMenuHeldOpensOne(t *testing.T) {
 // window.
 func menusShown(tt *ui.Tester) int {
 	n := 0
-	if tt.Menu() != nil {
+	if tt.SystemMenu() != nil {
 		n++
 	}
 	for _, a := range tt.AccessAll() {

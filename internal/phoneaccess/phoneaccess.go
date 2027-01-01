@@ -3,16 +3,13 @@
 // window TalkBack goes, and has it go elsewhere (#1665), and on iPhones and
 // iPads, in swift/, where VoiceOver goes (#1666).
 //
-// MyGo gives TalkBack the window's elements as one flat list, none of which
-// scrolls, so that a swipe past the last one in view went on to the player
-// bar. The Kotlin goes once MyGo's lists scroll for TalkBack themselves
-// (egoist/mygo#4575).
-//
-// VoiceOver goes on to those past the edge, which nothing brought into view,
-// and took the page for what a finger touched in it. The Swift leaves the
-// scrolling by three fingers to MyGo from the release on that does it
-// (egoist/mygo#4574). It goes once MyGo also scrolls to a row of a list on a
-// page, and a touch finds what is on top.
+// Up to its beta.17, MyGo gave TalkBack the window's elements as one flat list,
+// none of which scrolls, so that a swipe past the last one in view went on to
+// the player bar (egoist/mygo#4575). VoiceOver went on to those past the edge,
+// which nothing brought into view, and took the page for what a finger touched
+// in it (egoist/mygo#4574). MyGo's beta.20 does all of it itself, but the touch
+// before iOS 18: the Swift leaves the scrolling by three fingers and the touch
+// to it. The Kotlin and the Swift go once each is tried on a device without them.
 //
 // MyGo's native modules are experimental: a release of MyGo may change what
 // it generates here, phoneaccess_native.go and the files named .mygo., which

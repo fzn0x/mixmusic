@@ -1,7 +1,9 @@
 package main
 
 import (
+	"fmt"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -91,6 +93,134 @@ func TestPhoneEditHomeScrollsOverCardsAndDragsByGrip(t *testing.T) {
 	}
 	if got := keysOf(homeKept(t, s)); len(got) < 3 || !slices.Equal(got[:3], []string{"youtube:title:Shelf 2", "youtube:title:Shelf 0", "youtube:title:Shelf 1"}) {
 		t.Errorf("settings.json keeps %q after grip drag", got)
+	}
+}
+
+// TestPhoneGripScrollsThePage holds a grip near the foot of Edit home: the page
+// scrolls under the finger, the row stays with it, and it goes to a place that
+// didn't show as the drag began. A drag the system takes away moves nothing.
+func TestPhoneGripScrollsThePage(t *testing.T) {
+	wasPhone := onPhone
+	onPhone = true
+	t.Cleanup(func() { onPhone = wasPhone })
+	s := newTestShell(t)
+	tt := testerOf(t, s, 390, 844)
+	s.loads["home:youtube"] = &loaded[[]media.Shelf]{done: true, value: shelves(16, 2)}
+	show(s, tt, "/")
+	openHomeEdit(t, s, tt, "Shelf 0", "Shelf 1", "Shelf 2")
+	const name = "Shelf 0, YouTube Music"
+	row, _ := tt.Find(name)
+	x, y, foot := row.X+22, row.Y+row.H/2, 844-ui.Untrack(s.footRoom)-8
+	drag := func() {
+		tt.FingerDown(pt(x, y))
+		for step := float32(1); step <= 8; step++ {
+			tt.FingerMove(pt(x, y+(foot-y)*step/8))
+			tt.Advance(16 * time.Millisecond)
+		}
+		for range 60 {
+			tt.Advance(16 * time.Millisecond)
+		}
+	}
+	drag()
+	scrolled := s.pageScrolled().Y()
+	if scrolled < 100 {
+		t.Fatalf("held near the foot of the page, it scrolled to %v", scrolled)
+	}
+	if at, ok := tt.Find(name); !ok || foot < at.Y || foot > at.Y+at.H {
+		t.Errorf("the finger is at %v, and the row it drags at %v", foot, at)
+	}
+	over := s.gripped().Peek().onto
+	if over == "" {
+		t.Fatal("the row is over none")
+	}
+	tt.FingerUp(pt(x, foot))
+	settle(tt)
+	drain(s)
+	tt.Frame()
+	if s.gripped().Peek() != (gripDrag{}) {
+		t.Errorf("let go of, %+v is dragged", s.gripped().Peek())
+	}
+	got := keysOf(homeKept(t, s))
+	at := slices.Index(got, "youtube:title:Shelf 0")
+	if at < 1 || got[at-1] != over {
+		t.Fatalf("dragged onto %q, settings.json keeps %q", over, got)
+	}
+	s.pageScrolled().ScrollTo(0, 0)
+	settle(tt)
+	row, _ = tt.Find("Shelf 1, YouTube Music")
+	y = row.Y + row.H/2
+	drag()
+	scrolled = s.pageScrolled().Y()
+	tt.FingerCancel()
+	settle(tt)
+	drain(s)
+	tt.Frame()
+	if now := keysOf(homeKept(t, s)); !slices.Equal(now, got) || s.gripped().Peek() != (gripDrag{}) {
+		t.Errorf("a drag taken away keeps %q, and drags %+v", now, s.gripped().Peek())
+	}
+	if at := s.pageScrolled().Y(); at != scrolled {
+		t.Errorf("a drag taken away scrolls the page from %v to %v", scrolled, at)
+	}
+}
+
+// TestPhoneGripPageMadeAgain has the page made again, as when a shelf loads,
+// while a grip is dragged and the page scrolled under it: another row's grip lies
+// where the finger went down then, and the finger goes on with the row it took.
+func TestPhoneGripPageMadeAgain(t *testing.T) {
+	wasPhone := onPhone
+	onPhone = true
+	t.Cleanup(func() { onPhone = wasPhone })
+	s := newTestShell(t)
+	tt := testerOf(t, s, 390, 844)
+	s.loads["home:youtube"] = &loaded[[]media.Shelf]{done: true, value: shelves(16, 2)}
+	show(s, tt, "/")
+	openHomeEdit(t, s, tt, "Shelf 0", "Shelf 1", "Shelf 2")
+	const name = "Shelf 0, YouTube Music"
+	row, _ := tt.Find(name)
+	x, y, foot := row.X+22, row.Y+row.H/2, 844-ui.Untrack(s.footRoom)-8
+	tt.FingerDown(pt(x, y))
+	for step := float32(1); step <= 8; step++ {
+		tt.FingerMove(pt(x, y+(foot-y)*step/8))
+		tt.Advance(16 * time.Millisecond)
+	}
+	for range 40 {
+		tt.Advance(16 * time.Millisecond)
+	}
+	if at := s.pageScrolled().Y(); at < 100 {
+		t.Fatalf("held near the foot of the page, it scrolled to %v", at)
+	}
+	s.touch()
+	tt.Frame()
+	tt.Advance(16 * time.Millisecond)
+	var up float32
+	for i := range 6 {
+		up = foot - float32(i+1)*20
+		tt.FingerMove(pt(x, up))
+		tt.Advance(16 * time.Millisecond)
+	}
+	if d := s.gripped().Peek(); d.key != "youtube:title:Shelf 0" || d.onto == "" {
+		t.Fatalf("the page made again, the finger drags %+v", d)
+	}
+	if at, ok := tt.Find(name); !ok || up < at.Y || up > at.Y+at.H {
+		t.Errorf("the finger is at %v, and the row it drags at %v", up, at)
+	}
+	over := s.gripped().Peek().onto
+	tt.FingerUp(pt(x, up))
+	settle(tt)
+	drain(s)
+	tt.Frame()
+	got := keysOf(homeKept(t, s))
+	at := slices.Index(got, "youtube:title:Shelf 0")
+	if at < 1 || got[at-1] != over {
+		t.Fatalf("dragged onto %q, settings.json keeps %q", over, got)
+	}
+	// The rest keeps its order.
+	rest := slices.Delete(slices.Clone(got), at, at+1)
+	rest = slices.DeleteFunc(rest, func(key string) bool { return !strings.HasPrefix(key, "youtube:title:Shelf ") })
+	for i, key := range rest {
+		if want := fmt.Sprintf("youtube:title:Shelf %d", i+1); key != want {
+			t.Fatalf("settings.json keeps %q: %s is at %d, not %s", got, key, i, want)
+		}
 	}
 }
 

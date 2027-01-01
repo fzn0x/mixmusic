@@ -68,10 +68,16 @@ func (r *talkBack) onlyHolds(a ui.AccessInfo) bool {
 }
 
 // shown are the elements it goes to, in order: those that show, and for VoiceOver
-// all there are, but for those that hold others without a name, which MyGo leaves
-// out.
+// all there are, but for those that hold others without a name, and the texts in
+// the cell of a table, which reads them itself: MyGo leaves both out.
 func (r *talkBack) shown() []ui.AccessInfo {
+	cells := map[uint64]bool{}
 	return slices.DeleteFunc(r.tt.AccessAll(), func(a ui.AccessInfo) bool {
+		if a.Role == ui.RoleCell && a.Name != "" {
+			cells[a.ID] = true
+		} else if a.Role == ui.RoleText && cells[a.ParentID] {
+			return true
+		}
 		switch a.Role {
 		case ui.RoleGroup, ui.RoleScroll, ui.RoleList, ui.RoleListBox, ui.RolePopup, ui.RoleMenu:
 			if a.Name == "" && a.Value == "" {

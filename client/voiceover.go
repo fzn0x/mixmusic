@@ -10,11 +10,11 @@ import (
 
 // statesInWords has the controls that turn on and off, and the parts of a
 // page that open and close, tell their state as their value, in words. On
-// iPhones and iPads MyGo gives VoiceOver a switch and a check box as plain
-// buttons, of which it says nothing while they are off, and not whether what
-// a header opens shows (egoist/mygo#4576). Android and computers read the
-// states themselves, and would say them twice. Once a MyGo release tells
-// VoiceOver, this file can go, and its callers with it. Tests set it.
+// iPhones and iPads MyGo gave VoiceOver, up to its beta.17, a switch and a check
+// box as plain buttons, of which it said nothing while they are off, and not
+// whether what a header opens shows (egoist/mygo#4576), which it tells from iOS
+// 18 on since. Android and computers read the states themselves, and would say
+// them twice. This file can go once VoiceOver is tried without it. Tests set it.
 var statesInWords = runtime.GOOS == "ios"
 
 // tellsOn has VoiceOver say whether e, a switch or a check box, is on.

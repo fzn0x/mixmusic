@@ -8,12 +8,11 @@ import (
 )
 
 // steadyReader has a seek bar tell screen readers where it is every
-// steadyEvery, and not as it moves. On iPhones and iPads MyGo tells VoiceOver
-// of a new layout with each change of what it reads, and gives it every
-// element again: a bar that follows the song did so four times a second, and
-// VoiceOver could lose its place (egoist/mygo#4577). Once a MyGo release tells
-// VoiceOver of the value alone, this can go, with what asks for it. Tests set
-// it.
+// steadyEvery, and not as it moves. On iPhones and iPads MyGo told VoiceOver,
+// up to its beta.17, of a new layout with each change of what it reads, and gave
+// it every element again: a bar that follows the song did so four times a second,
+// and VoiceOver could lose its place (egoist/mygo#4577). This can go, with what
+// asks for it, once VoiceOver is tried without it. Tests set it.
 var steadyReader = runtime.GOOS == "ios"
 
 // steadyEvery is the seconds of the song at whose multiples a bar tells its

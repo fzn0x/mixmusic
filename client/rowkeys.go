@@ -316,7 +316,15 @@ func (n *rowStops) reached(st *rowStop, i int) {
 	if came {
 		n.keyed = true
 		if to := n.entry(i); to != i {
-			n.c.Post(func() { n.goTo(to) })
+			// MyGo scrolls the page to the row it came to, after this: it goes
+			// back to where it was, for the row to go on to shows there.
+			back := func() {}
+			if n.own == nil {
+				sc := n.s.scrollOf(n.s.hereNow())
+				x, y := ui.Untrack(sc.X), ui.Untrack(sc.Y)
+				back = func() { sc.ScrollTo(x, y) }
+			}
+			n.c.Post(func() { back(); n.goTo(to) })
 			return
 		}
 		n.seeRow(st)

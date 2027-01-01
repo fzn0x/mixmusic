@@ -223,8 +223,8 @@ func (s *shell) phoneTabBar() {
 }
 
 // footTabs is that bar, with chosen its tab. It looks as MyGo's own,
-// mobile.BottomBar, and differs in what a phone's screen reader gets. MyGo
-// never tells Android which tab of its own bar is chosen (egoist/mygo#4616),
+// mobile.BottomBar, and differs in what a phone's screen reader gets. Up to
+// its beta.17 MyGo never told Android which tab of its own bar is chosen (egoist/mygo#4616),
 // and both systems stop at the bar as at a thing without a name. So the tabs
 // are buttons there, which do say that they are selected.
 func (s *shell) footTabs(chosen *ui.Signal[int]) ui.Element {

@@ -600,6 +600,37 @@ func TestNewKey(t *testing.T) {
 	}
 }
 
+// TestRestart ends a Soloist that failed to play for all who use it, without
+// counting it against the build, starts another for the next use, and leaves
+// that one running when the first is restarted once more.
+func TestRestart(t *testing.T) {
+	m, s := newManager(t)
+	s.has(`"one"`, fake{Version: "1", Built: daysOld(1)})
+	install(t, m)
+	a := use(t, m)
+	b := use(t, m)
+	a.Restart()
+	ended(t, b)
+	c := use(t, m)
+	defer c.Release()
+	if c.p == a.p {
+		t.Fatal("the restarted one is used again")
+	}
+	a.Restart()
+	a.Release()
+	b.Release()
+	select {
+	case <-c.Ended:
+		t.Error("restarting the one before ended the new one")
+	case <-time.After(200 * time.Millisecond):
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if st, _ := m.kept(); st.Current.Failures != 0 {
+		t.Errorf("a restart counts %d failures", st.Current.Failures)
+	}
+}
+
 // TestFailures drops a build that fails twice before a track played for the one
 // before, which Update leaves in place, whatever tag the dropped one has. No
 // key is ever told.

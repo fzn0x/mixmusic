@@ -107,6 +107,20 @@ func (m *Manager) Use(ctx context.Context) (_ *Session, err error) {
 // Release ends the need.
 func (s *Session) Release() { s.once.Do(s.m.release) }
 
+// Restart ends the session's Soloist, as it failed to play, whoever else
+// needs it, and returns once it ended: the next Use starts it anew. One that
+// took its place since stays. The session still ends with Release.
+func (s *Session) Restart() {
+	m := s.m
+	m.mu.Lock()
+	wait := func() {}
+	if m.proc == s.p {
+		wait = m.end(s.p)
+	}
+	m.mu.Unlock()
+	wait()
+}
+
 // Played tells that a track played: the build is a good one, which a crash
 // later doesn't change for the one before.
 func (s *Session) Played() {

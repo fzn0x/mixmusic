@@ -89,9 +89,9 @@ func soloistFailures(t *testing.T) <-chan error {
 // shorten has Soloist's waits take d.
 func shorten(t *testing.T, d time.Duration) {
 	t.Helper()
-	saved := soloistSounds
-	soloistSounds = d
-	t.Cleanup(func() { soloistSounds = saved })
+	sounds, restores := soloistSounds, soloistRestores
+	soloistSounds, soloistRestores = d, d
+	t.Cleanup(func() { soloistSounds, soloistRestores = sounds, restores })
 }
 
 // soloistPlaying answers Soloist's play of a track as Soloist does: taken, the track
@@ -213,9 +213,36 @@ func TestSoloistRelinked(t *testing.T) {
 	}
 }
 
+// TestSoloistSignsInAgain plays on a Soloist just started, which tells it has
+// no account until it signed in again with the one it keeps.
+func TestSoloistSignsInAgain(t *testing.T) {
+	a := fileApp(t, "")
+	f := soloisttest.New(t, []string{soloisttest.SignedOut}, soloistPlaying(""))
+	d := soloistOf(t, a, f)
+	done := make(chan struct{})
+	defer close(done)
+	go func() {
+		for {
+			select {
+			case <-done:
+				return
+			case <-time.After(300 * time.Millisecond):
+				f.Send(soloisttest.SignedIn)
+			}
+		}
+	}()
+	if err := d.Play(context.Background(), soloistTrack, 0); err != nil {
+		t.Fatal(err)
+	}
+	if got := f.Names(); !slices.Equal(got, []string{"set_volume", "play"}) {
+		t.Errorf("commands %q", got)
+	}
+}
+
 // TestSoloistRefuses tells why a track doesn't play on Soloist: nobody chose
 // it in a Spotify app yet, and it didn't start the track.
 func TestSoloistRefuses(t *testing.T) {
+	shorten(t, 300*time.Millisecond)
 	a := fileApp(t, "")
 	unpaired := soloisttest.New(t, []string{soloisttest.SignedOut}, nil)
 	d := soloistOf(t, a, unpaired)
@@ -228,7 +255,6 @@ func TestSoloistRefuses(t *testing.T) {
 	}
 	a.soloistPlay.Stop()
 
-	shorten(t, 300*time.Millisecond)
 	silent := soloisttest.New(t, []string{soloisttest.SignedIn}, nil)
 	d = soloistOf(t, a, silent)
 	if err := d.Play(context.Background(), soloistTrack, 0); err == nil || ErrorWords(err) != locales.SoloistDidntStart() {

@@ -36,6 +36,10 @@ var (
 	// track comes first. A track paused keeps it, as the player asks it
 	// what it plays all the while.
 	soloistLetGo = 10 * time.Second
+	// soloistRestores is how long Soloist, just connected to, may take to
+	// sign in again with the account it keeps: it tells it has none until
+	// then, about half a second after it starts.
+	soloistRestores = 5 * time.Second
 )
 
 // soloistTries is how many times a track is started on Soloist, which is
@@ -53,9 +57,9 @@ type soloistPlay struct {
 	// played tells that a track played with this use.
 	played bool
 	// used is when the player last used Soloist, and starting counts the
-	// tracks it starts there.
-	used     time.Time
-	starting int
+	// tracks it starts there; opened is when the connection to it opened.
+	used, opened time.Time
+	starting     int
 	// playing is the ID of the track it was last told to play, and started;
 	// failing that of the track that failed, fails times.
 	playing, failing string
@@ -102,7 +106,8 @@ func (s *soloistPlay) connected(ctx context.Context) (*soloist.Client, error) {
 		}
 		return nil, err
 	}
-	s.client, s.use, s.played, s.used = client, use, false, time.Now()
+	s.client, s.use, s.played = client, use, false
+	s.used, s.opened = time.Now(), time.Now()
 	go s.follow(client)
 	return client, nil
 }
@@ -371,7 +376,7 @@ func (d soloistDevice) Play(ctx context.Context, t media.Track, at time.Duration
 
 // playOn plays t on Soloist through c from at, and returns once it moves.
 func (d soloistDevice) playOn(ctx context.Context, c *soloist.Client, t media.Track, at time.Duration) error {
-	if !c.State().SignedIn {
+	if !d.s.signedIn(ctx, c) {
 		return unpaired()
 	}
 	if _, _, err := media.ParseID(t.ID); err != nil {
@@ -408,6 +413,31 @@ func (d soloistDevice) playOn(ctx context.Context, c *soloist.Client, t media.Tr
 		return c.Command(ctx, "seek", map[string]any{"position_ms": at.Milliseconds()})
 	}
 	return nil
+}
+
+// signedIn tells whether Soloist, through c, has a Spotify account to play
+// for. One that just started tells it has none while it signs in again with
+// the account it keeps, which it waits for, up to soloistRestores after the
+// connection opened.
+func (s *soloistPlay) signedIn(ctx context.Context, c *soloist.Client) bool {
+	s.mu.Lock()
+	until := s.opened.Add(soloistRestores)
+	s.mu.Unlock()
+	wait, cancel := context.WithDeadline(ctx, until)
+	defer cancel()
+	for {
+		changed := c.Changed()
+		if c.State().SignedIn {
+			return true
+		}
+		select {
+		case <-changed:
+		case <-c.Done():
+			return false
+		case <-wait.Done():
+			return false
+		}
+	}
 }
 
 // stopped is the error of a track Soloist stopped playing.

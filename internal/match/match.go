@@ -287,14 +287,15 @@ var dashSep = regexp.MustCompile(`\s+[-–—]\s+`)
 
 // tagRefines reports whether small is a shorter version tag whose words all
 // appear in big without adding another version word ("(Live)" inside
-// "(Live at Wembley Arena)", not "(Live)" inside "(Live Acoustic)").
+// "(Live at Wembley Arena)", not "(Live)" inside "(Live Acoustic)" or
+// "(Live Sessions)").
 func tagRefines(small, big string) bool {
 	sWords, bWords := words(small), words(big)
 	if len(sWords) == 0 || len(sWords) >= len(bWords) || allFiller(sWords) || !holds(bWords, sWords) {
 		return false
 	}
 	return !slices.ContainsFunc(bWords, func(w string) bool {
-		return !slices.Contains(sWords, w) && slices.Contains(versionWords, w)
+		return !slices.Contains(sWords, w) && (versionWord.MatchString(w) || slices.Contains(versionWords, w))
 	})
 }
 
@@ -441,7 +442,8 @@ func isVersionSuffix(s string) bool {
 	if len(ws) == 0 {
 		return true
 	}
-	if versionSuffixTerms[ws[0]] {
+	if len(ws) >= 2 && ((ws[0] == "live" && (ws[1] == "at" || ws[1] == "in" || ws[1] == "from")) ||
+		(ws[0] == "recorded" && (ws[1] == "at" || ws[1] == "in"))) {
 		return true
 	}
 	hasTerm := false
@@ -494,10 +496,11 @@ func countSubslice(haystack, needle []string) int {
 }
 
 // stripLongArtist removes leading or trailing credited artist names (and
-// trailing "by <artist>") from bWords for the longer-title guard when they
-// occur more times than in aWords, never removing loose individual words.
-func stripLongArtist(t, found media.Track, aWords, bWords []string, split func(string) []string, shared float64) []string {
-	if len(t.Artists) == 0 || (!found.Video && !credits(t, found)) {
+// trailing "by <artist>") from a video's bWords for the longer-title guard
+// when they occur more times than in aWords, never removing loose individual
+// words or trailing single-word names without "by".
+func stripLongArtist(t, found media.Track, aWords, bWords []string, split func(string) []string) []string {
+	if !found.Video || len(t.Artists) == 0 {
 		return bWords
 	}
 	seen := map[string]bool{}
@@ -534,7 +537,7 @@ func stripLongArtist(t, found media.Track, aWords, bWords []string, split func(s
 			case len(bWords) > len(aw)+1 && bWords[len(bWords)-len(aw)-1] == "by" && slices.Equal(bWords[len(bWords)-len(aw):], aw):
 				bWords = bWords[:len(bWords)-len(aw)-1]
 				changed = true
-			case found.Video && (len(aw) > 1 || shared > 0.5) && len(bWords) > len(aw) && slices.Equal(bWords[len(bWords)-len(aw):], aw):
+			case len(aw) > 1 && len(bWords) > len(aw) && slices.Equal(bWords[len(bWords)-len(aw):], aw):
 				bWords = bWords[:len(bWords)-len(aw)]
 				changed = true
 			}
@@ -627,7 +630,8 @@ func anotherSong(t, found media.Track) bool {
 	}
 	wA, wB := titlePairWords(aClean, bClean, aMain, bMain, words)
 	if similarity(wA, wB) < 0.5 {
-		return Score(t, found) < threshold
+		// title < 0.5 forces Score < 0.42 < threshold (0.6).
+		return true
 	}
 	pA, pB := titlePairWords(aClean, bClean, aMain, bMain, titleParts)
 	shared := titleMinSim(pA, pB)
@@ -646,7 +650,7 @@ func anotherSong(t, found media.Track) bool {
 		}
 	}
 	aLong := longSplit(aMain)
-	bLong := stripLongArtist(t, found, aLong, longSplit(bMain), longSplit, shared)
+	bLong := stripLongArtist(t, found, aLong, longSplit(bMain), longSplit)
 	long := max(longMinSim(longA, longB), longMinSim(aLong, bLong))
 	if long < 0.5 {
 		fanUpload := found.Video && found.VideoType == media.VideoUser
@@ -899,23 +903,39 @@ func durationScore(a, b int) float64 {
 
 // noise matches the parts of titles that name a release rather than the
 // song: "(Remastered 2011)", "- Radio Edit", "[Official Video]".
-var noise = regexp.MustCompile(`(?i)\s*([(\[][^)\]]*(remaster|version|edit|mono|stereo|deluxe|official|video|audio|lyrics?|visuali[sz]er|feat\.?|ft\.?|with )[^)\]]*[)\]]|\s[-–—]\s.*(remaster|version|edit|mono|stereo)\b.*$)`)
+var noise = regexp.MustCompile(`(?i)\s*([(\[][^)\]]*(remaster|version|edit|mono|stereo|deluxe|official|video|audio|lyrics?|visuali[sz]er|feat\.?|ft\.?|with )[^)\]]*[)\]]|\s[-–—]\s[^-–—]*(remaster|version|edit|mono|stereo)\b.*$)`)
+
+// unbracketedFeat matches "feat. Name", "ft. Name", or "featuring Name" up to
+// the next bracketed part or spaced dash or bar separator.
+var unbracketedFeat = regexp.MustCompile(`(?i)(?:^|\s+)(?:feat\.?|ft\.?|featuring)\s+[^\s(\[](?:[^\s(\[]|\s+[^\s(\[\-–—|])*`)
 
 // stripFeaturing removes unbracketed featured-artist credits within each
-// dash-separated segment so "Artist ft. Guest - Song" keeps "- Song".
+// dash-separated segment so "Artist ft. Guest - Song" keeps "- Song" and
+// "Song ft. Guest (Live)" keeps "(Live)".
 func stripFeaturing(s string) string {
 	locs := dashSep.FindAllStringIndex(s, -1)
 	if len(locs) == 0 {
-		return featuring.ReplaceAllString(s, "")
+		return strings.TrimSpace(unbracketedFeat.ReplaceAllString(s, ""))
 	}
 	var b strings.Builder
+	pendingSep := ""
 	start := 0
 	for _, loc := range locs {
-		b.WriteString(featuring.ReplaceAllString(s[start:loc[0]], ""))
-		b.WriteString(s[loc[0]:loc[1]])
+		if seg := strings.TrimSpace(unbracketedFeat.ReplaceAllString(s[start:loc[0]], "")); seg != "" {
+			if b.Len() > 0 {
+				b.WriteString(pendingSep)
+			}
+			b.WriteString(seg)
+		}
+		pendingSep = s[loc[0]:loc[1]]
 		start = loc[1]
 	}
-	b.WriteString(featuring.ReplaceAllString(s[start:], ""))
+	if seg := strings.TrimSpace(unbracketedFeat.ReplaceAllString(s[start:], "")); seg != "" {
+		if b.Len() > 0 {
+			b.WriteString(pendingSep)
+		}
+		b.WriteString(seg)
+	}
 	return b.String()
 }
 

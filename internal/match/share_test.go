@@ -584,6 +584,9 @@ func TestBestTitleWords(t *testing.T) {
 		{"short title in longer official title", "Artist", "Stay", "Stay With Me", 200000, 200000, media.VideoOfficial, false},
 		{"artist word not stripped loosely", "Bring Me The Horizon", "Stay", "Stay With Me", 200000, 200000, media.VideoOfficial, false},
 		{"single video word not stripped", "Band", "Stay", "Stay Video Games", 200000, 200000, media.VideoOfficial, false},
+		{"single-word artist not stripped from song", "Love", "Story", "Love Story Tonight", 200000, 200000, "", false},
+		{"trailing single-word artist not stripped from video", "Love", "Fall", "Fall In Love", 200000, 260000, media.VideoOfficial, false},
+		{"unbracketed feat keeps trailing slowed parenthetical", "Artist", "Track (Acoustic)", "Track ft. Guest (Slowed + Reverb)", 180000, 220000, "", false},
 		{"article title in longer official title", "Artist", "The End", "The End Of The World", 200000, 200000, media.VideoOfficial, false},
 		{"artist prefix matches words of unrelated song", "Bring Me The Horizon", "Bring Me To Life", "Bring Me The Horizon - Some Unrelated Song", 236000, 236000, media.VideoUser, false},
 		{"stripped artist prefix single shared word", "The Killers", "Read My Mind", "The Killers - Mind", 246000, 180000, "", false},
@@ -591,8 +594,12 @@ func TestBestTitleWords(t *testing.T) {
 		{"stripped trailing artist prefix on song", "The Killers", "Read My Mind", "Mind - The Killers", 246000, 180000, "", false},
 		{"self-titled artist different song", "Bad Company", "Bad Company", "Bad Company - Feel Like Makin' Love", 290000, 290000, "", false},
 		{"self-titled artist different song live", "Bad Company", "Bad Company", "Bad Company - Feel Like Makin' Love (Live)", 290000, 290000, "", false},
+		{"self-titled artist song starting with Live", "Bad Company", "Bad Company", "Bad Company - Live Forever", 290000, 230000, "", false},
+		{"self-titled artist song starting with From", "Bad Company", "Bad Company", "Bad Company - From Hell", 290000, 230000, "", false},
 		{"different version tags rejected", "Artist", "Stay (Acoustic)", "Stay (Live at Wembley Arena)", 200000, 200000, "", false},
 		{"refined tag with extra version word rejected", "Artist", "Stay (Live)", "Stay (Live Acoustic Remix Extended)", 200000, 200000, "", false},
+		{"refined tag with Sessions rejected", "Artist", "Stay (Live)", "Stay (Live Sessions at Wembley)", 200000, 200000, "", false},
+		{"refined tag with Mix rejected", "Artist", "Stay (Extended)", "Stay (Extended Late Club Mix)", 200000, 200000, "", false},
 		{"dash segment much longer apart", "Band", "Intro", "Intro - Some Much Longer Song", 60000, 240000, "", false},
 		{"dash segment part two apart", "Band", "The End", "The End - Pt. 2", 60000, 240000, "", false},
 		{"all-filler dash segment apart rejected", "BTS", "ON", "ON - From Movie", 246000, 255000, "", false},
@@ -616,6 +623,7 @@ func TestBestTitleWords(t *testing.T) {
 		{"refined live tag reversed", "Artist", "Stay (Live at Wembley Arena)", "Stay (Live)", 200000, 200000, "", true},
 		{"refined live tag with bonus tag", "Artist", "Stay (Live)", "Stay (Live at Wembley Arena) (Bonus Track)", 200000, 200000, "", true},
 		{"self-titled artist live suffix", "Bad Company", "Bad Company", "Bad Company - Live", 290000, 290000, "", true},
+		{"self-titled artist live at venue suffix", "Bad Company", "Bad Company", "Bad Company - Live at Wembley Arena", 290000, 290000, "", true},
 		{"self-titled artist live suffix en dash", "Bad Company", "Bad Company", "Bad Company – Live", 290000, 290000, "", true},
 		{"self-titled artist self-titled segment", "Bad Company", "Bad Company", "Bad Company - Bad Company", 290000, 290000, "", true},
 		{"all-filler title with live tag", "BTS", "ON", "ON (Live)", 246000, 246000, "", true},
@@ -671,6 +679,29 @@ func TestBestTitleWords(t *testing.T) {
 	}
 	if got, err := m.Match(context.Background(), bringMe); err != nil || got.ID != rightSong.ID {
 		t.Errorf("re-match = %q, %v", got.Title, err)
+	}
+	// Unbracketed featured credits stop before version tags and keep dash
+	// segments intact across hyphens, en dashes, and em dashes.
+	if got := CleanTitle("Song ft. Guest (Live)"); got != "Song (Live)" {
+		t.Errorf("CleanTitle(Song ft. Guest (Live)) = %q, want %q", got, "Song (Live)")
+	}
+	if got := CleanTitle("Track ft. Guest (Slowed + Reverb)"); got != "Track (Slowed + Reverb)" {
+		t.Errorf("CleanTitle(Track ft. Guest (Slowed + Reverb)) = %q, want %q", got, "Track (Slowed + Reverb)")
+	}
+	if tagRefines("(Live)", "(Live Sessions)") {
+		t.Error("tagRefines collapsed (Live Sessions) into (Live)")
+	}
+	if tagRefines("(Extended)", "(Extended Club Mix)") {
+		t.Error("tagRefines collapsed (Extended Club Mix) into (Extended)")
+	}
+	if got := CleanTitle("Song - feat. Guest"); got != "Song" {
+		t.Errorf("CleanTitle(Song - feat. Guest) = %q, want %q", got, "Song")
+	}
+	if got := CleanTitle("Daft Punk – One More Time – Radio Edit"); got != "Daft Punk – One More Time" {
+		t.Errorf("CleanTitle(en dash remaster) = %q, want %q", got, "Daft Punk – One More Time")
+	}
+	if got := VersionTitle("Bring Me The Horizon – in the dark – 2011 Remaster"); got != "Bring Me The Horizon – in the dark" {
+		t.Errorf("VersionTitle(en dash remaster) = %q, want %q", got, "Bring Me The Horizon – in the dark")
 	}
 	// An apostrophe-split match still rejects when only filler words overlap.
 	want := media.Track{ID: "sp:dont-in", Source: media.SourceSpotify, Title: "L'in", Artists: []media.Ref{{Name: "Band"}}, DurationMs: 180000}

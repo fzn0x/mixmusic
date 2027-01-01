@@ -68,7 +68,7 @@ How the match is made:
      as "Live". Extra bracketed tags and extra detail inside a matching
      version tag don't count against an all-filler title, and an exact
      dash-separated segment within 5 seconds of the track's known length
-     scores whole;
+     counts whole for the title;
    - 35% for the artists: one of the track's artists is the result's, or
      its title names them, as uploads called "Artist - Song" do;
    - 20% for the length: within 2 seconds counts whole, within 5 seconds
@@ -89,8 +89,8 @@ How the match is made:
    seconds of the track's known length, extra or refined bracketed tags on
    one side, upload labels and credited artist names on videos,
    and user-uploaded videos within 5 seconds of the track's known length.
-   A cached match whose score falls below 0.6 after artist stripping is
-   also dropped and searched again. Nor does a
+   A cached match whose title shares less than half of its words after
+   artist stripping is also dropped and searched again. Nor does a
    song, or an official video, by another artist, whose title or length
    isn't the track's either. An official video is its artist's, or the
    artist's its title names, as "Artist - Song". Two names are one

@@ -182,7 +182,7 @@ func (m *Matcher) Matched(t media.Track) (media.Track, bool) {
 }
 
 // known returns the match remembered of t, unless it is another song, or
-// another artist's, which MixMusic up to 0.5.15 took for it (#1576, #1751).
+// another artist's, which MixMusic up to 0.5.17 took for it (#1576, #1751, #1907).
 func (m *Matcher) known(t media.Track) (media.Track, bool) {
 	if m.Known == nil {
 		return media.Track{}, false
@@ -255,23 +255,408 @@ func Best(t media.Track, candidates []media.Item) (media.Track, bool) {
 // score.
 func another(t, found media.Track) bool { return anotherSong(t, found) || anotherArtist(t, found) }
 
-// anotherSong tells that found shares less than half the words of t's
-// title, or just half of them, and not its length: the artist's "Blind in
-// Love" for "Love Line", which its artist alone would have pass for it
-// (#1576). Score, which takes "Don't" for "don" and "t", has "Can't Give
-// Your Heart Away" share half of "Don't Give Up" (#1751).
-func anotherSong(t, found media.Track) bool {
-	a, b := titleParts(t.Title), titleParts(found.Title)
-	if strings.Join(a, "") == strings.Join(b, "") {
+// titleFiller are English articles, prepositions, conjunctions and basic
+// verbs that unrelated titles share ("in the dark" and "One Day The Only
+// Butterflies Left Will Be In Your Chest ..."), ignored when a title has
+// other words (#1907).
+var titleFiller = map[string]bool{
+	"a": true, "an": true, "the": true,
+	"and": true, "or": true,
+	"in": true, "on": true, "at": true, "to": true, "of": true,
+	"for": true, "by": true, "with": true, "from": true, "as": true,
+	"is": true, "be": true,
+}
+
+// titleOwnWords are the words of a title without English filler words,
+// unless it has no others.
+func titleOwnWords(ws []string) []string {
+	if own := slices.DeleteFunc(slices.Clone(ws), func(w string) bool { return titleFiller[w] }); len(own) > 0 {
+		return own
+	}
+	return ws
+}
+
+// allFiller reports whether ws is non-empty and holds only English filler
+// words.
+func allFiller(ws []string) bool {
+	return len(ws) > 0 && !slices.ContainsFunc(ws, func(w string) bool { return !titleFiller[w] })
+}
+
+// dashSep splits "A - B" segments separated by a hyphen, en dash, or em dash.
+var dashSep = regexp.MustCompile(`\s+[-–—]\s+`)
+
+// tagRefines reports whether small is a shorter version tag whose words all
+// appear in big without adding another version word ("(Live)" inside
+// "(Live at Wembley Arena)", not "(Live)" inside "(Live Acoustic)" or
+// "(Live Sessions)").
+func tagRefines(small, big string) bool {
+	sWords, bWords := words(small), words(big)
+	if len(sWords) == 0 || len(sWords) >= len(bWords) || allFiller(sWords) || !holds(bWords, sWords) {
 		return false
 	}
-	switch shared := similarity(a, b); {
+	return !slices.ContainsFunc(bWords, func(w string) bool {
+		return !slices.Contains(sWords, w) && (versionWord.MatchString(w) || slices.Contains(versionWords, w))
+	})
+}
+
+// simplifyBrackets drops extra bracketed tags from big and shortens tags that
+// refine a tag in small, returning false when small's tags cannot be matched
+// or simplifying would empty big.
+func simplifyBrackets(small, big string) (string, bool) {
+	sLocs := bracketed.FindAllStringIndex(small, -1)
+	bLocs := bracketed.FindAllStringIndex(big, -1)
+	if len(sLocs) > len(bLocs) {
+		return "", false
+	}
+	matched := make([]string, len(bLocs))
+	used := make([]bool, len(bLocs))
+	sMatched := make([]bool, len(sLocs))
+	for si, sl := range sLocs {
+		sTag := small[sl[0]:sl[1]]
+		sKey := normalize(sTag)
+		for bi, bl := range bLocs {
+			if !used[bi] && normalize(big[bl[0]:bl[1]]) == sKey {
+				used[bi], sMatched[si], matched[bi] = true, true, sTag
+				break
+			}
+		}
+	}
+	for si, sl := range sLocs {
+		if sMatched[si] {
+			continue
+		}
+		sTag := small[sl[0]:sl[1]]
+		for bi, bl := range bLocs {
+			if !used[bi] && tagRefines(sTag, big[bl[0]:bl[1]]) {
+				used[bi], sMatched[si], matched[bi] = true, true, sTag
+				break
+			}
+		}
+	}
+	if slices.Contains(sMatched, false) {
+		return "", false
+	}
+	var out strings.Builder
+	pos := 0
+	for bi, bl := range bLocs {
+		out.WriteString(big[pos:bl[0]])
+		if used[bi] {
+			bTag := big[bl[0]:bl[1]]
+			ws := bTag[:len(bTag)-len(strings.TrimLeftFunc(bTag, unicode.IsSpace))]
+			out.WriteString(ws)
+			out.WriteString(strings.TrimSpace(matched[bi]))
+		}
+		pos = bl[1]
+	}
+	out.WriteString(big[pos:])
+	res := out.String()
+	if strings.TrimSpace(res) == "" {
+		return big, false
+	}
+	return res, true
+}
+
+// dropExtraBrackets removes extra bracketed tags and shortens refined version
+// tags on the side whose brackets expand the other's, leaving a side untouched
+// if stripping would empty it.
+func dropExtraBrackets(a, b string) (string, string) {
+	if out, ok := simplifyBrackets(a, b); ok && out != b {
+		return a, out
+	}
+	if out, ok := simplifyBrackets(b, a); ok && out != a {
+		return out, b
+	}
+	return a, b
+}
+
+// titlePairWords returns the words to compare for aClean and bClean,
+// normalizing credited video artist prefixes before checking filler words and
+// stripping extra bracketed tags from the other side when one side holds only
+// filler words ("ON" vs "ON (Live)", BTS "ON" Official MV).
+func titlePairWords(t, found media.Track, aClean, bClean, aMain, bMain string, split func(string) []string) ([]string, []string) {
+	a := split(aClean)
+	b := stripLongArtist(t, found, a, split(bClean), split)
+	if allFiller(a) {
+		if m := stripLongArtist(t, found, a, split(bMain), split); len(m) > 0 {
+			b = m
+		}
+	} else if allFiller(b) {
+		if m := split(aMain); len(m) > 0 {
+			a = m
+		}
+	}
+	return a, b
+}
+
+// titleMinSim is the lower of the full-word and non-filler-word similarity.
+func titleMinSim(a, b []string) float64 {
+	return min(similarity(a, b), similarity(titleOwnWords(a), titleOwnWords(b)))
+}
+
+// longMinSim is the lower of the full-word and non-filler-word share of the
+// longer list.
+func longMinSim(a, b []string) float64 {
+	return min(longSimilarity(a, b), longSimilarity(titleOwnWords(a), titleOwnWords(b)))
+}
+
+// knownLengthsClose reports whether both durations are known and within ms.
+func knownLengthsClose(a, b media.Track, ms int) bool {
+	return a.DurationMs > 0 && b.DurationMs > 0 && apart(a, b) <= ms
+}
+
+// versionSuffixTerms are words that mark a version or upload suffix after a
+// dash, used to avoid stripping a self-titled song name ("Bad Company - Live").
+var versionSuffixTerms = map[string]bool{
+	"live": true, "acoustic": true, "remix": true, "mix": true, "demo": true,
+	"unplugged": true, "instrumental": true, "karaoke": true, "cover": true,
+	"extended": true, "orchestral": true, "piano": true, "slowed": true,
+	"sped": true, "speed": true, "nightcore": true, "acapella": true,
+	"cappella": true, "reprise": true, "rework": true, "bootleg": true,
+	"symphonic": true, "stripped": true, "session": true, "sessions": true,
+	"edit": true, "version": true, "ver": true, "remaster": true,
+	"remastered": true, "mono": true, "stereo": true, "radio": true,
+	"single": true, "album": true, "explicit": true, "clean": true,
+	"bonus": true, "from": true, "official": true, "audio": true,
+	"video": true, "lyric": true, "lyrics": true, "visualizer": true,
+	"visualiser": true, "mv": true,
+}
+
+func allDigits(s string) bool {
+	if s == "" {
+		return false
+	}
+	for i := range len(s) {
+		if s[i] < '0' || s[i] > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+// isVersionSuffix reports whether s describes a version or release suffix
+// rather than another song title.
+func isVersionSuffix(s string) bool {
+	core := strings.TrimSpace(bracketed.ReplaceAllString(s, ""))
+	if core == "" {
+		return true
+	}
+	ws := words(core)
+	if len(ws) == 0 {
+		return true
+	}
+	if len(ws) >= 2 && ((ws[0] == "live" && (ws[1] == "at" || ws[1] == "in" || ws[1] == "from")) ||
+		(ws[0] == "recorded" && (ws[1] == "at" || ws[1] == "in"))) {
+		return true
+	}
+	hasTerm := false
+	for _, w := range ws {
+		switch {
+		case versionSuffixTerms[w]:
+			hasTerm = true
+		case titleFiller[w] || allDigits(w):
+		default:
+			return false
+		}
+	}
+	return hasTerm
+}
+
+// uploadLabel matches unbracketed upload metadata on videos, such as
+// "Official Music Video", "Lyric Video", "M/V", or "MV".
+var uploadLabel = regexp.MustCompile(`(?i)\b(?:official\s+(?:music\s+|lyric[s]?\s+|live\s+|performance\s+|hd\s+|4k\s+)?(?:video|audio|visuali[sz]er|lyrics?|m/v|mv)|(?:music|lyric[s]?|performance)\s+video|visuali[sz]er|m/v|mv)(?:\s+(?:hd|4k|hq))?\b`)
+
+// stripUploadLabels removes unbracketed upload labels from s unless ref
+// already holds all words of the label, leaving s untouched if emptying it.
+func stripUploadLabels(ref, s string) string {
+	refWords := words(ref)
+	out := uploadLabel.ReplaceAllStringFunc(s, func(m string) string {
+		if holds(refWords, words(m)) {
+			return m
+		}
+		return ""
+	})
+	if strings.TrimSpace(out) != "" {
+		return out
+	}
+	return s
+}
+
+func countSubslice(haystack, needle []string) int {
+	if len(needle) == 0 || len(needle) > len(haystack) {
+		return 0
+	}
+	n := 0
+	for i := 0; i <= len(haystack)-len(needle); {
+		if slices.Equal(haystack[i:i+len(needle)], needle) {
+			n++
+			i += len(needle)
+		} else {
+			i++
+		}
+	}
+	return n
+}
+
+// stripLongArtist removes leading or trailing credited artist names (and
+// trailing "by <artist>") from a video's bWords for the longer-title guard
+// when they occur more times than in aWords, never removing loose individual
+// words or trailing single-word names without "by".
+func stripLongArtist(t, found media.Track, aWords, bWords []string, split func(string) []string) []string {
+	if !found.Video || len(t.Artists) == 0 {
+		return bWords
+	}
+	seen := map[string]bool{}
+	var names [][]string
+	add := func(s string) {
+		ws := split(s)
+		if len(ws) == 0 {
+			return
+		}
+		key := strings.Join(ws, "\x00")
+		if seen[key] {
+			return
+		}
+		seen[key] = true
+		names = append(names, ws)
+	}
+	for _, a := range t.Artists {
+		add(a.Name)
+		for _, part := range creditedNames(a.Name) {
+			add(part)
+		}
+	}
+	slices.SortFunc(names, func(x, y []string) int { return len(y) - len(x) })
+	for {
+		changed := false
+		for _, aw := range names {
+			if countSubslice(bWords, aw) <= countSubslice(aWords, aw) {
+				continue
+			}
+			switch {
+			case len(bWords) > len(aw) && slices.Equal(bWords[:len(aw)], aw):
+				bWords = bWords[len(aw):]
+				changed = true
+			case len(bWords) > len(aw)+1 && bWords[len(bWords)-len(aw)-1] == "by" && slices.Equal(bWords[len(bWords)-len(aw):], aw):
+				bWords = bWords[:len(bWords)-len(aw)-1]
+				changed = true
+			case len(aw) > 1 && len(bWords) > len(aw) && slices.Equal(bWords[len(bWords)-len(aw):], aw):
+				bWords = bWords[:len(bWords)-len(aw)]
+				changed = true
+			}
+			if changed {
+				break
+			}
+		}
+		if !changed {
+			return bWords
+		}
+	}
+}
+
+// stripArtist drops a leading or trailing dash-separated segment from title
+// when it names one of t's artists, for videos and tracks credited to them,
+// keeping a self-titled segment before or after a version suffix.
+func stripArtist(t, found media.Track, title string) string {
+	if len(t.Artists) == 0 || (!found.Video && !credits(t, found)) {
+		return title
+	}
+	parts := dashSep.Split(title, -1)
+	if len(parts) < 2 {
+		return title
+	}
+	wantKey := strings.Join(titleParts(t.Title), "")
+	sameAsTitle := func(seg string) bool {
+		return wantKey != "" && strings.Join(titleParts(seg), "") == wantKey
+	}
+	namesArtist := func(seg string) bool {
+		return slices.ContainsFunc(t.Artists, func(a media.Ref) bool { return sameName(seg, a.Name) })
+	}
+	if namesArtist(parts[0]) && !(sameAsTitle(parts[0]) && isVersionSuffix(strings.Join(parts[1:], " - "))) {
+		parts = parts[1:]
+	}
+	if len(parts) > 1 && namesArtist(parts[len(parts)-1]) && !(sameAsTitle(parts[len(parts)-1]) && isVersionSuffix(strings.Join(parts[:len(parts)-1], " - "))) {
+		parts = parts[:len(parts)-1]
+	}
+	if joined := strings.Join(parts, " - "); strings.TrimSpace(joined) != "" {
+		return joined
+	}
+	return title
+}
+
+// hasExactSegment reports whether any dash-separated segment of title has the
+// exact same titleParts as parts, keeping bilingual and subtitled titles intact.
+func hasExactSegment(parts []string, title string) bool {
+	segs := dashSep.Split(title, -1)
+	if len(segs) < 2 {
+		return false
+	}
+	want := strings.Join(parts, "")
+	return slices.ContainsFunc(segs, func(seg string) bool {
+		return strings.Join(titleParts(seg), "") == want
+	})
+}
+
+// longSimilarity is the share of the words of the longer list that the other
+// has.
+func longSimilarity(a, b []string) float64 {
+	if len(a) == 0 || len(b) == 0 {
+		return 0
+	}
+	return float64(sharedWords(a, b)) / float64(max(len(a), len(b)))
+}
+
+// anotherSong tells that found shares less than half the words of t's
+// title (taking the lower of full-word and non-filler-word overlap), or just
+// half of them and not its length: the artist's "Blind in Love" for "Love
+// Line" (#1576), or "One Day The Only Butterflies Left Will Be In Your
+// Chest ..." for "in the dark" (#1907). Score, which takes "Don't" for
+// "don" and "t", has "Can't Give Your Heart Away" share half of "Don't Give
+// Up" (#1751). A much longer unrelated title is refused too, except for
+// bilingual or subtitled dash-separated segments with known lengths within 5
+// seconds, extra or refined bracketed tags on one side, upload metadata and
+// credited artist names on videos, and user-uploaded videos with known lengths
+// within 5 seconds.
+func anotherSong(t, found media.Track) bool {
+	aClean := CleanTitle(t.Title)
+	bClean := stripArtist(t, found, CleanTitle(found.Title))
+	aMain, bMain := dropExtraBrackets(aClean, bClean)
+	if found.Video {
+		bMain = stripUploadLabels(aMain, bMain)
+	}
+	a, b := titleParts(aClean), titleParts(bClean)
+	if len(a) == 0 || len(b) == 0 || strings.Join(a, "") == strings.Join(b, "") {
+		return false
+	}
+	if knownLengthsClose(t, found, 5000) && (hasExactSegment(a, bClean) || hasExactSegment(b, aClean)) {
+		return false
+	}
+	wA, wB := titlePairWords(t, found, aClean, bClean, aMain, bMain, words)
+	if similarity(wA, wB) < 0.5 {
+		// title < 0.5 forces Score < 0.42 < threshold (0.6).
+		return true
+	}
+	pA, pB := titlePairWords(t, found, aClean, bClean, aMain, bMain, titleParts)
+	shared := titleMinSim(pA, pB)
+	longA, longB, longSplit := pA, pB, titleParts
+	switch {
 	case shared < 0.5:
 		// A title translated shares no word, not even for Score. The
 		// artist's own of the same length is "Italiano" for "L'Italiano".
-		return similarity(words(CleanTitle(t.Title)), words(CleanTitle(found.Title))) >= 0.5 && !(credits(t, found) && apart(t, found) <= 2000)
+		if !(titleMinSim(wA, wB) >= 0.5 && credits(t, found) && apart(t, found) <= 2000) {
+			return true
+		}
+		longA, longB, longSplit = wA, wB, words
 	case shared == 0.5:
-		return apart(t, found) > 5000
+		if apart(t, found) > 5000 {
+			return true
+		}
+	}
+	aLong := longSplit(aMain)
+	bLong := stripLongArtist(t, found, aLong, longSplit(bMain), longSplit)
+	long := max(longMinSim(longA, longB), longMinSim(aLong, bLong))
+	if long < 0.5 {
+		fanUpload := found.Video && found.VideoType == media.VideoUser
+		return !fanUpload || !knownLengthsClose(t, found, 5000)
 	}
 	return false
 }
@@ -439,10 +824,23 @@ func titleParts(title string) []string { return words(apostrophes.Replace(CleanT
 var apostrophes = strings.NewReplacer("'", "", "’", "")
 
 // Score rates how likely candidate is the recording of t, from 0 to 1, by
-// their titles, artists and durations, whether candidate is a song, and
-// whether it is marked explicit as t is.
+// their titles (using the lower of full-word and non-filler-word overlap),
+// artists and durations, whether candidate is a song, and whether it is
+// marked explicit as t is.
 func Score(t, candidate media.Track) float64 {
-	title := similarity(words(CleanTitle(t.Title)), words(CleanTitle(candidate.Title)))
+	aClean := CleanTitle(t.Title)
+	bClean := stripArtist(t, candidate, CleanTitle(candidate.Title))
+	aMain, bMain := dropExtraBrackets(aClean, bClean)
+	if candidate.Video {
+		bMain = stripUploadLabels(aMain, bMain)
+	}
+	wA, wB := titlePairWords(t, candidate, aClean, bClean, aMain, bMain, words)
+	title := titleMinSim(wA, wB)
+	aParts, bParts := titleParts(aClean), titleParts(bClean)
+	if len(aParts) > 0 && len(bParts) > 0 && knownLengthsClose(t, candidate, 5000) &&
+		(hasExactSegment(aParts, bClean) || hasExactSegment(bParts, aClean)) {
+		title = 1
+	}
 	artist := artistScore(t.Artists, candidate)
 	duration := durationScore(t.DurationMs, candidate.DurationMs)
 	score := 0.45*title + 0.35*artist + 0.2*duration
@@ -505,13 +903,81 @@ func durationScore(a, b int) float64 {
 	return 0
 }
 
-// noise matches the parts of titles that name a release rather than the
-// song: "(Remastered 2011)", "- Radio Edit", "[Official Video]".
-var noise = regexp.MustCompile(`(?i)\s*([(\[][^)\]]*(remaster|version|edit|mono|stereo|deluxe|official|video|audio|lyrics?|visuali[sz]er|feat\.?|ft\.?|with )[^)\]]*[)\]]|\s-\s.*(remaster|version|edit|mono|stereo)\b.*$)`)
+// bracketNoise matches bracketed parts of titles that name a release rather
+// than the song: "(Remastered 2011)", "[Official Video]".
+var bracketNoise = regexp.MustCompile(`(?i)\s*[(\[][^)\]]*(remaster|version|edit|mono|stereo|deluxe|official|video|audio|lyrics?|visuali[sz]er|feat\.?|ft\.?|with )[^)\]]*[)\]]`)
+
+// dashRelease matches release keywords inside a spaced dash segment:
+// "- 2011 Remaster", "- 24-Bit Remaster", "- Radio Edit".
+var dashRelease = regexp.MustCompile(`(?i)(remaster|version|edit|mono|stereo)\b`)
+
+func stripRelease(s string, keepVersion bool) string {
+	if keepVersion {
+		s = bracketNoise.ReplaceAllStringFunc(s, func(part string) string {
+			if versionWord.MatchString(part) && !releaseWord.MatchString(part) {
+				return part
+			}
+			return ""
+		})
+	} else {
+		s = bracketNoise.ReplaceAllString(s, "")
+	}
+	locs := dashSep.FindAllStringIndex(s, -1)
+	for i, loc := range locs {
+		end := len(s)
+		if i+1 < len(locs) {
+			end = locs[i+1][0]
+		}
+		seg := s[loc[1]:end]
+		if !dashRelease.MatchString(seg) {
+			continue
+		}
+		if keepVersion && versionWord.MatchString(seg) && !releaseWord.MatchString(seg) {
+			continue
+		}
+		return s[:loc[0]]
+	}
+	return s
+}
+
+// unbracketedFeat matches "feat. Name", "ft. Name", or "featuring Name"
+// following a title or artist name, up to the next bracketed part or spaced
+// dash or bar separator.
+var unbracketedFeat = regexp.MustCompile(`(?i)\s+(?:feat\.?|ft\.?|featuring)\s+[^\s(\[](?:[^\s(\[]|\s+[^\s(\[\-–—|])*`)
+
+// stripFeaturing removes unbracketed featured-artist credits within each
+// dash-separated segment so "Artist ft. Guest - Song" keeps "- Song" and
+// "Song ft. Guest (Live)" keeps "(Live)", without erasing a title or segment.
+func stripFeaturing(s string) string {
+	locs := dashSep.FindAllStringIndex(s, -1)
+	if len(locs) == 0 {
+		if out := unbracketedFeat.ReplaceAllString(s, ""); strings.TrimSpace(out) != "" {
+			return out
+		}
+		return s
+	}
+	var b strings.Builder
+	start := 0
+	for _, loc := range locs {
+		seg := s[start:loc[0]]
+		if out := unbracketedFeat.ReplaceAllString(seg, ""); strings.TrimSpace(out) != "" {
+			seg = out
+		}
+		b.WriteString(seg)
+		b.WriteString(s[loc[0]:loc[1]])
+		start = loc[1]
+	}
+	seg := s[start:]
+	if out := unbracketedFeat.ReplaceAllString(seg, ""); strings.TrimSpace(out) != "" {
+		seg = out
+	}
+	b.WriteString(seg)
+	return b.String()
+}
 
 // CleanTitle removes from a title what names the release rather than the
-// song, such as "(Remastered 2011)" or "[Official Video]".
-func CleanTitle(s string) string { return noise.ReplaceAllString(s, "") }
+// song, such as "(Remastered 2011)", "[Official Video]", or "ft. Guest".
+func CleanTitle(s string) string { return stripFeaturing(stripRelease(s, false)) }
 
 // versionWord matches the words that name another version of a song, whose
 // words are timed differently: "(Acoustic Version)", "- Live", "(Sped Up)".
@@ -525,14 +991,7 @@ var releaseWord = regexp.MustCompile(`(?i)(remaster|official|video|audio|lyrics?
 // VersionTitle is CleanTitle that keeps the words that name another
 // version of the song, "(Acoustic Version)" or "- Live", which a lyrics
 // source needs to give the lyrics of that version.
-func VersionTitle(s string) string {
-	return strings.TrimSpace(noise.ReplaceAllStringFunc(s, func(part string) string {
-		if versionWord.MatchString(part) && !releaseWord.MatchString(part) {
-			return part
-		}
-		return ""
-	}))
-}
+func VersionTitle(s string) string { return strings.TrimSpace(stripRelease(s, true)) }
 
 // normalize lowercases s, strips its accents and punctuation, and
 // collapses its spaces.

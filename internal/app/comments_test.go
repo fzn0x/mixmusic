@@ -25,7 +25,9 @@ func TestCommentsVideo(t *testing.T) {
 			t.Errorf("the video of %s = %q, want %q", tc.t.ID, got, tc.want)
 		}
 	}
-	if err := a.matcher.Known.Set(map[string]media.Track{"spotify:1": ytTrack("bbbbbbbbbbb")}); err != nil {
+	matched := ytTrack("bbbbbbbbbbb")
+	matched.Title = "Matched"
+	if err := a.matcher.Known.Set(map[string]media.Track{"spotify:1": matched}); err != nil {
 		t.Fatal(err)
 	}
 	if got := c.CommentsVideo(spotify); got != "bbbbbbbbbbb" {

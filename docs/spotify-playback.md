@@ -56,10 +56,19 @@ How the match is made:
    clean track whose closest song is explicit looks among the videos
    too, and takes a clean one that is close enough over the explicit song.
 2. **The score.** Each result scores from 0 to 1:
-   - 45% for the title: the share of the words of the shorter title that
-     the other has, once both are in lower case, without accents and
-     punctuation, and without what names a release rather than the song,
-     as "(Remastered 2011)", "- Radio Edit" or "[Official Video]";
+   - 45% for the title: the lower of the share of the words of the shorter
+     title, and of its words other than English filler ("in", "the", "of",
+     "and" and the like), that the other has, once both are in lower case,
+     without accents and punctuation, and without what names a release
+     rather than the song, as "(Remastered 2011)", "- Radio Edit" or
+     "[Official Video]", or an unbracketed featured artist such as
+     "ft. Guest". An artist's name before or after a spaced hyphen, en dash,
+     or em dash doesn't count against a video or a matching artist's track,
+     unless it is a self-titled song before or after a version suffix such
+     as "Live". Extra bracketed tags and extra detail inside a matching
+     version tag don't count against an all-filler title, and an exact
+     dash-separated segment within 5 seconds of the track's known length
+     counts whole for the title;
    - 35% for the artists: one of the track's artists is the result's, or
      its title names them, as uploads called "Artist - Song" do;
    - 20% for the length: within 2 seconds counts whole, within 5 seconds
@@ -71,12 +80,20 @@ How the match is made:
      track clean, or clean when Spotify marks it explicit: of an album's
      explicit and clean versions, the track gets its own.
 3. **The choice.** The best result plays when it scores 0.6 or more. One
-   that shares only half of the title's words, and whose length is more
-   than 5 seconds off, is another song and never plays, nor does one that
-   shares fewer, "Don't" being a word of its own that "Can't" isn't. Nor
-   does a song, or an official video, by another artist, whose title or
-   length isn't the track's either. An official video is its artist's, or
-   the artist's its title names, as "Artist - Song". Two names are one
+   that shares only half of the title's words, or half of its non-filler
+   words, and whose length is more than 5 seconds off, is another song
+   and never plays, nor does one that shares fewer, "Don't" being a word
+   of its own that "Can't" isn't. Nor does a much longer unrelated title
+   where the shorter shares less than half of its words or non-filler
+   words, except for bilingual or subtitled dash-separated segments within 5
+   seconds of the track's known length, extra or refined bracketed tags on
+   one side, upload labels and credited artist names on videos,
+   and user-uploaded videos within 5 seconds of the track's known length.
+   A cached match whose title shares less than half of its words after
+   artist stripping is also dropped and searched again. Nor does a
+   song, or an official video, by another artist, whose title or length
+   isn't the track's either. An official video is its artist's, or the
+   artist's its title names, as "Artist - Song". Two names are one
    artist's when they share more than half the words of the longer, or
    when one is a name the other credits with others, joined by "&", "+",
    a comma, "and", "feat.", "x", "with" or "vs.", as "Prince" of "Prince &

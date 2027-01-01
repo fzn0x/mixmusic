@@ -347,7 +347,7 @@ func TestMarksFollowTheConnection(t *testing.T) {
 	seaside := seasideSource()
 	song := media.ID(seaside.Source(), "t1")
 	s := newTestShellOf(t, func(o *app.Options) {
-		found, err := json.Marshal(map[string]media.Track{song: {ID: "yt:ccccccccccc", Source: media.SourceYouTube, Title: "Cached"}})
+		found, err := json.Marshal(map[string]media.Track{song: {ID: "yt:ccccccccccc", Source: media.SourceYouTube, Title: "Theirs"}})
 		if err != nil {
 			t.Fatal(err)
 		}

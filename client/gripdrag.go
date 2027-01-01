@@ -125,9 +125,6 @@ func (s *shell) gripRow(a arrangement, key string, row ui.Element, line func(d a
 	scroll = func(h *gripHold) {
 		h.stop()
 		h.stop = func() {}
-		if s.hereNow() != page {
-			return
-		}
 		if by := s.gripScroll(h.at); by != 0 {
 			sc := s.scrollOf(s.hereNow())
 			was := ui.Untrack(sc.Y)
@@ -138,20 +135,13 @@ func (s *shell) gripRow(a arrangement, key string, row ui.Element, line func(d a
 			}
 		}
 	}
-	// rest puts the row dragged back in its place.
-	rest := func(h *gripHold) {
-		h.stop()
-		h.stop = func() {}
-		g.moved.Set(0)
-		now.Set(gripDrag{})
-	}
 	ui.OnCleanup(func() {
 		if g.rows[at(me)] == row { // the row made in its place may have come already
 			delete(g.rows, at(me))
 		}
 		if h := g.hold; h != nil && h.on == row {
 			h.lost = true
-			rest(h)
+			g.rest(h)
 		}
 	})
 	return func(ev ui.PointerEvent) {
@@ -173,11 +163,6 @@ func (s *shell) gripRow(a arrangement, key string, row ui.Element, line func(d a
 			if h == nil || h.on != row || h.lost || fingerAway(ev) {
 				return
 			}
-			if s.hereNow() != page { // left meanwhile, by a key or a link
-				rest(h)
-				g.hold = nil
-				return
-			}
 			h.at = ev.Window.Y
 			if !h.going && max(h.at-h.from.Y, h.from.Y-h.at) < 4 {
 				return // no more than a tap wavers
@@ -190,12 +175,30 @@ func (s *shell) gripRow(a arrangement, key string, row ui.Element, line func(d a
 				return
 			}
 			d := now.Peek()
-			rest(h)
+			g.rest(h)
 			g.hold = nil
-			if ev.Kind == ui.PointerRelease && d.arrangeDrag == h.drag && d.onto != "" && s.hereNow() == page {
+			if ev.Kind == ui.PointerRelease && d.arrangeDrag == h.drag && d.onto != "" {
 				s.arrangeMoved(a, h.drag.key, d.onto)
 			}
 		}
+	}
+}
+
+// rest puts the row that h drags back in its place, and stops the page.
+func (g *grips) rest(h *gripHold) {
+	h.stop()
+	h.stop = func() {}
+	g.moved.Set(0)
+	g.now.Set(gripDrag{})
+}
+
+// gripLeft ends the drag of a grip as its page is left, by a key or a link: the
+// finger still down drags nothing any more, back on that page either.
+func (s *shell) gripLeft() {
+	g := &s.home.grips
+	if h := g.hold; h != nil {
+		g.hold = nil
+		g.rest(h)
 	}
 }
 

@@ -310,26 +310,45 @@ func TestPhoneGripLostDrag(t *testing.T) {
 	settle(tt)
 }
 
-// TestPhoneGripPageLeft leaves the page while a grip is dragged: the finger goes
-// on to scroll nothing of the next page, and moves no shelf.
+// TestPhoneGripPageLeft leaves the page while a grip is dragged, near the page's
+// foot, which scrolls it, and in its middle: the finger goes on to scroll nothing
+// of the next page, and moves no shelf, there or once back.
 func TestPhoneGripPageLeft(t *testing.T) {
-	s, tt, dragBy := gripTester(t)
-	row, _ := tt.Find("Shelf 0, YouTube Music")
-	foot := 844 - ui.Untrack(s.footRoom) - 8
-	x, at := dragBy("Shelf 0", foot-row.Y-row.H/2)
-	show(s, tt, "/settings/appearance")
-	for i := range 20 {
-		tt.FingerMove(pt(x, at-float32(i%2)))
-		tt.Advance(16 * time.Millisecond)
-	}
-	if y := s.pageScrolled().Y(); y != 0 || s.gripped().Peek() != (gripDrag{}) {
-		t.Errorf("the page after is scrolled to %v, and %+v dragged", y, s.gripped().Peek())
-	}
-	tt.FingerUp(pt(x, at))
-	settle(tt)
-	drain(s)
-	if got := keysOf(homeKept(t, s)); len(got) != 0 {
-		t.Errorf("settings.json keeps %q", got)
+	for _, foot := range []bool{true, false} {
+		for _, back := range []bool{false, true} {
+			t.Run(fmt.Sprintf("foot %v, back %v", foot, back), func(t *testing.T) {
+				s, tt, dragBy := gripTester(t)
+				by := float32(130)
+				if foot {
+					row, _ := tt.Find("Shelf 0, YouTube Music")
+					by = 844 - ui.Untrack(s.footRoom) - 8 - row.Y - row.H/2
+				}
+				x, at := dragBy("Shelf 0", by)
+				if s.gripped().Peek().onto == "" {
+					t.Fatal("the grip drags nothing")
+				}
+				show(s, tt, "/settings/appearance")
+				if back { // with the finger still
+					s.router.Back()
+					drain(s)
+					settle(tt)
+				} else {
+					for i := range 20 {
+						tt.FingerMove(pt(x, at-float32(i%2)))
+						tt.Advance(16 * time.Millisecond)
+					}
+				}
+				if y := s.pageScrolled().Y(); !back && y != 0 || s.gripped().Peek() != (gripDrag{}) {
+					t.Errorf("the page after is scrolled to %v, and %+v dragged", y, s.gripped().Peek())
+				}
+				tt.FingerUp(pt(x, at))
+				settle(tt)
+				drain(s)
+				if got := keysOf(homeKept(t, s)); len(got) != 0 {
+					t.Errorf("settings.json keeps %q", got)
+				}
+			})
+		}
 	}
 }
 

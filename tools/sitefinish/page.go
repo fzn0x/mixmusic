@@ -1,10 +1,12 @@
 package main
 
-// Each language's landing page, made from the English one Zola built: its
-// words translated, its lang (and dir, read right to left), its relative
-// addresses a folder up, its canonical address and Open Graph locale, the
-// alternates search engines read (hreflang), the language menus filled,
-// and its structured data in its language.
+// Each language's pages, made from the English ones Zola built (the landing
+// page and the Themes pages, at their paths under the root): their words
+// translated, their lang (and dir, read right to left), their relative
+// addresses a folder up, their links to the site's other translated pages to
+// those of their language, their canonical address and Open Graph locale,
+// the alternates search engines read (hreflang), the language menus filled,
+// and their structured data in their language.
 
 import (
 	"bytes"
@@ -110,21 +112,23 @@ func relative(u string) bool {
 		!strings.Contains(u, ":")
 }
 
-// up moves the relative addresses of n a folder up, as the pages of the
-// languages are a folder down: "assets/icon.png" is "../assets/icon.png".
-func up(n *html.Node) {
+// up has the relative addresses of n start with prefix, the way from a
+// language's copy of a page to its English one's folder: on the landing page,
+// a folder up, as "assets/icon.png" is "../assets/icon.png"; on a theme's, up
+// to the root and down to it again, "../../../themes/dracula/".
+func up(n *html.Node, prefix string) {
 	for i, a := range n.Attr {
 		switch a.Key {
 		case "src", "href", "poster":
 			if relative(a.Val) {
-				n.Attr[i].Val = "../" + strings.TrimSpace(a.Val)
+				n.Attr[i].Val = prefix + strings.TrimSpace(a.Val)
 			}
 		case "srcset":
 			parts := strings.Split(a.Val, ",")
 			for j, p := range parts {
 				p = strings.TrimSpace(p)
 				if relative(p) {
-					parts[j] = "../" + p
+					parts[j] = prefix + p
 				} else {
 					parts[j] = p
 				}
@@ -134,23 +138,51 @@ func up(n *html.Node) {
 	}
 }
 
-// link is the address of the page of to from the page of from.
-func link(from, to language) string {
-	if from.Dir == "" {
-		if to.Dir == "" {
-			return "./"
-		}
-		return to.path()
+// link is the address of the page at path in the language to from its page in
+// the language from: "./" for the English one's itself, "../hi/themes/" from
+// the English Themes page's to the Hindi one's.
+func link(from, to language, path string) string {
+	if from.Dir == "" && to.Dir == "" {
+		return "./"
 	}
-	return "../" + to.path()
+	return strings.Repeat("../", strings.Count(from.path()+path, "/")) + to.path() + path
 }
 
-// finish makes doc the page of l, at canonical (the site's address for
-// search engines) + l.path(): see the file's comment. A page finished once
-// finishes the same again.
-func finish(doc *html.Node, l language, canonical string) {
+// depth is how many folders under the root the page of l at path is.
+func depth(l language, path string) int { return strings.Count(l.path()+path, "/") }
+
+// translatedPage reports whether the site's own address rest, after its root,
+// is of a page that has a copy in each language: the landing page, with its
+// fragments, and the Themes pages.
+func translatedPage(rest string) bool {
+	rest, _, _ = strings.Cut(rest, "#")
+	return rest == "" || rest == "themes/" || strings.HasPrefix(rest, "themes/") && strings.HasSuffix(rest, "/")
+}
+
+// localize has the links of doc, built for the address built, to the site's
+// pages that have a copy in each language go to those of l.
+func localize(doc *html.Node, l language, built string) {
+	if l.Dir == "" || built == "" {
+		return
+	}
+	each(doc, func(n *html.Node) {
+		if n.DataAtom != atom.A {
+			return
+		}
+		for i, a := range n.Attr {
+			if a.Key == "href" && strings.HasPrefix(a.Val, built) && translatedPage(strings.TrimPrefix(a.Val, built)) {
+				n.Attr[i].Val = built + l.path() + strings.TrimPrefix(a.Val, built)
+			}
+		}
+	})
+}
+
+// finish makes doc the page of l at path, at canonical (the site's address for
+// search engines) + l.path() + path: see the file's comment. A page finished
+// once finishes the same again.
+func finish(doc *html.Node, l language, canonical, path string) {
 	canonical = strings.TrimRight(canonical, "/") + "/"
-	url := canonical + l.path()
+	url := canonical + l.path() + path
 	root := find(doc, func(n *html.Node) bool { return n.DataAtom == atom.Html })
 	head := find(doc, func(n *html.Node) bool { return n.DataAtom == atom.Head })
 	if root == nil || head == nil {
@@ -161,10 +193,14 @@ func finish(doc *html.Node, l language, canonical string) {
 		setAttr(root, "dir", "rtl")
 	}
 	// The address the page was built for has done its work (builtFor).
+	localize(doc, l, builtFor(doc))
 	root.Attr = slices.DeleteFunc(root.Attr, func(a html.Attribute) bool { return a.Key == "data-base" })
 	if l.Dir != "" {
-		setAttr(root, "data-root", "../")
-		each(doc, up)
+		setAttr(root, "data-root", strings.Repeat("../", depth(l, path)))
+		// The English page's relative addresses, from the language's copy: a
+		// folder up for each of the copy's, and down the page's path again.
+		prefix := strings.Repeat("../", depth(l, path)) + path
+		each(doc, func(n *html.Node) { up(n, prefix) })
 	}
 	// What a page finished before has: its alternates and locales.
 	each(head, func(n *html.Node) {
@@ -194,9 +230,9 @@ func finish(doc *html.Node, l language, canonical string) {
 	// any other language.
 	var alts []*html.Node
 	for _, o := range languages {
-		alts = append(alts, element(atom.Link, "rel", "alternate", "hreflang", o.Tag, "href", canonical+o.path()))
+		alts = append(alts, element(atom.Link, "rel", "alternate", "hreflang", o.Tag, "href", canonical+o.path()+path))
 	}
-	alts = append(alts, element(atom.Link, "rel", "alternate", "hreflang", "x-default", "href", canonical))
+	alts = append(alts, element(atom.Link, "rel", "alternate", "hreflang", "x-default", "href", canonical+path))
 	for i := len(alts) - 1; i >= 0; i-- {
 		if canon != nil {
 			head.InsertBefore(alts[i], canon.NextSibling)
@@ -218,7 +254,7 @@ func finish(doc *html.Node, l language, canonical string) {
 			c = next
 		}
 		for _, o := range languages {
-			a := element(atom.A, "href", link(l, o), "hreflang", o.Tag, "lang", o.Tag)
+			a := element(atom.A, "href", link(l, o, path), "hreflang", o.Tag, "lang", o.Tag)
 			if o.RTL {
 				setAttr(a, "dir", "rtl")
 			}
@@ -288,10 +324,10 @@ func replaceText(n *html.Node, text string) {
 	n.AppendChild(&html.Node{Type: html.TextNode, Data: text})
 }
 
-// page makes the page of l from the English page src, with table, the
+// page makes the page of l at path from the English page src, with table, the
 // translations of its units, at canonical: the page, and the English of
 // the units it has no translation for, as the canonical copy has it.
-func page(src []byte, l language, table map[string]string, canonical string) ([]byte, []string, error) {
+func page(src []byte, l language, table map[string]string, canonical, path string) ([]byte, []string, error) {
 	doc, err := parse(src)
 	if err != nil {
 		return nil, nil, err
@@ -306,7 +342,7 @@ func page(src []byte, l language, table map[string]string, canonical string) ([]
 			missing[i] = rebase(m, built, home)
 		}
 	}
-	finish(doc, l, canonical)
+	finish(doc, l, canonical, path)
 	out, err := render(doc)
 	return out, missing, err
 }

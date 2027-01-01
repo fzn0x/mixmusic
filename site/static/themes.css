@@ -75,6 +75,14 @@
 
 .topbar-nav a[aria-current] { background: var(--secondary-container); color: var(--on-secondary-container); }
 
+/* The bar's Docs word is longer in some languages: where it has no room
+   on a narrow phone it is cut short, while the brand and the buttons keep
+   their size and nothing goes past the window's edge. */
+.topbar .brand,
+.topbar .theme-toggle,
+.topbar .topbar-github { flex-shrink: 0; }
+.topbar-docs { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
 /* The page. */
 .themes { max-width: 1200px; margin: 0 auto; padding: clamp(24px, 5vw, 56px) 24px 24px; }
 .themes-head h1,
@@ -409,3 +417,12 @@
 @media (max-width: 899.98px) {
   .make { grid-template-columns: 1fr; }
 }
+
+/* The Themes pages' languages, under the footer's links (#1637): each
+   language's copy of the page, as the landing page's footer has them. */
+.footer-langs { grid-column: 2; }
+.footer-langs ul { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; }
+.footer-langs a { display: inline-block; padding: 6px 0; color: var(--on-surface-variant); text-decoration: none; }
+.footer-langs a:hover { color: var(--primary); text-decoration: underline; }
+.footer-langs a[aria-current="page"] { color: var(--on-surface); font-weight: 700; }
+@media (max-width: 899.98px) { .footer-langs { grid-column: auto; } }

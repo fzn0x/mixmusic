@@ -7,14 +7,23 @@
     marketplace at a community theme, Settings › Appearance for one MixMusic
     comes with. #}
 
-{%- block title %}{{ page.title }}, a MixMusic theme{% endblock title %}
+{#- A theme's name, description, author, tags, licence and colours are its
+    own, in English on each language's copy of the page (tools/sitefinish,
+    #1637): translate="no" keeps them, and a sentence with one holds it as a
+    placeholder, so one translation serves every theme. #}
+{%- block title_keep %} translate="no"{% endblock title_keep %}
+{%- block title %}{{ page.title }} · MixMusic{% endblock title %}
+{%- block description_keep %} translate="no"{% endblock description_keep %}
 {%- block description %}{{ page.description }}{% endblock description %}
+{%- block site_text %}{% include "partials/themes-text.html" %}{% endblock site_text %}
+{%- block languages %}{% include "partials/themes-languages.html" %}{% endblock languages %}
 {%- block meta %}
   {%- set social_base = config.extra.canonical_url | trim_end(pat='/') %}
-  {%- set social_title = page.title ~ ", a MixMusic theme" %}
+  {%- set social_title = page.title ~ " · MixMusic" %}
   {%- set social_description = page.description %}
   {%- set social_url = social_base ~ current_path %}
   {%- set social_kind = "website" %}
+  {%- set social_keep = true %}
   {% include "partials/social.html" %}
 {%- endblock meta %}
 {%- block head %}
@@ -28,13 +37,13 @@
   <main id="content" class="themes theme-page">
     <p class="theme-back"><a href="{{ get_url(path='@/themes/_index.md') }}"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-back" /></svg>All themes</a></p>
     <header class="theme-head">
-      <h1>{{ page.title }}</h1>
-      <p class="themes-lead">{{ page.description }}</p>
+      <h1 translate="no" lang="en">{{ page.title }}</h1>
+      <p class="themes-lead" translate="no" lang="en">{{ page.description }}</p>
       <ul class="theme-card-facts" aria-label="What it is">
         <li>{% if x.scheme == "light" %}Light{% else %}Dark{% endif %}</li>
         <li>{% if x.builtin %}Built in{% else %}Community{% endif %}</li>
         {%- for tag in x.tags %}
-        <li>{{ tag }}</li>
+        <li translate="no" lang="en">{{ tag }}</li>
         {%- endfor %}
       </ul>
       <div class="theme-actions">
@@ -42,9 +51,9 @@
         <a class="btn btn-tonal" href="{{ home }}#download">Download MixMusic</a>
       </div>
       {%- if x.builtin %}
-      <p class="theme-hint">MixMusic comes with {{ page.title }}: this opens Settings › Appearance, where you choose it. Nothing opens? Download MixMusic first.</p>
+      <p class="theme-hint">MixMusic comes with <span translate="no" lang="en">{{ page.title }}</span>: this opens Settings › Appearance, where you choose it. Nothing opens? Download MixMusic first.</p>
       {%- else %}
-      <p class="theme-hint">This opens MixMusic's marketplace at {{ page.title }}, where you install it. Nothing opens? Download MixMusic first, or find {{ page.title }} in its marketplace yourself.</p>
+      <p class="theme-hint">This opens MixMusic's marketplace at <span translate="no" lang="en">{{ page.title }}</span>, where you install it. Nothing opens? Download MixMusic first, or find <span translate="no" lang="en">{{ page.title }}</span> in its marketplace yourself.</p>
       {%- endif %}
     </header>
 
@@ -70,16 +79,16 @@
     <section class="theme-section prose" aria-labelledby="about-title">
       <h2 id="about-title">About it</h2>
       <dl class="theme-about">
-        <dt>Author</dt><dd>{{ x.author }}</dd>
-        <dt>Version</dt><dd>{{ x.version }}</dd>
-        <dt>Licence</dt><dd>{{ x.license }}</dd>
+        <dt>Author</dt><dd translate="no" lang="en">{{ x.author }}</dd>
+        <dt>Version</dt><dd translate="no">{{ x.version }}</dd>
+        <dt>Licence</dt><dd translate="no" lang="en">{{ x.license }}</dd>
         {%- if x.based_on %}
-        <dt>Based on</dt><dd><a href="{{ x.based_on.url }}">{{ x.based_on.name }}</a> by {{ x.based_on.author }}, under {{ x.based_on.license }}</dd>
+        <dt>Based on</dt><dd><span translate="no" lang="en"><a href="{{ x.based_on.url }}">{{ x.based_on.name }}</a></span> by <span translate="no" lang="en">{{ x.based_on.author }}</span>, under <span translate="no" lang="en">{{ x.based_on.license }}</span></dd>
         {%- endif %}
         {%- if x.homepage %}
-        <dt>Its page</dt><dd><a href="{{ x.homepage }}">{{ x.homepage }}</a></dd>
+        <dt>Its page</dt><dd translate="no"><a href="{{ x.homepage }}">{{ x.homepage }}</a></dd>
         {%- endif %}
-        <dt>Added</dt><dd><time datetime="{{ x.added_day }}">{{ x.added_text }}</time></dd>
+        <dt>Added</dt><dd translate="no"><time datetime="{{ x.added_day }}">{{ x.added_day }}</time></dd>
         <dt>Its files</dt><dd><a href="{{ x.files }}">On GitHub</a></dd>
       </dl>
     </section>
@@ -92,7 +101,7 @@
           <thead><tr><th scope="col">Colour</th><th scope="col">Value</th></tr></thead>
           <tbody>
             {%- for c in x.colors %}
-            <tr><th scope="row"><span class="swatch" style="background: {{ c.swatch }}" aria-hidden="true"></span>{{ c.name }}</th><td><code>{{ c.value }}</code></td></tr>
+            <tr><th scope="row" translate="no" lang="en"><span class="swatch" style="background: {{ c.swatch }}" aria-hidden="true"></span>{{ c.name }}</th><td translate="no"><code>{{ c.value }}</code></td></tr>
             {%- endfor %}
           </tbody>
         </table>
@@ -107,9 +116,9 @@
           <tbody>
             {%- for p in x.pairs %}
             <tr>
-              <th scope="row"><span class="swatch" style="background: {{ p.ink_value }}" aria-hidden="true"></span>{{ p.ink }}</th>
-              <td><span class="swatch" style="background: {{ p.ground_value }}" aria-hidden="true"></span>{{ p.ground }}</td>
-              <td>{{ p.ratio }}:1{% if not p.reads %}, under 4.5:1{% endif %}</td>
+              <th scope="row" translate="no" lang="en"><span class="swatch" style="background: {{ p.ink_value }}" aria-hidden="true"></span>{{ p.ink }}</th>
+              <td translate="no" lang="en"><span class="swatch" style="background: {{ p.ground_value }}" aria-hidden="true"></span>{{ p.ground }}</td>
+              <td><span translate="no">{{ p.ratio }}:1</span>{% if not p.reads %}, under 4.5:1{% endif %}</td>
             </tr>
             {%- endfor %}
           </tbody>

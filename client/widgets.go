@@ -107,8 +107,8 @@ func (s *shell) lifted(dragging func() bool) style.Attr {
 }
 
 // liftCopy gives the copy of item that follows the pointer the ground of
-// lifted, over what the item shows under the pointer: MyGo's beta.20 leaves
-// the item it drags hovered, and its copy with it, whose tint hides nothing.
+// lifted, over what the item shows under the pointer: until the pointer leaves
+// the item's place, both are hovered, and the hover's tint hides nothing.
 func (s *shell) liftCopy(item ui.Element) {
 	item.DragLook(s.liftedGround())
 }

@@ -151,7 +151,10 @@ func (s *shell) newSignals() {
 
 // mount makes what the window's parts follow of the shell, as its view
 // runs: the memos of the player, and the theme of the look.
-func (s *shell) mount() { s.mountWith(func(k *look) *ui.Theme { return &k.theme }) }
+func (s *shell) mount() {
+	s.mountWith(func(k *look) *ui.Theme { return &k.theme })
+	s.hoverDrags()
+}
 
 // mountWith is mount for a window whose theme theme makes of the look, as
 // the notch's and the floating lyrics' are.

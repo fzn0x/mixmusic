@@ -415,6 +415,25 @@ func (s *shell) draggedSig() *ui.Signal[bool] {
 // page to scroll under the drag (pageInsets).
 func (s *shell) dragged(on bool) { s.draggedSig().Set(on) }
 
+// hoverDrags has the hover follow the pointer while something is dragged, in
+// every frame that shows it at a new place. MyGo's beta.20 leaves the hover on
+// the item dragged until the drag ends (egoist/mygo#5172): its buttons and its
+// tint stay, and no other item gets them. It looks for what is under the pointer
+// anew as an element starts or stops letting the pointer through, which an empty
+// box of no size does here, and which asks for no frame.
+func (s *shell) hoverDrags() {
+	if onPhone {
+		return
+	}
+	box, through := ui.Box().Key("drag-hover").Style(style.Position(style.Absolute)), false
+	ui.AfterFrame(func() {
+		if s.draggedSig().Peek() {
+			through = !through
+			box.PassThrough(through)
+		}
+	})
+}
+
 // topBarHeight is how high the top bar is: as the window's own bar, where
 // it lies over the content, or 48.
 func (s *shell) topBarHeight() float32 {

@@ -164,6 +164,9 @@ type shell struct {
 	// switch showed (songorvideo.go, #1861).
 	noVideo    *ui.Signal[string]
 	videoAsked string
+	// videoAgain counts the times the network came back, for the switch to
+	// look again for a song it couldn't while offline.
+	videoAgain *ui.Signal[int]
 	// hidVideo is the entry whose video the command hid, which it brings back
 	// when it runs again; empty for none, or once the videos show again.
 	hidVideo string

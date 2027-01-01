@@ -100,18 +100,29 @@ func (s *shell) songOrVideo(key string) {
 	chosen := ui.NewSignal(at(s.otherLook.Peek()))
 	ui.Watch(s.otherLook.Get, func(look, _ otherLook) { chosen.Set(at(look)) })
 	// As it shows, the switch looks up whether the song has a video, again
-	// for each song that plays.
-	ui.Watch(func() string {
+	// for each song that plays, and once the network comes back; not while
+	// the router keeps the page it's in hidden. The full-screen player and a
+	// phone's sheet are made only while they show.
+	pg := s.cur
+	ui.Watch(func() lookedFor {
 		s.play.Get()
+		again := s.videoAgain.Get()
+		if pg != nil && !s.showsPage(pg) {
+			return lookedFor{}
+		}
 		cur, _ := s.st.Current()
-		return cur.UID
-	}, func(string, string) { s.lookForVideo() })
+		return lookedFor{uid: cur.UID, again: again}
+	}, func(a, _ lookedFor) {
+		if a.uid != "" {
+			s.lookForVideo()
+		}
+	})
 	// What the app keeps greys Video from the switch's first frame; a lookup
 	// that answers later tells it by noVideo.
 	none := func(i int) bool {
 		s.play.Get()
 		cur, ok := s.st.Current()
-		return i == 1 && ok && !cur.Track.OfficialVideo() && (s.noVideo.Get() == cur.UID || s.svc.Player.NoOther(cur.Track))
+		return i == 1 && ok && !cur.Track.OfficialVideo() && cur.Other == nil && (s.noVideo.Get() == cur.UID || s.svc.Player.NoOther(cur.Track))
 	}
 	s.segmentedOff(key, locales.NowSongOrVideo(), chosen, func() {
 		s.playVideo(chosen.Peek() == 1, func() {})
@@ -137,12 +148,30 @@ func (s *shell) lookForVideo() {
 		defer cancel()
 		err := s.svc.Player.LookUpOther(ctx, track)
 		s.update(func() {
-			if cur, ok := s.st.Current(); err == nil && ok && cur.UID == uid && s.svc.Player.NoOther(track) {
+			defer videoLooked()
+			switch cur, ok := s.st.Current(); {
+			case errors.Is(err, player.ErrOffline):
+				// Asked again once the network comes back (videoAgain).
+				if s.videoAsked == uid {
+					s.videoAsked = ""
+				}
+			case err == nil && ok && cur.UID == uid && s.svc.Player.NoOther(track):
 				s.noVideo.Set(uid)
 			}
 		})
 	})
 }
+
+// lookedFor is what the switch looks up for: the entry that plays, while the
+// switch shows, and the times the network came back.
+type lookedFor struct {
+	uid   string
+	again int
+}
+
+// videoLooked runs once a lookup of lookForVideo has answered: tests wait
+// for it.
+var videoLooked = func() {}
 
 // playVideo has what plays go on as its official music video, with its
 // picture, or as its song. Where YouTube Music has no such video, the song

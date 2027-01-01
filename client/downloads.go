@@ -1149,6 +1149,7 @@ func (k keptArt) Image(ctx context.Context, rawURL string) (image.Image, error) 
 func (s *shell) followNetwork(online bool) {
 	if online {
 		s.askVideosAgain()
+		s.videoAgain.Set(s.videoAgain.Peek() + 1)
 	}
 	if online || s.svc.Downloads.Snapshot().Status().Tracks == 0 {
 		return

@@ -2,8 +2,9 @@
 //
 //   - the landing page in each language of languages.go, at
 //     /<language>/, from the English one and site/i18n/<language>.json,
-//     the translations of its pieces keyed by their English;
-//   - on every landing page, its language, the alternates search engines
+//     the translations of its pieces keyed by their English, and the Themes
+//     pages, at /<language>/themes/ and /<language>/themes/<id>/ (#1637);
+//   - on every one of those pages, its language, the alternates search engines
 //     read (hreflang), its canonical address and Open Graph locale, and
 //     the language menus;
 //   - the sitemap, with those pages and their alternates;
@@ -86,20 +87,32 @@ func run(site string, extractOnly bool) error {
 	if err != nil {
 		return err
 	}
-	src, err := os.ReadFile(filepath.Join(public, "index.html"))
-	if err != nil {
-		return fmt.Errorf("build the site first: %w", err)
-	}
-	doc, err := parse(src)
+	paths, err := translatedPaths(public)
 	if err != nil {
 		return err
 	}
-	// The pieces as the canonical copy has them, whichever copy was built:
-	// the translations are keyed by those.
-	units := extract(doc)
-	built, home := builtFor(doc), slash(cfg.canonical)
-	for i := range units {
-		units[i].Text = rebase(units[i].Text, built, home)
+	srcs := make([][]byte, len(paths))
+	var units []unit
+	seen := map[string]bool{}
+	for i, path := range paths {
+		if srcs[i], err = os.ReadFile(filepath.Join(public, filepath.FromSlash(path), "index.html")); err != nil {
+			return fmt.Errorf("build the site first: %w", err)
+		}
+		doc, err := parse(srcs[i])
+		if err != nil {
+			return err
+		}
+		// The pieces as the canonical copy has them, whichever copy was
+		// built: the translations are keyed by those. Each once, in the
+		// order of the pages.
+		built, home := builtFor(doc), slash(cfg.canonical)
+		for _, u := range extract(doc) {
+			u.Text = rebase(u.Text, built, home)
+			if k := u.Kind + "\x00" + u.Text; !seen[k] {
+				seen[k] = true
+				units = append(units, u)
+			}
+		}
 	}
 	stringsPath := filepath.Join(site, "i18n", "strings.json")
 	if extractOnly {
@@ -127,26 +140,36 @@ func run(site string, extractOnly bool) error {
 				return err
 			}
 		}
-		out, missing, err := page(src, l, table, cfg.canonical)
-		if err != nil {
-			return fmt.Errorf("%s: %w", l.Tag, err)
+		var missing []string
+		lacks := map[string]bool{}
+		for i, path := range paths {
+			out, lacking, err := page(srcs[i], l, table, cfg.canonical, path)
+			if err != nil {
+				return fmt.Errorf("%s /%s: %w", l.Tag, path, err)
+			}
+			for _, m := range lacking {
+				if !lacks[m] {
+					lacks[m] = true
+					missing = append(missing, m)
+				}
+			}
+			dir := filepath.Join(public, l.Dir, filepath.FromSlash(path))
+			if err := os.MkdirAll(dir, 0o755); err != nil {
+				return err
+			}
+			if err := os.WriteFile(filepath.Join(dir, "index.html"), out, 0o644); err != nil {
+				return err
+			}
 		}
 		if len(missing) > 0 {
-			warn("%s: %d of the page's %d pieces have no translation, and show in English; the first: %q", l.Tag, len(missing), len(units), missing[0])
-		}
-		dir := filepath.Join(public, l.Dir)
-		if err := os.MkdirAll(dir, 0o755); err != nil {
-			return err
-		}
-		if err := os.WriteFile(filepath.Join(dir, "index.html"), out, 0o644); err != nil {
-			return err
+			warn("%s: %d of the pages' %d pieces have no translation, and show in English; the first: %q", l.Tag, len(missing), len(units), missing[0])
 		}
 	}
 	sm, err := os.ReadFile(filepath.Join(public, "sitemap.xml"))
 	if err != nil {
 		return err
 	}
-	if sm, err = sitemap(sm, cfg.canonical); err != nil {
+	if sm, err = sitemap(sm, cfg.canonical, paths); err != nil {
 		return err
 	}
 	if err := os.WriteFile(filepath.Join(public, "sitemap.xml"), sm, 0o644); err != nil {
@@ -200,4 +223,28 @@ func sameUnits(a, b []unit) bool {
 		return out
 	}
 	return slices.Equal(key(a), key(b))
+}
+
+// translatedPaths are the paths under the root of the English pages that have
+// a copy in each language: the landing page, "", and the Themes pages, where
+// the site has them, "themes/" and "themes/<id>/".
+func translatedPaths(public string) ([]string, error) {
+	paths := []string{""}
+	if _, err := os.Stat(filepath.Join(public, "themes", "index.html")); err != nil {
+		return paths, nil
+	}
+	paths = append(paths, "themes/")
+	entries, err := os.ReadDir(filepath.Join(public, "themes"))
+	if err != nil {
+		return nil, err
+	}
+	for _, e := range entries {
+		if !e.IsDir() {
+			continue
+		}
+		if _, err := os.Stat(filepath.Join(public, "themes", e.Name(), "index.html")); err == nil {
+			paths = append(paths, "themes/"+e.Name()+"/")
+		}
+	}
+	return paths, nil
 }

@@ -1,9 +1,9 @@
 package main
 
-// The sitemap with the landing page of each language: Zola's lists the
-// site's pages, which the languages' pages, made after it, are not; each
-// page of the landing page names the others as its alternates, as search
-// engines read them.
+// The sitemap with the translated pages of each language, the landing page
+// and the Themes pages: Zola's lists the site's pages, which the languages'
+// pages, made after it, are not; each copy of a page names the others as its
+// alternates, as search engines read them.
 
 import (
 	"encoding/xml"
@@ -20,17 +20,20 @@ type urlset struct {
 	URLs []sitemapURL `xml:"url"`
 }
 
-// sitemap returns Zola's sitemap src with the landing page in each
-// language, at canonical, and the alternates of the landing pages.
-func sitemap(src []byte, canonical string) ([]byte, error) {
+// sitemap returns Zola's sitemap src with the pages at paths in each
+// language, at canonical, and the alternates of each.
+func sitemap(src []byte, canonical string, paths []string) ([]byte, error) {
 	var set urlset
 	if err := xml.Unmarshal(src, &set); err != nil {
 		return nil, fmt.Errorf("sitemap.xml: %w", err)
 	}
 	canonical = strings.TrimRight(canonical, "/") + "/"
-	home := map[string]bool{}
-	for _, l := range languages {
-		home[canonical+l.path()] = true
+	// The path of each copy of a translated page.
+	home := map[string]string{}
+	for _, path := range paths {
+		for _, l := range languages {
+			home[canonical+l.path()+path] = path
+		}
 	}
 	var b strings.Builder
 	b.WriteString(xml.Header)
@@ -44,11 +47,11 @@ func sitemap(src []byte, canonical string) ([]byte, error) {
 			xml.EscapeText(&b, []byte(u.Lastmod))
 			b.WriteString("</lastmod>\n")
 		}
-		if home[u.Loc] {
+		if path, ok := home[u.Loc]; ok {
 			for _, l := range languages {
-				fmt.Fprintf(&b, "    <xhtml:link rel=\"alternate\" hreflang=\"%s\" href=\"%s\" />\n", l.Tag, canonical+l.path())
+				fmt.Fprintf(&b, "    <xhtml:link rel=\"alternate\" hreflang=\"%s\" href=\"%s\" />\n", l.Tag, canonical+l.path()+path)
 			}
-			fmt.Fprintf(&b, "    <xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"%s\" />\n", canonical)
+			fmt.Fprintf(&b, "    <xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"%s\" />\n", canonical+path)
 		}
 		b.WriteString("  </url>\n")
 	}
@@ -61,10 +64,12 @@ func sitemap(src []byte, canonical string) ([]byte, error) {
 		listed[u.Loc] = true
 		write(u)
 	}
-	for _, l := range languages {
-		if loc := canonical + l.path(); !listed[loc] {
-			listed[loc] = true
-			write(sitemapURL{Loc: loc})
+	for _, path := range paths {
+		for _, l := range languages {
+			if loc := canonical + l.path() + path; !listed[loc] {
+				listed[loc] = true
+				write(sitemapURL{Loc: loc})
+			}
 		}
 	}
 	b.WriteString("</urlset>\n")

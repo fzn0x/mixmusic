@@ -165,11 +165,101 @@ func loneText(n *html.Node) *html.Node {
 				return nil
 			}
 			lone = c
-		case words(c):
+		case words(c), kept(c):
 			return nil
 		}
 	}
 	return lone
+}
+
+// kept reports whether n is words within a line that stay as they are, as a
+// theme's name in "by Dracula Theme": a translation moves them as a whole,
+// whose key holds a placeholder for them (keptKey).
+func kept(n *html.Node) bool {
+	return n.Type == html.ElementNode && attr(n, "translate") == "no" && strings.TrimSpace(textOf(n)) != ""
+}
+
+// textOf is the text within n.
+func textOf(n *html.Node) string {
+	var b strings.Builder
+	var visit func(*html.Node)
+	visit = func(n *html.Node) {
+		if n.Type == html.TextNode {
+			b.WriteString(n.Data)
+		}
+		for c := n.FirstChild; c != nil; c = c.NextSibling {
+			visit(c)
+		}
+	}
+	visit(n)
+	return b.String()
+}
+
+// keptKey is the key of the unit n, whose words kept as they are (kept) read
+// as placeholders, {kept_a}, {kept_b} and on, so that one key, and one
+// translation, serves every page the unit is on, whatever it keeps: their
+// children by placeholder, for restoreKept.
+func keptKey(n *html.Node) (string, map[string][]*html.Node) {
+	var held map[string][]*html.Node
+	var stand []*html.Node
+	var visit func(*html.Node)
+	visit = func(p *html.Node) {
+		for c := p.FirstChild; c != nil; c = c.NextSibling {
+			if !kept(c) {
+				visit(c)
+				continue
+			}
+			if held == nil {
+				held = map[string][]*html.Node{}
+			}
+			name := "{kept_" + string(rune('a'+len(held)%26)) + strings.Repeat("_", len(held)/26) + "}"
+			var children []*html.Node
+			for k := c.FirstChild; k != nil; k = k.NextSibling {
+				children = append(children, k)
+			}
+			held[name] = children
+			for _, k := range children {
+				c.RemoveChild(k)
+			}
+			c.AppendChild(&html.Node{Type: html.TextNode, Data: name})
+			stand = append(stand, c)
+		}
+	}
+	visit(n)
+	key := inner(n)
+	// The page stays as it was, for a walk that keeps it.
+	for _, c := range stand {
+		name := c.FirstChild.Data
+		c.RemoveChild(c.FirstChild)
+		for _, k := range held[name] {
+			c.AppendChild(k)
+		}
+	}
+	return key, held
+}
+
+// restoreKept puts back, within n translated, the words each placeholder of
+// held stood for.
+func restoreKept(n *html.Node, held map[string][]*html.Node) {
+	if len(held) == 0 {
+		return
+	}
+	each(n, func(c *html.Node) {
+		if attr(c, "translate") != "no" || c.FirstChild == nil || c.FirstChild != c.LastChild || c.FirstChild.Type != html.TextNode {
+			return
+		}
+		children, ok := held[strings.TrimSpace(c.FirstChild.Data)]
+		if !ok {
+			return
+		}
+		c.RemoveChild(c.FirstChild)
+		for _, k := range children {
+			if k.Parent != nil {
+				k.Parent.RemoveChild(k)
+			}
+			c.AppendChild(k)
+		}
+	})
 }
 
 // inner is the inner HTML of n, as its key reads it: Render writes an
@@ -246,8 +336,10 @@ func (v visitor) walk(n *html.Node) {
 			v.textNode(lone)
 			return
 		}
-		if r := v.unit(n, inner(n)); r != "" {
+		key, held := keptKey(n)
+		if r := v.unit(n, key); r != "" {
 			replaceInner(n, r)
+			restoreKept(n, held)
 		}
 		return
 	}
@@ -283,7 +375,9 @@ func (v visitor) attrs(n *html.Node) {
 			n.Attr[i].Val = r
 		}
 	}
-	if n.DataAtom != atom.Meta {
+	// A meta kept as it is, as a theme's own description, isn't words to
+	// translate.
+	if n.DataAtom != atom.Meta || attr(n, "translate") == "no" {
 		return
 	}
 	name := attr(n, "name")

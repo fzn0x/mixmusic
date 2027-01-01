@@ -127,7 +127,7 @@ var testTable = map[string]string{
 // of what it has no translation for.
 func TestPage(t *testing.T) {
 	ur := language{Dir: "ur", Tag: "ur", Name: "اردو", Locale: "ur_PK", RTL: true}
-	out, missing, err := page([]byte(testPage), ur, testTable, "https://example.test")
+	out, missing, err := page([]byte(testPage), ur, testTable, "https://example.test", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -184,11 +184,11 @@ func TestPage(t *testing.T) {
 // addresses, and a page finished twice is the same.
 func TestEnglishPage(t *testing.T) {
 	en := languages[0]
-	once, missing, err := page([]byte(testPage), en, nil, "https://example.test/")
+	once, missing, err := page([]byte(testPage), en, nil, "https://example.test/", "")
 	if err != nil || len(missing) > 0 {
 		t.Fatal(err, missing)
 	}
-	twice, _, err := page(once, en, nil, "https://example.test/")
+	twice, _, err := page(once, en, nil, "https://example.test/", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -236,7 +236,7 @@ func TestOtherCopy(t *testing.T) {
 		t.Errorf("built for %q", got)
 	}
 	ur := language{Dir: "ur", Tag: "ur", Name: "اردو", Locale: "ur_PK", RTL: true}
-	out, missing, err := page([]byte(src), ur, table, "https://example.test")
+	out, missing, err := page([]byte(src), ur, table, "https://example.test", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -248,7 +248,7 @@ func TestOtherCopy(t *testing.T) {
 		t.Errorf("missing %q, want %q", missing, want)
 	}
 	for _, l := range []language{languages[0], ur} {
-		out, _, err := page([]byte(src), l, table, "https://example.test")
+		out, _, err := page([]byte(src), l, table, "https://example.test", "")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -271,7 +271,7 @@ func TestSitemap(t *testing.T) {
         <lastmod>2026-11-01</lastmod>
     </url>
 </urlset>`
-	out, err := sitemap([]byte(src), "https://example.test")
+	out, err := sitemap([]byte(src), "https://example.test", []string{""})
 	if err != nil {
 		t.Fatal(err)
 	}

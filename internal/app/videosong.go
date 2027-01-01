@@ -60,6 +60,33 @@ func (p *Player) OtherOf(ctx context.Context, t media.Track) (media.Track, error
 	return media.Track{}, ErrNoOther
 }
 
+// NoOther reports whether the song t is known to have no official music
+// video: YouTube Music answered so, lately, by the way it is looked for now.
+// A song not looked up yet, or whose lookup failed, isn't known; an official
+// video always has its song (#1861).
+func (p *Player) NoOther(t media.Track) bool {
+	if t.OfficialVideo() || !songHasVideo(t) {
+		return false
+	}
+	k, ok := p.a.songVideos.fresh(p.a.pairsFile(songVideosFile), t.ID)
+	return ok && k.Video == nil
+}
+
+// LookUpOther looks up whether the song t has an official music video, unless
+// it is kept, for NoOther to tell: as the switch between the song and its
+// video shows (#1861). A lookup that failed a moment ago waits, unlike
+// OtherOf's, which the user's choice asks for.
+func (p *Player) LookUpOther(ctx context.Context, t media.Track) error {
+	if t.OfficialVideo() || !songHasVideo(t) {
+		return nil
+	}
+	if p.a.offline() {
+		return player.ErrOffline
+	}
+	_, err := p.a.pairOf(ctx, t)
+	return err
+}
+
 // songOfVideo is the pair of video and its song, looked up unless it is kept.
 func (a *App) songOfVideo(ctx context.Context, video media.Track) (keptPair, error) {
 	return a.videoSongs.of(ctx, a.pairsFile(videoSongsFile), video, a.youtube.SongOf, func(k *keptPair, song *media.Track) { k.Song = song })

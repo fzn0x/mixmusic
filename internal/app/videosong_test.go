@@ -303,3 +303,37 @@ func TestRoomShortCrossfade(t *testing.T) {
 		t.Errorf("the guest loaded %d times for one track change", n)
 	}
 }
+
+// TestNoOther knows a song has no official video once YouTube Music said so,
+// and not before, nor after a lookup that failed, which LookUpOther doesn't ask
+// again at once; a song with its video, and a video, never (#1861).
+func TestNoOther(t *testing.T) {
+	a, asked, fail := pairsApp(t, t.TempDir())
+	p := &Player{a}
+	failing, none := ytTrack("noVideoOf01"), ytTrack("noVideoOf02")
+	if p.NoOther(none) {
+		t.Error("known before any lookup")
+	}
+	fail.Store(true)
+	if err := p.LookUpOther(t.Context(), failing); err == nil {
+		t.Error("a failed lookup told no error")
+	}
+	if err := p.LookUpOther(t.Context(), failing); err == nil || p.NoOther(failing) {
+		t.Errorf("after a failure: %v, known %v", err, p.NoOther(failing))
+	}
+	if n := asked.Load(); n != 1 {
+		t.Errorf("%d lookups of a failed song, want 1 while it waits", n)
+	}
+	fail.Store(false)
+	for range 2 {
+		if err := p.LookUpOther(t.Context(), none); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if !p.NoOther(none) || asked.Load() != 2 {
+		t.Errorf("none found: known %v, %d lookups", p.NoOther(none), asked.Load())
+	}
+	if err := p.LookUpOther(t.Context(), instantCrushSong); err != nil || p.NoOther(instantCrushSong) || p.NoOther(officialCrush) {
+		t.Errorf("a song with its video: %v, known none %v, the video %v", err, p.NoOther(instantCrushSong), p.NoOther(officialCrush))
+	}
+}

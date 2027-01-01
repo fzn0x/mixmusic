@@ -269,6 +269,16 @@ func (sv *pairs) known(path, id string) (keptPair, bool) {
 	return keptPair{}, held && now.Before(until)
 }
 
+// fresh returns the pair kept for the track id, as it is trusted now: not a
+// lookup that failed a moment ago, which known reports.
+func (sv *pairs) fresh(path, id string) (keptPair, bool) {
+	sv.mu.Lock()
+	defer sv.mu.Unlock()
+	sv.load(path)
+	k, ok := sv.kept[id]
+	return k, ok && k.fresh(time.Now())
+}
+
 // keep keeps k as the pair of the track id.
 func (sv *pairs) keep(path, id string, k keptPair) {
 	sv.mu.Lock()

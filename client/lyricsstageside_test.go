@@ -106,10 +106,14 @@ func TestStageControls(t *testing.T) {
 		drain(s)
 		tt.Frame()
 	}
+	// The stage makes its buttons again for each song, which the next frame
+	// lays out.
 	press("Next track")
 	s.settle(t, func(st player.State) bool { return st.Index == 2 })
+	tt.Frame()
 	press("Previous track")
 	s.settle(t, func(st player.State) bool { return st.Index == 1 })
+	tt.Frame()
 
 	// The button between them plays and pauses. The window behind the stage
 	// has one labeled the same, so it is clicked where it lies: between

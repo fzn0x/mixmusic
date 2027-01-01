@@ -384,6 +384,51 @@ func TestUpNextDraggedRowHidesWhatItPasses(t *testing.T) {
 	}
 }
 
+// TestDragTakesTheHoverAlong drags an entry of Up next over another: the
+// button that an entry shows under the pointer goes from the one dragged to
+// the one under it, and from there to none as the pointer leaves the list. Held
+// still, the drag asks for no frames.
+func TestDragTakesTheHoverAlong(t *testing.T) {
+	_, tt := swipeShell(t)
+	from, over := testTracks[4], testTracks[3]
+	fx, fy := rowOf(t, tt, from.Title)
+	ox, oy := rowOf(t, tt, over.Title)
+	lit := func() (titles []string) {
+		for _, tr := range testTracks {
+			if _, ok := tt.Find(locales.PanelRemoveTrack(tr.Title)); ok {
+				titles = append(titles, tr.Title)
+			}
+		}
+		return titles
+	}
+	to := func(x0, y0, x1, y1 float32) {
+		for i := float32(1); i <= 10; i++ {
+			tt.MoveTo(pt(x0+(x1-x0)*i/10, y0+(y1-y0)*i/10))
+			tt.Advance(16 * time.Millisecond)
+		}
+		settle(tt)
+	}
+	tt.MoveTo(pt(fx, fy))
+	settle(tt)
+	if got := lit(); !slices.Equal(got, []string{from.Title}) {
+		t.Fatalf("under the pointer, %q shows its button, and %q do", from.Title, got)
+	}
+	tt.Press(pt(fx, fy), 0)
+	tt.Frame()
+	to(fx, fy, ox, oy)
+	if got := lit(); !slices.Equal(got, []string{over.Title}) {
+		t.Errorf("dragged over %q, %q show their button", over.Title, got)
+	}
+	if tt.FrameRequested() {
+		t.Error("held still, the drag asks for frames")
+	}
+	to(ox, oy, 300, oy)
+	if got := lit(); len(got) != 0 {
+		t.Errorf("dragged out of the list, %q show their button", got)
+	}
+	tt.Release(pt(300, oy))
+}
+
 // padSwipe scrolls the touchpad over x, y by each of dxs, dy, a frame
 // apart.
 func padSwipe(tt *ui.Tester, x, y float32, steps ...[2]float32) {

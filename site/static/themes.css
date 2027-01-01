@@ -66,6 +66,12 @@
   font-weight: 700 900;
   font-display: swap;
 }
+@font-face {
+  font-family: "Inter Display Bold";
+  src: url("assets/fonts/interdisplay-bold.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
 
 .topbar-nav a[aria-current] { background: var(--secondary-container); color: var(--on-secondary-container); }
 

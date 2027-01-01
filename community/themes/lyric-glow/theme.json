@@ -1,0 +1,58 @@
+{
+  "id": "lyric-glow",
+  "name": "Lyric Glow",
+  "version": "1.0.0",
+  "author": "fzn0x",
+  "description": "Unofficial port of Lyric Glow by MatiuxXcd: white semibold lyrics with a soft glow behind the words sung, the lines to come still readable and nearly sharp, over a dark, slow-moving cover; its aurora halo, glass pages and player bar don't come over.",
+  "tags": ["colorful", "cool", "minimal"],
+  "license": "MIT OR GPL-3.0-only",
+  "basedOn": {
+    "name": "Lyric Glow",
+    "author": "MatiuxXcd",
+    "url": "https://github.com/LMatiuxXcd/lyric-glow",
+    "license": "MIT"
+  },
+  "scheme": "dark",
+  "colors": {
+    "bg": "#09090b",
+    "surface": "rgba(24, 24, 27, 0.62)",
+    "surface-2": "rgba(28, 28, 31, 0.82)",
+    "surface-3": "#2e2e30",
+    "border": "rgba(255, 255, 255, 0.1)",
+    "text": "#f5f5f5",
+    "text-muted": "#ababac",
+    "accent": "#67d9ff",
+    "accent-text": "#06070d",
+    "danger": "#ff78ac",
+    "success": "#6fe3b4",
+    "youtube": "#ff5555",
+    "spotify": "#1ed760",
+    "tile-1": "#67d9ff",
+    "tile-2": "#9b86ff",
+    "tile-3": "#ff78ac",
+    "tile-4": "#f0f0f0",
+    "tile-text": "#06070d"
+  },
+  "fonts": {
+    "body": "Selawik, sans-serif",
+    "display": "Selawik, sans-serif"
+  },
+  "radius": "14px",
+  "lyrics": {
+    "font": "Selawik, sans-serif",
+    "weight": 600,
+    "size": 2.7,
+    "lineHeight": 1.055,
+    "sung": "#ffffff",
+    "unsung": "#ffffff",
+    "fade": 0.64,
+    "blur": 1,
+    "glow": 10,
+    "cover": 18,
+    "shade": 0.62,
+    "ground": { "moving": true, "speed": 0.25, "warp": 1, "saturation": 1 },
+    "rest": 0.96,
+    "motion": "wave"
+  },
+  "files": ["LICENSE", "NOTICE.md", "README.md", "theme.json"]
+}

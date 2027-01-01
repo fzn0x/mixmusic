@@ -117,6 +117,8 @@ tells.
 | The surfaces and the player bar of the Glass layout and the Glass Dark theme, in `client/glass.go`, `client/layout.go` and `builtin/themes/glass-dark` | the values of the themes Lyric Glow, by MatiuxXcd, and Clarity, by Al Farrizi | MIT | [LICENSE.lyric-glow](../internal/coverwash/LICENSE.lyric-glow), [LICENSE.clarity](../builtin/LICENSE.clarity) |
 | The readings of Chinese, built in | made from the Unihan database of Unicode, and from mozillazg's pinyin-data and phrase-pinyin-data | the Unicode License v3, and MIT | [LICENSE.unicode](../internal/romanize/LICENSE.unicode), [LICENSE.pinyin-data](../internal/romanize/LICENSE.pinyin-data), [LICENSE.phrase-pinyin-data](../internal/romanize/LICENSE.phrase-pinyin-data) |
 | kagome, which reads kanji for romaji | a Go module, by ikawaha | MIT | [internal/romaji/LICENSE.kagome](../internal/romaji/LICENSE.kagome) |
+| The Lyric Glow theme of the marketplace, `community/themes/lyric-glow` | an unofficial port of the theme Lyric Glow, by MatiuxXcd, and its notices | MIT | [LICENSE](../community/themes/lyric-glow/LICENSE), [NOTICE.md](../community/themes/lyric-glow/NOTICE.md) |
+| The Dynamic Background theme of the marketplace, `community/themes/dynamic-background` | an unofficial port of the theme Dynamic Background, by chengggit | MIT | [LICENSE](../community/themes/dynamic-background/LICENSE) |
 | The motion and the depth of the full-screen lyrics' lines, `internal/ripple` | ports of the values of the theme Sustain, and of Braccato's, by Better Lyrics and Boidushya Bhattacharya | MIT | [internal/ripple/LICENSE.sustain](../internal/ripple/LICENSE.sustain) |
 | go-mp3, which decodes MP3 files | a Go module, by Hajime Hoshi and its authors | Apache 2.0 | [internal/audio/LICENSE.go-mp3](../internal/audio/LICENSE.go-mp3) |
 | jfreymuth/vorbis, which decodes Vorbis files | a Go module, by Johann Freymuth | MIT | [internal/audio/LICENSE.vorbis](../internal/audio/LICENSE.vorbis) |
@@ -129,7 +131,7 @@ tells.
 | Quicksand, the Mochi theme's face, also on the website's Themes page, `site/static/assets/fonts` | by Andrew Paglinawan | SIL Open Font License 1.1 | [fonts/quicksand-OFL.txt](../fonts/quicksand-OFL.txt) |
 | Roboto Flex, the Material themes' face, also on the website's Themes page, `site/static/assets/fonts` | by Google Fonts | SIL Open Font License 1.1 | [fonts/robotoflex-OFL.txt](../fonts/robotoflex-OFL.txt) |
 | Archivo, the Walnut themes' headings, also on the website's Themes page, `site/static/assets/fonts` | by Omnibus-Type | SIL Open Font License 1.1 | [fonts/archivo-OFL.txt](../fonts/archivo-OFL.txt) |
-| Inter Display, the Glass lyrics' face | by Rasmus Andersson and the Inter Project Authors | SIL Open Font License 1.1 | [fonts/interdisplay-OFL.txt](../fonts/interdisplay-OFL.txt) |
+| Inter Display, the Glass lyrics' face, also on the website's Themes page, `site/static/assets/fonts` | by Rasmus Andersson and the Inter Project Authors | SIL Open Font License 1.1 | [fonts/interdisplay-OFL.txt](../fonts/interdisplay-OFL.txt) |
 
 The Go modules MixMusic is built with keep their own licences: MyGo and
 Sobek under MIT, purego under Apache 2.0, and golang.org/x/image,

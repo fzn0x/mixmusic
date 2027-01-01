@@ -32,8 +32,15 @@ const (
 type grips struct {
 	now   *ui.Signal[gripDrag]
 	moved *ui.Signal[float32]
-	rows  map[arrangeDrag]ui.Element
+	rows  map[gripKey]ui.Element
 	hold  *gripHold
+}
+
+// gripKey is a row of a page: the history may keep Home twice, each with rows
+// of its own, scrolled to a place of its own.
+type gripKey struct {
+	page *pageHere
+	arrangeDrag
 }
 
 // gripHold is a finger on a grip. It outlives the rows, which are made again as
@@ -61,7 +68,7 @@ type gripHold struct {
 func (s *shell) gripped() *ui.Signal[gripDrag] {
 	g := &s.home.grips
 	if g.now == nil {
-		g.now, g.moved, g.rows = ui.NewSignal(gripDrag{}), ui.NewSignal[float32](0), map[arrangeDrag]ui.Element{}
+		g.now, g.moved, g.rows = ui.NewSignal(gripDrag{}), ui.NewSignal[float32](0), map[gripKey]ui.Element{}
 	}
 	return g.now
 }
@@ -72,7 +79,15 @@ func (s *shell) gripped() *ui.Signal[gripDrag] {
 func (s *shell) gripRow(a arrangement, key string, row ui.Element, line func(d arrangeDrag) orderLine) func(ui.PointerEvent) {
 	c, now, me := ui.Current(), s.gripped(), arrangeDrag{a.list, key}
 	g := &s.home.grips
-	g.rows[me] = row
+	page := s.hereBuilt()
+	at := func(d arrangeDrag) gripKey { return gripKey{page, d} }
+	g.rows[at(me)] = row
+	row.ObserveInput(func(ev ui.InputEvent) {
+		// Another finger, and not MyGo's press of the same one.
+		if h := g.hold; ev.Kind == ui.InputPointerDown && h != nil && h.lost {
+			g.hold = nil
+		}
+	})
 	dragged := func() bool { return now.Get().arrangeDrag == me }
 	row.Style(s.lifted(dragged), style.When(dragged, style.ZIndex(1), style.Opacity(0.75)),
 		style.Y(func() float32 {
@@ -89,14 +104,14 @@ func (s *shell) gripRow(a arrangement, key string, row ui.Element, line func(d a
 		}))
 
 	follow := func(h *gripHold) {
-		took, ok := g.rows[h.drag]
+		took, ok := g.rows[at(h.drag)]
 		if !ok || took.LayoutBounds().H == 0 {
 			return // gone, or made again and not laid out yet
 		}
 		g.moved.Set(h.at - h.from.Y - (took.LayoutBounds().Y - h.top))
 		d := gripDrag{arrangeDrag: h.drag}
 		for i, e := range a.shown {
-			if o, ok := g.rows[arrangeDrag{a.list, e.Key}]; ok && e.Key != h.drag.key {
+			if o, ok := g.rows[at(arrangeDrag{a.list, e.Key})]; ok && e.Key != h.drag.key {
 				// Past either end of the list it goes first or last.
 				b := o.LayoutBounds()
 				if (h.at >= b.Y || i == 0) && (h.at < b.Y+b.H || i == len(a.shown)-1) {
@@ -120,20 +135,13 @@ func (s *shell) gripRow(a arrangement, key string, row ui.Element, line func(d a
 			}
 		}
 	}
-	// rest puts the row dragged back in its place.
-	rest := func(h *gripHold) {
-		h.stop()
-		h.stop = func() {}
-		g.moved.Set(0)
-		now.Set(gripDrag{})
-	}
 	ui.OnCleanup(func() {
-		if g.rows[me] == row { // the row made in its place may have come already
-			delete(g.rows, me)
+		if g.rows[at(me)] == row { // the row made in its place may have come already
+			delete(g.rows, at(me))
 		}
 		if h := g.hold; h != nil && h.on == row {
 			h.lost = true
-			rest(h)
+			g.rest(h)
 		}
 	})
 	return func(ev ui.PointerEvent) {
@@ -167,12 +175,30 @@ func (s *shell) gripRow(a arrangement, key string, row ui.Element, line func(d a
 				return
 			}
 			d := now.Peek()
-			rest(h)
+			g.rest(h)
 			g.hold = nil
 			if ev.Kind == ui.PointerRelease && d.arrangeDrag == h.drag && d.onto != "" {
 				s.arrangeMoved(a, h.drag.key, d.onto)
 			}
 		}
+	}
+}
+
+// rest puts the row that h drags back in its place, and stops the page.
+func (g *grips) rest(h *gripHold) {
+	h.stop()
+	h.stop = func() {}
+	g.moved.Set(0)
+	g.now.Set(gripDrag{})
+}
+
+// gripLeft ends the drag of a grip as its page is left, by a key or a link: the
+// finger still down drags nothing any more, back on that page either.
+func (s *shell) gripLeft() {
+	g := &s.home.grips
+	if h := g.hold; h != nil {
+		g.hold = nil
+		g.rest(h)
 	}
 }
 

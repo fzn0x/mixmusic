@@ -52,6 +52,8 @@ func (s *shell) visited(ev ui.NavigationEvent) bool {
 	next := &visit{path: path}
 	if was := sp.visits[sp.at]; was.path == path {
 		next = was
+	} else {
+		s.gripLeft()
 	}
 	switch ev.Kind {
 	case ui.NavigatePush:

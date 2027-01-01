@@ -224,6 +224,134 @@ func TestPhoneGripPageMadeAgain(t *testing.T) {
 	}
 }
 
+// gripTester is Edit home on a phone, with sixteen shelves, and dragBy drags the
+// grip of the shelf of title by y DIPs, and holds it there.
+func gripTester(t *testing.T) (s *shell, tt *ui.Tester, dragBy func(title string, y float32) (x, at float32)) {
+	wasPhone := onPhone
+	onPhone = true
+	t.Cleanup(func() { onPhone = wasPhone })
+	s = newTestShell(t)
+	tt = testerOf(t, s, 390, 844)
+	s.loads["home:youtube"] = &loaded[[]media.Shelf]{done: true, value: shelves(16, 2)}
+	show(s, tt, "/")
+	openHomeEdit(t, s, tt, "Shelf 0", "Shelf 1", "Shelf 2")
+	return s, tt, func(title string, by float32) (x, at float32) {
+		t.Helper()
+		row, ok := tt.Find(title + ", YouTube Music")
+		if !ok {
+			t.Fatalf("no %q in %q", title, tt.Texts())
+		}
+		x, at = row.X+22, row.Y+row.H/2
+		tt.FingerDown(pt(x, at))
+		for step := float32(1); step <= 8; step++ {
+			tt.FingerMove(pt(x, at+by*step/8))
+			tt.Advance(16 * time.Millisecond)
+		}
+		return x, at + by
+	}
+}
+
+// TestPhoneGripAfterBack drags a grip on the Home that Back goes to, where the
+// history keeps another visit to it, scrolled elsewhere: the row stays with the
+// finger, and goes where it is let go of.
+func TestPhoneGripAfterBack(t *testing.T) {
+	s, tt, dragBy := gripTester(t)
+	show(s, tt, "/library")
+	settle(tt)
+	show(s, tt, "/")
+	settle(tt)
+	s.pageScrolled().ScrollTo(0, 120)
+	settle(tt)
+	for range 2 {
+		s.router.Back()
+		drain(s)
+		settle(tt)
+	}
+	if s.router.Path() != "/" || s.pageScrolled().Y() != 0 {
+		t.Fatalf("back at %q, scrolled to %v", s.router.Path(), s.pageScrolled().Y())
+	}
+	x, at := dragBy("Shelf 2", 80)
+	if row, _ := tt.Find("Shelf 2, YouTube Music"); at < row.Y || at > row.Y+row.H {
+		t.Errorf("the finger is at %v, and the row it drags at %v", at, row)
+	}
+	tt.FingerUp(pt(x, at))
+	settle(tt)
+	drain(s)
+	want := []string{"youtube:title:Shelf 0", "youtube:title:Shelf 1", "youtube:title:Shelf 3", "youtube:title:Shelf 2"}
+	if got := keysOf(homeKept(t, s)); len(got) < 4 || !slices.Equal(got[:4], want) {
+		t.Errorf("dragged onto Shelf 3, settings.json keeps %q", got)
+	}
+}
+
+// TestPhoneGripLostDrag lifts the finger as the page is made again under it, which
+// moves nothing, and has the next one, down at the same place, drag the row that
+// is there by then.
+func TestPhoneGripLostDrag(t *testing.T) {
+	s, tt, dragBy := gripTester(t)
+	x, at := dragBy("Shelf 0", 130)
+	s.touch()
+	tt.Frame()
+	tt.FingerUp(pt(x, at))
+	settle(tt)
+	drain(s)
+	if got := keysOf(homeKept(t, s)); len(got) != 0 {
+		t.Fatalf("let go as the page was made again, settings.json keeps %q", got)
+	}
+	s.pageScrolled().ScrollTo(0, 180) // three rows
+	settle(tt)
+	x, down := dragBy("Shelf 3", 130)
+	if down != at {
+		t.Fatalf("the second finger is at %v, not %v: the test needs the same place", down, at)
+	}
+	if d := s.gripped().Peek(); d.key != "youtube:title:Shelf 3" {
+		t.Errorf("the second finger drags %+v", d)
+	}
+	tt.FingerUp(pt(x, down))
+	settle(tt)
+}
+
+// TestPhoneGripPageLeft leaves the page while a grip is dragged, near the page's
+// foot, which scrolls it, and in its middle: the finger goes on to scroll nothing
+// of the next page, and moves no shelf, there or once back.
+func TestPhoneGripPageLeft(t *testing.T) {
+	for _, foot := range []bool{true, false} {
+		for _, back := range []bool{false, true} {
+			t.Run(fmt.Sprintf("foot %v, back %v", foot, back), func(t *testing.T) {
+				s, tt, dragBy := gripTester(t)
+				by := float32(130)
+				if foot {
+					row, _ := tt.Find("Shelf 0, YouTube Music")
+					by = 844 - ui.Untrack(s.footRoom) - 8 - row.Y - row.H/2
+				}
+				x, at := dragBy("Shelf 0", by)
+				if s.gripped().Peek().onto == "" {
+					t.Fatal("the grip drags nothing")
+				}
+				show(s, tt, "/settings/appearance")
+				if back { // with the finger still
+					s.router.Back()
+					drain(s)
+					settle(tt)
+				} else {
+					for i := range 20 {
+						tt.FingerMove(pt(x, at-float32(i%2)))
+						tt.Advance(16 * time.Millisecond)
+					}
+				}
+				if y := s.pageScrolled().Y(); !back && y != 0 || s.gripped().Peek() != (gripDrag{}) {
+					t.Errorf("the page after is scrolled to %v, and %+v dragged", y, s.gripped().Peek())
+				}
+				tt.FingerUp(pt(x, at))
+				settle(tt)
+				drain(s)
+				if got := keysOf(homeKept(t, s)); len(got) != 0 {
+					t.Errorf("settings.json keeps %q", got)
+				}
+			})
+		}
+	}
+}
+
 // TestPhoneEditHomeHeaderSpacingAndPin adds top spacing under the system
 // header in Edit home and pins the action buttons while scrolling (#1244).
 func TestPhoneEditHomeHeaderSpacingAndPin(t *testing.T) {

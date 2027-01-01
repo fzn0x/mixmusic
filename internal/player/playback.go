@@ -460,10 +460,10 @@ func (p *Player) playAt(i int, start time.Duration, autoplay bool) {
 	}
 	p.clearLoop()
 	// A music video plays as its song, at once where the app knows it.
-	was := p.s.Queue[i].Track.ID
+	was := p.s.Queue[i].Track
 	entry := p.becomes(i)
-	if entry.Track.ID != was {
-		start = startIn(entry.Track, start)
+	if entry.Track.ID != was.ID {
+		start = p.takeOver(was, entry.Track, start)
 	}
 	if cur, ok := p.s.Current(); !ok || cur.UID != entry.UID {
 		p.s.Live = false // until its stream is found

@@ -213,7 +213,8 @@ AppImage or archive copy's.
   [plugin's](plugins.md#lyrics-translators) translated them.
 - `lyrics-timing.json`: where the songs of the music videos you played
   start in them, and how fast they play there, for
-  [their lyrics](lyrics.md#music-videos), kept 180 days, and the videos
+  [their lyrics](lyrics.md#music-videos), the picture of songs' videos and
+  the switch between [Song and Video](playing-music.md#song-or-video), kept 180 days, and the videos
   whose song has no clear match, kept 7, 400 videos at most.
 - `song-videos.json`: the official music video found for each song whose
   picture you asked to see, with [Show the music video of songs](playing-music.md#music-videos-of-songs),
@@ -322,6 +323,7 @@ Where the credential store can't keep a secret:
 | [Lyrics timed to a music video](lyrics.md#music-videos), while "Time lyrics to music videos" is on | YouTube's player API (`www.youtube.com`) and media servers, signed out | the video IDs of the music video and of its song, once a video, for stretches of their audio: of the song, only those compared. No play is reported |
 | [A song's music video](playing-music.md#music-videos-of-songs), while "Show the music video of songs" is on | YouTube Music | the video ID of the song that plays, and its title and artists for a search of videos, or two where the first finds none, once a song, to find its official video. The picture and the stretches of audio compared come from YouTube as other pictures do. Nothing is sent while the setting is off |
 | [The song of an official music video](playing-music.md#song-or-video), as it plays, comes next or is [fetched ahead](library.md#the-offline-cache), while "Show the video of music videos" is off, or as you choose Song or Video | YouTube Music | the video ID of its song, where the video's row named it, or the title and first artist, for a search of songs; of a song whose video you choose, its video ID, title and artists. Once a video or a song |
+| [Song or Video at the same point of the music](playing-music.md#song-or-video), as you choose one, the settings swap them, or an official video plays as its song, where the song's start in its video isn't known yet; not for a queue held aside, nor for the video a song that can't play goes back to | YouTube's player API (`www.youtube.com`) and media servers, signed out | the video IDs of the music video and of its song, once a pair, for stretches of their audio: of the song, only those compared, which you play from there already. No play is reported. Nothing offline |
 | Lyrics, the same way | YouTube Music | the video ID of the track that plays, or of its recording there |
 | Lyrics, the same way, and the transcript of a podcast episode | YouTube (`www.youtube.com`), signed out | the video ID of the track that plays, or of its recording there, for its captions |
 | Lyrics, the same way | YouTube (`www.youtube.com`), signed out | the video ID of the track that plays, or of its recording there, for its description and top comments |

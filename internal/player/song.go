@@ -30,6 +30,17 @@ type Songs interface {
 	SongOf(ctx context.Context, video media.Track) *media.Track
 }
 
+// Points are the services of an app that knows where a song is in its official
+// music video (#1866).
+type Points interface {
+	// PointIn is the time of to at which its music is where from's is at at,
+	// where to is the official music video of the song from, or its song: ok is
+	// false where the app doesn't know the difference yet. Where measure is
+	// set, asking has it measure the difference, for the next time, without
+	// waiting for it.
+	PointIn(from, to media.Track, at time.Duration, measure bool) (in time.Duration, ok bool)
+}
+
 // Holds reports whether the entry is of the track id: it plays it, or plays the
 // song of that music video, or the video of that song.
 func (it Item) Holds(id string) bool {
@@ -209,8 +220,9 @@ func (p *Player) asSong(token int, entry Item, start time.Duration, then func(en
 			return
 		}
 		if p.takesSong(entry, f.song) {
+			video := entry.Track
 			entry = p.replaced(entry.UID, *f.song, false)
-			start = startIn(entry.Track, start)
+			start = p.takeOver(video, entry.Track, start, true)
 			p.askedFrom = start
 			p.s.Position, p.s.Duration = start, ms(entry.Track.DurationMs)
 			p.emit(TrackChange)
@@ -324,7 +336,7 @@ func (p *Player) playAs(i int, t media.Track, asVideo bool) {
 	if was.Track.ID == t.ID || i != p.s.Index {
 		return
 	}
-	at := startIn(t, p.s.Position)
+	at := p.takeOver(was.Track, t, p.s.Position, true)
 	if !p.holds() {
 		// Held from the last run, it loads as it plays.
 		p.s.Position, p.s.Duration = at, ms(t.DurationMs)
@@ -337,6 +349,26 @@ func (p *Player) playAs(i int, t media.Track, asVideo bool) {
 // fromEnd is how close to the end of a recording one that takes over from
 // another doesn't start.
 const fromEnd = 5 * time.Second
+
+// takeOver is where to goes on as it takes over from the recording from at at:
+// at the same point of the music, where the app knows the difference between
+// a song and its music video, else at the same second (startIn), which the app
+// measures for the next time where measure is set: as to is going to play,
+// not in a held queue, nor for a video that plays as its song can't, whose
+// measurement would fail. A recording in its first second takes over at the
+// start, so a video plays from its opening scene, and one in its opening scene
+// has its song play from the start.
+func (p *Player) takeOver(from, to media.Track, at time.Duration, measure bool) time.Duration {
+	if at < time.Second {
+		return 0
+	}
+	if points, ok := p.svc.(Points); ok && from.ID != to.ID {
+		if in, ok := points.PointIn(from, to, at, measure); ok {
+			at = max(in, 0)
+		}
+	}
+	return startIn(to, at)
+}
 
 // startIn is at, where t takes over from another recording, or its start where t
 // is shorter, and would end there.
@@ -378,7 +410,7 @@ func (p *Player) shownHeld(q queueState) queueState {
 	was := q.queue
 	q.queue, q.unshuffled = p.shown(q.queue), p.shown(q.unshuffled)
 	if i := q.index; i >= 0 && i < len(was) && was[i].Track.ID != q.queue[i].Track.ID {
-		q.position = startIn(q.queue[i].Track, q.position)
+		q.position = p.takeOver(was[i].Track, q.queue[i].Track, q.position, false)
 	}
 	return q
 }
@@ -450,6 +482,6 @@ func (p *Player) backToVideo(token int, entry Item, start time.Duration, autopla
 	log.Printf("mixmusic: %s couldn't play (%v): playing its music video %s", entry.Track.ID, why, entry.Other.ID)
 	p.endWait()
 	p.replaced(entry.UID, *entry.Other, true)
-	p.playAt(i, startIn(*entry.Other, start), autoplay)
+	p.playAt(i, p.takeOver(entry.Track, *entry.Other, start, false), autoplay)
 	return true
 }

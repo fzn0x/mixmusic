@@ -67,6 +67,42 @@ func (a *App) songOfVideo(ctx context.Context, video media.Track) (keptPair, err
 
 var _ player.Songs = playerServices{}
 
+var _ player.Points = playerServices{}
+
+// PointIn is the time of to at which its music is where from's is at at, as
+// the switch between Song and Video goes on (#1866): from a song to its
+// official music video, the point where the song is in it, and back, the
+// song's time of the video's, or its start in the video's opening scene. It
+// uses where the song was measured to start in its video, as the lyrics of
+// music videos do, and starts that measurement where none is kept, for the
+// next time, without waiting for it, where measure is set: not offline, nor
+// while one runs for them. The measurement is the video's, as its lyrics are
+// timed by it: a lookup of them meanwhile knows it under way, and they are
+// looked up again as it ends.
+func (s playerServices) PointIn(from, to media.Track, at time.Duration, measure bool) (time.Duration, bool) {
+	a := s.a
+	song, video := from, to
+	switch {
+	case !from.OfficialVideo() && to.OfficialVideo():
+	case from.OfficialVideo() && !to.OfficialVideo():
+		song, video = to, from
+	default:
+		return at, false
+	}
+	ctx := context.Background()
+	if !measure || a.offline() {
+		ctx = withoutTiming(ctx)
+	}
+	k, state := a.timingFor(ctx, video.ID, video, song)
+	if state != timingFound {
+		return at, false
+	}
+	if from.ID == song.ID {
+		return k.shift() + time.Duration(float64(at)*k.speed()), true
+	}
+	return max(time.Duration(float64(at-k.shift())/k.speed()), 0), true
+}
+
 // KnownSong is the song that plays in place of video, as kept. Following the
 // host of a room, a guest plays what the host does; a video that is downloaded,
 // or whose song doesn't play without the network while it is gone, plays itself.

@@ -117,8 +117,8 @@ func (s *shell) songOrVideo(key string) {
 			s.lookForVideo()
 		}
 	})
-	// What the app keeps greys Video from the switch's first frame; a lookup
-	// that answers later tells it by noVideo.
+	// What the app keeps greys Video once a lookup has read it, from the file
+	// and without the network; the answer of one tells it by noVideo too.
 	none := func(i int) bool {
 		s.play.Get()
 		cur, ok := s.st.Current()

@@ -1046,28 +1046,38 @@ func TestSongOrVideoVideoAsSong(t *testing.T) {
 	playsTrack(t, s, video.ID)
 }
 
-// TestSongOrVideoGreyedUnderFocus: Video greyed as the keys stand on it gives
-// the focus, and the choice, back to Song.
+// TestSongOrVideoGreyedUnderFocus: Video greyed as the keys stand on it, or
+// as its press waits for the switch's own lookup, gives the focus, and the
+// choice, back to Song.
 func TestSongOrVideoGreyedUnderFocus(t *testing.T) {
-	song, _ := songAndVideo()
-	f := &videoFinder{}
-	s := finderShell(t, f)
-	looked := lookups(t)
-	s.p.PlayTracks([]media.Track{song}, 0)
-	playsTrack(t, s, song.ID)
-	tt := testerOf(t, s, 1600, 1000)
-	show(s, tt, "/now-playing")
-	until(t, s, tt, "the lookup", func() bool { return f.count() == 1 })
-	if err := tt.Focus("song"); err != nil {
-		t.Fatal(err)
-	}
-	tt.Key(0, ui.KeyRight)
-	tt.Frame()
-	close(f.release)
-	until(t, s, tt, "the answer", func() bool { return looked() == 1 })
-	tt.Frame()
-	if a := videoRadio(t, tt); !a.Disabled || a.Checked || !tt.Focused("song") {
-		t.Errorf("greyed under the keys: disabled %v, checked %v, the focus on Song %v", a.Disabled, a.Checked, tt.Focused("song"))
+	for _, pressed := range []bool{false, true} {
+		t.Run(map[bool]string{false: "the keys' choice", true: "pressed"}[pressed], func(t *testing.T) {
+			song, _ := songAndVideo()
+			f := &videoFinder{}
+			s := finderShell(t, f)
+			looked := lookups(t)
+			s.p.PlayTracks([]media.Track{song}, 0)
+			playsTrack(t, s, song.ID)
+			tt := testerOf(t, s, 1600, 1000)
+			show(s, tt, "/now-playing")
+			until(t, s, tt, "the lookup", func() bool { return f.count() == 1 })
+			if err := tt.Focus("song"); err != nil {
+				t.Fatal(err)
+			}
+			tt.Key(0, ui.KeyRight)
+			tt.Frame()
+			if pressed {
+				tt.Key(0, ui.KeyEnter)
+				drain(s)
+				tt.Frame()
+			}
+			close(f.release)
+			until(t, s, tt, "the answers", func() bool { return looked() == 1 && s.otherLook.Peek().uid == "" })
+			tt.Frame()
+			if a := videoRadio(t, tt); !a.Disabled || a.Checked || !tt.Focused("song") {
+				t.Errorf("greyed: disabled %v, checked %v, the focus on Song %v", a.Disabled, a.Checked, tt.Focused("song"))
+			}
+		})
 	}
 }
 
@@ -1117,4 +1127,27 @@ func TestSongOrVideoLooksSeekNone(t *testing.T) {
 	if share := float64(at) / float64(whole); share < 0.7 || share > 0.8 {
 		t.Errorf("let go at three quarters, the song is at %v of %v", at, whole)
 	}
+}
+
+// TestSongOrVideoAfterNetworkDrop: a lookup that failed as the network went
+// is asked again as it comes back, and greys Video then.
+func TestSongOrVideoAfterNetworkDrop(t *testing.T) {
+	song, _ := songAndVideo()
+	f := &videoFinder{answers: map[string]error{song.ID: errors.New("dial tcp: no route to host")}}
+	s := finderShell(t, f)
+	close(f.release)
+	looked := lookups(t)
+	s.p.PlayTracks([]media.Track{song}, 0)
+	playsTrack(t, s, song.ID)
+	tt := testerOf(t, s, 1600, 1000)
+	show(s, tt, "/now-playing")
+	until(t, s, tt, "the failed lookup", func() bool { return looked() == 1 })
+	if videoRadio(t, tt).Disabled {
+		t.Fatal("greyed after a failure")
+	}
+	f.mu.Lock()
+	delete(f.answers, song.ID)
+	f.mu.Unlock()
+	s.followNetwork(true)
+	until(t, s, tt, "Video greyed", func() bool { return videoRadio(t, tt).Disabled })
 }

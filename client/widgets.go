@@ -1152,18 +1152,33 @@ func (s *shell) segmentedOff(key, label string, selected *ui.Signal[int], change
 				part.Style(style.When(dim, style.TextColor(k.muted))).Tooltip(why)
 				if !onPhone {
 					// Greyed under the focus, or the keys' choice, it gives both to
-					// the option chosen, before it takes no input.
+					// the option chosen, before it takes no input; chosen itself, as
+					// while its press looks, the focus goes to the first option
+					// that isn't greyed, and the choice waits for its press.
 					n, part := n, part
 					ui.Watch(dim, func(d, was bool) {
-						back := slicesIndex(shown, selected.Peek())
-						if !d || was || back < 0 || back == n {
+						if !d || was {
 							return
 						}
-						if at.Peek() == n {
-							at.Set(back)
+						chosenAt := slicesIndex(shown, selected.Peek())
+						to := chosenAt
+						if to == n || to < 0 {
+							to = -1
+							for m, j := range shown {
+								if m != n && !off(j) {
+									to = m
+									break
+								}
+							}
+						}
+						if to < 0 {
+							return
+						}
+						if at.Peek() == n && chosenAt != n {
+							at.Set(to)
 						}
 						if part.Focused() {
-							parts[back].Focus()
+							parts[to].Focus()
 						}
 					})
 					part.Disabled(dim)

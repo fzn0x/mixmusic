@@ -234,6 +234,8 @@ func (c *Client) event(msg []byte) string {
 		if e.Item != nil {
 			st.URI, st.Name, st.Duration = e.Item.URI, e.Item.Decorations.Identity.Name, time.Duration(e.Item.Decorations.Playback.DurationMs)*time.Millisecond
 			st.Position, st.At = 0, time.Now()
+			// It told what it plays, as a snapshot would.
+			st.Known = true
 		}
 	case "playback_changed":
 		st.Status = e.Status

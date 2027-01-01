@@ -52,11 +52,13 @@ func (s *shell) marketplacePage(r *ui.Route) {
 				kind = addons.KindPlugin
 			}
 			q := s.marketQueryOf(kind)
+			// This page's own controls: another kept by the router has its own.
+			ctl := &marketControls{}
 			// Its own island, which the search doesn't make again as it
 			// changes: the box keeps its text and the focus.
 			s.island(func() {
 				if reg := registry(); reg.done && reg.err == nil && len(marketEntries(reg.value, kind)) > 0 {
-					s.marketTools(kind, q)
+					s.marketTools(kind, q, ctl)
 				}
 			})
 			s.island(func() {
@@ -85,12 +87,15 @@ func (s *shell) marketplacePage(r *ui.Route) {
 				}
 				installed := q.installedOr(func(id string) bool { _, _, ok := s.installed(kind, id); return ok })
 				shown := marketShown(entries, kind, q.text.Get(), q.filter.Get(), q.sort.Get(), installed)
-				// A link to a card the search hides shows it: the search
-				// goes, as the link asked for that card.
-				if at.id != "" && q.clearedFor != at.n && !slices.ContainsFunc(shown, func(e addons.Entry) bool { return e.ID == at.id }) &&
-					slices.ContainsFunc(entries, func(e addons.Entry) bool { return e.ID == at.id }) {
+				// A link to a card the search hides shows it: the search goes,
+				// as the link asked for that card. Once, as the link comes: a
+				// search made after it hides what it likes.
+				isAt := func(e addons.Entry) bool { return e.ID == at.id }
+				if at.id != "" && q.clearedFor != at.n && slices.ContainsFunc(entries, isAt) {
 					q.clearedFor = at.n
-					ui.Current().Post(q.clear)
+					if !slices.ContainsFunc(shown, isAt) {
+						ui.Current().Post(q.clear)
+					}
 				}
 				q.shown, q.entries = len(shown), len(entries)
 				s.marketTell(kind, q)
@@ -106,10 +111,15 @@ func (s *shell) marketplacePage(r *ui.Route) {
 					s.button("market-clear-"+string(kind), locales.MarketplaceClearSearch(), false).OnClick(func() {
 						q.clear()
 						// The button goes as the cards come back: the box
-						// takes the focus.
+						// takes the focus, or on a phone, whose keyboard it
+						// would bring up over the cards, the sort.
 						ui.Current().Post(func() {
-							if box, ok := s.fields["market-search-"+string(kind)]; ok && box.Valid() {
-								s.focusOn(box)
+							to := ctl.box
+							if onPhone && s.phone.on {
+								to = ctl.sort
+							}
+							if to.Valid() {
+								s.focusOn(to)
 							}
 						})
 					})

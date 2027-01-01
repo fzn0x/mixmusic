@@ -276,6 +276,14 @@ func TestBuildRefusesABrokenTheme(t *testing.T) {
 	if err != nil || len(reg.Themes) != 1 || reg.Themes[0].Added != "2027-01-01" {
 		t.Fatalf("paper-mint: %+v, %v", reg.Themes, err)
 	}
+	// Written, as the registry is: its day is kept the next day.
+	written, _ := json.Marshal(reg)
+	if err := os.WriteFile(filepath.Join(root, "community", "registry-2.json"), written, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if reg, _, err := build(root, "2027-01-02"); err != nil || reg.Themes[0].Added != "2027-01-01" {
+		t.Fatalf("the next day: %+v, %v", reg.Themes, err)
+	}
 	pale := bytes.Replace(data, []byte("#55665e"), []byte("#95a69e"), 1)
 	if err := os.WriteFile(filepath.Join(root, "community", "themes", "paper-mint", "theme.json"), pale, 0o644); err != nil {
 		t.Fatal(err)

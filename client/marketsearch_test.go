@@ -365,3 +365,90 @@ func TestMarketplaceTellsOnce(t *testing.T) {
 		t.Errorf("the count told %d times: %q", len(counts), tt.Announcements())
 	}
 }
+
+// TestMarketplaceSearchAfterAShownLink searches and filters after a link
+// whose card showed: nothing clears what the user does after it.
+func TestMarketplaceSearchAfterAShownLink(t *testing.T) {
+	s, tt := marketSearchShell(t)
+	opens(s, tt, "/marketplace/themes?theme=cafe")
+	drain(s)
+	settle(tt)
+	searchFor(t, s, tt, "paper")
+	q := s.marketQueryOf(addons.KindTheme)
+	if q.text.Peek() != "paper" || !slices.Equal(shownCards(tt), []string{"Paper"}) {
+		t.Errorf("searched after the link: %q, %q", q.text.Peek(), shownCards(tt))
+	}
+	if err := tt.Click(locales.MarketplaceLight()); err != nil {
+		t.Fatal(err)
+	}
+	drain(s)
+	settle(tt)
+	if q.filter.Peek() != 2 || q.text.Peek() != "paper" {
+		t.Errorf("Light after the link: chip %d, text %q", q.filter.Peek(), q.text.Peek())
+	}
+}
+
+// TestMarketplaceBackKeepsTheFocus keeps a card's button focused as Back
+// brings the Marketplace back: the page isn't made again as it shows.
+func TestMarketplaceBackKeepsTheFocus(t *testing.T) {
+	s, tt := marketSearchShell(t)
+	install, ok := buttonNamed(tt, locales.MarketplaceInstall())
+	if !ok {
+		t.Fatalf("no install: %q", tt.Texts())
+	}
+	tt.ClickAt(pt(install.Bounds.X+install.Bounds.W/2, install.Bounds.Y+install.Bounds.H/2))
+	drain(s)
+	settle(tt)
+	if err := tt.Focus(locales.MarketplaceInstall()); err != nil {
+		t.Fatal(err)
+	}
+	was := focusedNow(tt)
+	show(s, tt, "/library")
+	s.update(func() { s.router.Back() })
+	drain(s)
+	settle(tt)
+	if got := focusedNow(tt); got.Name != was.Name || got.Bounds != was.Bounds {
+		t.Errorf("back in the Marketplace, the focus is on %q, not %q", got.Name, was.Name)
+	}
+}
+
+// TestMarketplaceClearOnTheShownPage gives the focus to the search box of the
+// Marketplace that shows, though the router keeps another; on a phone, to
+// the sort, which brings up no keyboard over the cards.
+func TestMarketplaceClearOnTheShownPage(t *testing.T) {
+	for _, phone := range []bool{false, true} {
+		w := 1100
+		if phone {
+			asDevice(t, "android", 400, 900)
+			w = 400
+		}
+		s := newTestShell(t)
+		s.loads["registry"] = &loaded[addons.Registry]{done: true, answers: 1, value: searchedMarket()}
+		tt := testerOf(t, s, w, 900)
+		show(s, tt, "/marketplace/themes")
+		show(s, tt, "/library")
+		show(s, tt, "/marketplace/themes")
+		for range 2 {
+			s.update(func() { s.router.Back() })
+			drain(s)
+			settle(tt)
+		}
+		searchFor(t, s, tt, "zzz")
+		if err := tt.Focus(locales.MarketplaceClearSearch()); err != nil {
+			t.Fatal(err)
+		}
+		pressKey(s, tt, 0, ui.KeyEnter)
+		drain(s)
+		settle(tt)
+		want := locales.MarketplaceSearchThemes()
+		if phone {
+			want = locales.TrackToolsSortBy()
+		}
+		if got := focusedNow(tt).Name; got != want {
+			t.Errorf("phone %v: after Clear, the focus is on %q, want %q", phone, got, want)
+		}
+		if active, _ := tt.TextInputActive(); phone && active {
+			t.Error("on a phone, Clear brought up the keyboard")
+		}
+	}
+}

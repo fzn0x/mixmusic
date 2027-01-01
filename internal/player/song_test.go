@@ -26,13 +26,24 @@ type songServices struct {
 	// locked is set while the player follows a room's host.
 	locked bool
 	// shift is where the song of the video "v…" starts in it, where known: at
-	// its own speed.
-	shift map[string]time.Duration
+	// its own speed. measures are the takeovers the app was asked to measure.
+	shift    map[string]time.Duration
+	measures []string
 }
 
-func (s *songServices) PointIn(from, to media.Track, at time.Duration) (time.Duration, bool) {
+// measured are the takeovers, "from>to", the app was asked to measure.
+func (s *songServices) measured() []string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	return slices.Clone(s.measures)
+}
+
+func (s *songServices) PointIn(from, to media.Track, at time.Duration, measure bool) (time.Duration, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if measure {
+		s.measures = append(s.measures, from.ID+">"+to.ID)
+	}
 	if shift, ok := s.shift[to.ID]; ok && to.OfficialVideo() {
 		return shift + at, true
 	}
@@ -837,5 +848,65 @@ func TestPlayAsSamePoint(t *testing.T) {
 	h2.wait("v1 again", playing("v1"))
 	if got := h2.stream.lastLoad(); !strings.HasPrefix(got, "load url:yt:v1 33.5s true") {
 		t.Errorf("as the pictures come back, the video loads as %q", got)
+	}
+}
+
+// TestSamePointAtEachTakeOver keeps the point of the music wherever a song or
+// its video takes over from the other (#1866): a video whose song is found at
+// its turn, or known before, a video the song that can't play goes back to,
+// and a queue held aside as the setting changes. Where the song can't play,
+// or in a held queue, the app isn't asked to measure.
+func TestSamePointAtEachTakeOver(t *testing.T) {
+	shift := map[string]time.Duration{"yt:v1": 13500 * time.Millisecond}
+	for _, known := range []bool{false, true} {
+		h, svc := songHarness(t, Saved{Tracks: videoTracks("v1"), Position: 30000})
+		svc.shift = shift
+		if known {
+			svc.knows("v1")
+		}
+		h.p.Play()
+		h.wait("s1 playing", playing("s1"))
+		if got := h.stream.lastLoad(); !strings.HasPrefix(got, "load url:yt:s1 16.5s true") {
+			t.Errorf("known %v: the song of the video at 0:30 loads as %q", known, got)
+		}
+	}
+
+	// The song fails, at 0:07.5 of it: its video plays at 0:21.
+	h, svc := songHarness(t, Saved{Tracks: videoTracks("v1"), Position: 21000}, func(s *songServices) {
+		s.prepare = func(tr media.Track) (Source, error) {
+			if tr.ID == "yt:s1" {
+				return Source{}, errors.New("not available in your country")
+			}
+			return streamOf(tr), nil
+		}
+	})
+	svc.shift = shift
+	svc.knows("v1")
+	h.p.Play()
+	h.wait("v1 playing", playing("v1"))
+	if got := h.stream.lastLoad(); !strings.HasPrefix(got, "load url:yt:v1 21s true") {
+		t.Errorf("the video the song goes back to loads as %q", got)
+	}
+	if got := svc.measured(); slices.Contains(got, "yt:s1>yt:v1") {
+		t.Errorf("the app measured for a song that can't play: %v", got)
+	}
+
+	// A queue held aside with the song at 2:30 comes back as the video at 2:43.5.
+	h, svc = songHarness(t, Saved{})
+	svc.shift = shift
+	svc.knows("v1")
+	h.p.PlayTracks(videoTracks("v1", "b"), 0)
+	h.wait("s1 playing", playing("s1"))
+	h.p.Time(150*time.Second, 200*time.Second)
+	first := h.p.State().QueueID
+	h.p.NewQueue()
+	h.showVideos(true)
+	h.p.SwitchQueue(first)
+	h.wait("the queue is back", func(p *Player) bool { return len(p.s.Queue) == 2 && p.loaded })
+	if got := h.stream.lastLoad(); !strings.HasPrefix(got, "load url:yt:v1 2m43.5s") {
+		t.Errorf("the held queue's video loads as %q", got)
+	}
+	if got := svc.measured(); slices.Contains(got, "yt:s1>yt:v1") {
+		t.Errorf("the app measured for a held queue: %v", got)
 	}
 }

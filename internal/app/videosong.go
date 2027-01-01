@@ -75,8 +75,11 @@ var _ player.Points = playerServices{}
 // song's time of the video's, or its start in the video's opening scene. It
 // uses where the song was measured to start in its video, as the lyrics of
 // music videos do, and starts that measurement where none is kept, for the
-// next time, without waiting for it: not offline, nor while one runs for them.
-func (s playerServices) PointIn(from, to media.Track, at time.Duration) (time.Duration, bool) {
+// next time, without waiting for it, where measure is set: not offline, nor
+// while one runs for them. The measurement is the video's, as its lyrics are
+// timed by it: a lookup of them meanwhile knows it under way, and they are
+// looked up again as it ends.
+func (s playerServices) PointIn(from, to media.Track, at time.Duration, measure bool) (time.Duration, bool) {
 	a := s.a
 	song, video := from, to
 	switch {
@@ -87,10 +90,10 @@ func (s playerServices) PointIn(from, to media.Track, at time.Duration) (time.Du
 		return at, false
 	}
 	ctx := context.Background()
-	if a.offline() {
+	if !measure || a.offline() {
 		ctx = withoutTiming(ctx)
 	}
-	k, state := a.timingFor(ctx, to.ID, video, song)
+	k, state := a.timingFor(ctx, video.ID, video, song)
 	if state != timingFound {
 		return at, false
 	}

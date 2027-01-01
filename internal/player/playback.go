@@ -463,7 +463,7 @@ func (p *Player) playAt(i int, start time.Duration, autoplay bool) {
 	was := p.s.Queue[i].Track
 	entry := p.becomes(i)
 	if entry.Track.ID != was.ID {
-		start = p.takeOver(was, entry.Track, start)
+		start = p.takeOver(was, entry.Track, start, true)
 	}
 	if cur, ok := p.s.Current(); !ok || cur.UID != entry.UID {
 		p.s.Live = false // until its stream is found

@@ -11,6 +11,7 @@ package app
 import (
 	"context"
 	"errors"
+	"fmt"
 	"math"
 	"sync"
 	"time"
@@ -23,12 +24,16 @@ import (
 )
 
 // soloistStarts is how long Soloist may take to start and to answer, and
-// soloistSounds how long a track it was told to play may take to be the one
-// it plays.
+// soloistSounds how long a track it was told to play may take to move, and
+// one it plays may stand still, before it failed.
 var (
 	soloistStarts = 30 * time.Second
 	soloistSounds = 10 * time.Second
 )
+
+// soloistTries is how many times a track is started on Soloist, which is
+// started anew after each failure, before it plays from YouTube Music.
+const soloistTries = 3
 
 // soloistPlay is Soloist as a device: the connection to its API, and the use
 // of it that keeps it running, while Spotify tracks play on it.
@@ -37,13 +42,32 @@ type soloistPlay struct {
 
 	mu     sync.Mutex
 	client *soloist.Client
-	// release ends the use of Soloist that keeps it running.
-	release func()
+	use    soloistUse
+	// played tells that a track played with this use.
+	played bool
+	// playing is the ID of the track it was last told to play, and started;
+	// failing that of the track that failed, fails times.
+	playing, failing string
+	fails            int
 }
 
-// errSoloistUnpaired is the error of a track Soloist can't play until the
-// listener chose it in a Spotify app.
-var errSoloistUnpaired = errors.New("choose MixMusic among the devices of a Spotify app on this network, once, for Spotify Soloist to play")
+// soloistUse is a use of Soloist that keeps it running (soloist.Session).
+type soloistUse interface {
+	Release()
+	// Played tells that a track played with it, and Restart ends it, as it
+	// failed to play.
+	Played()
+	Restart()
+}
+
+var (
+	// errSoloistUnpaired is the error of a track Soloist can't play until
+	// the listener chose it in a Spotify app.
+	errSoloistUnpaired = errors.New("choose MixMusic among the devices of a Spotify app on this network, once, for Spotify Soloist to play")
+	// errSoloistStopped is that of a track Soloist stopped playing: it
+	// stood still, or ended.
+	errSoloistStopped = errors.New("Spotify Soloist stopped playing the track")
+)
 
 // connected returns the connection to Soloist's API, which it starts Soloist
 // for, and connects to, the first time.
@@ -60,19 +84,21 @@ func (s *soloistPlay) connected(ctx context.Context) (*soloist.Client, error) {
 	}
 	ctx, cancel := context.WithTimeout(ctx, soloistStarts)
 	defer cancel()
-	client, release, err := soloistConnects(ctx, s.a)
+	client, use, err := soloistConnects(ctx, s.a)
 	if err != nil {
+		if errors.Is(err, soloist.ErrNotInstalled) || errors.Is(err, soloist.ErrNoKey) || errors.Is(err, soloist.ErrBadKey) {
+			return nil, worded(err.Error(), locales.SoloistSetUpFirst(), err)
+		}
 		return nil, err
 	}
-	s.client, s.release = client, release
+	s.client, s.use, s.played = client, use, false
 	go s.follow(client)
 	return client, nil
 }
 
-// soloistConnects starts Soloist, unless it runs, and connects to its API:
-// release ends the use that keeps it running. Tests connect to a Soloist of
-// their own.
-var soloistConnects = func(ctx context.Context, a *App) (*soloist.Client, func(), error) {
+// soloistConnects starts Soloist, unless it runs, and connects to its API,
+// for the use it returns. Tests connect to a Soloist of their own.
+var soloistConnects = func(ctx context.Context, a *App) (*soloist.Client, soloistUse, error) {
 	session, err := a.soloistState().manager.Use(ctx)
 	if err != nil {
 		return nil, nil, err
@@ -82,7 +108,7 @@ var soloistConnects = func(ctx context.Context, a *App) (*soloist.Client, func()
 		session.Release()
 		return nil, nil, err
 	}
-	return client, session.Release, nil
+	return client, session, nil
 }
 
 // let lets go of Soloist: the connection, and the use that keeps it running.
@@ -91,10 +117,63 @@ func (s *soloistPlay) let() {
 	if s.client != nil {
 		s.client.Close()
 	}
-	if s.release != nil {
-		s.release()
+	if s.use != nil {
+		s.use.Release()
 	}
-	s.client, s.release = nil, nil
+	s.client, s.use = nil, nil
+}
+
+// failed takes in that the track id failed on Soloist, and tells whether it
+// is to be started again. Soloist, unless c ended or is another than the one
+// that runs, is started anew, as the next track may play there.
+func (s *soloistPlay) failed(c *soloist.Client, id string) (again bool) {
+	s.mu.Lock()
+	if s.failing != id {
+		s.failing, s.fails = id, 0
+	}
+	s.fails++
+	again = s.fails < soloistTries
+	var use soloistUse
+	if s.client == c {
+		use = s.use
+		s.use = nil
+		s.let()
+	}
+	s.mu.Unlock()
+	if use != nil {
+		use.Restart()
+		use.Release()
+	}
+	return again
+}
+
+// asked takes in that the track id is to play: one that failed each time
+// it was started is tried as many times again, as the listener asks it
+// anew.
+func (s *soloistPlay) asked(id string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.failing == id && s.fails >= soloistTries {
+		s.failing, s.fails = "", 0
+	}
+}
+
+// started takes in that the track id plays on Soloist through c.
+func (s *soloistPlay) started(c *soloist.Client, id string) {
+	s.mu.Lock()
+	s.playing = id
+	if s.failing != id {
+		s.failing, s.fails = "", 0
+	}
+	var use soloistUse
+	if s.client == c && !s.played {
+		s.played = true
+		use = s.use
+	}
+	s.mu.Unlock()
+	if use != nil {
+		use.Played()
+	}
 }
 
 // Stop lets go of Soloist, as Spotify tracks no longer play on it: it ends
@@ -106,13 +185,27 @@ func (s *soloistPlay) Stop() {
 }
 
 // follow tells the player each change of what Soloist plays, until the
-// connection ends.
+// connection ends. A track it says it plays but that stands still for
+// soloistSounds failed, as one does where Soloist ends as it plays: it is
+// started again (soloistDevice.Play), or plays from YouTube Music.
 func (s *soloistPlay) follow(c *soloist.Client) {
 	was := c.State()
+	still := time.NewTimer(soloistSounds)
+	still.Stop()
+	standing := false
 	for {
 		select {
 		case <-c.Done():
+			if sounds(was) {
+				s.failedUnder(c)
+			}
 			return
+		case <-still.C:
+			if st := c.State(); standsStill(st) && s.failedUnder(c) {
+				return
+			}
+			standing = false
+			continue
 		case <-c.Changed():
 		}
 		st := c.State()
@@ -121,7 +214,54 @@ func (s *soloistPlay) follow(c *soloist.Client) {
 				p.HereChanged()
 			}
 		}
+		switch {
+		case standsStill(st) && !standing:
+			still.Reset(soloistSounds)
+			standing = true
+		case !standsStill(st):
+			still.Stop()
+			standing = false
+		}
 		was = st
+	}
+}
+
+// sounds tells whether Soloist, as st tells, plays or is to.
+func sounds(st soloist.State) bool {
+	return st.Known && st.URI != "" && (st.Status == "playing" || st.Status == "buffering")
+}
+
+// moves tells whether what Soloist plays, as st tells, moves on.
+func moves(st soloist.State) bool { return st.Status == "playing" && st.Speed > 0 }
+
+// standsStill tells whether Soloist, as st tells, says it plays a track but
+// it doesn't move.
+func standsStill(st soloist.State) bool { return sounds(st) && !moves(st) }
+
+// failedUnder takes in that the track Soloist plays through c failed there,
+// unless MixMusic let go of c meanwhile, and tells whether it did: the
+// player plays it again, or, once it failed soloistTries times, from YouTube
+// Music.
+func (s *soloistPlay) failedUnder(c *soloist.Client) bool {
+	s.mu.Lock()
+	ours, id := s.client == c, s.playing
+	s.mu.Unlock()
+	if !ours || id == "" {
+		return false
+	}
+	var why error
+	if !s.failed(c, id) {
+		why = stopped()
+	}
+	soloistHereFailed(s.a, why)
+	return true
+}
+
+// soloistHereFailed tells the player that the track it plays on Soloist
+// failed there (player.HereFailed). Tests hear it themselves.
+var soloistHereFailed = func(a *App, why error) {
+	if p := a.goPlayer.Load(); p != nil {
+		p.HereFailed(why)
 	}
 }
 
@@ -144,34 +284,60 @@ func (s *soloistPlay) open() *soloist.Client {
 // soloistDevice is the player's Device of Soloist.
 type soloistDevice struct{ s *soloistPlay }
 
+// Play plays t on Soloist from at. Once it connected, a track that doesn't
+// start, or doesn't move, is started again, on a Soloist started anew, up to
+// soloistTries times in all, counting its failures as it played.
 func (d soloistDevice) Play(ctx context.Context, t media.Track, at time.Duration) error {
-	c, err := d.s.connected(ctx)
-	if err != nil {
-		return err
+	d.s.asked(t.ID)
+	for {
+		c, err := d.s.connected(ctx)
+		if err != nil {
+			return err
+		}
+		err = d.playOn(ctx, c, t, at)
+		switch {
+		case err == nil:
+			d.s.started(c, t.ID)
+			return nil
+		case errors.Is(err, errSoloistUnpaired) || ctx.Err() != nil:
+			return err
+		case !d.s.failed(c, t.ID):
+			return err
+		}
 	}
+}
+
+// playOn plays t on Soloist through c from at, and returns once it moves.
+func (d soloistDevice) playOn(ctx context.Context, c *soloist.Client, t media.Track, at time.Duration) error {
 	if !c.State().SignedIn {
-		return worded(errSoloistUnpaired.Error(), locales.SoloistPairFirst(), errSoloistUnpaired)
+		return unpaired()
 	}
 	_, id, err := media.ParseID(t.ID)
 	if err != nil {
 		return err
 	}
+	// Until it plays, what Soloist tells is of no track it started.
+	d.s.mu.Lock()
+	d.s.playing = ""
+	d.s.mu.Unlock()
 	if err := c.Command(ctx, "set_volume", map[string]any{"volume": d.level()}); err != nil {
-		return err
+		return asUnpaired(err)
 	}
 	before, changed := c.State(), c.Changed()
 	if err := c.Command(ctx, "play", map[string]any{"uri": "spotify:track:" + id}); err != nil {
-		return err
+		return asUnpaired(err)
 	}
-	// It plays once it tells another track, or the same one from anew:
-	// Spotify may play its copy for the listener's country, of another ID,
-	// which the player knows.
+	// It plays once it tells another track, or the same one from anew, and
+	// that it moves: Spotify may play its copy for the listener's country,
+	// of another ID, which the player knows.
 	wait, cancel := context.WithTimeout(ctx, soloistSounds)
 	defer cancel()
-	for st := c.State(); !startedAnew(before, st); st = c.State() {
+	for st := c.State(); !startedAnew(before, st) || !moves(st); st = c.State() {
 		select {
 		case <-changed:
 			changed = c.Changed()
+		case <-c.Done():
+			return stopped()
 		case <-wait.Done():
 			return worded("Spotify Soloist didn't start the track", locales.SoloistDidntStart(), context.Cause(wait))
 		}
@@ -180,6 +346,26 @@ func (d soloistDevice) Play(ctx context.Context, t media.Track, at time.Duration
 		return c.Command(ctx, "seek", map[string]any{"position_ms": at.Milliseconds()})
 	}
 	return nil
+}
+
+// stopped is the error of a track Soloist stopped playing.
+func stopped() error {
+	return worded(errSoloistStopped.Error(), locales.SoloistStopped(), errSoloistStopped)
+}
+
+// unpaired is the error of a track Soloist can't play until the listener
+// chose it in a Spotify app.
+func unpaired() error {
+	return worded(errSoloistUnpaired.Error(), locales.SoloistPairFirst(), errSoloistUnpaired)
+}
+
+// asUnpaired is err, or unpaired() where Soloist refused a command as nobody
+// chose it in a Spotify app: starting it again wouldn't help.
+func asUnpaired(err error) error {
+	if errors.Is(err, soloist.ErrNotSignedIn) {
+		return fmt.Errorf("%w: %w", unpaired(), err)
+	}
+	return err
 }
 
 // startedAnew tells whether Soloist, which told before before a play, now

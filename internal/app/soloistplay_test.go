@@ -6,6 +6,8 @@ import (
 	"math"
 	"slices"
 	"strconv"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -19,17 +21,73 @@ import (
 // soloistOf has a's Soloist be f, a Soloist of the test, and returns its
 // device.
 func soloistOf(t *testing.T, a *App, f *soloisttest.Fake) soloistDevice {
+	d, _ := soloistUsedOf(t, a, f)
+	return d
+}
+
+// soloistUsed counts what the device did with its uses of a Soloist of the
+// tests: a restart ends its connections, as Soloist ending does.
+type soloistUsed struct {
+	f                *soloisttest.Fake
+	mu               sync.Mutex
+	played, restarts int
+}
+
+func (u *soloistUsed) Release() {}
+
+func (u *soloistUsed) Played() {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	u.played++
+}
+
+func (u *soloistUsed) Restart() {
+	u.mu.Lock()
+	u.restarts++
+	u.mu.Unlock()
+	u.f.Drop()
+}
+
+// counts returns how many times a track played, and Soloist restarted.
+func (u *soloistUsed) counts() (played, restarts int) {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	return u.played, u.restarts
+}
+
+// soloistUsedOf is soloistOf, with what the device did with Soloist.
+func soloistUsedOf(t *testing.T, a *App, f *soloisttest.Fake) (soloistDevice, *soloistUsed) {
 	t.Helper()
+	used := &soloistUsed{f: f}
 	was := soloistConnects
-	soloistConnects = func(ctx context.Context, _ *App) (*soloist.Client, func(), error) {
+	soloistConnects = func(ctx context.Context, _ *App) (*soloist.Client, soloistUse, error) {
 		c, err := soloist.Connect(ctx, f.Addr)
-		return c, func() {}, err
+		return c, used, err
 	}
 	t.Cleanup(func() {
 		soloistConnects = was
 		a.soloistPlay.Stop()
 	})
-	return soloistDevice{&a.soloistPlay}
+	return soloistDevice{&a.soloistPlay}, used
+}
+
+// soloistFailures has the player's HereFailed heard by the test, on the
+// channel returned.
+func soloistFailures(t *testing.T) <-chan error {
+	t.Helper()
+	failed := make(chan error, 8)
+	was := soloistHereFailed
+	soloistHereFailed = func(_ *App, why error) { failed <- why }
+	t.Cleanup(func() { soloistHereFailed = was })
+	return failed
+}
+
+// shorten has Soloist's waits take d.
+func shorten(t *testing.T, d time.Duration) {
+	t.Helper()
+	saved := soloistSounds
+	soloistSounds = d
+	t.Cleanup(func() { soloistSounds = saved })
 }
 
 // soloistPlaying answers Soloist's play of a track as Soloist does: taken, the track
@@ -152,12 +210,158 @@ func TestSoloistRefuses(t *testing.T) {
 	}
 	a.soloistPlay.Stop()
 
-	saved := soloistSounds
-	soloistSounds = 300 * time.Millisecond
-	t.Cleanup(func() { soloistSounds = saved })
+	shorten(t, 300*time.Millisecond)
 	silent := soloisttest.New(t, []string{soloisttest.SignedIn}, nil)
 	d = soloistOf(t, a, silent)
 	if err := d.Play(context.Background(), soloistTrack, 0); err == nil || ErrorWords(err) != locales.SoloistDidntStart() {
 		t.Errorf("not started: %v (%q)", err, ErrorWords(err))
+	}
+}
+
+// standing answers Soloist's play of a track as a Soloist that takes it, says
+// it plays it, but doesn't move.
+func standing(cmd map[string]any) []string {
+	name := cmd["command"].(string)
+	if name != "play" || cmd["uri"] == nil {
+		return []string{soloisttest.Result(name)}
+	}
+	return []string{soloisttest.Result(name),
+		`{"type":"track_changed","item":{"uri":"` + cmd["uri"].(string) + `","entity_type":"track"}}`,
+		`{"type":"playback_changed","status":"playing"}`,
+		`{"type":"position_sync","position":{"position_ms":0,"timestamp_ms":` + strconv.FormatInt(time.Now().UnixMilli(), 10) + `,"speed":0.0}}`}
+}
+
+// soloistPlays counts Soloist's plays of a track.
+func soloistPlays(f *soloisttest.Fake) int {
+	n := 0
+	for _, c := range f.Commands() {
+		if c["command"] == "play" && c["uri"] != nil {
+			n++
+		}
+	}
+	return n
+}
+
+// TestSoloistTriesAgain starts a track Soloist didn't start, or that stood
+// still, again on a Soloist started anew, and plays it the third time.
+func TestSoloistTriesAgain(t *testing.T) {
+	a := fileApp(t, "")
+	shorten(t, 300*time.Millisecond)
+	var n atomic.Int32
+	f := soloisttest.New(t, []string{soloisttest.SignedIn}, func(cmd map[string]any) []string {
+		if cmd["command"] != "play" || cmd["uri"] == nil {
+			return []string{soloisttest.Result(cmd["command"].(string))}
+		}
+		switch n.Add(1) {
+		case 1:
+			return []string{soloisttest.Result("play")}
+		case 2:
+			return standing(cmd)
+		}
+		return soloistPlaying("")(cmd)
+	})
+	d, used := soloistUsedOf(t, a, f)
+	if err := d.Play(context.Background(), soloistTrack, 0); err != nil {
+		t.Fatal(err)
+	}
+	if played, restarts := used.counts(); soloistPlays(f) != 3 || restarts != 2 || played != 1 {
+		t.Errorf("%d plays, %d restarts, played %d times", soloistPlays(f), restarts, played)
+	}
+}
+
+// TestSoloistGivesUp tells why a track didn't play, once Soloist failed to
+// start it three times, without starting it a fourth, and starts it three
+// times again as it's asked again. Refused for want of a sign-in, or
+// without Soloist set up, it isn't started again.
+func TestSoloistGivesUp(t *testing.T) {
+	a := fileApp(t, "")
+	shorten(t, 200*time.Millisecond)
+	f := soloisttest.New(t, []string{soloisttest.SignedIn}, standing)
+	d, used := soloistUsedOf(t, a, f)
+	err := d.Play(context.Background(), soloistTrack, 0)
+	if ErrorWords(err) != locales.SoloistDidntStart() {
+		t.Errorf("gave up with %v (%q)", err, ErrorWords(err))
+	}
+	if played, restarts := used.counts(); soloistPlays(f) != soloistTries || restarts != soloistTries || played != 0 {
+		t.Errorf("%d plays, %d restarts, played %d times", soloistPlays(f), restarts, played)
+	}
+	if err := d.Play(context.Background(), soloistTrack, 0); err == nil || soloistPlays(f) != 2*soloistTries {
+		t.Errorf("asked again: %v, %d plays", err, soloistPlays(f))
+	}
+	a.soloistPlay.Stop()
+
+	refusing := soloisttest.New(t, []string{soloisttest.SignedIn}, func(cmd map[string]any) []string {
+		return []string{`{"type":"error","message":"command requires authentication"}`}
+	})
+	d, used = soloistUsedOf(t, a, refusing)
+	err = d.Play(context.Background(), soloistTrack, 0)
+	if !errors.Is(err, errSoloistUnpaired) || ErrorWords(err) != locales.SoloistPairFirst() {
+		t.Errorf("refused: %v (%q)", err, ErrorWords(err))
+	}
+	if _, restarts := used.counts(); restarts != 0 || len(refusing.Commands()) != 1 {
+		t.Errorf("refused, %d restarts, commands %q", restarts, refusing.Names())
+	}
+	a.soloistPlay.Stop()
+
+	for _, missing := range []error{soloist.ErrNotInstalled, soloist.ErrNoKey} {
+		soloistConnects = func(context.Context, *App) (*soloist.Client, soloistUse, error) { return nil, nil, missing }
+		if err := d.Play(context.Background(), soloistTrack, 0); !errors.Is(err, missing) || ErrorWords(err) != locales.SoloistSetUpFirst() {
+			t.Errorf("%v: %v (%q)", missing, err, ErrorWords(err))
+		}
+	}
+}
+
+// TestSoloistStandsStill has the player play a track again where Soloist
+// stood still on it, or ended, twice, and from YouTube Music the third
+// time, with why. A Soloist MixMusic let go of fails nothing.
+func TestSoloistStandsStill(t *testing.T) {
+	a := fileApp(t, "")
+	shorten(t, 200*time.Millisecond)
+	failed := soloistFailures(t)
+	f := soloisttest.New(t, []string{soloisttest.SignedIn}, soloistPlaying(""))
+	d, used := soloistUsedOf(t, a, f)
+	heard := func(what string) error {
+		t.Helper()
+		select {
+		case why := <-failed:
+			return why
+		case <-time.After(5 * time.Second):
+			t.Fatalf("the player didn't hear %s", what)
+		}
+		return nil
+	}
+	for i := range 3 {
+		if err := d.Play(context.Background(), soloistTrack, time.Minute); err != nil {
+			t.Fatal(err)
+		}
+		if i == 1 {
+			f.Drop() // it ended as it played
+		} else {
+			f.Send(`{"type":"position_sync","position":{"position_ms":61000,"timestamp_ms":` + strconv.FormatInt(time.Now().UnixMilli(), 10) + `,"speed":0.0}}`)
+		}
+		why := heard("a failure")
+		switch {
+		case i < 2 && why != nil:
+			t.Errorf("failure %d: %v, rather than to play it again", i+1, why)
+		case i == 2 && ErrorWords(why) != locales.SoloistStopped():
+			t.Errorf("the last failure: %v (%q)", why, ErrorWords(why))
+		}
+	}
+	if _, restarts := used.counts(); restarts != 3 {
+		t.Errorf("%d restarts", restarts)
+	}
+	// Paused, it stands still as it should; let go of, it ends as it should.
+	if err := d.Play(context.Background(), soloistTrack, 0); err != nil {
+		t.Fatal(err)
+	}
+	f.Send(`{"type":"playback_changed","status":"paused"}`)
+	f.Send(`{"type":"position_sync","position":{"position_ms":1000,"timestamp_ms":` + strconv.FormatInt(time.Now().UnixMilli(), 10) + `,"speed":0.0}}`)
+	time.Sleep(400 * time.Millisecond)
+	a.soloistPlay.Stop()
+	time.Sleep(100 * time.Millisecond)
+	select {
+	case why := <-failed:
+		t.Errorf("a pause or a Stop failed the track: %v", why)
+	default:
 	}
 }

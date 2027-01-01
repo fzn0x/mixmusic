@@ -28,12 +28,16 @@ func soloistOf(t *testing.T, a *App, f *soloisttest.Fake) soloistDevice {
 // soloistUsed counts what the device did with its uses of a Soloist of the
 // tests: a restart ends its connections, as Soloist ending does.
 type soloistUsed struct {
-	f                *soloisttest.Fake
-	mu               sync.Mutex
-	played, restarts int
+	f                          *soloisttest.Fake
+	mu                         sync.Mutex
+	played, restarts, releases int
 }
 
-func (u *soloistUsed) Release() {}
+func (u *soloistUsed) Release() {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	u.releases++
+}
 
 func (u *soloistUsed) Played() {
 	u.mu.Lock()
@@ -377,5 +381,45 @@ func TestSoloistStandsStill(t *testing.T) {
 	case why := <-failed:
 		t.Errorf("a pause or a Stop failed the track: %v", why)
 	default:
+	}
+}
+
+// TestSoloistLetsGo keeps Soloist while a track plays there, or is paused
+// there as the player asks it what it plays, and lets go of it once the
+// player used it no more for a while.
+func TestSoloistLetsGo(t *testing.T) {
+	a := fileApp(t, "")
+	saved := soloistLetGo
+	soloistLetGo = 200 * time.Millisecond
+	t.Cleanup(func() { soloistLetGo = saved })
+	f := soloisttest.New(t, []string{soloisttest.SignedIn}, soloistPlaying(""))
+	d, used := soloistUsedOf(t, a, f)
+	ctx := context.Background()
+	if err := d.Play(ctx, soloistTrack, 0); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(500 * time.Millisecond)
+	if a.soloistPlay.open() == nil {
+		t.Fatal("let go of as it plays")
+	}
+	f.Send(`{"type":"playback_changed","status":"paused"}`)
+	for range 10 {
+		if _, err := d.State(ctx); err != nil {
+			t.Fatal(err)
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	if a.soloistPlay.open() == nil {
+		t.Fatal("let go of as the player asks it")
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	for a.soloistPlay.open() != nil && time.Now().Before(deadline) {
+		time.Sleep(20 * time.Millisecond)
+	}
+	used.mu.Lock()
+	releases := used.releases
+	used.mu.Unlock()
+	if a.soloistPlay.open() != nil || releases != 1 {
+		t.Errorf("unused, it's kept: %d releases", releases)
 	}
 }

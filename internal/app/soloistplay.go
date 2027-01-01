@@ -30,6 +30,12 @@ import (
 var (
 	soloistStarts = 30 * time.Second
 	soloistSounds = 10 * time.Second
+	// soloistLetGo is how long after the player last used Soloist, which
+	// plays nothing, MixMusic lets go of it, as the player went on to other
+	// music: Soloist ends minutes later (soloist.Manager), unless a Spotify
+	// track comes first. A track paused keeps it, as the player asks it
+	// what it plays all the while.
+	soloistLetGo = 10 * time.Second
 )
 
 // soloistTries is how many times a track is started on Soloist, which is
@@ -46,6 +52,10 @@ type soloistPlay struct {
 	use    soloistUse
 	// played tells that a track played with this use.
 	played bool
+	// used is when the player last used Soloist, and starting counts the
+	// tracks it starts there.
+	used     time.Time
+	starting int
 	// playing is the ID of the track it was last told to play, and started;
 	// failing that of the track that failed, fails times.
 	playing, failing string
@@ -92,9 +102,49 @@ func (s *soloistPlay) connected(ctx context.Context) (*soloist.Client, error) {
 		}
 		return nil, err
 	}
-	s.client, s.use, s.played = client, use, false
+	s.client, s.use, s.played, s.used = client, use, false, time.Now()
 	go s.follow(client)
 	return client, nil
+}
+
+// starts takes in that the player starts a track on Soloist, until the
+// function it returns.
+func (s *soloistPlay) starts() (done func()) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.starting++
+	return func() {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		s.starting--
+		s.used = time.Now()
+	}
+}
+
+// touch takes in that the player uses Soloist.
+func (s *soloistPlay) touch() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.used = time.Now()
+}
+
+// idle lets go of Soloist, c, once the player no longer used it for
+// soloistLetGo and it plays nothing, as one a Spotify app plays on plays
+// on, and tells whether it did; else how long until it looks again.
+func (s *soloistPlay) idle(c *soloist.Client) (again time.Duration, let bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.client != c {
+		return 0, true
+	}
+	if left := soloistLetGo - time.Since(s.used); left > 0 || s.starting > 0 {
+		return max(left, soloistLetGo/10), false
+	}
+	if sounds(c.State()) {
+		return soloistLetGo, false
+	}
+	s.let()
+	return 0, true
 }
 
 // soloistConnects starts Soloist, unless it runs, and connects to its API,
@@ -193,9 +243,19 @@ func (s *soloistPlay) follow(c *soloist.Client) {
 	was := c.State()
 	still := time.NewTimer(soloistSounds)
 	still.Stop()
+	defer still.Stop()
 	standing := false
+	idle := time.NewTimer(soloistLetGo)
+	defer idle.Stop()
 	for {
 		select {
+		case <-idle.C:
+			again, let := s.idle(c)
+			if let {
+				return
+			}
+			idle.Reset(again)
+			continue
 		case <-c.Done():
 			if sounds(was) {
 				s.failedUnder(c)
@@ -290,6 +350,7 @@ type soloistDevice struct{ s *soloistPlay }
 // soloistTries times in all, counting its failures as it played.
 func (d soloistDevice) Play(ctx context.Context, t media.Track, at time.Duration) error {
 	d.s.asked(t.ID)
+	defer d.s.starts()()
 	for {
 		c, err := d.s.connected(ctx)
 		if err != nil {
@@ -377,6 +438,7 @@ func startedAnew(before, now soloist.State) bool {
 
 // do sends a command to Soloist, if it runs.
 func (d soloistDevice) do(ctx context.Context, name string, fields map[string]any) error {
+	d.s.touch()
 	c := d.s.open()
 	if c == nil {
 		return nil
@@ -416,6 +478,7 @@ func (d soloistDevice) percent(v float64) int {
 }
 
 func (d soloistDevice) State(context.Context) (*player.DeviceState, error) {
+	d.s.touch()
 	c := d.s.open()
 	if c == nil {
 		return nil, nil

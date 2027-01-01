@@ -19,6 +19,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/soloist"
+	"github.com/fzn0x/mixmusic/internal/spotify"
 	"github.com/fzn0x/mixmusic/internal/volume"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -312,8 +313,7 @@ func (d soloistDevice) playOn(ctx context.Context, c *soloist.Client, t media.Tr
 	if !c.State().SignedIn {
 		return unpaired()
 	}
-	_, id, err := media.ParseID(t.ID)
-	if err != nil {
+	if _, _, err := media.ParseID(t.ID); err != nil {
 		return err
 	}
 	// Until it plays, what Soloist tells is of no track it started.
@@ -324,7 +324,8 @@ func (d soloistDevice) playOn(ctx context.Context, c *soloist.Client, t media.Tr
 		return asUnpaired(err)
 	}
 	before, changed := c.State(), c.Changed()
-	if err := c.Command(ctx, "play", map[string]any{"uri": "spotify:track:" + id}); err != nil {
+	// A podcast's episode plays by its own URI.
+	if err := c.Command(ctx, "play", map[string]any{"uri": spotify.TrackURI(t)}); err != nil {
 		return asUnpaired(err)
 	}
 	// It plays once it tells another track, or the same one from anew, and

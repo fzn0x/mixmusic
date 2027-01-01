@@ -180,6 +180,20 @@ func equalMaps(a, b map[string]any) bool {
 	return true
 }
 
+// TestSoloistEpisode plays a podcast's episode on Soloist by its own URI.
+func TestSoloistEpisode(t *testing.T) {
+	a := fileApp(t, "")
+	f := soloisttest.New(t, []string{soloisttest.SignedIn}, soloistPlaying(""))
+	d := soloistOf(t, a, f)
+	episode := media.Track{ID: media.ID(media.SourceSpotify, "512ojhOuo1ktJprKbVcKyQ"), Source: media.SourceSpotify, Title: "Episode", Episode: &media.Episode{}}
+	if err := d.Play(context.Background(), episode, 0); err != nil {
+		t.Fatal(err)
+	}
+	if cmds := f.Commands(); len(cmds) < 2 || cmds[1]["uri"] != "spotify:episode:512ojhOuo1ktJprKbVcKyQ" {
+		t.Errorf("commands %v", cmds)
+	}
+}
+
 // TestSoloistRelinked takes a track Soloist plays in its copy for the
 // listener's country, of another ID, as started: the player knows it by more
 // than its ID.

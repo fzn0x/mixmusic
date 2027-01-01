@@ -29,13 +29,16 @@ var spotifySignIns = []struct {
 }
 
 // spotifyModes are the choices that play Spotify tracks from Spotify,
-// and which of spotifySignIns' columns says whether they do.
+// and which of spotifySignIns' columns says whether they do. Spotify
+// Soloist, where it runs, plays them whatever the sign-in: it signs in
+// itself.
 var spotifyModes = []struct {
 	mode   settings.SpotifyPlayback
 	column func(here, connect bool) bool
 }{
 	{settings.SpotifyPlaybackHere, func(here, _ bool) bool { return here }},
 	{settings.SpotifyPlaybackConnect, func(_, connect bool) bool { return connect }},
+	{settings.SpotifyPlaybackSoloist, func(_, _ bool) bool { return app.SoloistRunsHere() }},
 }
 
 // signedInAs shows the window signed in to Spotify as sp.

@@ -1149,6 +1149,13 @@ func (k keptArt) Image(ctx context.Context, rawURL string) (image.Image, error) 
 func (s *shell) followNetwork(online bool) {
 	if online {
 		s.askVideosAgain()
+		// The switch looks again for the song that plays, though its lookup
+		// failed as the network went.
+		if cur, ok := s.st.Current(); ok {
+			s.svc.Player.LookAgain(cur.Track)
+		}
+		s.videoAsked = ""
+		s.videoAgain.Set(s.videoAgain.Peek() + 1)
 	}
 	if online || s.svc.Downloads.Snapshot().Status().Tracks == 0 {
 		return

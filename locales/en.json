@@ -13851,7 +13851,7 @@
   },
   "nowNoVideo": "No official video of this song was found",
   "@nowNoVideo": {
-    "description": "A notice after the listener chose Video in the switch between a song and its music video, for a song whose official music video MixMusic didn't find on YouTube Music: there may be one it missed. The song plays on."
+    "description": "A notice after the listener chose Video in the switch between a song and its music video, for a song whose official music video MixMusic didn't find on YouTube Music: there may be one it missed. The song plays on. Also the tooltip of Video, greyed for such a song, which screen readers read as its description."
   },
   "nowPlayingEmpty": "Play a track and it fills this page, with its lyrics.",
   "nowPlayingNothing": "Nothing playing",

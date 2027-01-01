@@ -182,6 +182,10 @@ type Options struct {
 	// ReadShow, when set, reads a show's first page for the checks of new
 	// episodes in place of its service: tests set it (newepisodes.go).
 	ReadShow func(ctx context.Context, id string) (media.Podcast, error)
+	// FindVideo, when set, looks up the official music video of a song in
+	// place of YouTube Music, with youtube.ErrNotFound for none: tests set
+	// it (songvideo.go).
+	FindVideo func(ctx context.Context, song media.Track) (media.Track, error)
 	// Controls, when set, reaches the system's media controls in place of
 	// nowplaying.Open on MyGo's main thread: tests, which run no event
 	// loop, set it, since macOS's controls would wait for one for ever.
@@ -532,6 +536,7 @@ type App struct {
 func New(opts Options) (*App, error) {
 	a := &App{opts: opts, lastCrash: opts.LastCrash}
 	a.here.a = a
+	a.songVideos.find = opts.FindVideo
 	a.presence.artistOf = (&Catalog{a}).DiscordArtistImage
 	a.presence.qualityOf = a.discordQualityNow
 	a.presence.tv = opts.TVApp

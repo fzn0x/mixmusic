@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -20,6 +21,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/room/roomtest"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/internal/youtube"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -149,11 +151,23 @@ func TestSongOrVideo(t *testing.T) {
 func TestSongOrVideoNone(t *testing.T) {
 	song, video := songAndVideo()
 	s, tt := swapShell(t, song, map[string]*media.Track{song.ID: nil})
-	click(t, s, tt, "video")
-	until(t, s, tt, "the notice", func() bool { return tt.HasText("No official video of this song was found") })
+	// Known to have none, Video is greyed: it says why, and a click does
+	// nothing (#1861).
+	until(t, s, tt, "Video greyed", func() bool { return videoRadio(t, tt).Disabled })
+	if a := videoRadio(t, tt); a.Description != "No official video of this song was found" {
+		t.Fatalf("Video says %q, not why", a.Description)
+	}
+	if err := tt.Click("video"); err != nil {
+		t.Fatal(err)
+	}
+	s.settle(t, nil)
+	tt.Frame()
 	switchOn(t, s, tt, "song")
-	if s.svc.Preferences.Get().MusicVideos {
-		t.Error("a song without a video turned the setting on")
+	if s.svc.Preferences.Get().MusicVideos || tt.HasText("No official video of this song was found") {
+		t.Error("a song without a video turned the setting on, or was looked for")
+	}
+	if a, ok := tt.AccessByRole(ui.RoleRadio, "song"); !ok || a.Disabled {
+		t.Errorf("Song is greyed: %+v", a)
 	}
 
 	s, tt = swapShell(t, video, map[string]*media.Track{video.ID: nil})
@@ -402,7 +416,7 @@ func TestVideosCommandInARoom(t *testing.T) {
 // answer comes, which makes nothing of the page again.
 func TestSongOrVideoLooksSeek(t *testing.T) {
 	song, _ := songAndVideo()
-	s, tt := swapShell(t, song, map[string]*media.Track{song.ID: nil})
+	s, tt := swapShell(t, song, nil)
 	s.p.Time(250*time.Millisecond, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing && !st.Loading })
 	drain(s)
@@ -422,7 +436,7 @@ func TestSongOrVideoLooksSeek(t *testing.T) {
 	answer()
 	drain(s)
 	tt.Frame()
-	if !tt.HasText("No official video of this song was found") {
+	if !tt.HasText("YouTube Music didn't answer. Check your connection, and try again.") {
 		t.Errorf("no notice: %q", tt.Texts())
 	}
 	tt.MoveTo(pt(bar.X+bar.W*0.75, y))
@@ -797,4 +811,343 @@ func TestSongOrVideoRows(t *testing.T) {
 	if cur, _ := s.p.State().Current(); cur.Track.ID != song.ID {
 		t.Errorf("%s is current", cur.Track.ID)
 	}
+}
+
+// videoRadio is the Video of the switch, as screen readers read it.
+func videoRadio(t *testing.T, tt *ui.Tester) ui.AccessInfo {
+	t.Helper()
+	a, ok := tt.AccessByRole(ui.RoleRadio, "video")
+	if !ok {
+		t.Fatalf("no Video in the switch: %q", tt.Texts())
+	}
+	return a
+}
+
+// TestSongOrVideoGreyed greys Video for a song known to have no official
+// video, on the now playing page and in the full-screen player, with why, for
+// the pointer, the keys and screen readers alike; on a phone's sheet, with no
+// hover, a tap says why (#1861).
+func TestSongOrVideoGreyed(t *testing.T) {
+	song, _ := songAndVideo()
+	for _, place := range []string{onPage, inFullPlayer, inSheet} {
+		t.Run(place, func(t *testing.T) {
+			w := float32(1280)
+			if place == inSheet {
+				w = 390
+			}
+			s, tt := coverShell(t, place, w, false, map[string]*media.Track{song.ID: nil})
+			until(t, s, tt, "why", func() bool { return videoRadio(t, tt).Description != "" })
+			a := videoRadio(t, tt)
+			if a.Description != locales.NowNoVideo() {
+				t.Errorf("Video says %q, not why", a.Description)
+			}
+			if place == inSheet {
+				if a.Disabled {
+					t.Error("a phone's Video takes no tap")
+				}
+				click(t, s, tt, "video")
+				until(t, s, tt, "the notice", func() bool { return tt.HasText(locales.NowNoVideo()) })
+				return
+			}
+			if !a.Disabled {
+				t.Fatal("Video isn't greyed")
+			}
+			// The keys go by it as the pointer does.
+			if err := tt.Focus("song"); err != nil {
+				t.Fatal(err)
+			}
+			tt.Key(0, ui.KeyRight)
+			tt.Key(0, ui.KeyEnter)
+			s.settle(t, nil)
+			tt.Frame()
+			switchOn(t, s, tt, "song")
+			if tt.HasText(locales.NowNoVideo()) || s.svc.Preferences.Get().MusicVideos {
+				t.Error("the keys chose Video")
+			}
+		})
+	}
+}
+
+// videoFinder holds the lookups of songs' videos until released: each answers
+// as answers says, none for a song it lacks. asked counts them.
+type videoFinder struct {
+	mu      sync.Mutex
+	asked   int
+	release chan struct{}
+	answers map[string]error
+	videos  map[string]media.Track
+}
+
+func (f *videoFinder) find(ctx context.Context, song media.Track) (media.Track, error) {
+	f.mu.Lock()
+	f.asked++
+	f.mu.Unlock()
+	select {
+	case <-f.release:
+	case <-ctx.Done():
+		return media.Track{}, ctx.Err()
+	}
+	if v, ok := f.videos[song.ID]; ok {
+		return v, nil
+	}
+	if err := f.answers[song.ID]; err != nil {
+		return media.Track{}, err
+	}
+	return media.Track{}, youtube.ErrNotFound
+}
+
+func (f *videoFinder) count() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.asked
+}
+
+// finderShell is a pairShell whose app asks f for the videos of songs, which
+// it knows none of.
+func finderShell(t *testing.T, f *videoFinder) *shell {
+	t.Helper()
+	f.release = make(chan struct{})
+	return pairShell(t, nil, func(o *app.Options) { o.FindVideo = f.find })
+}
+
+// TestSongOrVideoGreysOnceKnown looks the song up as the now playing page
+// shows its switch, and not before: Video stays as ever while it is looked
+// for, and is greyed once YouTube Music answers that there is none; an answer
+// that failed greys nothing.
+func TestSongOrVideoGreysOnceKnown(t *testing.T) {
+	song, _ := songAndVideo()
+	other := testTrack("yt:sOng0000002", "Unanswered", "Laila Ayu", "Pantura", media.SourceYouTube)
+	f := &videoFinder{answers: map[string]error{other.ID: errors.New("no connection")}}
+	s := finderShell(t, f)
+	s.p.PlayTracks([]media.Track{song, other}, 0)
+	playsTrack(t, s, song.ID)
+	looked := lookups(t)
+	tt := testerOf(t, s, 1600, 1000)
+	show(s, tt, "/")
+	if s.videoAsked != "" {
+		t.Fatalf("looked up %s with no switch shown", s.videoAsked)
+	}
+	show(s, tt, "/now-playing")
+	until(t, s, tt, "the lookup", func() bool { return f.count() == 1 })
+	if videoRadio(t, tt).Disabled {
+		t.Fatal("greyed while it is looked for")
+	}
+	close(f.release)
+	until(t, s, tt, "Video greyed", func() bool { return videoRadio(t, tt).Disabled })
+
+	s.p.Next()
+	playsTrack(t, s, other.ID)
+	until(t, s, tt, "the next song's answer", func() bool { return looked() == 2 })
+	tt.Frame()
+	if videoRadio(t, tt).Disabled {
+		t.Error("greyed after a lookup that failed")
+	}
+}
+
+// TestSongOrVideoGreysItsOwn: a lookup that answers once the next song plays
+// greys nothing of it, and the song before, played again, is greyed at once.
+func TestSongOrVideoGreysItsOwn(t *testing.T) {
+	song, video := songAndVideo()
+	next := testTrack("yt:sOng0000003", "With a video", "Laila Ayu", "Pantura", media.SourceYouTube)
+	f := &videoFinder{videos: map[string]media.Track{next.ID: video}}
+	s := finderShell(t, f)
+	s.p.PlayTracks([]media.Track{song, next}, 0)
+	playsTrack(t, s, song.ID)
+	looked := lookups(t)
+	tt := testerOf(t, s, 1600, 1000)
+	show(s, tt, "/now-playing")
+	until(t, s, tt, "the lookup", func() bool { return f.count() == 1 })
+	s.p.Next()
+	playsTrack(t, s, next.ID)
+	close(f.release) // the first song's answer, none, comes now
+	until(t, s, tt, "both answers", func() bool { return looked() == 2 })
+	tt.Frame()
+	if videoRadio(t, tt).Disabled {
+		t.Fatal("the first song's answer greyed the next one's Video")
+	}
+	s.p.Previous()
+	playsTrack(t, s, song.ID)
+	drain(s)
+	tt.Frame()
+	if !videoRadio(t, tt).Disabled {
+		t.Error("the song known to have none isn't greyed as it plays again")
+	}
+}
+
+// lookups counts the answers of the switch's lookups (videoLooked).
+func lookups(t *testing.T) func() int {
+	t.Helper()
+	var mu sync.Mutex
+	n := 0
+	was := videoLooked
+	t.Cleanup(func() { videoLooked = was })
+	videoLooked = func() {
+		mu.Lock()
+		n++
+		mu.Unlock()
+	}
+	return func() int {
+		mu.Lock()
+		defer mu.Unlock()
+		return n
+	}
+}
+
+// TestSongOrVideoHiddenPage: the now playing page the router keeps while
+// another shows looks up nothing for the songs that play meanwhile, and does
+// as it shows again.
+func TestSongOrVideoHiddenPage(t *testing.T) {
+	song, _ := songAndVideo()
+	next := testTrack("yt:sOng0000004", "Later", "Laila Ayu", "Pantura", media.SourceYouTube)
+	f := &videoFinder{}
+	s := finderShell(t, f)
+	close(f.release)
+	looked := lookups(t)
+	s.p.PlayTracks([]media.Track{song, next}, 0)
+	playsTrack(t, s, song.ID)
+	tt := testerOf(t, s, 1600, 1000)
+	show(s, tt, "/now-playing")
+	until(t, s, tt, "the first answer", func() bool { return looked() == 1 })
+	show(s, tt, "/")
+	s.p.Next()
+	playsTrack(t, s, next.ID)
+	drain(s)
+	tt.Frame()
+	if cur, _ := s.st.Current(); s.videoAsked == cur.UID || f.count() != 1 {
+		t.Fatalf("looked up %d times, the hidden page for %s", f.count(), s.videoAsked)
+	}
+	show(s, tt, "/now-playing")
+	until(t, s, tt, "the next song's lookup", func() bool { return f.count() == 2 })
+}
+
+// TestSongOrVideoVideoAsSong: an official video that plays as its song, whose
+// song is known to have no video, keeps Video, which plays it.
+func TestSongOrVideoVideoAsSong(t *testing.T) {
+	song, video := songAndVideo()
+	s := pairShellWith(t, func(a *app.App) player.Services { return songsPlayer{testPlayer{a: a}} },
+		map[string]*media.Track{video.ID: &song, song.ID: nil})
+	// What the app keeps is read, as a lookup of another song's does: the song
+	// is known to have none.
+	if err := s.svc.Player.LookUpOther(t.Context(), song); err != nil || !s.svc.Player.NoOther(song) {
+		t.Fatalf("the song isn't known to have none: %v", err)
+	}
+	s.p.PlayTracks([]media.Track{video}, 0)
+	playsTrack(t, s, song.ID)
+	if cur, _ := s.p.State().Current(); cur.Other == nil {
+		t.Fatal("the video doesn't play as its song")
+	}
+	tt := testerOf(t, s, 1600, 1000)
+	show(s, tt, "/now-playing")
+	settle(tt)
+	if videoRadio(t, tt).Disabled {
+		t.Fatal("Video is greyed for a video that plays as its song")
+	}
+	click(t, s, tt, "video")
+	playsTrack(t, s, video.ID)
+}
+
+// TestSongOrVideoGreyedUnderFocus: Video greyed as the keys stand on it, or
+// as its press waits for the switch's own lookup, gives the focus, and the
+// choice, back to Song.
+func TestSongOrVideoGreyedUnderFocus(t *testing.T) {
+	for _, pressed := range []bool{false, true} {
+		t.Run(map[bool]string{false: "the keys' choice", true: "pressed"}[pressed], func(t *testing.T) {
+			song, _ := songAndVideo()
+			f := &videoFinder{}
+			s := finderShell(t, f)
+			looked := lookups(t)
+			s.p.PlayTracks([]media.Track{song}, 0)
+			playsTrack(t, s, song.ID)
+			tt := testerOf(t, s, 1600, 1000)
+			show(s, tt, "/now-playing")
+			until(t, s, tt, "the lookup", func() bool { return f.count() == 1 })
+			if err := tt.Focus("song"); err != nil {
+				t.Fatal(err)
+			}
+			tt.Key(0, ui.KeyRight)
+			tt.Frame()
+			if pressed {
+				tt.Key(0, ui.KeyEnter)
+				drain(s)
+				tt.Frame()
+			}
+			close(f.release)
+			until(t, s, tt, "the answers", func() bool { return looked() == 1 && s.otherLook.Peek().uid == "" })
+			tt.Frame()
+			if a := videoRadio(t, tt); !a.Disabled || a.Checked || !tt.Focused("song") {
+				t.Errorf("greyed: disabled %v, checked %v, the focus on Song %v", a.Disabled, a.Checked, tt.Focused("song"))
+			}
+		})
+	}
+}
+
+// TestSongOrVideoLooksSeekNone: the answer that the song has no video, which
+// greys Video, comes while the page's seek bar is in the user's hand, and
+// leaves it there.
+func TestSongOrVideoLooksSeekNone(t *testing.T) {
+	song, _ := songAndVideo()
+	f := &videoFinder{}
+	s := finderShell(t, f)
+	s.p.PlayTracks([]media.Track{song}, 0)
+	playsTrack(t, s, song.ID)
+	s.p.Time(250*time.Millisecond, 0)
+	s.settle(t, func(st player.State) bool { return st.Playing && !st.Loading })
+	tt := testerOf(t, s, 1600, 1000)
+	show(s, tt, "/now-playing")
+	until(t, s, tt, "the lookup", func() bool { return f.count() == 1 })
+	click(t, s, tt, "video") // asked while the switch's lookup goes on
+	var bar ui.Rect
+	for _, a := range tt.AccessAll() {
+		if a.Name == locales.PlayerSeek() && (bar.W == 0 || a.Bounds.Y < bar.Y) {
+			bar = a.Bounds
+		}
+	}
+	y := bar.Y + bar.H/2
+	looked := lookups(t)
+	tt.Press(pt(bar.X+bar.W/2, y), 0)
+	tt.MoveTo(pt(bar.X+bar.W*0.6, y))
+	tt.Frame()
+	close(f.release)
+	// Both answers land, the switch's and the press's, with no frame drawn
+	// meanwhile: a press held over frames is a long one.
+	for deadline := time.Now().Add(10 * time.Second); looked() == 0 || s.otherLook.Peek().uid != ""; time.Sleep(5 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatal("the answers never came")
+		}
+		drain(s)
+	}
+	tt.Frame()
+	if !tt.HasText(locales.NowNoVideo()) || !videoRadio(t, tt).Disabled {
+		t.Errorf("once known: the notice %v, Video greyed %v", tt.HasText(locales.NowNoVideo()), videoRadio(t, tt).Disabled)
+	}
+	tt.MoveTo(pt(bar.X+bar.W*0.75, y))
+	tt.Release(pt(bar.X+bar.W*0.75, y))
+	s.settle(t, nil)
+	at, whole := s.p.State().Position, time.Duration(song.DurationMs)*time.Millisecond
+	if share := float64(at) / float64(whole); share < 0.7 || share > 0.8 {
+		t.Errorf("let go at three quarters, the song is at %v of %v", at, whole)
+	}
+}
+
+// TestSongOrVideoAfterNetworkDrop: a lookup that failed as the network went
+// is asked again as it comes back, and greys Video then.
+func TestSongOrVideoAfterNetworkDrop(t *testing.T) {
+	song, _ := songAndVideo()
+	f := &videoFinder{answers: map[string]error{song.ID: errors.New("dial tcp: no route to host")}}
+	s := finderShell(t, f)
+	close(f.release)
+	looked := lookups(t)
+	s.p.PlayTracks([]media.Track{song}, 0)
+	playsTrack(t, s, song.ID)
+	tt := testerOf(t, s, 1600, 1000)
+	show(s, tt, "/now-playing")
+	until(t, s, tt, "the failed lookup", func() bool { return looked() == 1 })
+	if videoRadio(t, tt).Disabled {
+		t.Fatal("greyed after a failure")
+	}
+	f.mu.Lock()
+	delete(f.answers, song.ID)
+	f.mu.Unlock()
+	s.followNetwork(true)
+	until(t, s, tt, "Video greyed", func() bool { return videoRadio(t, tt).Disabled })
 }

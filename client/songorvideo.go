@@ -99,10 +99,79 @@ func (s *shell) songOrVideo(key string) {
 	}
 	chosen := ui.NewSignal(at(s.otherLook.Peek()))
 	ui.Watch(s.otherLook.Get, func(look, _ otherLook) { chosen.Set(at(look)) })
-	s.segmented(key, locales.NowSongOrVideo(), chosen, func() {
+	// As it shows, the switch looks up whether the song has a video, again
+	// for each song that plays, and once the network comes back; not while
+	// the router keeps the page it's in hidden. The full-screen player and a
+	// phone's sheet are made only while they show.
+	pg := s.cur
+	ui.Watch(func() lookedFor {
+		s.play.Get()
+		again := s.videoAgain.Get()
+		if pg != nil && !s.showsPage(pg) {
+			return lookedFor{}
+		}
+		cur, _ := s.st.Current()
+		return lookedFor{uid: cur.UID, again: again}
+	}, func(a, _ lookedFor) {
+		if a.uid != "" {
+			s.lookForVideo()
+		}
+	})
+	// What the app keeps greys Video once a lookup has read it, from the file
+	// and without the network; the answer of one tells it by noVideo too.
+	none := func(i int) bool {
+		s.play.Get()
+		cur, ok := s.st.Current()
+		return i == 1 && ok && !cur.Track.OfficialVideo() && cur.Other == nil && (s.noVideo.Get() == cur.UID || s.svc.Player.NoOther(cur.Track))
+	}
+	s.segmentedOff(key, locales.NowSongOrVideo(), chosen, func() {
 		s.playVideo(chosen.Peek() == 1, func() {})
-	}, locales.TopbarKindSong(), locales.TopbarKindVideo())
+	}, none, locales.NowNoVideo(), locales.TopbarKindSong(), locales.TopbarKindVideo())
 }
+
+// lookForVideo looks up whether the song that plays has an official video, as
+// the switch shows for it, once for each entry: Video is greyed for a song
+// known to have none (#1861). What the app keeps answers at once; an answer
+// for an entry that no longer plays, or a lookup that failed, greys nothing.
+func (s *shell) lookForVideo() {
+	cur, ok := s.st.Current()
+	if !ok || cur.Track.OfficialVideo() || cur.Other != nil || !s.hasOther() {
+		return
+	}
+	uid, track := cur.UID, cur.Track
+	if s.videoAsked == uid || s.svc.Player.NoOther(track) {
+		return
+	}
+	s.videoAsked = uid
+	startLoad(func() {
+		ctx, cancel := context.WithTimeout(context.Background(), otherWait)
+		defer cancel()
+		err := s.svc.Player.LookUpOther(ctx, track)
+		s.update(func() {
+			defer videoLooked()
+			switch cur, ok := s.st.Current(); {
+			case errors.Is(err, player.ErrOffline):
+				// Asked again once the network comes back (videoAgain).
+				if s.videoAsked == uid {
+					s.videoAsked = ""
+				}
+			case err == nil && ok && cur.UID == uid && s.svc.Player.NoOther(track):
+				s.noVideo.Set(uid)
+			}
+		})
+	})
+}
+
+// lookedFor is what the switch looks up for: the entry that plays, while the
+// switch shows, and the times the network came back.
+type lookedFor struct {
+	uid   string
+	again int
+}
+
+// videoLooked runs once a lookup of lookForVideo has answered: tests wait
+// for it.
+var videoLooked = func() {}
 
 // playVideo has what plays go on as its official music video, with its
 // picture, or as its song. Where YouTube Music has no such video, the song
@@ -179,6 +248,7 @@ func (s *shell) playVideo(video bool, unanswered func()) {
 				unanswered()
 				s.tell(player.Notice{Message: locales.IdentifyErrorOffline(sourceName(media.SourceYouTube)), Error: true})
 			case video:
+				s.noVideo.Set(look.uid)
 				s.tell(notice(locales.NowNoVideo()))
 			default:
 				picture()

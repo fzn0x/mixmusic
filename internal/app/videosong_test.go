@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -301,5 +302,87 @@ func TestRoomShortCrossfade(t *testing.T) {
 	defer lap.engine.mu.Unlock()
 	if n := lap.engine.loads - before; n != 1 {
 		t.Errorf("the guest loaded %d times for one track change", n)
+	}
+}
+
+// TestNoOther knows a song has no official video once YouTube Music said so,
+// and not before, nor after a lookup that failed, which LookUpOther doesn't ask
+// again at once; a song with its video, and a video, never (#1861).
+func TestNoOther(t *testing.T) {
+	a, asked, fail := pairsApp(t, t.TempDir())
+	p := &Player{a}
+	failing, none := ytTrack("noVideoOf01"), ytTrack("noVideoOf02")
+	if p.NoOther(none) {
+		t.Error("known before any lookup")
+	}
+	fail.Store(true)
+	if err := p.LookUpOther(t.Context(), failing); err == nil {
+		t.Error("a failed lookup told no error")
+	}
+	if err := p.LookUpOther(t.Context(), failing); err == nil || p.NoOther(failing) {
+		t.Errorf("after a failure: %v, known %v", err, p.NoOther(failing))
+	}
+	if n := asked.Load(); n != 1 {
+		t.Errorf("%d lookups of a failed song, want 1 while it waits", n)
+	}
+	fail.Store(false)
+	for range 2 {
+		if err := p.LookUpOther(t.Context(), none); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if !p.NoOther(none) || asked.Load() != 2 {
+		t.Errorf("none found: known %v, %d lookups", p.NoOther(none), asked.Load())
+	}
+	if err := p.LookUpOther(t.Context(), instantCrushSong); err != nil || p.NoOther(instantCrushSong) || p.NoOther(officialCrush) {
+		t.Errorf("a song with its video: %v, known none %v, the video %v", err, p.NoOther(instantCrushSong), p.NoOther(officialCrush))
+	}
+}
+
+// TestOneLookupAtOnce: two asking for the video of one song at once, as the
+// switch and a press do, share one lookup, and its answer: of a song without
+// a video, and of one with.
+func TestOneLookupAtOnce(t *testing.T) {
+	a, asked, _ := pairsApp(t, t.TempDir())
+	find := a.songVideos.find
+	started, release := make(chan struct{}, 2), make(chan struct{}, 2)
+	a.songVideos.find = func(ctx context.Context, song media.Track) (media.Track, error) {
+		started <- struct{}{}
+		<-release
+		return find(ctx, song)
+	}
+	waits := make(chan struct{}, 2)
+	was := pairWaits
+	t.Cleanup(func() { pairWaits = was })
+	pairWaits = func() { waits <- struct{}{} }
+	p := &Player{a}
+	for i, song := range []media.Track{ytTrack("noVideoOf03"), instantCrushSong} {
+		var first sync.WaitGroup
+		first.Go(func() {
+			if err := p.LookUpOther(t.Context(), song); err != nil {
+				t.Error(err)
+			}
+		})
+		<-started // the switch's lookup goes on: the press comes meanwhile
+		second := make(chan error, 1)
+		var video media.Track
+		go func() {
+			v, err := p.OtherOf(t.Context(), song)
+			video = v
+			second <- err
+		}()
+		<-waits // the second one waits for the first's lookup
+		release <- struct{}{}
+		first.Wait()
+		err := <-second
+		if n := asked.Load(); n != int32(i+1) {
+			t.Errorf("%s: %d lookups for two at once", song.ID, n-int32(i))
+		}
+		switch {
+		case song.ID == instantCrushSong.ID && (err != nil || video.ID != officialCrush.ID):
+			t.Errorf("the one waiting got %+v, %v, not the video", video, err)
+		case song.ID != instantCrushSong.ID && (!errors.Is(err, ErrNoOther) || !p.NoOther(song)):
+			t.Errorf("the one waiting got %v, known none %v", err, p.NoOther(song))
+		}
 	}
 }

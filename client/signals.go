@@ -127,6 +127,8 @@ func (s *shell) newSignals() {
 	s.look = ui.NewSignal(&look{})
 	s.layout, s.inks = ui.NewSignal(0), ui.NewSignal(0)
 	s.otherLook = ui.NewSignal(otherLook{})
+	s.noVideo = ui.NewSignal("")
+	s.videoAgain = ui.NewSignal(0)
 	s.prefs = ui.NewSignalFunc(settings.Settings{}, nil)
 	s.saves = ui.NewSignal(false)
 	s.outerPrefs = ui.NewSignal(0)

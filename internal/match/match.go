@@ -182,7 +182,7 @@ func (m *Matcher) Matched(t media.Track) (media.Track, bool) {
 }
 
 // known returns the match remembered of t, unless it is another song, or
-// another artist's, which MixMusic up to 0.5.15 took for it (#1576, #1751).
+// another artist's, which MixMusic up to 0.5.17 took for it (#1576, #1751, #1907).
 func (m *Matcher) known(t media.Track) (media.Track, bool) {
 	if m.Known == nil {
 		return media.Track{}, false
@@ -255,23 +255,122 @@ func Best(t media.Track, candidates []media.Item) (media.Track, bool) {
 // score.
 func another(t, found media.Track) bool { return anotherSong(t, found) || anotherArtist(t, found) }
 
-// anotherSong tells that found shares less than half the words of t's
-// title, or just half of them, and not its length: the artist's "Blind in
-// Love" for "Love Line", which its artist alone would have pass for it
-// (#1576). Score, which takes "Don't" for "don" and "t", has "Can't Give
-// Your Heart Away" share half of "Don't Give Up" (#1751).
-func anotherSong(t, found media.Track) bool {
-	a, b := titleParts(t.Title), titleParts(found.Title)
-	if strings.Join(a, "") == strings.Join(b, "") {
+// titleFiller are English articles, prepositions, conjunctions and basic
+// verbs that unrelated titles share ("in the dark" and "One Day The Only
+// Butterflies Left Will Be In Your Chest ..."), ignored when a title has
+// other words (#1907).
+var titleFiller = map[string]bool{
+	"a": true, "an": true, "the": true,
+	"and": true, "or": true,
+	"in": true, "on": true, "at": true, "to": true, "of": true,
+	"for": true, "by": true, "with": true, "from": true, "as": true,
+	"is": true, "be": true,
+}
+
+// titleOwnWords are the words of a title without English filler words,
+// unless it has no others.
+func titleOwnWords(ws []string) []string {
+	if own := slices.DeleteFunc(slices.Clone(ws), func(w string) bool { return titleFiller[w] }); len(own) > 0 {
+		return own
+	}
+	return ws
+}
+
+// stripArtist drops a leading or trailing "Artist - " segment from title
+// when it names one of t's artists, for videos and tracks credited to them.
+func stripArtist(t, found media.Track, title string) string {
+	if len(t.Artists) == 0 || (!found.Video && !credits(t, found)) {
+		return title
+	}
+	parts := strings.Split(title, " - ")
+	if len(parts) < 2 {
+		return title
+	}
+	namesArtist := func(seg string) bool {
+		return slices.ContainsFunc(t.Artists, func(a media.Ref) bool { return sameName(seg, a.Name) })
+	}
+	if namesArtist(parts[0]) {
+		parts = parts[1:]
+	}
+	if len(parts) > 1 && namesArtist(parts[len(parts)-1]) {
+		parts = parts[:len(parts)-1]
+	}
+	if joined := strings.Join(parts, " - "); strings.TrimSpace(joined) != "" {
+		return joined
+	}
+	return title
+}
+
+// hasExactSegment reports whether any " - " segment of title has the exact
+// same titleParts as parts, keeping bilingual and subtitled titles intact.
+func hasExactSegment(parts []string, title string) bool {
+	segs := strings.Split(title, " - ")
+	if len(segs) < 2 {
 		return false
 	}
-	switch shared := similarity(a, b); {
+	want := strings.Join(parts, "")
+	return slices.ContainsFunc(segs, func(seg string) bool {
+		return strings.Join(titleParts(seg), "") == want
+	})
+}
+
+// longSimilarity is the share of the words of the longer list that the other
+// has.
+func longSimilarity(a, b []string) float64 {
+	if len(a) == 0 || len(b) == 0 {
+		return 0
+	}
+	return float64(sharedWords(a, b)) / float64(max(len(a), len(b)))
+}
+
+// anotherSong tells that found shares less than half the words of t's
+// title (ignoring English filler words when a title has others), or just
+// half of them and not its length: the artist's "Blind in Love" for "Love
+// Line" (#1576), or "One Day The Only Butterflies Left Will Be In Your
+// Chest ..." for "in the dark" (#1907). Score, which takes "Don't" for
+// "don" and "t", has "Can't Give Your Heart Away" share half of "Don't Give
+// Up" (#1751). A much longer unrelated title is refused too, except for
+// bilingual or subtitled segments, bracketed extras on one side, and
+// length-matched fan uploads.
+func anotherSong(t, found media.Track) bool {
+	aClean := CleanTitle(t.Title)
+	bClean := stripArtist(t, found, CleanTitle(found.Title))
+	a, b := titleParts(aClean), titleParts(bClean)
+	if len(a) == 0 || len(b) == 0 || strings.Join(a, "") == strings.Join(b, "") || hasExactSegment(a, bClean) || hasExactSegment(b, aClean) {
+		return false
+	}
+	wA, wRawB := words(aClean), words(CleanTitle(found.Title))
+	if similarity(wA, wRawB) < 0.5 {
+		return false
+	}
+	shared := min(similarity(a, b), similarity(titleOwnWords(a), titleOwnWords(b)))
+	switch {
 	case shared < 0.5:
 		// A title translated shares no word, not even for Score. The
 		// artist's own of the same length is "Italiano" for "L'Italiano".
-		return similarity(words(CleanTitle(t.Title)), words(CleanTitle(found.Title))) >= 0.5 && !(credits(t, found) && apart(t, found) <= 2000)
+		wB := words(bClean)
+		ownSplit := similarity(titleOwnWords(wA), titleOwnWords(wB))
+		return !(ownSplit >= 0.5 && credits(t, found) && apart(t, found) <= 2000)
 	case shared == 0.5:
 		return apart(t, found) > 5000
+	}
+	long := longSimilarity(a, b)
+	if aHas, bHas := bracketed.MatchString(aClean), bracketed.MatchString(bClean); aHas != bHas {
+		aMain, bMain := a, b
+		if aHas {
+			if m := titleParts(bracketed.ReplaceAllString(aClean, "")); len(m) > 0 {
+				aMain = m
+			}
+		} else {
+			if m := titleParts(bracketed.ReplaceAllString(bClean, "")); len(m) > 0 {
+				bMain = m
+			}
+		}
+		long = max(long, longSimilarity(aMain, bMain))
+	}
+	if long < 0.5 {
+		fanUpload := found.Video && found.VideoType != media.VideoOfficial
+		return !fanUpload || apart(t, found) > 5000
 	}
 	return false
 }
@@ -439,10 +538,13 @@ func titleParts(title string) []string { return words(apostrophes.Replace(CleanT
 var apostrophes = strings.NewReplacer("'", "", "’", "")
 
 // Score rates how likely candidate is the recording of t, from 0 to 1, by
-// their titles, artists and durations, whether candidate is a song, and
-// whether it is marked explicit as t is.
+// their titles (discounting English filler words when others remain),
+// artists and durations, whether candidate is a song, and whether it is
+// marked explicit as t is.
 func Score(t, candidate media.Track) float64 {
-	title := similarity(words(CleanTitle(t.Title)), words(CleanTitle(candidate.Title)))
+	wA := words(CleanTitle(t.Title))
+	wB := words(stripArtist(t, candidate, CleanTitle(candidate.Title)))
+	title := min(similarity(wA, wB), similarity(titleOwnWords(wA), titleOwnWords(wB)))
 	artist := artistScore(t.Artists, candidate)
 	duration := durationScore(t.DurationMs, candidate.DurationMs)
 	score := 0.45*title + 0.35*artist + 0.2*duration

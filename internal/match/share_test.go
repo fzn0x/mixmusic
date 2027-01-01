@@ -485,3 +485,125 @@ func TestMatchFutureSolo(t *testing.T) {
 		t.Errorf("match = %q by %s, %v", got.Title, got.ArtistNames(), err)
 	}
 }
+
+// TestMatchInTheDark plays Bring Me The Horizon's "in the dark" as their own
+// recording, never as a much longer unrelated song sharing only filler words
+// like "in" and "the" (#1907). The answers are those of YouTube Music's
+// searches, signed out, on 2027-01-01.
+func TestMatchInTheDark(t *testing.T) {
+	inTheDark := media.Track{ID: "sp:4swVflM7KtMxzfHBWqPv9S", Source: media.SourceSpotify, Title: "in the dark",
+		Artists: []media.Ref{{Name: "Bring Me The Horizon"}}, DurationMs: 271186, Album: &media.Ref{Name: "amo"}}
+	song := func(id, title, artist string, ms int, explicit bool) media.Track {
+		s := track(title, artist, ms, false)
+		s.ID = "yt:" + id
+		s.Explicit = explicit
+		return s
+	}
+	video := func(id, title, artist string, ms int) media.Track {
+		v := track(title, artist, ms, true)
+		v.ID = "yt:" + id
+		v.VideoType = media.VideoOfficial
+		return v
+	}
+	ownSong := song("hjcwDW3fC58", "in the dark", "Bring Me The Horizon", 272000, false)
+	explicitSong := song("hjcwDW3fC58", "in the dark", "Bring Me The Horizon", 272000, true)
+	butterflies := video("Jjl2aomHrLQ", "One Day The Only Butterflies Left Will Be In Your Chest As You March Towards Your Death (L... (feat. Amy Lee)", "Bring Me The Horizon", 237000)
+	officialVideo := video("Thazgd1HFus", "in the dark (Official Video)", "Bring Me The Horizon", 288000)
+	videosWithout := []media.Track{
+		video("_bvBC1mcyB0", "heavy metal (feat. Rahzel)", "Bring Me The Horizon", 242000),
+		video("TTnG44WnfTE", "Mood (24kGoldn ft iann dior cover) in the Live Lounge", "BBCRadio1VEVO", 177000),
+		butterflies,
+	}
+
+	if got, ok := Best(inTheDark, items(videosWithout...)); ok {
+		t.Errorf("videos without in the dark matched %q", got.Title)
+	}
+	if !another(inTheDark, butterflies) {
+		t.Error("Butterflies is not rejected as another song")
+	}
+	if s := Score(inTheDark, butterflies); s >= threshold {
+		t.Errorf("Score(in the dark, Butterflies) = %.2f, want < %.2f", s, threshold)
+	}
+	if v := Judge(inTheDark, butterflies); v != NotFound {
+		t.Errorf("Judge(in the dark, Butterflies) = %d, want NotFound", v)
+	}
+
+	// A clean track whose song is explicit still picks the explicit song over
+	// unrelated clean videos.
+	yt := &fakeSearch{songs: items(explicitSong), videos: items(videosWithout...)}
+	if got, err := New(yt, nil).Match(context.Background(), inTheDark); err != nil || got.ID != explicitSong.ID {
+		t.Errorf("clean track with explicit song: %q, %v", got.ID, err)
+	}
+
+	// A remembered wrong match is dropped and re-matched to the song.
+	known := matches(t)
+	if err := known.Set(map[string]media.Track{inTheDark.ID: butterflies}); err != nil {
+		t.Fatal(err)
+	}
+	yt = &fakeSearch{
+		songs:  items(ownSong, song("Stb1zlaOZO8", "Happy Song", "Bring Me The Horizon", 240000, true), song("pmPvVOH7aBw", "nihilist blues (feat. Grimes)", "Bring Me The Horizon", 326000, false)),
+		videos: items(append(videosWithout, officialVideo)...),
+	}
+	m := New(yt, known)
+	if got, ok := m.Matched(inTheDark); ok {
+		t.Errorf("still matched to %q", got.Title)
+	}
+	if got, err := m.Match(context.Background(), inTheDark); err != nil || got.ID != ownSong.ID {
+		t.Errorf("re-match = %q, %v", got.ID, err)
+	}
+
+	// Without the song among FilterSongs, falls back to the official video.
+	yt = &fakeSearch{songs: items(song("Stb1zlaOZO8", "Happy Song", "Bring Me The Horizon", 240000, true)), videos: items(append(videosWithout, officialVideo)...)}
+	if got, err := New(yt, nil).Match(context.Background(), inTheDark); err != nil || got.ID != officialVideo.ID {
+		t.Errorf("video fallback = %q, %v", got.ID, err)
+	}
+}
+
+// TestBestTitleWords rejects titles that share only English filler words or
+// embed a short title inside a much longer unrelated one, while keeping
+// bilingual/subtitled titles, parentheticals, and length-matched fan uploads
+// (#1907).
+func TestBestTitleWords(t *testing.T) {
+	for _, tc := range []struct {
+		name, artist, want, cand string
+		wantMs, candMs           int
+		video, official, same    bool
+	}{
+		{"filler word only: in the", "Bring Me The Horizon", "in the dark", "in the end", 271000, 271000, false, false, false},
+		{"filler word only: in the inside longer", "Bring Me The Horizon", "in the dark", "Dancing in the Street", 271000, 271000, false, false, false},
+		{"filler word only: the", "Band", "The End", "The Sun", 200000, 200000, false, false, false},
+		{"filler words dominate", "Coldplay", "A Sky Full of Stars", "A Head Full of Dreams", 268000, 268000, false, false, false},
+		{"half of own words off in length", "Band", "Love in the Dark", "Dancing in the Dark", 200000, 230000, false, false, false},
+		{"short title in long unrelated official video, apart", "Bring Me The Horizon", "One Day", "One Day The Only Butterflies Left Will Be In Your Chest As You March Towards Your Death (L... (feat. Amy Lee)", 294000, 237000, true, true, false},
+		{"short title in long unrelated official video, same length", "Bring Me The Horizon", "One Day", "One Day The Only Butterflies Left Will Be In Your Chest As You March Towards Your Death (L... (feat. Amy Lee)", 237000, 237000, true, true, false},
+		{"short title in longer official title", "Artist", "Stay", "Stay With Me", 200000, 200000, true, true, false},
+		{"article title in longer official title", "Artist", "The End", "The End Of The World", 200000, 200000, true, true, false},
+		{"artist prefix matches words of unrelated song", "Bring Me The Horizon", "Bring Me To Life", "Bring Me The Horizon - Some Unrelated Song", 236000, 236000, true, false, false},
+		{"artist prefix on official video", "Bring Me The Horizon", "in the dark", "Bring Me The Horizon - in the dark (Official Video)", 271000, 271000, true, true, true},
+		{"bracketed extra on video", "Bring Me The Horizon", "in the dark", "in the dark (Live at Wembley Arena)", 271000, 281000, true, false, true},
+		{"bilingual segment Chinese", "Fei Yu-ching", "一翦梅", "一翦梅 - Yi Jian Mei (xue hua piao piao bei feng xiao xiao)", 235000, 235000, false, false, true},
+		{"bilingual segment Japanese", "Yuko Ando", "衝撃", "衝撃 - Shogeki", 182000, 182000, false, false, true},
+		{"bilingual segment romanized", "Yuko Ando", "Shogeki", "衝撃 - Shogeki", 182000, 182000, false, false, true},
+		{"bilingual segment katakana", "Sou", "ミスターフィクサー", "ミスターフィクサー - Mr. Fixer", 220000, 220000, false, false, true},
+		{"bilingual segment long Japanese", "Miku Sawai", "卒業メモリーズ〜サヨナラ、あなた。〜", "卒業メモリーズ〜サヨナラ、あなた。〜 - Sotsugyou Memories Sayonara Anata", 356000, 356000, false, false, true},
+		{"subtitle in parentheses", "SIENNA SPIRO", "The End Of The World", "The End Of The World (From “Avengers: Doomsday”)", 171000, 171000, false, false, true},
+		{"subtitle after dash", "SIENNA SPIRO", "The End Of The World", "The End Of The World - From “Avengers: Doomsday”", 171000, 171000, false, false, true},
+		{"fan upload with translation", "EsDeeKid", "4 Raws", "EsDeeKid - 4 Raws (Türkçe Çeviri)", 147000, 147000, true, false, true},
+		{"fan upload with OST prefix", "Hans Zimmer", "Cornfield Chase", "Interstellar OST 02 Cornfield Chase by Hans Zimmer", 127000, 128000, true, false, true},
+		{"all-filler title matches itself", "Band", "In The", "In The", 120000, 120000, false, false, true},
+	} {
+		want := media.Track{ID: "sp:" + tc.name, Source: media.SourceSpotify, Title: tc.want, Artists: []media.Ref{{Name: tc.artist}}, DurationMs: tc.wantMs}
+		cand := track(tc.cand, tc.artist, tc.candMs, tc.video)
+		if tc.official {
+			cand.VideoType = media.VideoOfficial
+		}
+		if got := !anotherSong(want, cand); got != tc.same {
+			t.Errorf("%s: same = %v, want %v (score %.2f)", tc.name, got, tc.same, Score(want, cand))
+		}
+		if !tc.same {
+			if best, ok := Best(want, items(cand)); ok {
+				t.Errorf("%s: Best accepted %q", tc.name, best.Title)
+			}
+		}
+	}
+}

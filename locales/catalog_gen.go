@@ -45121,6 +45121,74 @@ func (msgs Messages) MarketplaceTitle() string {
 	return Catalog.Format(msgs.locale, "marketplaceTitle", nil)
 }
 
+// MarketplaceTryFailed says "Couldn't get this theme to try"
+// in the language the app shows.
+//
+// On a theme's card, when the Marketplace couldn't send the theme to try:
+// nothing changed.
+func MarketplaceTryFailed() string {
+	return Catalog.Say("marketplaceTryFailed", nil)
+}
+
+// MarketplaceTryFailed says "Couldn't get this theme to try"
+// in the language of msgs.
+//
+// On a theme's card, when the Marketplace couldn't send the theme to try:
+// nothing changed.
+func (msgs Messages) MarketplaceTryFailed() string {
+	return Catalog.Format(msgs.locale, "marketplaceTryFailed", nil)
+}
+
+// MarketplaceTryIt says "try it"
+// in the language the app shows.
+//
+// A button of a theme's card in the Marketplace, beside install: the window
+// wears the theme at once, without installing it.
+func MarketplaceTryIt() string {
+	return Catalog.Say("marketplaceTryIt", nil)
+}
+
+// MarketplaceTryIt says "try it"
+// in the language of msgs.
+//
+// A button of a theme's card in the Marketplace, beside install: the window
+// wears the theme at once, without installing it.
+func (msgs Messages) MarketplaceTryIt() string {
+	return Catalog.Format(msgs.locale, "marketplaceTryIt", nil)
+}
+
+// MarketplaceTryTitle says "Try {name} without installing it"
+// in the language the app shows.
+//
+// The name screen readers read of that button.
+func MarketplaceTryTitle(name string) string {
+	return Catalog.Say("marketplaceTryTitle", map[string]any{"name": name})
+}
+
+// MarketplaceTryTitle says "Try {name} without installing it"
+// in the language of msgs.
+//
+// The name screen readers read of that button.
+func (msgs Messages) MarketplaceTryTitle(name string) string {
+	return Catalog.Format(msgs.locale, "marketplaceTryTitle", map[string]any{"name": name})
+}
+
+// MarketplaceTrying says "getting it…"
+// in the language the app shows.
+//
+// That button while the theme downloads to be tried.
+func MarketplaceTrying() string {
+	return Catalog.Say("marketplaceTrying", nil)
+}
+
+// MarketplaceTrying says "getting it…"
+// in the language of msgs.
+//
+// That button while the theme downloads to be tried.
+func (msgs Messages) MarketplaceTrying() string {
+	return Catalog.Format(msgs.locale, "marketplaceTrying", nil)
+}
+
 // MarketplaceUpdateTo says "update to {version}"
 // in the language the app shows.
 func MarketplaceUpdateTo(version string) string {
@@ -71665,6 +71733,58 @@ func ThemeOptionTerminalScanlines() string {
 // in the language of msgs.
 func (msgs Messages) ThemeOptionTerminalScanlines() string {
 	return Catalog.Format(msgs.locale, "themeOptionTerminalScanlines", nil)
+}
+
+// ThemeTryAnnounce says "Trying {name}: install it, or go back to {theme}"
+// in the language the app shows.
+//
+// What screen readers say as that bar shows: the theme tried, then the
+// user's own theme.
+func ThemeTryAnnounce(name string, theme string) string {
+	return Catalog.Say("themeTryAnnounce", map[string]any{"name": name, "theme": theme})
+}
+
+// ThemeTryAnnounce says "Trying {name}: install it, or go back to {theme}"
+// in the language of msgs.
+//
+// What screen readers say as that bar shows: the theme tried, then the
+// user's own theme.
+func (msgs Messages) ThemeTryAnnounce(name string, theme string) string {
+	return Catalog.Format(msgs.locale, "themeTryAnnounce", map[string]any{"name": name, "theme": theme})
+}
+
+// ThemeTryBack says "Back to {name}"
+// in the language the app shows.
+//
+// A button of that bar: the window wears the user's own theme again, named.
+func ThemeTryBack(name string) string {
+	return Catalog.Say("themeTryBack", map[string]any{"name": name})
+}
+
+// ThemeTryBack says "Back to {name}"
+// in the language of msgs.
+//
+// A button of that bar: the window wears the user's own theme again, named.
+func (msgs Messages) ThemeTryBack(name string) string {
+	return Catalog.Format(msgs.locale, "themeTryBack", map[string]any{"name": name})
+}
+
+// ThemeTryBar says "Trying {name}"
+// in the language the app shows.
+//
+// A bar at the top of the window, on every page, while the user tries a
+// theme of the Marketplace without installing it: its name.
+func ThemeTryBar(name string) string {
+	return Catalog.Say("themeTryBar", map[string]any{"name": name})
+}
+
+// ThemeTryBar says "Trying {name}"
+// in the language of msgs.
+//
+// A bar at the top of the window, on every page, while the user tries a
+// theme of the Marketplace without installing it: its name.
+func (msgs Messages) ThemeTryBar(name string) string {
+	return Catalog.Format(msgs.locale, "themeTryBar", map[string]any{"name": name})
 }
 
 // TilesDownload says "Download"

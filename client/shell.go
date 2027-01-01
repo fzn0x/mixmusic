@@ -81,6 +81,8 @@ func (s *shell) window() {
 			}
 		})
 		s.inked(func() {
+			// The trial's Escape first, which the picks bar's goes before.
+			ui.Show(func() bool { return !s.fullOpen() }, s.trialBar)
 			ui.Show(func() bool { return !s.fullOpen() }, s.picksBar)
 			// Escape closes the full-screen player, or leaves full screen,
 			// once the bar of the tracks selected had it.

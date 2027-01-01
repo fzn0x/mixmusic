@@ -75,6 +75,16 @@ func (s *Addons) Install(ctx context.Context, kind addons.Kind, id string) (addo
 	return s.Reload(), nil
 }
 
+// TryTheme downloads a theme of the community registry for the window to
+// wear without installing it (addons.Manager.FetchTheme).
+func (s *Addons) TryTheme(ctx context.Context, id string) (addons.Theme, error) {
+	r, err := s.Registry(ctx, false)
+	if err != nil {
+		return addons.Theme{}, err
+	}
+	return s.a.addons.FetchTheme(ctx, r, id)
+}
+
 // SaveTheme writes t as a new theme of the user's, and returns its id
 // (addons.Manager.SaveTheme).
 func (s *Addons) SaveTheme(t addons.Theme) (id string, err error) {

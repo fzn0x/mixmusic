@@ -12700,6 +12700,27 @@
   },
   "marketplaceThemes": "themes",
   "marketplaceTitle": "Marketplace",
+  "marketplaceTryFailed": "Couldn't get this theme to try",
+  "@marketplaceTryFailed": {
+    "description": "On a theme's card, when the Marketplace couldn't send the theme to try: nothing changed."
+  },
+  "marketplaceTryIt": "try it",
+  "@marketplaceTryIt": {
+    "description": "A button of a theme's card in the Marketplace, beside install: the window wears the theme at once, without installing it."
+  },
+  "marketplaceTryTitle": "Try {name} without installing it",
+  "@marketplaceTryTitle": {
+    "description": "The name screen readers read of that button.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "marketplaceTrying": "getting it…",
+  "@marketplaceTrying": {
+    "description": "That button while the theme downloads to be tried."
+  },
   "marketplaceUpdateTo": "update to {version}",
   "@marketplaceUpdateTo": {
     "placeholders": {
@@ -21012,6 +21033,36 @@
   "themeOptionSakuraPetals": "Petal pattern",
   "themeOptionTerminalGlow": "Text glow",
   "themeOptionTerminalScanlines": "Scanlines",
+  "themeTryAnnounce": "Trying {name}: install it, or go back to {theme}",
+  "@themeTryAnnounce": {
+    "description": "What screen readers say as that bar shows: the theme tried, then the user's own theme.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "theme": {
+        "type": "String"
+      }
+    }
+  },
+  "themeTryBack": "Back to {name}",
+  "@themeTryBack": {
+    "description": "A button of that bar: the window wears the user's own theme again, named.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "themeTryBar": "Trying {name}",
+  "@themeTryBar": {
+    "description": "A bar at the top of the window, on every page, while the user tries a theme of the Marketplace without installing it: its name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "tilesDownload": "Download",
   "tilesNothingToPlay": "Nothing to play here",
   "tilesOpen": "Open",

@@ -530,6 +530,7 @@ Community themes and plugins, and the plugin system itself.
 - **[Marketplace](marketplace.md#open-the-marketplace).** Lists community themes and plugins, reviewed in the open, each on a card with its version, author and what it does. *Marketplace* · since 0.1.0
 - **[Search the marketplace](marketplace.md#search-filter-and-sort).** Finds a theme or plugin by name, author, tag or description, shows the dark, light or installed ones, and sorts them newest first or A to Z. *Marketplace* · since 0.5.18
 - **[Install a theme](marketplace.md#install-a-theme).** Installs a community theme from its card and wears it with use it, with every layout and option. *Marketplace* · since 0.1.0
+- **[Try a theme](marketplace.md#try-a-theme).** Wears a community theme at once without installing it, with a bar on every page to install it or go back to your own. *Marketplace* · since 0.5.18
 - **[Install and enable a plugin](marketplace.md#install-and-enable-a-plugin).** Installs a plugin after asking you to trust it, and runs it only once you enable it. *Marketplace, Settings › Plugins* · since 0.1.0
 - **[What a plugin asks for](marketplace.md#what-it-asks-for).** Lists on a plugin's card whether it controls playback, uses the network, shows notifications or keeps storage. *Marketplace* · since 0.1.0
 - **[Update and remove add-ons](marketplace.md#update-and-remove).** Shows update to on a card when the marketplace has a newer version, and removes themes and plugins you no longer want. *Marketplace, Settings › Plugins* · since 0.1.0

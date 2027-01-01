@@ -144,6 +144,37 @@ func TestInstallRejectsMismatchedManifest(t *testing.T) {
 	}
 }
 
+// TestFetchTheme reads a theme of the registry without installing it, and
+// refuses one whose manifest names another, or that the registry lacks.
+func TestFetchTheme(t *testing.T) {
+	srv := registryServer(t, map[string]string{"themes/ocean/theme.json": themeJSON("ocean")})
+	m := NewManager(t.TempDir(), nil)
+	m.HTTP = srv.Client()
+	r, err := m.FetchRegistry(context.Background(), srv.URL+"/community/registry.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	th, err := m.FetchTheme(context.Background(), r, "ocean")
+	if err != nil || th.ID != "ocean" || th.Options == nil {
+		t.Fatalf("fetched %+v, %v", th, err)
+	}
+	if entries, _ := os.ReadDir(filepath.Join(m.Dir, "themes")); len(entries) != 0 {
+		t.Errorf("fetching a theme installed %v", entries)
+	}
+	if _, err := m.FetchTheme(context.Background(), r, "nobody"); err == nil {
+		t.Error("fetched a theme the registry lacks")
+	}
+	other := registryServer(t, map[string]string{"themes/ocean/theme.json": themeJSON("someone-else")})
+	m.HTTP = other.Client()
+	r, err = m.FetchRegistry(context.Background(), other.URL+"/community/registry.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.FetchTheme(context.Background(), r, "ocean"); err == nil {
+		t.Error("fetched a theme whose manifest names another")
+	}
+}
+
 func TestFetchRegistryNeedsHTTPS(t *testing.T) {
 	m := NewManager(t.TempDir(), nil)
 	if _, err := m.FetchRegistry(context.Background(), "http://example.com/registry.json"); err == nil {

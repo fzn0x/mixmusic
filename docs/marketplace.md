@@ -80,6 +80,23 @@ While your themes follow the computer's light or dark mode, "use it" makes
 it the theme of the mode the computer is in now, or by the time of day, of the
 mode the hours show now.
 
+## Try a theme
+
+Choose **try it** on the card of a theme you haven't installed. MixMusic
+wears it at once, in light and dark mode alike, and a bar at the top of the
+window, on every page, says **Trying** and its name. Look around as you
+like; the bar stays.
+
+- **install** on the bar installs the theme and keeps it on.
+- **Back to** your theme, or <kbd>Esc</kbd> on a computer, wears your own
+  theme again. On a phone or a TV, the system's Back goes back a page as
+  ever, and the theme stays on.
+
+Nothing is saved while you try: close MixMusic and it opens in your own
+theme. Your contrast, and the accent that follows the artwork, stay as you
+set them. If the marketplace can't send the theme, its card says so and
+nothing changes.
+
 ## Install and enable a plugin
 
 ![The marketplace's plugins: the cards of Sleep Timer and Spectrum, each with its version and author, a line on what it does, what it asks for, as "Asks for playback, storage", and Install](shots/plugin.webp)

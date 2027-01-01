@@ -723,6 +723,7 @@ func (s *shell) start() {
 // computer's appearance change, until it closes, and runs stop then too.
 func (s *shell) follow(stop ...func()) {
 	s.stop = append(s.stop,
+		s.followTrial(),
 		s.followPlayer(),
 		s.a.Watch(func() { s.update(s.refresh) }),
 		s.followLyricsTiming(),
@@ -840,14 +841,16 @@ func (s *shell) refresh() {
 func (s *shell) restyle() {
 	set := s.worn()
 	set.FontScale = s.textScale()
+	// A theme tried, its own colours (themetry.go).
+	themes := wearTrial(&set, s.inv.Themes)
 	var file colorfile.Colors
-	if s.colorsFromFile() {
+	if set.ColorSource != settings.ColorsTheme && !onPhone {
 		file = s.colorFile.Colors
 	}
 	dark, one := fileMode(file)
 	if s.oneMode = one; one {
 		s.stopThemeHour()
-		s.lk = newLook(set, s.inv.Themes, dark, s.artColor, file)
+		s.lk = newLook(set, themes, dark, s.artColor, file)
 		if s.lk.dark {
 			setAppearance(mygo.ThemeDark)
 		} else {
@@ -855,11 +858,11 @@ func (s *shell) restyle() {
 		}
 	} else {
 		// Themes that go by the hours set the window's mode as a theme does.
-		bySystem := s.set.FollowSystem && !s.set.ByHours()
+		bySystem := set.FollowSystem && !set.ByHours()
 		if bySystem {
 			setAppearance(mygo.ThemeSystem)
 		}
-		s.lk = newLook(set, s.inv.Themes, s.set.DarkAt(themeClock(), isDark()), s.artColor, file)
+		s.lk = newLook(set, themes, set.DarkAt(themeClock(), computerDark()), s.artColor, file)
 		switch {
 		case bySystem:
 		case s.lk.dark:
@@ -868,6 +871,10 @@ func (s *shell) restyle() {
 			setAppearance(mygo.ThemeLight)
 		}
 		s.followThemeHours()
+	}
+	if trial.theme != nil {
+		// A theme tried offers no style of the lyrics to choose and keep.
+		s.lk.themeLyrics = themeLyricStyles(s.inv.Themes)
 	}
 	s.art.phosphor = s.lk.fx.phosphor
 	s.plugins.SetTheme(pluginTheme(&s.lk))
@@ -1337,7 +1344,11 @@ func (s *shell) themeHourTick() {
 	if s.hoursClosed {
 		return
 	}
-	if !s.oneMode && s.set.DarkAt(themeClock(), isDark()) != s.lk.systemDark {
+	// A theme tried shows in both modes, until the trial ends: its bar names
+	// the theme Back wears, which may be the other mode's now (themetry.go).
+	if trial.theme != nil {
+		trialChanged(false)
+	} else if !s.oneMode && s.set.DarkAt(themeClock(), isDark()) != s.lk.systemDark {
 		s.restyle()
 		s.touch()
 		return

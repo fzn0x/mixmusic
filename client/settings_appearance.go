@@ -73,7 +73,7 @@ func (s *shell) themeSettings() {
 		}
 		followLabel := deviceWords(locales.AppearanceFollowComputer, locales.AppearanceFollowDevice)
 		s.row(followLabel, follow, func() {
-			s.toggle(func(st *settings.Settings) *bool { return &st.FollowSystem }, followLabel).Key("follow")
+			s.toggle(func(st *settings.Settings) *bool { return &st.FollowSystem }, followLabel, s.endTrial).Key("follow")
 		})
 		if s.set.FollowSystem {
 			s.row(locales.AppearanceInLightMode(), "", func() { s.themeSelect("light-theme", locales.AppearanceThemeInLightMode(), &s.set.LightTheme) })
@@ -224,6 +224,11 @@ func (s *shell) sidebarRow() {
 // chooseTheme wears the theme id: following the computer, as the theme
 // of the mode it's in, or the hours', where they go by the time of day.
 func (s *shell) chooseTheme(id string) {
+	// A theme chosen ends the one tried, first, for the look made again to
+	// read the computer's mode, and the hours', which the trial held
+	// (themetry.go).
+	tried := trial.theme != nil
+	s.endTrial()
 	switch {
 	case !s.set.FollowSystem:
 		s.set.Theme = id
@@ -233,6 +238,10 @@ func (s *shell) chooseTheme(id string) {
 		s.set.LightTheme = id
 	}
 	s.save()
+	if tried {
+		// The theme chosen shows at once, as the trial's did.
+		s.restyle()
+	}
 }
 
 // themeSelect chooses the theme of a mode of the computer, among the
@@ -264,6 +273,7 @@ func (s *shell) themeSelect(key, label string, id *string) {
 		if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 			*id = themes[i].ID
 			s.save()
+			s.endTrial()
 		}
 	})
 }

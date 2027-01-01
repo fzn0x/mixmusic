@@ -108,6 +108,7 @@ test.describe("the Themes pages' languages", () => {
         count: document.querySelector("[data-theme-count]")?.textContent,
         previews: [...document.querySelectorAll(".draw")].every((d) => getComputedStyle(d).direction === "ltr"),
         wide: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        buttons: [...document.querySelectorAll(".topbar .theme-toggle, .topbar .topbar-github")].map((b) => b.getBoundingClientRect().width),
       }));
       expect(got.lang).toBe(l.tag);
       expect(got.dir).toBe(l.rtl ? "rtl" : "");
@@ -119,6 +120,7 @@ test.describe("the Themes pages' languages", () => {
       expect(got.count, "the count is in the page's language").not.toMatch(/ themes$/);
       expect(got.previews, "the previews read left to right").toBe(true);
       expect(got.wide, "the page is wider than the window").toBe(false);
+      expect(Math.min(...got.buttons), "the bar's buttons keep their size").toBeGreaterThanOrEqual(40);
       const dracula = page.locator(".theme-card-name a", { hasText: "Dracula" }).first();
       await expect(dracula).toHaveAttribute("href", new RegExp(`/${l.dir}/themes/dracula/$`));
       await dracula.click();

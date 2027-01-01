@@ -75,6 +75,14 @@
 
 .topbar-nav a[aria-current] { background: var(--secondary-container); color: var(--on-secondary-container); }
 
+/* The bar's Docs word is longer in some languages: where it has no room
+   on a narrow phone it is cut short, while the brand and the buttons keep
+   their size and nothing goes past the window's edge. */
+.topbar .brand,
+.topbar .theme-toggle,
+.topbar .topbar-github { flex-shrink: 0; }
+.topbar-docs { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
 /* The page. */
 .themes { max-width: 1200px; margin: 0 auto; padding: clamp(24px, 5vw, 56px) 24px 24px; }
 .themes-head h1,

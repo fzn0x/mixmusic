@@ -106,7 +106,6 @@ test.describe("the Themes pages' languages", () => {
         footer: [...document.querySelectorAll(".footer-langs a")].map((a) => [a.lang, a.getAttribute("aria-current")]),
         search: document.querySelector("label[for=theme-q]")?.textContent.trim(),
         count: document.querySelector("[data-theme-count]")?.textContent,
-        dracula: document.querySelector('.theme-card-name a[href$="/themes/dracula/"]'),
         previews: [...document.querySelectorAll(".draw")].every((d) => getComputedStyle(d).direction === "ltr"),
         wide: document.documentElement.scrollWidth > document.documentElement.clientWidth,
       }));

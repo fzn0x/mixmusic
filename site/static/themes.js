@@ -30,7 +30,10 @@
   // The tag filter's choices, the tags the themes have, by name.
   const tagField = form.elements.tag;
   for (const tag of [...new Set(cards.flatMap((c) => c.dataset.tags.split(" ").filter(Boolean)))].sort()) {
-    tagField.add(new Option(tag, tag));
+    // A theme's tag is its own, in English on every language's page.
+    const option = new Option(tag, tag);
+    option.lang = "en";
+    tagField.add(option);
   }
   const fields = { q: form.elements.q, scheme: form.elements.scheme, source: form.elements.source, tag: form.elements.tag, sort: form.elements.sort };
   const firsts = { q: "", scheme: "", source: "", tag: "", sort: "newest" };

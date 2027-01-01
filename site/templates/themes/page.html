@@ -12,14 +12,14 @@
     #1637): translate="no" keeps them, and a sentence with one holds it as a
     placeholder, so one translation serves every theme. #}
 {%- block title_keep %} translate="no"{% endblock title_keep %}
-{%- block title %}{{ page.title }}, a MixMusic theme{% endblock title %}
+{%- block title %}{{ page.title }} · MixMusic{% endblock title %}
 {%- block description_keep %} translate="no"{% endblock description_keep %}
 {%- block description %}{{ page.description }}{% endblock description %}
 {%- block site_text %}{% include "partials/themes-text.html" %}{% endblock site_text %}
 {%- block languages %}{% include "partials/themes-languages.html" %}{% endblock languages %}
 {%- block meta %}
   {%- set social_base = config.extra.canonical_url | trim_end(pat='/') %}
-  {%- set social_title = page.title ~ ", a MixMusic theme" %}
+  {%- set social_title = page.title ~ " · MixMusic" %}
   {%- set social_description = page.description %}
   {%- set social_url = social_base ~ current_path %}
   {%- set social_kind = "website" %}
@@ -101,7 +101,7 @@
           <thead><tr><th scope="col">Colour</th><th scope="col">Value</th></tr></thead>
           <tbody>
             {%- for c in x.colors %}
-            <tr><th scope="row" translate="no"><span class="swatch" style="background: {{ c.swatch }}" aria-hidden="true"></span>{{ c.name }}</th><td translate="no"><code>{{ c.value }}</code></td></tr>
+            <tr><th scope="row" translate="no" lang="en"><span class="swatch" style="background: {{ c.swatch }}" aria-hidden="true"></span>{{ c.name }}</th><td translate="no"><code>{{ c.value }}</code></td></tr>
             {%- endfor %}
           </tbody>
         </table>
@@ -116,8 +116,8 @@
           <tbody>
             {%- for p in x.pairs %}
             <tr>
-              <th scope="row" translate="no"><span class="swatch" style="background: {{ p.ink_value }}" aria-hidden="true"></span>{{ p.ink }}</th>
-              <td translate="no"><span class="swatch" style="background: {{ p.ground_value }}" aria-hidden="true"></span>{{ p.ground }}</td>
+              <th scope="row" translate="no" lang="en"><span class="swatch" style="background: {{ p.ink_value }}" aria-hidden="true"></span>{{ p.ink }}</th>
+              <td translate="no" lang="en"><span class="swatch" style="background: {{ p.ground_value }}" aria-hidden="true"></span>{{ p.ground }}</td>
               <td><span translate="no">{{ p.ratio }}:1</span>{% if not p.reads %}, under 4.5:1{% endif %}</td>
             </tr>
             {%- endfor %}

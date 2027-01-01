@@ -145,6 +145,17 @@ func TestPages(t *testing.T) {
 			t.Errorf("given's page has no %q:\n%s", want, given)
 		}
 	}
+	data, err := os.ReadFile(filepath.Join(root, "site", "data", "themes.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var start struct{ Themes []startTheme }
+	if err := json.Unmarshal(data, &start); err != nil || len(start.Themes) != 2 {
+		t.Fatalf("themes.json: %v, %s", err, data)
+	}
+	if p := start.Themes[0]; p.ID != "given" || p.Builtin || p.Colors["bg"] != "#101010" || start.Themes[1].Fonts.Body != "'Roboto Flex', sans-serif" || start.Themes[1].Radius != "12px" {
+		t.Errorf("the themes to start from, by name: %+v", start.Themes)
+	}
 	if got := strings.Count(given, "[[extra.colors]]"); got != len(addons.ColorKeys) {
 		t.Errorf("%d colours, want %d", got, len(addons.ColorKeys))
 	}

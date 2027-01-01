@@ -59,3 +59,5 @@ DESIGN.md
 # The themes' pages, which go run ./tools/sitethemes makes from builtin/themes
 # and community/themes.
 /site/content/themes/*/
+# What go run ./tools/sitethemes writes for the page that makes a theme.
+/site/data/themes.json

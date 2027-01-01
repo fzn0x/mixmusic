@@ -145,6 +145,10 @@ var permissions = []string{"network", "localnetwork", "notifications", "storage"
 // transparent.
 func ValidColor(s string) bool { return colorRe.MatchString(s) }
 
+// ValidLength reports whether s is a length a theme may set, as its corners'
+// radius, "12px".
+func ValidLength(s string) bool { return lengthRe.MatchString(s) }
+
 // ValidFonts reports whether s is a font-family list a theme may set.
 func ValidFonts(s string) bool { return fontRe.MatchString(s) }
 
@@ -205,7 +209,7 @@ func (t Theme) Validate() error {
 			errs = append(errs, fmt.Errorf("fonts.%s must be a font-family list", name))
 		}
 	}
-	if t.Radius != "" && !lengthRe.MatchString(t.Radius) {
+	if t.Radius != "" && !ValidLength(t.Radius) {
 		errs = append(errs, errors.New(`radius must be a length, as "12px"`))
 	}
 	if t.Preview != "" && !ValidFile(t.Preview) {

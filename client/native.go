@@ -514,7 +514,10 @@ type shell struct {
 	// before, by key.
 	// cardLooks are the looks of the themes' cards in Settings, by theme,
 	// made for the themes cardThemes in the layout design cardLayout.
-	cardLooks  map[string]*look
+	cardLooks map[string]*look
+	// entryLooks are the looks of the registry's themes, which their cards
+	// in the Marketplace draw (marketdraw.go).
+	entryLooks map[string]*look
 	cardThemes []addons.Theme
 	cardLayout settings.Layout
 	cardStrong bool

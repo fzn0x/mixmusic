@@ -22,11 +22,26 @@ MixMusic's repository on GitHub.
   A link never installs anything: you choose **install** there.
 
 Its two pivots, **themes** and **plugins**, say how many of each there
-are. Each add-on has a card: a preview (a theme's own ground and tile
-colours, or its picture), its name, version and author, what it is in one
-sentence, and for a plugin, what it asks for.
+are. Each add-on has a card: a preview, its name, version and author, what it
+is in one sentence, and for a plugin, what it asks for.
 
-![The marketplace's themes: the Themes and Plugins pivots, "Made by the community, reviewed in the open", and the cards of Neon Nights and Paper Mint, each with its tile colours, its version and author, a line on what it is, and Install](shots/marketplace.webp)
+A theme's preview is a small player drawn in the theme itself, as MixMusic
+looks in it with your layout: its colours, its typefaces on a computer, its
+sidebar, tiles and player bar, and a line of the full-screen lyrics in
+[its own style of them](themes.md#lyrics), or Spotlight's. It keeps the
+theme's colours in the high contrast form too: the card's own words take the
+form's. A theme with a picture of its own shows that instead. Under its
+description, a theme's card tells its license, what it is based on and its
+own page, with links. Screen readers read a theme's card as one: its name,
+whether it's dark or light, who made it, and whether it's installed, has an
+update or is in use.
+
+Each card is a stop of <kbd>Tab</kbd>: the arrows move from card to card, and
+<kbd>Home</kbd> and <kbd>End</kbd> to the first and the last; <kbd>Tab</kbd>
+goes on into the card's links and buttons. On a TV, the remote's arrows go
+through each card's buttons in turn.
+
+![The marketplace's themes: the Themes and Plugins pivots, the search box, the sort and the chips All, Dark, Light and Installed, and the cards of Blue Galaxy, Dracula, Neon Nights and Paper Mint, each drawn as a small player in its own colours, with its version and author, a line on what it is, its license and Install](shots/marketplace.webp)
 
 The marketplace reads the community registry from GitHub when you open it,
 and keeps it for ten minutes. Refresh the page (<kbd>F5</kbd>,

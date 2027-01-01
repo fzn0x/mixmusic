@@ -12576,6 +12576,10 @@
       }
     }
   },
+  "marketplaceBasedOn": "Based on {theme} by {author}",
+  "@marketplaceBasedOn": {
+    "description": "On a theme's card in the Marketplace: what the theme was made from, a theme or a palette of another app, and who made that. {theme} is a link to its page."
+  },
   "marketplaceBuiltIn": "built in",
   "marketplaceByAuthor": "{version} · by {author}",
   "@marketplaceByAuthor": {
@@ -12587,6 +12591,10 @@
         "type": "String"
       }
     }
+  },
+  "marketplaceCardAbout": "{scheme, select, light {Light theme} dark {Dark theme} other {Theme}} by {author}{state, select, installed {, installed} outdated {, installed, with an update} worn {, in use} other {}}",
+  "@marketplaceCardAbout": {
+    "description": "What screen readers read of a theme's card in the Marketplace, after its name: whether it's dark or light, who made it, and its state: installed; installed with an update to install; installed and worn now, \"in use\"; or none, not installed."
   },
   "marketplaceClearSearch": "Clear the search and filters",
   "@marketplaceClearSearch": {
@@ -12607,6 +12615,10 @@
     "description": "A filter chip of the Marketplace's themes: only the dark themes show."
   },
   "marketplaceEnable": "enable",
+  "marketplaceHomepage": "Its page",
+  "@marketplaceHomepage": {
+    "description": "A link on a theme's card in the Marketplace, to the theme's own web page."
+  },
   "marketplaceInstall": "install",
   "marketplaceInstallTitle": "install {name}",
   "@marketplaceInstallTitle": {
@@ -12625,6 +12637,10 @@
     }
   },
   "marketplaceInstalling": "installing…",
+  "marketplaceLicense": "License: {license}",
+  "@marketplaceLicense": {
+    "description": "On a theme's card in the Marketplace: the license it is published under, as an SPDX expression, as \"MIT OR GPL-3.0-only\"."
+  },
   "marketplaceLight": "Light",
   "@marketplaceLight": {
     "description": "A filter chip of the Marketplace's themes: only the light themes show."

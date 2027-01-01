@@ -116,17 +116,16 @@ func (s *shell) marketplacePage(r *ui.Route) {
 					return
 				}
 				ui.Row().Style(style.Wrap(true), style.Gap(10), style.Align(style.Start)).Children(func() {
+					var cards []ui.Element
 					for _, e := range shown {
 						card := s.marketCard(kind, e, reg.value.BaseURL)
+						cards = append(cards, card)
 						if e.ID == at.id {
-							// The name is the card's, and what it is, its description.
-							card.Role(ui.RoleGroup).Label(e.Name).Focusable().Style(style.BorderColor(k.accent))
-							if e.Description != "" {
-								card.Description(e.Description)
-							}
+							card.Style(style.BorderColor(k.accent))
 							s.marketComesTo(card, at)
 						}
 					}
+					s.marketArrows(cards)
 				})
 			})
 		})
@@ -180,6 +179,29 @@ func (s *shell) marketCard(kind addons.Kind, e addons.Entry, baseURL string) ui.
 	version, builtin, has := s.installed(kind, e.ID)
 	outdated := has && !builtin && version != e.Version
 	card := ui.Column().Key(string(kind)+"-"+e.ID).Style(style.Width(300), style.BorderWidth(k.line), style.BorderColor(k.border), style.Radius(k.radius), style.Overflow(style.Clip))
+	// Read as one, a stop of Tab and the arrows' (marketArrows): its name,
+	// then, for a theme, dark or light, by whom and whether it's installed,
+	// and what it is.
+	// What it says follows the theme worn, as the card's use it does.
+	card.Role(ui.RoleGroup).Label(e.Name).Focusable().Description(func() string {
+		var parts []string
+		if kind == addons.KindTheme {
+			state := marketNotInstalled
+			switch {
+			case outdated:
+				state = marketOutdated
+			case has && s.prefs.Get().ActiveTheme(s.look.Get().systemDark) == e.ID:
+				state = marketWorn
+			case has:
+				state = marketInstalledNow
+			}
+			parts = append(parts, marketAbout(e, state))
+		}
+		if e.Description != "" {
+			parts = append(parts, e.Description)
+		}
+		return strings.Join(parts, "\n")
+	})
 	card.Children(func() {
 		preview := ui.Box().Key("preview").Style(style.Height(120), style.Width(style.Fill), style.Align(style.Center), style.Justify(style.Center))
 		shows := preview.InView(ui.InViewOptions{})
@@ -205,13 +227,7 @@ func (s *shell) marketCard(kind addons.Kind, e addons.Entry, baseURL string) ui.
 					return nil
 				}).Fit(ui.Cover).Style(style.Width(style.Fill), style.Height(style.Fill))
 			default:
-				ui.Row().Style(style.Gap(4)).Children(func() {
-					for i := 1; i <= 4; i++ {
-						if t, ok := parseColor(e.Colors["tile-"+count(i)]); ok {
-							ui.Box().Style(style.Width(22), style.Height(22), style.Background(col(t)))
-						}
-					}
-				})
+				s.marketDrawing(entryTheme(e))
 			}
 		})
 		ui.Column().Style(style.Padding(16), style.Gap(6)).Children(func() {
@@ -222,6 +238,9 @@ func (s *shell) marketCard(kind addons.Kind, e addons.Entry, baseURL string) ui.
 			}
 			if len(e.Permissions) > 0 {
 				ui.Text(k.sentence(locales.MarketplaceAsksForList(strings.Join(e.Permissions, ", ")))).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted))
+			}
+			if kind == addons.KindTheme {
+				s.marketCredits(e)
 			}
 			ui.Row().Style(style.Gap(8), style.Margin(8, 0, 0)).Children(func() {
 				busy := s.installingAddon == e.ID

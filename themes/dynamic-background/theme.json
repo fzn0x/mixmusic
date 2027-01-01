@@ -1,0 +1,57 @@
+{
+  "id": "dynamic-background",
+  "name": "Dynamic Background",
+  "version": "1.0.0",
+  "author": "fzn0x",
+  "description": "Unofficial port of Dynamic Background by chengggit: semibold white lyrics with every line but the next blurred deep over a quick, warped moving cover, frosted white glass on dark grey, and deep cover-coloured tiles; the cover behind the whole app, its presets and its layouts don't come over.",
+  "tags": ["colorful"],
+  "license": "MIT OR GPL-3.0-only",
+  "basedOn": {
+    "name": "Dynamic Background",
+    "author": "chengggit",
+    "url": "https://github.com/chengggit/YouTube-Music-Dynamic-Theme",
+    "license": "MIT"
+  },
+  "scheme": "dark",
+  "colors": {
+    "bg": "#212121",
+    "surface": "rgba(255, 255, 255, 0.1)",
+    "surface-2": "rgba(255, 255, 255, 0.2)",
+    "surface-3": "rgba(255, 255, 255, 0.28)",
+    "border": "rgba(255, 255, 255, 0.1)",
+    "text": "#ffffff",
+    "text-muted": "rgba(255, 255, 255, 0.7)",
+    "accent": "#ffffff",
+    "accent-text": "#212121",
+    "danger": "#ff6b61",
+    "success": "#5fd39a",
+    "youtube": "#ff5555",
+    "spotify": "#1ed760",
+    "tile-1": "#0b5690",
+    "tile-2": "#9d2937",
+    "tile-3": "#5a0c82",
+    "tile-4": "#7e3f45",
+    "tile-text": "#ffffff"
+  },
+  "fonts": {
+    "body": "'Roboto Flex', sans-serif",
+    "display": "'Roboto Flex', sans-serif"
+  },
+  "radius": "16px",
+  "lyrics": {
+    "font": "'Inter Display Bold', sans-serif",
+    "weight": 600,
+    "size": 2.5,
+    "lineHeight": 1.3,
+    "sung": "#ffffff",
+    "fade": 0.35,
+    "blur": 12,
+    "glow": 0,
+    "cover": 20,
+    "shade": 0.62,
+    "ground": { "moving": true, "speed": 1, "warp": 1, "saturation": 1.1 },
+    "rest": 0.95,
+    "motion": "lift"
+  },
+  "files": ["LICENSE", "README.md", "theme.json"]
+}

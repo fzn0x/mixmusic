@@ -14770,6 +14770,10 @@
     }
   },
   "playbackSignedInSpotify": "Signed in to Spotify",
+  "playbackSoloistSetUp": "Install Spotify Soloist and give its key under Tools, below, for Spotify tracks to play on it. Until then they play from YouTube Music.",
+  "@playbackSoloistSetUp": {
+    "description": "A hint under Settings › Playback › Spotify tracks, while In MixMusic, through Spotify Soloist is chosen but Soloist isn't installed or has no key."
+  },
   "playbackSound": "Sound",
   "playbackSpotifyHere": "MixMusic plays them itself, at Spotify's own quality, and shows among your Spotify devices. Needs Spotify Premium, and no Spotify app.",
   "playbackSpotifyNoWebKit": "This computer's webview, WebKitGTK, can't play Spotify's protected audio, so MixMusic can't play Spotify itself.",
@@ -14777,6 +14781,14 @@
   "playbackSpotifyWebSessionHint": "Signed in with a Spotify web session (sp_dc): Spotify tracks play from YouTube Music. To play them from Spotify, sign in with a Client ID instead.",
   "@playbackSpotifyWebSessionHint": {
     "description": "Hint in Settings › Playback › Spotify tracks when signed in with a Spotify web session (sp_dc) and In MixMusic or On Spotify Connect is chosen, neither of which a web session can play; also the toast the player shows once a web session, as it signs in or as the first Spotify track plays from YouTube Music for that reason."
+  },
+  "playbackThroughSoloist": "In MixMusic, through Spotify Soloist",
+  "@playbackThroughSoloist": {
+    "description": "A choice of Settings › Playback › How Spotify tracks play: they play on Spotify Soloist, Spotify's own player without a window, which MixMusic runs."
+  },
+  "playbackThroughSoloistDesc": "Spotify's own player without a window, which MixMusic runs, on Linux too. It needs Spotify Premium, Soloist installed with its key under Tools, and MixMusic chosen once among the devices of a Spotify app on this network.",
+  "@playbackThroughSoloistDesc": {
+    "description": "The description of the choice In MixMusic, through Spotify Soloist."
   },
   "playbackWaitingBrowser": "waiting for the browser…",
   "playerAllDisliked": "You dislike every song here",
@@ -20248,6 +20260,10 @@
       }
     }
   },
+  "soloistDidntStart": "Spotify Soloist didn't start the track",
+  "@soloistDidntStart": {
+    "description": "An error as a Spotify track was to play on Spotify Soloist, which didn't start it within 10 seconds; the track then plays from YouTube Music."
+  },
   "soloistExpired": "Version {version} stopped working on {date}. Install the newest from Spotify.",
   "@soloistExpired": {
     "description": "Under Spotify Soloist in Settings › Playback › Tools, once the version installed is past the 90 days each works for. version is as 2.1.1.14.",
@@ -20321,6 +20337,10 @@
   "soloistNotSigned": "the download isn't signed by Spotify",
   "@soloistNotSigned": {
     "description": "Why Spotify Soloist couldn't be installed, after soloistFailed's colon."
+  },
+  "soloistPairFirst": "Choose MixMusic among the devices of a Spotify app on this network, once, for Spotify Soloist to play",
+  "@soloistPairFirst": {
+    "description": "An error as a Spotify track was to play on Spotify Soloist, which nobody signed in yet: Soloist signs in when a Spotify app on the same network chooses it, named MixMusic, among its devices. The track then plays from YouTube Music."
   },
   "soloistTerms": "Spotify's terms",
   "@soloistTerms": {

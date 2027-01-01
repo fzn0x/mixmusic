@@ -52441,6 +52441,26 @@ func (msgs Messages) PlaybackSignedInSpotify() string {
 	return Catalog.Format(msgs.locale, "playbackSignedInSpotify", nil)
 }
 
+// PlaybackSoloistSetUp says "Install Spotify Soloist and give its key under Tools, below, for Spotify tracks to play on it. Until then they play f…"
+// in the language the app shows.
+//
+// A hint under Settings › Playback › Spotify tracks, while In MixMusic,
+// through Spotify Soloist is chosen but Soloist isn't installed or has no
+// key.
+func PlaybackSoloistSetUp() string {
+	return Catalog.Say("playbackSoloistSetUp", nil)
+}
+
+// PlaybackSoloistSetUp says "Install Spotify Soloist and give its key under Tools, below, for Spotify tracks to play on it. Until then they play f…"
+// in the language of msgs.
+//
+// A hint under Settings › Playback › Spotify tracks, while In MixMusic,
+// through Spotify Soloist is chosen but Soloist isn't installed or has no
+// key.
+func (msgs Messages) PlaybackSoloistSetUp() string {
+	return Catalog.Format(msgs.locale, "playbackSoloistSetUp", nil)
+}
+
 // PlaybackSound says "Sound"
 // in the language the app shows.
 func PlaybackSound() string {
@@ -52511,6 +52531,42 @@ func PlaybackSpotifyWebSessionHint() string {
 // track plays from YouTube Music for that reason.
 func (msgs Messages) PlaybackSpotifyWebSessionHint() string {
 	return Catalog.Format(msgs.locale, "playbackSpotifyWebSessionHint", nil)
+}
+
+// PlaybackThroughSoloist says "In MixMusic, through Spotify Soloist"
+// in the language the app shows.
+//
+// A choice of Settings › Playback › How Spotify tracks play: they play
+// on Spotify Soloist, Spotify's own player without a window, which MixMusic
+// runs.
+func PlaybackThroughSoloist() string {
+	return Catalog.Say("playbackThroughSoloist", nil)
+}
+
+// PlaybackThroughSoloist says "In MixMusic, through Spotify Soloist"
+// in the language of msgs.
+//
+// A choice of Settings › Playback › How Spotify tracks play: they play
+// on Spotify Soloist, Spotify's own player without a window, which MixMusic
+// runs.
+func (msgs Messages) PlaybackThroughSoloist() string {
+	return Catalog.Format(msgs.locale, "playbackThroughSoloist", nil)
+}
+
+// PlaybackThroughSoloistDesc says "Spotify's own player without a window, which MixMusic runs, on Linux too. It needs Spotify Premium, Soloist installed…"
+// in the language the app shows.
+//
+// The description of the choice In MixMusic, through Spotify Soloist.
+func PlaybackThroughSoloistDesc() string {
+	return Catalog.Say("playbackThroughSoloistDesc", nil)
+}
+
+// PlaybackThroughSoloistDesc says "Spotify's own player without a window, which MixMusic runs, on Linux too. It needs Spotify Premium, Soloist installed…"
+// in the language of msgs.
+//
+// The description of the choice In MixMusic, through Spotify Soloist.
+func (msgs Messages) PlaybackThroughSoloistDesc() string {
+	return Catalog.Format(msgs.locale, "playbackThroughSoloistDesc", nil)
 }
 
 // PlaybackWaitingBrowser says "waiting for the browser…"
@@ -69127,6 +69183,24 @@ func (msgs Messages) SoloistAbout(name string, terms string) string {
 	return Catalog.Format(msgs.locale, "soloistAbout", map[string]any{"name": name, "terms": terms})
 }
 
+// SoloistDidntStart says "Spotify Soloist didn't start the track"
+// in the language the app shows.
+//
+// An error as a Spotify track was to play on Spotify Soloist, which didn't
+// start it within 10 seconds; the track then plays from YouTube Music.
+func SoloistDidntStart() string {
+	return Catalog.Say("soloistDidntStart", nil)
+}
+
+// SoloistDidntStart says "Spotify Soloist didn't start the track"
+// in the language of msgs.
+//
+// An error as a Spotify track was to play on Spotify Soloist, which didn't
+// start it within 10 seconds; the track then plays from YouTube Music.
+func (msgs Messages) SoloistDidntStart() string {
+	return Catalog.Format(msgs.locale, "soloistDidntStart", nil)
+}
+
 // SoloistExpired says "Version {version} stopped working on {date}. Install the newest from Spotify."
 // in the language the app shows.
 //
@@ -69303,6 +69377,28 @@ func SoloistNotSigned() string {
 // Why Spotify Soloist couldn't be installed, after soloistFailed's colon.
 func (msgs Messages) SoloistNotSigned() string {
 	return Catalog.Format(msgs.locale, "soloistNotSigned", nil)
+}
+
+// SoloistPairFirst says "Choose MixMusic among the devices of a Spotify app on this network, once, for Spotify Soloist to play"
+// in the language the app shows.
+//
+// An error as a Spotify track was to play on Spotify Soloist, which nobody
+// signed in yet: Soloist signs in when a Spotify app on the same network
+// chooses it, named MixMusic, among its devices. The track then plays from
+// YouTube Music.
+func SoloistPairFirst() string {
+	return Catalog.Say("soloistPairFirst", nil)
+}
+
+// SoloistPairFirst says "Choose MixMusic among the devices of a Spotify app on this network, once, for Spotify Soloist to play"
+// in the language of msgs.
+//
+// An error as a Spotify track was to play on Spotify Soloist, which nobody
+// signed in yet: Soloist signs in when a Spotify app on the same network
+// chooses it, named MixMusic, among its devices. The track then plays from
+// YouTube Music.
+func (msgs Messages) SoloistPairFirst() string {
+	return Catalog.Format(msgs.locale, "soloistPairFirst", nil)
 }
 
 // SoloistTerms says "Spotify's terms"

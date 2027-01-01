@@ -116,7 +116,8 @@ func (s *shell) spotifyTrackSettings() {
 			s.deviceRow()
 		}
 		// A web session plays no lossless audio: Spotify plays nothing to it.
-		if !sp.WebSession || sp.Streaming {
+		// Soloist plays it, with steps of its own (#1630).
+		if (!sp.WebSession || sp.Streaming) && s.set.SpotifyPlayback != settings.SpotifyPlaybackSoloist {
 			s.hint(spotifyLossless(s.set.SpotifyPlayback))
 		}
 	})

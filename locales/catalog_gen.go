@@ -69401,6 +69401,44 @@ func (msgs Messages) SoloistPairFirst() string {
 	return Catalog.Format(msgs.locale, "soloistPairFirst", nil)
 }
 
+// SoloistSetUpFirst says "Spotify Soloist isn't set up: install it and give its key under Settings › Playback › Tools"
+// in the language the app shows.
+//
+// An error as a Spotify track was to play on Spotify Soloist, which isn't
+// installed or has no key. The track then plays from YouTube Music.
+func SoloistSetUpFirst() string {
+	return Catalog.Say("soloistSetUpFirst", nil)
+}
+
+// SoloistSetUpFirst says "Spotify Soloist isn't set up: install it and give its key under Settings › Playback › Tools"
+// in the language of msgs.
+//
+// An error as a Spotify track was to play on Spotify Soloist, which isn't
+// installed or has no key. The track then plays from YouTube Music.
+func (msgs Messages) SoloistSetUpFirst() string {
+	return Catalog.Format(msgs.locale, "soloistSetUpFirst", nil)
+}
+
+// SoloistStopped says "Spotify Soloist stopped playing the track"
+// in the language the app shows.
+//
+// An error as Spotify Soloist, which played a Spotify track, stood still
+// for 10 seconds or ended by itself, three times. The track then plays from
+// YouTube Music.
+func SoloistStopped() string {
+	return Catalog.Say("soloistStopped", nil)
+}
+
+// SoloistStopped says "Spotify Soloist stopped playing the track"
+// in the language of msgs.
+//
+// An error as Spotify Soloist, which played a Spotify track, stood still
+// for 10 seconds or ended by itself, three times. The track then plays from
+// YouTube Music.
+func (msgs Messages) SoloistStopped() string {
+	return Catalog.Format(msgs.locale, "soloistStopped", nil)
+}
+
 // SoloistTerms says "Spotify's terms"
 // in the language the app shows.
 //

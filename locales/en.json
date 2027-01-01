@@ -20342,6 +20342,14 @@
   "@soloistPairFirst": {
     "description": "An error as a Spotify track was to play on Spotify Soloist, which nobody signed in yet: Soloist signs in when a Spotify app on the same network chooses it, named MixMusic, among its devices. The track then plays from YouTube Music."
   },
+  "soloistSetUpFirst": "Spotify Soloist isn't set up: install it and give its key under Settings › Playback › Tools",
+  "@soloistSetUpFirst": {
+    "description": "An error as a Spotify track was to play on Spotify Soloist, which isn't installed or has no key. The track then plays from YouTube Music."
+  },
+  "soloistStopped": "Spotify Soloist stopped playing the track",
+  "@soloistStopped": {
+    "description": "An error as Spotify Soloist, which played a Spotify track, stood still for 10 seconds or ended by itself, three times. The track then plays from YouTube Music."
+  },
   "soloistTerms": "Spotify's terms",
   "@soloistTerms": {
     "description": "A link in soloistAbout: the terms Spotify has for Spotify Soloist."

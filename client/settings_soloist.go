@@ -133,21 +133,20 @@ func (s *shell) soloistPairLines() {
 }
 
 // soloistPairButton is the button, of key, that starts the wait, once ready,
-// and cancels it: one button, of one key, for the focus to stay on it. Its
+// and cancels it, which it returns: one button, of one key, for the focus to stay on it. Its
 // stop is the wait's it was made for: the wait may end before the next frame
 // makes it again.
-func (s *shell) soloistPairButton(key string, ready bool) {
+func (s *shell) soloistPairButton(key string, ready bool) ui.Element {
 	p := &s.soloistPair
 	if p.busy {
 		stop, at := p.stop, p.at
-		s.button(key, locales.SoloistPairCancel(), false).OnClick(func() {
+		return s.button(key, locales.SoloistPairCancel(), false).OnClick(func() {
 			if stop != nil && time.Since(at) >= soloistPairTwice {
 				stop()
 			}
 		})
-		return
 	}
-	s.button(key, locales.SoloistConnect(), false).Disabled(func() bool { return !ready }).OnClick(s.pairSoloist)
+	return s.button(key, locales.SoloistConnect(), false).Disabled(func() bool { return !ready }).OnClick(s.pairSoloist)
 }
 
 // pairSoloist starts Soloist and waits, beside the main thread, for a Spotify

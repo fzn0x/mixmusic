@@ -20,6 +20,7 @@ func (p *Player) RemoveEntries(uids []string) {
 		if !slices.ContainsFunc(p.s.Queue, drop) {
 			return
 		}
+		p.smartRemoved(slices.DeleteFunc(slices.Clone(p.s.Queue), func(it Item) bool { return !gone[it.UID] }))
 		p.s.Queue = slices.DeleteFunc(slices.Clone(p.s.Queue), drop)
 		if u := p.unshuffled; u != nil {
 			p.unshuffled = slices.DeleteFunc(slices.Clone(u), drop)

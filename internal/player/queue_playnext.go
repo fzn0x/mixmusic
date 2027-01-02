@@ -13,7 +13,7 @@ func (p *Player) PlayNextAt(i int) {
 			return
 		}
 		moved := q[i]
-		moved.Radio, moved.Chosen, moved.Skip = false, true, p.keptSkip(moved.Track)
+		moved.Radio, moved.Suggested, moved.Chosen, moved.Skip = false, false, true, p.keptSkip(moved.Track)
 		cur, hasCur := p.s.Current()
 		rest := slices.Delete(slices.Clone(q), i, i+1)
 		at := 0

@@ -75,6 +75,7 @@ func (p *Player) playAll(tracks []media.Track, shuffled bool) []Item {
 	if len(tracks) == 0 {
 		return nil
 	}
+	p.smartReset()
 	items := p.items(tracks)
 	var open []int
 	for i, it := range items {
@@ -166,6 +167,7 @@ func (p *Player) RemoveAt(i int) {
 		if i == p.s.Index || i < 0 || i >= len(p.s.Queue) {
 			return
 		}
+		p.smartRemoved(p.s.Queue[i : i+1])
 		p.s.Queue = slices.Delete(slices.Clone(p.s.Queue), i, i+1)
 		if i < p.s.Index {
 			p.s.Index--
@@ -319,14 +321,16 @@ func (p *Player) setShuffle(on bool) {
 				order = append(order, it)
 			}
 		}
-		p.s.Queue = order
+		p.s.Queue = p.smartOrder(q, order)
 		p.unshuffled = nil
+		p.smartShuffleOff()
 	}
 	p.s.Shuffle = on
 	if hasCur {
 		p.s.Index = p.indexOf(cur.UID)
 	}
 	p.emit(QueueChange)
+	p.smartAhead()
 	p.report()
 }
 

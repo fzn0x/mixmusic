@@ -306,6 +306,7 @@ func (p *Player) settingsChanged(s settings.Settings, session bool) {
 		if !s.Autoplay {
 			p.dropRadioAhead()
 		}
+		p.smartSetting(s.SmartShuffle)
 		if s.Surround != p.surround {
 			p.switchAudio(s.Surround)
 		}
@@ -942,6 +943,9 @@ func (p *Player) onProgress() {
 			}
 		})
 	}
+	if pos > prepareAfter {
+		p.smartLook(entry.UID) // Smart Shuffle's songs ahead (smartshuffle.go)
+	}
 	if !hasNext && pos > prepareAfter {
 		// The last track: autoplay's radio after it is found now, so that
 		// its first track is found, downloaded and faded into as any next
@@ -1452,6 +1456,9 @@ func savedOf(st State, unshuffled []Item, played map[string]bool) Saved {
 		at[it.UID] = i
 		if it.Radio {
 			saved.Radio = append(saved.Radio, i)
+		}
+		if it.Suggested {
+			saved.Suggested = append(saved.Suggested, i)
 		}
 		if it.Chosen {
 			saved.Chosen = append(saved.Chosen, i)

@@ -4204,6 +4204,7 @@
   "serverErrorPlain": "il semplice http è solo per un server nella tua rete locale, perché la password viaggerebbe non cifrata: usa l’indirizzo https del server",
   "serverErrorRefused": "{name} ha rifiutato: {why}",
   "serverErrorUser": "inserisci il nome utente: Jellyfin lo usa per l’accesso",
+  "serverErrorUserEmby": "inserisci il nome utente: Emby lo usa per l’accesso",
   "serverSettingsAbout": "Ascolta la musica del tuo server: Navidrome o un altro server Subsonic, oppure Jellyfin. MixMusic comunica solo con il suo indirizzo e conserva la tua password {where}.",
   "serverSettingsAddressHint": "Sulla tua rete, come http://192.168.1.10:4533, o ovunque tramite https, come https://music.example.com.",
   "serverSettingsAnswers": "{name} {version} risponde e accetta il tuo accesso",

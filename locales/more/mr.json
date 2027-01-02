@@ -4203,6 +4203,7 @@
   "serverErrorPlain": "साधे http फक्त तुमच्या स्थानिक नेटवर्कवरील सर्व्हरसाठी आहे, कारण तुमचा पासवर्ड एन्क्रिप्ट न होता जाईल: सर्व्हरचा https पत्ता वापरा",
   "serverErrorRefused": "{name} ने ते नाकारले: {why}",
   "serverErrorUser": "तुमचे वापरकर्ता नाव टाइप करा: Jellyfin त्याद्वारे साइन इन करते",
+  "serverErrorUserEmby": "तुमचे वापरकर्ता नाव टाइप करा: Emby त्याद्वारे साइन इन करते",
   "serverSettingsAbout": "तुमच्या स्वतःच्या सर्व्हरवरील संगीत प्ले करा: Navidrome किंवा दुसरा Subsonic सर्व्हर, किंवा Jellyfin. MixMusic फक्त त्याच्या पत्त्याशी बोलते, आणि तुमचा पासवर्ड {where} ठेवते.",
   "serverSettingsAddressHint": "तुमच्या स्वतःच्या नेटवर्कवर, http://192.168.1.10:4533 असा, किंवा कुठूनही https वरून, https://music.example.com असा.",
   "serverSettingsAnswers": "{name} {version} उत्तर देतो, आणि तुमचे साइन इन स्वीकारतो",

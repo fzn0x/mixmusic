@@ -4204,6 +4204,7 @@
   "serverErrorPlain": "το απλό http προορίζεται μόνο για διακομιστή στο τοπικό σας δίκτυο, καθώς ο κωδικός πρόσβασής σας θα ταξίδευε χωρίς κρυπτογράφηση: χρησιμοποιήστε τη διεύθυνση https του διακομιστή",
   "serverErrorRefused": "το {name} το αρνήθηκε: {why}",
   "serverErrorUser": "πληκτρολογήστε το όνομα χρήστη σας: το Jellyfin συνδέεται με αυτό",
+  "serverErrorUserEmby": "πληκτρολογήστε το όνομα χρήστη σας: το Emby συνδέεται με αυτό",
   "serverSettingsAbout": "Παίξτε τη μουσική του δικού σας διακομιστή: Navidrome ή άλλο διακομιστή Subsonic, ή Jellyfin. Το MixMusic επικοινωνεί μόνο με τη διεύθυνσή του και φυλάσσει τον κωδικό πρόσβασής σας {where}.",
   "serverSettingsAddressHint": "Στο δικό σας δίκτυο, όπως http://192.168.1.10:4533, ή από οπουδήποτε μέσω https, όπως https://music.example.com.",
   "serverSettingsAnswers": "Το {name} {version} απαντά και δέχεται τη σύνδεσή σας",

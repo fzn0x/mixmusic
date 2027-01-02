@@ -4204,6 +4204,7 @@
   "serverErrorPlain": "պարզ http-ն միայն Ձեր տեղային ցանցի սերվերի համար է, քանի որ Ձեր գաղտնաբառը կփոխանցվեր չգաղտնագրված. օգտագործեք սերվերի https հասցեն",
   "serverErrorRefused": "{name}-ը մերժեց այն. {why}",
   "serverErrorUser": "մուտքագրեք Ձեր օգտանունը. Jellyfin-ը մուտք է գործում դրանով",
+  "serverErrorUserEmby": "մուտքագրեք Ձեր օգտանունը. Emby-ն մուտք է գործում դրանով",
   "serverSettingsAbout": "Նվագարկեք Ձեր սեփական սերվերի երաժշտությունը՝ Navidrome կամ այլ Subsonic սերվեր, կամ Jellyfin։ MixMusic-ը կապվում է միայն դրա հասցեի հետ և Ձեր գաղտնաբառը պահում է {where}։",
   "serverSettingsAddressHint": "Ձեր սեփական ցանցում՝ օրինակ http://192.168.1.10:4533, կամ ցանկացած տեղից https-ով՝ օրինակ https://music.example.com։",
   "serverSettingsAnswers": "{name} {version}-ը պատասխանում է և ընդունում է Ձեր մուտքը",

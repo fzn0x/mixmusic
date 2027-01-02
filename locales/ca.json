@@ -4204,6 +4204,7 @@
   "serverErrorPlain": "l’http sense xifrar només és per a un servidor de la teva xarxa local, perquè la contrasenya viatjaria sense xifrar: fes servir l’adreça https del servidor",
   "serverErrorRefused": "{name} ho ha rebutjat: {why}",
   "serverErrorUser": "escriu el nom d’usuari: Jellyfin inicia la sessió amb ell",
+  "serverErrorUserEmby": "escriu el nom d’usuari: Emby inicia la sessió amb ell",
   "serverSettingsAbout": "Reprodueix la música del teu propi servidor: Navidrome o un altre servidor Subsonic, o Jellyfin. MixMusic només parla amb la seva adreça, i desa la contrasenya {where}.",
   "serverSettingsAddressHint": "A la teva xarxa, com http://192.168.1.10:4533, o des de qualsevol lloc per https, com https://music.example.com.",
   "serverSettingsAnswers": "{name} {version} respon i accepta el teu inici de sessió",

@@ -4204,6 +4204,7 @@
   "serverErrorPlain": "一般的 http 只適用於你區域網路上的伺服器，因為你的密碼會以未加密的方式傳送：請使用伺服器的 https 位址",
   "serverErrorRefused": "{name} 拒絕了要求：{why}",
   "serverErrorUser": "請輸入你的使用者名稱：Jellyfin 需要用它登入",
+  "serverErrorUserEmby": "請輸入你的使用者名稱：Emby 需要用它登入",
   "serverSettingsAbout": "播放你自己伺服器上的音樂：Navidrome 或其他 Subsonic 伺服器，或是 Jellyfin。MixMusic 只會與它的位址通訊，並將你的密碼保存{where}。",
   "serverSettingsAddressHint": "在你自己的網路中，例如 http://192.168.1.10:4533；或在任何地方透過 https，例如 https://music.example.com。",
   "serverSettingsAnswers": "{name} {version} 已回應，並接受你的登入資訊",

@@ -4206,6 +4206,7 @@
   "serverErrorPlain": "普通 http 只能用于本地网络中的服务器，因为你的密码会以未加密的方式传输：请使用服务器的 https 地址",
   "serverErrorRefused": "{name} 拒绝了请求：{why}",
   "serverErrorUser": "请输入你的用户名：Jellyfin 需要用它登录",
+  "serverErrorUserEmby": "请输入你的用户名：Emby 需要用它登录",
   "serverSettingsAbout": "播放你自己服务器上的音乐：Navidrome 或其他 Subsonic 服务器，或者 Jellyfin。MixMusic 只与该服务器的地址通信，并将你的密码保存{where}。",
   "serverSettingsAddressHint": "在你自己的网络中，如 http://192.168.1.10:4533；或在任何地方通过 https，如 https://music.example.com。",
   "serverSettingsAnswers": "{name} {version} 已响应，并接受了你的登录信息",

@@ -4203,6 +4203,7 @@
   "serverErrorPlain": "सादा http सिर्फ़ आपके लोकल नेटवर्क के सर्वर के लिए है, क्योंकि आपका पासवर्ड बिना एन्क्रिप्शन के जाएगा: सर्वर का https पता इस्तेमाल करें",
   "serverErrorRefused": "{name} ने इनकार कर दिया: {why}",
   "serverErrorUser": "अपना यूज़रनेम लिखें: Jellyfin उसी से साइन इन करता है",
+  "serverErrorUserEmby": "अपना यूज़रनेम लिखें: Emby उसी से साइन इन करता है",
   "serverSettingsAbout": "अपने सर्वर का संगीत चलाएँ: Navidrome या कोई दूसरा Subsonic सर्वर, या Jellyfin। MixMusic सिर्फ़ उसके पते से बात करता है, और आपका पासवर्ड {where} रखता है।",
   "serverSettingsAddressHint": "अपने नेटवर्क पर, http://192.168.1.10:4533 की तरह, या कहीं से भी https पर, https://music.example.com की तरह।",
   "serverSettingsAnswers": "{name} {version} जवाब देता है, और आपका साइन इन स्वीकार करता है",

@@ -4204,6 +4204,7 @@
   "serverErrorPlain": "vanlig http er bare for en server på det lokale nettverket ditt, siden passordet ditt ville blitt sendt ukryptert: bruk https-adressen til serveren",
   "serverErrorRefused": "{name} avviste det: {why}",
   "serverErrorUser": "skriv inn brukernavnet ditt: Jellyfin logger inn med det",
+  "serverErrorUserEmby": "skriv inn brukernavnet ditt: Emby logger inn med det",
   "serverSettingsAbout": "Spill musikken fra din egen server: Navidrome eller en annen Subsonic-server, eller Jellyfin. MixMusic snakker bare med adressen dens, og lagrer passordet ditt {where}.",
   "serverSettingsAddressHint": "På ditt eget nettverk, som http://192.168.1.10:4533, eller hvor som helst over https, som https://music.example.com.",
   "serverSettingsAnswers": "{name} {version} svarer og godtar innloggingen din",

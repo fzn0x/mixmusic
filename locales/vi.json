@@ -4204,6 +4204,7 @@
   "serverErrorPlain": "http thường chỉ dành cho máy chủ trong mạng cục bộ của bạn, vì mật khẩu của bạn sẽ được truyền đi không mã hóa: hãy dùng địa chỉ https của máy chủ",
   "serverErrorRefused": "{name} đã từ chối: {why}",
   "serverErrorUser": "hãy nhập tên người dùng của bạn: Jellyfin đăng nhập bằng tên này",
+  "serverErrorUserEmby": "hãy nhập tên người dùng của bạn: Emby đăng nhập bằng tên này",
   "serverSettingsAbout": "Phát nhạc từ máy chủ của chính bạn: Navidrome hoặc máy chủ Subsonic khác, hoặc Jellyfin. MixMusic chỉ liên lạc với địa chỉ của máy chủ đó, và lưu mật khẩu của bạn {where}.",
   "serverSettingsAddressHint": "Trong mạng của chính bạn, như http://192.168.1.10:4533, hoặc ở bất kỳ đâu qua https, như https://music.example.com.",
   "serverSettingsAnswers": "{name} {version} đã phản hồi và chấp nhận thông tin đăng nhập của bạn",

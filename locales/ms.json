@@ -4204,6 +4204,7 @@
   "serverErrorPlain": "http biasa hanya untuk pelayan pada rangkaian setempat anda, kerana kata laluan anda akan dihantar tanpa penyulitan: gunakan alamat https pelayan itu",
   "serverErrorRefused": "{name} menolaknya: {why}",
   "serverErrorUser": "taip nama pengguna anda: Jellyfin log masuk dengannya",
+  "serverErrorUserEmby": "taip nama pengguna anda: Emby log masuk dengannya",
   "serverSettingsAbout": "Mainkan muzik daripada pelayan anda sendiri: Navidrome atau pelayan Subsonic lain, atau Jellyfin. MixMusic hanya berhubung dengan alamatnya, dan menyimpan kata laluan anda {where}.",
   "serverSettingsAddressHint": "Pada rangkaian anda sendiri, seperti http://192.168.1.10:4533, atau di mana-mana melalui https, seperti https://music.example.com.",
   "serverSettingsAnswers": "{name} {version} menjawab, dan menerima log masuk anda",

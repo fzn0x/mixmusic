@@ -4204,6 +4204,7 @@
   "serverErrorPlain": "gewone http is alleen voor een server op je lokale netwerk, want je wachtwoord zou onversleuteld reizen: gebruik het https-adres van de server",
   "serverErrorRefused": "{name} heeft het geweigerd: {why}",
   "serverErrorUser": "typ je gebruikersnaam: Jellyfin logt ermee in",
+  "serverErrorUserEmby": "typ je gebruikersnaam: Emby logt ermee in",
   "serverSettingsAbout": "Speel de muziek van je eigen server af: Navidrome of een andere Subsonic-server, of Jellyfin. MixMusic praat alleen met het adres ervan, en bewaart je wachtwoord {where}.",
   "serverSettingsAddressHint": "Op je eigen netwerk, als http://192.168.1.10:4533, of overal via https, als https://music.example.com.",
   "serverSettingsAnswers": "{name} {version} antwoordt en accepteert je inloggegevens",

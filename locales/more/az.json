@@ -4203,6 +4203,7 @@
   "serverErrorPlain": "sadə http yalnız yerli şəbəkənizdəki server üçündür, çünki parolunuz şifrələnmədən gedərdi: serverin https ünvanından istifadə edin",
   "serverErrorRefused": "{name} bunu rədd etdi: {why}",
   "serverErrorUser": "istifadəçi adınızı yazın: Jellyfin onunla daxil olur",
+  "serverErrorUserEmby": "istifadəçi adınızı yazın: Emby onunla daxil olur",
   "serverSettingsAbout": "Öz serverinizin musiqisini oxudun: Navidrome və ya başqa Subsonic serveri, ya da Jellyfin. MixMusic yalnız onun ünvanı ilə əlaqə saxlayır və parolunuzu {where} saxlayır.",
   "serverSettingsAddressHint": "Öz şəbəkənizdə http://192.168.1.10:4533 kimi, ya da istənilən yerdən https ilə https://music.example.com kimi.",
   "serverSettingsAnswers": "{name} {version} cavab verir və girişinizi qəbul edir",

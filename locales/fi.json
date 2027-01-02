@@ -4204,6 +4204,7 @@
   "serverErrorPlain": "pelkkä http on vain lähiverkkosi palvelimelle, koska salasanasi kulkisi salaamattomana: käytä palvelimen https-osoitetta",
   "serverErrorRefused": "{name} hylkäsi sen: {why}",
   "serverErrorUser": "kirjoita käyttäjänimesi: Jellyfin kirjautuu sillä",
+  "serverErrorUserEmby": "kirjoita käyttäjänimesi: Emby kirjautuu sillä",
   "serverSettingsAbout": "Toista oman palvelimesi musiikkia: Navidrome tai muu Subsonic-palvelin tai Jellyfin. MixMusic keskustelee vain sen osoitteen kanssa ja säilyttää salasanasi {where}.",
   "serverSettingsAddressHint": "Omassa verkossasi muodossa http://192.168.1.10:4533 tai missä tahansa https:n kautta muodossa https://music.example.com.",
   "serverSettingsAnswers": "{name} {version} vastaa ja hyväksyy kirjautumisesi",

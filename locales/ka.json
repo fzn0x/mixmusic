@@ -4204,6 +4204,7 @@
   "serverErrorPlain": "უბრალო http მხოლოდ თქვენს ლოკალურ ქსელში მყოფი სერვერისთვისაა, რადგან პაროლი დაუშიფრავად გაიგზავნებოდა: გამოიყენეთ სერვერის https მისამართი",
   "serverErrorRefused": "{name}-მა უარი თქვა: {why}",
   "serverErrorUser": "აკრიფეთ თქვენი მომხმარებლის სახელი: Jellyfin-ში მისით შედიხართ",
+  "serverErrorUserEmby": "აკრიფეთ თქვენი მომხმარებლის სახელი: Emby-ში მისით შედიხართ",
   "serverSettingsAbout": "დაუკარით მუსიკა საკუთარი სერვერიდან: Navidrome ან სხვა Subsonic სერვერი, ან Jellyfin. MixMusic მხოლოდ მის მისამართს უკავშირდება, პაროლს კი {where} ინახავს.",
   "serverSettingsAddressHint": "თქვენს ქსელში, მაგალითად http://192.168.1.10:4533, ან ნებისმიერი ადგილიდან https-ით, მაგალითად https://music.example.com.",
   "serverSettingsAnswers": "{name} {version} პასუხობს და თქვენს შესვლას იღებს",

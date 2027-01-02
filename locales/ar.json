@@ -4204,6 +4204,7 @@
   "serverErrorPlain": "http العادي مخصص لخادم على شبكتك المحلية فقط، لأن كلمة مرورك ستنتقل دون تشفير: استخدم عنوان https للخادم",
   "serverErrorRefused": "رفض {name} ذلك: {why}",
   "serverErrorUser": "اكتب اسم المستخدم: يسجّل Jellyfin الدخول به",
+  "serverErrorUserEmby": "اكتب اسم المستخدم: يسجّل Emby الدخول به",
   "serverSettingsAbout": "شغّل موسيقى خادمك الخاص: Navidrome أو خادم Subsonic آخر، أو Jellyfin. لا يتصل MixMusic إلا بعنوانه، ويحفظ كلمة مرورك {where}.",
   "serverSettingsAddressHint": "على شبكتك الخاصة، بالشكل http://192.168.1.10:4533، أو من أي مكان عبر https، بالشكل https://music.example.com.",
   "serverSettingsAnswers": "يستجيب {name} {version}، ويقبل تسجيل دخولك",

@@ -4204,6 +4204,7 @@
   "serverErrorPlain": "oddiy http faqat mahalliy tarmogʻingizdagi server uchun, chunki parolingiz shifrlanmagan holda uzatiladi: serverning https manzilidan foydalaning",
   "serverErrorRefused": "{name} rad etdi: {why}",
   "serverErrorUser": "foydalanuvchi nomingizni kiriting: Jellyfin u bilan kiradi",
+  "serverErrorUserEmby": "foydalanuvchi nomingizni kiriting: Emby u bilan kiradi",
   "serverSettingsAbout": "Oʻz serveringizdagi musiqani ijro eting: Navidrome yoki boshqa Subsonic serveri, yoki Jellyfin. MixMusic faqat uning manzili bilan bogʻlanadi va parolingizni {where} saqlaydi.",
   "serverSettingsAddressHint": "Oʻz tarmogʻingizda http://192.168.1.10:4533 kabi, yoki istalgan joydan https orqali https://music.example.com kabi.",
   "serverSettingsAnswers": "{name} {version} javob bermoqda va kirish maʼlumotlaringizni qabul qiladi",

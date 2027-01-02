@@ -4204,6 +4204,7 @@
   "serverErrorPlain": "prosté http je jen pro server ve vaší místní síti, protože heslo by se přenášelo nešifrovaně: použijte adresu serveru s https",
   "serverErrorRefused": "{name} to odmítl: {why}",
   "serverErrorUser": "zadejte své uživatelské jméno: Jellyfin se přihlašuje s ním",
+  "serverErrorUserEmby": "zadejte své uživatelské jméno: Emby se přihlašuje s ním",
   "serverSettingsAbout": "Přehrávejte hudbu z vlastního serveru: Navidrome nebo jiného serveru Subsonic, nebo Jellyfin. MixMusic komunikuje jen s jeho adresou a heslo uchovává {where}.",
   "serverSettingsAddressHint": "Ve vlastní síti ve tvaru http://192.168.1.10:4533, nebo odkudkoli přes https ve tvaru https://music.example.com.",
   "serverSettingsAnswers": "{name} {version} odpovídá a přijímá vaše přihlášení",

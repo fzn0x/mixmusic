@@ -4204,6 +4204,7 @@
   "serverErrorPlain": "http simplu este doar pentru un server din rețeaua ta locală, deoarece parola ta ar circula necriptată: folosește adresa https a serverului",
   "serverErrorRefused": "{name} a refuzat: {why}",
   "serverErrorUser": "scrie numele tău de utilizator: Jellyfin se conectează cu el",
+  "serverErrorUserEmby": "scrie numele tău de utilizator: Emby se conectează cu el",
   "serverSettingsAbout": "Redă muzica de pe propriul tău server: Navidrome sau alt server Subsonic, ori Jellyfin. MixMusic comunică doar cu adresa lui și îți păstrează parola {where}.",
   "serverSettingsAddressHint": "În propria ta rețea, ca http://192.168.1.10:4533, sau oriunde prin https, ca https://music.example.com.",
   "serverSettingsAnswers": "{name} {version} răspunde și îți acceptă conectarea",

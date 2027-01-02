@@ -4204,6 +4204,7 @@
   "serverErrorPlain": "http biasa hanya untuk server di jaringan lokal Anda, karena kata sandi Anda akan dikirim tanpa enkripsi: gunakan alamat https server",
   "serverErrorRefused": "{name} menolaknya: {why}",
   "serverErrorUser": "ketik nama pengguna Anda: Jellyfin masuk dengannya",
+  "serverErrorUserEmby": "ketik nama pengguna Anda: Emby masuk dengannya",
   "serverSettingsAbout": "Putar musik dari server Anda sendiri: Navidrome atau server Subsonic lain, atau Jellyfin. MixMusic hanya berbicara dengan alamatnya, dan menyimpan kata sandi Anda {where}.",
   "serverSettingsAddressHint": "Di jaringan Anda sendiri, seperti http://192.168.1.10:4533, atau dari mana saja lewat https, seperti https://music.example.com.",
   "serverSettingsAnswers": "{name} {version} menjawab, dan menerima proses masuk Anda",

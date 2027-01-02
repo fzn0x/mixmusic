@@ -4204,6 +4204,7 @@
   "serverErrorPlain": "parolanız şifrelenmeden gideceği için düz http yalnızca yerel ağınızdaki bir sunucu içindir: sunucunun https adresini kullanın",
   "serverErrorRefused": "{name} bunu reddetti: {why}",
   "serverErrorUser": "kullanıcı adınızı yazın: Jellyfin onunla oturum açar",
+  "serverErrorUserEmby": "kullanıcı adınızı yazın: Emby onunla oturum açar",
   "serverSettingsAbout": "Kendi sunucunuzdaki müziği çalın: Navidrome ya da başka bir Subsonic sunucusu veya Jellyfin. MixMusic yalnızca onun adresiyle konuşur ve parolanızı {where} tutar.",
   "serverSettingsAddressHint": "Kendi ağınızda http://192.168.1.10:4533 gibi, ya da her yerden https üzerinden https://music.example.com gibi.",
   "serverSettingsAnswers": "{name} {version} yanıt veriyor ve oturum bilgilerinizi kabul ediyor",

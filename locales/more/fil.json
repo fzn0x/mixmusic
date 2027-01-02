@@ -4203,6 +4203,7 @@
   "serverErrorPlain": "para lang sa server sa local network mo ang plain na http, dahil hindi naka-encrypt na ipapadala ang password mo: gamitin ang https na address ng server",
   "serverErrorRefused": "tinanggihan ito ng {name}: {why}",
   "serverErrorUser": "i-type ang username mo: dito nagsa-sign in ang Jellyfin",
+  "serverErrorUserEmby": "i-type ang username mo: dito nagsa-sign in ang Emby",
   "serverSettingsAbout": "Patugtugin ang musika ng sarili mong server: Navidrome o ibang Subsonic server, o Jellyfin. Sa address lang nito nakikipag-usap ang MixMusic, at iniingatan nito ang password mo {where}.",
   "serverSettingsAddressHint": "Sa sarili mong network, bilang http://192.168.1.10:4533, o kahit saan sa https, bilang https://music.example.com.",
   "serverSettingsAnswers": "Sumasagot ang {name} {version}, at tinatanggap ang pag-sign in mo",

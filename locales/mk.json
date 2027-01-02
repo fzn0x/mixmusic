@@ -4204,6 +4204,7 @@
   "serverErrorPlain": "обичниот http е само за сервер на Вашата локална мрежа, бидејќи Вашата лозинка би патувала нешифрирана: користете ја https-адресата на серверот",
   "serverErrorRefused": "{name} одби: {why}",
   "serverErrorUser": "внесете го Вашето корисничко име: Jellyfin најавува со него",
+  "serverErrorUserEmby": "внесете го Вашето корисничко име: Emby најавува со него",
   "serverSettingsAbout": "Пуштајте ја музиката од Вашиот сопствен сервер: Navidrome или друг Subsonic сервер, или Jellyfin. MixMusic зборува само со неговата адреса и ја чува Вашата лозинка {where}.",
   "serverSettingsAddressHint": "На Вашата мрежа, како http://192.168.1.10:4533, или од каде било преку https, како https://music.example.com.",
   "serverSettingsAnswers": "{name} {version} одговара и ја прифаќа Вашата најава",

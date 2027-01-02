@@ -4203,6 +4203,7 @@
   "serverErrorPlain": "سادہ http صرف آپ کے مقامی نیٹ ورک کے سرور کے لیے ہے، کیونکہ آپ کا پاس ورڈ بغیر انکرپشن کے جائے گا: سرور کا https پتا استعمال کریں",
   "serverErrorRefused": "{name} نے اسے مسترد کر دیا: {why}",
   "serverErrorUser": "اپنا صارف نام لکھیں: Jellyfin اسی سے سائن اِن کرتا ہے",
+  "serverErrorUserEmby": "اپنا صارف نام لکھیں: Emby اسی سے سائن اِن کرتا ہے",
   "serverSettingsAbout": "اپنے سرور کی موسیقی چلائیں: Navidrome یا کوئی اور Subsonic سرور، یا Jellyfin۔ MixMusic صرف اس کے پتے سے بات کرتا ہے، اور آپ کا پاس ورڈ {where} رکھتا ہے۔",
   "serverSettingsAddressHint": "اپنے نیٹ ورک پر، جیسے http://192.168.1.10:4533، یا کہیں سے بھی https کے ذریعے، جیسے https://music.example.com۔",
   "serverSettingsAnswers": "{name} {version} جواب دے رہا ہے، اور آپ کا سائن اِن قبول کرتا ہے",

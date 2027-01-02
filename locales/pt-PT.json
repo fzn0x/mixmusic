@@ -4204,6 +4204,7 @@
   "serverErrorPlain": "o http simples é só para um servidor na sua rede local, porque a sua palavra-passe viajaria sem encriptação: use o endereço https do servidor",
   "serverErrorRefused": "o {name} recusou: {why}",
   "serverErrorUser": "escreva o seu nome de utilizador: o Jellyfin inicia sessão com ele",
+  "serverErrorUserEmby": "escreva o seu nome de utilizador: o Emby inicia sessão com ele",
   "serverSettingsAbout": "Reproduza a música do seu próprio servidor: Navidrome ou outro servidor Subsonic, ou Jellyfin. O MixMusic comunica apenas com o endereço dele e guarda a sua palavra-passe {where}.",
   "serverSettingsAddressHint": "Na sua própria rede, como http://192.168.1.10:4533, ou em qualquer lugar por https, como https://music.example.com.",
   "serverSettingsAnswers": "O {name} {version} responde e aceita o seu início de sessão",

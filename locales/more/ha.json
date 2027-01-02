@@ -4203,6 +4203,7 @@
   "serverErrorPlain": "http mara ɓoyewa na sabar da ke hanyar sadarwarka ta gida ne kawai, saboda kalmar sirrinka za ta yi tafiya ba a ɓoye ba: yi amfani da adireshin https na sabar",
   "serverErrorRefused": "{name} ya ƙi: {why}",
   "serverErrorUser": "rubuta sunan mai amfani naka: Jellyfin yana shiga da shi",
+  "serverErrorUserEmby": "rubuta sunan mai amfani naka: Emby yana shiga da shi",
   "serverSettingsAbout": "Kunna waƙoƙin sabarka: Navidrome ko wata sabar Subsonic, ko Jellyfin. MixMusic yana magana da adireshinta kawai, kuma yana adana kalmar sirrinka {where}.",
   "serverSettingsAddressHint": "A hanyar sadarwarka, kamar http://192.168.1.10:4533, ko a koʼina ta https, kamar https://music.example.com.",
   "serverSettingsAnswers": "{name} {version} yana amsawa, kuma yana karɓar shigarka",

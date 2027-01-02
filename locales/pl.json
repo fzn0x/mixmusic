@@ -4204,6 +4204,7 @@
   "serverErrorPlain": "zwykłe http jest tylko dla serwera w twojej sieci lokalnej, bo twoje hasło byłoby przesyłane bez szyfrowania: użyj adresu https serwera",
   "serverErrorRefused": "{name} odmówił: {why}",
   "serverErrorUser": "wpisz swoją nazwę użytkownika: Jellyfin wymaga jej do logowania",
+  "serverErrorUserEmby": "wpisz swoją nazwę użytkownika: Emby wymaga jej do logowania",
   "serverSettingsAbout": "Odtwarzaj muzykę z własnego serwera: Navidrome lub innego serwera Subsonic albo Jellyfin. MixMusic łączy się tylko z jego adresem, a twoje hasło przechowuje {where}.",
   "serverSettingsAddressHint": "We własnej sieci jako http://192.168.1.10:4533 albo gdziekolwiek przez https jako https://music.example.com.",
   "serverSettingsAnswers": "{name} {version} odpowiada i przyjmuje twoje logowanie",

@@ -4204,6 +4204,7 @@
   "serverErrorPlain": "tavaline http on ainult kohtvõrgus asuva serveri jaoks, sest parool liiguks krüptimata: kasuta serveri https-aadressi",
   "serverErrorRefused": "{name} keeldus: {why}",
   "serverErrorUser": "sisesta oma kasutajanimi: Jellyfin logib sellega sisse",
+  "serverErrorUserEmby": "sisesta oma kasutajanimi: Emby logib sellega sisse",
   "serverSettingsAbout": "Mängi oma serveri muusikat: Navidrome'i või muu Subsonicu serveri või Jellyfini oma. MixMusic suhtleb ainult selle aadressiga ja hoiab sinu parooli {where}.",
   "serverSettingsAddressHint": "Oma võrgus kujul http://192.168.1.10:4533 või kõikjal üle https-i kujul https://music.example.com.",
   "serverSettingsAnswers": "{name} {version} vastab ja võtab sinu sisselogimise vastu",

@@ -4204,6 +4204,7 @@
   "serverErrorPlain": "http ธรรมดาใช้ได้เฉพาะกับเซิร์ฟเวอร์ในเครือข่ายภายในของคุณ เพราะรหัสผ่านของคุณจะถูกส่งแบบไม่เข้ารหัส: ใช้ที่อยู่ https ของเซิร์ฟเวอร์",
   "serverErrorRefused": "{name} ปฏิเสธ: {why}",
   "serverErrorUser": "พิมพ์ชื่อผู้ใช้ของคุณ: Jellyfin ใช้ชื่อผู้ใช้ในการเข้าสู่ระบบ",
+  "serverErrorUserEmby": "พิมพ์ชื่อผู้ใช้ของคุณ: Emby ใช้ชื่อผู้ใช้ในการเข้าสู่ระบบ",
   "serverSettingsAbout": "เล่นเพลงจากเซิร์ฟเวอร์ของคุณเอง: Navidrome หรือเซิร์ฟเวอร์ Subsonic อื่น หรือ Jellyfin MixMusic ติดต่อเฉพาะที่อยู่ของเซิร์ฟเวอร์นั้น และเก็บรหัสผ่านของคุณไว้ {where}",
   "serverSettingsAddressHint": "ในเครือข่ายของคุณเอง เช่น http://192.168.1.10:4533 หรือจากที่ใดก็ได้ผ่าน https เช่น https://music.example.com",
   "serverSettingsAnswers": "{name} {version} ตอบกลับ และยอมรับการเข้าสู่ระบบของคุณ",

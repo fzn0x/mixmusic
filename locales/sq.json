@@ -4204,6 +4204,7 @@
   "serverErrorPlain": "http i thjeshtë është vetëm për një server në rrjetin tuaj lokal, pasi fjalëkalimi juaj do të udhëtonte i pakriptuar: përdorni adresën https të serverit",
   "serverErrorRefused": "{name} e refuzoi: {why}",
   "serverErrorUser": "shkruani emrin tuaj të përdoruesit: Jellyfin hyn me të",
+  "serverErrorUserEmby": "shkruani emrin tuaj të përdoruesit: Emby hyn me të",
   "serverSettingsAbout": "Luani muzikën e serverit tuaj: Navidrome ose një server tjetër Subsonic, ose Jellyfin. MixMusic komunikon vetëm me adresën e tij dhe e ruan fjalëkalimin tuaj {where}.",
   "serverSettingsAddressHint": "Në rrjetin tuaj, si http://192.168.1.10:4533, ose kudo përmes https, si https://music.example.com.",
   "serverSettingsAnswers": "{name} {version} përgjigjet dhe e pranon hyrjen tuaj",

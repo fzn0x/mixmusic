@@ -4204,6 +4204,7 @@
   "serverErrorPlain": "a sima http csak a helyi hálózaton lévő szerverhez való, mert a jelszó titkosítatlanul utazna: használja a szerver https-címét",
   "serverErrorRefused": "a(z) {name} elutasította: {why}",
   "serverErrorUser": "írja be a felhasználónevét: a Jellyfinbe azzal lehet bejelentkezni",
+  "serverErrorUserEmby": "írja be a felhasználónevét: az Embybe azzal lehet bejelentkezni",
   "serverSettingsAbout": "Játssza le a saját szerverén lévő zenéit: Navidrome vagy más Subsonic-szerver, illetve Jellyfin. A MixMusic csak a szerver címével kommunikál, a jelszavát pedig {where} őrzi.",
   "serverSettingsAddressHint": "A saját hálózatán például http://192.168.1.10:4533, bárhol máshol https-en keresztül, például https://music.example.com.",
   "serverSettingsAnswers": "A(z) {name} {version} válaszol, és elfogadja a bejelentkezését",

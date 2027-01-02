@@ -4204,6 +4204,7 @@
   "serverErrorPlain": "paprastas http skirtas tik serveriui jūsų vietiniame tinkle, nes jūsų slaptažodis keliautų nešifruotas: naudokite serverio https adresą",
   "serverErrorRefused": "{name} atmetė: {why}",
   "serverErrorUser": "įveskite savo naudotojo vardą: Jellyfin prisijungia su juo",
+  "serverErrorUserEmby": "įveskite savo naudotojo vardą: Emby prisijungia su juo",
   "serverSettingsAbout": "Klausykitės savo serverio muzikos: Navidrome ar kito Subsonic serverio arba Jellyfin. MixMusic jungiasi tik prie jo adreso, o jūsų slaptažodį laiko {where}.",
   "serverSettingsAddressHint": "Savo tinkle, pvz., http://192.168.1.10:4533, arba bet kur per https, pvz., https://music.example.com.",
   "serverSettingsAnswers": "{name} {version} atsako ir priima jūsų prisijungimą",

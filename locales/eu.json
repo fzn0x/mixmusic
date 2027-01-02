@@ -4204,6 +4204,7 @@
   "serverErrorPlain": "http hutsa zure sare lokaleko zerbitzari baterako soilik da, pasahitza zifratu gabe bidaiatuko bailitzateke: erabili zerbitzariaren https helbidea",
   "serverErrorRefused": "{name} zerbitzariak ukatu egin du: {why}",
   "serverErrorUser": "idatzi zure erabiltzaile-izena: Jellyfin-ek harekin hasten du saioa",
+  "serverErrorUserEmby": "idatzi zure erabiltzaile-izena: Emby-k harekin hasten du saioa",
   "serverSettingsAbout": "Erreproduzitu zure zerbitzariko musika: Navidrome edo beste Subsonic zerbitzari bat, edo Jellyfin. MixMusic-ek haren helbidearekin bakarrik hitz egiten du, eta zure pasahitza {where} gordetzen du.",
   "serverSettingsAddressHint": "Zure sarean, honela: http://192.168.1.10:4533, edo edonon https bidez, honela: https://music.example.com.",
   "serverSettingsAnswers": "{name} {version} zerbitzariak erantzun du, eta zure saio-hasiera onartzen du",

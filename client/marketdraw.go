@@ -7,6 +7,7 @@ package main
 // it: its licence, and what it is based on and its page, with links.
 
 import (
+	"encoding/json"
 	"fmt"
 	"image/color"
 
@@ -50,9 +51,12 @@ func entryTheme(e addons.Entry) addons.Theme {
 // theme's own colours in the high contrast form too: it is a picture of the
 // theme, and the card's words take the form's.
 func (s *shell) entryLook(th addons.Theme) *look {
+	// By what the lyrics' part holds, not where: its fields are pointers,
+	// which each read of the registry makes anew.
 	lyrics := ""
 	if th.Lyrics != nil {
-		lyrics = fmt.Sprintf("%+v", *th.Lyrics)
+		b, _ := json.Marshal(th.Lyrics)
+		lyrics = string(b)
 	}
 	key := fmt.Sprint(th.ID, th.Version, th.Scheme, th.Colors, th.Fonts, th.Radius, lyrics, s.set.Layout)
 	// A registry another answer replaced, or many versions: made again.

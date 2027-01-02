@@ -69,11 +69,13 @@ func TestSignInByCode(t *testing.T) {
 	if s := servers[0]; s.ClientID != plextest.MachineID || s.AccessToken != plextest.ServerToken || !s.Owned || len(s.Connections) != 2 {
 		t.Errorf("server %+v", s)
 	}
-	addr, err := plex.Reach(ctx, nil, id, servers[0])
+	// The local address's name doesn't resolve: its address and port
+	// answer, over plain http on the local network.
+	addr, err := plex.Reach(ctx, nil, id, servers[0], nil)
 	if err != nil || addr != srv.URL {
 		t.Errorf("reached %q, %v, want %q", addr, err, srv.URL)
 	}
-	if _, err := plex.Reach(ctx, nil, id, servers[1]); !errors.Is(err, plex.ErrUnreachable) {
+	if _, err := plex.Reach(ctx, nil, id, servers[1], nil); !errors.Is(err, plex.ErrUnreachable) {
 		t.Errorf("a server of no address that answers: %v", err)
 	}
 	for _, c := range srv.Calls() {
@@ -288,5 +290,63 @@ func TestAuthorize(t *testing.T) {
 		if got := c.Authorize(req); got != want || (req.Header.Get("X-Plex-Token") == "t") != want {
 			t.Errorf("%s: %v, %v", addr, got, req.Header)
 		}
+	}
+}
+
+// TestReachAgain calls the server at another of its addresses once the one
+// it called stops answering, as a phone's away from home, and tells of it;
+// plain http goes to no public address, nor an unknown one.
+func TestReachAgain(t *testing.T) {
+	srv := plextest.New()
+	defer srv.Close()
+	ctx := context.Background()
+	var moved []string
+	c := plex.New(plex.Credentials{Server: "http://127.0.0.1:1", Token: plextest.ServerToken, Identity: id, MachineID: plextest.MachineID, Owned: true,
+		Connections: []plex.Connection{{URI: srv.URL, Local: true}}}, nil)
+	c.OnMove(func(s string) { moved = append(moved, s) })
+	if albums, err := c.Albums(ctx); err != nil || len(albums) != 2 {
+		t.Fatalf("albums %+v, %v", albums, err)
+	}
+	if c.Server() != srv.URL || !slices.Equal(moved, []string{srv.URL}) {
+		t.Errorf("calls %q, moved %q", c.Server(), moved)
+	}
+	// An address that answers, of plain http where it may not go.
+	never := func(string) bool { return false }
+	if _, err := plex.Reach(ctx, nil, id, plex.Resource{ClientID: plextest.MachineID, Owned: true, Connections: []plex.Connection{{URI: srv.URL, Local: true}}}, never); !errors.Is(err, plex.ErrUnreachable) {
+		t.Errorf("plain http where it may not go: %v", err)
+	}
+	for _, conn := range []plex.Connection{
+		{URI: "http://8.8.8.8:32400", Local: true},
+		{URI: "http://plex.example.com:32400", Local: true},
+		{URI: "http://93.184.215.14:32400"},
+	} {
+		if _, err := plex.Reach(ctx, nil, id, plex.Resource{ClientID: plextest.MachineID, Owned: true, Connections: []plex.Connection{conn}}, nil); !errors.Is(err, plex.ErrUnreachable) {
+			t.Errorf("plain http to %s: %v", conn.URI, err)
+		}
+	}
+}
+
+// TestLibraryQuirks reads a whole list of pages shorter than asked, lists
+// a song found by the searches of two libraries once, and the liked songs
+// of their rating alone of a server that ignores the filter.
+func TestLibraryQuirks(t *testing.T) {
+	srv := plextest.New()
+	defer srv.Close()
+	ctx := context.Background()
+	srv.PageSize(1)
+	srv.SecondLibrary()
+	srv.IgnoreFilters()
+	c := client(srv)
+	if albums, err := c.Albums(ctx); err != nil || len(albums) != 2 {
+		t.Errorf("albums of pages of one: %+v, %v", albums, err)
+	}
+	if res, err := c.Search(ctx, "smoke"); err != nil || len(res.Tracks) != 2 || len(res.Albums) != 1 {
+		t.Errorf("search of two libraries: %+v, %v", res, err)
+	}
+	if err := c.SetLiked(ctx, "102", true); err != nil {
+		t.Fatal(err)
+	}
+	if liked, err := c.Liked(ctx); err != nil || len(liked) != 1 || liked[0].Title != "GreySmoke" {
+		t.Errorf("liked %+v, %v", liked, err)
 	}
 }

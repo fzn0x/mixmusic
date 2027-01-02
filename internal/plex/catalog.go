@@ -48,10 +48,10 @@ var errLongList = errors.New("the list is longer than MixMusic reads")
 type metadata struct {
 	RatingKey            str       `json:"ratingKey"`
 	Type                 string    `json:"type"`
-	Title                string    `json:"title"`
-	ParentTitle          string    `json:"parentTitle"`
-	GrandparentTitle     string    `json:"grandparentTitle"`
-	OriginalTitle        string    `json:"originalTitle"`
+	Title                str       `json:"title"`
+	ParentTitle          str       `json:"parentTitle"`
+	GrandparentTitle     str       `json:"grandparentTitle"`
+	OriginalTitle        str       `json:"originalTitle"`
 	ParentRatingKey      str       `json:"parentRatingKey"`
 	GrandparentRatingKey str       `json:"grandparentRatingKey"`
 	Index                num       `json:"index"`
@@ -148,10 +148,16 @@ func (c *Client) musicSections(ctx context.Context) ([]string, error) {
 	return keys, nil
 }
 
-// list reads a list of the library.
+// list reads a list of the library. A library gone, as one its owner made
+// anew, has the libraries found again.
 func (c *Client) list(ctx context.Context, path string, q url.Values) (container, error) {
 	var out container
 	_, err := c.get(ctx, path, q, &out)
+	if errors.Is(err, ErrNotFound) && strings.HasPrefix(path, "/library/sections/") {
+		c.mu.Lock()
+		c.sections = nil
+		c.mu.Unlock()
+	}
 	return out, err
 }
 
@@ -160,7 +166,7 @@ func (c *Client) list(ctx context.Context, path string, q url.Values) (container
 // media.ShortList.
 func (c *Client) whole(ctx context.Context, path string, q url.Values) ([]metadata, error) {
 	var all []metadata
-	for start := 0; ; start += listPage {
+	for start := 0; ; {
 		if start >= maxListed {
 			return all, &media.ShortList{Got: len(all), Cut: true, Err: errLongList}
 		}
@@ -188,9 +194,12 @@ func (c *Client) whole(ctx context.Context, path string, q url.Values) ([]metada
 		}
 		items := got.items()
 		all = append(all, items...)
-		if len(items) < listPage || total > 0 && len(all) >= total {
+		// A server may send fewer than asked: the list ends as its total
+		// says, else with a page short of the one asked.
+		if len(items) == 0 || total > 0 && len(all) >= total || total == 0 && len(items) < listPage {
 			return all, nil
 		}
+		start += len(items)
 	}
 }
 
@@ -248,13 +257,26 @@ func (c *Client) Search(ctx context.Context, query string) (media.SearchResults,
 	if err != nil {
 		return res, err
 	}
+	// A search of each library may find another's items too: each shows
+	// once.
+	seen := map[str]bool{}
+	fresh := func(items []metadata) []metadata {
+		var out []metadata
+		for _, it := range items {
+			if it.RatingKey != "" && !seen[it.RatingKey] {
+				seen[it.RatingKey] = true
+				out = append(out, it)
+			}
+		}
+		return out
+	}
 	for _, k := range keys {
 		out, err := c.list(ctx, "/hubs/search", url.Values{"query": {query}, "sectionId": {k}, "limit": {strconv.Itoa(searchLimit)}})
 		if err != nil {
 			return res, err
 		}
 		for _, h := range out.MediaContainer.Hub {
-			items := append(h.Metadata, h.Directory...)
+			items := fresh(append(h.Metadata, h.Directory...))
 			switch h.Type {
 			case "track":
 				res.Tracks = append(res.Tracks, c.tracks(items)...)
@@ -386,7 +408,14 @@ func (c *Client) Artists(ctx context.Context) ([]media.Artist, error) {
 // Liked returns the songs the user rated 4 stars or more.
 func (c *Client) Liked(ctx context.Context) ([]media.Track, error) {
 	all, err := c.everywhere(ctx, typeTrack, url.Values{"userRating>>": {strconv.Itoa(likedFrom)}, "sort": {"titleSort"}})
-	return c.tracks(all), err
+	// The songs of the rating alone, were a server to ignore the filter.
+	rated := all[:0]
+	for _, it := range all {
+		if it.UserRating > likedFrom {
+			rated = append(rated, it)
+		}
+	}
+	return c.tracks(rated), err
 }
 
 // SetLiked rates a song 5 stars, or takes its rating away.
@@ -441,7 +470,7 @@ func (c *Client) NowPlaying(ctx context.Context, songID string) error {
 	}
 	q := url.Values{"ratingKey": {songID}, "key": {"/library/metadata/" + songID}, "identifier": {library}, "state": {"playing"},
 		"time": {"0"}, "duration": {strconv.Itoa(int(it.Duration))}}
-	_, err = call(ctx, c.http, c.creds.Identity, c.creds.Token, http.MethodPost, c.address("/:/timeline", q), nil)
+	_, err = c.do(ctx, http.MethodPost, "/:/timeline", q, nil)
 	return err
 }
 
@@ -479,19 +508,21 @@ func (c *Client) Stream(ctx context.Context, songID string, q sources.Quality) (
 	}
 	playable := sources.Playable(kind) && codec != "alac"
 	if playable && (q == sources.Original || kbps > 0 && kbps <= int(q)) {
-		return sources.Stream{URL: c.creds.Server + key, Authorize: func(req *http.Request) { c.Authorize(req) },
+		return sources.Stream{URL: c.Server() + key, Authorize: func(req *http.Request) { c.Authorize(req) },
 			Original: true, Format: kind, Bitrate: kbps, SampleRate: rate, BitDepth: bits}, nil
 	}
-	s := c.MP3(songID, q)
+	if q == sources.Original {
+		q = sources.High
+	}
+	v := transcodeQuery(songID, q)
 	var out container
-	decide := strings.Replace(s.URL, "/start.mp3?", "/decision?", 1)
-	if _, err := call(ctx, c.http, c.creds.Identity, c.creds.Token, http.MethodGet, decide, &out); err != nil {
+	if _, err := c.get(ctx, "/music/:/transcode/universal/decision", v, &out); err != nil {
 		return sources.Stream{}, err
 	}
 	if code := int(out.MediaContainer.GeneralDecisionCode); code >= 2000 {
 		return sources.Stream{}, &RefusedError{Code: code, Text: out.MediaContainer.GeneralDecisionText}
 	}
-	return s, nil
+	return c.mp3(v, q), nil
 }
 
 // MP3 is a transcode of a song to MP3 at q, at 320 kbit/s for Original.
@@ -499,22 +530,27 @@ func (c *Client) MP3(songID string, q sources.Quality) sources.Stream {
 	if q == sources.Original {
 		q = sources.High
 	}
-	return sources.Stream{URL: c.transcodeURL(songID, q), Authorize: func(req *http.Request) { c.Authorize(req) },
+	return c.mp3(transcodeQuery(songID, q), q)
+}
+
+// mp3 is the stream of the transcode of the query v, at q.
+func (c *Client) mp3(v url.Values, q sources.Quality) sources.Stream {
+	return sources.Stream{URL: c.address("/music/:/transcode/universal/start.mp3", v), Authorize: func(req *http.Request) { c.Authorize(req) },
 		Format: "mp3", Bitrate: int(q)}
 }
 
-// transcodeURL is the address of a song's audio as the server makes an MP3
-// of it at q: as Plex's Generic platform, with a profile of MP3 to make,
-// which the server asks of it.
-func (c *Client) transcodeURL(songID string, q sources.Quality) string {
+// transcodeQuery is the query of a song's audio as the server makes an MP3
+// of it at q, of its decision and its stream, which share its session: as
+// Plex's Generic platform, with a profile of MP3 to make, which the server
+// asks of it.
+func transcodeQuery(songID string, q sources.Quality) url.Values {
 	session := NewClientID()
-	v := url.Values{
+	return url.Values{
 		"hasMDE": {"1"}, "path": {"/library/metadata/" + songID}, "mediaIndex": {"0"}, "partIndex": {"0"},
 		"protocol": {"http"}, "directPlay": {"0"}, "directStream": {"0"}, "musicBitrate": {strconv.Itoa(int(q))},
 		"session": {session}, "X-Plex-Session-Identifier": {session}, "X-Plex-Platform": {"Generic"},
 		"X-Plex-Client-Profile-Extra": {"add-transcode-target(type=musicProfile&context=streaming&protocol=http&container=mp3&audioCodec=mp3)"},
 	}
-	return c.address("/music/:/transcode/universal/start.mp3", v)
 }
 
 // fileOf tells of an item's file: the path of its part, its kind, its
@@ -564,15 +600,15 @@ func (c *Client) tracks(its []metadata) []media.Track {
 // track is a song as MixMusic shows it: by the song's own artist, else
 // the album's.
 func (c *Client) track(it metadata) media.Track {
-	artist := it.OriginalTitle
+	artist := string(it.OriginalTitle)
 	if artist == "" {
-		artist = it.GrandparentTitle
+		artist = string(it.GrandparentTitle)
 	}
-	t := media.Track{ID: itemID(string(it.RatingKey)), Source: media.SourceServer, Title: it.Title, Artists: []media.Ref{},
+	t := media.Track{ID: itemID(string(it.RatingKey)), Source: media.SourceServer, Title: string(it.Title), Artists: []media.Ref{},
 		DurationMs: int(it.Duration), TrackNumber: int(it.Index), DiscNumber: int(it.ParentIndex), Plays: int64(it.ViewCount)}
 	if artist != "" {
 		ref := media.Ref{Name: artist}
-		if artist == it.GrandparentTitle {
+		if artist == string(it.GrandparentTitle) {
 			ref.ID = itemID(string(it.GrandparentRatingKey))
 		}
 		t.Artists = append(t.Artists, ref)
@@ -583,7 +619,7 @@ func (c *Client) track(it metadata) media.Track {
 	}
 	t.Artwork = c.covers(thumb)
 	if it.ParentTitle != "" {
-		t.Album = &media.Ref{ID: itemID(string(it.ParentRatingKey)), Name: it.ParentTitle}
+		t.Album = &media.Ref{ID: itemID(string(it.ParentRatingKey)), Name: string(it.ParentTitle)}
 	}
 	if y := int(it.ParentYear); y > 0 {
 		t.Year = strconv.Itoa(y)
@@ -593,10 +629,10 @@ func (c *Client) track(it metadata) media.Track {
 
 // album is an album as MixMusic shows it, without its songs.
 func (c *Client) album(it metadata) media.Album {
-	a := media.Album{ID: itemID(string(it.RatingKey)), Source: media.SourceServer, Title: it.Title, Artists: []media.Ref{}, Kind: media.AlbumKindAlbum,
+	a := media.Album{ID: itemID(string(it.RatingKey)), Source: media.SourceServer, Title: string(it.Title), Artists: []media.Ref{}, Kind: media.AlbumKindAlbum,
 		Artwork: c.covers(it.Thumb), TrackCount: int(it.LeafCount), Tracks: []media.Track{}}
 	if it.ParentTitle != "" {
-		a.Artists = append(a.Artists, media.Ref{ID: itemID(string(it.ParentRatingKey)), Name: it.ParentTitle})
+		a.Artists = append(a.Artists, media.Ref{ID: itemID(string(it.ParentRatingKey)), Name: string(it.ParentTitle)})
 	}
 	if y := int(it.Year); y > 0 {
 		a.Year = strconv.Itoa(y)
@@ -606,7 +642,7 @@ func (c *Client) album(it metadata) media.Album {
 
 // artist is an artist as MixMusic shows them, without their albums.
 func (c *Client) artist(it metadata) media.Artist {
-	return media.Artist{ID: itemID(string(it.RatingKey)), Source: media.SourceServer, Name: it.Title, Artwork: c.covers(it.Thumb),
+	return media.Artist{ID: itemID(string(it.RatingKey)), Source: media.SourceServer, Name: string(it.Title), Artwork: c.covers(it.Thumb),
 		TopTracks: []media.Track{}, Albums: []media.Album{}, Singles: []media.Album{}, Related: []media.Ref{}}
 }
 
@@ -616,7 +652,7 @@ func (c *Client) playlist(it metadata) media.Playlist {
 	if thumb == "" {
 		thumb = it.Composite
 	}
-	return media.Playlist{ID: itemID(string(it.RatingKey)), Source: media.SourceServer, Title: it.Title, Artwork: c.covers(thumb),
+	return media.Playlist{ID: itemID(string(it.RatingKey)), Source: media.SourceServer, Title: string(it.Title), Artwork: c.covers(thumb),
 		TrackCount: int(it.LeafCount), Tracks: []media.Track{}, Mine: !bool(it.Smart)}
 }
 

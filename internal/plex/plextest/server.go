@@ -51,8 +51,13 @@ type Server struct {
 	linked, gone bool
 	// others are more servers the account reaches, by name.
 	others []string
-	// refuse has the server refuse every stream, as one out of bandwidth.
+	// refuse has the server refuse every stream, as one out of bandwidth;
+	// lax has it ignore the filters of a list; page bounds its pages, 0
+	// for none; second has it keep a second music library, of nothing.
 	refuse   bool
+	lax      bool
+	page     int
+	second   bool
 	ratings  map[string]string
 	played   map[string]int
 	timeline []string
@@ -113,6 +118,30 @@ func (s *Server) RefuseStreams() {
 	s.refuse = true
 }
 
+// IgnoreFilters has the server ignore the filters of a list, as a server
+// that doesn't know one does.
+func (s *Server) IgnoreFilters() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.lax = true
+}
+
+// PageSize has the server send at most n items a page, whatever the size
+// asked, as Plex may.
+func (s *Server) PageSize(n int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.page = n
+}
+
+// SecondLibrary has the server keep a second music library, empty, whose
+// search finds what the first's does, as Plex's searches across them.
+func (s *Server) SecondLibrary() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.second = true
+}
+
 // Rating returns the rating the song of key has, "" for none.
 func (s *Server) Rating(key string) string {
 	s.mu.Lock()
@@ -158,6 +187,11 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		s.plexTV(w, r)
 		return
 	}
+	// Every call says who calls, as Plex asks.
+	if r.Header.Get("X-Plex-Client-Identifier") == "" || r.Header.Get("X-Plex-Product") == "" {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
 	switch path {
 	case "/identity":
 		write(w, map[string]any{"MediaContainer": map[string]any{"size": 0, "claimed": true, "machineIdentifier": MachineID, "version": "1.41.3.9314"}})
@@ -187,12 +221,18 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 	case path == "/":
 		write(w, container(map[string]any{"friendlyName": "Living room", "machineIdentifier": MachineID, "version": "1.41.3.9314"}))
 	case path == "/library/sections":
-		write(w, container(map[string]any{"size": 2, "Directory": []any{
+		dirs := []any{
 			map[string]any{"key": "1", "type": "artist", "title": "Music", "agent": "tv.plex.agents.music"},
 			map[string]any{"key": "2", "type": "movie", "title": "Films"},
-		}}))
+		}
+		if s.hasSecond() {
+			dirs = append(dirs, map[string]any{"key": "3", "type": "artist", "title": "Live"})
+		}
+		write(w, container(map[string]any{"size": len(dirs), "Directory": dirs}))
 	case path == "/library/sections/1/all":
 		s.all(w, q)
+	case path == "/library/sections/3/all" && s.hasSecond():
+		write(w, container(map[string]any{"size": 0, "totalSize": 0, "Metadata": []any{}}))
 	case strings.HasPrefix(path, "/library/metadata/"):
 		s.metadata(w, strings.TrimPrefix(path, "/library/metadata/"))
 	case path == "/playlists":
@@ -235,6 +275,12 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		}
 		w.WriteHeader(http.StatusNotFound)
 	case path == "/music/:/transcode/universal/decision":
+		// The Generic platform alone, as the query names it: another in a
+		// header makes it fail, as Plex's did for Linux and Mac.
+		if p := r.Header.Get("X-Plex-Platform"); p != "" && p != "Generic" || q.Get("X-Plex-Platform") != "Generic" {
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
 		code, text := 1001, "Direct play not available; Conversion OK."
 		if refuse {
 			code, text = 2000, "Not enough bandwidth"
@@ -294,9 +340,12 @@ func (s *Server) plexTV(w http.ResponseWriter, r *http.Request) {
 			map[string]any{"name": "Living room", "clientIdentifier": MachineID, "accessToken": ServerToken, "provides": "server",
 				"owned": true, "connections": []any{
 					// An address that doesn't answer, over the internet, and
-					// the one that does, on the local network.
+					// on the local network one of a name that doesn't
+					// resolve, as behind a router that guards against DNS
+					// rebinding, whose address and port answer.
 					map[string]any{"protocol": "https", "uri": "https://127.0.0.1:9", "local": false, "relay": false},
-					map[string]any{"protocol": "http", "uri": s.URL, "local": true, "relay": false},
+					map[string]any{"protocol": "https", "uri": "https://127-0-0-1.x.plex.direct.invalid:" + s.port(), "address": "127.0.0.1",
+						"port": s.port(), "local": true, "relay": false},
 				}},
 		}
 		for i, name := range others {
@@ -307,6 +356,11 @@ func (s *Server) plexTV(w http.ResponseWriter, r *http.Request) {
 	default:
 		w.WriteHeader(http.StatusNotFound)
 	}
+}
+
+// port is the port the server answers at.
+func (s *Server) port() string {
+	return s.URL[strings.LastIndex(s.URL, ":")+1:]
 }
 
 // all answers a music library's list, of the kind asked.
@@ -324,8 +378,11 @@ func (s *Server) all(w http.ResponseWriter, q map[string][]string) {
 	case "9":
 		out = []any{s.album("201"), s.album("202")}
 	case "10":
+		s.mu.Lock()
+		lax := s.lax
+		s.mu.Unlock()
 		for _, song := range s.Songs {
-			if min := get("userRating>>"); min != "" {
+			if min := get("userRating>>"); min != "" && !lax {
 				r, err := strconv.Atoi(s.Rating(song.Key))
 				if m, _ := strconv.Atoi(min); err != nil || r <= m {
 					continue
@@ -337,7 +394,26 @@ func (s *Server) all(w http.ResponseWriter, q map[string][]string) {
 	if limit, err := strconv.Atoi(get("limit")); err == nil && len(out) > limit {
 		out = out[:limit]
 	}
-	write(w, container(map[string]any{"size": len(out), "totalSize": len(out), "offset": 0, "Metadata": out}))
+	total := len(out)
+	start, _ := strconv.Atoi(get("X-Plex-Container-Start"))
+	size, err := strconv.Atoi(get("X-Plex-Container-Size"))
+	if err != nil {
+		size = total
+	}
+	s.mu.Lock()
+	if s.page > 0 && size > s.page {
+		size = s.page
+	}
+	s.mu.Unlock()
+	out = out[min(start, total):min(start+size, total)]
+	write(w, container(map[string]any{"size": len(out), "totalSize": total, "offset": start, "Metadata": out}))
+}
+
+// hasSecond reports whether the server keeps a second music library.
+func (s *Server) hasSecond() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.second
 }
 
 // metadata answers /library/metadata/<key>, and its children.

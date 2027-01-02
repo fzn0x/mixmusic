@@ -19,7 +19,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"runtime"
 	"slices"
@@ -117,7 +119,11 @@ func call(ctx context.Context, client *http.Client, id Identity, token, method, 
 		return nil, err
 	}
 	id.sign(req.Header, token)
-	req.Header.Set("X-Plex-Platform", device())
+	// A transcode's address names its platform (transcodeURL): the header
+	// would name another.
+	if req.URL.Query().Get("X-Plex-Platform") == "" {
+		req.Header.Set("X-Plex-Platform", device())
+	}
 	req.Header.Set("Accept", "application/json")
 	res, err := client.Do(req)
 	if err != nil {
@@ -332,14 +338,20 @@ type Resource struct {
 }
 
 // Connection is an address of a server: on the local network, over the
-// internet, or through Plex's relay, whose bandwidth is small.
+// internet, or through Plex's relay, whose bandwidth is small. Address and
+// Port are its host's, of which a local address is also asked over plain
+// http: a router that guards against DNS rebinding resolves no plex.direct
+// name of a private address.
 type Connection struct {
-	URI          string
-	Local, Relay bool
-	HTTPS, IPv6  bool
+	URI          string `json:"uri"`
+	Address      string `json:"address,omitempty"`
+	Port         int    `json:"port,omitempty"`
+	Local, Relay bool   `json:",omitempty"`
+	HTTPS, IPv6  bool   `json:",omitempty"`
 }
 
-// Servers returns the Plex servers the account reaches, its own first.
+// Servers returns the Plex servers the account reaches, its own first, and
+// of each kind those online first.
 func (a *Account) Servers(ctx context.Context) ([]Resource, error) {
 	var out []struct {
 		Name             string `json:"name"`
@@ -347,9 +359,12 @@ func (a *Account) Servers(ctx context.Context) ([]Resource, error) {
 		AccessToken      string `json:"accessToken"`
 		Provides         string `json:"provides"`
 		Owned            flag   `json:"owned"`
+		Presence         *flag  `json:"presence"`
 		Connections      []struct {
 			URI      string `json:"uri"`
 			Protocol string `json:"protocol"`
+			Address  string `json:"address"`
+			Port     num    `json:"port"`
 			Local    flag   `json:"local"`
 			Relay    flag   `json:"relay"`
 			IPv6     flag   `json:"IPv6"`
@@ -360,29 +375,33 @@ func (a *Account) Servers(ctx context.Context) ([]Resource, error) {
 		return nil, err
 	}
 	var servers []Resource
+	online := map[string]bool{}
 	for _, r := range out {
 		if !slices.Contains(strings.Split(r.Provides, ","), "server") || r.ClientIdentifier == "" {
 			continue
 		}
 		s := Resource{Name: r.Name, ClientID: r.ClientIdentifier, AccessToken: r.AccessToken, Owned: bool(r.Owned)}
+		online[s.ClientID] = r.Presence == nil || bool(*r.Presence)
 		for _, c := range r.Connections {
 			if c.URI == "" {
 				continue
 			}
-			s.Connections = append(s.Connections, Connection{URI: strings.TrimRight(c.URI, "/"), Local: bool(c.Local), Relay: bool(c.Relay),
-				HTTPS: c.Protocol == "https" || strings.HasPrefix(c.URI, "https:"), IPv6: bool(c.IPv6)})
+			s.Connections = append(s.Connections, Connection{URI: strings.TrimRight(c.URI, "/"), Address: c.Address, Port: int(c.Port),
+				Local: bool(c.Local), Relay: bool(c.Relay), HTTPS: c.Protocol == "https" || strings.HasPrefix(c.URI, "https:"), IPv6: bool(c.IPv6)})
 		}
 		servers = append(servers, s)
 	}
-	slices.SortStableFunc(servers, func(x, y Resource) int {
-		switch {
-		case x.Owned == y.Owned:
-			return 0
-		case x.Owned:
-			return -1
+	order := func(r Resource) int {
+		n := 0
+		if !r.Owned {
+			n += 2
 		}
-		return 1
-	})
+		if !online[r.ClientID] {
+			n++
+		}
+		return n
+	}
+	slices.SortStableFunc(servers, func(x, y Resource) int { return order(x) - order(y) })
 	return servers, nil
 }
 
@@ -392,50 +411,82 @@ const reachTimeout = 5 * time.Second
 // Reach returns the address of r that answers, asking each at once: of
 // those that answer, the one Plex would have chosen, on the local network
 // before the internet and the relay last, https before http, IPv4 before
-// IPv6. A server shared with the user is reached over the internet alone,
-// as its local addresses are another network's, and none over plain http
-// but on the local network, as the token would travel unencrypted.
-func Reach(ctx context.Context, client *http.Client, id Identity, r Resource) (string, error) {
-	var tries []Connection
+// IPv6, without waiting for those after it once it answered. A server
+// shared with the user is reached over the internet alone, as its local
+// addresses are another network's. An address of plain http is asked only
+// when plain says it may be, as on the local network, where the token may
+// travel unencrypted; with none, only one of a private or loopback IP.
+func Reach(ctx context.Context, client *http.Client, id Identity, r Resource, plain func(uri string) bool) (string, error) {
+	if plain == nil {
+		plain = privateHTTP
+	}
+	type try struct {
+		uri  string
+		rank int
+	}
+	var tries []try
+	add := func(uri string, rank int) {
+		if !strings.HasPrefix(uri, "https:") && !plain(uri) {
+			return
+		}
+		tries = append(tries, try{uri, rank})
+	}
 	for _, c := range r.Connections {
-		if c.Local && !r.Owned || !c.Local && !c.HTTPS {
+		if c.Local && !r.Owned {
 			continue
 		}
-		tries = append(tries, c)
-	}
-	rank := func(c Connection) int {
-		n := 0
+		rank := 0
 		switch {
 		case c.Relay:
-			n = 200
+			rank = 200
 		case !c.Local:
-			n = 100
-		}
-		if !c.HTTPS {
-			n += 10
+			rank = 100
 		}
 		if c.IPv6 {
-			n++
+			rank++
 		}
-		return n
+		if c.HTTPS {
+			add(c.URI, rank)
+		} else {
+			add(c.URI, rank+10)
+		}
+		if c.Local && c.HTTPS && c.Address != "" && c.Port > 0 {
+			add("http://"+net.JoinHostPort(c.Address, strconv.Itoa(c.Port)), rank+10)
+		}
 	}
-	slices.SortStableFunc(tries, func(x, y Connection) int { return rank(x) - rank(y) })
-	answered := make([]bool, len(tries))
-	var wg sync.WaitGroup
-	for i, c := range tries {
-		wg.Add(1)
+	slices.SortStableFunc(tries, func(x, y try) int { return x.rank - y.rank })
+	tries = slices.CompactFunc(tries, func(x, y try) bool { return x.uri == y.uri })
+	if len(tries) == 0 {
+		return "", ErrUnreachable
+	}
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	type result struct {
+		i  int
+		ok bool
+	}
+	results := make(chan result, len(tries))
+	for i, t := range tries {
 		go func() {
-			defer wg.Done()
 			ctx, cancel := context.WithTimeout(ctx, reachTimeout)
 			defer cancel()
-			info, err := New(Credentials{Server: c.URI, Identity: id}, client).Info(ctx)
-			answered[i] = err == nil && info.MachineID == r.ClientID
+			info, err := New(Credentials{Server: t.uri, Identity: id}, client).Info(ctx)
+			results <- result{i, err == nil && info.MachineID == r.ClientID}
 		}()
 	}
-	wg.Wait()
-	for i, ok := range answered {
-		if ok {
-			return tries[i].URI, nil
+	done := make([]bool, len(tries))
+	answered := make([]bool, len(tries))
+	for range tries {
+		res := <-results
+		done[res.i], answered[res.i] = true, res.ok
+		// The best that answered, once none before it may still answer.
+		for i := range tries {
+			if !done[i] {
+				break
+			}
+			if answered[i] {
+				return tries[i].uri, nil
+			}
 		}
 	}
 	if err := ctx.Err(); err != nil {
@@ -444,21 +495,48 @@ func Reach(ctx context.Context, client *http.Client, id Identity, r Resource) (s
 	return "", ErrUnreachable
 }
 
+// privateHTTP tells whether the address of uri is a private or loopback
+// IP, which plain http may go to.
+func privateHTTP(uri string) bool {
+	u, err := url.Parse(uri)
+	if err != nil {
+		return false
+	}
+	ip, err := netip.ParseAddr(u.Hostname())
+	return err == nil && (ip.IsPrivate() || ip.IsLoopback())
+}
+
 // Credentials sign in to a server: its address, and the token it takes.
+// MachineID, Owned and Connections are the server's as plex.tv listed
+// them, whose addresses the client reaches again (Reach) when the one it
+// calls stops answering, as a phone's does away from home; Plain tells
+// which of them plain http may go to.
 type Credentials struct {
 	Server string
 	Token  string
 	Identity
+	MachineID   string
+	Owned       bool
+	Connections []Connection
+	Plain       func(uri string) bool
 }
+
+// reachAgainAfter is how soon after the client reached the server anew it
+// may again, so that a server down isn't asked at every address each call.
+const reachAgainAfter = 30 * time.Second
 
 // Client calls a Plex Media Server's API.
 type Client struct {
 	http  *http.Client
 	creds Credentials
 
-	// sections are the server's music libraries, found once.
+	// mu guards the server's address, which a reach anew changes, when it
+	// was reached last, and the server's music libraries, found once.
 	mu       sync.Mutex
+	reached  time.Time
 	sections []string
+	// moved hears of an address the client reached anew.
+	moved func(server string)
 }
 
 // New returns a client of the server of c, which calls it with client.
@@ -470,10 +548,25 @@ func New(c Credentials, client *http.Client) *Client {
 	return &Client{http: client, creds: c}
 }
 
+// OnMove has moved hear of the address the client reached the server at
+// anew.
+func (c *Client) OnMove(moved func(server string)) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.moved = moved
+}
+
+// Server returns the address the client calls.
+func (c *Client) Server() string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.creds.Server
+}
+
 // Authorize adds the token to req, a request of one of the server's
 // addresses, as of a cover or a stream, and reports whether it is one.
 func (c *Client) Authorize(req *http.Request) bool {
-	if !strings.HasPrefix(req.URL.Scheme+"://"+req.URL.Host+req.URL.Path, c.creds.Server+"/") {
+	if !strings.HasPrefix(req.URL.Scheme+"://"+req.URL.Host+req.URL.Path, c.Server()+"/") {
 		return false
 	}
 	c.creds.Identity.sign(req.Header, c.creds.Token)
@@ -483,19 +576,64 @@ func (c *Client) Authorize(req *http.Request) bool {
 // address is the address of path, with query.
 func (c *Client) address(path string, query url.Values) string {
 	if len(query) == 0 {
-		return c.creds.Server + path
+		return c.Server() + path
 	}
-	return c.creds.Server + path + "?" + query.Encode()
+	return c.Server() + path + "?" + query.Encode()
+}
+
+// do calls path, with query, as method, into out: once more at another
+// address of the server when the one it called doesn't answer, and it
+// reached another.
+func (c *Client) do(ctx context.Context, method, path string, query url.Values, out any) (http.Header, error) {
+	h, err := call(ctx, c.http, c.creds.Identity, c.creds.Token, method, c.address(path, query), out)
+	if err != nil && unreachable(err) && ctx.Err() == nil && c.reachAgain(ctx) {
+		h, err = call(ctx, c.http, c.creds.Identity, c.creds.Token, method, c.address(path, query), out)
+	}
+	return h, err
+}
+
+// reachAgain reaches the server anew at the address of it that answers,
+// and reports whether it's another than the one called.
+func (c *Client) reachAgain(ctx context.Context) bool {
+	c.mu.Lock()
+	if c.creds.MachineID == "" || len(c.creds.Connections) == 0 || time.Since(c.reached) < reachAgainAfter {
+		c.mu.Unlock()
+		return false
+	}
+	c.reached = time.Now()
+	was := c.creds.Server
+	c.mu.Unlock()
+	r := Resource{ClientID: c.creds.MachineID, Owned: c.creds.Owned, Connections: c.creds.Connections}
+	addr, err := Reach(ctx, c.http, c.creds.Identity, r, c.creds.Plain)
+	if err != nil || addr == was {
+		return false
+	}
+	c.mu.Lock()
+	c.creds.Server = addr
+	moved := c.moved
+	c.mu.Unlock()
+	if moved != nil {
+		moved(addr)
+	}
+	return true
+}
+
+// unreachable reports whether err is the network's: the address doesn't
+// answer, or doesn't resolve.
+func unreachable(err error) bool {
+	var ne net.Error
+	var oe *net.OpError
+	return errors.As(err, &ne) || errors.As(err, &oe)
 }
 
 // get reads path, with query, into out.
 func (c *Client) get(ctx context.Context, path string, query url.Values, out any) (http.Header, error) {
-	return call(ctx, c.http, c.creds.Identity, c.creds.Token, http.MethodGet, c.address(path, query), out)
+	return c.do(ctx, http.MethodGet, path, query, out)
 }
 
 // put calls path, with query, as PUT.
 func (c *Client) put(ctx context.Context, path string, query url.Values) error {
-	_, err := call(ctx, c.http, c.creds.Identity, c.creds.Token, http.MethodPut, c.address(path, query), nil)
+	_, err := c.do(ctx, http.MethodPut, path, query, nil)
 	return err
 }
 

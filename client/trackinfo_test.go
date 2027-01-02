@@ -344,3 +344,16 @@ func TestTrackInfoPlayerAPIRouteSaysNoYtDlpOnlyOnAComputer(t *testing.T) {
 		})
 	}
 }
+
+// TestTrackInfoOfSoloist tells of a track Spotify Soloist plays the quality
+// Soloist tells, in place of saying Spotify tells nothing (#1951).
+func TestTrackInfoOfSoloist(t *testing.T) {
+	s := newTestShell(t)
+	withTrackInfo(t, app.TrackInfo{Plays: app.PlaysSpotify, Heard: app.SpotifyHeard{Tier: app.TierLossless, BitDepth: 24}})
+	tt := tester(t, s)
+	s.showTrackInfo(testTracks[1])
+	until(t, s, tt, "the dialog", func() bool { return tt.HasText("Lossless, 24-bit") })
+	if tt.HasText(locales.TrackInfoQualitySpotify()) {
+		t.Errorf("the dialog says Spotify tells nothing: %q", tt.Texts())
+	}
+}

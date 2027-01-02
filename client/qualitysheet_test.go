@@ -760,3 +760,23 @@ func TestQualityKeepsItsRoom(t *testing.T) {
 		t.Errorf("with nothing playing, Next is at %v, before any badge it was at %v", b.Bounds.X, before)
 	}
 }
+
+// TestQualitySheetOfSoloist tells, of a Spotify track Spotify Soloist plays,
+// the quality Soloist tells, and where a Spotify app chooses it (#1951).
+func TestQualitySheetOfSoloist(t *testing.T) {
+	if !app.SoloistRunsHere() {
+		t.Skip("Spotify has no Soloist for this computer")
+	}
+	s, tt := qualityWindow(t, testTracks[1], app.AudioQuality{From: app.FromSpotify, Tier: app.TierLossless, BitDepth: 24}, 1280, 1000)
+	st := s.svc.Preferences.Get()
+	st.SpotifyOn, st.SpotifyPlayback = true, settings.SpotifyPlaybackSoloist
+	if _, err := s.svc.Preferences.Set(st); err != nil {
+		t.Fatal(err)
+	}
+	s.refresh()
+	openQuality(t, s, tt)
+	until(t, s, tt, "the sheet", func() bool { return tt.HasText(locales.QualitySheetSoloist()) && tt.HasText("Lossless, 24-bit") })
+	if tt.HasText(locales.TrackInfoQualitySpotify()) || tt.HasText(locales.QualitySheetConnect()) {
+		t.Errorf("the sheet tells of another way: %q", tt.Texts())
+	}
+}

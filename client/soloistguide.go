@@ -34,34 +34,123 @@ func (s *shell) soloistGuideOpen() *ui.Signal[bool] {
 // openSoloistGuide opens the guide.
 func (s *shell) openSoloistGuide() { s.soloistGuideOpen().Set(true) }
 
-// soloistGuideButton is the button, of key, that opens the guide.
+// soloistGuideButton is the button, of key, that opens the guide. The guide
+// gives the focus back to it as it closes, as made again since.
 func (s *shell) soloistGuideButton(key string) {
-	s.button(key, locales.SoloistGuideOpen(), false).OnClick(s.openSoloistGuide)
+	b := s.button(key, locales.SoloistGuideOpen(), false)
+	b.OnClick(func() {
+		s.soloistGuideFrom = badgeFrom{key: key, now: b}
+		s.openSoloistGuide()
+	})
+	if s.soloistGuideFrom.key == key {
+		// Made again while the guide it opened shows, as a step done makes
+		// the settings under it again.
+		s.soloistGuideFrom.now, s.soloistGuideFrom.again = b, true
+	}
+}
+
+// soloistGuideAccounts is the row of Settings › Accounts that opens the guide,
+// where Spotify has Soloist, whether or not Spotify is signed in to.
+func (s *shell) soloistGuideAccounts() {
+	if !app.SoloistRunsHere() {
+		return
+	}
+	s.group("Spotify Soloist", func() {
+		s.row(locales.SoloistGuideTitle(), locales.SoloistGuideAccounts(), func() { s.soloistGuideButton("soloist-guide-accounts") }, "soloist", "lossless")
+	})
+}
+
+// soloistShown is what the guide shows: made again as it changes, not at each
+// touch of the app, so that what screen readers are told of, and the focus,
+// stay where they are.
+type soloistShown struct {
+	st   app.SoloistStatus
+	work soloistWork
+	// busy, failed and slow are the pairing's.
+	busy, slow bool
+	failed     string
+	mode       settings.SpotifyPlayback
+}
+
+// done counts the steps done.
+func (n soloistShown) done() int {
+	c := 0
+	for _, d := range []bool{n.st.Key, n.st.Installed && !n.st.Expired, n.st.SignedIn && !n.busy} {
+		if d {
+			c++
+		}
+	}
+	return c
 }
 
 // soloistGuide shows the guide over the window while soloistGuideOpen is set.
 func (s *shell) soloistGuide() {
 	open := s.soloistGuideOpen()
 	k := &s.lk
+	c := ui.Current()
+	now := func() soloistShown {
+		s.viewVer.Get()
+		p := &s.soloistPair
+		return soloistShown{st: soloistStatus(s), work: s.soloistWork, busy: p.busy, failed: p.failed,
+			slow: p.busy && time.Since(p.at) >= soloistPairSlow, mode: s.prefs.Get().SpotifyPlayback}
+	}
+	ui.Watch(open.Get, func(on, was bool) {
+		if on || !was {
+			return
+		}
+		// MyGo gives the focus back to the button that had it, but not to one
+		// made again since, as the settings are once a step is done.
+		from := s.soloistGuideFrom
+		s.soloistGuideFrom = badgeFrom{}
+		if from.again {
+			c.Post(func() {
+				if from.now.Valid() && !open.Peek() {
+					from.now.Focus(ui.FocusOptions{PreventScroll: true})
+				}
+			})
+		}
+	})
+	// A step done takes its controls away, and the focus with them: it goes
+	// to the next step. Signed in, it is told.
+	ui.Watch(func() soloistShown { return now() }, func(n, was soloistShown) {
+		if !open.Peek() || n.done() <= was.done() {
+			return
+		}
+		if n.st.SignedIn && !n.busy && (!was.st.SignedIn || was.busy) {
+			c.Announce(locales.SoloistSignedIn())
+		}
+		c.Post(func() {
+			for i, h := range s.soloistGuideHeads {
+				if i == n.done() && h.Valid() {
+					h.Focus(ui.FocusOptions{})
+					return
+				}
+			}
+		})
+	})
 	s.dialog(open, dialogOptions{key: "soloist-guide", title: locales.SoloistGuideTitle(), width: 560}, func() {
 		ui.Text(locales.SoloistGuideIntro()).Style(style.FontSize(k.bodySize()))
-		// Made again as the app tells of Soloist, and as the way Spotify
-		// tracks play changes, for the pairing's way back.
-		type shown struct {
-			ver  int
-			mode settings.SpotifyPlayback
-		}
-		ui.DynamicOn(func() shown { return shown{s.viewVer.Get(), s.prefs.Get().SpotifyPlayback} }, func(n shown) {
-			st := soloistStatus(s)
+		ui.DynamicOn(now, func(n soloistShown) {
+			st := n.st
 			if !st.Supported {
 				ui.Text(locales.SoloistNoBuild()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 				return
+			}
+			if n.mode != settings.SpotifyPlaybackSoloist {
+				// Opened from Settings › Accounts while Spotify tracks play
+				// another way: its steps done, they still would.
+				ui.Column().Style(style.Gap(6), style.Margin(8, 0, 0, 0)).Children(func() {
+					ui.Text(locales.SoloistGuideChoose()).Style(style.FontSize(k.smallSize()))
+					ui.Row().Children(func() {
+						s.button("soloist-guide-use", locales.SoloistGuideUse(), false).OnClick(func() { s.spotifyPlayback(settings.SpotifyPlaybackSoloist) })
+					})
+				})
 			}
 			got := st.Installed && !st.Expired
 			ui.Column().Style(style.Gap(18)).Children(func() {
 				s.soloistStep(1, locales.SoloistGuideKey(), st.Key, func() { s.soloistKeyForm(st, "soloist-guide-key") })
 				s.soloistStep(2, locales.SoloistGuideDownload(), got, func() { s.soloistGetStep(st) })
-				s.soloistStep(3, locales.SoloistGuidePair(), st.SignedIn && !s.soloistPair.busy, func() { s.soloistPairStep(st.Key && got, n.mode) })
+				s.soloistStep(3, locales.SoloistGuidePair(), st.SignedIn && !n.busy, func() { s.soloistPairStep(st.Key && got, n) })
 				s.soloistStep(4, locales.SoloistGuideLossless(), false, s.soloistLosslessStep)
 			})
 		})
@@ -70,11 +159,24 @@ func (s *shell) soloistGuide() {
 	})
 }
 
-// soloistStep is step n of the guide, named name: done, or what it takes.
+// spotifyPlayback has Spotify tracks play as mode, in the settings as they are,
+// not in the settings page's draft: the guide opens over any page.
+func (s *shell) spotifyPlayback(mode settings.SpotifyPlayback) {
+	if _, err := s.svc.Preferences.Update(func(st *settings.Settings) { st.SpotifyPlayback = mode }); err != nil {
+		s.tell(noticeOf(err))
+		return
+	}
+	// The settings as the pages show them, at once.
+	s.refresh()
+	s.touch()
+}
+
+// soloistStep is step n of the guide, named name: done, or what it takes. Its
+// heading takes the focus once the step before it is done.
 func (s *shell) soloistStep(n int, name string, done bool, body func()) {
 	k := &s.lk
 	ui.Column().Style(style.Gap(6)).Children(func() {
-		heading(ui.Text(locales.SoloistGuideStep(n, name)).Style(style.FontSize(k.bodySize()), style.FontWeight(600)), headSection)
+		s.soloistGuideHeads[n-1] = heading(ui.Text(locales.SoloistGuideStep(n, name)).Style(style.FontSize(k.bodySize()), style.FontWeight(600)), headSection)
 		if done {
 			ui.Text(locales.SoloistGuideDone()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			return
@@ -109,31 +211,21 @@ func (s *shell) soloistGetStep(st app.SoloistStatus) {
 	}
 }
 
-// soloistPairStep is the guide's pairing: its steps and the button that starts
-// it, once there is a key and Soloist, ready; after soloistPairSlow with no
-// Spotify app, what keeps one from finding MixMusic; and once it failed, while
-// Spotify tracks play through Soloist, mode, the way back to playing them from
-// YouTube Music.
-func (s *shell) soloistPairStep(ready bool, mode settings.SpotifyPlayback) {
-	k, p := &s.lk, &s.soloistPair
+// soloistPairStep is the guide's pairing, as n shows it: its steps and the
+// button that starts it, once there is a key and Soloist, ready; after
+// soloistPairSlow with no Spotify app, what keeps one from finding MixMusic;
+// and once it failed, while Spotify tracks play through Soloist, the way back
+// to playing them from YouTube Music.
+func (s *shell) soloistPairStep(ready bool, n soloistShown) {
+	k := &s.lk
 	s.soloistPairLines()
-	if p.busy && time.Since(p.at) >= soloistPairSlow {
+	if n.slow {
 		ui.Text(locales.SoloistPairSlow()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	}
 	ui.Row().Style(style.Gap(8), style.Wrap(true)).Children(func() {
 		s.soloistPairButton("soloist-guide-pair", ready)
-		if p.failed != "" && !p.busy && mode == settings.SpotifyPlaybackSoloist {
-			s.button("soloist-guide-back", locales.SoloistPairBack(), false).OnClick(func() {
-				// Of the settings as they are, not of the settings page's draft:
-				// the guide opens over any page.
-				if _, err := s.svc.Preferences.Update(func(st *settings.Settings) { st.SpotifyPlayback = settings.SpotifyPlaybackMatch }); err != nil {
-					s.tell(noticeOf(err))
-					return
-				}
-				// The settings as the pages show them, at once.
-				s.refresh()
-				s.touch()
-			})
+		if n.failed != "" && !n.busy && n.mode == settings.SpotifyPlaybackSoloist {
+			s.button("soloist-guide-back", locales.SoloistPairBack(), false).OnClick(func() { s.spotifyPlayback(settings.SpotifyPlaybackMatch) })
 		}
 	})
 }
@@ -144,9 +236,8 @@ func (s *shell) soloistPairStep(ready bool, mode settings.SpotifyPlayback) {
 func (s *shell) soloistLosslessStep() {
 	k := &s.lk
 	ui.Text(locales.SoloistLosslessSteps()).Style(style.FontSize(k.smallSize()))
-	ui.DynamicOn(func() string { return soloistHears(s.qualityPlaying()) }, func(line string) {
-		ui.Text(line).Style(style.FontSize(k.smallSize()), style.FontWeight(600)).Role(ui.RoleStatus)
-	})
+	// One node, whose words change: a screen reader is told each.
+	ui.Text(func() string { return soloistHears(s.qualityPlaying()) }).Style(style.FontSize(k.smallSize()), style.FontWeight(600)).Role(ui.RoleStatus)
 	ui.Text(locales.SoloistLosslessPlans()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 }
 

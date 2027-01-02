@@ -178,7 +178,13 @@ func (s *shell) pairSoloist() {
 				return
 			}
 			*p = soloistPairing{n: n}
-			if err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, context.DeadlineExceeded) {
+			switch {
+			case err == nil, errors.Is(err, context.Canceled):
+			case errors.Is(err, context.DeadlineExceeded):
+				// No Spotify app chose MixMusic: it isn't found, as on a
+				// guest Wi-Fi, which the guide tells of meanwhile.
+				p.failed = locales.SoloistPairTimedOut()
+			default:
 				p.failed = upperFirst(app.ErrorWords(err))
 			}
 			s.touch()

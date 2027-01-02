@@ -21,8 +21,11 @@ type statePlayer struct {
 	trackInfoID *ui.Signal[string]
 	// qualityOpenSig backs qualityOpen.
 	qualityOpenSig *ui.Signal[bool]
-	// soloistGuideSig backs soloistGuideOpen (soloistguide.go).
-	soloistGuideSig *ui.Signal[bool]
+	// soloistGuideSig backs soloistGuideOpen (soloistguide.go), which
+	// soloistGuideFrom opened, whose steps' headings are soloistGuideHeads.
+	soloistGuideSig   *ui.Signal[bool]
+	soloistGuideFrom  badgeFrom
+	soloistGuideHeads [4]ui.Element
 	// qualityFrom is the badge that opened it, which has the focus back as it
 	// closes (qualitybadge.go).
 	qualityFrom badgeFrom

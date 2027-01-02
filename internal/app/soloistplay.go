@@ -861,7 +861,9 @@ func (a *App) PairSoloist(ctx context.Context) error {
 		select {
 		case <-changed:
 		case <-c.Done():
-			return worded("Spotify Soloist ended", locales.SoloistWontStart(), c.Err())
+			// As it does when it can't sign in with what a Spotify app gave
+			// it: no event says so.
+			return worded("Spotify Soloist ended", locales.SoloistPairEnded(), c.Err())
 		case <-ctx.Done():
 			return ctx.Err()
 		}

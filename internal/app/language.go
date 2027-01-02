@@ -12,9 +12,12 @@ import (
 	"github.com/egoist/mygo"
 )
 
-// followLanguage says them again whenever the language changes.
+// followLanguage says them again whenever the language changes, and Android's
+// controls say theirs at once: the home screen's widget and the
+// notification's channel are there from the last time MixMusic ran.
 func (a *App) followLanguage() {
 	mygo.App.OnLocaleChanged(func(string) { a.languageChanged() })
+	a.nameControls()
 }
 
 // languageChanged says them again in the app's language. It runs on the

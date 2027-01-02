@@ -536,6 +536,32 @@ line of a [music video](lyrics.md#music-videos) whose lyrics weren't timed to
 it before keeps the song's times, or stays out where the video is longer: the
 notification reads no audio to time them.
 
+### On Android's home screen
+
+On an Android phone or tablet, a widget on the home screen shows the song
+that plays, with its cover and previous, play and next, and its buttons work
+without opening MixMusic. To add it:
+
+1. Hold a finger on an empty place of the home screen, and choose
+   **Widgets**.
+2. Find **MixMusic** in the list, and drag its widget to the home screen. On
+   some phones you find it by holding MixMusic's icon too.
+3. Hold the widget, let go, and drag its edges to resize it: one row high it
+   is a strip, and two rows or more a square with a large cover. Two cells
+   wide and one row high, it has room for the cover and play alone.
+
+Tap the cover or the title to open MixMusic. Once MixMusic is closed, or
+you restarted the phone, the widget shows the song that played last, and its
+play button opens MixMusic and plays on from where you left.
+
+It wears the colours of your wallpaper on Android 12 and later, light or dark
+as the phone is, and a dark card before. It shows no lyrics. In a [private
+session](accounts.md#private-session) it shows the song while it plays, and
+half a minute after you pause it, and keeps nothing of it.
+
+If you stop MixMusic with **Force stop** in Android's settings, Android 15 and
+later grey the widget until you open MixMusic again.
+
 ### The taskbar thumbnail on Windows
 
 On Windows, the thumbnail that shows while the pointer rests on MixMusic's

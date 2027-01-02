@@ -34,5 +34,6 @@ MixMusic's own driver of USB DACs that `USB` (`UsbAudio.kt`) opens the
 DACs for (#1209), with fakes, and
 `go test ./internal/nowplaying -run TestPhoneControls` the media controls
 that show in its `Session`. CI's Android and iOS jobs build it. The Kotlin
-has an `AndroidManifest.xml` of its own, for the Session's service, which
-the app's manifest takes in.
+has an `AndroidManifest.xml` of its own, for the Session's service and the
+home screen widget's receiver (`PlaybackWidget.kt`), which the app's
+manifest takes in.

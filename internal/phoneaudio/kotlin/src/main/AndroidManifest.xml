@@ -4,6 +4,18 @@
      with the permissions mygo.config.ts declares. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
+        <!-- The widget of Android's home screen (PlaybackWidget.kt, #1924).
+             Only the system, and its buttons' own intents, reach it. -->
+        <receiver
+            android:name="com.github.fzn0x.mixmusic.internal.phoneaudio.PlaybackWidget"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/playback_widget" />
+        </receiver>
         <service
             android:name="com.github.fzn0x.mixmusic.internal.phoneaudio.PlaybackService"
             android:exported="false"

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget of Android's home screen (#1924), which PlaybackWidget.kt
+     draws: a strip four cells wide as it is placed, which the launcher
+     resizes up to a square. It updates itself, never by a clock. Its name in
+     the widget picker is the app's own. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:initialLayout="@layout/widget_strip"
+    android:maxResizeWidth="530dp"
+    android:maxResizeHeight="450dp"
+    android:minWidth="250dp"
+    android:minHeight="40dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="40dp"
+    android:previewImage="@drawable/widget_preview"
+    android:previewLayout="@layout/widget_strip"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />

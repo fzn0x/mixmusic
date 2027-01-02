@@ -83,7 +83,7 @@ func (c *phoneControls) show(info *Info) {
 		c.s.Clear()
 		return
 	}
-	if d := diff(c.prev, info); c.prev != nil && !d.track && !d.playing && !d.seeked && !d.rate && !d.line {
+	if d := diff(c.prev, info); c.prev != nil && !d.track && !d.playing && !d.seeked && !d.rate && !d.line && !d.kept {
 		return
 	}
 	c.prev = info
@@ -99,6 +99,7 @@ func (c *phoneControls) show(info *Info) {
 		Rate:     info.rate(),
 		Playing:  info.Playing,
 		Waiting:  info.Waiting,
+		NotKept:  info.NotKept,
 	})
 	if err != nil {
 		log.Printf("mixmusic: the phone's media controls: %v", err)

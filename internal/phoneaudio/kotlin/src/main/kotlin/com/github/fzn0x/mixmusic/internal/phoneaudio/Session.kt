@@ -84,7 +84,7 @@ internal class PlaybackSession : Session {
         stayAwake(false)
         // A track that waits shows as paused from now on: MixMusic no longer
         // plays it on by itself, and a press on Play stays for it again.
-        if (stay == Stay.WAITING) last?.let { showNow(it) }
+        last?.let { if (stay == Stay.WAITING) showNow(it) else HomeWidget.show(ctx, it, false, coverBitmap, stays) }
         PlaybackService.leave()
         if (left) endLater()
     }
@@ -197,6 +197,7 @@ internal class PlaybackSession : Session {
         main.post {
             if (words == this.words) return@post
             this.words = words
+            HomeWidget.say(ctx, words)
             val nm = ctx.getSystemService(NotificationManager::class.java)
             if (nm?.getNotificationChannel(CHANNEL) != null) nameChannel(nm)
             last?.let { PlaybackService.show(ctx, notification(it, playsOn), playsOn) }
@@ -261,12 +262,23 @@ internal class PlaybackSession : Session {
                 .build(),
         )
         s.isActive = true
+        val onlyKept = last?.let { onlyKept(it, info) } ?: false
         last = info
         playing = info.playing
         if (playing) holdFocus()
+        HomeWidget.show(ctx, info, on, coverBitmap, stays)
         hearNoisy(on)
-        PlaybackService.show(ctx, notification(info, on), on)
+        // The notification shows nothing of a private session, and one the
+        // user dismissed, paused, stays away as a session starts or ends.
+        if (!onlyKept) PlaybackService.show(ctx, notification(info, on), on)
     }
+
+    // onlyKept tells whether nothing but whether a private session keeps it
+    // was changed in info, and where the track is, which the player tells
+    // anew, a little off.
+    private fun onlyKept(was: NowPlaying, info: NowPlaying): Boolean =
+        was.notKept != info.notKept && was.cover.contentEquals(info.cover) &&
+            was == info.copy(notKept = was.notKept, cover = was.cover, position = was.position)
 
     override fun clear() {
         main.post { clearNow() }
@@ -297,6 +309,7 @@ internal class PlaybackSession : Session {
         hearNoisy(false)
         stayAwake(false)
         dropFocus()
+        HomeWidget.rest(ctx)
         PlaybackService.hide(ctx)
     }
 

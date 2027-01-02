@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The colours and the corners of the home screen's widget (#1924): a dark
+     card, which Android 12 and later colour as the wallpaper has it, light or
+     dark (values-v31, values-night-v31). -->
+<resources>
+    <color name="widget_card">#FF1C1C1E</color>
+    <color name="widget_text">#FFFFFFFF</color>
+    <color name="widget_text_second">#FFB3B3B8</color>
+    <color name="widget_press">#33FFFFFF</color>
+    <dimen name="widget_corner">16dp</dimen>
+</resources>

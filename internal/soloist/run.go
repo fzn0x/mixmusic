@@ -55,6 +55,8 @@ type process struct {
 	// ran well, both under Manager.mu.
 	stopped  error
 	answered bool
+	// started is when it started.
+	started time.Time
 }
 
 // Session is a need of Soloist, which runs until the last one's Release.
@@ -63,6 +65,9 @@ type Session struct {
 	Addr string
 	// Ended closes if Soloist ends before that.
 	Ended <-chan struct{}
+	// Started is when that Soloist started: one that just did signs in again
+	// with the account it keeps, which takes a moment.
+	Started time.Time
 
 	m    *Manager
 	p    *process
@@ -101,7 +106,7 @@ func (m *Manager) Use(ctx context.Context) (_ *Session, err error) {
 			return nil, err
 		}
 	}
-	return &Session{Addr: p.addr, Ended: p.ended, m: m, p: p}, nil
+	return &Session{Addr: p.addr, Ended: p.ended, Started: p.started, m: m, p: p}, nil
 }
 
 // Release ends the need.
@@ -341,7 +346,7 @@ func (m *Manager) startOnce(ctx context.Context, b Build, key string) (*process,
 	}
 
 	said := &lastWords{hide: key}
-	p := &process{build: b, ended: make(chan struct{})}
+	p := &process{build: b, ended: make(chan struct{}), started: time.Now()}
 	p.cmd = proc.Command(context.Background(), path,
 		"--device-name", m.Name, "--data-dir", m.data(), "--cache-dir", m.Cache,
 		"--cache-size", strconv.Itoa(cacheMB), "--ws", "127.0.0.1:0")

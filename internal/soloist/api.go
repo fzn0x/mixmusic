@@ -30,9 +30,10 @@ type State struct {
 	Known bool
 	// Status is idle, playing, paused or buffering.
 	Status string
-	// URI, Name and Duration are those of what it plays.
-	URI, Name string
-	Duration  time.Duration
+	// URI, Name, Artist, the first of its artists, and Duration are those of
+	// what it plays: Soloist may tell its name and artist only after its URI.
+	URI, Name, Artist string
+	Duration          time.Duration
 	// Position is where it was at At, moving at Speed: 0 where it stands.
 	Position time.Duration
 	At       time.Time
@@ -162,6 +163,15 @@ type (
 			Identity struct {
 				Name string `json:"name"`
 			} `json:"identity"`
+			Creators []struct {
+				Entity struct {
+					Decorations struct {
+						Identity struct {
+							Name string `json:"name"`
+						} `json:"identity"`
+					} `json:"decorations"`
+				} `json:"entity"`
+			} `json:"creators"`
 			Playback struct {
 				DurationMs int64 `json:"duration_ms"`
 			} `json:"playback"`
@@ -188,6 +198,15 @@ type (
 		Message string `json:"message"`
 	}
 )
+
+// item keeps what e, the item Soloist plays, tells of it.
+func (st *State) item(e entity) {
+	st.URI, st.Name, st.Duration = e.URI, e.Decorations.Identity.Name, time.Duration(e.Decorations.Playback.DurationMs)*time.Millisecond
+	st.Artist = ""
+	if len(e.Decorations.Creators) > 0 {
+		st.Artist = e.Decorations.Creators[0].Entity.Decorations.Identity.Name
+	}
+}
 
 // event keeps what msg, an event, tells, and returns its type.
 func (c *Client) event(msg []byte) string {
@@ -216,7 +235,7 @@ func (c *Client) event(msg []byte) string {
 			st.Active = *e.IsActive
 		}
 		if e.Item != nil {
-			st.URI, st.Name, st.Duration = e.Item.URI, e.Item.Decorations.Identity.Name, time.Duration(e.Item.Decorations.Playback.DurationMs)*time.Millisecond
+			st.item(*e.Item)
 		}
 		if e.Position != nil {
 			st.Position, st.At, st.Speed = anchor(*e.Position)
@@ -232,7 +251,7 @@ func (c *Client) event(msg []byte) string {
 		}
 	case "track_changed":
 		if e.Item != nil {
-			st.URI, st.Name, st.Duration = e.Item.URI, e.Item.Decorations.Identity.Name, time.Duration(e.Item.Decorations.Playback.DurationMs)*time.Millisecond
+			st.item(*e.Item)
 			st.Position, st.At = 0, time.Now()
 			// It told what it plays, as a snapshot would.
 			st.Known = true
@@ -306,6 +325,10 @@ func (c *Client) Command(ctx context.Context, name string, fields map[string]any
 	defer cancel()
 	c.one.Lock()
 	defer c.one.Unlock()
+	// One no longer wanted while it waited its turn isn't sent.
+	if err := ctx.Err(); err != nil {
+		return fmt.Errorf("soloist: %s unsent: %w", name, context.Cause(ctx))
+	}
 	msg := map[string]any{"type": "command", "command": name}
 	for k, v := range fields {
 		msg[k] = v

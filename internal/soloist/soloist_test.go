@@ -498,6 +498,9 @@ func TestUse(t *testing.T) {
 	if a.Addr != "127.0.0.1:40479" || b.p != a.p {
 		t.Errorf("sessions %+v and %+v", a, b)
 	}
+	if a.Started.IsZero() || !b.Started.Equal(a.Started) || time.Since(a.Started) > time.Minute {
+		t.Errorf("started at %v and %v", a.Started, b.Started)
+	}
 	args, err := os.ReadFile(filepath.Join(m.data(), "args"))
 	if err != nil {
 		t.Fatal(err)

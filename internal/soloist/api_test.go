@@ -13,7 +13,8 @@ const (
 	signedOut    = `{"type":"auth_state","logged_in":false,"is_active":false,"device_name":"MixMusic"}`
 	signedIn     = `{"type":"auth_state","logged_in":true,"is_active":true,"device_name":"MixMusic"}`
 	playbackSnap = `{"type":"playback_state","status":"playing","audio_quality":{"tier":"lossless","source_bit_depth":24},
-		"item":{"uri":"spotify:track:2JRo0gjbX4GrCqBYdRohoo","entity_type":"track","decorations":{"identity":{"name":"My Song"},"playback":{"duration_ms":210000,"content_ratings":[]}}},
+		"item":{"uri":"spotify:track:2JRo0gjbX4GrCqBYdRohoo","entity_type":"track","decorations":{"identity":{"name":"My Song"},"playback":{"duration_ms":210000,"content_ratings":[]},
+			"creators":[{"entity":{"uri":"spotify:artist:1","entity_type":"artist","decorations":{"identity":{"name":"An Artist"}}}},{"entity":{"uri":"spotify:artist:2","entity_type":"artist","decorations":{"identity":{"name":"Another"}}}}]}},
 		"position":{"position_ms":45000,"timestamp_ms":1747654321000,"speed":1.0},"volume":65,"is_active":true,
 		"options":{"shuffle":false,"repeat":"off","playback_speed":1.0,"modes":{}},"available_actions":{"pause":{},"seek":{}}}`
 )
@@ -77,7 +78,7 @@ func TestClientState(t *testing.T) {
 		}
 	}
 	st := c.State()
-	want := State{SignedIn: true, Active: true, Known: true, Status: "playing", URI: "spotify:track:2JRo0gjbX4GrCqBYdRohoo", Name: "My Song",
+	want := State{SignedIn: true, Active: true, Known: true, Status: "playing", URI: "spotify:track:2JRo0gjbX4GrCqBYdRohoo", Name: "My Song", Artist: "An Artist",
 		Duration: 210 * time.Second, Position: 45 * time.Second, At: time.UnixMilli(1747654321000), Speed: 1, Volume: 65, Quality: "lossless", BitDepth: 24}
 	if st != want {
 		t.Errorf("state %+v\nwant %+v", st, want)
@@ -153,6 +154,23 @@ func TestClientCommands(t *testing.T) {
 	// The next command is answered as ever.
 	if err := c.Command(ctx, "pause", nil); err != nil {
 		t.Errorf("pause after one unanswered: %v", err)
+	}
+	if got := <-sent; got["command"] != "seek" {
+		t.Errorf("sent %v", got)
+	}
+	<-sent // set_volume
+	<-sent // pause
+	// One no longer wanted as its turn comes isn't sent.
+	over, cancel := context.WithCancel(ctx)
+	cancel()
+	if err := c.Command(over, "play", map[string]any{"uri": "spotify:track:y"}); !errors.Is(err, context.Canceled) {
+		t.Errorf("a play no longer wanted: %v", err)
+	}
+	if err := c.Command(ctx, "get_state", nil); err != nil {
+		t.Fatal(err)
+	}
+	if got := <-sent; got["command"] != "get_state" {
+		t.Errorf("a play no longer wanted was sent: %v", got)
 	}
 
 	gone := fakeSoloist(t, []string{signedIn}, func(cmd map[string]any) []string { return nil })

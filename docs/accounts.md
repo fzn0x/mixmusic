@@ -67,6 +67,8 @@ What it can't keep:
   reads them, such as [one that scrobbles](accounts.md#lastfm) on Android, as do the [stream overlay](stream-overlay.md) and the
   programs that use the [control API](control-api.md), while you turn
   them on.
+- Android's [home screen widget](desktop.md#on-androids-home-screen) shows
+  what plays too, while it plays. It keeps nothing of it after.
 - YouTube Music on your other devices doesn't learn how far you got in an
   episode, so it [doesn't go on from there](podcasts.md#with-youtube-music).
 - A track you move to another computer with

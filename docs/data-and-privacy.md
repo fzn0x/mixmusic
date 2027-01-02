@@ -141,6 +141,11 @@ AppImage or archive copy's.
 - `window-state.json`: the size and place of the window and of the mini
   player, and whether the window was maximized or full screen, so that
   they open as you left them.
+- On Android, `widget.json`, in the app's folder that backups leave out:
+  the title, the artists and a small cover of the song that played last,
+  for [the widget on the home screen](desktop.md#on-androids-home-screen)
+  to show after a restart. It is there only while you have the widget, and
+  has no song of a [private session](accounts.md#private-session).
 - `remote.json`: whether [remote control](remote-control.md) is on, and
   the computers paired with this one, by their names and their keys'
   fingerprints. The key of this computer is in the credential store.

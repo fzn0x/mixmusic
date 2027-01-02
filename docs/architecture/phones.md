@@ -1009,6 +1009,34 @@ The phone shows the track only as what it shows changes: it moves the
 position on by itself. MixMusic's own notification of each track stays
 off on phones, as the media notification shows it.
 
+Android's home screen has a widget of the same song (#1924), an
+`AppWidgetProvider` with `RemoteViews` in `kotlin/.../PlaybackWidget.kt`,
+which the `Session` tells what it shows right where it shows the notification
+(`HomeWidget.show`, `rest` once nothing is loaded, `say` for the words). It
+asks Android for the widgets placed before it draws, and draws only as the
+title, the artists, the cover or play and pause change, so a line of the
+lyrics or a seek costs it a comparison. Its buttons are broadcasts to
+`PlaybackWidget`, not the notification's `PlaybackService.intent`: Android 8
+and later refuse a service to an app in the background that a widget asks
+for, as they don't for a notification's button, and Android 12 and later let
+the receiver of a widget's tap start the service in the foreground, or an
+activity, for ten seconds. Once nothing is loaded, or MixMusic ended, its
+Play opens `mixmusic://play`, which plays the queue that was kept, on top of
+the launcher's own intent: Recent Apps starts a task by its first intent
+after a restart of the phone, and would play by itself. Android may end a
+paused MixMusic without a word, which leaves the widget as it was: MixMusic's
+next start draws it anew, as it tells the words (`followLanguage`), and a
+press before finds no session, draws the widget at rest and opens MixMusic.
+From Android 12 on the launcher gets every size at once and picks the one
+that fits; before, each widget is drawn for the sizes its launcher tells. The
+last song is kept in `noBackupFilesDir/widget.json` while a widget is placed,
+as Android asks for the widget anew after a restart, with no Go running;
+`NowPlaying.NotKept`, a private session's, keeps none of it, until another
+song loads once the session is off (`controls.notKept`), and the song leaves
+the widget as MixMusic leaves the foreground. The cover is at most 400 pixels
+a side: Android refuses a widget whose images take more than one and a half
+screens. A TV has no widgets, and there the receiver does nothing.
+
 A phone's music on the device (#902, `internal/app/phonemusic.go`) is folders the
 user doesn't choose, in place of the settings' `MusicFolders`: Android's
 shared Music folder (`$EXTERNAL_STORAGE/Music`: MyGo's `PathMusic` is the

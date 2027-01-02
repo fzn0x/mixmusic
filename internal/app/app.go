@@ -383,6 +383,8 @@ type App struct {
 	nativeOnce sync.Once
 	// controls shows the engine's track in the system's media controls.
 	controls controls
+	// car is what a car's screen was shown last (carscreen.go).
+	car carLists
 	// sung follows the line sung now, to read it out (sungline.go): the
 	// media controls have a tracker of their own.
 	sung *sungTracker

@@ -251,6 +251,9 @@ const (
 	// SetRate plays at the Request's Rate, from MinRate to MaxRate. MPRIS
 	// asks it.
 	SetRate
+	// PlayItem plays the BrowseItem whose ID is the Request's Item: a car's
+	// screen asks it, in Android Auto (#1919).
+	PlayItem
 )
 
 // Request is a Command with what it needs.
@@ -261,6 +264,43 @@ type Request struct {
 	Rate     float64
 	// By is how far Skip moves.
 	By time.Duration
+	// Item is the ID of the BrowseItem PlayItem plays.
+	Item string
+}
+
+// Browse is what a car's screen lists of MixMusic, as Android Auto shows
+// it: the tracks after the one that plays, and those played last, each
+// list under its name in the app's language.
+type Browse struct {
+	UpNextName string
+	UpNext     []BrowseItem
+	RecentName string
+	Recent     []BrowseItem
+}
+
+// BrowseItem is a track a car's screen lists, which PlayItem plays by ID.
+type BrowseItem struct {
+	ID      string
+	Title   string
+	Artists []string
+	Album   string
+}
+
+// clean returns b with its texts in UTF-8, as the systems take them.
+func (b Browse) clean() Browse {
+	out := Browse{UpNextName: valid(b.UpNextName), RecentName: valid(b.RecentName)}
+	items := func(in []BrowseItem) []BrowseItem {
+		cleaned := make([]BrowseItem, len(in))
+		for i, it := range in {
+			cleaned[i] = BrowseItem{ID: it.ID, Title: valid(it.Title), Album: valid(it.Album), Artists: make([]string, len(it.Artists))}
+			for j, a := range it.Artists {
+				cleaned[i].Artists[j] = valid(a)
+			}
+		}
+		return cleaned
+	}
+	out.UpNext, out.Recent = items(b.UpNext), items(b.Recent)
+	return out
 }
 
 // requests is how many requests wait for the handler before more are
@@ -269,10 +309,12 @@ const requests = 16
 
 // Controls shows what plays in the system's media controls.
 type Controls struct {
-	sys      platform
-	mu       sync.Mutex
-	want     *Info
-	words    Words
+	sys   platform
+	mu    sync.Mutex
+	want  *Info
+	words Words
+	// browse is the Browse to show next, once Browse asks it.
+	browse   *Browse
 	kick     chan struct{}
 	requests chan Request
 	stop     chan struct{}
@@ -315,6 +357,12 @@ type platform interface {
 // language: a phone's.
 type worded interface {
 	setWords(w Words)
+}
+
+// browser is a system's media controls that list what a car's screen
+// shows: a phone's session, which Android Auto browses.
+type browser interface {
+	showBrowse(b Browse)
 }
 
 // artworkReader is a system's media controls that tell back the cover
@@ -424,6 +472,22 @@ func (c *Controls) SetWords(w Words) {
 	}
 }
 
+// Browse shows b on a car's screen, where the system's controls list what
+// one shows: on phones. It returns at once, as Show does.
+func (c *Controls) Browse(b Browse) {
+	if _, ok := c.sys.(browser); !ok {
+		return
+	}
+	b = b.clean()
+	c.mu.Lock()
+	c.browse = &b
+	c.mu.Unlock()
+	select {
+	case c.kick <- struct{}{}:
+	default:
+	}
+}
+
 // Close takes MixMusic out of the system's media controls.
 func (c *Controls) Close() {
 	close(c.stop)
@@ -456,11 +520,15 @@ func (c *Controls) loop() {
 		case <-c.kick:
 		}
 		c.mu.Lock()
-		want, words := c.want, c.words
+		want, words, browse := c.want, c.words, c.browse
+		c.browse = nil
 		c.mu.Unlock()
 		if w, ok := c.sys.(worded); ok && words != said {
 			w.setWords(words)
 			said = words
+		}
+		if browse != nil {
+			c.sys.(browser).showBrowse(*browse)
 		}
 		if want == nil && !shown || want != nil && want == last {
 			// Nothing new: the wake of a line that showed meanwhile.

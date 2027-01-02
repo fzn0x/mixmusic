@@ -67,7 +67,7 @@ func (a *App) playsNow(p *player.Player) (playsAs, media.Track, *player.Source) 
 	}
 	as.mode = src.Mode
 	if src.Mode == player.ModeSpotify {
-		as.heard = a.spotifyHeard()
+		as.heard = a.spotifyHeard(cur.Track.ID)
 	}
 	if src.Mode != player.ModeStream {
 		return as, cur.Track, src

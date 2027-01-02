@@ -548,18 +548,29 @@ var soloistHeardChanged = func(a *App) {
 	}
 }
 
-// spotifyHeard is what Spotify's own player tells of the audio it plays, as
-// the settings have Spotify tracks play: Soloist tells its tier; the web
-// player, and Soloist while no connection to it is open, nothing.
-func (a *App) spotifyHeard() SpotifyHeard {
-	if a.spotifyPlays(a.settings.Get()) != settings.SpotifyPlaybackSoloist {
+// spotifyHeard is what Spotify's own player tells of the audio of the track
+// id, as the settings have Spotify tracks play: Soloist tells its tier, of
+// the track it was told to play and started, as State has it. The web
+// player tells nothing, nor does Soloist of another track: one the player
+// loaded paused, which Soloist wasn't told to play, the next of the album
+// it went on to by itself, or what Spotify resumed on it.
+func (a *App) spotifyHeard(id string) SpotifyHeard {
+	if id == "" || a.spotifyPlays(a.settings.Get()) != settings.SpotifyPlaybackSoloist {
 		return SpotifyHeard{}
 	}
-	c := a.soloistPlay.open()
+	s := &a.soloistPlay
+	c := s.open()
 	if c == nil {
 		return SpotifyHeard{}
 	}
-	return heardOf(c.State())
+	st := c.State()
+	s.mu.Lock()
+	playing, uri := s.playing, s.uri
+	s.mu.Unlock()
+	if playing != id || st.URI != uri {
+		return SpotifyHeard{}
+	}
+	return heardOf(st)
 }
 
 // open returns the connection to Soloist if there is one, without starting

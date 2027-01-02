@@ -254,7 +254,7 @@ func (a *App) trackInfo(ctx context.Context, t media.Track, now *player.Source, 
 	if plays, ok := spotifyPlayer(t, a.sessionSettings(st), now); ok {
 		info.Plays = plays
 		if now != nil && plays == PlaysSpotify {
-			info.Heard = a.spotifyHeard()
+			info.Heard = a.spotifyHeard(t.ID)
 		}
 		return info, nil
 	}

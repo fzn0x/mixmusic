@@ -207,6 +207,18 @@ func (s *System) WebViewProblem() string {
 	return ""
 }
 
+// WebViewMissing is WebViewProblem for what only offers music videos, as the
+// rows of the settings: on Linux it finds WebKitGTK's files without loading
+// it, which takes memory and holds up the window (#1927). Where it finds none
+// it asks as WebViewProblem does, which loads it only if it is kept somewhere
+// else.
+func (s *System) WebViewMissing() string {
+	if webKitInstalled() {
+		return ""
+	}
+	return s.WebViewProblem()
+}
+
 // MiniPlayerOpen reports whether the mini player is open: the main window
 // shows no music video meanwhile, the mini player may (#685). Frames ask
 // it.

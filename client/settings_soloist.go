@@ -145,7 +145,7 @@ func (s *shell) pairSoloist() {
 			}
 			*p = soloistPairing{n: n}
 			if err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, context.DeadlineExceeded) {
-				p.failed = app.ErrorWords(err)
+				p.failed = upperFirst(app.ErrorWords(err))
 			}
 			s.touch()
 		})

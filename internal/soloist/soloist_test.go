@@ -603,6 +603,47 @@ func TestNewKey(t *testing.T) {
 	}
 }
 
+// TestSignedIn keeps that a Spotify app signed Soloist in, as MixMusic saw,
+// until it forgets Soloist's data, or removes Soloist.
+func TestSignedIn(t *testing.T) {
+	m, s := newManager(t)
+	s.has(`"one"`, fake{Version: "1", Built: daysOld(1)})
+	install(t, m)
+	signed := func() bool {
+		t.Helper()
+		st, err := m.Status()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return st.SignedIn
+	}
+	if signed() {
+		t.Error("signed in once installed")
+	}
+	if changed, err := m.SawSignIn(true); !changed || err != nil || !signed() {
+		t.Errorf("seen signed in: %v, %v", changed, err)
+	}
+	if changed, err := m.SawSignIn(true); changed || err != nil {
+		t.Errorf("seen signed in again: %v, %v", changed, err)
+	}
+	if err := m.Forget(); err != nil {
+		t.Fatal(err)
+	}
+	if signed() {
+		t.Error("signed in once its data is forgotten")
+	}
+	if _, err := m.SawSignIn(true); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.Remove(); err != nil {
+		t.Fatal(err)
+	}
+	install(t, m)
+	if signed() {
+		t.Error("signed in once removed and installed again")
+	}
+}
+
 // TestRestart ends a Soloist that failed to play for all who use it, without
 // counting it against the build, starts another for the next use, and leaves
 // that one running when the first is restarted once more.

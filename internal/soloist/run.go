@@ -199,7 +199,11 @@ func (m *Manager) Forget() error {
 	m.starting.takeFrom(&m.starts)
 	defer m.starting.give()
 	m.stop()()
-	return patiently(func() error { return os.RemoveAll(m.data()) })
+	if err := patiently(func() error { return os.RemoveAll(m.data()) }); err != nil {
+		return err
+	}
+	_, err := m.SawSignIn(false)
+	return err
 }
 
 // start starts Soloist, and returns once it answers. m.starting is held.

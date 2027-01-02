@@ -120,8 +120,13 @@ func TestSoloistEpisodesWebSession(t *testing.T) {
 	if !(&Catalog{a}).SpotifyEpisodesPlay() {
 		t.Error("Spotify's episodes don't play")
 	}
-	src, err := (&Player{a: a}).Prepare(context.Background(), media.Track{ID: "sp:ep1", Source: media.SourceSpotify, Episode: &media.Episode{Show: media.Ref{ID: "sp:sh1", Name: "Show"}}})
+	episode := media.Track{ID: "sp:ep1", Source: media.SourceSpotify, Episode: &media.Episode{Show: media.Ref{ID: "sp:sh1", Name: "Show"}}}
+	src, err := (&Player{a: a}).Prepare(context.Background(), episode)
 	if err != nil || src.Mode != PlaybackSpotify {
 		t.Errorf("an episode: %+v, %v", src, err)
+	}
+	// One that failed there says so, not that a Client ID would play it.
+	if _, err := (&Player{a: a}).PrepareStream(context.Background(), episode); !errors.Is(err, errSpotifyEpisode) {
+		t.Errorf("an episode from YouTube Music: %v", err)
 	}
 }

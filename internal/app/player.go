@@ -167,7 +167,9 @@ func (p *Player) PrepareStream(ctx context.Context, track media.Track) (Playback
 		}
 	}
 	if track.Source == media.SourceSpotify && track.IsEpisode() {
-		if p.a.webSessionCantStream() {
+		// Spotify Soloist plays them whatever the session: a Client ID
+		// wouldn't help one that failed there.
+		if p.a.webSessionCantStream() && soloistOr(p.a.settings.Get().SpotifyPlays()) != settings.SpotifyPlaybackSoloist {
 			return PlaybackSource{}, errSpotifyEpisodeWebSession
 		}
 		return PlaybackSource{}, errSpotifyEpisode

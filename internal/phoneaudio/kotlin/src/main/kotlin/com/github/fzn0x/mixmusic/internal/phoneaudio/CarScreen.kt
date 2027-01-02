@@ -1,6 +1,7 @@
 package com.github.fzn0x.mixmusic.internal.phoneaudio
 
 import android.content.Context
+import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.media.MediaDescription
 import android.media.browse.MediaBrowser
@@ -87,6 +88,13 @@ internal object CarMedia {
     private val queueItems = HashMap<Long, String>()
 
     @Volatile internal var service: CarBrowserService? = null
+
+    /**
+     * Whether an app of CALLERS is connected, as Android Auto is while the
+     * car is: MixMusic, swiped away, doesn't end under it (Session.kt). Set
+     * by its root, and cleared once the service has no client left.
+     */
+    @Volatile internal var carConnected = false
 
     /**
      * The session, made the first time, with actions that reach the player:
@@ -230,8 +238,8 @@ internal object CarMedia {
             UP_NEXT -> b.upNext.map(::playable).toMutableList()
             RECENT -> b.recent.map(::playable).toMutableList()
             // The track that played, which Play plays on, as the queue
-            // keeps it: else the one played last.
-            RECENT_ROOT -> b.current.ifEmpty { b.recent }.take(1).map(::playable).toMutableList()
+            // keeps it.
+            RECENT_ROOT -> b.current.take(1).map(::playable).toMutableList()
             else -> mutableListOf()
         }
     }
@@ -309,9 +317,10 @@ internal fun decode(o: JSONObject): Browse {
 /**
  * The media browser service Android Auto finds MixMusic by, and lists its
  * tracks through: it hands the car the session, which plays, and answers
- * what it browses. Android's media controls ask its recent root after a
- * restart, for the track played last. Only the system and the apps of
- * CALLERS may browse.
+ * what it browses. Android's media controls ask its recent root for the
+ * card they keep once MixMusic stops, after a restart too: the track that
+ * played, which Play plays on. Only the system and the apps of CALLERS may
+ * browse.
  */
 class CarBrowserService : MediaBrowserService() {
     override fun onCreate() {
@@ -320,22 +329,31 @@ class CarBrowserService : MediaBrowserService() {
         CarMedia.service = this
     }
 
+    override fun onUnbind(intent: Intent?): Boolean {
+        CarMedia.carConnected = false
+        return super.onUnbind(intent)
+    }
+
     override fun onDestroy() {
         if (CarMedia.service === this) CarMedia.service = null
+        CarMedia.carConnected = false
         super.onDestroy()
     }
 
     override fun onGetRoot(clientPackageName: String, clientUid: Int, rootHints: Bundle?): BrowserRoot? {
         if (!allowed(clientPackageName, clientUid)) return null
         if (rootHints?.getBoolean(BrowserRoot.EXTRA_RECENT) == true) {
-            // Android's media controls, after a restart: the track played
-            // last, as the file kept it, with MixMusic still closed.
+            // Android's media controls: the track that played, as the file
+            // kept it, with MixMusic still closed. None with no track.
             val b = CarMedia.known(this)
-            return if (b != null && (b.current.isNotEmpty() || b.recent.isNotEmpty())) BrowserRoot(RECENT_ROOT, null) else null
+            return if (b != null && b.current.isNotEmpty()) BrowserRoot(RECENT_ROOT, null) else null
         }
         // A car: MixMusic starts, and shows its lists anew. The system's
         // other browsers read what the file kept.
-        if (clientPackageName in CALLERS) CarMedia.start(this)
+        if (clientPackageName in CALLERS) {
+            CarMedia.carConnected = true
+            CarMedia.start(this)
+        }
         return BrowserRoot(ROOT, null)
     }
 

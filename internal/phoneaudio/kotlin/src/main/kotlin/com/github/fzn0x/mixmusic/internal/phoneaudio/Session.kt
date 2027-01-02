@@ -104,9 +104,9 @@ internal class PlaybackSession : Session {
     private var lookAt = 0L
     private val endLeft = Runnable {
         val late = SystemClock.uptimeMillis() - lookAt
-        // Not while a car's screen is connected, which would lose it
-        // (CarScreen.kt): it looks again a minute later.
-        if (endsLeft(endAt, SystemClock.elapsedRealtime(), late) && CarMedia.service == null) PlaybackService.quit(ctx) else lookLater()
+        // Not while a car is connected, which would lose it (CarScreen.kt):
+        // it looks again a minute later.
+        if (endsLeft(endAt, SystemClock.elapsedRealtime(), late) && !CarMedia.carConnected) PlaybackService.quit(ctx) else lookLater()
     }
 
     private fun endLater() {
@@ -124,6 +124,13 @@ internal class PlaybackSession : Session {
     // to play.
     internal fun leftToPlay() {
         left = true
+    }
+
+    // leftToCar takes in that the user swiped MixMusic away, paused, while a
+    // car is connected: it ends STAY_LEFT later, once the car has gone.
+    internal fun leftToCar() {
+        left = true
+        endLater()
     }
 
     // playsOn tells, from any thread, whether MixMusic stays to play, or to
@@ -545,6 +552,10 @@ class PlaybackService : Service() {
         val session = PlaybackSession.current
         if (session?.playsOn == true) {
             session.leftToPlay()
+            return
+        }
+        if (session != null && CarMedia.carConnected) {
+            session.leftToCar()
             return
         }
         stopSelf()

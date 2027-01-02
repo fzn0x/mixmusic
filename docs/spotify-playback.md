@@ -290,9 +290,9 @@ To listen in lossless:
 Through Soloist, the quality badge beside the song, Track info and the
 Audio quality sheet show the quality Soloist reports for the song it plays:
 Low, Normal, High, Very high, or Lossless with its bits, as "Lossless,
-24-bit". It is what plays, not what was chosen, and it changes within a
-moment of a change in the Spotify app. The quality sheet says where it is
-chosen.
+24-bit". It is what plays, not what was chosen: the badge and the sheet
+change as soon as Soloist reports another, and Track info shows it as it
+opens. The quality sheet says where it is chosen.
 
 Lossless doesn't cover music videos, podcasts or audiobooks, and a weak
 connection, Bluetooth or a device without lossless can play it lossy.

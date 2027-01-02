@@ -1,0 +1,553 @@
+// Package plex is a client of Plex: of plex.tv, which signs in by a code
+// typed at plex.tv/link and lists the servers an account reaches, and of a
+// Plex Media Server's API (https://developer.plex.tv/pms/), a
+// sources.Source of its music libraries.
+//
+// Every call says who calls, as Plex asks: the product, its version and
+// an ID this install made up, which the account's Authorized Devices list
+// and the server's dashboard show it by, and the token in the X-Plex-Token
+// header, never in an address, as a proxy's log would keep it. Answers are
+// JSON, asked for with Accept; Plex sends some numbers and flags as
+// numbers, others as strings, which the types here take both of.
+package plex
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
+// maxAnswer bounds the bytes of an answer.
+const maxAnswer = 64 << 20
+
+// The hosts of plex.tv: its sign-in, and the list of an account's servers.
+const (
+	tvHost      = "https://plex.tv"
+	clientsHost = "https://clients.plex.tv"
+)
+
+var (
+	// ErrNotServer is why a call failed whose answer isn't a Plex server's.
+	ErrNotServer = errors.New("plex: the answer isn't a Plex server's")
+	// ErrRefused is Plex refusing the token: signed out on plex.tv, or a
+	// server that no longer shares itself with the account.
+	ErrRefused = errors.New("plex: the token was refused")
+	// ErrNotFound is the server answering that it has no such item.
+	ErrNotFound = errors.New("plex: no such item")
+	// ErrPinGone is plex.tv answering that the code it gave is no more:
+	// it ran out before it was typed.
+	ErrPinGone = errors.New("plex: the code ran out")
+	// ErrNoMusic is a server with no music library.
+	ErrNoMusic = errors.New("plex: the server has no music library")
+	// ErrUnreachable is a server none of whose addresses answers.
+	ErrUnreachable = errors.New("plex: no address of the server answers")
+)
+
+// StatusError is an answer of another status than the call's.
+type StatusError struct{ Status int }
+
+func (e *StatusError) Error() string { return fmt.Sprintf("plex: HTTP %d", e.Status) }
+
+// Identity is who calls: MixMusic's version, and ClientID, which tells
+// this install apart from the account's other devices: made once
+// (NewClientID), and kept.
+type Identity struct {
+	ClientID string `json:"clientId"`
+	Version  string `json:"version,omitempty"`
+}
+
+// NewClientID makes the ID of a new install.
+func NewClientID() string {
+	var b [16]byte
+	rand.Read(b[:])
+	return hex.EncodeToString(b[:])
+}
+
+// device names the system MixMusic runs on.
+func device() string {
+	switch runtime.GOOS {
+	case "windows":
+		return "Windows"
+	case "darwin":
+		return "macOS"
+	case "linux":
+		return "Linux"
+	case "android":
+		return "Android"
+	case "ios":
+		return "iOS"
+	}
+	return runtime.GOOS
+}
+
+// sign adds who calls to h, with token once there is one: not the
+// platform, which a transcode's address says itself (transcodeURL).
+func (id Identity) sign(h http.Header, token string) {
+	version := id.Version
+	if version == "" {
+		version = "dev"
+	}
+	h.Set("X-Plex-Product", "MixMusic")
+	h.Set("X-Plex-Version", version)
+	h.Set("X-Plex-Client-Identifier", id.ClientID)
+	h.Set("X-Plex-Device", device())
+	h.Set("X-Plex-Device-Name", "MixMusic on "+device())
+	if token != "" {
+		h.Set("X-Plex-Token", token)
+	}
+}
+
+// call calls address with method, as id with token, and decodes the
+// answer into out, when not nil.
+func call(ctx context.Context, client *http.Client, id Identity, token, method, address string, out any) (http.Header, error) {
+	req, err := http.NewRequestWithContext(ctx, method, address, nil)
+	if err != nil {
+		return nil, err
+	}
+	id.sign(req.Header, token)
+	req.Header.Set("X-Plex-Platform", device())
+	req.Header.Set("Accept", "application/json")
+	res, err := client.Do(req)
+	if err != nil {
+		var ue *url.Error
+		if errors.As(err, &ue) {
+			err = ue.Err
+		}
+		return nil, fmt.Errorf("plex: %s: %w", pathOf(address), err)
+	}
+	defer res.Body.Close()
+	data, err := io.ReadAll(io.LimitReader(res.Body, maxAnswer))
+	if err != nil {
+		return nil, fmt.Errorf("plex: %s: %w", pathOf(address), err)
+	}
+	switch {
+	case res.StatusCode == http.StatusUnauthorized || res.StatusCode == http.StatusForbidden:
+		return nil, ErrRefused
+	case res.StatusCode == http.StatusNotFound:
+		return nil, ErrNotFound
+	case res.StatusCode >= 300:
+		return nil, &StatusError{Status: res.StatusCode}
+	}
+	if out == nil {
+		return res.Header, nil
+	}
+	if err := json.Unmarshal(data, out); err != nil {
+		return nil, fmt.Errorf("%w (%v)", ErrNotServer, err)
+	}
+	return res.Header, nil
+}
+
+// pathOf is the path of address, as the errors name it: not its query,
+// which may hold a search's words.
+func pathOf(address string) string {
+	if u, err := url.Parse(address); err == nil {
+		return u.Path
+	}
+	return ""
+}
+
+// The lenient types of Plex's JSON, which names a number or a flag as a
+// number in one answer and a string in another.
+
+// num is a number, as a number or a string.
+type num float64
+
+func (n *num) UnmarshalJSON(b []byte) error {
+	s := strings.Trim(string(b), `"`)
+	if s == "" || s == "null" {
+		*n = 0
+		return nil
+	}
+	f, err := strconv.ParseFloat(s, 64)
+	if err != nil {
+		return nil // a field of another kind than it should be is left out
+	}
+	*n = num(f)
+	return nil
+}
+
+// flag is true or false, as a bool, a number or a string.
+type flag bool
+
+func (f *flag) UnmarshalJSON(b []byte) error {
+	s := strings.ToLower(strings.Trim(string(b), `"`))
+	*f = flag(s == "true" || s == "1")
+	return nil
+}
+
+// str is a string, as a string or a number: ratingKey, which Plex says is
+// opaque.
+type str string
+
+func (s *str) UnmarshalJSON(b []byte) error {
+	if len(b) > 0 && b[0] == '"' {
+		var v string
+		if err := json.Unmarshal(b, &v); err != nil {
+			return err
+		}
+		*s = str(v)
+		return nil
+	}
+	if string(b) == "null" {
+		*s = ""
+		return nil
+	}
+	*s = str(b)
+	return nil
+}
+
+// Account calls plex.tv as a user: its sign-in, and the list of the
+// servers the user reaches.
+type Account struct {
+	http  *http.Client
+	id    Identity
+	Token string
+	// tv and clients are plex.tv's hosts: tests' servers stand in.
+	tv, clients string
+}
+
+// NewAccount returns a client of plex.tv, as id, signed in with token, or
+// not yet for "".
+func NewAccount(id Identity, token string, client *http.Client) *Account {
+	if client == nil {
+		client = http.DefaultClient
+	}
+	return &Account{http: client, id: id, Token: token, tv: tvHost, clients: clientsHost}
+}
+
+// At has a calls go to host, for plex.tv's two: a test's server.
+func (a *Account) At(host string) *Account {
+	a.tv, a.clients = strings.TrimRight(host, "/"), strings.TrimRight(host, "/")
+	return a
+}
+
+// Pin is a code of plex.tv's sign-in: ID polls it, Code is what the user
+// types at plex.tv/link, and Token is the user's token once they did.
+type Pin struct {
+	ID    int64
+	Code  string
+	Token string
+}
+
+// pin is plex.tv's answer of a code.
+type pin struct {
+	ID        num    `json:"id"`
+	Code      string `json:"code"`
+	AuthToken string `json:"authToken"`
+}
+
+// NewPin asks plex.tv for a code the user types at plex.tv/link: a short
+// one, as Plex makes for that page, which runs out within minutes.
+func (a *Account) NewPin(ctx context.Context) (Pin, error) {
+	var out pin
+	if _, err := call(ctx, a.http, a.id, "", http.MethodPost, a.tv+"/api/v2/pins", &out); err != nil {
+		return Pin{}, err
+	}
+	if out.ID == 0 || out.Code == "" {
+		return Pin{}, ErrNotServer
+	}
+	return Pin{ID: int64(out.ID), Code: out.Code}, nil
+}
+
+// CheckPin asks plex.tv whether the code of id was typed: the Pin has the
+// user's token once it was, which the account keeps, and ErrPinGone once
+// the code ran out.
+func (a *Account) CheckPin(ctx context.Context, id int64) (Pin, error) {
+	var out pin
+	_, err := call(ctx, a.http, a.id, "", http.MethodGet, a.tv+"/api/v2/pins/"+strconv.FormatInt(id, 10), &out)
+	var se *StatusError
+	switch {
+	case errors.Is(err, ErrNotFound), errors.As(err, &se) && se.Status == http.StatusGone:
+		return Pin{}, ErrPinGone
+	case err != nil:
+		return Pin{}, err
+	}
+	if out.AuthToken != "" {
+		a.Token = out.AuthToken
+	}
+	return Pin{ID: id, Code: out.Code, Token: out.AuthToken}, nil
+}
+
+// WaitPin checks the code of id once a second, as plex.tv asks, until the
+// user typed it, it ran out or ctx ends.
+func (a *Account) WaitPin(ctx context.Context, id int64) (Pin, error) {
+	t := time.NewTicker(time.Second)
+	defer t.Stop()
+	for {
+		p, err := a.CheckPin(ctx, id)
+		switch {
+		case err == nil && p.Token != "":
+			return p, nil
+		case errors.Is(err, ErrPinGone), errors.Is(err, ErrRefused):
+			return Pin{}, ErrPinGone
+		case err != nil && ctx.Err() != nil:
+			return Pin{}, ctx.Err()
+		}
+		// Another error, as the network's for a moment, tries again.
+		select {
+		case <-ctx.Done():
+			return Pin{}, ctx.Err()
+		case <-t.C:
+		}
+	}
+}
+
+// User returns the name of the user signed in: ErrRefused once plex.tv no
+// longer takes the token.
+func (a *Account) User(ctx context.Context) (string, error) {
+	var out struct {
+		Username string `json:"username"`
+		Title    string `json:"title"`
+	}
+	if _, err := call(ctx, a.http, a.id, a.Token, http.MethodGet, a.tv+"/api/v2/user", &out); err != nil {
+		return "", err
+	}
+	if out.Username != "" {
+		return out.Username, nil
+	}
+	return out.Title, nil
+}
+
+// Resource is a server the account reaches: its name, the ID it tells
+// itself by (Info.MachineID), the token it takes, whether the user owns
+// it, and its addresses.
+type Resource struct {
+	Name        string
+	ClientID    string
+	AccessToken string
+	Owned       bool
+	Connections []Connection
+}
+
+// Connection is an address of a server: on the local network, over the
+// internet, or through Plex's relay, whose bandwidth is small.
+type Connection struct {
+	URI          string
+	Local, Relay bool
+	HTTPS, IPv6  bool
+}
+
+// Servers returns the Plex servers the account reaches, its own first.
+func (a *Account) Servers(ctx context.Context) ([]Resource, error) {
+	var out []struct {
+		Name             string `json:"name"`
+		ClientIdentifier string `json:"clientIdentifier"`
+		AccessToken      string `json:"accessToken"`
+		Provides         string `json:"provides"`
+		Owned            flag   `json:"owned"`
+		Connections      []struct {
+			URI      string `json:"uri"`
+			Protocol string `json:"protocol"`
+			Local    flag   `json:"local"`
+			Relay    flag   `json:"relay"`
+			IPv6     flag   `json:"IPv6"`
+		} `json:"connections"`
+	}
+	q := url.Values{"includeHttps": {"1"}, "includeRelay": {"1"}, "includeIPv6": {"1"}}
+	if _, err := call(ctx, a.http, a.id, a.Token, http.MethodGet, a.clients+"/api/v2/resources?"+q.Encode(), &out); err != nil {
+		return nil, err
+	}
+	var servers []Resource
+	for _, r := range out {
+		if !slices.Contains(strings.Split(r.Provides, ","), "server") || r.ClientIdentifier == "" {
+			continue
+		}
+		s := Resource{Name: r.Name, ClientID: r.ClientIdentifier, AccessToken: r.AccessToken, Owned: bool(r.Owned)}
+		for _, c := range r.Connections {
+			if c.URI == "" {
+				continue
+			}
+			s.Connections = append(s.Connections, Connection{URI: strings.TrimRight(c.URI, "/"), Local: bool(c.Local), Relay: bool(c.Relay),
+				HTTPS: c.Protocol == "https" || strings.HasPrefix(c.URI, "https:"), IPv6: bool(c.IPv6)})
+		}
+		servers = append(servers, s)
+	}
+	slices.SortStableFunc(servers, func(x, y Resource) int {
+		switch {
+		case x.Owned == y.Owned:
+			return 0
+		case x.Owned:
+			return -1
+		}
+		return 1
+	})
+	return servers, nil
+}
+
+// reachTimeout bounds the wait for one address of a server.
+const reachTimeout = 5 * time.Second
+
+// Reach returns the address of r that answers, asking each at once: of
+// those that answer, the one Plex would have chosen, on the local network
+// before the internet and the relay last, https before http, IPv4 before
+// IPv6. A server shared with the user is reached over the internet alone,
+// as its local addresses are another network's.
+func Reach(ctx context.Context, client *http.Client, id Identity, r Resource) (string, error) {
+	var tries []Connection
+	for _, c := range r.Connections {
+		if c.Local && !r.Owned {
+			continue
+		}
+		tries = append(tries, c)
+	}
+	rank := func(c Connection) int {
+		n := 0
+		switch {
+		case c.Relay:
+			n = 200
+		case !c.Local:
+			n = 100
+		}
+		if !c.HTTPS {
+			n += 10
+		}
+		if c.IPv6 {
+			n++
+		}
+		return n
+	}
+	slices.SortStableFunc(tries, func(x, y Connection) int { return rank(x) - rank(y) })
+	answered := make([]bool, len(tries))
+	var wg sync.WaitGroup
+	for i, c := range tries {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			ctx, cancel := context.WithTimeout(ctx, reachTimeout)
+			defer cancel()
+			info, err := New(Credentials{Server: c.URI, Identity: id}, client).Info(ctx)
+			answered[i] = err == nil && info.MachineID == r.ClientID
+		}()
+	}
+	wg.Wait()
+	for i, ok := range answered {
+		if ok {
+			return tries[i].URI, nil
+		}
+	}
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
+	return "", ErrUnreachable
+}
+
+// Credentials sign in to a server: its address, and the token it takes.
+type Credentials struct {
+	Server string
+	Token  string
+	Identity
+}
+
+// Client calls a Plex Media Server's API.
+type Client struct {
+	http  *http.Client
+	creds Credentials
+
+	// sections are the server's music libraries, found once.
+	mu       sync.Mutex
+	sections []string
+}
+
+// New returns a client of the server of c, which calls it with client.
+func New(c Credentials, client *http.Client) *Client {
+	if client == nil {
+		client = http.DefaultClient
+	}
+	c.Server = strings.TrimRight(c.Server, "/")
+	return &Client{http: client, creds: c}
+}
+
+// Authorize adds the token to req, a request of one of the server's
+// addresses, as of a cover or a stream, and reports whether it is one.
+func (c *Client) Authorize(req *http.Request) bool {
+	if !strings.HasPrefix(req.URL.Scheme+"://"+req.URL.Host+req.URL.Path, c.creds.Server+"/") {
+		return false
+	}
+	c.creds.Identity.sign(req.Header, c.creds.Token)
+	return true
+}
+
+// address is the address of path, with query.
+func (c *Client) address(path string, query url.Values) string {
+	if len(query) == 0 {
+		return c.creds.Server + path
+	}
+	return c.creds.Server + path + "?" + query.Encode()
+}
+
+// get reads path, with query, into out.
+func (c *Client) get(ctx context.Context, path string, query url.Values, out any) (http.Header, error) {
+	return call(ctx, c.http, c.creds.Identity, c.creds.Token, http.MethodGet, c.address(path, query), out)
+}
+
+// put calls path, with query, as PUT.
+func (c *Client) put(ctx context.Context, path string, query url.Values) error {
+	_, err := call(ctx, c.http, c.creds.Identity, c.creds.Token, http.MethodPut, c.address(path, query), nil)
+	return err
+}
+
+// Info is what a server tells of itself.
+type Info struct {
+	// MachineID tells the server apart, as plex.tv lists it
+	// (Resource.ClientID); Name is its owner's name of it.
+	MachineID, Name, Version string
+}
+
+// Info asks the server what it is, with no token: ErrNotServer when it
+// isn't Plex.
+func (c *Client) Info(ctx context.Context) (Info, error) {
+	var out struct {
+		MediaContainer struct {
+			MachineIdentifier string `json:"machineIdentifier"`
+			Version           string `json:"version"`
+		} `json:"MediaContainer"`
+	}
+	_, err := call(ctx, c.http, c.creds.Identity, "", http.MethodGet, c.address("/identity", nil), &out)
+	var se *StatusError
+	if errors.Is(err, ErrNotFound) || errors.Is(err, ErrRefused) || errors.As(err, &se) && se.Status != http.StatusServiceUnavailable {
+		return Info{}, ErrNotServer
+	}
+	if err != nil {
+		return Info{}, err
+	}
+	if out.MediaContainer.MachineIdentifier == "" {
+		return Info{}, ErrNotServer
+	}
+	return Info{MachineID: out.MediaContainer.MachineIdentifier, Version: out.MediaContainer.Version}, nil
+}
+
+// Check asks the server what it is with the token: its name, and
+// ErrRefused when it doesn't take the token, ErrNoMusic when it has no
+// music library.
+func (c *Client) Check(ctx context.Context) (Info, error) {
+	var out struct {
+		MediaContainer struct {
+			FriendlyName      string `json:"friendlyName"`
+			MachineIdentifier string `json:"machineIdentifier"`
+			Version           string `json:"version"`
+		} `json:"MediaContainer"`
+	}
+	if _, err := c.get(ctx, "/", nil, &out); err != nil {
+		return Info{}, err
+	}
+	m := out.MediaContainer
+	if m.MachineIdentifier == "" {
+		return Info{}, ErrNotServer
+	}
+	if _, err := c.musicSections(ctx); err != nil {
+		return Info{}, err
+	}
+	return Info{MachineID: m.MachineIdentifier, Name: m.FriendlyName, Version: m.Version}, nil
+}

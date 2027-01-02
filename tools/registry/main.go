@@ -5,6 +5,9 @@
 // themselves. Apps download the add-ons from the registry branch, where the
 // Registry workflow publishes them: the plugins' JavaScript, compiled from
 // their TypeScript by `bun run build:plugins`, which main doesn't keep.
+// That workflow writes registry-2.json to main too, once a pull request's
+// add-ons are merged, so a pull request needn't write it: one sent from the
+// website's Make a theme page can't.
 //
 // Each entry keeps the day it reached the registry, "added", which the
 // marketplace sorts the newest first by: a new one is dated the day the
@@ -15,7 +18,7 @@
 // add-ons in web/ of the registry branch.
 //
 //	go run ./tools/registry                 # write registry-2.json
-//	go run ./tools/registry -check          # fail when it is out of date or an add-on is invalid
+//	go run ./tools/registry -check          # fail when an add-on is invalid; tell whether registry-2.json lists them as they are
 //	go run ./tools/registry -publish <dir>  # copy the files apps download into dir
 package main
 
@@ -49,7 +52,7 @@ const webBaseURL = baseURL + "web/"
 const maxAddonSize = 4 << 20
 
 func main() {
-	check := flag.Bool("check", false, "check that the registry is up to date instead of writing it")
+	check := flag.Bool("check", false, "check the add-ons, and tell whether the registry lists them as they are, instead of writing it")
 	publish := flag.String("publish", "", "copy the files apps download into this folder instead of writing the registry")
 	root := flag.String("root", ".", "the repository's root")
 	flag.Parse()
@@ -73,16 +76,23 @@ func main() {
 	}
 	data = append(data, '\n')
 	if *check {
-		if !bytes.Equal(bytes.ReplaceAll(current, []byte("\r\n"), []byte("\n")), data) {
-			log.Fatal("community/registry-2.json is out of date: run go run ./tools/registry")
+		if listed(current, data) {
+			fmt.Printf("ok: registry-2.json, %d themes, %d plugins\n", len(reg.Themes), len(reg.Plugins))
+		} else {
+			fmt.Printf("ok: %d themes, %d plugins, which registry-2.json lists otherwise: once they are merged, the Registry workflow writes it to main, as go run ./tools/registry writes it here\n", len(reg.Themes), len(reg.Plugins))
 		}
-		fmt.Printf("ok: registry-2.json, %d themes, %d plugins\n", len(reg.Themes), len(reg.Plugins))
 		return
 	}
 	if err := os.WriteFile(out, data, 0o644); err != nil {
 		log.Fatal(err)
 	}
 	fmt.Printf("wrote %s: %d themes, %d plugins\n", out, len(reg.Themes), len(reg.Plugins))
+}
+
+// listed tells whether current, the registry written before, is data, the
+// one the add-ons make, whatever line ends Git checked it out with.
+func listed(current, data []byte) bool {
+	return bytes.Equal(bytes.ReplaceAll(current, []byte("\r\n"), []byte("\n")), data)
 }
 
 // build reads the add-ons of the repository at root, checks them and dates

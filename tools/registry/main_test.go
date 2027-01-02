@@ -234,6 +234,26 @@ func TestDate(t *testing.T) {
 	}
 }
 
+// TestListed tells a registry that lists the add-ons as they are, checked
+// out with Windows' line ends too, from one that lists them otherwise, or
+// isn't written yet, which -check tells of and passes.
+func TestListed(t *testing.T) {
+	data := []byte("{\n  \"version\": 2\n}\n")
+	for _, c := range []struct {
+		current string
+		want    bool
+	}{
+		{"{\n  \"version\": 2\n}\n", true},
+		{"{\r\n  \"version\": 2\r\n}\r\n", true},
+		{"{\n  \"version\": 1\n}\n", false},
+		{"", false},
+	} {
+		if got := listed([]byte(c.current), data); got != c.want {
+			t.Errorf("listed(%q) = %v, want %v", c.current, got, c.want)
+		}
+	}
+}
+
 // TestDateRefusesUnread fails on a registry it can't read, as a merge leaves
 // one, rather than date every add-on today; a registry not written yet dates
 // them all today.

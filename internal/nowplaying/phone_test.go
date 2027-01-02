@@ -22,12 +22,54 @@ type fakeSession struct {
 	// words are those it was told, and said how many of them by each Show.
 	words []Words
 	said  []int
+	// browses is what the car's screen was shown, play what it chooses
+	// with, and itemsStopped set once that subscription closed.
+	browses      []phoneaudio.Browse
+	play         func(id string)
+	itemsStopped bool
 }
 
 func (f *fakeSession) SetWords(w Words) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.words = append(f.words, w)
+}
+
+func (f *fakeSession) ShowBrowse(b phoneaudio.Browse) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.browses = append(f.browses, b)
+	return nil
+}
+
+func (f *fakeSession) ListenItems(play func(id string)) io.Closer {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.play = play
+	return closerFunc(func() error {
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		f.itemsStopped = true
+		f.play = nil
+		return nil
+	})
+}
+
+// choose has the car's screen choose the item id.
+func (f *fakeSession) choose(id string) {
+	f.mu.Lock()
+	play := f.play
+	f.mu.Unlock()
+	if play != nil {
+		play(id)
+	}
+}
+
+// browsed returns what the car's screen was shown.
+func (f *fakeSession) browsed() []phoneaudio.Browse {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return slices.Clone(f.browses)
 }
 
 func (f *fakeSession) Listen(ask func(phoneaudio.Command, time.Duration)) io.Closer {
@@ -271,5 +313,59 @@ func TestPhoneControlsWords(t *testing.T) {
 	c.Close()
 	if len(f.shown) != 1 {
 		t.Errorf("shown %d times, want once", len(f.shown))
+	}
+}
+
+// TestPhoneControlsBrowse shows a car's screen its lists through the
+// controls, in UTF-8, and passes on the item it chooses as PlayItem, until
+// the controls close (#1919).
+func TestPhoneControlsBrowse(t *testing.T) {
+	f := &fakeSession{}
+	got := make(chan Request, 1)
+	c := newControls()
+	c.start(openPhone(f, c.ask), func(r Request) { got <- r })
+	c.Browse(Browse{
+		UpNextName: "Up next",
+		UpNext:     []BrowseItem{{ID: "q1:a", Title: "A\xff", Artists: []string{"M83"}, Album: "Hurry Up"}},
+		RecentName: "Recently played",
+		Recent:     []BrowseItem{{ID: "r:b", Title: "B"}},
+		Current:    &BrowseItem{ID: "q0:c", Title: "C\xff"},
+	})
+	deadline := time.Now().Add(5 * time.Second)
+	for len(f.browsed()) == 0 {
+		if time.Now().After(deadline) {
+			t.Fatal("the car's screen was shown nothing")
+		}
+		time.Sleep(time.Millisecond)
+	}
+	b := f.browsed()[0]
+	if b.UpNextName != "Up next" || b.RecentName != "Recently played" {
+		t.Errorf("names %q and %q", b.UpNextName, b.RecentName)
+	}
+	want := []phoneaudio.BrowseItem{{ID: "q1:a", Title: "A\uFFFD", Artists: []string{"M83"}, Album: "Hurry Up"}}
+	if len(b.UpNext) != 1 || b.UpNext[0].ID != want[0].ID || b.UpNext[0].Title != want[0].Title ||
+		!slices.Equal(b.UpNext[0].Artists, want[0].Artists) || b.UpNext[0].Album != want[0].Album {
+		t.Errorf("up next %+v, want %+v", b.UpNext, want)
+	}
+	if len(b.Recent) != 1 || b.Recent[0].ID != "r:b" {
+		t.Errorf("recent %+v", b.Recent)
+	}
+	if len(b.Current) != 1 || b.Current[0].ID != "q0:c" || b.Current[0].Title != "C\uFFFD" {
+		t.Errorf("current %+v", b.Current)
+	}
+	f.choose("r:b")
+	select {
+	case r := <-got:
+		if r.Command != PlayItem || r.Item != "r:b" {
+			t.Errorf("asked %+v", r)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("the choice wasn't passed on")
+	}
+	c.Close()
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if !f.itemsStopped {
+		t.Error("the car's choices are still heard once closed")
 	}
 }

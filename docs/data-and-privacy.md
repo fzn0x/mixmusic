@@ -121,6 +121,14 @@ AppImage or archive copy's.
 - `identified.json`: the songs [Identify a song](identify.md) named, while
   Keep a history is on: what the service told of each, which source the
   take heard, the file's name, and when. Clear identified songs empties it.
+- On Android, `carscreen.json`, in the app's folder that backups leave
+  out: what the car's screen in
+  [Android Auto](desktop.md#in-the-car-with-android-auto) listed last, the
+  titles, artists and albums of up to 100 songs up next, 50 played last and
+  the one that plays, so that a car that connects before MixMusic starts
+  lists them. Android Auto, Google's assistant and the phone's own system
+  apps, as its Bluetooth and its media controls, may read them through
+  MixMusic's media browser service.
 - `lyrics-picks/`: the [lyrics source](lyrics.md#pick-another-source) you
   picked for a track, the title and artist you searched its lyrics by,
   or the lyrics you edited, a file each, for 10,000 tracks at most.

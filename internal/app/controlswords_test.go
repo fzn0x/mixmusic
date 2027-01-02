@@ -26,6 +26,10 @@ func (p *wordedSession) Listen(func(phoneaudio.Command, time.Duration)) io.Close
 	return io.NopCloser(nil)
 }
 
+// A car's screen of the phone: nothing to it here (carscreen.go).
+func (p *wordedSession) ShowBrowse(phoneaudio.Browse) error    { return nil }
+func (p *wordedSession) ListenItems(func(id string)) io.Closer { return io.NopCloser(nil) }
+
 func (p *wordedSession) SetWords(w nowplaying.Words) {
 	p.mu.Lock()
 	defer p.mu.Unlock()

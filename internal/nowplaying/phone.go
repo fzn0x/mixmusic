@@ -23,6 +23,8 @@ type PhoneSession interface {
 	SetWords(words Words)
 	Show(info phoneaudio.NowPlaying) error
 	Clear()
+	ShowBrowse(b phoneaudio.Browse) error
+	ListenItems(play func(id string)) io.Closer
 	Close() error
 }
 
@@ -30,9 +32,10 @@ type PhoneSession interface {
 // Control Center and the notification show it, and passes on what they and
 // the audio session ask: a phone call pauses, and plays again after it.
 type phoneControls struct {
-	s    PhoneSession
-	sub  io.Closer
-	prev *Info
+	s     PhoneSession
+	sub   io.Closer
+	items io.Closer
+	prev  *Info
 }
 
 // OpenPhone reaches the controls of s as Open does those of the phone's own
@@ -49,6 +52,10 @@ func openPhone(s PhoneSession, ask func(Request)) *phoneControls {
 		if r, ok := phoneRequest(command, position); ok {
 			ask(r)
 		}
+	})
+	// What a car's screen chose of the lists it shows (showBrowse).
+	c.items = s.ListenItems(func(id string) {
+		ask(Request{Command: PlayItem, Item: id})
 	})
 	return c
 }
@@ -107,8 +114,33 @@ func (c *phoneControls) show(info *Info) {
 
 func (c *phoneControls) setWords(w Words) { c.s.SetWords(w) }
 
+// showBrowse shows b on a car's screen: Android Auto's (#1919).
+func (c *phoneControls) showBrowse(b Browse) {
+	items := func(in []BrowseItem) []phoneaudio.BrowseItem {
+		out := make([]phoneaudio.BrowseItem, len(in))
+		for i, it := range in {
+			out[i] = phoneaudio.BrowseItem{ID: it.ID, Title: it.Title, Artists: it.Artists, Album: it.Album}
+		}
+		return out
+	}
+	shown := phoneaudio.Browse{
+		UpNextName: b.UpNextName,
+		UpNext:     items(b.UpNext),
+		RecentName: b.RecentName,
+		Recent:     items(b.Recent),
+	}
+	if b.Current != nil {
+		shown.Current = items([]BrowseItem{*b.Current})
+	}
+	err := c.s.ShowBrowse(shown)
+	if err != nil {
+		log.Printf("mixmusic: the car's screen: %v", err)
+	}
+}
+
 func (c *phoneControls) close() {
 	c.sub.Close()
+	c.items.Close()
 	c.s.Clear()
 	if err := c.s.Close(); err != nil {
 		log.Printf("mixmusic: closing the phone's media controls: %v", err)

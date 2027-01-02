@@ -292,11 +292,17 @@ func (c *Collection) History(limit int) []library.Play { return c.a.library.Hist
 // RemovePlay takes one play, as History returned it, out of the history
 // and out of the stats (#662). What YouTube Music and the scrobbling
 // services got of it stays there.
-func (c *Collection) RemovePlay(p library.Play) error { return c.a.library.RemovePlay(p) }
+func (c *Collection) RemovePlay(p library.Play) error {
+	err := c.a.library.RemovePlay(p)
+	// The car's screen lists the tracks played last (carscreen.go).
+	c.a.carChanged()
+	return err
+}
 
 // ClearHistory forgets what the user played.
 func (c *Collection) ClearHistory() error {
 	err := c.a.library.ClearHistory()
+	c.a.carChanged()
 	// What the profile learned goes with it (#593).
 	if c.a.taste != nil {
 		c.a.taste.Clear()

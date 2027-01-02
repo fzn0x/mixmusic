@@ -44,8 +44,9 @@ at first:
   for you, and your account's search history keeps none of it.
 
 What it covers hides too: the recent searches, on the search page and in
-the search box, and Home's Recently played, Picked for you and Jump back
-in.
+the search box, Home's Recently played, Picked for you and Jump back
+in, and the car's Recently played in
+[Android Auto](desktop.md#in-the-car-with-android-auto).
 
 **Still saved** during the session: likes, which still go to your
 services and, with Send likes as loves on, as loves to the scrobbling

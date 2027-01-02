@@ -20,6 +20,8 @@ func (a *App) followLanguage() {
 // languageChanged says them again in the app's language. It runs on the
 // main thread.
 func (a *App) languageChanged() {
+	// The car's tabs take the app's names (carscreen.go).
+	a.carChanged()
 	a.mu.Lock()
 	tray, bar, np := a.tray, a.taskbar, a.nowPlaying
 	a.mu.Unlock()

@@ -24,6 +24,9 @@ type controls struct {
 	c  *nowplaying.Controls
 	// tried is set once MixMusic reached for the system's controls.
 	tried bool
+	// early is set where the controls open as the player starts, not with
+	// its first track: where a car's screen lists MixMusic (carscreen.go).
+	early bool
 	// native is set while the engine has the player's track.
 	native bool
 	// waits is set on a phone while the player's track waits for the
@@ -86,7 +89,7 @@ func (a *App) showControls() {
 	c := &a.controls
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if c.has() {
+	if c.has() || c.early {
 		a.reachControls()
 	}
 	if c.c == nil {
@@ -250,6 +253,8 @@ func (a *App) controlsAsked(r nowplaying.Request) {
 		a.command(PlayerCommand{Command: CommandVolume, Value: r.Volume})
 	case nowplaying.SetRate:
 		a.setSpeed(r.Rate)
+	case nowplaying.PlayItem:
+		a.playCarItem(r.Item)
 	default:
 		if c, ok := controlCommands[r.Command]; ok {
 			a.command(PlayerCommand{Command: c})

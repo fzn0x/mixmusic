@@ -369,6 +369,9 @@ func (a *App) settingsChanged(prev, s settings.Settings, outside bool) {
 		a.signOutSpotify()
 	}
 	a.apply(s)
+	// A private session empties the car's Recently played, and a language
+	// renames its tabs (carscreen.go).
+	a.carChanged()
 	if p := a.goPlayer.Load(); outside && p != nil && prev.Volume != s.Volume {
 		// The player keeps the volume it plays at, which it saves.
 		p.SetVolume(volume.Of(s.Volume))

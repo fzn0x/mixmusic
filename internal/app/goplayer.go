@@ -57,6 +57,9 @@ func (a *App) startGoPlayer() (*player.Player, error) {
 	a.listen.Store(l)
 	p.Subscribe(func(player.Event) { l.follow(p.State()) })
 	a.goPlayer.Store(p)
+	if carScreen {
+		a.startCar(p)
+	}
 	a.watchStep(p)
 	a.FollowQuality(p)
 	// The programs that control MixMusic hear of the player from now on: the
@@ -194,6 +197,8 @@ func (s playerServices) RecordPlay(t media.Track) {
 	if err := (&Collection{s.a}).RecordPlay(t); err != nil {
 		log.Printf("mixmusic: counting a play of %s: %v", t.ID, err)
 	}
+	// The car's screen lists the tracks played last (carscreen.go).
+	s.a.carChanged()
 }
 
 var _ player.Hearing = playerServices{}
@@ -204,6 +209,7 @@ func (s playerServices) RecordPlayHeard(t media.Track, heard time.Duration) {
 	if err := (&Collection{s.a}).RecordPlayHeard(t, heard); err != nil {
 		log.Printf("mixmusic: counting a play of %s: %v", t.ID, err)
 	}
+	s.a.carChanged()
 }
 
 // Heard keeps how long the play of t counted last sounded in all, unless

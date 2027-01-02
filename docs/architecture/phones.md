@@ -1004,6 +1004,54 @@ passes on what the controls ask, and what the audio session tells:
   (`endsLeft`). The notification is detached from the service, as Android 8
   and later end a service of an app in the background within minutes, and
   would take it away with it.
+- **Android Auto** (#1919): `CarBrowserService`, a `MediaBrowserService`
+  the manifest exports with the `automotive_app_desc.xml` Android Auto
+  reads, hands the car the session and lists two tabs, Up next and Recently
+  played (`CarScreen.kt`). `internal/app/carscreen.go` shows them through
+  `Session.ShowBrowse`: the queue's entries after the current one that it
+  doesn't pass over, at most 100, by the run, their UID and their track's
+  ID (`q:<run>:<uid>:<id>`, `carRun`), the last 50 tracks played, by ID
+  (`r:`), none while a
+  private session keeps the plays, under the app's own names of them, and
+  the current entry. They show anew as the queue or the track changes, as
+  a play is counted or the history cleared, and as the settings or the
+  language change. A
+  tap comes back through `ListenItems` as `nowplaying.PlayItem`:
+  `PlayEntry` of that UID, or the recent tracks from that one, as Home's
+  shelf plays them. The UIDs are new at each start, so an entry chosen from
+  the lists kept from the run before is the first after the current one of
+  its track, else any; one of this run gone meanwhile plays nothing. The
+  session's
+  queue is Up next too, which the car's queue button lists and
+  `onSkipToQueueItem` plays, each item by an ID of its own for the
+  process's life. Only the system's apps, MixMusic itself and Android
+  Auto's (`CALLERS`) may browse. The car may bind while MixMusic isn't
+  running: the session is the process's (`CarMedia`), made by the service
+  or by the player, whichever comes first, with every action in its state
+  from the start, and the lists the player showed last are kept in
+  `noBackupFilesDir/carscreen.json`, which answer at once. The root of an
+  app of `CALLERS` starts Go with no window (`HostImpl.startHeadless`): the
+  system's other browsers, as Bluetooth's, which browses every media app as
+  it starts, read the file alone. What a car asks meanwhile, a command or
+  an item, waits for the player's `Listen` or `ListenItems`; a list asked
+  before any is known waits 15 seconds for one. For that, on Android the
+  media controls open as the player starts, not with its first track
+  (`carScreen`, `startCar`). Android's media controls (Android 11 and
+  later) read the recent root as they test the service, at a Play on their
+  card, and after a restart, and keep a card of MixMusic once it stops,
+  swiped away too: the file answers with the current entry, which Play
+  plays on, or no root with none, without starting Go. While an app of
+  `CALLERS` is connected (`carConnected`, until the service has no client),
+  MixMusic swiped away, paused or not, doesn't end under it: it ends at the
+  first look once the car has gone, ten minutes after the swipe at the
+  soonest (`leftToCar`, `STAY_LEFT`). A command the
+  session's callback gets lets the app start its service in the foreground
+  for ten seconds from the background (`MEDIA_SESSION_CALLBACK`): on the
+  emulator, Go's start and the track's load took five. Apps from outside
+  Google Play show in Android Auto once its developer setting Unknown
+  sources is on ([the guide](../desktop.md#in-the-car-with-android-auto)).
+  iOS lists nothing: CarPlay's audio apps need an entitlement Apple grants
+  only to the accounts it approves.
 
 The phone shows the track only as what it shows changes: it moves the
 position on by itself. MixMusic's own notification of each track stays

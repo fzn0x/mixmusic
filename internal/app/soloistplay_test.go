@@ -482,6 +482,80 @@ func TestSoloistStopAsItStarts(t *testing.T) {
 	}
 }
 
+// TestSoloistPlayAfterStop plays a track the player starts on Soloist just
+// after MixMusic let go of it, while Soloist still started for the one
+// before: on a Soloist started anew, with no pause of the one before after
+// its play.
+func TestSoloistPlayAfterStop(t *testing.T) {
+	a := fileApp(t, "")
+	f := soloisttest.New(t, []string{soloisttest.SignedIn}, soloistPlaying(""))
+	d, _, release, asked := heldSoloist(t, a, f)
+	ctx := context.Background()
+	first := make(chan error, 1)
+	go func() { first <- d.Play(ctx, soloistTrack, 0) }()
+	<-asked
+	done := a.soloistPlay.Stop()
+	second := make(chan error, 1)
+	go func() { second <- d.Play(ctx, soloistTrack, 0) }()
+	<-asked // its own start
+	close(release)
+	if err := <-second; err != nil {
+		t.Fatalf("the track played after Stop: %v", err)
+	}
+	if err := <-first; !errors.Is(err, errSoloistOvertaken) {
+		t.Errorf("the one before: %v", err)
+	}
+	<-done
+	names := f.Names()
+	last := slices.Index(names, "play")
+	if last < 0 || slices.Contains(names[last:], "pause") {
+		t.Errorf("it was sent %q", names)
+	}
+}
+
+// TestSoloistResumedFirst takes the track the player asked for as it plays
+// on Soloist after what Spotify resumed there as Soloist started, which
+// moved first: it isn't paused, and tells it plays that track.
+func TestSoloistResumedFirst(t *testing.T) {
+	a := fileApp(t, "")
+	var f *soloisttest.Fake
+	sent := make(chan struct{})
+	f = soloisttest.New(t, []string{soloisttest.SignedIn}, func(cmd map[string]any) []string {
+		uri, _ := cmd["uri"].(string)
+		if cmd["command"] != "play" || uri == "" {
+			return []string{soloisttest.Result(cmd["command"].(string))}
+		}
+		go func() {
+			time.Sleep(300 * time.Millisecond)
+			for _, m := range soloistPlaying("")(cmd)[1:] {
+				f.Send(m)
+			}
+			close(sent)
+		}()
+		// What Spotify resumed, which moves first.
+		resumed := "spotify:track:resumedbyspotify00000"
+		return soloistPlaying(resumed)(map[string]any{"command": "play", "uri": resumed})
+	})
+	d := soloistOf(t, a, f)
+	if err := d.Play(context.Background(), soloistTrack, 0); err != nil {
+		t.Fatal(err)
+	}
+	<-sent
+	asked := "spotify:track:2JRo0gjbX4GrCqBYdRohoo"
+	deadline := time.Now().Add(5 * time.Second)
+	for c := a.soloistPlay.open(); c != nil && c.State().URI != asked && time.Now().Before(deadline); {
+		time.Sleep(10 * time.Millisecond)
+	}
+	// What follow did of it, it did in turn of the change.
+	time.Sleep(100 * time.Millisecond)
+	if got := f.Names(); slices.Contains(got, "pause") {
+		t.Errorf("the track asked for was paused: %q", got)
+	}
+	if st, _ := d.State(context.Background()); st == nil || st.Track.ID != soloistTrack.ID {
+		t.Errorf("it plays %+v", st)
+	}
+}
+
 // TestSoloistUnpairedAtOnce tells at once that a track doesn't play on a
 // Soloist that ran long without an account: nobody chose it in a Spotify app.
 func TestSoloistUnpairedAtOnce(t *testing.T) {
@@ -602,8 +676,9 @@ func TestSoloistTriesAgain(t *testing.T) {
 
 // TestSoloistGivesUp tells why a track didn't play, once Soloist failed to
 // start it three times, without starting it a fourth, and starts it three
-// times again as it's asked again. Refused for want of a sign-in, or
-// without Soloist set up, it isn't started again.
+// times again as it's asked again, and in words of its own where Soloist
+// refused it. Refused for want of a sign-in, or without Soloist set up, it
+// isn't started again.
 func TestSoloistGivesUp(t *testing.T) {
 	a := fileApp(t, "")
 	shorten(t, 200*time.Millisecond)
@@ -631,6 +706,19 @@ func TestSoloistGivesUp(t *testing.T) {
 	}
 	if _, restarts := used.counts(); restarts != 0 || len(refusing.Commands()) != 1 {
 		t.Errorf("refused, %d restarts, commands %q", restarts, refusing.Names())
+	}
+	a.soloistPlay.Stop()
+
+	// Soloist's own words of a play it refused reach nobody as they are.
+	erring := soloisttest.New(t, []string{soloisttest.SignedIn}, func(cmd map[string]any) []string {
+		if cmd["command"] == "play" {
+			return []string{`{"type":"error","message":"playback failed"}`}
+		}
+		return []string{soloisttest.Result(cmd["command"].(string))}
+	})
+	d, _ = soloistUsedOf(t, a, erring)
+	if err := d.Play(context.Background(), soloistTrack, 0); ErrorWords(err) != locales.SoloistDidntStart() {
+		t.Errorf("refused thrice: %v (%q)", err, ErrorWords(err))
 	}
 	a.soloistPlay.Stop()
 

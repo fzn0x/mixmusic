@@ -72,10 +72,11 @@ type soloistPlay struct {
 	// kept.
 	dialing *soloistDial
 	left    int
-	// used is when the player last used Soloist, and starting counts the
-	// tracks it starts there.
+	// used is when the player last used Soloist, starting counts the
+	// tracks it starts there, and inflight holds the numbers (plays) of those.
 	used     time.Time
 	starting int
+	inflight map[int]bool
 	// plays counts the tracks Soloist was told to play: one a later play, or
 	// Stop, overtook leaves Soloist alone. over closes as the next overtakes
 	// the last.
@@ -89,6 +90,9 @@ type soloistPlay struct {
 	playing, uri, failing string
 	wentOn                bool
 	fails                 int
+	// asked is the URI of the track the player last told it to play:
+	// Spotify may resume another before it, as Soloist starts.
+	asked string
 }
 
 // soloistDial is a connection to Soloist under way: done closes once it is
@@ -168,9 +172,12 @@ func (s *soloistPlay) dial(d *soloistDial, left int) {
 		err = worded(err.Error(), locales.SoloistWontStart(), err)
 	}
 	s.mu.Lock()
-	s.dialing = nil
-	if err == nil && s.left != left {
-		err = errSoloistOvertaken
+	if s.dialing == d {
+		s.dialing = nil
+	}
+	// Let go of since, or connected by another: this one goes.
+	if err == nil && (s.left != left || s.client != nil) {
+		err = overtaken()
 		s.mu.Unlock()
 		client.Close()
 		use.Release()
@@ -188,16 +195,21 @@ func (s *soloistPlay) dial(d *soloistDial, left int) {
 	}
 }
 
-// starts takes in that the player starts a track on Soloist, until the
-// function it returns.
-func (s *soloistPlay) starts() (done func()) {
+// starts takes in that the player starts a track, its play, on Soloist,
+// until the function it returns.
+func (s *soloistPlay) starts(play int) (done func()) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.starting++
+	if s.inflight == nil {
+		s.inflight = map[int]bool{}
+	}
+	s.inflight[play] = true
 	return func() {
 		s.mu.Lock()
 		defer s.mu.Unlock()
 		s.starting--
+		delete(s.inflight, play)
 		s.used = time.Now()
 	}
 }
@@ -220,11 +232,17 @@ func (s *soloistPlay) overtake() {
 	s.over = make(chan struct{})
 }
 
-// startingNow counts the tracks starting on Soloist.
-func (s *soloistPlay) startingNow() int {
+// startingBefore tells whether a track the player started before its play
+// numbered upTo still starts on Soloist.
+func (s *soloistPlay) startingBefore(upTo int) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.starting
+	for play := range s.inflight {
+		if play < upTo {
+			return true
+		}
+	}
+	return false
 }
 
 // overtaken tells whether the track the player started as play was
@@ -282,7 +300,7 @@ func (s *soloistPlay) let() {
 		s.use.Release()
 	}
 	s.client, s.use = nil, nil
-	s.playing, s.uri, s.wentOn = "", "", false
+	s.playing, s.uri, s.wentOn, s.asked = "", "", false, ""
 }
 
 // failed takes in that the track id failed on Soloist, and tells whether it
@@ -309,10 +327,10 @@ func (s *soloistPlay) failed(c *soloist.Client, id string) (again bool) {
 	return again
 }
 
-// asked takes in that the track id is to play: one that failed each time
-// it was started is tried as many times again, as the listener asks it
+// askedAgain takes in that the track id is to play: one that failed each
+// time it was started is tried as many times again, as the listener asks it
 // anew.
-func (s *soloistPlay) asked(id string) {
+func (s *soloistPlay) askedAgain(id string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.failing == id && s.fails >= soloistTries {
@@ -326,7 +344,7 @@ func (s *soloistPlay) started(c *soloist.Client, play int, id, uri string) error
 	s.mu.Lock()
 	if s.overtaken(play) || s.client != c {
 		s.mu.Unlock()
-		return errSoloistOvertaken
+		return overtaken()
 	}
 	s.playing, s.uri, s.wentOn = id, uri, false
 	if s.failing != id {
@@ -353,9 +371,11 @@ func (s *soloistPlay) Stop() (done <-chan struct{}) {
 	s.mu.Lock()
 	s.left++
 	s.overtake()
+	upTo := s.plays
 	c, use := s.client, s.use
-	s.client, s.use = nil, nil
-	s.playing, s.uri, s.wentOn = "", "", false
+	// A track played after this starts Soloist anew.
+	s.client, s.use, s.dialing = nil, nil, nil
+	s.playing, s.uri, s.wentOn, s.asked = "", "", false, ""
 	s.mu.Unlock()
 	paused := make(chan struct{})
 	if c == nil {
@@ -364,12 +384,18 @@ func (s *soloistPlay) Stop() (done <-chan struct{}) {
 	}
 	go func() {
 		defer close(paused)
-		for give := time.Now().Add(soloistPauses); s.startingNow() > 0 && time.Now().Before(give); {
+		for give := time.Now().Add(soloistPauses); s.startingBefore(upTo) && time.Now().Before(give); {
 			time.Sleep(20 * time.Millisecond)
 		}
-		ctx, cancel := context.WithTimeout(context.Background(), soloistPauses)
-		_ = c.Command(ctx, "pause", nil)
-		cancel()
+		// A track played since plays on the same Soloist: it isn't paused.
+		s.mu.Lock()
+		since := s.plays != upTo
+		s.mu.Unlock()
+		if !since {
+			ctx, cancel := context.WithTimeout(context.Background(), soloistPauses)
+			_ = c.Command(ctx, "pause", nil)
+			cancel()
+		}
 		c.Close()
 		if use != nil {
 			use.Release()
@@ -451,6 +477,11 @@ func (s *soloistPlay) unasked(c *soloist.Client, st soloist.State) bool {
 	if s.client != c || s.starting > 0 || !sounds(st) || st.URI == s.uri {
 		return false
 	}
+	// The track asked for, which came after what Spotify resumed, is it.
+	if s.asked != "" && st.URI == s.asked && s.playing != "" {
+		s.uri, s.wentOn = st.URI, false
+		return false
+	}
 	s.wentOn = true
 	return true
 }
@@ -518,9 +549,9 @@ type soloistDevice struct{ s *soloistPlay }
 // soloistTries times in all, counting its failures as it played. A later
 // track, or Stop, overtakes it: it then leaves Soloist alone.
 func (d soloistDevice) Play(ctx context.Context, t media.Track, at time.Duration) error {
-	d.s.asked(t.ID)
+	d.s.askedAgain(t.ID)
 	play, over := d.s.play()
-	defer d.s.starts()()
+	defer d.s.starts(play)()
 	for {
 		c, err := d.s.connected(ctx)
 		if err != nil {
@@ -533,7 +564,7 @@ func (d soloistDevice) Play(ctx context.Context, t media.Track, at time.Duration
 		case errors.Is(err, errSoloistUnpaired) || errors.Is(err, errSoloistOvertaken) || ctx.Err() != nil:
 			return err
 		case !d.s.failed(c, t.ID):
-			return err
+			return didntStart(err)
 		}
 	}
 }
@@ -551,9 +582,9 @@ func (d soloistDevice) playOn(ctx context.Context, c *soloist.Client, play int, 
 	d.s.mu.Lock()
 	if d.s.overtaken(play) {
 		d.s.mu.Unlock()
-		return errSoloistOvertaken
+		return overtaken()
 	}
-	d.s.playing, d.s.uri, d.s.wentOn = "", "", false
+	d.s.playing, d.s.uri, d.s.wentOn, d.s.asked = "", "", false, spotify.TrackURI(t)
 	d.s.mu.Unlock()
 	if err := c.Command(ctx, "set_volume", map[string]any{"volume": d.level()}); err != nil {
 		return d.asUnpaired(err)
@@ -576,7 +607,7 @@ func (d soloistDevice) playOn(ctx context.Context, c *soloist.Client, play int, 
 		case <-c.Done():
 			return stopped()
 		case <-over:
-			return errSoloistOvertaken
+			return overtaken()
 		case <-wait.Done():
 			if ctx.Err() != nil {
 				return ctx.Err()
@@ -684,6 +715,22 @@ func (a *App) PairSoloist(ctx context.Context) error {
 			return nil
 		}
 	}
+}
+
+// overtaken is the error of a track another overtook on Soloist, or that
+// MixMusic let go of it for: the player plays it again, as it should.
+func overtaken() error {
+	return worded(errSoloistOvertaken.Error(), locales.SoloistStopped(), errSoloistOvertaken)
+}
+
+// didntStart is err, of a track Soloist didn't start soloistTries times, in
+// words, as Soloist's own don't read as the listener's.
+func didntStart(err error) error {
+	var w *wordedError
+	if errors.As(err, &w) {
+		return err
+	}
+	return worded(err.Error(), locales.SoloistDidntStart(), err)
 }
 
 // stopped is the error of a track Soloist stopped playing.

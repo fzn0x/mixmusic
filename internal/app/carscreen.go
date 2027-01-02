@@ -31,8 +31,10 @@ const (
 	carUpNext = 100
 	// carRecent is how many of the tracks played last it lists.
 	carRecent = 50
-	// carQueued and carRecently start the IDs of the two lists' items:
-	// a queue entry's UID, a recent track's ID.
+	// carQueued and carRecently start the IDs of the two lists' items: a
+	// queue entry's UID and its track's ID, a recent track's ID. The UIDs
+	// are new at each start: the track's ID finds the entry that a car
+	// chose from the lists the phone kept from the run before.
 	carQueued   = "q:"
 	carRecently = "r:"
 )
@@ -41,8 +43,21 @@ const (
 type carLists struct {
 	mu    sync.Mutex
 	shown *nowplaying.Browse
-	// pending is set while a goroutine is on its way to show the lists.
+	// pending is set while a goroutine is on its way to show the lists,
+	// which going waits for.
 	pending atomic.Bool
+	going   sync.WaitGroup
+}
+
+// startCar has the phone's media controls listen from the start, as a car
+// may have started MixMusic with no window to ask it for a track, and the
+// car's screen follow p.
+func (a *App) startCar(p *player.Player) {
+	a.controls.mu.Lock()
+	a.controls.early = true
+	a.controls.mu.Unlock()
+	a.showControls()
+	a.followCar(p)
 }
 
 // followCar has the car's screen follow p's queue, and shows it the lists
@@ -57,13 +72,15 @@ func (a *App) followCar(p *player.Player) {
 }
 
 // carChanged shows the car's screen its lists anew, on a goroutine of its
-// own, as the library reads the tracks played last from the disk: the
-// changes that come meanwhile show once.
+// own, off the player's and the settings' way: the changes that come
+// meanwhile show once.
 func (a *App) carChanged() {
 	if !carScreen || !a.car.pending.CompareAndSwap(false, true) {
 		return
 	}
+	a.car.going.Add(1)
 	go func() {
+		defer a.car.going.Done()
 		a.car.pending.Store(false)
 		a.showCar()
 	}()
@@ -82,7 +99,13 @@ func (a *App) showCar() {
 	}
 	a.car.mu.Lock()
 	defer a.car.mu.Unlock()
-	b := carBrowse(p.State(), a.library.RecentTracks(carRecent))
+	// A private session keeps the plays out of Recently played, as Home
+	// does (private.go).
+	var recent []media.Track
+	if !a.PlaysPrivate() {
+		recent = a.library.RecentTracks(carRecent)
+	}
+	b := carBrowse(p.State(), recent)
 	if a.car.shown != nil && reflect.DeepEqual(*a.car.shown, b) {
 		return
 	}
@@ -104,13 +127,18 @@ var carControls = func(a *App) func(nowplaying.Browse) {
 
 // carBrowse is what the car's screen lists of st and the tracks played
 // last: the entries after the current one the queue doesn't pass over, at
-// most carUpNext, and recent, under the names the app shows them by.
+// most carUpNext, and recent, under the names the app shows them by, and
+// the current entry.
 func carBrowse(st player.State, recent []media.Track) nowplaying.Browse {
 	b := nowplaying.Browse{UpNextName: locales.PanelUpNext(), RecentName: locales.HomeShelfRecent()}
 	for i := max(st.Index+1, 0); i < len(st.Queue) && len(b.UpNext) < carUpNext; i++ {
 		if it := st.Queue[i]; it.Skip == "" {
-			b.UpNext = append(b.UpNext, carItem(carQueued+it.UID, it.Track))
+			b.UpNext = append(b.UpNext, carItem(carQueued+it.UID+":"+it.Track.ID, it.Track))
 		}
+	}
+	if cur, ok := st.Current(); ok {
+		it := carItem(carQueued+cur.UID+":"+cur.Track.ID, cur.Track)
+		b.Current = &it
 	}
 	for _, t := range recent {
 		b.Recent = append(b.Recent, carItem(carRecently+t.ID, t))
@@ -131,19 +159,39 @@ func carItem(id string, t media.Track) nowplaying.BrowseItem {
 }
 
 // playCarItem plays the item id the car's screen chose: the queue's entry
-// of that UID, or the tracks played last from the one of that ID, as Home's
-// Recently played plays them. One that went meanwhile plays nothing.
+// of that UID, or, from lists the phone kept from the run before, the
+// first after the current one of that track, else any; or the tracks
+// played last from the one of that ID, as Home's Recently played plays
+// them. One that went meanwhile plays nothing.
 func (a *App) playCarItem(id string) {
 	p := a.goPlayer.Load()
 	if p == nil {
 		return
 	}
-	if uid, ok := strings.CutPrefix(id, carQueued); ok {
-		for i, it := range p.State().Queue {
-			if it.UID == uid {
-				p.PlayAt(i)
+	if rest, ok := strings.CutPrefix(id, carQueued); ok {
+		uid, tid, _ := strings.Cut(rest, ":")
+		st := p.State()
+		found := ""
+		for i, it := range st.Queue {
+			switch {
+			case it.UID == uid:
+				// The player finds it again by its UID, where it is then.
+				p.PlayEntry(uid)
 				return
+			case found == "" && tid != "" && it.Track.ID == tid && i > st.Index:
+				found = it.UID
 			}
+		}
+		if found == "" {
+			for _, it := range st.Queue {
+				if tid != "" && it.Track.ID == tid {
+					found = it.UID
+					break
+				}
+			}
+		}
+		if found != "" {
+			p.PlayEntry(found)
 		}
 		return
 	}

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -20,8 +21,8 @@ func carTrack(id, title string) media.Track {
 
 // TestCarBrowse lists on the car's screen the entries after the current
 // one, in the queue's order, but for those the queue passes over, by their
-// UID, and the tracks played last by their ID, with their artists and
-// album (#1919).
+// UID and their track's ID, the tracks played last by their ID, with their
+// artists and album, and the current entry (#1919).
 func TestCarBrowse(t *testing.T) {
 	a, b, c, d := carTrack("a", "A"), carTrack("b", "B"), carTrack("c", "C"), carTrack("d", "D")
 	st := player.State{Index: 1, Queue: []player.Item{
@@ -37,7 +38,7 @@ func TestCarBrowse(t *testing.T) {
 		}
 		return out
 	}
-	if want := []string{"q:4", "q:5"}; !slices.Equal(ids(got.UpNext), want) {
+	if want := []string{"q:4:yt:d", "q:5:yt:a"}; !slices.Equal(ids(got.UpNext), want) {
 		t.Errorf("up next %q, want %q", ids(got.UpNext), want)
 	}
 	if want := []string{"r:yt:b", "r:yt:a"}; !slices.Equal(ids(got.Recent), want) {
@@ -46,42 +47,59 @@ func TestCarBrowse(t *testing.T) {
 	if it := got.UpNext[0]; it.Title != "D" || !slices.Equal(it.Artists, []string{"M83", "Zola Jesus"}) || it.Album != "Hurry Up" {
 		t.Errorf("listed %+v", it)
 	}
-	if got := carBrowse(player.State{Index: -1, Queue: st.Queue[:2]}, nil); !slices.Equal(ids(got.UpNext), []string{"q:1", "q:2"}) || got.Recent != nil {
+	if got.Current == nil || got.Current.ID != "q:2:yt:b" || got.Current.Title != "B" {
+		t.Errorf("current %+v", got.Current)
+	}
+	if got := carBrowse(player.State{Index: -1, Queue: st.Queue[:2]}, nil); !slices.Equal(ids(got.UpNext), []string{"q:1:yt:a", "q:2:yt:b"}) ||
+		got.Recent != nil || got.Current != nil {
 		t.Errorf("with nothing current: %+v", got)
 	}
 	var long []player.Item
 	for i := range carUpNext + 20 {
 		long = append(long, player.Item{UID: fmt.Sprint(i), Track: a})
 	}
-	if got := carBrowse(player.State{Index: 0, Queue: long}, nil); len(got.UpNext) != carUpNext || got.UpNext[0].ID != "q:1" {
+	if got := carBrowse(player.State{Index: 0, Queue: long}, nil); len(got.UpNext) != carUpNext || got.UpNext[0].ID != "q:1:yt:a" {
 		t.Errorf("a long queue lists %d from %+v", len(got.UpNext), got.UpNext[0])
 	}
 }
 
 // carScreenApp is a quiet app whose car's screen shows its lists to the
-// test, as Android's session would (carscreen.go).
-func carScreenApp(t *testing.T) (*App, *player.Player, func() []nowplaying.Browse) {
+// test, as Android's session would, started as the player starts there
+// (carscreen.go): opened counts the media controls reached for.
+func carScreenApp(t *testing.T) (a *App, p *player.Player, shown func() []nowplaying.Browse, opened *atomic.Int32) {
 	t.Helper()
 	was, wasControls := carScreen, carControls
-	t.Cleanup(func() { carScreen, carControls = was, wasControls })
+	t.Cleanup(func() {
+		// The last show may still be on its way.
+		if a != nil {
+			a.car.going.Wait()
+		}
+		carScreen, carControls = was, wasControls
+	})
 	var mu sync.Mutex
-	var shown []nowplaying.Browse
+	var browses []nowplaying.Browse
 	carScreen = true
 	carControls = func(*App) func(nowplaying.Browse) {
 		return func(b nowplaying.Browse) {
 			mu.Lock()
 			defer mu.Unlock()
-			shown = append(shown, b)
+			browses = append(browses, b)
 		}
 	}
-	a := newQuietApp(t, nil)
-	p := a.GoPlayer()
-	a.followCar(p)
+	opened = &atomic.Int32{}
+	a = newQuietApp(t, func(o *Options) {
+		o.Controls = func(func(nowplaying.Request)) (*nowplaying.Controls, error) {
+			opened.Add(1)
+			return nil, nowplaying.ErrUnsupported
+		}
+	})
+	p = a.GoPlayer()
+	a.startCar(p)
 	return a, p, func() []nowplaying.Browse {
 		mu.Lock()
 		defer mu.Unlock()
-		return slices.Clone(shown)
-	}
+		return slices.Clone(browses)
+	}, opened
 }
 
 // waitCar waits for the car's screen to show what ok takes.
@@ -101,7 +119,10 @@ func waitCar(t *testing.T, shown func() []nowplaying.Browse, what string, ok fun
 // on, and plays the entry and the recent track it chooses, through the
 // media controls' request, as Android's session passes it on (#1919).
 func TestCarFollowsTheQueue(t *testing.T) {
-	a, p, shown := carScreenApp(t)
+	a, p, shown, opened := carScreenApp(t)
+	if n := opened.Load(); n != 1 {
+		t.Errorf("the media controls were reached for %d times with nothing playing, want once", n)
+	}
 	x, y, z := carTrack("x", "X"), carTrack("y", "Y"), carTrack("z", "Z")
 	p.PlayTracks([]media.Track{x, y, z}, 0)
 	waitPlayer(t, p, "X playing", trackPlays("yt:x"))
@@ -130,14 +151,11 @@ func TestCarFollowsTheQueue(t *testing.T) {
 		t.Errorf("a choice gone meanwhile played %s", cur.Track.ID)
 	}
 
-	// The tracks played last: a play counted shows there, and one chosen
-	// plays them from it.
+	// The tracks played last: a play the player counts shows there, and
+	// one chosen plays them from it.
 	for _, tr := range []media.Track{x, y} {
-		if err := (&Collection{a}).RecordPlay(tr); err != nil {
-			t.Fatal(err)
-		}
+		playerServices{a}.RecordPlay(tr)
 	}
-	a.carChanged()
 	waitCar(t, shown, "X and Y played last", func(b nowplaying.Browse) bool {
 		return slices.Contains(titles(b.Recent), "X") && slices.Contains(titles(b.Recent), "Y")
 	})
@@ -148,7 +166,7 @@ func TestCarFollowsTheQueue(t *testing.T) {
 // TestCarShowsOnce shows the car's screen nothing new while its lists
 // stay as they were: a seek, a pause.
 func TestCarShowsOnce(t *testing.T) {
-	a, p, shown := carScreenApp(t)
+	a, p, shown, _ := carScreenApp(t)
 	p.PlayTracks([]media.Track{carTrack("x", "X"), carTrack("y", "Y")}, 0)
 	waitPlayer(t, p, "X playing", trackPlays("yt:x"))
 	waitCar(t, shown, "Y up next", func(b nowplaying.Browse) bool { return len(b.UpNext) == 1 })
@@ -160,4 +178,38 @@ func TestCarShowsOnce(t *testing.T) {
 	if got := len(shown()); got != n {
 		t.Errorf("the car's screen was shown the same lists again: %d times, then %d", n, got)
 	}
+}
+
+// TestCarAfterARestart plays the entry a car chose from the lists the phone
+// kept from the run before, whose UIDs are gone: the first after the
+// current one of its track, else any of it (#1919).
+func TestCarAfterARestart(t *testing.T) {
+	a, p, _, _ := carScreenApp(t)
+	x, y := carTrack("x", "X"), carTrack("y", "Y")
+	p.PlayTracks([]media.Track{y, x, y}, 1)
+	waitPlayer(t, p, "X playing", trackPlays("yt:x"))
+	a.controlsAsked(nowplaying.Request{Command: nowplaying.PlayItem, Item: "q:old:yt:y"})
+	waitPlayer(t, p, "the Y after X playing", func(s player.State) bool { return trackPlays("yt:y")(s) && s.Index == 2 })
+	a.controlsAsked(nowplaying.Request{Command: nowplaying.PlayItem, Item: "q:old:yt:x"})
+	waitPlayer(t, p, "X before it playing", func(s player.State) bool { return trackPlays("yt:x")(s) && s.Index == 1 })
+}
+
+// TestCarKeepsPlaysPrivate lists nothing played last while a private
+// session keeps the plays, as Home does, nor once the history is cleared.
+func TestCarKeepsPlaysPrivate(t *testing.T) {
+	a, _, shown, _ := carScreenApp(t)
+	playerServices{a}.RecordPlay(carTrack("x", "X"))
+	waitCar(t, shown, "X played last", func(b nowplaying.Browse) bool { return len(b.Recent) == 1 })
+	if err := a.SetPrivateSession(true); err != nil {
+		t.Fatal(err)
+	}
+	waitCar(t, shown, "nothing played last in private", func(b nowplaying.Browse) bool { return len(b.Recent) == 0 })
+	if err := a.SetPrivateSession(false); err != nil {
+		t.Fatal(err)
+	}
+	waitCar(t, shown, "X played last again", func(b nowplaying.Browse) bool { return len(b.Recent) == 1 })
+	if err := (&Collection{a}).ClearHistory(); err != nil {
+		t.Fatal(err)
+	}
+	waitCar(t, shown, "nothing played last once cleared", func(b nowplaying.Browse) bool { return len(b.Recent) == 0 })
 }

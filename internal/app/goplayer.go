@@ -58,13 +58,7 @@ func (a *App) startGoPlayer() (*player.Player, error) {
 	p.Subscribe(func(player.Event) { l.follow(p.State()) })
 	a.goPlayer.Store(p)
 	if carScreen {
-		// A car may have started MixMusic, with no window, and ask it for a
-		// track: the phone's session listens from now on (carscreen.go).
-		a.controls.mu.Lock()
-		a.controls.early = true
-		a.controls.mu.Unlock()
-		a.showControls()
-		a.followCar(p)
+		a.startCar(p)
 	}
 	a.watchStep(p)
 	a.FollowQuality(p)

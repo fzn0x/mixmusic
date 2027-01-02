@@ -114,6 +114,7 @@ func (s *shell) windowDialogs() {
 	s.detailsDialog()
 	s.trackInfoDialog()
 	s.qualitySheet()
+	s.soloistGuide()
 	s.identifyDialogs()
 	s.tagDialog()
 	s.moveDialog()

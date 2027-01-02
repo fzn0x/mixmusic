@@ -144,6 +144,9 @@ const (
 	CommandPrevious Command = "previous"
 	// CommandSeek moves to the position Listen's ask is given.
 	CommandSeek Command = "seek"
+	// CommandLike likes the track, or takes the like back: the heart of
+	// Android's controls, where NowPlaying has one.
+	CommandLike Command = "like"
 )
 
 // NowPlaying is what the phone's media controls show of what plays.
@@ -172,16 +175,24 @@ type NowPlaying struct {
 	// background off the network, which the track would then wait for until
 	// MixMusic is opened (#1590).
 	Waiting bool
+	// Likeable is set where the track can be liked, as a radio station
+	// can't: Android's controls show a heart then, filled while Liked is set
+	// (#1922). iOS's show none.
+	Likeable, Liked bool
 }
 
-// Words are what Android's notification of the music says besides what
-// plays, in the app's language (#1921). iOS names its controls itself.
+// Words are what Android's notification of the music and its media controls
+// say besides what plays, in the app's language (#1921). iOS names its
+// controls itself.
 type Words struct {
 	// Channel names the notification's channel, in Android's settings.
 	Channel string
 	// Previous, Play, Pause and Next name its buttons, for TalkBack: on
 	// Android 12 and older, as later ones draw and name them themselves.
 	Previous, Play, Pause, Next string
+	// Like and Unlike name the heart, of a track that isn't liked and of one
+	// that is, on every Android.
+	Like, Unlike string
 }
 
 // Session is the phone's media session, for MixMusic's own audio engine,
@@ -197,7 +208,7 @@ type Session interface {
 	// ask, the position along with CommandSeek, until the subscription
 	// closes.
 	Listen(ask func(command Command, position time.Duration)) io.Closer
-	// SetWords has the notification say words: before the first Show, and
+	// SetWords has the controls say words: before the first Show, and
 	// again as the language changes, which renames the channel too, even
 	// the one MixMusic made the last time it ran.
 	SetWords(words Words)

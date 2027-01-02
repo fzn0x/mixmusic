@@ -70,8 +70,10 @@ func TestControlsWords(t *testing.T) {
 		controlsSpeak = wasSpeak
 		i18n.SetLocaleFunc(func() string { return was })
 	})
-	en := nowplaying.Words{Channel: "Playback", Previous: "Previous", Play: "Play", Pause: "Pause", Next: "Next"}
-	id := nowplaying.Words{Channel: "Pemutaran", Previous: "Sebelumnya", Play: "Putar", Pause: "Jeda", Next: "Berikutnya"}
+	en := nowplaying.Words{Channel: "Playback", Previous: "Previous", Play: "Play", Pause: "Pause", Next: "Next",
+		Like: "Like", Unlike: "Remove from liked songs"}
+	id := nowplaying.Words{Channel: "Pemutaran", Previous: "Sebelumnya", Play: "Putar", Pause: "Jeda", Next: "Berikutnya",
+		Like: "Suka", Unlike: "Hapus dari lagu yang disukai"}
 	for _, played := range []bool{true, false} {
 		lang = "en"
 		phone := &wordedSession{}

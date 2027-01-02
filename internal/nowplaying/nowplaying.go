@@ -65,6 +65,9 @@ type Info struct {
 	// desktop as xesam:asText: "" for none. Only Linux's controls have a
 	// field for it.
 	Lyrics string
+	// Likeable is set where the controls offer to like the track, as
+	// Android's do with a heart (#1922), and Liked while it is liked.
+	Likeable, Liked bool
 }
 
 // LineIn is the field of the media controls the line sung shows in the
@@ -171,15 +174,17 @@ type change struct {
 	// line is set when the line sung, the field it takes the place of, or
 	// the lyrics differ: only text changes, and the cover stays.
 	line bool
+	// like is set when the track was liked, or no longer.
+	like bool
 }
 
 func (c change) any() bool {
-	return c.track || c.playing || c.seeked || c.volume || c.rate || c.skip || c.line
+	return c.track || c.playing || c.seeked || c.volume || c.rate || c.skip || c.line || c.like
 }
 
 // onlyLine reports whether nothing but the line sung changed.
 func (c change) onlyLine() bool {
-	return c.line && !c.track && !c.playing && !c.seeked && !c.volume && !c.rate && !c.skip
+	return c.line && !c.track && !c.playing && !c.seeked && !c.volume && !c.rate && !c.skip && !c.like
 }
 
 // diff returns what changed from prev, what the system's controls go on
@@ -201,6 +206,7 @@ func diff(prev, next *Info) change {
 	c.rate = prev.rate() != next.rate()
 	c.skip = prev.SkipBack != next.SkipBack || prev.SkipForward != next.SkipForward
 	c.line = prev.Line != next.Line || prev.LineIn != next.LineIn || prev.Lyrics != next.Lyrics
+	c.like = prev.Likeable != next.Likeable || prev.Liked != next.Liked
 	return c
 }
 
@@ -251,6 +257,9 @@ const (
 	// SetRate plays at the Request's Rate, from MinRate to MaxRate. MPRIS
 	// asks it.
 	SetRate
+	// Like likes the track, or takes the like back: Android's controls ask
+	// it, of an Info that is Likeable.
+	Like
 )
 
 // Request is a Command with what it needs.

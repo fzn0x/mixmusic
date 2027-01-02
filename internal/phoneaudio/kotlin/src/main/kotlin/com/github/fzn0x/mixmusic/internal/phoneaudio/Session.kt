@@ -131,11 +131,14 @@ internal class PlaybackSession : Session {
     private var wake: PowerManager.WakeLock? = null
     private var cover = ByteArray(0)
     private var coverBitmap: Bitmap? = null
+    // last is what it shows, and lastAt when it came, on the clock of
+    // SystemClock.elapsedRealtime.
     private var last: NowPlaying? = null
+    private var lastAt = 0L
 
-    // words are what the notification says besides what plays, which Go tells
+    // words are what the controls say besides what plays, which Go tells
     // before it shows anything, and again as the app's language changes.
-    private var words = Words(channel = "", previous = "", play = "", pause = "", next = "")
+    private var words = Words(channel = "", previous = "", play = "", pause = "", next = "", like = "", unlike = "")
 
     // seen has a track that waits, or plays with its service refused, stay
     // in the foreground again once MixMusic is on the screen, where Android
@@ -164,6 +167,9 @@ internal class PlaybackSession : Session {
                 override fun onSkipToPrevious() = tell(Command.COMMAND_PREVIOUS)
                 override fun onStop() = tell(Command.COMMAND_PAUSE)
                 override fun onSeekTo(pos: Long) = tell(Command.COMMAND_SEEK, pos.milliseconds)
+                override fun onCustomAction(action: String, extras: Bundle?) {
+                    if (action == Command.COMMAND_LIKE.value) tell(Command.COMMAND_LIKE)
+                }
             }, main)
             launchIntent()?.let { s.setSessionActivity(it) }
             session = s
@@ -199,7 +205,10 @@ internal class PlaybackSession : Session {
             this.words = words
             val nm = ctx.getSystemService(NotificationManager::class.java)
             if (nm?.getNotificationChannel(CHANNEL) != null) nameChannel(nm)
-            last?.let { PlaybackService.show(ctx, notification(it, playsOn), playsOn) }
+            last?.let {
+                session?.setPlaybackState(state(it, playsOn))
+                PlaybackService.renew(ctx, notification(it, playsOn), playsOn)
+            }
         }
     }
 
@@ -231,7 +240,6 @@ internal class PlaybackSession : Session {
         }
         coverBitmap?.let { meta.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, it) }
         s.setMetadata(meta.build())
-        val rate = if (info.rate > 0) info.rate.toFloat() else 1f
         val next = stayFor(info.playing, info.waiting, resumeOnGain)
         if (next != stay) {
             main.removeCallbacks(leave)
@@ -246,27 +254,56 @@ internal class PlaybackSession : Session {
             if (stays) next.leavesAfter?.let { main.postDelayed(leave, it) }
         }
         val on = playsOn
-        s.setPlaybackState(
-            PlaybackState.Builder()
-                .setActions(ACTIONS)
-                .setState(
-                    // A track that waits for the network shows as playing,
-                    // at no speed: STATE_BUFFERING would leave Android 13's
-                    // controls, and headphones' key, no way to pause it.
-                    if (on) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
-                    info.position.inWholeMilliseconds,
-                    if (info.playing) rate else 0f,
-                    SystemClock.elapsedRealtime(),
-                )
-                .build(),
-        )
-        s.isActive = true
+        val onlyLike = last?.let { onlyLike(it, info) } ?: false
         last = info
+        lastAt = SystemClock.elapsedRealtime()
+        s.setPlaybackState(state(info, on))
+        s.isActive = true
         playing = info.playing
         if (playing) holdFocus()
         hearNoisy(on)
-        PlaybackService.show(ctx, notification(info, on), on)
+        val n = notification(info, on)
+        if (onlyLike) PlaybackService.renew(ctx, n, on) else PlaybackService.show(ctx, n, on)
     }
+
+    // onlyLike tells whether nothing but the like of was changed in info, and
+    // where the track is, which the player tells anew, a little off, as it
+    // pauses.
+    private fun onlyLike(was: NowPlaying, info: NowPlaying): Boolean =
+        was.liked != info.liked && was.cover.contentEquals(info.cover) &&
+            was == info.copy(liked = was.liked, cover = was.cover, position = was.position)
+
+    // state is the session's state of info, which came at lastAt, playing on
+    // or not.
+    private fun state(info: NowPlaying, on: Boolean): PlaybackState {
+        val rate = if (info.rate > 0) info.rate.toFloat() else 1f
+        val b = PlaybackState.Builder()
+            .setActions(ACTIONS)
+            .setState(
+                // A track that waits for the network shows as playing, at no
+                // speed: STATE_BUFFERING would leave Android 13's controls,
+                // and headphones' key, no way to pause it.
+                if (on) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
+                info.position.inWholeMilliseconds,
+                if (info.playing) rate else 0f,
+                lastAt,
+            )
+        // The heart of Android 13's controls, and of the watches and cars that
+        // show what the session offers (#1922).
+        if (info.likeable) {
+            b.addCustomAction(
+                PlaybackState.CustomAction.Builder(Command.COMMAND_LIKE.value, likeName(info), likeIcon(info)).build(),
+            )
+        }
+        return b.build()
+    }
+
+    // likeName is what a press on the heart does, for TalkBack. A custom
+    // action takes no empty name.
+    private fun likeName(info: NowPlaying): String =
+        (if (info.liked) words.unlike else words.like).ifEmpty { "MixMusic" }
+
+    private fun likeIcon(info: NowPlaying): Int = if (info.liked) R.drawable.ic_liked else R.drawable.ic_like
 
     override fun clear() {
         main.post { clearNow() }
@@ -447,11 +484,14 @@ internal class PlaybackSession : Session {
                 },
             )
             .addAction(action(android.R.drawable.ic_media_next, words.next, Command.COMMAND_NEXT))
-            .setStyle(
-                Notification.MediaStyle()
-                    .setMediaSession(session?.sessionToken)
-                    .setShowActionsInCompactView(0, 1, 2),
-            )
+        // The heart, once the notification is opened up: closed, it has the
+        // room of the three before it (#1922).
+        if (info.likeable) b.addAction(action(likeIcon(info), likeName(info), Command.COMMAND_LIKE))
+        b.setStyle(
+            Notification.MediaStyle()
+                .setMediaSession(session?.sessionToken)
+                .setShowActionsInCompactView(0, 1, 2),
+        )
         coverBitmap?.let { b.setLargeIcon(it) }
         launchIntent()?.let { b.setContentIntent(it) }
         return b.build()
@@ -561,6 +601,18 @@ class PlaybackService : Service() {
                 }
             }
             ctx.getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION, n)
+        }
+
+        // renew shows n in place of the notification there, as its heart or
+        // its words alone changed: one the user dismissed, paused, stays away
+        // (#1922).
+        fun renew(ctx: Context, n: Notification, plays: Boolean) {
+            val nm = ctx.getSystemService(NotificationManager::class.java)
+            if (!plays && nm?.activeNotifications?.none { it.id == NOTIFICATION } == true) {
+                notification = n
+                return
+            }
+            show(ctx, n, plays)
         }
 
         // leave takes the service out of the foreground, leaving its

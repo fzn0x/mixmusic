@@ -12,6 +12,7 @@ import (
 
 	"github.com/egoist/mygo"
 
+	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/nowplaying"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -97,6 +98,10 @@ func (a *App) showControls() {
 		// An episode's skips, which macOS's Now Playing offers (#647).
 		info.SkipBack, info.SkipForward = controlsSkip(a.settings.Get(), c.np)
 		info.Line, info.Lyrics, info.LineIn = mediaLine(c.sung, info.ID, a.settings.Get().Desktop)
+		// A station is no song to like (#924).
+		if controlsLike && c.np.Track.Source != media.SourceRadio {
+			info.Likeable, info.Liked = true, a.IsLiked(info.ID)
+		}
 	}
 	c.c.Show(info)
 }
@@ -133,6 +138,19 @@ func (a *App) reachControls() {
 // its settings, which name the notification's channel. Tests set it.
 var controlsSpeak = runtime.GOOS == "android"
 
+// controlsLike is set where the system's controls have a heart, which likes
+// the track that plays: Android's, in the notification of the music and where
+// else its session shows (#1922). Tests set it.
+var controlsLike = runtime.GOOS == "android"
+
+// followLikes keeps the heart of the system's controls as the library has the
+// track, wherever it is liked.
+func (a *App) followLikes() {
+	if controlsLike {
+		a.library.Watch(a.showControls)
+	}
+}
+
 // controlsWords are the words of the system's controls, in the app's
 // language.
 func controlsWords() nowplaying.Words {
@@ -142,6 +160,8 @@ func controlsWords() nowplaying.Words {
 		Play:     locales.PlayerPlay(),
 		Pause:    locales.PlayerPause(),
 		Next:     locales.PlayerNext(),
+		Like:     locales.PlayerLike(),
+		Unlike:   locales.PlayerUnlike(),
 	}
 }
 
@@ -250,6 +270,11 @@ func (a *App) controlsAsked(r nowplaying.Request) {
 		a.command(PlayerCommand{Command: CommandVolume, Value: r.Volume})
 	case nowplaying.SetRate:
 		a.setSpeed(r.Rate)
+	case nowplaying.Like:
+		// The heart it was asked with tells of the like itself.
+		if p := a.goPlayer.Load(); p != nil {
+			a.likeGoPlayer(p, nil)
+		}
 	default:
 		if c, ok := controlCommands[r.Command]; ok {
 			a.command(PlayerCommand{Command: c})

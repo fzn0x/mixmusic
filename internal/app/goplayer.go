@@ -128,20 +128,7 @@ func (a *App) commandGoPlayer(p *player.Player, cmd PlayerCommand) {
 	case CommandRepeat:
 		p.CycleRepeat()
 	case CommandLike:
-		if cur, ok := p.State().Current(); ok && cur.Track.Source != media.SourceRadio {
-			liked := a.IsLiked(cur.Track.ID)
-			if !liked && a.IsDisliked(cur.Track.ID) {
-				// The like takes the dislike back.
-				p.Disliked(cur.Track.ID, false)
-			}
-			a.marking.Go(func() {
-				if err := (&Collection{a}).SetLiked(context.Background(), cur.Track, !liked); err != nil {
-					log.Printf("mixmusic: liking %s: %v", cur.Track.ID, err)
-					return
-				}
-				a.notifyLiked(cur.Track, !liked)
-			})
-		}
+		a.likeGoPlayer(p, a.notifyLiked)
 	case CommandDislike:
 		if cur, ok := p.State().Current(); ok && cur.Track.Source != media.SourceRadio {
 			a.dislikeGoPlayer(p, cur.Track, !a.IsDisliked(cur.Track.ID))
@@ -149,6 +136,30 @@ func (a *App) commandGoPlayer(p *player.Player, cmd PlayerCommand) {
 	case CommandPlayTrack:
 		p.PlayID(cmd.TrackID)
 	}
+}
+
+// likeGoPlayer likes the track that plays, or takes the like back, from
+// outside the window, as the window does, and tells told of it, unless it is
+// nil, once the library has it.
+func (a *App) likeGoPlayer(p *player.Player, told func(t media.Track, liked bool)) {
+	cur, ok := p.State().Current()
+	if !ok || cur.Track.Source == media.SourceRadio {
+		return
+	}
+	liked := a.IsLiked(cur.Track.ID)
+	if !liked && a.IsDisliked(cur.Track.ID) {
+		// The like takes the dislike back.
+		p.Disliked(cur.Track.ID, false)
+	}
+	a.marking.Go(func() {
+		if err := (&Collection{a}).SetLiked(context.Background(), cur.Track, !liked); err != nil {
+			log.Printf("mixmusic: liking %s: %v", cur.Track.ID, err)
+			return
+		}
+		if told != nil {
+			told(cur.Track, !liked)
+		}
+	})
 }
 
 // dislikeGoPlayer dislikes a track, or takes the dislike back, from

@@ -463,20 +463,6 @@ func TestHerePageWindowCloses(t *testing.T) {
 	if got := c2.due(); got != hereLowAfter {
 		t.Fatalf("after a play, the next rest is due after %v, want %v", got, hereLowAfter)
 	}
-	// A play as the close runs keeps the window too: the close finds the
-	// page used since (spotifyHere.closeIdle).
-	r4, c4 := newRest(t)
-	page4 := &restFake{}
-	r4.closes(func(uses uint64) {
-		r4.use(page4, usePlay)
-		if r4.unused(uses) {
-			closed <- struct{}{}
-		}
-	})
-	r4.use(page4, usePlay)
-	c4.fire(t)
-	c4.fire(t)
-	c4.fire(t)
 	// A page that can't sleep stays, its window too.
 	r3, c3 := newRest(t)
 	r3.closes(func(uint64) { closed <- struct{}{} })

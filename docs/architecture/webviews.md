@@ -29,7 +29,14 @@ Three web pages still show, and only while they're needed:
   resting page doesn't wake it, and a page whose player plays, as from
   Spotify's apps, stays awake. A hidden page like it held about 230 MB
   awake, 210 MB at the low target and 42 MB suspended, and answered
-  within 10 ms of its resume. WebKit can't lower or suspend a page, and
+  within 10 ms of its resume. Suspended, WebView2's other processes
+  stay: on a Windows 11 PC, 86 MB of private memory, the decryption
+  module of Spotify's frame 32 MB of it. So 25 min after the page fell
+  asleep the window closes (`hereCloseAfter`), and the next track opens
+  it cold, 2.4 to 5 s to sound against 0.7 s warm (#1952). The page's own
+  check of the web view's DRM asks for a key system and makes no keys
+  (`canPlay` in `public/spotify.html`): keys made there started a second
+  decryption module, for `mygo.localhost`, 19 MB, which stayed. WebKit can't lower or suspend a page, and
   macOS's page keeps running.
   WebKitGTK has no EME:
   [Spotify in MixMusic on each system](spotify-here.md) tells what each web

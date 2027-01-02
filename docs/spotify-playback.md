@@ -148,8 +148,10 @@ or macOS.
   after that track ends, or once other music takes its place, its memory
   is lowered, and five minutes later it leaves your Spotify devices and
   is suspended. The next Spotify track wakes it, and it joins your
-  devices again as the track starts. A paused Spotify track keeps it
-  awake.
+  devices again as the track starts. Half an hour after your last
+  Spotify track the window closes, and the memory of its web view goes
+  with it, about 85 MB: the next Spotify track opens it again, and takes
+  a few seconds more to start. A paused Spotify track keeps it awake.
 - **Your sign-in.** Playing Spotify in MixMusic needs a permission that
   sign-ins made before 0.5.0 lack: Settings › Playback asks you to sign in
   again, and until you do, Spotify tracks play from YouTube Music.

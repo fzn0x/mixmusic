@@ -61,7 +61,8 @@ func (p *wordedSession) told(t *testing.T, n int) (words []nowplaying.Words, sho
 
 // TestControlsWords has Android's notification and its channel named in the
 // app's language, and again as it changes (#1921): once a song plays, and
-// before any did, as the channel of the last time MixMusic ran is there.
+// before any did, as the channel of the last time MixMusic ran is there, and
+// so is the home screen's widget, which the start tells at once (#1924).
 func TestControlsWords(t *testing.T) {
 	wasSpeak, was, lang := controlsSpeak, i18n.Locale(), "en"
 	controlsSpeak = true
@@ -97,13 +98,28 @@ func TestControlsWords(t *testing.T) {
 		}
 	}
 
+	// The start, with nothing played.
+	lang = "en"
+	phone := &wordedSession{}
+	started, _, _ := newCastApp(t, nil)
+	started.opts.Controls = func(handle func(nowplaying.Request)) (*nowplaying.Controls, error) {
+		c := nowplaying.OpenPhone(phone, handle)
+		t.Cleanup(c.Close)
+		return c, nil
+	}
+	started.followLanguage()
+	if got, shown := phone.told(t, 1); !slices.Equal(got, []nowplaying.Words{en}) || len(shown) != 0 {
+		t.Errorf("at the start: told %+v, want %+v; shown %q", got, en, shown)
+	}
+
 	// A computer's controls say nothing of MixMusic's own: the language
-	// reaches for none.
+	// reaches for none, nor does the start.
 	controlsSpeak = false
 	a, _, _ := newCastApp(t, nil)
 	a.opts.Controls = func(func(nowplaying.Request)) (*nowplaying.Controls, error) {
 		t.Error("the language reached for a computer's controls")
 		return nil, nowplaying.ErrUnsupported
 	}
+	a.followLanguage()
 	a.languageChanged()
 }

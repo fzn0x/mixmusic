@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget in the system's colours, from Android 12 on (#1924). -->
+<resources>
+    <color name="widget_card">@android:color/system_accent2_50</color>
+    <color name="widget_text">@android:color/system_neutral1_900</color>
+    <color name="widget_text_second">@android:color/system_neutral2_700</color>
+    <color name="widget_press">#1F000000</color>
+    <dimen name="widget_corner">@android:dimen/system_app_widget_background_radius</dimen>
+</resources>

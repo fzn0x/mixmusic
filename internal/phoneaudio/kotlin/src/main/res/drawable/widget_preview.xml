@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget in the picker of Android 11 and older (#1924), which takes a
+     picture alone: the strip, a line in the place of each text. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="250dp"
+    android:height="64dp"
+    android:viewportWidth="250"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="@color/widget_card"
+        android:pathData="M16,0h218a16,16 0,0 1,16 16v32a16,16 0,0 1,-16 16h-218a16,16 0,0 1,-16 -16v-32a16,16 0,0 1,16 -16z" />
+    <path
+        android:fillColor="@color/widget_text_second"
+        android:pathData="M12,8h40a4,4 0,0 1,4 4v40a4,4 0,0 1,-4 4h-40a4,4 0,0 1,-4 -4v-40a4,4 0,0 1,4 -4z" />
+    <path
+        android:pathData="M70,26h52"
+        android:strokeWidth="6"
+        android:strokeColor="@color/widget_text"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M70,40h34"
+        android:strokeWidth="5"
+        android:strokeColor="@color/widget_text_second"
+        android:strokeLineCap="round" />
+    <group
+        android:translateX="134"
+        android:translateY="20">
+        <path
+            android:pathData="M18.5 5v14l-10-7zM5.5 5v14"
+            android:strokeWidth="1.6"
+            android:strokeColor="@color/widget_text"
+            android:strokeLineCap="square" />
+    </group>
+    <group
+        android:translateX="172"
+        android:translateY="20">
+        <path
+            android:fillColor="@color/widget_text"
+            android:pathData="M7 4.5v15l12.5-7.5z"
+            android:strokeWidth="1.6"
+            android:strokeColor="@color/widget_text" />
+    </group>
+    <group
+        android:translateX="210"
+        android:translateY="20">
+        <path
+            android:pathData="M5.5 5v14l10-7zM18.5 5v14"
+            android:strokeWidth="1.6"
+            android:strokeColor="@color/widget_text"
+            android:strokeLineCap="square" />
+    </group>
+</vector>

@@ -11,8 +11,10 @@ import (
 
 // TestSpotifyLosslessHint tells under Spotify tracks' setting how Spotify's
 // lossless audio plays in each way they play, with the steps that turn it
-// on, and the search of the settings finds it.
+// on, and the search of the settings finds it. Where Spotify Soloist runs,
+// the hint of the other ways names it, which plays it too (#1951).
 func TestSpotifyLosslessHint(t *testing.T) {
+	here := app.SoloistRunsHere()
 	s := newTestShell(t)
 	tt := testerOf(t, s, 1280, 1800)
 	for _, mode := range []settings.SpotifyPlayback{settings.SpotifyPlaybackHere, settings.SpotifyPlaybackConnect, settings.SpotifyPlaybackMatch} {
@@ -23,12 +25,17 @@ func TestSpotifyLosslessHint(t *testing.T) {
 		}
 		s.refresh()
 		show(s, tt, "/settings/playback")
-		hint := spotifyLossless(mode)
+		hint := spotifyLossless(mode, here)
 		if !tt.HasText(hint) {
 			t.Errorf("%s: Settings › Playback doesn't tell %q: %q", mode, hint, tt.Texts())
 		}
-		if connect := strings.Contains(hint, "plays only with On Spotify Connect"); connect == (mode == settings.SpotifyPlaybackConnect) {
+		onlyConnect := strings.Contains(hint, "plays only with On Spotify Connect")
+		soloist := strings.Contains(hint, "In MixMusic, through Spotify Soloist, and On Spotify Connect")
+		switch {
+		case mode == settings.SpotifyPlaybackConnect && (onlyConnect || soloist):
 			t.Errorf("%s: the hint %q", mode, hint)
+		case mode != settings.SpotifyPlaybackConnect && (onlyConnect == here || soloist != here):
+			t.Errorf("%s, Soloist here %v: the hint %q", mode, here, hint)
 		}
 		if !strings.Contains(hint, "Settings and privacy › Media quality › Lossless") || !strings.Contains(hint, "Change quality settings › Lossless") {
 			t.Errorf("%s: the hint doesn't tell how to turn Lossless on: %q", mode, hint)
@@ -46,7 +53,7 @@ func TestSpotifyLosslessHint(t *testing.T) {
 		}
 		s.refresh()
 		show(s, tt, "/settings/playback")
-		if tt.HasText(spotifyLossless(settings.SpotifyPlaybackMatch)) || tt.HasText(spotifyLossless(settings.SpotifyPlaybackConnect)) {
+		if tt.HasText(spotifyLossless(settings.SpotifyPlaybackMatch, here)) || tt.HasText(spotifyLossless(settings.SpotifyPlaybackConnect, here)) {
 			t.Errorf("through Soloist, a lossless hint shows: %q", tt.Texts())
 		}
 		st.SpotifyPlayback = settings.SpotifyPlaybackMatch
@@ -56,7 +63,11 @@ func TestSpotifyLosslessHint(t *testing.T) {
 		s.refresh()
 	}
 	show(s, tt, "/settings?q=lossless")
-	until(t, s, tt, "the search", func() bool { return tt.HasText(spotifyLossless(settings.SpotifyPlaybackMatch)) })
+	until(t, s, tt, "the search", func() bool { return tt.HasText(spotifyLossless(settings.SpotifyPlaybackMatch, here)) })
+	// Where Soloist doesn't run, as on a phone, the hint names it not.
+	if hint := spotifyLossless(settings.SpotifyPlaybackMatch, false); hint != locales.PlaybackLosslessOther() {
+		t.Errorf("without Soloist: %q", hint)
+	}
 }
 
 // TestPhoneSpotifyPlaybackChoices offers a phone two ways for Spotify

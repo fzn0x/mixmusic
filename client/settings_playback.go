@@ -118,17 +118,21 @@ func (s *shell) spotifyTrackSettings() {
 		// A web session plays no lossless audio: Spotify plays nothing to it.
 		// Soloist plays it, with steps of its own (#1630).
 		if (!sp.WebSession || sp.Streaming) && s.set.SpotifyPlayback != settings.SpotifyPlaybackSoloist {
-			s.hint(spotifyLossless(s.set.SpotifyPlayback))
+			s.hint(spotifyLossless(s.set.SpotifyPlayback, app.SoloistRunsHere()))
 		}
 	})
 }
 
 // spotifyLossless tells how Spotify's lossless audio plays with the way
-// Spotify tracks play, mode: Spotify streams it to its own apps and some
-// Connect devices alone, so only On Spotify Connect plays it.
-func spotifyLossless(mode settings.SpotifyPlayback) string {
-	if mode == settings.SpotifyPlaybackConnect {
+// Spotify tracks play, mode: Spotify streams it to its own apps, Soloist
+// and some Connect devices alone, so only On Spotify Connect plays it, and
+// In MixMusic through Soloist where it runs, soloist (#1951).
+func spotifyLossless(mode settings.SpotifyPlayback, soloist bool) string {
+	switch {
+	case mode == settings.SpotifyPlaybackConnect:
 		return locales.PlaybackLosslessConnect()
+	case soloist:
+		return locales.PlaybackLosslessSoloist()
 	}
 	return locales.PlaybackLosslessOther()
 }

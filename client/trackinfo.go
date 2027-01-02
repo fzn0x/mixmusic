@@ -247,8 +247,13 @@ func trackFacts(t media.Track, info app.TrackInfo) []infoRow {
 		if info.Plays == app.PlaysConnect {
 			where = locales.TrackInfoPlaysConnect()
 		}
+		quality := locales.TrackInfoQualitySpotify()
+		if info.Heard.Tier != "" {
+			// As Spotify Soloist tells it (#1951).
+			quality = app.QualityOf(info).Long()
+		}
 		rows = append(rows, infoRow{locales.TrackInfoPlays(), where, false},
-			infoRow{locales.PlaybackQuality(), locales.TrackInfoQualitySpotify(), false})
+			infoRow{locales.PlaybackQuality(), quality, false})
 		if t.DurationMs > 0 {
 			rows = append(rows, infoRow{locales.TrackInfoLength(), clockLength(ms(t.DurationMs)), false})
 		}

@@ -292,9 +292,9 @@ func (s *shell) qualityChoices() {
 	// Not the choice made, nor what it brings: made again for them, the radio
 	// buttons would lose the focus.
 	type shown struct {
-		kind             string
-		metered, high    bool
-		connect, playing bool
+		kind                      string
+		metered, high             bool
+		connect, soloist, playing bool
 	}
 	s.qualityPart(locales.PlaybackQuality(), func() {
 		ui.DynamicOn(func() shown {
@@ -306,6 +306,7 @@ func (s *shell) qualityChoices() {
 			}
 			n.playing = true
 			n.connect = s.spotifyPlaysOf(set) == settings.SpotifyPlaybackConnect
+			n.soloist = s.spotifyPlaysOf(set) == settings.SpotifyPlaybackSoloist
 			if src := st.Source; src != nil {
 				n.connect = src.Mode == player.ModeConnect
 			}
@@ -318,9 +319,12 @@ func (s *shell) qualityChoices() {
 				s.qualityLine(locales.QualitySheetFile())
 				return
 			case choicesSpotify:
-				if n.connect {
+				switch {
+				case n.connect:
 					s.qualityLine(locales.QualitySheetConnect())
-				} else {
+				case n.soloist:
+					s.qualityLine(locales.QualitySheetSoloist())
+				default:
 					s.qualityLine(locales.TrackInfoQualitySpotify())
 				}
 				return

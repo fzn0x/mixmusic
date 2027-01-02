@@ -567,7 +567,10 @@
   in the builds that have it, Android's and iOS's, with the rows in
   Settings › Accounts, iOS's once a Discord account is linked; other phone
   builds, and the TV's, show no Discord row
-  ([phones](phones.md)). The badges of
+  ([phones](phones.md)). The SDK counts a text's 128 characters in bytes
+  of UTF-8 and refuses the whole activity for a longer one, where a
+  computer's Discord counts UTF-16: `Activity.Fitted` cuts for the SDK, so
+  a Chinese title shows about 41 characters there. The badges of
   the services and of a pause are `brand/discord`'s PNGs, drawn by
   `tools/discordbadges`, which Discord reads from GitHub by their
   addresses, whatever the application. The services' are their icons, the

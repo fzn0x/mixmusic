@@ -14770,10 +14770,6 @@
     }
   },
   "playbackSignedInSpotify": "Signed in to Spotify",
-  "playbackSoloistSetUp": "Install Spotify Soloist and give its key under Tools, below, for Spotify tracks to play on it. Until then they play from YouTube Music.",
-  "@playbackSoloistSetUp": {
-    "description": "A hint under Settings › Playback › Spotify tracks, while In MixMusic, through Spotify Soloist is chosen but Soloist isn't installed or has no key."
-  },
   "playbackSound": "Sound",
   "playbackSpotifyHere": "MixMusic plays them itself, at Spotify's own quality, and shows among your Spotify devices. Needs Spotify Premium, and no Spotify app.",
   "playbackSpotifyNoWebKit": "This computer's webview, WebKitGTK, can't play Spotify's protected audio, so MixMusic can't play Spotify itself.",
@@ -20377,6 +20373,10 @@
   "soloistSetUpFirst": "Spotify Soloist isn't set up: install it and give its key under Settings › Playback › Tools",
   "@soloistSetUpFirst": {
     "description": "An error as a Spotify track was to play on Spotify Soloist, which isn't installed or has no key. The track then plays from YouTube Music."
+  },
+  "soloistSetUpHint": "Install Spotify Soloist and give its key under Tools, below, for Spotify tracks to play on it. Until then they play from YouTube Music.",
+  "@soloistSetUpHint": {
+    "description": "A hint under Settings › Playback › Spotify tracks, while In MixMusic, through Spotify Soloist is chosen but Soloist isn't installed or has no key."
   },
   "soloistSignedIn": "Signed in from a Spotify app, once. Spotify tracks play here.",
   "@soloistSignedIn": {

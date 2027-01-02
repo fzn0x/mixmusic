@@ -76,8 +76,8 @@ func (s *shell) spotifyTrackSettings() {
 		soloistReady := func() bool { st := soloistStatus(s); return st.Installed && st.Key }
 		switch {
 		case s.set.SpotifyPlayback == settings.SpotifyPlaybackSoloist && app.SoloistRunsHere() && !soloistReady():
-			s.found("", locales.PlaybackSoloistSetUp(), func() {
-				s.hint(locales.PlaybackSoloistSetUp())
+			s.found("", locales.SoloistSetUpHint(), func() {
+				s.hint(locales.SoloistSetUpHint())
 			})
 		case !signedIn:
 			s.found("", locales.PlaybackSignInSpotify(locales.SettingsTabAccounts()), func() {

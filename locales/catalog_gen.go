@@ -52441,26 +52441,6 @@ func (msgs Messages) PlaybackSignedInSpotify() string {
 	return Catalog.Format(msgs.locale, "playbackSignedInSpotify", nil)
 }
 
-// PlaybackSoloistSetUp says "Install Spotify Soloist and give its key under Tools, below, for Spotify tracks to play on it. Until then they play f…"
-// in the language the app shows.
-//
-// A hint under Settings › Playback › Spotify tracks, while In MixMusic,
-// through Spotify Soloist is chosen but Soloist isn't installed or has no
-// key.
-func PlaybackSoloistSetUp() string {
-	return Catalog.Say("playbackSoloistSetUp", nil)
-}
-
-// PlaybackSoloistSetUp says "Install Spotify Soloist and give its key under Tools, below, for Spotify tracks to play on it. Until then they play f…"
-// in the language of msgs.
-//
-// A hint under Settings › Playback › Spotify tracks, while In MixMusic,
-// through Spotify Soloist is chosen but Soloist isn't installed or has no
-// key.
-func (msgs Messages) PlaybackSoloistSetUp() string {
-	return Catalog.Format(msgs.locale, "playbackSoloistSetUp", nil)
-}
-
 // PlaybackSound says "Sound"
 // in the language the app shows.
 func PlaybackSound() string {
@@ -69575,6 +69555,26 @@ func SoloistSetUpFirst() string {
 // installed or has no key. The track then plays from YouTube Music.
 func (msgs Messages) SoloistSetUpFirst() string {
 	return Catalog.Format(msgs.locale, "soloistSetUpFirst", nil)
+}
+
+// SoloistSetUpHint says "Install Spotify Soloist and give its key under Tools, below, for Spotify tracks to play on it. Until then they play f…"
+// in the language the app shows.
+//
+// A hint under Settings › Playback › Spotify tracks, while In MixMusic,
+// through Spotify Soloist is chosen but Soloist isn't installed or has no
+// key.
+func SoloistSetUpHint() string {
+	return Catalog.Say("soloistSetUpHint", nil)
+}
+
+// SoloistSetUpHint says "Install Spotify Soloist and give its key under Tools, below, for Spotify tracks to play on it. Until then they play f…"
+// in the language of msgs.
+//
+// A hint under Settings › Playback › Spotify tracks, while In MixMusic,
+// through Spotify Soloist is chosen but Soloist isn't installed or has no
+// key.
+func (msgs Messages) SoloistSetUpHint() string {
+	return Catalog.Format(msgs.locale, "soloistSetUpHint", nil)
 }
 
 // SoloistSignedIn says "Signed in from a Spotify app, once. Spotify tracks play here."

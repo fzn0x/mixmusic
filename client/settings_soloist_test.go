@@ -243,20 +243,20 @@ func TestSoloistSpotifyChoice(t *testing.T) {
 	s.setPref(func(st *settings.Settings) { st.SpotifyOn, st.SpotifyPlayback = true, settings.SpotifyPlaybackMatch })
 	show(s, tt, "/settings/playback")
 	through := s.lk.words(locales.PlaybackThroughSoloist())
-	if !tt.HasText(locales.PlaybackThroughSoloistDesc()) || tt.HasText(locales.PlaybackSoloistSetUp()) {
+	if !tt.HasText(locales.PlaybackThroughSoloistDesc()) || tt.HasText(locales.SoloistSetUpHint()) {
 		t.Fatalf("Settings › Playback: %q", tt.Texts())
 	}
 	clickRole(t, s, tt, ui.RoleRadio, through)
 	until(t, s, tt, "the choice saved", func() bool {
 		return s.svc.Preferences.Get().SpotifyPlayback == settings.SpotifyPlaybackSoloist
 	})
-	until(t, s, tt, "the hint to set it up", func() bool { return tt.HasText(locales.PlaybackSoloistSetUp()) })
+	until(t, s, tt, "the hint to set it up", func() bool { return tt.HasText(locales.SoloistSetUpHint()) })
 	s.update(func() {
 		build = soloist.Status{Supported: true, Installed: true, Version: "2.1.1.14", Expires: time.Now().Add(80 * 24 * time.Hour)}
 	})
 	s.touch()
 	tt.Frame()
-	if key := soloistStatus(s).Key; tt.HasText(locales.PlaybackSoloistSetUp()) == key {
+	if key := soloistStatus(s).Key; tt.HasText(locales.SoloistSetUpHint()) == key {
 		t.Errorf("installed, with a key %v: %q", key, tt.Texts())
 	}
 }

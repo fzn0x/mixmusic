@@ -179,15 +179,32 @@ func TestServerPlexKeeps(t *testing.T) {
 		t.Fatal(err)
 	}
 	c, err := a.server.store.Load()
-	if err != nil || c.MachineID != plextest.MachineID || !c.Owned || len(c.Connections) != 2 {
-		t.Fatalf("kept %+v, %v", c, err)
+	if err != nil || c.MachineID != plextest.MachineID || !c.Owned || len(a.plexAddresses(c.MachineID)) != 2 {
+		t.Fatalf("kept %+v, addresses %+v, %v", c, a.plexAddresses(c.MachineID), err)
 	}
-	a.plexMoved(plextest.MachineID, "https://10-0-0-2.x.plex.direct:32400")
-	if c, _ := a.server.store.Load(); c.Server != "https://10-0-0-2.x.plex.direct:32400" {
-		t.Errorf("the new address isn't kept: %q", c.Server)
+	if kept := string(keep.kept[serverSecret]); strings.Contains(kept, "connections") {
+		t.Errorf("the credential store keeps the addresses: %s", kept)
 	}
+	// The address kept stops answering: the next call reaches the server
+	// at another of its addresses, which the sign-in keeps then.
 	moved := c
-	moved.Server = "https://elsewhere.example:32400"
+	moved.Server = "http://127.0.0.1:1"
+	if err := a.server.store.Save(moved); err != nil {
+		t.Fatal(err)
+	}
+	a.startServer(moved)
+	if al, err := (&Catalog{a}).Album(ctx, "srv:201"); err != nil || len(al.Tracks) != 2 {
+		t.Fatalf("Album at a dead address = %+v, %v", al, err)
+	}
+	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(5 * time.Millisecond) {
+		if now, _ := a.server.store.Load(); now.Server == srv.URL {
+			break
+		}
+		if time.Now().After(deadline) {
+			now, _ := a.server.store.Load()
+			t.Fatalf("the new address isn't kept: %q", now.Server)
+		}
+	}
 	if c.identity() != moved.identity() {
 		t.Error("the offline cache names the server's tracks by its address")
 	}

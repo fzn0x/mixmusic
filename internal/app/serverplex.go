@@ -9,7 +9,9 @@ package app
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"io/fs"
 	"log"
 	"net/http"
 	"os"
@@ -31,6 +33,11 @@ const plexLink = "https://plex.tv/link"
 // to Plex, which plex.tv lists it by among the account's devices: made
 // once, as Plex asks, and kept past a sign-out. It's no secret.
 const plexIDFile = "plex-client-id"
+
+// plexAddressesFile is the file of the data folder that keeps the
+// addresses of the Plex server signed in to, which plex.tv listed: no
+// secret, and more than the credential store keeps.
+const plexAddressesFile = "plex-addresses.json"
 
 // plexState is a sign-in to Plex under way, which a.mu guards: the ID of
 // this install (plexIDFile), and once the code was typed and the account
@@ -65,13 +72,19 @@ func (a *App) plexIdentity() plex.Identity {
 	defer a.mu.Unlock()
 	if a.server.plex.clientID == "" {
 		path := filepath.Join(a.opts.DataDir, plexIDFile)
-		if data, err := os.ReadFile(path); err == nil && len(strings.TrimSpace(string(data))) >= 16 {
+		data, err := os.ReadFile(path)
+		switch {
+		case err == nil && len(strings.TrimSpace(string(data))) >= 16:
 			a.server.plex.clientID = strings.TrimSpace(string(data))
-		} else {
+		case err == nil || errors.Is(err, fs.ErrNotExist):
 			a.server.plex.clientID = plex.NewClientID()
 			if err := os.WriteFile(path, []byte(a.server.plex.clientID+"\n"), 0o600); err != nil {
 				log.Printf("mixmusic: keeping the ID of this install to Plex: %v", err)
 			}
+		default:
+			// A file that can't be read now stays: an ID of this run alone.
+			log.Printf("mixmusic: reading the ID of this install to Plex: %v", err)
+			a.server.plex.clientID = plex.NewClientID()
 		}
 	}
 	return plex.Identity{ClientID: a.server.plex.clientID, Version: a.opts.Version}
@@ -103,24 +116,85 @@ func (a *App) plexClient(c serverCredentials, api *http.Client) *plex.Client {
 	if id.ClientID == "" {
 		id = a.plexIdentity()
 	}
-	client := plex.New(plex.Credentials{Server: c.Server, Token: c.Token, Identity: id, MachineID: c.MachineID, Owned: c.Owned,
-		Connections: c.Connections, Plain: a.plexPlain}, api)
+	conns := c.Connections
+	if conns == nil && c.MachineID != "" {
+		conns = a.plexAddresses(c.MachineID)
+	}
+	creds := plex.Credentials{Server: c.Server, Token: c.Token, Identity: id, MachineID: c.MachineID, Owned: c.Owned,
+		Connections: conns, Plain: a.plexPlain}
 	if c.MachineID != "" {
-		client.OnMove(func(server string) { go a.plexMoved(c.MachineID, server) })
+		// plex.tv lists the server's addresses now, with its token: the
+		// account's for a server the user owns.
+		creds.Refresh = func(ctx context.Context) ([]plex.Connection, error) {
+			servers, err := a.plexAccount(c.Token).Servers(ctx)
+			if err != nil {
+				return nil, err
+			}
+			for _, r := range servers {
+				if r.ClientID == c.MachineID {
+					return r.Connections, nil
+				}
+			}
+			return nil, plex.ErrUnreachable
+		}
+	}
+	client := plex.New(creds, api)
+	if c.MachineID != "" {
+		client.OnMove(func(server string, conns []plex.Connection) { go a.plexMoved(client, server, conns) })
 	}
 	return client
 }
 
-// plexMoved keeps server as the address of the Plex server of id, which
-// its client reached anew.
-func (a *App) plexMoved(id, server string) {
+// plexMoved keeps server as the address of the Plex server its client
+// reached anew, and conns as its addresses: while that client is still
+// the connection's, as no sign-out nor another sign-in came meanwhile.
+func (a *App) plexMoved(client *plex.Client, server string, conns []plex.Connection) {
+	a.server.saving.Lock()
+	defer a.server.saving.Unlock()
+	if conn := a.serverConnection(); conn == nil || conn.src != musicServer(client) {
+		return
+	}
 	c, err := a.server.store.Load()
-	if err != nil || c.Kind != ServerPlex || c.MachineID != id || c.Server == server {
+	if err != nil || c.Kind != ServerPlex {
+		return
+	}
+	a.keepPlexAddresses(c.MachineID, conns)
+	if c.Server == server {
 		return
 	}
 	c.Server = server
 	if err := a.server.store.Save(c); err != nil {
 		log.Printf("mixmusic: keeping the Plex server's new address: %v", err)
+	}
+}
+
+// plexAddresses returns the addresses kept of the Plex server of id.
+func (a *App) plexAddresses(id string) []plex.Connection {
+	data, err := os.ReadFile(filepath.Join(a.opts.DataDir, plexAddressesFile))
+	if err != nil {
+		return nil
+	}
+	var kept struct {
+		MachineID   string            `json:"machineId"`
+		Connections []plex.Connection `json:"connections"`
+	}
+	if json.Unmarshal(data, &kept) != nil || kept.MachineID != id {
+		return nil
+	}
+	return kept.Connections
+}
+
+// keepPlexAddresses keeps conns as the addresses of the Plex server of id.
+func (a *App) keepPlexAddresses(id string, conns []plex.Connection) {
+	data, err := json.Marshal(struct {
+		MachineID   string            `json:"machineId"`
+		Connections []plex.Connection `json:"connections"`
+	}{id, conns})
+	if err == nil {
+		err = os.WriteFile(filepath.Join(a.opts.DataDir, plexAddressesFile), data, 0o600)
+	}
+	if err != nil {
+		log.Printf("mixmusic: keeping the Plex server's addresses: %v", err)
 	}
 }
 
@@ -248,10 +322,14 @@ func (s *Accounts) plexSignIn(ctx context.Context, user string, r plex.Resource,
 	if c.User == "" {
 		c.User = c.Name
 	}
+	a.server.saving.Lock()
 	if err := a.server.store.Save(c); err != nil {
+		a.server.saving.Unlock()
 		return AccountsStatus{}, err
 	}
+	a.keepPlexAddresses(c.MachineID, c.Connections)
 	a.startServer(c)
+	a.server.saving.Unlock()
 	notify()
 	return a.accountsStatus(ctx), nil
 }

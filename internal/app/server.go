@@ -73,12 +73,13 @@ type serverCredentials struct {
 	DeviceID string `json:"deviceId,omitempty"`
 	// Name names the server, as it tells it: "Navidrome".
 	Name string `json:"name,omitempty"`
-	// MachineID, Owned and Connections are a Plex server's as plex.tv
-	// listed them: its ID, whether the user owns it, and its addresses,
-	// which its client reaches again when the one kept stops answering.
+	// MachineID and Owned are a Plex server's as plex.tv listed it: its
+	// ID, and whether the user owns it. Its addresses, which its client
+	// reaches again when the one kept stops answering, are kept beside,
+	// in plexAddressesFile: the credential store keeps little.
 	MachineID   string            `json:"machineId,omitempty"`
 	Owned       bool              `json:"owned,omitempty"`
-	Connections []plex.Connection `json:"connections,omitempty"`
+	Connections []plex.Connection `json:"-"`
 }
 
 // host is the host of the server, as the windows name it.
@@ -130,6 +131,9 @@ type serverState struct {
 	version atomic.Uint64
 	// plex is a sign-in to Plex under way (serverplex.go).
 	plex plexState
+	// saving holds a change of the sign-in kept whole: a sign-in, a
+	// sign-out, a Plex server's new address.
+	saving sync.Mutex
 }
 
 // serverConn is the connection to the user's music server: its client,
@@ -469,6 +473,8 @@ func (s *Accounts) ServerLogin(ctx context.Context, address, user, secret string
 // ServerLogout signs out of the user's music server: the sign-in leaves
 // the credential store, and the plays waiting for it go.
 func (s *Accounts) ServerLogout(ctx context.Context) (AccountsStatus, error) {
+	s.a.server.saving.Lock()
+	defer s.a.server.saving.Unlock()
 	s.a.mu.Lock()
 	c := s.a.server.conn
 	s.a.server.conn = nil
@@ -482,8 +488,10 @@ func (s *Accounts) ServerLogout(ctx context.Context) (AccountsStatus, error) {
 		}
 	}
 	err := s.a.server.store.Clear()
-	if rmErr := os.Remove(filepath.Join(s.a.opts.DataDir, serverQueueFile)); rmErr != nil && !errors.Is(rmErr, os.ErrNotExist) {
-		err = errors.Join(err, rmErr)
+	for _, f := range []string{serverQueueFile, plexAddressesFile} {
+		if rmErr := os.Remove(filepath.Join(s.a.opts.DataDir, f)); rmErr != nil && !errors.Is(rmErr, os.ErrNotExist) {
+			err = errors.Join(err, rmErr)
+		}
 	}
 	notify()
 	return s.a.accountsStatus(ctx), err

@@ -317,6 +317,15 @@ without opening the page.
 - **It tells, rather than being asked.** Each change of the track or of
   whether it plays calls `Player.HereChanged`, and `State` answers from the
   state kept: asking costs nothing.
+- **Its quality.** Soloist's snapshots tell the audio it plays
+  (`audio_quality`: its tier, and a lossless source's bits). The track that
+  plays has it as `TrackInfo.Heard` (`App.spotifyHeard`, `heardOf`), which
+  the quality of what plays hangs on too (`playsAs.heard`), so the badge,
+  Track info and the quality sheet tell what Soloist reports, never what was
+  chosen. `follow` has it worked out again as soon as Soloist tells another
+  (`soloistHeardChanged`), not at the player's next look, a second on, and a
+  `track_changed` to another track forgets the last one's until the snapshot
+  after it (#1951).
 - **Its sign-in.** Each start, Soloist tells it has no account while it
   signs in again with the one it keeps, 0.5 to 4 seconds on a home
   network. A track waits for it, up to 10 seconds from Soloist's start

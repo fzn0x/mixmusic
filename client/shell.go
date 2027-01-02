@@ -121,6 +121,7 @@ func (s *shell) windowDialogs() {
 	s.saveLookDialog()
 	s.failureDialog()
 	s.remoteCodeDialog()
+	s.plexCodeDialog()
 	s.remoteSignInDialog()
 	s.phoneDialogs()
 	if onPhone {

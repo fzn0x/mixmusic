@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/audio"
+	"github.com/fzn0x/mixmusic/internal/soloist"
 )
 
 // TestAudioQualityWords tells every kind of audio in a few words, and in
@@ -76,6 +77,10 @@ func TestAudioQualityWords(t *testing.T) {
 			FromSpotify, "Spotify", "Spotify tells MixMusic nothing of its audio"},
 		{"a Spotify device", TrackInfo{Plays: PlaysConnect},
 			FromSpotify, "Spotify", "Spotify tells MixMusic nothing of its audio"},
+		{"Spotify Soloist, lossless", TrackInfo{Plays: PlaysSpotify, Heard: SpotifyHeard{Tier: TierLossless, BitDepth: 24}},
+			FromSpotify, "Lossless", "Lossless, 24-bit"},
+		{"Spotify Soloist, high", TrackInfo{Plays: PlaysSpotify, Heard: SpotifyHeard{Tier: TierHigh}},
+			FromSpotify, "High", "High"},
 	}
 	for _, c := range cases {
 		q := QualityOf(c.info)
@@ -89,12 +94,39 @@ func TestAudioQualityWords(t *testing.T) {
 		short, long string
 	}{
 		{"a cast device", AudioQuality{Device: "Kitchen"}, "On Kitchen", "Kitchen chooses the quality"},
+		{"Low, of Spotify", AudioQuality{From: FromSpotify, Tier: TierLow}, "Low", "Low"},
+		{"Normal, of Spotify", AudioQuality{From: FromSpotify, Tier: TierNormal}, "Normal", "Normal"},
 		{"High, of Spotify", AudioQuality{From: FromSpotify, Tier: TierHigh}, "High", "High"},
 		{"Very high, of Spotify", AudioQuality{From: FromSpotify, Tier: TierVeryHigh}, "Very high", "Very high"},
 		{"Lossless, of Spotify", AudioQuality{From: FromSpotify, Tier: TierLossless, BitDepth: 24}, "Lossless", "Lossless, 24-bit"},
 	} {
 		if c.q.Short() != c.short || c.q.Long() != c.long {
 			t.Errorf("%s: %q, %q, want %q, %q", c.name, c.q.Short(), c.q.Long(), c.short, c.long)
+		}
+	}
+}
+
+// TestHeardOf reads the tier Spotify Soloist names, and the bits of a
+// lossless source alone: a tier it names that MixMusic doesn't know, or
+// "unknown", tells nothing (#1951).
+func TestHeardOf(t *testing.T) {
+	for _, c := range []struct {
+		quality string
+		bits    int
+		want    SpotifyHeard
+	}{
+		{"low", 0, SpotifyHeard{Tier: TierLow}},
+		{"normal", 0, SpotifyHeard{Tier: TierNormal}},
+		{"high", 16, SpotifyHeard{Tier: TierHigh}},
+		{"very_high", 0, SpotifyHeard{Tier: TierVeryHigh}},
+		{"lossless", 24, SpotifyHeard{Tier: TierLossless, BitDepth: 24}},
+		{"lossless", 0, SpotifyHeard{Tier: TierLossless}},
+		{"unknown", 16, SpotifyHeard{}},
+		{"", 0, SpotifyHeard{}},
+		{"hifi", 24, SpotifyHeard{}},
+	} {
+		if got := heardOf(soloist.State{Quality: c.quality, BitDepth: c.bits}); got != c.want {
+			t.Errorf("%q, %d bits: %+v, want %+v", c.quality, c.bits, got, c.want)
 		}
 	}
 }

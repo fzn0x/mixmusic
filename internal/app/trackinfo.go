@@ -56,9 +56,11 @@ const (
 // TrackInfo is what MixMusic knows of a track, and of how it plays.
 type TrackInfo struct {
 	// Plays is what plays it: Spotify's tracks play in Spotify's own
-	// player while the settings ask for it, which tells MixMusic nothing
-	// of their audio, and the rest in MixMusic's engine.
+	// player while the settings ask for it, and the rest in MixMusic's
+	// engine. Heard is what Spotify's player tells of the audio of the
+	// track it plays: Soloist tells its tier, the web player nothing.
 	Plays TrackPlays
+	Heard SpotifyHeard
 	// Playing is set for the track that plays.
 	Playing bool
 	// Recording is the track of YouTube Music that plays for a Spotify
@@ -251,6 +253,9 @@ func (a *App) trackInfo(ctx context.Context, t media.Track, now *player.Source, 
 	}
 	if plays, ok := spotifyPlayer(t, a.sessionSettings(st), now); ok {
 		info.Plays = plays
+		if now != nil && plays == PlaysSpotify {
+			info.Heard = a.spotifyHeard()
+		}
 		return info, nil
 	}
 	rec, video := recordingOf(a, t, now)

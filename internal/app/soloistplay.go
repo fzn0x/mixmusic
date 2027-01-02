@@ -23,6 +23,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/soloist"
 	"github.com/fzn0x/mixmusic/internal/spotify"
 	"github.com/fzn0x/mixmusic/internal/volume"
@@ -464,6 +465,10 @@ func (s *soloistPlay) follow(c *soloist.Client) {
 				p.HereChanged()
 			}
 		}
+		if heardOf(st) != heardOf(was) {
+			// Chosen in a Spotify app, as the listener turns Lossless on.
+			soloistHeardChanged(s.a)
+		}
 		switch {
 		case standsStill(st) && !standing:
 			still.Reset(soloistStill)
@@ -532,6 +537,29 @@ var soloistHereFailed = func(a *App, why error) {
 	if p := a.goPlayer.Load(); p != nil {
 		p.HereFailed(why)
 	}
+}
+
+// soloistHeardChanged has the quality of what plays worked out again as soon
+// as Soloist tells another, rather than at the player's next look at it, a
+// second on: a variable for tests.
+var soloistHeardChanged = func(a *App) {
+	if p := a.goPlayer.Load(); p != nil {
+		a.qualityMayChange(p)
+	}
+}
+
+// spotifyHeard is what Spotify's own player tells of the audio it plays, as
+// the settings have Spotify tracks play: Soloist tells its tier; the web
+// player, and Soloist while no connection to it is open, nothing.
+func (a *App) spotifyHeard() SpotifyHeard {
+	if a.spotifyPlays(a.settings.Get()) != settings.SpotifyPlaybackSoloist {
+		return SpotifyHeard{}
+	}
+	c := a.soloistPlay.open()
+	if c == nil {
+		return SpotifyHeard{}
+	}
+	return heardOf(c.State())
 }
 
 // open returns the connection to Soloist if there is one, without starting

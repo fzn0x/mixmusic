@@ -154,8 +154,9 @@ func TestHerePageRestsWhilePlayingNothing(t *testing.T) {
 	if page.left != 1 || page.suspends != 1 {
 		t.Fatalf("asleep, the player left the devices %d times and the page was suspended %d times, want 1 and 1", page.left, page.suspends)
 	}
-	if got := c.due(); got != 0 {
-		t.Fatalf("a sleeping page has a rest due after %v", got)
+	// Asleep, its window closes later (#1952), unless a track comes.
+	if got := c.due(); got != hereCloseAfter {
+		t.Fatalf("a sleeping page's window closes after %v, want %v", got, hereCloseAfter)
 	}
 	if r.use(page, useCommand) {
 		t.Error("a command found the sleeping page there to use")
@@ -388,5 +389,56 @@ func TestHerePageRestsOnlyOnWindows(t *testing.T) {
 	}
 	if c.due() != 0 {
 		t.Fatal("a rest is due where pages don't rest")
+	}
+}
+
+// TestHerePageWindowCloses closes the window of a page asleep for
+// hereCloseAfter, with all its WebView2 (#1952); a play meanwhile keeps it,
+// and a page that never fell asleep isn't closed.
+func TestHerePageWindowCloses(t *testing.T) {
+	r, c := newRest(t)
+	closed := make(chan struct{}, 2)
+	r.closes(func() { closed <- struct{}{} })
+	page := &restFake{}
+	r.use(page, usePlay)
+	c.fire(t) // its memory lowered
+	c.fire(t) // asleep
+	if got := c.fire(t); got != hereCloseAfter {
+		t.Fatalf("the close was due after %v, want %v", got, hereCloseAfter)
+	}
+	select {
+	case <-closed:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the window of the page asleep didn't close")
+	}
+	if got := c.due(); got != 0 {
+		t.Errorf("a rest is due after %v once the window closed", got)
+	}
+
+	// A play before the close keeps the window, and rests its page anew.
+	r2, c2 := newRest(t)
+	r2.closes(func() { closed <- struct{}{} })
+	page2 := &restFake{}
+	r2.use(page2, usePlay)
+	c2.fire(t)
+	c2.fire(t)
+	r2.use(page2, usePlay)
+	if got := c2.due(); got != hereLowAfter {
+		t.Fatalf("after a play, the next rest is due after %v, want %v", got, hereLowAfter)
+	}
+	// A page that can't sleep stays, its window too.
+	r3, c3 := newRest(t)
+	r3.closes(func() { closed <- struct{}{} })
+	page3 := &restFake{suspendErr: errors.ErrUnsupported}
+	r3.use(page3, usePlay)
+	c3.fire(t)
+	c3.fire(t)
+	if got := c3.due(); got != 0 {
+		t.Errorf("a page that can't sleep has a rest due after %v", got)
+	}
+	select {
+	case <-closed:
+		t.Error("a window closed that it shouldn't")
+	case <-time.After(100 * time.Millisecond):
 	}
 }

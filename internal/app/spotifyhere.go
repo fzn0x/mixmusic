@@ -96,8 +96,9 @@ func herePage(goos string) mygo.PageOptions {
 // it in its own page. Tracks play on it through the Web API, as on Spotify
 // Connect, and the player follows it by asking the page. The window opens
 // at the first Spotify track that plays in MixMusic, and closes when the
-// sign-in or the settings change: a WebView2 takes memory, and its page
-// rests while the device plays nothing (spotifyrest.go).
+// sign-in or the settings change, or half an hour after the last Spotify
+// track: a WebView2 takes memory, and its page rests while the device
+// plays nothing (spotifyrest.go).
 type spotifyHere struct {
 	a *App
 
@@ -114,6 +115,7 @@ func (h *spotifyHere) page(ctx context.Context) (*mygo.Page, error) {
 	if err := needWebView(webViewSpotify); err != nil {
 		return nil, err
 	}
+	h.rest.closes(h.close)
 	h.mu.Lock()
 	if h.win == nil {
 		win := mygo.NewWindow(mygo.WindowOptions{

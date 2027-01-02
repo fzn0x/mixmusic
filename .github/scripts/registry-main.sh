@@ -14,30 +14,41 @@
 # this workflow again, which then finds main's list as it writes it.
 #
 # When a commit on main after the run's changes a path the workflow runs
-# for, the add-ons of which are among them, its own run lists them instead
-# (newest.sh's laterChanges). When main moved on without one, the list goes
-# on top of main's newest commit, whose add-ons are the run's. A push that
-# loses a race to another is tried again, up to 5 times.
+# for, the add-ons of which are among them, a run of that commit lists them
+# instead (newest.sh's laterChanges). When main moved on without one, the
+# list goes on top of main's newest commit, whose add-ons are the run's. A
+# push that loses a race to another is tried again, up to 5 times.
 #
+#   DEPLOY_KEY=… bash .github/scripts/registry-main.sh check
 #   DEPLOY_KEY=… bash .github/scripts/registry-main.sh
 #
-# PUSH_URL, a repository a test pushes to instead, takes no key.
+# check, before the files are published, fails when main's list is to
+# change and there is no key: then nothing is published, so that the
+# registry branch never holds files main's list doesn't name, until the key
+# is there and the workflow runs again. PUSH_URL, a repository a test pushes
+# to instead, takes no key.
 set -euo pipefail
 
 list=community/registry-2.json
-if git diff --quiet -- "$list"; then
+# behind tells whether the list, as the tool wrote it in the tree dir, isn't
+# the one committed there: changed, or new.
+behind() { [ -n "$(git -C "$1" status --porcelain -- "$list")" ]; }
+if ! behind .; then
 	echo "main's registry-2.json lists these add-ons already."
+	exit 0
+fi
+url="${PUSH_URL:-}"
+if [ -z "$url" ] && [ -z "${DEPLOY_KEY:-}" ]; then
+	echo "::error::main's registry-2.json doesn't list the add-ons as they are, and there is no REGISTRY_DEPLOY_KEY secret to push it with: nothing is published until there is (CONTRIBUTING, Signing and Homebrew, step 8)."
+	exit 1
+fi
+if [ "${1:-}" = check ]; then
 	exit 0
 fi
 # shellcheck source=newest.sh
 . .github/scripts/newest.sh
 
-url="${PUSH_URL:-}"
 if [ -z "$url" ]; then
-	if [ -z "${DEPLOY_KEY:-}" ]; then
-		echo "::error::main's registry-2.json doesn't list the add-ons as they are, and there is no REGISTRY_DEPLOY_KEY secret to push it with (CONTRIBUTING, Signing and Homebrew, step 8). Until there is, a pull request commits what go run ./tools/registry writes."
-		exit 1
-	fi
 	url="git@github.com:$GITHUB_REPOSITORY.git"
 	key="$RUNNER_TEMP/registry-key"
 	hosts="$RUNNER_TEMP/registry-hosts"
@@ -54,6 +65,7 @@ KEYS
 fi
 
 tree="$RUNNER_TEMP/registry-main"
+pushed=false
 for try in 1 2 3 4 5; do
 	[ "$try" -gt 1 ] && sleep 5
 	if [ -d "$tree" ]; then
@@ -64,21 +76,27 @@ for try in 1 2 3 4 5; do
 	fi
 	head="$(git rev-parse FETCH_HEAD)"
 	if [ "$head" != "$GITHUB_SHA" ] && laterChanges "$head"; then
-		echo "::notice::main moved on to ${head:0:8}, whose run lists the add-ons instead."
+		echo "::notice::main moved on to ${head:0:8}, after commits that change what this workflow runs for: the run of those lists the add-ons instead."
 		exit 0
 	fi
 	git worktree add --quiet --detach "$tree" "$head"
 	cp "$list" "$tree/$list"
-	if git -C "$tree" diff --quiet -- "$list"; then
+	if ! behind "$tree"; then
 		echo "main's registry-2.json lists these add-ons already."
 		exit 0
 	fi
+	git -C "$tree" add -- "$list"
 	git -C "$tree" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-		commit -q -m "chore(community): registry-2.json lists the add-ons of ${GITHUB_SHA::7}" -- "$list"
+		commit -q -m "chore(community): registry-2.json lists the add-ons of ${GITHUB_SHA::7}"
+	pushed=true
 	if git -C "$tree" push --quiet "$url" HEAD:refs/heads/main; then
 		git -C "$tree" show --stat --format="%h %s" HEAD
 		exit 0
 	fi
 done
-echo "::error::Couldn't push registry-2.json to main, 5 times: is REGISTRY_DEPLOY_KEY a deploy key that may write, with deploy keys in the bypass list of main's ruleset? (CONTRIBUTING, Signing and Homebrew, step 8)"
+if [ "$pushed" = false ]; then
+	echo "::error::Couldn't read main, 5 times, to list the add-ons on it."
+else
+	echo "::error::Couldn't push registry-2.json to main, 5 times: is REGISTRY_DEPLOY_KEY a deploy key that may write, with deploy keys in the bypass list of main's ruleset? (CONTRIBUTING, Signing and Homebrew, step 8)"
+fi
 exit 1

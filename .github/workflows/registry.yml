@@ -50,6 +50,14 @@ jobs:
           nix develop --command bash .github/scripts/retry.sh 45 bun install --frozen-lockfile
           nix develop --command bun run build:plugins
           nix develop --command go run ./tools/registry
+      # Without the key that lists them on main, when main's list is to
+      # change, it publishes nothing: the registry branch never holds files
+      # that list doesn't name.
+      - name: The key that lists them on main
+        if: github.ref == 'refs/heads/main'
+        env:
+          DEPLOY_KEY: ${{ secrets.REGISTRY_DEPLOY_KEY }}
+        run: bash .github/scripts/registry-main.sh check
       - name: Stage the files apps download
         run: nix develop --command go run ./tools/registry -publish "$RUNNER_TEMP/addons"
       - name: Publish them to the registry branch

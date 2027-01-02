@@ -51,7 +51,9 @@ password through MixMusic:
    them under **Your Plex server** to pick from, then **sign in**.
    MixMusic reaches the server at the first of the addresses Plex lists
    that answers: on your own network before the internet, Plex's relay
-   last, and over the internet by https alone.
+   last, and over the internet by https alone. Once that one stops
+   answering, as a phone's home address does away from home, MixMusic
+   reaches the server at another, and keeps that one.
 3. With an address typed, as `http://192.168.1.10:32400`, MixMusic signs
    in to that server, once it's one your account reaches. Plain http
    works on your own network alone, as for the other servers.
@@ -137,7 +139,7 @@ What starts playing is sent to the server as now playing, and a play that
 counts as Last.fm counts one, half the track or four minutes, is sent
 once it counts, with the time it started, with or without Last.fm: the
 server keeps its play counts and recently played. Plex marks the song
-played. Plays made while the
+played, without its time. Plays made while the
 server is out of reach wait, as scrobbles do, and go with their times
 once it answers. Settings › Accounts says how many wait.
 
@@ -164,8 +166,12 @@ the queue plays what the cache holds, as it does for every service.
   session on the server.
 - **Plex:** the code's sign-in goes to plex.tv, which gives a token of
   your account. MixMusic asks plex.tv with it, once, for the servers your
-  account reaches and their addresses, and keeps only the server's own
-  token, which goes with each request in a header, never in an address.
+  account reaches and their addresses, and keeps the token plex.tv lists
+  for the server, not the account's: for a server you own it may be the
+  same one. It goes with each request in a header, never in an address,
+  and never to another host a server's answer sends a request on to.
+  Through Plex's relay, the last address MixMusic tries, your requests
+  pass through Plex's servers.
   plex.tv lists this copy of MixMusic in your account's Authorized
   Devices, by an ID it made up, and gets nothing else: what you search,
   open and play goes to your server alone. Signing out forgets the token;

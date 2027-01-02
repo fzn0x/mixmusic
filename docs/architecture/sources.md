@@ -3,7 +3,8 @@
 A source of music beside YouTube Music, Spotify and the music on this
 computer, which MixMusic reaches through its API with a sign-in of its
 own: the user's own music server (#641), Navidrome or another Subsonic
-server, or Jellyfin; SoundCloud (#316) is to take the same way. The
+server, Jellyfin, or Plex (#1925, `internal/plex`); SoundCloud (#316) is
+to take the same way. The
 sources of music plugins add (#918) take it too, as
 [the add-ons' part](addons.md) tells: their items' source is
 `<plugin>.<source>`, which `apiSource` takes as one of these.
@@ -88,8 +89,11 @@ sources of music plugins add (#918) take it too, as
   `ServerTest` and `ServerLogin` read the address, refuse plain http
   outside the local network (`listenbrainz.Local`), try the Subsonic API,
   then Jellyfin, and word what failed: no answer, a refused sign-in, no
-  API keys, not a server. The sign-in, kind, address, user, and password,
-  API key or Jellyfin's token, is a `jsonSecret` in the credential store
+  API keys, not a server. Plex signs in by a code instead
+  (`internal/app/serverplex.go`), and keeps the server's ID and addresses,
+  of which its client reaches another once the one kept stops answering.
+  The sign-in, kind, address, user, and password, API key or Jellyfin's
+  or Plex's token, is a `jsonSecret` in the credential store
   (`music-server`). Its plays go through a `scrobble.Scrobbler` of its
   own (`serverPlays`, the queue in `server-queue.json`), which every play
   feeds beside the scrobbling services and which tells the server only of

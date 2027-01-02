@@ -25,8 +25,8 @@ const (
 	// plays from its files, and sends to no service.
 	SourceFile Source = "file"
 	// SourceServer is the user's own music server, which MixMusic reaches
-	// through its API: Navidrome or another Subsonic server, or Jellyfin
-	// (#641). The native part of an ID is the server's own ID of the item.
+	// through its API: Navidrome or another Subsonic server, Jellyfin, or
+	// Plex (#641, #1925). The native part of an ID is the server's own ID of the item.
 	SourceServer Source = "server"
 )
 

@@ -1,7 +1,8 @@
 // Package sources holds what MixMusic asks of a music source it reaches
 // through an API, with a sign-in of its own, beside YouTube Music, Spotify
 // and the music on the computer: the user's own music server, Navidrome or
-// another Subsonic server, or Jellyfin (#641), and the sources to come, as
+// another Subsonic server, Jellyfin, or Plex (#641, #1925), and the
+// sources to come, as
 // SoundCloud (#316).
 //
 // A source's items carry their source in their IDs (media.ID), so that the

@@ -128,7 +128,7 @@
   "Exclusive mode": "ብቸኛ ሁነታ",
   "MixMusic takes your DAC to itself and plays each track at its own sample rate, with nothing mixed in or converted, so the music reaches it bit for bit.": "MixMusic የእርስዎን DAC ለራሱ ብቻ ይይዛል፣ እያንዳንዱን ትራክም በራሱ የናሙና መጠን ያጫውታል፣ ምንም ሳይቀላቀልበት ወይም ሳይቀየር፣ ስለዚህ ሙዚቃው ቢት በቢት ይደርሰዋል።",
   "Your music server": "የእርስዎ የሙዚቃ ሰርቨር",
-  "The music of your own Navidrome, another Subsonic server or Jellyfin, in the same search and queue as Spotify and YouTube Music. Your likes and plays reach the server too.": "በራስዎ Navidrome፣ በሌላ የSubsonic ሰርቨር ወይም በJellyfin ላይ ያለ ሙዚቃ፣ ከSpotify እና ከYouTube Music ጋር በአንድ ፍለጋና ወረፋ። የወደዷቸውና ያጫወቷቸው ዘፈኖች ወደ ሰርቨሩም ይደርሳሉ።",
+  "The music of your own Navidrome, another Subsonic server, Jellyfin or Plex, in the same search and queue as Spotify and YouTube Music. Your likes and plays reach the server too.": "በራስዎ Navidrome፣ በሌላ የSubsonic ሰርቨር፣ በJellyfin ወይም በPlex ላይ ያለ ሙዚቃ፣ ከSpotify እና ከYouTube Music ጋር በአንድ ፍለጋና ወረፋ። የወደዷቸውና ያጫወቷቸው ዘፈኖች ወደ ሰርቨሩም ይደርሳሉ።",
   "Automix": "አውቶሚክስ",
   "Each song blends into the next on the beat, as a DJ would: the next one starts at the tempo of the one that ends, where it can, the bass changes hands on a beat, and a countdown shows how many beats are left.": "እያንዳንዱ ዘፈን እንደ ዲጄ በምቱ ላይ ወደ ቀጣዩ ይዋሃዳል፦ ሲቻል ቀጣዩ በሚያልቀው ዘፈን ፍጥነት ይጀምራል፣ ቤዙ በአንድ ምት ላይ ይተላለፋል፣ ቆጠራውም ስንት ምቶች እንደቀሩ ያሳያል።",
   "Remote control": "የርቀት ቁጥጥር",

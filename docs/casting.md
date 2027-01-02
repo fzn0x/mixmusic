@@ -72,7 +72,7 @@ rather than play on, and the rooms of
     MP3, FLAC or AAC.
   - **An FCast receiver** plays those of the formats it lists.
 - **Songs on [your music server](music-server.md)**, Navidrome or another
-  Subsonic server, or Jellyfin, with their cover, at your **Server
+  Subsonic server, Jellyfin or Plex, with their cover, at your **Server
   quality**. MixMusic gets the song from your server and hands it on, so
   the device never learns your server's address or your sign-in, and your
   server needs nothing set up.

@@ -161,9 +161,9 @@ func TestSheetSkipped(t *testing.T) {
 	ti.write(t, "f/Each.cue", eachSheet("3.wav", "4.wav"), time.Hour)
 	ti.write(t, "g/Renamed.mp3", albumFile("Renamed|G", 300), time.Hour)
 	ti.write(t, "g/Renamed.cue", sheetFor("CDImage.wav", 0, 2), time.Hour)
-	ti.write(t, "h/Ape.ape", "Ape", time.Hour)
-	ti.write(t, "h/Ape.cue", sheetFor("Ape.ape", 0, 2), time.Hour)
-	ti.write(t, "h/._Ape.cue", "Mac OS X", time.Hour)
+	ti.write(t, "h/Pack.wv", "Pack", time.Hour)
+	ti.write(t, "h/Pack.cue", sheetFor("Pack.wv", 0, 2), time.Hour)
+	ti.write(t, "h/._Pack.cue", "Mac OS X", time.Hour)
 	ti.scan(t)
 	want := map[string]string{"Past.cue": SheetBroken, "Gone.cue": SheetNoFile, "Text.cue": SheetBroken}
 	check := func(when string) {

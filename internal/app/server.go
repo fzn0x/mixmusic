@@ -1,9 +1,10 @@
 package app
 
 // The user's own music server (#641): Navidrome or another Subsonic
-// server, or Jellyfin, a source of its own beside the services, reached
-// through its API at the address the user gives, with a sign-in of its
-// own, which the system's credential store keeps.
+// server, Jellyfin, or Plex (#1925, serverplex.go), a source of its own
+// beside the services, reached through its API at the address the user
+// gives, or Plex lists, with a sign-in of its own, which the system's
+// credential store keeps.
 
 import (
 	"context"
@@ -51,6 +52,8 @@ const (
 	ServerSubsonic ServerKind = "subsonic"
 	// ServerJellyfin is Jellyfin.
 	ServerJellyfin ServerKind = "jellyfin"
+	// ServerPlex is a Plex Media Server.
+	ServerPlex ServerKind = "plex"
 )
 
 // serverCredentials sign in to the user's music server.
@@ -60,7 +63,8 @@ type serverCredentials struct {
 	User   string     `json:"user,omitempty"`
 	// Password or APIKey sign in to a Subsonic server; Token and UserID
 	// are Jellyfin's, which its sign-in gives, and DeviceID the ID this
-	// copy of MixMusic signed in with there.
+	// copy of MixMusic signed in with there. Plex's Token is the server's,
+	// which plex.tv lists, and its DeviceID the install's client ID.
 	Password string `json:"password,omitempty"`
 	APIKey   string `json:"apiKey,omitempty"`
 	Token    string `json:"token,omitempty"`
@@ -113,6 +117,8 @@ type serverState struct {
 	// version counts the sign-ins and sign-outs, which change the names
 	// the offline cache keeps the server's tracks by (SourcesVersion).
 	version atomic.Uint64
+	// plex is a sign-in to Plex under way (serverplex.go).
+	plex plexState
 }
 
 // serverConn is the connection to the user's music server: its client,
@@ -230,8 +236,11 @@ func (a *App) serverClients() (api, streams *http.Client) {
 // serverClient is the client of the server c signs in to.
 func (a *App) serverClient(c serverCredentials) musicServer {
 	api, _ := a.serverClients()
-	if c.Kind == ServerJellyfin {
+	switch c.Kind {
+	case ServerJellyfin:
 		return a.jellyfinClient(c, api)
+	case ServerPlex:
+		return a.plexClient(c, api)
 	}
 	return subsonic.New(subsonic.Credentials{Server: c.Server, User: c.User, Password: c.Password, APIKey: c.APIKey}, api)
 }
@@ -335,7 +344,12 @@ func (a *App) jellyfinCheck(ctx context.Context, server, user, password string) 
 	info, err := client.PublicInfo(ctx)
 	if errors.Is(err, jellyfin.ErrNotServer) {
 		host := c.host()
-		return serverCredentials{}, ServerCheck{}, wordedLater(host+" isn't a Subsonic or Jellyfin server",
+		// A Plex server signs in by a code, not a password.
+		if _, perr := a.plexClient(serverCredentials{Server: server}, api).Info(ctx); perr == nil {
+			return serverCredentials{}, ServerCheck{}, wordedLater(host+" is a Plex server: use Sign in with Plex",
+				func() string { return locales.ServerErrorPlexAddress(host) }, err)
+		}
+		return serverCredentials{}, ServerCheck{}, wordedLater(host+" isn't a Subsonic, Jellyfin or Plex server",
 			func() string { return locales.ServerErrorNotServer(host) }, err)
 	}
 	if err != nil {
@@ -375,6 +389,11 @@ func (a *App) serverWords(c serverCredentials, err error) error {
 		name = host
 	}
 	var se *subsonic.Error
+	if c.Kind == ServerPlex {
+		if werr := a.plexWords(name, err); werr != nil {
+			return werr
+		}
+	}
 	switch {
 	case unreachable(err):
 		return wordedLater(host+" doesn't answer", func() string { return locales.ServerErrorNoAnswer(host) }, err)

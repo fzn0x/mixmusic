@@ -3,6 +3,7 @@ package plex_test
 import (
 	"context"
 	"errors"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -417,5 +418,49 @@ func TestLibraryQuirks(t *testing.T) {
 	}
 	if liked, err := c.Liked(ctx); err != nil || len(liked) != 1 || liked[0].Title != "GreySmoke" {
 		t.Errorf("liked %+v, %v", liked, err)
+	}
+}
+
+// TestReachedMeanwhile calls again at once, at the address reached, a call
+// that started before another moved the client, and failed after.
+func TestReachedMeanwhile(t *testing.T) {
+	srv := plextest.New()
+	defer srv.Close()
+	// An address whose first connection hangs, then breaks, and whose
+	// others break at once.
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	go func() {
+		for n := 0; ; n++ {
+			conn, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			go func() {
+				if n == 0 {
+					time.Sleep(600 * time.Millisecond)
+				}
+				conn.(*net.TCPConn).SetLinger(0)
+				conn.Close()
+			}()
+		}
+	}()
+	dead := "http://" + ln.Addr().String()
+	c := plex.New(plex.Credentials{Server: dead, Token: plextest.ServerToken, Identity: id, MachineID: plextest.MachineID, Owned: true,
+		Connections: []plex.Connection{{URI: srv.URL, Local: true}}}, nil)
+	slow := make(chan error, 1)
+	go func() {
+		_, err := c.Albums(context.Background())
+		slow <- err
+	}()
+	time.Sleep(100 * time.Millisecond) // the slow call holds the first connection
+	if _, err := c.Albums(context.Background()); err != nil {
+		t.Fatalf("the call that moves the client: %v", err)
+	}
+	if err := <-slow; err != nil {
+		t.Errorf("the call that started before the move: %v", err)
 	}
 }

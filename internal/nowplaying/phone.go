@@ -123,12 +123,16 @@ func (c *phoneControls) showBrowse(b Browse) {
 		}
 		return out
 	}
-	err := c.s.ShowBrowse(phoneaudio.Browse{
+	shown := phoneaudio.Browse{
 		UpNextName: b.UpNextName,
 		UpNext:     items(b.UpNext),
 		RecentName: b.RecentName,
 		Recent:     items(b.Recent),
-	})
+	}
+	if b.Current != nil {
+		shown.Current = items([]BrowseItem{*b.Current})
+	}
+	err := c.s.ShowBrowse(shown)
 	if err != nil {
 		log.Printf("mixmusic: the car's screen: %v", err)
 	}

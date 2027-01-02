@@ -270,12 +270,14 @@ type Request struct {
 
 // Browse is what a car's screen lists of MixMusic, as Android Auto shows
 // it: the tracks after the one that plays, and those played last, each
-// list under its name in the app's language.
+// list under its name in the app's language. Current is the track that
+// plays, if one does, which Android's media controls show after a restart.
 type Browse struct {
 	UpNextName string
 	UpNext     []BrowseItem
 	RecentName string
 	Recent     []BrowseItem
+	Current    *BrowseItem
 }
 
 // BrowseItem is a track a car's screen lists, which PlayItem plays by ID.
@@ -300,6 +302,9 @@ func (b Browse) clean() Browse {
 		return cleaned
 	}
 	out.UpNext, out.Recent = items(b.UpNext), items(b.Recent)
+	if b.Current != nil {
+		out.Current = &items([]BrowseItem{*b.Current})[0]
+	}
 	return out
 }
 

@@ -329,6 +329,7 @@ func TestPhoneControlsBrowse(t *testing.T) {
 		UpNext:     []BrowseItem{{ID: "q1:a", Title: "A\xff", Artists: []string{"M83"}, Album: "Hurry Up"}},
 		RecentName: "Recently played",
 		Recent:     []BrowseItem{{ID: "r:b", Title: "B"}},
+		Current:    &BrowseItem{ID: "q0:c", Title: "C\xff"},
 	})
 	deadline := time.Now().Add(5 * time.Second)
 	for len(f.browsed()) == 0 {
@@ -348,6 +349,9 @@ func TestPhoneControlsBrowse(t *testing.T) {
 	}
 	if len(b.Recent) != 1 || b.Recent[0].ID != "r:b" {
 		t.Errorf("recent %+v", b.Recent)
+	}
+	if len(b.Current) != 1 || b.Current[0].ID != "q0:c" || b.Current[0].Title != "C\uFFFD" {
+		t.Errorf("current %+v", b.Current)
 	}
 	f.choose("r:b")
 	select {

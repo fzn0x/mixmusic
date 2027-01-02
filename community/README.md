@@ -39,7 +39,10 @@ and stays as it is.
    ```
 
    The registry dates your add-on the day you run it, and keeps that day:
-   the marketplace sorts the newest first by it.
+   the marketplace sorts the newest first by it. Sent from the website's
+   [Make a theme](https://mixmusic.functionx.dev/make-a-theme/) page, or
+   from GitHub's web editor, with no computer at hand to run it? A
+   maintainer runs it for you before the pull request merges.
 
 6. Open a pull request titled `feat(community): add the <name> theme` (or
    plugin), with a screenshot of it in MixMusic.

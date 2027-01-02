@@ -1072,6 +1072,7 @@
   "crossfadeOff": "关闭：歌曲首尾相接播放。",
   "crossfadeOverlap": "歌曲重叠 {seconds} 秒。",
   "crossfadeOverlapFraction": "歌曲重叠 {seconds} 秒。",
+  "crossfadeSpotify": "Spotify 依次播放其歌曲，不淡入淡出。",
   "crossfadeTitle": "淡入淡出",
   "desktopSettingsAutostartAskFailed": "无法请求桌面环境在登录时启动 MixMusic：{error}",
   "desktopSettingsAutostartReason": "按你在设置中的选择，MixMusic 会在你登录时启动",

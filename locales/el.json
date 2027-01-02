@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Ανενεργό: τα κομμάτια παίζουν το ένα μετά το άλλο.",
   "crossfadeOverlap": "Τα κομμάτια επικαλύπτονται κατά {seconds} δευτερόλεπτα.",
   "crossfadeOverlapFraction": "Τα κομμάτια επικαλύπτονται κατά {seconds} δευτερόλεπτα.",
+  "crossfadeSpotify": "Το Spotify παίζει τα δικά του κομμάτια το ένα μετά το άλλο, χωρίς ομαλή μετάβαση.",
   "crossfadeTitle": "Ομαλή μετάβαση",
   "desktopSettingsAutostartAskFailed": "δεν ήταν δυνατό να ζητηθεί από την επιφάνεια εργασίας να ξεκινά το MixMusic κατά τη σύνδεση: {error}",
   "desktopSettingsAutostartReason": "Το MixMusic ξεκινά όταν συνδέεστε, όπως επιλέξατε στις ρυθμίσεις του",

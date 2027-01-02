@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Išjungta: takeliai eina vienas po kito.",
   "crossfadeOverlap": "Takeliai persidengia {seconds} sek.",
   "crossfadeOverlapFraction": "Takeliai persidengia {seconds} sek.",
+  "crossfadeSpotify": "Spotify savo takelius groja vieną po kito, be sklandaus perėjimo.",
   "crossfadeTitle": "Sklandus perėjimas",
   "desktopSettingsAutostartAskFailed": "nepavyko paprašyti darbalaukio paleisti MixMusic prisijungus: {error}",
   "desktopSettingsAutostartReason": "MixMusic pasileidžia jums prisijungus, kaip pasirinkote jos nustatymuose",

@@ -1070,6 +1070,7 @@
   "crossfadeOff": "අක්‍රියයි: ගීත එකිනෙක පසුපස වාදනය වේ.",
   "crossfadeOverlap": "ගීත තත්පර {seconds}කින් අතිච්ඡාදනය වේ.",
   "crossfadeOverlapFraction": "ගීත තත්පර {seconds}කින් අතිච්ඡාදනය වේ.",
+  "crossfadeSpotify": "Spotify තමන්ගේම ගීත හරස් මැකීමකින් තොරව එකිනෙක පසුපස වාදනය කරයි.",
   "crossfadeTitle": "හරස් මැකීම",
   "desktopSettingsAutostartAskFailed": "පුරනය වන විට MixMusic ආරම්භ කරන ලෙස ඩෙස්ක්ටොපයෙන් ඉල්ලිය නොහැකි විය: {error}",
   "desktopSettingsAutostartReason": "ඔබ එහි සැකසීම්වල තෝරාගත් පරිදි, ඔබ පුරනය වන විට MixMusic ආරම්භ වේ",

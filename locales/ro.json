@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Dezactivat: piesele se succed.",
   "crossfadeOverlap": "Piesele se suprapun cu {seconds} secunde.",
   "crossfadeOverlapFraction": "Piesele se suprapun cu {seconds} secunde.",
+  "crossfadeSpotify": "Spotify își redă piesele una după alta, fără crossfade.",
   "crossfadeTitle": "Crossfade",
   "desktopSettingsAutostartAskFailed": "nu s-a putut cere desktopului să pornească MixMusic la conectare: {error}",
   "desktopSettingsAutostartReason": "MixMusic pornește când te conectezi, cum ai ales în setările lui",

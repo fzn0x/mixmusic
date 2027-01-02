@@ -366,4 +366,15 @@ without opening the page.
   at once, without waiting for it to go on by itself.
 - **Its use ends** 10 seconds after the player last used it, while it
   plays nothing: the player asks it what it plays all the while a track is
-  there, paused too. `Manager` then ends it five minutes later.
+  there, paused too. `Manager` then ends it five minutes later, or at once
+  while it holds its device to itself; the engine, loading a track, lets go
+  of such a one first and waits for it to end (`soloistPlay.yield`).
+- **Its sound** (#1635). `Manager.Audio` gives Soloist's start its
+  `--audio-device`, `--exclusive` and `--volume-normalization`, from the
+  settings (`soloistAudioOf`): the device while the system lists it, and on
+  Linux only while PipeWire serves the sound, shared. A change of them
+  (`soloistAudioKey`) that leaves the running Soloist outdated has
+  `soloistPlay.anew` stop it, as Stop does, pause first, and the player
+  play its track again from where it was (`HereFailed(nil)`): the next
+  connection waits for the pause, and `Manager.Use` ends the outdated one
+  before it starts the next.

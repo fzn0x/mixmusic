@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Uit: nummers volgen elkaar op.",
   "crossfadeOverlap": "Nummers overlappen {seconds} seconden.",
   "crossfadeOverlapFraction": "Nummers overlappen {seconds} seconden.",
+  "crossfadeSpotify": "Spotify speelt zijn eigen nummers na elkaar af, zonder crossfade.",
   "crossfadeTitle": "Crossfade",
   "desktopSettingsAutostartAskFailed": "kon het bureaublad niet vragen MixMusic te starten bij inloggen: {error}",
   "desktopSettingsAutostartReason": "MixMusic start wanneer je inlogt, zoals je in de instellingen hebt gekozen",

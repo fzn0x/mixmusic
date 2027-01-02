@@ -1070,6 +1070,7 @@
   "crossfadeOff": "ปิด: เพลงเล่นต่อกันตามลำดับ",
   "crossfadeOverlap": "เพลงซ้อนกัน {seconds} วินาที",
   "crossfadeOverlapFraction": "เพลงซ้อนกัน {seconds} วินาที",
+  "crossfadeSpotify": "Spotify เล่นเพลงของตัวเองต่อกันทีละเพลงโดยไม่ครอสเฟด",
   "crossfadeTitle": "ครอสเฟด",
   "desktopSettingsAutostartAskFailed": "ขอให้เดสก์ท็อปเริ่ม MixMusic เมื่อเข้าสู่ระบบไม่ได้: {error}",
   "desktopSettingsAutostartReason": "MixMusic เริ่มทำงานเมื่อคุณเข้าสู่ระบบ ตามที่คุณเลือกไว้ในการตั้งค่า",

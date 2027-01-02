@@ -97,6 +97,11 @@ type soloistPlay struct {
 	// asked is the URI of the track the player last told it to play:
 	// Spotify may resume another before it, as Soloist starts.
 	asked string
+	// renewing is set while Soloist may start anew, as the settings' audio
+	// changed (audioChanged), and renewAgain once they changed again since.
+	// audioKey is the settings' audio last told (soloistAudioKey).
+	renewing, renewAgain bool
+	audioKey             string
 }
 
 // soloistDial is a connection to Soloist under way: done closes once it is
@@ -114,8 +119,9 @@ type soloistUse interface {
 	// failed to play.
 	Played()
 	Restart()
-	// Started is when its Soloist started.
+	// Started is when its Soloist started, and PID its process ID.
 	Started() time.Time
+	PID() uint32
 }
 
 var (
@@ -204,8 +210,124 @@ func (s *soloistPlay) dial(d *soloistDial, left int, stopping <-chan struct{}) {
 	d.client, d.err = client, err
 	if err == nil {
 		go s.follow(client)
+		// The visualizer hears this Soloist, not the one before.
+		if l := s.a.listen.Load(); l != nil {
+			l.again()
+		}
 	}
 }
+
+// pid is the process ID of the Soloist the player plays on, 0 for none.
+func (s *soloistPlay) pid() uint32 {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.use == nil {
+		return 0
+	}
+	return s.use.PID()
+}
+
+// soloistOutdated tells whether the Soloist that runs was started with
+// other audio than the settings ask for now (soloist.Manager.Outdated).
+// Tests tell it themselves.
+var soloistOutdated = func(a *App) bool { return a.soloistState().manager.Outdated() }
+
+// audioChanged starts Soloist anew as the settings s changed what it plays
+// on, or how (soloistAudioKey), if it was started with other audio than
+// they ask for now and the player plays on it (anew). It returns at once,
+// as the settings change as a slider moves. Settings that change again
+// meanwhile are looked at once it's done.
+func (s *soloistPlay) audioChanged(set settings.Settings) {
+	key := soloistAudioKey(set)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if key == s.audioKey {
+		return
+	}
+	s.audioKey = key
+	if s.client == nil && s.dialing == nil {
+		return // the next Soloist starts with the settings' audio
+	}
+	if s.renewing {
+		s.renewAgain = true
+		return
+	}
+	s.renewing = true
+	go func() {
+		for again := true; again; {
+			s.anew()
+			s.mu.Lock()
+			again, s.renewAgain = s.renewAgain, false
+			s.renewing = again
+			s.mu.Unlock()
+		}
+	}()
+}
+
+// soloistAudioKey is what of the settings s decides Soloist's audio.
+func soloistAudioKey(s settings.Settings) string {
+	return fmt.Sprint(s.OutputDevice.ID, s.ExclusiveMode, s.Loudness, s.LoudnessLevel)
+}
+
+// anew lets go of the Soloist the player plays on, as Stop does, once it
+// was started with other audio than the settings ask for now, and has the
+// player play its track there again from where it was
+// (player.HereFailed), on a Soloist started anew: the next connection
+// waits for the pause, and soloist.Manager.Use ends the one before, whose
+// end counts no failure. Paused first, Spotify doesn't resume it on the
+// next. A track that starts there, or a connection under way, goes first.
+func (s *soloistPlay) anew() {
+	give := time.Now().Add(soloistStarts)
+	s.mu.Lock()
+	for (s.starting > 0 || s.dialing != nil) && time.Now().Before(give) {
+		s.mu.Unlock()
+		time.Sleep(20 * time.Millisecond)
+		s.mu.Lock()
+	}
+	ours := s.client != nil
+	s.mu.Unlock()
+	// Asked after the wait: a connection made meanwhile may have started
+	// it with the settings' audio.
+	if !ours || !soloistOutdated(s.a) {
+		return
+	}
+	s.mu.Lock()
+	id := s.playing
+	s.mu.Unlock()
+	log.Printf("mixmusic: starting Spotify Soloist anew, with the output device, exclusive mode and loudness chosen")
+	s.Stop()
+	if id != "" {
+		soloistHereFailed(s.a, nil)
+	}
+}
+
+// yield lets go of Soloist, and waits a moment at most for it to end, while
+// it holds its device to itself: MixMusic's own player takes the device
+// next (#1635). Soloist ends at once then (soloist.Manager.release).
+func (s *soloistPlay) yield() {
+	ended, holds := soloistHolds(s.a)
+	if !holds {
+		return
+	}
+	<-s.Stop()
+	select {
+	case <-ended:
+	case <-time.After(soloistYields):
+	}
+}
+
+// soloistHolds returns what closes as the Soloist that runs ends, and
+// whether it holds its device to itself. Tests tell it themselves.
+var soloistHolds = func(a *App) (<-chan struct{}, bool) {
+	if !a.soloistRuns() {
+		return nil, false
+	}
+	return a.soloistState().manager.Exclusive()
+}
+
+// soloistYields is how long MixMusic's own player waits at most for Soloist
+// to let go of its device: it ends within a second.
+var soloistYields = 4 * time.Second
 
 // starts takes in that the player starts a track, its play, on Soloist,
 // until the function it returns.

@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Өшірулі: тректер бірінен соң бірі ойналады.",
   "crossfadeOverlap": "Тректер {seconds} секундқа қабаттасады.",
   "crossfadeOverlapFraction": "Тректер {seconds} секундқа қабаттасады.",
+  "crossfadeSpotify": "Spotify өз тректерін кроссфейдсіз бірінен соң бірін ойнатады.",
   "crossfadeTitle": "Кроссфейд",
   "desktopSettingsAutostartAskFailed": "жұмыс үстелінен MixMusic-ті жүйеге кіргенде іске қосуды сұрау мүмкін болмады: {error}",
   "desktopSettingsAutostartReason": "Параметрлерде таңдағаныңыздай, MixMusic жүйеге кіргенде іске қосылады",

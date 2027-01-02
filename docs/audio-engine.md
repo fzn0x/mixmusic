@@ -1134,10 +1134,11 @@ alike either way.
 
 Spotify plays in Spotify's own player, which the engine never hears. On
 Windows 10 build 20348 and later, MixMusic hears it anyway, in MixMusic's
-own web view or in the Spotify app on this computer, through Windows'
-process loopback, which hears one app and its children alone. On macOS
-14.2 and later, it hears Spotify in MixMusic through a process tap of
-the part of macOS that plays MixMusic's web views. It hears only while the
+own web view, in Spotify Soloist or in the Spotify app on this computer,
+through Windows' process loopback, which hears one app and its children
+alone, and not a device it plays to in Exclusive mode. On macOS 14.2 and
+later, it hears Spotify in MixMusic through a process tap of the part of
+macOS that plays MixMusic's web views, or of Spotify Soloist. It hears only while the
 visualizer, a [moving cover that follows the
 beat](look-and-feel.md#the-now-playing-ground) or a plugin shows what it
 hears, and analyzes that audio in memory: it never records or sends it.

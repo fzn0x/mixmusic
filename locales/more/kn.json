@@ -1070,6 +1070,7 @@
   "crossfadeOff": "ಆಫ್: ಹಾಡುಗಳು ಒಂದರ ನಂತರ ಒಂದು ಬರುತ್ತವೆ.",
   "crossfadeOverlap": "ಹಾಡುಗಳು {seconds} ಸೆಕೆಂಡುಗಳಷ್ಟು ಅತಿಕ್ರಮಿಸುತ್ತವೆ.",
   "crossfadeOverlapFraction": "ಹಾಡುಗಳು {seconds} ಸೆಕೆಂಡುಗಳಷ್ಟು ಅತಿಕ್ರಮಿಸುತ್ತವೆ.",
+  "crossfadeSpotify": "Spotify ತನ್ನ ಹಾಡುಗಳನ್ನು ಕ್ರಾಸ್‌ಫೇಡ್ ಇಲ್ಲದೆ ಒಂದರ ನಂತರ ಒಂದರಂತೆ ಪ್ಲೇ ಮಾಡುತ್ತದೆ.",
   "crossfadeTitle": "ಕ್ರಾಸ್‌ಫೇಡ್",
   "desktopSettingsAutostartAskFailed": "ಲಾಗಿನ್ ಆದಾಗ MixMusic ಅನ್ನು ಪ್ರಾರಂಭಿಸಲು ಡೆಸ್ಕ್‌ಟಾಪ್ ಅನ್ನು ಕೇಳಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: {error}",
   "desktopSettingsAutostartReason": "ನೀವು ಅದರ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಆಯ್ಕೆಮಾಡಿದಂತೆ, ನೀವು ಲಾಗಿನ್ ಆದಾಗ MixMusic ಪ್ರಾರಂಭವಾಗುತ್ತದೆ",

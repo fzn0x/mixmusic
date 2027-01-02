@@ -35,6 +35,8 @@ type soloistUsed struct {
 	// restart until it closes.
 	began time.Time
 	hold  chan struct{}
+	// pid is its Soloist's process ID.
+	pid uint32
 }
 
 func (u *soloistUsed) Started() time.Time {
@@ -42,6 +44,8 @@ func (u *soloistUsed) Started() time.Time {
 	defer u.mu.Unlock()
 	return u.began
 }
+
+func (u *soloistUsed) PID() uint32 { return u.pid }
 
 func (u *soloistUsed) Release() {
 	u.mu.Lock()

@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Izklopljeno: skladbe si sledijo ena za drugo.",
   "crossfadeOverlap": "Skladbe se prekrivajo za {seconds} s.",
   "crossfadeOverlapFraction": "Skladbe se prekrivajo za {seconds} s.",
+  "crossfadeSpotify": "Spotify svoje skladbe predvaja eno za drugo, brez prehajanja.",
   "crossfadeTitle": "Prehajanje",
   "desktopSettingsAutostartAskFailed": "namizja ni bilo mogoče prositi, naj zažene MixMusic ob prijavi: {error}",
   "desktopSettingsAutostartReason": "MixMusic se zažene ob prijavi, kot ste izbrali v njegovih nastavitvah",

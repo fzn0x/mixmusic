@@ -52,7 +52,8 @@ func signedInAs(s *shell, sp app.SpotifyAccount) {
 // don't reach Spotify tracks only while Spotify plays them, with In
 // MixMusic or On Spotify Connect chosen: with a web session, or signed out
 // under In MixMusic, those tracks play from YouTube Music in MixMusic's
-// engine, which they reach (#1516, #1518).
+// engine, which they reach (#1516, #1518). Even loudness reaches Spotify
+// Soloist, and Crossfade says it doesn't blend Spotify's tracks (#1635).
 func TestSoundNotesFollowSignIn(t *testing.T) {
 	was := spotifyPlaysHere
 	spotifyPlaysHere = true
@@ -64,30 +65,37 @@ func TestSoundNotesFollowSignIn(t *testing.T) {
 		s.save()
 		show(s, tt, "/settings/playback")
 		for _, c := range spotifySignIns {
-			soundNotes(t, s, tt, string(m.mode)+", "+c.name, c.sp, m.column(c.here, c.connect))
+			soundNotes(t, s, tt, string(m.mode)+", "+c.name, c.sp, m.column(c.here, c.connect), m.mode == settings.SpotifyPlaybackSoloist)
 		}
 	}
 }
 
 // soundNotes checks, signed in as sp, that Even loudness and Skip silence
-// say they don't reach Spotify tracks only where Spotify plays them. The
-// words for Spotify go on from those without: a note is one or the other,
-// whole.
-func soundNotes(t *testing.T, s *shell, tt *ui.Tester, name string, sp app.SpotifyAccount, spotify bool) {
+// say they don't reach Spotify tracks only where Spotify plays them, but
+// Even loudness where Soloist does, and that Crossfade says it doesn't
+// blend them there. The words for Spotify go on from those without: a
+// note is one or the other, whole.
+func soundNotes(t *testing.T, s *shell, tt *ui.Tester, name string, sp app.SpotifyAccount, spotify, soloist bool) {
 	t.Helper()
 	signedInAs(s, sp)
 	tt.Frame()
-	for _, note := range [][2]string{
-		{locales.LoudnessEvenDesc(), locales.LoudnessEvenDescSpotify()},
-		{locales.SkipSilenceDesc(), locales.SkipSilenceDescSpotify()},
+	for _, note := range []struct {
+		without, with string
+		spotify       bool
+	}{
+		{locales.LoudnessEvenDesc(), locales.LoudnessEvenDescSpotify(), spotify && !soloist},
+		{locales.SkipSilenceDesc(), locales.SkipSilenceDescSpotify(), spotify},
 	} {
-		want, not := note[0], note[1]
-		if spotify {
+		want, not := note.without, note.with
+		if note.spotify {
 			want, not = not, want
 		}
 		if texts := tt.Texts(); !slices.Contains(texts, want) || slices.Contains(texts, not) {
 			t.Errorf("%s, the settings don't say %q alone: %q", name, want, texts)
 		}
+	}
+	if said := slices.Contains(tt.Texts(), locales.CrossfadeSpotify()); said != spotify {
+		t.Errorf("%s, Crossfade says it doesn't blend Spotify's tracks: %v", name, said)
 	}
 }
 

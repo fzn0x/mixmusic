@@ -260,6 +260,10 @@ func pulseQuery(start func(c uintptr) uintptr) ([]pulseSink, bool) {
 	return sinkHeard, true
 }
 
+// ServerName returns the sound server that answers as PulseAudio's:
+// "PipeWire" or "PulseAudio", "" when none answers, or on other systems.
+func ServerName() string { return pulseServer() }
+
 // pulseServer returns the sound server that answers as PulseAudio's:
 // "PipeWire" or "PulseAudio", "" when none answers.
 func pulseServer() string {

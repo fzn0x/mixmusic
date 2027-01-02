@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Vypnuto: skladby následují jedna za druhou.",
   "crossfadeOverlap": "Skladby se překrývají o {seconds} s.",
   "crossfadeOverlapFraction": "Skladby se překrývají o {seconds} s.",
+  "crossfadeSpotify": "Spotify přehrává své skladby jednu za druhou, bez prolínání.",
   "crossfadeTitle": "Prolínání",
   "desktopSettingsAutostartAskFailed": "pracovní prostředí se nepodařilo požádat o spouštění MixMusic při přihlášení: {error}",
   "desktopSettingsAutostartReason": "MixMusic se spouští při přihlášení, jak jste zvolili v jeho nastavení",

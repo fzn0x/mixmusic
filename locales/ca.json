@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Desactivada: les cançons sonen una darrere l’altra.",
   "crossfadeOverlap": "Les cançons se solapen {seconds} segons.",
   "crossfadeOverlapFraction": "Les cançons se solapen {seconds} segons.",
+  "crossfadeSpotify": "Spotify reprodueix les seves cançons una darrere l’altra, sense fosa.",
   "crossfadeTitle": "Fosa entre cançons",
   "desktopSettingsAutostartAskFailed": "no s’ha pogut demanar a l’escriptori que iniciï MixMusic en iniciar la sessió: {error}",
   "desktopSettingsAutostartReason": "MixMusic s’inicia quan inicies la sessió, tal com has triat a la seva configuració",

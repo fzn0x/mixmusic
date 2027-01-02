@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Desaktibatuta: pistak elkarren segidan doaz.",
   "crossfadeOverlap": "Pistak {seconds} segundotan gainjartzen dira.",
   "crossfadeOverlapFraction": "Pistak {seconds} segundotan gainjartzen dira.",
+  "crossfadeSpotify": "Spotify-k bere pistak elkarren segidan erreproduzitzen ditu, crossfaderik gabe.",
   "crossfadeTitle": "Crossfade",
   "desktopSettingsAutostartAskFailed": "ezin izan zaio mahaigainari eskatu MixMusic saioa hastean abiarazteko: {error}",
   "desktopSettingsAutostartReason": "MixMusic saioa hastean abiarazten da, bere ezarpenetan aukeratu duzun bezala",

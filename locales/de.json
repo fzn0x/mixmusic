@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Aus: Titel folgen aufeinander.",
   "crossfadeOverlap": "Titel überlappen sich um {seconds} Sekunden.",
   "crossfadeOverlapFraction": "Titel überlappen sich um {seconds} Sekunden.",
+  "crossfadeSpotify": "Spotify spielt seine eigenen Titel nacheinander ab, ohne Überblendung.",
   "crossfadeTitle": "Überblendung",
   "desktopSettingsAutostartAskFailed": "der Desktop konnte nicht gebeten werden, MixMusic bei der Anmeldung zu starten: {error}",
   "desktopSettingsAutostartReason": "MixMusic startet bei der Anmeldung, wie du es in seinen Einstellungen gewählt hast",

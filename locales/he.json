@@ -1070,6 +1070,7 @@
   "crossfadeOff": "כבוי: רצועות באות זו אחר זו.",
   "crossfadeOverlap": "רצועות חופפות ב-{seconds} שניות.",
   "crossfadeOverlapFraction": "רצועות חופפות ב-{seconds} שניות.",
+  "crossfadeSpotify": "Spotify משמיעה את הרצועות שלה זו אחר זו, ללא מעבר הדרגתי.",
   "crossfadeTitle": "מעבר הדרגתי",
   "desktopSettingsAutostartAskFailed": "לא ניתן היה לבקש משולחן העבודה להפעיל את MixMusic בעת ההתחברות: {error}",
   "desktopSettingsAutostartReason": "MixMusic מופעלת בעת ההתחברות, כפי שבחרת בהגדרות שלה",

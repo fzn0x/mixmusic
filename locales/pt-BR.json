@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Desativado: as faixas tocam uma após a outra.",
   "crossfadeOverlap": "As faixas se sobrepõem por {seconds} segundos.",
   "crossfadeOverlapFraction": "As faixas se sobrepõem por {seconds} segundos.",
+  "crossfadeSpotify": "O Spotify toca as próprias faixas uma após a outra, sem crossfade.",
   "crossfadeTitle": "Crossfade",
   "desktopSettingsAutostartAskFailed": "não foi possível pedir ao ambiente de desktop que inicie o MixMusic no login: {error}",
   "desktopSettingsAutostartReason": "O MixMusic inicia quando você faz login, como você escolheu nas configurações dele",

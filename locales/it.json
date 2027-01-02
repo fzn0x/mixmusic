@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Disattivato: i brani si susseguono.",
   "crossfadeOverlap": "I brani si sovrappongono per {seconds} secondi.",
   "crossfadeOverlapFraction": "I brani si sovrappongono per {seconds} secondi.",
+  "crossfadeSpotify": "Spotify riproduce i propri brani uno dopo l’altro, senza dissolvenza incrociata.",
   "crossfadeTitle": "Dissolvenza incrociata",
   "desktopSettingsAutostartAskFailed": "impossibile chiedere al desktop di avviare MixMusic all’accesso: {error}",
   "desktopSettingsAutostartReason": "MixMusic si avvia quando accedi, come hai scelto nelle sue impostazioni",

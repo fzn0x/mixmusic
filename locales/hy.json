@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Անջատված է. երգերը հաջորդում են միմյանց։",
   "crossfadeOverlap": "Երգերը համընկնում են {seconds} վայրկյանով։",
   "crossfadeOverlapFraction": "Երգերը համընկնում են {seconds} վայրկյանով։",
+  "crossfadeSpotify": "Spotify-ը իր երգերը նվագարկում է մեկը մյուսի հետևից՝ առանց սահուն անցման։",
   "crossfadeTitle": "Սահուն անցում",
   "desktopSettingsAutostartAskFailed": "չհաջողվեց աշխատասեղանից խնդրել գործարկել MixMusic-ը մուտք գործելիս՝ {error}",
   "desktopSettingsAutostartReason": "MixMusic-ը գործարկվում է, երբ մուտք եք գործում համակարգ, ինչպես ընտրել եք դրա կարգավորումներում",

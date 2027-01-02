@@ -1070,6 +1070,7 @@
   "crossfadeOff": "გამორთულია: ტრეკები ერთმანეთს მიჰყვება.",
   "crossfadeOverlap": "ტრეკები {seconds} წამით გადაიფარება.",
   "crossfadeOverlapFraction": "ტრეკები {seconds} წამით გადაიფარება.",
+  "crossfadeSpotify": "Spotify თავის ტრეკებს ერთმანეთის მიყოლებით უკრავს, გადადინების გარეშე.",
   "crossfadeTitle": "გადადინება",
   "desktopSettingsAutostartAskFailed": "სამუშაო მაგიდისთვის MixMusic-ის სისტემაში შესვლისას გაშვების თხოვნა ვერ მოხერხდა: {error}",
   "desktopSettingsAutostartReason": "MixMusic ირთვება სისტემაში შესვლისას, როგორც ეს მის პარამეტრებში აირჩიეთ",

@@ -53,7 +53,7 @@ func (a *App) startGoPlayer() (*player.Player, error) {
 		p.SpotifyHere(ownSpotify{a})
 	}
 	a.speakerAtFirst(p)
-	l := newListener()
+	l := a.newListener()
 	a.listen.Store(l)
 	p.Subscribe(func(player.Event) { l.follow(p.State()) })
 	a.goPlayer.Store(p)
@@ -364,6 +364,8 @@ type engineStream struct {
 }
 
 func (s engineStream) Load(url string, cue audio.Cue) error {
+	// Soloist, which may hold the device to itself, lets go of it first.
+	s.a.soloistPlay.yield()
 	if err := s.e.Load(url, cue); err != nil {
 		return err
 	}

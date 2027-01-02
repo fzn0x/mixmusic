@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Изключено: песните следват една след друга.",
   "crossfadeOverlap": "Песните се застъпват с {seconds} секунди.",
   "crossfadeOverlapFraction": "Песните се застъпват с {seconds} секунди.",
+  "crossfadeSpotify": "Spotify пуска собствените си песни една след друга, без преливане.",
   "crossfadeTitle": "Преливане",
   "desktopSettingsAutostartAskFailed": "работната среда не можа да бъде помолена да стартира MixMusic при вход: {error}",
   "desktopSettingsAutostartReason": "MixMusic се стартира, когато влезете в системата, както сте избрали в настройките му",

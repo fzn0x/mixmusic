@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Tắt: các bài hát nối tiếp nhau.",
   "crossfadeOverlap": "Các bài hát chồng lên nhau {seconds} giây.",
   "crossfadeOverlapFraction": "Các bài hát chồng lên nhau {seconds} giây.",
+  "crossfadeSpotify": "Spotify phát các bài của nó nối tiếp nhau, không chuyển bài mờ dần.",
   "crossfadeTitle": "Chuyển bài mờ dần",
   "desktopSettingsAutostartAskFailed": "không thể yêu cầu môi trường máy tính khởi động MixMusic khi đăng nhập: {error}",
   "desktopSettingsAutostartReason": "MixMusic khởi động khi bạn đăng nhập, như bạn đã chọn trong cài đặt của nó",

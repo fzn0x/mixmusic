@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Imezimwa: nyimbo hufuatana.",
   "crossfadeOverlap": "Nyimbo hupishana kwa sekunde {seconds}.",
   "crossfadeOverlapFraction": "Nyimbo hupishana kwa sekunde {seconds}.",
+  "crossfadeSpotify": "Spotify hucheza nyimbo zake moja baada ya nyingine, bila kufifisha kati yake.",
   "crossfadeTitle": "Kufifisha kati ya nyimbo",
   "desktopSettingsAutostartAskFailed": "imeshindwa kuliomba eneo-kazi kuanzisha MixMusic unapoingia kwenye kompyuta: {error}",
   "desktopSettingsAutostartReason": "MixMusic huanza unapoingia kwenye kompyuta, kama ulivyochagua katika mipangilio yake",

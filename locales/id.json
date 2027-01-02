@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Mati: lagu diputar berurutan.",
   "crossfadeOverlap": "Lagu saling tumpang tindih selama {seconds} detik.",
   "crossfadeOverlapFraction": "Lagu saling tumpang tindih selama {seconds} detik.",
+  "crossfadeSpotify": "Spotify memutar lagunya sendiri secara berurutan, tanpa crossfade.",
   "crossfadeTitle": "Crossfade",
   "desktopSettingsAutostartAskFailed": "tidak bisa meminta desktop menjalankan MixMusic saat login: {error}",
   "desktopSettingsAutostartReason": "MixMusic berjalan saat Anda login, sesuai pilihan Anda di pengaturannya",

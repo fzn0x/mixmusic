@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Kapalı: parçalar birbirini izler.",
   "crossfadeOverlap": "Parçalar {seconds} saniye üst üste biner.",
   "crossfadeOverlapFraction": "Parçalar {seconds} saniye üst üste biner.",
+  "crossfadeSpotify": "Spotify kendi parçalarını çapraz geçiş olmadan art arda çalar.",
   "crossfadeTitle": "Çapraz geçiş",
   "desktopSettingsAutostartAskFailed": "masaüstünden MixMusic'i oturum açıldığında başlatması istenemedi: {error}",
   "desktopSettingsAutostartReason": "MixMusic, ayarlarında seçtiğiniz gibi oturum açtığınızda başlar",

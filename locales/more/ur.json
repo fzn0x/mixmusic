@@ -1070,6 +1070,7 @@
   "crossfadeOff": "بند: ٹریکس ایک کے بعد ایک چلتے ہیں۔",
   "crossfadeOverlap": "ٹریکس {seconds} سیکنڈ تک ایک دوسرے پر چڑھتے ہیں۔",
   "crossfadeOverlapFraction": "ٹریکس {seconds} سیکنڈ تک ایک دوسرے پر چڑھتے ہیں۔",
+  "crossfadeSpotify": "Spotify اپنے ٹریکس کراس فیڈ کے بغیر ایک کے بعد ایک چلاتا ہے۔",
   "crossfadeTitle": "کراس فیڈ",
   "desktopSettingsAutostartAskFailed": "ڈیسک ٹاپ سے MixMusic کو لاگ اِن پر شروع کرنے کا نہیں کہا جا سکا: {error}",
   "desktopSettingsAutostartReason": "MixMusic آپ کے لاگ اِن کرنے پر شروع ہوتا ہے، جیسا آپ نے اس کی ترتیبات میں چنا",

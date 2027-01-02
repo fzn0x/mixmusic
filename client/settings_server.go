@@ -83,7 +83,7 @@ func (s *shell) serverAccount(sv app.ServerAccount) {
 				// focus comes back to it as its dialog closes: a press
 				// meanwhile does nothing.
 				plexIn := s.button("server-plex", locales.ServerSettingsPlex(), false).OnClick(func() {
-					if s.signingIn == "" {
+					if !strings.HasPrefix(s.signingIn, "server") {
 						s.startPlex(strings.TrimSpace(addr.text.Peek()))
 					}
 				})

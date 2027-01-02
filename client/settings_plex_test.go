@@ -93,8 +93,9 @@ func TestServerPlexFocus(t *testing.T) {
 func TestServerFormButtonsFit(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
 	onPhone = true
+	was := i18n.Locale()
+	t.Cleanup(func() { i18n.SetLocaleFunc(func() string { return was }) })
 	for _, locale := range []string{"en", "ca", "de", "ru"} {
-		was := i18n.Locale()
 		i18n.SetLocaleFunc(func() string { return locale })
 		for _, w := range []int{320, 360, 412} {
 			s := newTestShell(t)
@@ -113,6 +114,5 @@ func TestServerFormButtonsFit(t *testing.T) {
 				}
 			}
 		}
-		i18n.SetLocaleFunc(func() string { return was })
 	}
 }

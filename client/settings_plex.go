@@ -8,6 +8,7 @@ package main
 import (
 	"context"
 	"errors"
+	"strings"
 
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -55,12 +56,15 @@ func (s *shell) startPlex(address string) {
 		s.update(func() {
 			s.plex.cancel = nil
 			s.plexCode().Set("")
+			// The button takes the focus back where the form still shows:
+			// not on another page, where it would later jump to it.
+			back := strings.HasPrefix(s.router.Path(), "/settings")
 			switch {
 			case err != nil:
-				s.plex.refocus = true
+				s.plex.refocus = back
 			case len(picks) > 0:
 				s.plex.servers = picks
-				s.plex.refocus = true
+				s.plex.refocus = back
 				s.touch()
 			default:
 				s.tell(notice(locales.ServerSettingsSignedIn(status.Server.Name)))

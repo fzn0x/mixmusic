@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf16"
 )
 
 // TestWireButtons gives Discord two buttons at most, of labels it takes,
@@ -58,13 +59,56 @@ func TestFit(t *testing.T) {
 		{strings.Repeat("a", 126) + " bcd", strings.Repeat("a", 126) + "…"},
 	}
 	for _, c := range cases {
-		got := fit(c.in)
+		got := fit(c.in, utf16.RuneLen)
 		if got != c.want {
 			t.Errorf("fit(%q) = %q, want %q", c.in, got, c.want)
 		}
-		if n := utf16Len(got); got != "" && (n < minText || n > maxText) {
+		if n := lenBy(got, utf16.RuneLen); got != "" && (n < minText || n > maxText) {
 			t.Errorf("fit(%q) is %d long", c.in, n)
 		}
+	}
+}
+
+// TestFittedBytes fits a phone's texts to 128 bytes of UTF-8, as Discord's
+// Social SDK counts them (#1886): it refused the whole status for the 162
+// bytes of a title 100 characters long, as it does here for a cover's address
+// and not for a button's label. A computer's texts stay at 128 characters.
+func TestFittedBytes(t *testing.T) {
+	zh := func(n int) string { return strings.Repeat("界", n) }
+	title := "FULL ver. | «仙逆» - 掌緣生滅 | 顛覆這命運 逆行在仙境 為妳喚散天邊匯聚的驟雨 | Renegade Immortal | ED OST | 楊丁子 | EP24 | CHT cc"
+	for _, c := range []struct{ in, want string }{
+		{"", ""},
+		{"界", "界 "},
+		{zh(42), zh(42)},
+		{zh(43), zh(41) + "…"},
+		{zh(42) + "ab", zh(42) + "ab"},
+		{zh(42) + "abc", zh(41) + "…"},
+		{strings.Repeat("a", 128), strings.Repeat("a", 128)},
+		{strings.Repeat("a", 129), strings.Repeat("a", 125) + "…"},
+		{strings.Repeat("ж", 64), strings.Repeat("ж", 64)},
+		{strings.Repeat("ж", 65), strings.Repeat("ж", 62) + "…"},
+		{strings.Repeat("🎵", 32), strings.Repeat("🎵", 32)},
+		{strings.Repeat("🎵", 33), strings.Repeat("🎵", 31) + "…"},
+		{title, "FULL ver. | «仙逆» - 掌緣生滅 | 顛覆這命運 逆行在仙境 為妳喚散天邊匯聚的驟雨 | Renegade Immortal…"},
+	} {
+		a := Activity{Name: c.in, Details: c.in, State: c.in, LargeText: c.in, SmallText: c.in, LargeImage: "a", SmallImage: "b"}
+		f := a.Fitted()
+		for field, got := range map[string]string{"name": f.Name, "details": f.Details, "state": f.State, "large text": f.LargeText, "small text": f.SmallText} {
+			if got != c.want {
+				t.Errorf("the %s of %q is %q, want %q", field, c.in, got, c.want)
+			}
+			if len(got) > maxText {
+				t.Errorf("the %s of %q is %d bytes long", field, c.in, len(got))
+			}
+		}
+		if w := a.wire(); lenBy(c.in, utf16.RuneLen) <= maxText && len(c.in) > 6 && w.Details != c.in {
+			t.Errorf("a computer's title is %q, want all of %q", w.Details, c.in)
+		}
+	}
+	label := strings.Repeat("ж", maxLabel)
+	f := Activity{LargeImage: "https://a.example/" + zh(80), SmallImage: "https://a.example/" + zh(79), Buttons: []Button{{label, "https://a.example/"}}}.Fitted()
+	if f.LargeImage != "" || f.SmallImage == "" || len(f.Buttons) != 1 || f.Buttons[0].Label != label {
+		t.Errorf("the pictures and the button are %+v", f)
 	}
 }
 
@@ -119,8 +163,9 @@ func TestWire(t *testing.T) {
 }
 
 // TestFitted gives the Social SDK of phones what SetActivity sends a
-// computer's Discord (#1151): fitting it again changes nothing, and it
-// keeps what Discord takes and leaves out the rest.
+// computer's Discord (#1151), but for a long title, cut sooner (#1886):
+// fitting it again changes nothing, and it keeps what Discord takes and
+// leaves out the rest.
 func TestFitted(t *testing.T) {
 	start, end := time.UnixMilli(1_700_000_000_000), time.UnixMilli(1_700_000_180_000)
 	a := Activity{
@@ -130,7 +175,7 @@ func TestFitted(t *testing.T) {
 		Buttons: []Button{{"Open", "file:///song.mp3"}, {"Listen", "https://a.example/"}, {"B", "http://b.example/"}, {"C", "https://c.example/"}},
 	}
 	want := Activity{
-		Type: Listening, Name: "X ", Details: strings.Repeat("d", 127) + "…", StatusDisplay: ShowName,
+		Type: Listening, Name: "X ", Details: strings.Repeat("d", 125) + "…", StatusDisplay: ShowName,
 		Start: start, End: end,
 		LargeImage: "https://example.com/a.jpg", LargeText: "Album", SmallText: "Y ",
 		Buttons: []Button{{"Listen", "https://a.example/"}, {"B", "http://b.example/"}},
@@ -142,6 +187,7 @@ func TestFitted(t *testing.T) {
 	if again := got.Fitted(); !reflect.DeepEqual(again, got) {
 		t.Errorf("fitted again: %+v\nwant %+v", again, got)
 	}
+	a.Details = want.Details
 	sent, _ := json.Marshal(a.wire())
 	fitted, _ := json.Marshal(got.wire())
 	if string(sent) != string(fitted) {

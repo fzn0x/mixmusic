@@ -5,6 +5,7 @@ import (
 	"time"
 	"unicode"
 	"unicode/utf16"
+	"unicode/utf8"
 )
 
 // ActivityType is what an activity shows the user doing.
@@ -81,7 +82,9 @@ type Button struct {
 // Discord takes texts of minText to maxText characters, and images of up to
 // maxImage. A button's label is 1 to maxLabel characters long, its URL up to
 // maxURL, and an activity has maxButtons buttons at most. It counts
-// characters as JavaScript does, in UTF-16 code units.
+// characters as JavaScript does, in UTF-16 code units. The Social SDK of
+// phones counts the bytes of their UTF-8 in texts and images, and refuses
+// the whole activity for one too long (#1886): a Chinese character is three.
 const (
 	minText    = 2
 	maxText    = 128
@@ -126,7 +129,12 @@ type assets struct {
 // wire returns a as Discord takes it, its texts fitted to Discord's limits.
 // It leaves out what is empty, an image or a URL too long for Discord,
 // which a cut would break, and the buttons past the second.
-func (a Activity) wire() *activity {
+func (a Activity) wire() *activity { return a.fitted(utf16.RuneLen) }
+
+// fitted is wire, with the length of a character in texts and images as size
+// tells it.
+func (a Activity) fitted(size func(rune) int) *activity {
+	fit := func(s string) string { return fit(s, size) }
 	w := &activity{Type: a.Type, Name: fit(a.Name), Details: fit(a.Details), State: fit(a.State)}
 	if (a.StatusDisplay == ShowState && w.State != "") || (a.StatusDisplay == ShowDetails && w.Details != "") {
 		w.StatusDisplay = a.StatusDisplay
@@ -134,13 +142,14 @@ func (a Activity) wire() *activity {
 	if !a.Start.IsZero() || !a.End.IsZero() {
 		w.Timestamps = &timestamps{Start: unixMilli(a.Start), End: unixMilli(a.End)}
 	}
-	as := assets{LargeImage: imageOf(a.LargeImage), LargeText: fit(a.LargeText),
-		SmallImage: imageOf(a.SmallImage), SmallText: fit(a.SmallText)}
+	as := assets{LargeImage: imageOf(a.LargeImage, size), LargeText: fit(a.LargeText),
+		SmallImage: imageOf(a.SmallImage, size), SmallText: fit(a.SmallText)}
 	if as != (assets{}) {
 		w.Assets = &as
 	}
 	for _, b := range a.Buttons {
-		label, url := fitTo(b.Label, maxLabel), strings.TrimSpace(b.URL)
+		// The SDK takes labels of 128 bytes, more than maxLabel ever has.
+		label, url := fitTo(b.Label, maxLabel, utf16.RuneLen), strings.TrimSpace(b.URL)
 		if len(w.Buttons) == maxButtons || label == "" || !webURL(url) {
 			continue
 		}
@@ -149,12 +158,12 @@ func (a Activity) wire() *activity {
 	return w
 }
 
-// Fitted returns a as SetActivity sends it, which the Social SDK of
-// phones takes too (#1151): its texts fitted to Discord's limits, without
-// a picture or a button Discord wouldn't take, and with the member list
-// showing the name where what it would show is empty.
+// Fitted returns a as the Social SDK of phones takes it (#1151), which is as
+// SetActivity sends it but for how long a text may be: its texts fitted to
+// the SDK's limits, without a picture or a button Discord wouldn't take, and
+// with the member list showing the name where what it would show is empty.
 func (a Activity) Fitted() Activity {
-	w := a.wire()
+	w := a.fitted(utf8.RuneLen)
 	f := Activity{Type: w.Type, Name: w.Name, Details: w.Details, State: w.State, StatusDisplay: w.StatusDisplay, Start: a.Start, End: a.End}
 	if w.Assets != nil {
 		f.LargeImage, f.LargeText, f.SmallImage, f.SmallText = w.Assets.LargeImage, w.Assets.LargeText, w.Assets.SmallImage, w.Assets.SmallText
@@ -166,9 +175,9 @@ func (a Activity) Fitted() Activity {
 }
 
 // imageOf is an image as Discord takes it: without surrounding spaces, and
-// none when it is longer than Discord takes.
-func imageOf(s string) string {
-	if s = strings.TrimSpace(s); utf16Len(s) > maxImage {
+// none when it is longer than Discord takes, by size.
+func imageOf(s string, size func(rune) int) string {
+	if s = strings.TrimSpace(s); lenBy(s, size) > maxImage {
 		return ""
 	}
 	return s
@@ -177,32 +186,32 @@ func imageOf(s string) string {
 // webURL reports whether a button can open s: an http or https URL that
 // Discord takes.
 func webURL(s string) bool {
-	return (strings.HasPrefix(s, "https://") || strings.HasPrefix(s, "http://")) && utf16Len(s) <= maxURL
+	return (strings.HasPrefix(s, "https://") || strings.HasPrefix(s, "http://")) && lenBy(s, utf16.RuneLen) <= maxURL
 }
 
 // fit returns s without surrounding spaces, padded with a space when it is
 // one character long and cut with an ellipsis when it is longer than
-// Discord takes. An empty s stays empty.
-func fit(s string) string {
-	s = fitTo(s, maxText)
-	if s != "" && utf16Len(s) < minText {
+// Discord takes, by size. An empty s stays empty.
+func fit(s string, size func(rune) int) string {
+	s = fitTo(s, maxText, size)
+	if s != "" && lenBy(s, utf16.RuneLen) < minText {
 		return s + " "
 	}
 	return s
 }
 
 // fitTo returns s without surrounding spaces, cut with an ellipsis when it
-// is longer than n.
-func fitTo(s string, n int) string {
+// is longer than n, by size.
+func fitTo(s string, n int, size func(rune) int) string {
 	s = strings.TrimSpace(s)
-	if utf16Len(s) <= n {
+	if lenBy(s, size) <= n {
 		return s
 	}
 	var b strings.Builder
-	used := 0
+	used := size('…')
 	for _, r := range s {
-		w := utf16.RuneLen(r)
-		if used+w > n-1 {
+		w := size(r)
+		if used+w > n {
 			break
 		}
 		b.WriteRune(r)
@@ -211,11 +220,12 @@ func fitTo(s string, n int) string {
 	return strings.TrimRightFunc(b.String(), unicode.IsSpace) + "…"
 }
 
-// utf16Len returns the length of s in UTF-16 code units.
-func utf16Len(s string) int {
+// lenBy returns the length of s, that of each character as size tells it:
+// utf16.RuneLen or utf8.RuneLen.
+func lenBy(s string, size func(rune) int) int {
 	n := 0
 	for _, r := range s {
-		n += utf16.RuneLen(r)
+		n += size(r)
 	}
 	return n
 }

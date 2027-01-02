@@ -86,3 +86,15 @@ func TestUseNoAudio(t *testing.T) {
 		t.Error("outdated without Audio")
 	}
 }
+
+// TestReleaseExclusive stops Soloist at once after its last use while it
+// holds its device to itself, for MixMusic's own player to take it.
+func TestReleaseExclusive(t *testing.T) {
+	m, s := newManager(t)
+	s.has(`"one"`, fake{Version: "1", Built: daysOld(1)})
+	install(t, m)
+	m.Audio = func() Audio { return Audio{Device: "{0.0.0.00000000}.{dac}", Exclusive: true} }
+	a := use(t, m)
+	a.Release()
+	ended(t, a) // idleStop is a minute in these tests
+}

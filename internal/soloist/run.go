@@ -159,7 +159,9 @@ func (s *Session) Played() {
 	}
 }
 
-// release ends one use, and stops Soloist idleStop after the last.
+// release ends one use, and stops Soloist idleStop after the last: at
+// once while it holds its device to itself, which MixMusic's own player
+// may want next (#1635).
 func (m *Manager) release() {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -167,7 +169,11 @@ func (m *Manager) release() {
 		return
 	}
 	p := m.proc
-	m.idle = time.AfterFunc(idleStop, func() {
+	wait := idleStop
+	if p.audio.Exclusive {
+		wait = 0
+	}
+	m.idle = time.AfterFunc(wait, func() {
 		m.mu.Lock()
 		idle := m.uses == 0 && m.proc == p
 		if idle {

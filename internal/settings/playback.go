@@ -167,6 +167,10 @@ type Playback struct {
 	// new to the user: Familiar, Balanced or Discover (#593). Balanced at
 	// first.
 	AutoplayPlays AutoplayPlays `json:"autoplayPlays"`
+	// SmartShuffle has a shuffled queue mix in songs like its own, one
+	// after every few of them, from the radios autoplay plays (#1873). It
+	// is off at first.
+	SmartShuffle bool `json:"smartShuffle"`
 	// SongSpeed plays songs faster or slower, at their own pitch, from
 	// MinSpeed to MaxSpeed by SpeedStep: 1 is their own speed. Only what
 	// MixMusic's own player plays takes it; Spotify plays its own tracks

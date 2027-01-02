@@ -1,5 +1,9 @@
 // Package jellyfin is a client of Jellyfin's API (https://api.jellyfin.org/):
-// a sources.Source of the user's own Jellyfin server, its music library.
+// a sources.Source of the user's own Jellyfin server, its music library. It
+// is Emby's client too (#1928), the server Jellyfin began as a fork of,
+// whose API keeps most of the same calls: where Emby's differ, the client
+// of an Emby server (Credentials.Emby) makes Emby's, as its own clients do
+// (https://dev.emby.media/), in the forms Jellyfin also keeps.
 //
 // It signs in with Users/AuthenticateByName, the user's name and password,
 // and keeps the access token it gives, which goes with every call in the
@@ -42,13 +46,15 @@ func (e *StatusError) Error() string { return fmt.Sprintf("jellyfin: HTTP %d", e
 
 // Credentials sign in to a server: its address, and the access token and
 // the user's ID its sign-in gave. DeviceID tells this copy of MixMusic
-// apart from the user's other devices, and Version is MixMusic's.
+// apart from the user's other devices, and Version is MixMusic's. Emby is
+// set for an Emby server (Info.Emby).
 type Credentials struct {
 	Server   string `json:"server"`
 	Token    string `json:"token,omitempty"`
 	UserID   string `json:"userId,omitempty"`
 	DeviceID string `json:"deviceId,omitempty"`
 	Version  string `json:"version,omitempty"`
+	Emby     bool   `json:"emby,omitempty"`
 }
 
 // Client calls a Jellyfin server's API.
@@ -175,12 +181,15 @@ func (c *Client) call(ctx context.Context, method, path string, query url.Values
 // Info is what a server tells of itself, without a sign-in.
 type Info struct {
 	// Name is the server's own name, which its owner gave it; Product is
-	// "Jellyfin Server".
+	// "Jellyfin Server", or "Emby Server".
 	Name, Product, Version, ID string
+	// Emby is set for an Emby server, whose answer names no product, as
+	// Jellyfin's does.
+	Emby bool
 }
 
 // PublicInfo asks the server what it is, without a sign-in: ErrNotServer
-// when it isn't Jellyfin.
+// when it is neither Jellyfin nor Emby.
 func (c *Client) PublicInfo(ctx context.Context) (Info, error) {
 	var out struct {
 		ServerName  string `json:"ServerName"`
@@ -196,10 +205,18 @@ func (c *Client) PublicInfo(ctx context.Context) (Info, error) {
 	if err != nil {
 		return Info{}, err
 	}
-	if out.ID == "" || !strings.Contains(strings.ToLower(out.ProductName), "jellyfin") {
+	product := strings.ToLower(out.ProductName)
+	switch {
+	case out.ID == "" || out.Version == "":
 		return Info{}, ErrNotServer
+	case strings.Contains(product, "jellyfin"):
+		return Info{Name: out.ServerName, Product: out.ProductName, Version: out.Version, ID: out.ID}, nil
+	case product == "" || strings.Contains(product, "emby"):
+		// Emby's answer has ServerName, Version and Id, and no
+		// ProductName, which Jellyfin added.
+		return Info{Name: out.ServerName, Product: "Emby Server", Version: out.Version, ID: out.ID, Emby: true}, nil
 	}
-	return Info{Name: out.ServerName, Product: out.ProductName, Version: out.Version, ID: out.ID}, nil
+	return Info{}, ErrNotServer
 }
 
 // Session is what signing in gives: the token, and the user's ID and

@@ -220,12 +220,14 @@ type Session interface {
 
 // Browse is what a car's screen lists of MixMusic: the tracks after the
 // one that plays, and those played last, each list under its name in the
-// app's language.
+// app's language. Current is the track that plays, or none, which
+// Android's media controls show after a restart.
 type Browse struct {
 	UpNextName string
 	UpNext     []BrowseItem
 	RecentName string
 	Recent     []BrowseItem
+	Current    []BrowseItem
 }
 
 // BrowseItem is a track a car's screen lists, which plays once chosen: ID

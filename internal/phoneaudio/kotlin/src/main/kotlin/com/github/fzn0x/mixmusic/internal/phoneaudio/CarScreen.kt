@@ -5,6 +5,7 @@ import android.content.pm.ApplicationInfo
 import android.media.MediaDescription
 import android.media.browse.MediaBrowser
 import android.media.session.MediaSession
+import android.media.session.PlaybackState
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -28,8 +29,8 @@ import kotlin.time.Duration.Companion.milliseconds
 // starts with no window (HostImpl.startHeadless). The lists the player
 // showed last are kept in a file, for a car that connects before it shows
 // new ones, and for Android's media controls after a restart, which show
-// the track played last from the service's recent root (Android 11 and
-// later).
+// the track that played last from the service's recent root (Android 11
+// and later).
 
 private const val TAG = "MixMusic"
 
@@ -43,9 +44,12 @@ private const val RECENT = "recent"
 private const val LIST_WAIT = 15_000L
 
 /**
- * The apps that may list what MixMusic offers, besides the system's own:
- * Android Auto, and Google's assistant, which starts playing by voice.
- * The service checks that a package is the caller's (isValidPackage).
+ * The apps that may list what MixMusic offers besides the system's own,
+ * and that start MixMusic as they do: Android Auto, and Google's
+ * assistant, which starts playing by voice. The service checks that a
+ * package is the caller's (isValidPackage). The system's own, as
+ * Bluetooth's, which browses every media app as it starts, get the lists
+ * the file kept, and start nothing.
  */
 private val CALLERS = setOf(
     "com.google.android.projection.gearhead",
@@ -76,6 +80,12 @@ internal object CarMedia {
     private var pendingCommand: Pair<Command, Duration>? = null
     private var pendingItem: String? = null
 
+    // The queue's items by the IDs the session gives them, and back: the
+    // same item keeps its ID as the queue changes, so a car's tap on a
+    // queue it hasn't refreshed yet plays the item it showed.
+    private val queueIDs = HashMap<String, Long>()
+    private val queueItems = HashMap<Long, String>()
+
     @Volatile internal var service: CarBrowserService? = null
 
     /**
@@ -95,13 +105,21 @@ internal object CarMedia {
             override fun onStop() = command(app, Command.COMMAND_PAUSE)
             override fun onSeekTo(pos: Long) = command(app, Command.COMMAND_SEEK, pos.milliseconds)
             override fun onSkipToQueueItem(id: Long) {
-                val b = known(app) ?: return
-                b.upNext.getOrNull(id.toInt())?.let { item(app, it.id) }
+                queueItems[id]?.let { item(app, it) }
             }
             override fun onPlayFromMediaId(mediaId: String?, extras: Bundle?) {
                 if (!mediaId.isNullOrEmpty()) item(app, mediaId)
             }
         }, main)
+        // What a car may ask before anything plays: Android Auto shows the
+        // buttons of the actions the state has, and the player's first
+        // show or clear takes its place.
+        s.setPlaybackState(
+            PlaybackState.Builder()
+                .setActions(ACTIONS)
+                .setState(PlaybackState.STATE_NONE, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 0f)
+                .build(),
+        )
         known(app)?.let { queue(s, it) }
         session = s
         return s
@@ -177,10 +195,17 @@ internal object CarMedia {
     }
 
     // queue shows the tracks after the one that plays as the session's
-    // queue, which the car's Up next button lists: each by its index.
+    // queue, which the car's Up next button lists: each by an ID of its
+    // own (queueIDs).
     private fun queue(s: MediaSession, b: Browse) {
         s.setQueueTitle(b.upNextName)
-        s.setQueue(b.upNext.mapIndexed { i, it -> MediaSession.QueueItem(describe(it), i.toLong()) })
+        s.setQueue(b.upNext.map { MediaSession.QueueItem(describe(it), queueID(it.id)) })
+    }
+
+    private fun queueID(item: String): Long = queueIDs.getOrPut(item) {
+        val id = queueIDs.size.toLong()
+        queueItems[id] = item
+        id
     }
 
     /** What the player showed last, or the file kept, or null. */
@@ -204,7 +229,9 @@ internal object CarMedia {
             ROOT -> mutableListOf(folder(UP_NEXT, b.upNextName), folder(RECENT, b.recentName))
             UP_NEXT -> b.upNext.map(::playable).toMutableList()
             RECENT -> b.recent.map(::playable).toMutableList()
-            RECENT_ROOT -> b.recent.take(1).map(::playable).toMutableList()
+            // The track that played, which Play plays on, as the queue
+            // keeps it: else the one played last.
+            RECENT_ROOT -> b.current.ifEmpty { b.recent }.take(1).map(::playable).toMutableList()
             else -> mutableListOf()
         }
     }
@@ -254,6 +281,7 @@ internal fun encode(b: Browse): JSONObject {
     return JSONObject()
         .put("upNextName", b.upNextName).put("upNext", items(b.upNext))
         .put("recentName", b.recentName).put("recent", items(b.recent))
+        .put("current", items(b.current))
 }
 
 internal fun decode(o: JSONObject): Browse {
@@ -274,6 +302,7 @@ internal fun decode(o: JSONObject): Browse {
         upNext = items(o.optJSONArray("upNext")),
         recentName = o.optString("recentName"),
         recent = items(o.optJSONArray("recent")),
+        current = items(o.optJSONArray("current")),
     )
 }
 
@@ -301,10 +330,12 @@ class CarBrowserService : MediaBrowserService() {
         if (rootHints?.getBoolean(BrowserRoot.EXTRA_RECENT) == true) {
             // Android's media controls, after a restart: the track played
             // last, as the file kept it, with MixMusic still closed.
-            return if (CarMedia.known(this)?.recent?.isNotEmpty() == true) BrowserRoot(RECENT_ROOT, null) else null
+            val b = CarMedia.known(this)
+            return if (b != null && (b.current.isNotEmpty() || b.recent.isNotEmpty())) BrowserRoot(RECENT_ROOT, null) else null
         }
-        // A car: MixMusic starts, and shows its lists anew.
-        CarMedia.start(this)
+        // A car: MixMusic starts, and shows its lists anew. The system's
+        // other browsers read what the file kept.
+        if (clientPackageName in CALLERS) CarMedia.start(this)
         return BrowserRoot(ROOT, null)
     }
 

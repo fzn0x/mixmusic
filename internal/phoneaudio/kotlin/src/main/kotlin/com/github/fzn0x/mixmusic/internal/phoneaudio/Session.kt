@@ -57,7 +57,7 @@ private const val NOTIFICATION = 1
  * What the session's controls, and the keys of headphones and cars, may
  * ask: a car's screen also plays an item of its lists (CarScreen.kt).
  */
-private const val ACTIONS =
+internal const val ACTIONS =
     PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or
         PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS or
         PlaybackState.ACTION_SEEK_TO or PlaybackState.ACTION_STOP or
@@ -104,7 +104,9 @@ internal class PlaybackSession : Session {
     private var lookAt = 0L
     private val endLeft = Runnable {
         val late = SystemClock.uptimeMillis() - lookAt
-        if (endsLeft(endAt, SystemClock.elapsedRealtime(), late)) PlaybackService.quit(ctx) else lookLater()
+        // Not while a car's screen is connected, which would lose it
+        // (CarScreen.kt): it looks again a minute later.
+        if (endsLeft(endAt, SystemClock.elapsedRealtime(), late) && CarMedia.service == null) PlaybackService.quit(ctx) else lookLater()
     }
 
     private fun endLater() {

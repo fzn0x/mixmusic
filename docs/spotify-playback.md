@@ -27,8 +27,8 @@ what to do when Spotify refuses the sign-in. For the code, read
 | Systems | Windows and macOS | Windows on x86-64, macOS on Apple silicon, Linux | every system, with a device that has Spotify open | every system |
 | Equalizer, crossfade, speed | no | no | no | yes |
 | Even loudness | no | yes, at Spotify's level nearest yours | no | yes |
-| Output device, Exclusive mode | no | yes, but an ASIO driver, and on Linux with PipeWire only | no | yes |
-| Visualizer | on Windows, and macOS 14.2 and later | on Windows, and macOS 14.2 and later | on Windows, for the Spotify app on this computer | yes |
+| Output device, Exclusive mode | no | yes, but an ASIO driver; on Linux the device under PipeWire, shared | no | yes |
+| Visualizer | on Windows, and macOS 14.2 and later | on Windows, but in Exclusive mode, and macOS 14.2 and later | on Windows, for the Spotify app on this computer | yes |
 | Cast, 5.1 | no | no | no | yes |
 | Podcast episodes | yes | yes | yes | no |
 | Default | on Windows and macOS | no | on Linux | no |
@@ -212,7 +212,8 @@ own audio. The choice shows only there.
   and follows what it tells of each change, rather than asking. A paused
   Spotify track keeps it. Ten seconds after other music took its place,
   MixMusic lets go of it, and it ends five minutes later, unless a Spotify
-  track comes first.
+  track comes first. With Exclusive mode, it ends as soon as MixMusic's own
+  player plays the next track.
 - **What it would play by itself.** Soloist plays a track as part of its
   album, and at the track's end would go on to the album's next: MixMusic
   pauses it there and plays its own next track. It pauses what Spotify
@@ -229,17 +230,20 @@ own audio. The choice shows only there.
   MixMusic's own, with Settings › Playback's sound where Soloist has it
   (#1635):
   - **The output device** chosen, by its ID: the endpoint's on Windows,
-    the device's UID on macOS, and on Linux PipeWire's node. Soloist plays
-    through PipeWire alone, so with PulseAudio, an ALSA device or an ASIO
-    driver it plays on the system's default device.
-  - **Exclusive mode**, on that device: Soloist takes it to itself, and a
-    lossless track reaches it at its own sample rate. While it's on,
-    Soloist ends as soon as MixMusic lets go of it, so the device is free
-    for MixMusic's own player.
+    the device's UID on macOS, and on Linux PipeWire's node. Soloist takes
+    a device by name on Linux only under PipeWire. With PulseAudio, an ALSA
+    device or an ASIO driver, or while the device chosen is unplugged, it
+    plays on the system's default device; a device plugged back in is
+    taken at the next Spotify track.
+  - **Exclusive mode**, on that device, on Windows and macOS: Soloist takes
+    it to itself, and a lossless track reaches it at its own sample rate.
+    On Linux it shares the device, as MixMusic's own player shares the
+    sound server's. While it holds the device, Soloist ends as soon as
+    MixMusic's own player plays the next track, which then takes it.
   - **Even loudness**, at Spotify's own level nearest yours: Quiet (-19
     LUFS) for -20, Normal (-14) for -14, and Loud (-11) for -11 and -7.
-    Off, or set aside by Exclusive mode, Soloist plays each track as loud
-    as it was made.
+    Off, or while Soloist plays to its device alone, it plays each track
+    as loud as it was made.
 
   Soloist starts with them, so changing one starts it anew, and the track
   goes on from the same place. The equalizer, crossfade and speed don't
@@ -247,7 +251,9 @@ own audio. The choice shows only there.
   a moment of silence comes between two Spotify tracks.
 - **The visualizer** hears Soloist as it hears Spotify's player in
   MixMusic: through Windows' process loopback, from build 20348, and
-  macOS's process tap, from 14.2. On Linux it draws nothing.
+  macOS's process tap, from 14.2. On Windows it hears nothing of it in
+  Exclusive mode, whose sound goes past the system's mixer, and on Linux
+  it draws nothing.
 
 ## On Spotify Connect
 

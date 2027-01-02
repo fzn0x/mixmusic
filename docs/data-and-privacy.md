@@ -408,10 +408,10 @@ Where the credential store can't keep a secret:
   while romanize is on.
 - The audio: the offline cache, the downloads (their folder also holds a downloaded episode's description, beside its audio), and on Windows what the
   visualizer, or a moving cover that follows the beat, hears of Spotify
-  through Windows' process loopback, which hears only Spotify's app. On
-  macOS it hears Spotify in MixMusic through a process tap of MixMusic's
-  own web views, which macOS lets it do once you allowed it to record what
-  other apps play. MixMusic analyzes that audio in memory, and never
+  through Windows' process loopback, which hears only Spotify's app or
+  Spotify Soloist. On macOS it hears Spotify in MixMusic through a process
+  tap of MixMusic's own web views, or of Spotify Soloist, which macOS lets
+  it do once you allowed it to record what other apps play. MixMusic analyzes that audio in memory, and never
   records or sends it. Of what MixMusic
   hears, only a take of [Identify a song](identify.md) leaves your
   computer: it hears this computer, the microphone, what MixMusic played

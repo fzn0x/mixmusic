@@ -16,7 +16,7 @@ import (
 func TestServerForm(t *testing.T) {
 	s, texts := showAccounts(t, app.AccountsStatus{})
 	got := texts()
-	for _, want := range []string{"music server", "Navidrome or another Subsonic server, Jellyfin, or Plex", "Sign in with Plex", "Address", "User name",
+	for _, want := range []string{"music server", "Navidrome or another Subsonic server, Jellyfin, or Plex", "sign in with Plex", "Address", "User name",
 		"Leave it empty to sign in to a Subsonic server with an API key.", "Password or API key", "sign in", "test"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("the form lacks %q: %q", want, got)

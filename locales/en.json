@@ -19283,9 +19283,9 @@
   "@serverErrorPlain": {
     "description": "Why testing or signing in to a music server, or adding a network folder of music, failed, as a toast: an address of plain http outside the local network. It is also why a network folder of music, a WebDAV or Nextcloud folder, can't be read, when its address of plain http leads outside the local network: in Settings › Playback › Music on this computer, as {problem} of computerSettingsProblem, its first letter capitalised, and as the line of a track of it in the queue, greyed, and why it doesn't play, as a toast."
   },
-  "serverErrorPlexAddress": "{host} is a Plex server: use Sign in with Plex",
+  "serverErrorPlexAddress": "{host} is a Plex server, which signs in with Plex by a code, not a password",
   "@serverErrorPlexAddress": {
-    "description": "Why testing or signing in to a music server failed, as a toast: the address typed is a Plex server's, which signs in by a code instead of a password. \"Sign in with Plex\" is the button's text (serverSettingsPlex): translate it the same way. {host} is the server's address.",
+    "description": "Why testing or signing in to a music server with a password failed, as a toast: the address typed is a Plex server's, which signs in by a code at plex.tv/link instead. {host} is the server's address.",
     "placeholders": {
       "host": {
         "type": "String",
@@ -19422,13 +19422,13 @@
   "@serverSettingsPlain": {
     "description": "A warning in Settings › Accounts › Music server, for an address of plain http."
   },
-  "serverSettingsPlex": "Sign in with Plex",
+  "serverSettingsPlex": "sign in with Plex",
   "@serverSettingsPlex": {
-    "description": "A button in Settings › Accounts › Music server: signs in to a Plex account by a code typed at plex.tv/link, then to its server. Plex is a name: keep it."
+    "description": "A button in Settings › Accounts › Music server, beside the buttons sign in and test (serverSettingsSignIn, serverSettingsTest), in their case: signs in to a Plex account by a code typed at plex.tv/link, then to its server. Plex is a name: keep it."
   },
   "serverSettingsPlexCode": "On a device signed in to Plex, open plex.tv/link and type this code.",
   "@serverSettingsPlexCode": {
-    "description": "The text of the dialog that shows the code of signing in with Plex, above the code. Keep plex.tv/link as it is."
+    "description": "The text of the dialog, titled Plex, that shows the code of signing in with Plex, above the code. Keep plex.tv/link as it is."
   },
   "serverSettingsPlexPick": "Your Plex server",
   "@serverSettingsPlexPick": {

@@ -65679,24 +65679,22 @@ func (msgs Messages) ServerErrorPlain() string {
 	return Catalog.Format(msgs.locale, "serverErrorPlain", nil)
 }
 
-// ServerErrorPlexAddress says "{host} is a Plex server: use Sign in with Plex"
+// ServerErrorPlexAddress says "{host} is a Plex server, which signs in with Plex by a code, not a password"
 // in the language the app shows.
 //
-// Why testing or signing in to a music server failed, as a toast: the
-// address typed is a Plex server's, which signs in by a code instead of a
-// password. "Sign in with Plex" is the button's text (serverSettingsPlex):
-// translate it the same way. {host} is the server's address.
+// Why testing or signing in to a music server with a password failed, as a
+// toast: the address typed is a Plex server's, which signs in by a code at
+// plex.tv/link instead. {host} is the server's address.
 func ServerErrorPlexAddress(host string) string {
 	return Catalog.Say("serverErrorPlexAddress", map[string]any{"host": host})
 }
 
-// ServerErrorPlexAddress says "{host} is a Plex server: use Sign in with Plex"
+// ServerErrorPlexAddress says "{host} is a Plex server, which signs in with Plex by a code, not a password"
 // in the language of msgs.
 //
-// Why testing or signing in to a music server failed, as a toast: the
-// address typed is a Plex server's, which signs in by a code instead of a
-// password. "Sign in with Plex" is the button's text (serverSettingsPlex):
-// translate it the same way. {host} is the server's address.
+// Why testing or signing in to a music server with a password failed, as a
+// toast: the address typed is a Plex server's, which signs in by a code at
+// plex.tv/link instead. {host} is the server's address.
 func (msgs Messages) ServerErrorPlexAddress(host string) string {
 	return Catalog.Format(msgs.locale, "serverErrorPlexAddress", map[string]any{"host": host})
 }
@@ -65999,22 +65997,24 @@ func (msgs Messages) ServerSettingsPlain() string {
 	return Catalog.Format(msgs.locale, "serverSettingsPlain", nil)
 }
 
-// ServerSettingsPlex says "Sign in with Plex"
+// ServerSettingsPlex says "sign in with Plex"
 // in the language the app shows.
 //
-// A button in Settings › Accounts › Music server: signs in to a Plex
-// account by a code typed at plex.tv/link, then to its server. Plex is a
-// name: keep it.
+// A button in Settings › Accounts › Music server, beside the buttons
+// sign in and test (serverSettingsSignIn, serverSettingsTest), in their
+// case: signs in to a Plex account by a code typed at plex.tv/link, then to
+// its server. Plex is a name: keep it.
 func ServerSettingsPlex() string {
 	return Catalog.Say("serverSettingsPlex", nil)
 }
 
-// ServerSettingsPlex says "Sign in with Plex"
+// ServerSettingsPlex says "sign in with Plex"
 // in the language of msgs.
 //
-// A button in Settings › Accounts › Music server: signs in to a Plex
-// account by a code typed at plex.tv/link, then to its server. Plex is a
-// name: keep it.
+// A button in Settings › Accounts › Music server, beside the buttons
+// sign in and test (serverSettingsSignIn, serverSettingsTest), in their
+// case: signs in to a Plex account by a code typed at plex.tv/link, then to
+// its server. Plex is a name: keep it.
 func (msgs Messages) ServerSettingsPlex() string {
 	return Catalog.Format(msgs.locale, "serverSettingsPlex", nil)
 }
@@ -66022,8 +66022,8 @@ func (msgs Messages) ServerSettingsPlex() string {
 // ServerSettingsPlexCode says "On a device signed in to Plex, open plex.tv/link and type this code."
 // in the language the app shows.
 //
-// The text of the dialog that shows the code of signing in with Plex, above
-// the code. Keep plex.tv/link as it is.
+// The text of the dialog, titled Plex, that shows the code of signing in
+// with Plex, above the code. Keep plex.tv/link as it is.
 func ServerSettingsPlexCode() string {
 	return Catalog.Say("serverSettingsPlexCode", nil)
 }
@@ -66031,8 +66031,8 @@ func ServerSettingsPlexCode() string {
 // ServerSettingsPlexCode says "On a device signed in to Plex, open plex.tv/link and type this code."
 // in the language of msgs.
 //
-// The text of the dialog that shows the code of signing in with Plex, above
-// the code. Keep plex.tv/link as it is.
+// The text of the dialog, titled Plex, that shows the code of signing in
+// with Plex, above the code. Keep plex.tv/link as it is.
 func (msgs Messages) ServerSettingsPlexCode() string {
 	return Catalog.Format(msgs.locale, "serverSettingsPlexCode", nil)
 }

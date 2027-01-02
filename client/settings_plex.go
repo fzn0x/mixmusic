@@ -86,7 +86,7 @@ func (s *shell) plexCodeDialog() {
 		}
 		k := &s.lk
 		about := locales.ServerSettingsPlexCode()
-		s.dialog(open, dialogOptions{key: "plex-code", title: locales.ServerSettingsPlex(), width: 460, alert: true, message: about + " " + v}, func() {
+		s.dialog(open, dialogOptions{key: "plex-code", title: "Plex", width: 460, alert: true, message: about + " " + v}, func() {
 			ui.Text(about).Style(style.FontSize(k.bodySize()), style.MaxWidth(420))
 			ui.Text(v).Style(style.FontSize(k.size(2.5)), style.FontWeight(style.Weight(k.titleWeight())), style.FontFeatures("tnum")).Selectable()
 		}, func() {

@@ -27,11 +27,7 @@ func (p *Player) PlayNextAt(i int) {
 		if u := p.unshuffled; u != nil {
 			// In the queue's own order too, it follows the current entry.
 			own := slices.DeleteFunc(slices.Clone(u), func(it Item) bool { return it.UID == moved.UID })
-			at := 0
-			if hasCur {
-				at = indexIn(own, cur.UID) + 1
-			}
-			p.unshuffled = slices.Insert(own, at, moved)
+			p.unshuffled = slices.Insert(own, p.ownAfter(own), moved)
 		}
 		p.emit(QueueChange)
 	})

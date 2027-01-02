@@ -75,7 +75,6 @@ func (p *Player) playAll(tracks []media.Track, shuffled bool) []Item {
 	if len(tracks) == 0 {
 		return nil
 	}
-	p.smartReset()
 	items := p.items(tracks)
 	var open []int
 	for i, it := range items {
@@ -105,11 +104,7 @@ func (p *Player) PlayNext(tracks []media.Track) {
 		items := p.chosenItems(tracks)
 		if p.unshuffled != nil {
 			// In the queue's own order too, they follow the current entry.
-			at := 0
-			if cur, ok := p.s.Current(); ok {
-				at = indexIn(p.unshuffled, cur.UID) + 1
-			}
-			p.unshuffled = slices.Insert(slices.Clone(p.unshuffled), at, items...)
+			p.unshuffled = slices.Insert(slices.Clone(p.unshuffled), p.ownAfter(p.unshuffled), items...)
 		}
 		p.s.Queue = slices.Insert(slices.Clone(p.s.Queue), p.s.Index+1, items...)
 		p.emit(QueueChange)
@@ -151,6 +146,18 @@ func enqueueAt(q []Item, cur int) int {
 		at--
 	}
 	return at
+}
+
+// ownAfter is where an entry that follows the current one goes in u, the
+// queue's own order: after the current entry, or when u doesn't hold it,
+// as it holds no suggestion, after the last entry before it that u holds.
+func (p *Player) ownAfter(u []Item) int {
+	for i := min(p.s.Index, len(p.s.Queue)-1); i >= 0; i-- {
+		if j := indexIn(u, p.s.Queue[i].UID); j >= 0 {
+			return j + 1
+		}
+	}
+	return 0
 }
 
 // indexIn is the index in q of the entry uid, or -1.
@@ -272,6 +279,7 @@ func (p *Player) playItems(items []Item, first int, list bool) {
 	p.setQueueName(p.nameFor)
 	p.unshuffled = nil
 	p.played = nil
+	p.smartReset()
 	if p.s.Shuffle {
 		p.unshuffled = items
 		items = p.shuffledFrom(items, first)

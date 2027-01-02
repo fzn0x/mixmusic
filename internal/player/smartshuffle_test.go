@@ -52,6 +52,17 @@ func anyPlaying(p *Player) bool {
 	return ok && p.s.Playing && p.s.Source != nil && p.s.Source.Track.ID == cur.Track.ID
 }
 
+// untouched fails the test unless the player neither asked for a radio of
+// suggestions nor mixed one in, as a task after the ones before it.
+func (h *harness) untouched() {
+	h.t.Helper()
+	h.on(func(p *Player) {
+		if p.smart.asks != 0 || len(suggested(p.s)) != 0 {
+			h.t.Errorf("the queue is %s, with %d radios asked for", shape(p.s), p.smart.asks)
+		}
+	})
+}
+
 // smartQueue plays a to h shuffled, with Smart Shuffle on, until its
 // first two places are filled.
 func smartQueue(t *testing.T, setup ...func(*fakeServices)) (*harness, func() []string) {
@@ -100,9 +111,9 @@ func TestSmartShuffleOnlyShuffled(t *testing.T) {
 		h.p.PlayAll(tracks("a", "b", "c", "d", "e", "f", "g", "h"), false)
 		h.wait("a playing", playing("a"))
 		h.p.Time(2*time.Second, 200*time.Second)
-		h.p.Time(3*time.Second, 200*time.Second)
-		if got := shape(h.p.State()); got != "oooooooo" || len(seeds()) != 0 {
-			t.Errorf("the queue is %s, radios of %v", got, seeds())
+		h.untouched()
+		if len(seeds()) != 0 {
+			t.Errorf("radios of %v", seeds())
 		}
 	})
 	t.Run("off", func(t *testing.T) {
@@ -110,9 +121,9 @@ func TestSmartShuffleOnlyShuffled(t *testing.T) {
 		h.p.PlayAll(tracks("a", "b", "c", "d", "e", "f", "g", "h"), true)
 		h.wait("a track playing", anyPlaying)
 		h.p.Time(2*time.Second, 200*time.Second)
-		h.p.Time(3*time.Second, 200*time.Second)
-		if got := shape(h.p.State()); got != "oooooooo" || len(seeds()) != 0 {
-			t.Errorf("the queue is %s, radios of %v", got, seeds())
+		h.untouched()
+		if len(seeds()) != 0 {
+			t.Errorf("radios of %v", seeds())
 		}
 	})
 }
@@ -121,18 +132,17 @@ func TestSmartShuffleOnlyShuffled(t *testing.T) {
 // songs after it empty, so that the queue ends on its own.
 func TestSmartShuffleNeverLast(t *testing.T) {
 	h, _ := newSeedHarness(t, smartShuffling)
-	h.p.PlayAll(tracks("a", "b", "c", "d"), true)
+	h.p.PlayAll(tracks("a", "b", "c", "d", "e", "f"), true)
 	h.wait("a track playing", anyPlaying)
 	h.p.Time(2*time.Second, 200*time.Second)
-	h.shaped("ooo+o")
-	h.p.RemoveAt(4)
-	h.p.Next()
-	h.wait("the next track playing", func(p *Player) bool { return anyPlaying(p) && p.s.Index == 1 })
-	h.p.Time(2*time.Second, 200*time.Second)
-	h.p.Time(3*time.Second, 200*time.Second)
-	if got := shape(h.p.State()); got != "oo+" {
-		t.Errorf("the queue is %s", got)
-	}
+	h.shaped("ooo+ooo")
+	// Both places were looked at as the first was filled: the second, with
+	// none of the queue's own songs after it, stays empty.
+	h.on(func(p *Player) {
+		if got := shape(p.s); got != "ooo+ooo" {
+			t.Errorf("the queue is %s", got)
+		}
+	})
 }
 
 // TestSmartShuffleOffThereAndBack takes the suggestions out as shuffle
@@ -161,7 +171,8 @@ func TestSmartShuffleSettingOff(t *testing.T) {
 }
 
 // TestSmartShuffleCurrentStays keeps a suggestion that plays as shuffle
-// turns off, after the song of the queue's own it followed.
+// turns off, after the song of the queue's own it followed, as one of the
+// queue's own now.
 func TestSmartShuffleCurrentStays(t *testing.T) {
 	h, _ := smartQueue(t)
 	var before string
@@ -175,8 +186,41 @@ func TestSmartShuffleCurrentStays(t *testing.T) {
 	if i < 0 || i+1 >= len(ids) || ids[i+1] != "x" || current(h.p.State()) != "x" {
 		t.Errorf("the queue is %v, with %s playing: x should follow %s", ids, current(h.p.State()), before)
 	}
-	if got := suggested(h.p.State()); !slices.Equal(got, []string{"x"}) {
+	if got := suggested(h.p.State()); len(got) != 0 {
 		t.Errorf("suggested %v", got)
+	}
+}
+
+// TestSmartShufflePlayedStays keeps a suggestion that played as shuffle
+// turns off, after the song it followed, and takes out the one ahead.
+func TestSmartShufflePlayedStays(t *testing.T) {
+	h, _ := smartQueue(t)
+	var before string
+	h.on(func(p *Player) { before = strings.TrimPrefix(p.s.Queue[2].Track.ID, "yt:") })
+	h.p.PlayAt(3)
+	h.wait("x playing", playing("x"))
+	h.p.Next()
+	h.wait("the next track playing", func(p *Player) bool { return anyPlaying(p) && p.s.Index == 4 })
+	h.p.SetShuffle(false)
+	h.wait("the queue's own order", func(p *Player) bool { return p.unshuffled == nil })
+	ids := queueIDs(h.p.State())
+	if i := slices.Index(ids, before); len(ids) != 9 || i < 0 || i+1 >= len(ids) || ids[i+1] != "x" || slices.Contains(ids, "y") {
+		t.Errorf("the queue is %v: x should follow %s, and y be gone", ids, before)
+	}
+}
+
+// TestSmartShufflePlayNextOnSuggestion has Play next, while a suggestion
+// plays, follow it in the queue's own order too.
+func TestSmartShufflePlayNextOnSuggestion(t *testing.T) {
+	h, _ := smartQueue(t)
+	h.p.PlayAt(3)
+	h.wait("x playing", playing("x"))
+	h.p.PlayNext([]media.Track{track("t", "T")})
+	h.p.SetShuffle(false)
+	h.wait("the queue's own order", func(p *Player) bool { return p.unshuffled == nil })
+	ids := queueIDs(h.p.State())
+	if i := slices.Index(ids, "x"); i < 0 || i+1 >= len(ids) || ids[i+1] != "t" || current(h.p.State()) != "x" {
+		t.Errorf("the queue is %v, with %s playing: t should follow x", ids, current(h.p.State()))
 	}
 }
 
@@ -199,14 +243,53 @@ func TestSmartShufflePlayNext(t *testing.T) {
 // user removed empty, and never suggests its song again in the queue.
 func TestSmartShuffleRemovedStaysOut(t *testing.T) {
 	h, _ := smartQueue(t)
-	h.p.RemoveEntries([]string{h.p.State().Queue[3].UID})
+	took := make(chan bool, 1)
+	h.p.TakeEntry(h.p.State().Queue[3].UID, func(_ Taken, ok bool) { took <- ok })
+	if !<-took {
+		t.Fatal("x wasn't taken")
+	}
 	h.shaped("oooooo+oo")
+	// The next track plays a while: the place emptied stays so, and the
+	// count goes on from it.
+	h.p.Next()
+	h.wait("the next track playing", func(p *Player) bool { return anyPlaying(p) && p.s.Index == 1 })
+	h.p.Time(2*time.Second, 200*time.Second)
+	h.on(func(p *Player) {
+		if got := shape(p.s); got != "ooooo+oo" {
+			t.Errorf("after the next track, the queue is %s", got)
+		}
+	})
 	h.p.SetShuffle(false)
 	h.p.SetShuffle(true)
 	h.wait("the places filled again", func(p *Player) bool { return len(suggested(p.s)) == 2 })
 	if got := suggested(h.p.State()); slices.Contains(got, "x") {
 		t.Errorf("suggested %v: x was removed", got)
 	}
+}
+
+// TestSmartShuffleUndo puts a suggestion removed back as one, out of the
+// queue's own order, and may suggest its song again.
+func TestSmartShuffleUndo(t *testing.T) {
+	h, _ := smartQueue(t)
+	var taken Taken
+	took := make(chan bool, 1)
+	h.p.TakeEntry(h.p.State().Queue[3].UID, func(t Taken, ok bool) { taken = t; took <- ok })
+	if !<-took {
+		t.Fatal("x wasn't taken")
+	}
+	back := make(chan bool, 1)
+	h.p.PutBack(taken, func(ok bool) { back <- ok })
+	if !<-back {
+		t.Fatal("x wasn't put back")
+	}
+	h.on(func(p *Player) {
+		if got := shape(p.s); got != "ooo+ooo+oo" || p.smart.refused[SongKey(track("x", "X"))] {
+			t.Errorf("the queue is %s, refusing %v", got, p.smart.refused)
+		}
+		if slices.ContainsFunc(p.unshuffled, func(it Item) bool { return it.Suggested }) {
+			t.Error("the suggestion put back is in the queue's own order")
+		}
+	})
 }
 
 // TestSmartShuffleFilters suggests no song the queue passes over, nor one
@@ -227,9 +310,9 @@ func TestSmartShuffleRepeatOne(t *testing.T) {
 	h.wait("a track playing", anyPlaying)
 	h.p.SetRepeat(RepeatOne)
 	h.p.Time(2*time.Second, 200*time.Second)
-	h.p.Time(3*time.Second, 200*time.Second)
-	if got := shape(h.p.State()); got != "oooooooo" || len(seeds()) != 0 {
-		t.Errorf("the queue is %s, radios of %v", got, seeds())
+	h.untouched()
+	if len(seeds()) != 0 {
+		t.Errorf("radios of %v", seeds())
 	}
 }
 
@@ -256,6 +339,14 @@ func TestSmartShuffleSaved(t *testing.T) {
 	t.Run("off", func(t *testing.T) {
 		h := newHarness(t, saved, smartShuffling, func(f *fakeServices) { f.settings.SmartShuffle = false })
 		if got := shape(h.p.State()); got != "oooooooo" {
+			t.Errorf("restored %s", got)
+		}
+	})
+	t.Run("repeat one", func(t *testing.T) {
+		one := saved
+		one.Repeat = RepeatOne
+		h := newHarness(t, one, smartShuffling)
+		if got := shape(h.p.State()); got != "ooo+ooo+oo" {
 			t.Errorf("restored %s", got)
 		}
 	})

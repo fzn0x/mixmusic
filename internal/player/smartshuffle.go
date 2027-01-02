@@ -16,6 +16,7 @@ package player
 // stations neither count nor have songs mixed in after them.
 
 import (
+	"maps"
 	"slices"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -88,6 +89,12 @@ func (p *Player) smartPlaces() []int {
 			n = 0
 			continue
 		case !ownSong(q[i]):
+			continue
+		case p.smart.filled[q[i].UID]:
+			// A place filled once, whose suggestion may have been removed:
+			// the count starts again after it, and it isn't filled again.
+			n = 0
+			at = append(at, i)
 			continue
 		}
 		if n++; n < smartEvery {
@@ -240,9 +247,9 @@ func (p *Player) smartSetting(on bool) {
 }
 
 // smartSync takes out the suggestions ahead that haven't played, of a
-// queue restored or switched to while Smart Shuffle is off.
+// queue restored or switched to while the setting is off.
 func (p *Player) smartSync() {
-	if !p.smartOn() {
+	if !p.svc.Settings().SmartShuffle {
 		p.smartDrop(func(i int, it Item) bool { return i > p.s.Index && !p.played[it.UID] })
 	}
 }
@@ -267,35 +274,69 @@ func (p *Player) smartDrop(drop func(i int, it Item) bool) {
 	p.emit(QueueChange)
 }
 
-// smartOrder is order, the queue's own order as shuffle turns off, without
-// the suggestions of q, the shuffled queue: they leave it, but the current
-// one, which goes after the entry of the queue's own it followed.
+// smartOrder is order, the queue's own order as shuffle turns off, with
+// the suggestions of q, the shuffled queue, that played or play now: each
+// goes after the entry it followed there, and becomes one of the queue's
+// own. Those that haven't played leave.
 func (p *Player) smartOrder(q, order []Item) []Item {
 	cur, hasCur := p.s.Current()
-	out := slices.DeleteFunc(slices.Clone(order), func(it Item) bool { return it.Suggested })
-	if !hasCur || !cur.Suggested {
-		return out
-	}
-	at := 0
-	for i := indexIn(q, cur.UID) - 1; i >= 0; i-- {
-		if j := indexIn(out, q[i].UID); j >= 0 && !q[i].Suggested {
-			at = j + 1
-			break
+	at := indexIn(q, cur.UID)
+	var first []Item
+	after := map[string][]Item{}
+	anchor := ""
+	for i, it := range q {
+		if !it.Suggested {
+			anchor = it.UID
+			continue
+		}
+		if !hasCur || i > at || i < at && !p.played[it.UID] {
+			continue
+		}
+		it.Suggested = false
+		if anchor == "" {
+			first = append(first, it)
+		} else {
+			after[anchor] = append(after[anchor], it)
 		}
 	}
-	return slices.Insert(out, at, cur)
+	out := append(make([]Item, 0, len(order)+len(first)), first...)
+	for _, it := range order {
+		if it.Suggested {
+			continue
+		}
+		out = append(out, it)
+		out = append(out, after[it.UID]...)
+		delete(after, it.UID)
+	}
+	for _, rest := range after {
+		out = append(out, rest...) // followed an entry the own order lost
+	}
+	return out
+}
+
+// smartPutBack forgets that the user removed the suggestion it, which
+// Undo put back. The marks are replaced rather than changed, as a queue
+// held aside shares them.
+func (p *Player) smartPutBack(it Item) {
+	if key := SongKey(it.Track); it.Suggested && p.smart.refused[key] {
+		refused := maps.Clone(p.smart.refused)
+		delete(refused, key)
+		p.smart.refused = refused
+	}
 }
 
 // smartRemoved notes the songs of the suggestions the user removed, which
-// aren't suggested again in the queue.
+// aren't suggested again in the queue, in new marks, as smartPutBack.
 func (p *Player) smartRemoved(items []Item) {
 	for _, it := range items {
 		if !it.Suggested {
 			continue
 		}
-		if p.smart.refused == nil {
-			p.smart.refused = map[string]bool{}
+		refused := maps.Clone(p.smart.refused)
+		if refused == nil {
+			refused = map[string]bool{}
 		}
-		p.smart.refused[SongKey(it.Track)] = true
+		refused[SongKey(it.Track)] = true
+		p.smart.refused = refused
 	}
 }

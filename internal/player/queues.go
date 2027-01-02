@@ -122,6 +122,9 @@ type queueState struct {
 	// played the entries that became current: as the player keeps them.
 	unshuffled []Item
 	played     map[string]bool
+	// refused holds the songs of the suggestions the user removed
+	// (smartshuffle.go).
+	refused map[string]bool
 }
 
 // slot is a queue the player keeps. The active one's tracks are the
@@ -136,7 +139,7 @@ type slot struct {
 // queueNow is the active queue as it is.
 func (p *Player) queueNow() queueState {
 	return queueState{queue: p.s.Queue, index: p.s.Index, position: p.s.Position, shuffle: p.s.Shuffle,
-		repeat: p.s.Repeat, unshuffled: p.unshuffled, played: p.played}
+		repeat: p.s.Repeat, unshuffled: p.unshuffled, played: p.played, refused: p.smart.refused}
 }
 
 // queueFrom is the queue a saved one holds, as a restart restores it: the
@@ -206,6 +209,7 @@ func (p *Player) install(q queueState) {
 	p.s.Shuffle, p.s.Repeat = q.shuffle, q.repeat
 	p.unshuffled, p.played = q.unshuffled, q.played
 	p.smartReset()
+	p.smart.refused = q.refused
 	p.smartSync()
 	if cur, ok := p.s.Current(); ok {
 		p.s.Duration = ms(cur.Track.DurationMs)

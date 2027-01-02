@@ -30,6 +30,7 @@ func (p *Player) TakeEntry(uid string, done func(t Taken, ok bool)) {
 			t.After = p.s.Queue[i-1].UID
 		}
 		p.s.Queue = slices.Delete(slices.Clone(p.s.Queue), i, i+1)
+		p.smartRemoved([]Item{t.Item})
 		if u := p.unshuffled; u != nil {
 			if j := indexIn(u, uid); j >= 0 {
 				if j > 0 {
@@ -74,14 +75,12 @@ func (p *Player) putBack(t Taken) bool {
 		return false
 	}
 	p.s.Queue = slices.Insert(slices.Clone(p.s.Queue), at, t.Item)
-	if u := p.unshuffled; u != nil {
+	p.smartPutBack(t.Item)
+	if u := p.unshuffled; u != nil && !t.Item.Suggested {
 		// In the queue's own order, after the entry it followed there, or
 		// failing that the one it followed in the queue shown, or the
 		// current entry.
-		own := 0
-		if cur, ok := p.s.Current(); ok {
-			own = indexIn(u, cur.UID) + 1
-		}
+		own := p.ownAfter(u)
 		for _, uid := range []string{t.Own, t.After} {
 			if i := indexIn(u, uid); i >= 0 {
 				own = i + 1

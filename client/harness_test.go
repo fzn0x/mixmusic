@@ -137,8 +137,14 @@ func drain(s *shell) {
 	s.drain()
 	s.keepPlay()
 	sawNotes(s)
-	for _, tt := range shownOf[s] {
-		tt.Frame()
+	for range 3 {
+		for _, tt := range shownOf[s] {
+			tt.Frame()
+		}
+		// The player may have told of its own with the frame.
+		if !s.keepPlay() {
+			break
+		}
 	}
 	sawLoads(s)
 }
@@ -322,11 +328,14 @@ func (s *shell) setPlay(st player.State) {
 }
 
 // keepPlay gives s what its test gave it to play again, once the player told
-// of its own in its place, as while it starts.
-func (s *shell) keepPlay() {
-	if st := playGiven[s]; st != nil && !reflect.DeepEqual(s.st, *st) {
-		s.setPlay(*st)
+// of its own in its place, as while it starts: it reports whether it had.
+func (s *shell) keepPlay() bool {
+	st := playGiven[s]
+	if st == nil || reflect.DeepEqual(s.st, *st) {
+		return false
 	}
+	s.setPlay(*st)
+	return true
 }
 
 // playGiven are the shells whose test gave them what plays (setPlay), in
@@ -334,6 +343,7 @@ func (s *shell) keepPlay() {
 var playGiven = map[*shell]*player.State{}
 
 func (s *shell) editPlay(f func(st *player.State)) {
+	s.keepPlay()
 	st := s.st
 	f(&st)
 	s.setPlay(st)

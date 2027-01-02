@@ -251,6 +251,11 @@ func (c *Client) event(msg []byte) string {
 		}
 	case "track_changed":
 		if e.Item != nil {
+			if e.Item.URI != st.URI {
+				// Another track's quality is its own, which the snapshot
+				// after it tells.
+				st.Quality, st.BitDepth = "", 0
+			}
 			st.item(*e.Item)
 			st.Position, st.At = 0, time.Now()
 			// It told what it plays, as a snapshot would.

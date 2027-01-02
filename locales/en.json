@@ -14766,6 +14766,10 @@
   "playbackLookAgain": "Look for devices again",
   "playbackLosslessConnect": "Lossless: the device plays it once it's on there, in up to 24-bit quality. It needs Spotify Premium, or Premium Platinum in the countries where Spotify sells Lite, Standard and Platinum plans. In the Spotify app, choose your profile picture › Settings and privacy › Media quality › Lossless (the desktop app 1.2.67 or later). For another Spotify device, in Spotify on your phone, tap the devices button while it plays, choose the device, then Change quality settings › Lossless.",
   "playbackLosslessOther": "Lossless: Spotify streams it only to its own apps and some Spotify Connect devices, so it plays only with On Spotify Connect, with the Spotify app open. It needs Spotify Premium, or Premium Platinum in the countries where Spotify sells Lite, Standard and Platinum plans. In the Spotify app, choose your profile picture › Settings and privacy › Media quality › Lossless (the desktop app 1.2.67 or later). For another Spotify device, in Spotify on your phone, tap the devices button while it plays, choose the device, then Change quality settings › Lossless.",
+  "playbackLosslessSoloist": "Lossless: Spotify streams it only to its own apps, to Spotify Soloist and to some Spotify Connect devices, so it plays only through Spotify Soloist, or On Spotify Connect with the Spotify app open. It needs Spotify Premium, or Premium Platinum in the countries where Spotify sells Lite, Standard and Platinum plans. In the Spotify app, choose your profile picture › Settings and privacy › Media quality › Lossless (the desktop app 1.2.67 or later). For Soloist or another Spotify device, in Spotify on your phone, tap the devices button while it plays, choose the device, then Change quality settings › Lossless.",
+  "@playbackLosslessSoloist": {
+    "description": "A hint under Settings › Playback › Spotify tracks, on a computer Spotify Soloist runs on, while Spotify tracks play another way than through it. \"In MixMusic, through Spotify Soloist\" (playbackThroughSoloist) and \"On Spotify Connect\" (playbackOnConnect) are that setting's choices. The rest is as in playbackLosslessOther, which shows where Soloist doesn't run."
+  },
   "playbackOnConnect": "On Spotify Connect",
   "playbackOnConnectDesc": "Your Spotify app, or another Spotify device, plays them, at Spotify's own quality. Needs Spotify Premium and a device with Spotify open.",
   "playbackQuality": "Quality",
@@ -16433,9 +16437,17 @@
   "@qualityLossless": {
     "description": "The quality of audio that keeps every sample, as FLAC does, alone in a small badge beside the song that plays, or before its bits and kHz, as in Lossless 24/96. Use the word music apps use in your language."
   },
+  "qualityLow": "Low",
+  "@qualityLow": {
+    "description": "A quality of audio, as a service names it, alone in a small badge beside the song that plays: the lowest, below Normal (qualityNormal)."
+  },
   "qualityMono": "mono",
   "@qualityMono": {
     "description": "One channel of sound, at the end of a line as Opus, 131 kbit/s, 48 kHz, mono."
+  },
+  "qualityNormal": "Normal",
+  "@qualityNormal": {
+    "description": "A quality of audio, as a service names it, alone in a small badge beside the song that plays: better than Low (qualityLow), below High (qualityHigh)."
   },
   "qualityOnDevice": "On {device}",
   "@qualityOnDevice": {
@@ -16493,6 +16505,10 @@
   "qualitySheetNow": "A new choice changes the song that plays too, once its audio is found. A song already loaded in a better quality plays on as it is.",
   "@qualitySheetNow": {
     "description": "In the Audio quality sheet, under the choices of quality, while a song streams from YouTube Music: choosing one changes the song from where it is, a few seconds later. All of a song may have come already, in a better quality than the one chosen: it isn't fetched again."
+  },
+  "qualitySheetSoloist": "Spotify chooses it, as a Spotify app sets it for MixMusic: in Spotify on your phone or computer, open the devices while the song plays, choose MixMusic, then Change quality settings. Lossless needs Spotify Premium, or Premium Platinum in the countries where Spotify sells Lite, Standard and Platinum plans.",
+  "@qualitySheetSoloist": {
+    "description": "The Quality part of the Audio quality sheet, while Spotify Soloist plays the song in MixMusic. MixMusic is the name of the device in Spotify's list. \"Change quality settings\" is the button of Spotify's app there, as Spotify words it in English."
   },
   "qualitySheetSource": "It plays as its source sends it, so there is nothing to choose.",
   "@qualitySheetSource": {

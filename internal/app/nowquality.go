@@ -34,9 +34,11 @@ type playsAs struct {
 	mode       player.Mode
 	// url is the audio the engine plays, as it loaded it, once ready: it
 	// opened it.
-	url        string
-	ready      bool
-	device     string
+	url    string
+	ready  bool
+	device string
+	// heard is what Spotify's own player tells of what it plays.
+	heard      SpotifyHeard
 	output     audio.Played
 	outputRate int
 }
@@ -64,6 +66,9 @@ func (a *App) playsNow(p *player.Player) (playsAs, media.Track, *player.Source) 
 		return as, cur.Track, nil
 	}
 	as.mode = src.Mode
+	if src.Mode == player.ModeSpotify {
+		as.heard = a.spotifyHeard(cur.Track.ID)
+	}
 	if src.Mode != player.ModeStream {
 		return as, cur.Track, src
 	}

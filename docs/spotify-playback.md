@@ -275,14 +275,24 @@ audio, and from YouTube Music the track is YouTube Music's recording.
 To listen in lossless:
 
 1. In Settings › Playback › Spotify tracks, choose **On Spotify Connect**,
-   and open the Spotify app, on this computer or another device.
+   and open the Spotify app, on this computer or another device. Or, on a
+   computer, choose **In MixMusic, through Spotify Soloist**, once it's set
+   up ([above](#in-mixmusic-through-spotify-soloist)).
 2. Turn Lossless on there:
    - **In the Spotify app on a computer, phone or tablet**: choose your
      profile picture › **Settings and privacy** › **Media quality**, then
      **Lossless**, for Wi-Fi or cellular streaming.
-   - **On another Spotify device**, as a speaker: in Spotify on your phone,
-     while it plays there, tap the devices button, choose the device, then
-     **Change quality settings** › **Lossless**.
+   - **For Soloist, or another Spotify device**, as a speaker: in Spotify on
+     your phone, while it plays there, tap the devices button, choose the
+     device, MixMusic for Soloist, then **Change quality settings** ›
+     **Lossless**.
+
+Through Soloist, the quality badge beside the song, Track info and the
+Audio quality sheet show the quality Soloist reports for the song it plays:
+Low, Normal, High, Very high, or Lossless with its bits, as "Lossless,
+24-bit". It is what plays, not what was chosen: the badge and the sheet
+change as soon as Soloist reports another, and Track info shows it as it
+opens. The quality sheet says where it is chosen.
 
 Lossless doesn't cover music videos, podcasts or audiobooks, and a weak
 connection, Bluetooth or a device without lossless can play it lossy.

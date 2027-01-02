@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/fzn0x/mixmusic/internal/audio"
+	"github.com/fzn0x/mixmusic/internal/soloist"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -40,10 +41,31 @@ const (
 type AudioTier string
 
 const (
+	TierLow      AudioTier = "low"
+	TierNormal   AudioTier = "normal"
 	TierHigh     AudioTier = "high"
 	TierVeryHigh AudioTier = "veryHigh"
 	TierLossless AudioTier = "lossless"
 )
+
+// SpotifyHeard is what Spotify's own player tells of the audio it plays, as
+// Spotify Soloist does (#1951): its tier, and the bits of a lossless
+// source. Zero, it tells nothing, as Spotify's web player doesn't.
+type SpotifyHeard struct {
+	Tier     AudioTier
+	BitDepth int
+}
+
+// heardOf is what Soloist tells, in st, of the audio it plays: the tier it
+// names, and its bits when lossless.
+func heardOf(st soloist.State) SpotifyHeard {
+	tiers := map[string]AudioTier{"low": TierLow, "normal": TierNormal, "high": TierHigh, "very_high": TierVeryHigh, "lossless": TierLossless}
+	h := SpotifyHeard{Tier: tiers[st.Quality]}
+	if h.Tier == TierLossless {
+		h.BitDepth = st.BitDepth
+	}
+	return h
+}
 
 // AudioQuality is what an audio is: each part is zero while unknown.
 type AudioQuality struct {
@@ -79,7 +101,7 @@ type AudioQuality struct {
 // QualityOf is what the audio of info is.
 func QualityOf(info TrackInfo) AudioQuality {
 	if info.Plays != PlaysEngine {
-		return AudioQuality{From: FromSpotify}
+		return AudioQuality{From: FromSpotify, Tier: info.Heard.Tier, BitDepth: info.Heard.BitDepth}
 	}
 	st, sv, pl, file := info.Stream, info.Server, info.Plugin, info.File
 	found, streamed := sv != nil && sv.Found, pl != nil && pl.Found
@@ -225,6 +247,10 @@ func (q AudioQuality) Long() string {
 // word names the tier.
 func (t AudioTier) word() string {
 	switch t {
+	case TierLow:
+		return locales.QualityLow()
+	case TierNormal:
+		return locales.QualityNormal()
 	case TierHigh:
 		return locales.QualityHigh()
 	case TierVeryHigh:

@@ -26,6 +26,7 @@
 
 <p align="center">
   <a href="https://trendshift.io/repositories/313095?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-313095" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/313095/daily?language=Go" alt="fzn0x%2Fmixmusic | Trendshift" width="250" height="55"/></a>
+  <a href="https://mixmusic.functionx.dev/make-a-theme/"><img src="docs/make-a-theme-badge.svg" alt="Yi jigo na MixMusic a burauzarka" width="250" height="55"/></a>
 </p>
 
 <p align="center">
@@ -163,6 +164,11 @@ Mai sarrafa fakiti ma zai iya shigar da shi, ya kuma riƙa sabunta shi:
 
 Kowa na iya shigar da jigogi da plugin na alʼumma daga kasuwa, alamar shago
 da ke gefen shafi, kuma kana iya ƙara naka.
+
+### Jigogi
+
+- **[Jigogi](https://mixmusic.functionx.dev/themes/)**: kowane jigo, na MixMusic da na alʼumma, an zana shi a kamanninsa, kuma kowanne yana da shafinsa.
+- **[Yi jigo](https://mixmusic.functionx.dev/make-a-theme/)**: fara daga kowane jigo, canza launuka da haruffansa a burauza, ana duba bambancin launukansa yayin da kake canzawa, sannan ka sauke shi.
 
 ### Yi jigo
 

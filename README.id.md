@@ -26,6 +26,7 @@
 
 <p align="center">
   <a href="https://trendshift.io/repositories/313095?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-313095" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/313095/daily?language=Go" alt="fzn0x%2Fmixmusic | Trendshift" width="250" height="55"/></a>
+  <a href="https://mixmusic.functionx.dev/make-a-theme/"><img src="docs/make-a-theme-badge.svg" alt="Buat tema untuk MixMusic di browser Anda" width="250" height="55"/></a>
 </p>
 
 <p align="center">
@@ -163,6 +164,11 @@ Pengelola paket juga bisa memasangnya dan menjaganya tetap terbaru:
 
 Siapa pun bisa memasang tema dan plugin komunitas dari marketplace (ikon
 toko di sidebar), dan Anda juga bisa menambahkan karya Anda sendiri.
+
+### Tema
+
+- **[Tema](https://mixmusic.functionx.dev/themes/)**: setiap tema bawaan dan komunitas, digambar dengan tampilannya sendiri, dengan satu halaman untuk masing-masing.
+- **[Membuat tema](https://mixmusic.functionx.dev/make-a-theme/)**: mulai dari tema mana pun, ubah warna dan fontnya di browser, lihat kontrasnya diperiksa selagi Anda mengubahnya, lalu unduh.
 
 ### Membuat tema
 

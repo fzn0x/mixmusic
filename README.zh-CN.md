@@ -26,6 +26,7 @@
 
 <p align="center">
   <a href="https://trendshift.io/repositories/313095?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-313095" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/313095/daily?language=Go" alt="fzn0x%2Fmixmusic | Trendshift" width="250" height="55"/></a>
+  <a href="https://mixmusic.functionx.dev/make-a-theme/"><img src="docs/make-a-theme-badge.svg" alt="在浏览器中为 MixMusic 制作主题" width="250" height="55"/></a>
 </p>
 
 <p align="center">
@@ -162,6 +163,11 @@ MixMusic 需要 macOS 13 或更高版本；在 Linux 上需要 GTK 4.14 和 WebK
 ## 社区
 
 任何人都可以从市场（侧边栏中的商店图标）安装社区主题和插件，你也可以添加自己的作品。
+
+### 主题
+
+- **[主题](https://mixmusic.functionx.dev/themes/)**：所有内置主题和社区主题，各以自己的样子呈现，每个主题都有自己的页面。
+- **[制作主题](https://mixmusic.functionx.dev/make-a-theme/)**：从任意主题开始，在浏览器中修改它的颜色和字体，边改边看对比度检查结果，然后下载。
 
 ### 制作主题
 

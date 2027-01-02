@@ -646,22 +646,8 @@ func (s *shell) chipsWith(pivots []string, counts []int, selected *ui.Signal[int
 		s.chipsRow(pivots, counts, end, selected, func(i int) { selected.Set(i) }, row)
 		return
 	}
-	// Kept apart from the page, which is made again as one is chosen. The
-	// new line first shows where the one before was, then goes on to the
-	// chip chosen: asked to scroll before it shows, it started over.
-	at := s.pagePath + " chips"
-	line := s.shelfAt(at)
-	if s.chipChosen == at {
-		ui.AfterFrame(func() {
-			// Until a frame shows it, the line may be made again.
-			if s.chipChosen == at {
-				s.chipChosen = ""
-				// The first shows the line's start and the last its end,
-				// with those between them on the way, whole.
-				line.ScrollTo(line.MaxX()*float32(selected.Peek())/float32(max(len(pivots)-1, 1)), 0, ui.Smooth)
-			}
-		})
-	}
+	// Its place is kept apart from the page, for when that is made again.
+	line := s.shelfAt(s.pagePath + " chips")
 	// The line reaches the screen's edges, past the page's own, where a
 	// chip cut in two tells there are more, and leaves room over and under
 	// the chips for the ring of the one with the focus.
@@ -671,8 +657,10 @@ func (s *shell) chipsWith(pivots []string, counts []int, selected *ui.Signal[int
 	s.readsAcross(chips)
 	chips.Children(func() {
 		s.chipsRow(pivots, counts, end, selected, func(i int) {
-			s.chipChosen = at
 			selected.Set(i)
+			// The first shows the line's start and the last its end, with
+			// those between them on the way, whole.
+			line.ScrollTo(line.MaxX()*float32(i)/float32(max(len(pivots)-1, 1)), 0, ui.Smooth)
 		}, row)
 	})
 }

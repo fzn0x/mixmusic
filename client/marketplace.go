@@ -196,12 +196,14 @@ func (s *shell) marketCard(kind addons.Kind, e addons.Entry, baseURL string) ui.
 	card.Role(ui.RoleGroup).Label(e.Name).Focusable().Description(func() string {
 		var parts []string
 		if kind == addons.KindTheme {
+			// One worn is in use, with an update or not: its Update button
+			// tells of the update.
 			state := marketNotInstalled
 			switch {
-			case outdated:
-				state = marketOutdated
 			case has && s.prefs.Get().ActiveTheme(s.look.Get().systemDark) == e.ID:
 				state = marketWorn
+			case outdated:
+				state = marketOutdated
 			case has:
 				state = marketInstalledNow
 			}

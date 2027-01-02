@@ -393,11 +393,12 @@ const reachTimeout = 5 * time.Second
 // those that answer, the one Plex would have chosen, on the local network
 // before the internet and the relay last, https before http, IPv4 before
 // IPv6. A server shared with the user is reached over the internet alone,
-// as its local addresses are another network's.
+// as its local addresses are another network's, and none over plain http
+// but on the local network, as the token would travel unencrypted.
 func Reach(ctx context.Context, client *http.Client, id Identity, r Resource) (string, error) {
 	var tries []Connection
 	for _, c := range r.Connections {
-		if c.Local && !r.Owned {
+		if c.Local && !r.Owned || !c.Local && !c.HTTPS {
 			continue
 		}
 		tries = append(tries, c)

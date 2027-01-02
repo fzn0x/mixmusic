@@ -31,7 +31,7 @@ func (p *Player) preparedNext(uid string, src Source) {
 // from its recording on YouTube Music follows only when both recordings
 // are songs: a music video often starts or ends otherwise.
 func (p *Player) gapless(entry, next Item) bool {
-	if entry.Radio || next.Radio || !sameAlbum(entry.Track, next.Track) || !follows(entry.Track, next.Track) {
+	if entry.Radio || next.Radio || entry.Suggested || next.Suggested || !sameAlbum(entry.Track, next.Track) || !follows(entry.Track, next.Track) {
 		return false
 	}
 	if !p.svc.Settings().GaplessAlbums || p.ownNext(entry.UID) != next.UID {

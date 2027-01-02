@@ -1,6 +1,7 @@
 package app
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -308,5 +309,46 @@ func TestLocalSongsFind(t *testing.T) {
 		if c.want == "" && ok || c.want != "" && got.ID != c.want {
 			t.Errorf("%+v found %q, %v; want %q", c.q, got.ID, ok, c.want)
 		}
+	}
+}
+
+// TestHandOverLeavesSuggestions hands over the songs Smart Shuffle mixed
+// in before the current entry, as they played, but not those ahead: the
+// computer that takes the queue mixes in its own.
+func TestHandOverLeavesSuggestions(t *testing.T) {
+	song := func(id string, suggested bool) player.Item {
+		return player.Item{Track: media.Track{ID: "yt:" + id, Source: media.SourceYouTube, Title: id}, Suggested: suggested}
+	}
+	// 200 before: the hand-over starts 100 before the current one, with the
+	// suggestions among them, as they played, and 103 entries in all.
+	var queue []player.Item
+	for i := range 200 {
+		queue = append(queue, song(fmt.Sprint("p", i), i%4 == 3))
+	}
+	queue = append(queue, song("a", false), song("x", true), song("b", false), song("c", false), song("y", true), song("d", false))
+	h, ok := handOverOf(player.State{Queue: queue, Index: 202, Shuffle: true})
+	var ids []string
+	for _, q := range h.Queue[h.Index-2:] {
+		ids = append(ids, q.ID)
+	}
+	if !ok || h.Index != 100 || len(h.Queue) != 103 || strings.Join(ids, " ") != "yt:a yt:x yt:b yt:c yt:d" {
+		t.Errorf("handed over %d, at %d: %v", len(h.Queue), h.Index, ids)
+	}
+}
+
+// TestOwnTracksLeaveSuggestions keeps, of the queue kept aside for a room,
+// the songs Smart Shuffle mixed in before the current entry, not those
+// ahead.
+func TestOwnTracksLeaveSuggestions(t *testing.T) {
+	song := func(id string, suggested bool) player.Item {
+		return player.Item{Track: media.Track{ID: "yt:" + id, Source: media.SourceYouTube, Title: id}, Suggested: suggested}
+	}
+	queue := []player.Item{song("a", false), song("x", true), song("b", false), song("c", false), song("y", true), song("d", false)}
+	var ids []string
+	for _, t := range ownTracks(player.State{Queue: queue, Index: 2, Shuffle: true}) {
+		ids = append(ids, t.ID)
+	}
+	if strings.Join(ids, " ") != "yt:a yt:x yt:b yt:c yt:d" {
+		t.Errorf("kept %v", ids)
 	}
 }

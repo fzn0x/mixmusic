@@ -19,6 +19,7 @@ func (p *Player) TakeOver(tracks []media.Track, i int, at time.Duration, playing
 		if len(tracks) == 0 {
 			return
 		}
+		p.smartReset()
 		items := p.items(tracks)
 		i = min(max(i, 0), len(items)-1)
 		items[i].Chosen, items[i].Skip = true, ""

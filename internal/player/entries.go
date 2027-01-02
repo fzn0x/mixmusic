@@ -26,6 +26,7 @@ func (p *Player) RemoveEntry(uid string) {
 		if i < 0 || i <= p.s.Index {
 			return
 		}
+		p.smartRemoved(p.s.Queue[i : i+1])
 		p.s.Queue = slices.Delete(slices.Clone(p.s.Queue), i, i+1)
 		p.emit(QueueChange)
 	})

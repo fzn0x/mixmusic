@@ -13,7 +13,7 @@ func (p *Player) PlayNextAt(i int) {
 			return
 		}
 		moved := q[i]
-		moved.Radio, moved.Chosen, moved.Skip = false, true, p.keptSkip(moved.Track)
+		moved.Radio, moved.Suggested, moved.Chosen, moved.Skip = false, false, true, p.keptSkip(moved.Track)
 		cur, hasCur := p.s.Current()
 		rest := slices.Delete(slices.Clone(q), i, i+1)
 		at := 0
@@ -27,11 +27,7 @@ func (p *Player) PlayNextAt(i int) {
 		if u := p.unshuffled; u != nil {
 			// In the queue's own order too, it follows the current entry.
 			own := slices.DeleteFunc(slices.Clone(u), func(it Item) bool { return it.UID == moved.UID })
-			at := 0
-			if hasCur {
-				at = indexIn(own, cur.UID) + 1
-			}
-			p.unshuffled = slices.Insert(own, at, moved)
+			p.unshuffled = slices.Insert(own, p.ownAfter(own), moved)
 		}
 		p.emit(QueueChange)
 	})

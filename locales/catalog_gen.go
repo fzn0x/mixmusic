@@ -50703,6 +50703,24 @@ func (msgs Messages) PanelStartingRadio(title string) string {
 	return Catalog.Format(msgs.locale, "panelStartingRadio", map[string]any{"title": title})
 }
 
+// PanelSuggestedLine says "{line} · suggested"
+// in the language the app shows.
+//
+// Under a song in the queue that Smart Shuffle mixed in: its artists, then
+// that it was suggested.
+func PanelSuggestedLine(line string) string {
+	return Catalog.Say("panelSuggestedLine", map[string]any{"line": line})
+}
+
+// PanelSuggestedLine says "{line} · suggested"
+// in the language of msgs.
+//
+// Under a song in the queue that Smart Shuffle mixed in: its artists, then
+// that it was suggested.
+func (msgs Messages) PanelSuggestedLine(line string) string {
+	return Catalog.Format(msgs.locale, "panelSuggestedLine", map[string]any{"line": line})
+}
+
 // PanelSuggestionHidden says "{title} is hidden from suggestions"
 // in the language the app shows.
 //
@@ -52439,6 +52457,42 @@ func PlaybackSignedInSpotify() string {
 // in the language of msgs.
 func (msgs Messages) PlaybackSignedInSpotify() string {
 	return Catalog.Format(msgs.locale, "playbackSignedInSpotify", nil)
+}
+
+// PlaybackSmartShuffle says "Smart Shuffle"
+// in the language the app shows.
+//
+// The label of the switch in Settings › Playback › Sound, under
+// Autoplay, that has a shuffled queue mix in suggested songs.
+func PlaybackSmartShuffle() string {
+	return Catalog.Say("playbackSmartShuffle", nil)
+}
+
+// PlaybackSmartShuffle says "Smart Shuffle"
+// in the language of msgs.
+//
+// The label of the switch in Settings › Playback › Sound, under
+// Autoplay, that has a shuffled queue mix in suggested songs.
+func (msgs Messages) PlaybackSmartShuffle() string {
+	return Catalog.Format(msgs.locale, "playbackSmartShuffle", nil)
+}
+
+// PlaybackSmartShuffleDesc says "While Shuffle is on, adds a song like yours after every three of the queue's own, from the radios autoplay plays, mar…"
+// in the language the app shows.
+//
+// Under the switch Smart Shuffle in Settings › Playback › Sound: what
+// it adds, where, and that it is off at first.
+func PlaybackSmartShuffleDesc() string {
+	return Catalog.Say("playbackSmartShuffleDesc", nil)
+}
+
+// PlaybackSmartShuffleDesc says "While Shuffle is on, adds a song like yours after every three of the queue's own, from the radios autoplay plays, mar…"
+// in the language of msgs.
+//
+// Under the switch Smart Shuffle in Settings › Playback › Sound: what
+// it adds, where, and that it is off at first.
+func (msgs Messages) PlaybackSmartShuffleDesc() string {
+	return Catalog.Format(msgs.locale, "playbackSmartShuffleDesc", nil)
 }
 
 // PlaybackSound says "Sound"

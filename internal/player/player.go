@@ -108,6 +108,9 @@ type Item struct {
 	// Radio is set for tracks a radio added at the end of the queue, as
 	// autoplay's, while the last track played or once it ended.
 	Radio bool
+	// Suggested is set for a song Smart Shuffle mixed into the shuffled
+	// queue (smartshuffle.go). It is never in the queue's own order.
+	Suggested bool
 	// Skip tells why the queue passes over the entry as it moves on, as
 	// SkipDisliked or SkipMadeWithAI, or is "" for one that plays.
 	Skip string
@@ -334,6 +337,9 @@ type Saved struct {
 	Repeat   Repeat `json:"repeat"`
 	// Radio holds the indexes in Tracks of the entries a radio added.
 	Radio []int `json:"radio,omitempty"`
+	// Suggested holds the indexes in Tracks of the songs Smart Shuffle
+	// mixed in.
+	Suggested []int `json:"suggested,omitempty"`
 	// Order is the queue's own order while it is shuffled, which turning
 	// shuffle off puts back: the indexes in Tracks of its entries.
 	Order []int `json:"order,omitempty"`
@@ -685,6 +691,8 @@ type Player struct {
 	// radioAhead is autoplay's radio asked for while the last entry of the
 	// queue plays, or nil (radioahead.go).
 	radioAhead *radioAhead
+	// smart is what it keeps of Smart Shuffle (smartshuffle.go).
+	smart smartShuffle
 	// parts is what it keeps of the parts of tracks it passes over
 	// (parts.go).
 	parts partState
@@ -774,6 +782,7 @@ func New(svc Services, stream Stream, device Device, saved Saved) *Player {
 	p.surround = st.Surround
 	p.track.language = st.AudioLanguage
 	p.curve = st.VolumeCurve
+	p.smart.on = st.SmartShuffle
 	p.otherSettings(st)
 	p.zeroSettings(st)
 	p.install(p.queueFrom(saved))

@@ -104,11 +104,7 @@ func (p *Player) PlayNext(tracks []media.Track) {
 		items := p.chosenItems(tracks)
 		if p.unshuffled != nil {
 			// In the queue's own order too, they follow the current entry.
-			at := 0
-			if cur, ok := p.s.Current(); ok {
-				at = indexIn(p.unshuffled, cur.UID) + 1
-			}
-			p.unshuffled = slices.Insert(slices.Clone(p.unshuffled), at, items...)
+			p.unshuffled = slices.Insert(slices.Clone(p.unshuffled), p.ownAfter(p.unshuffled), items...)
 		}
 		p.s.Queue = slices.Insert(slices.Clone(p.s.Queue), p.s.Index+1, items...)
 		p.emit(QueueChange)
@@ -152,6 +148,18 @@ func enqueueAt(q []Item, cur int) int {
 	return at
 }
 
+// ownAfter is where an entry that follows the current one goes in u, the
+// queue's own order: after the current entry, or when u doesn't hold it,
+// as it holds no suggestion, after the last entry before it that u holds.
+func (p *Player) ownAfter(u []Item) int {
+	for i := min(p.s.Index, len(p.s.Queue)-1); i >= 0; i-- {
+		if j := indexIn(u, p.s.Queue[i].UID); j >= 0 {
+			return j + 1
+		}
+	}
+	return 0
+}
+
 // indexIn is the index in q of the entry uid, or -1.
 func indexIn(q []Item, uid string) int {
 	if uid == "" {
@@ -166,6 +174,7 @@ func (p *Player) RemoveAt(i int) {
 		if i == p.s.Index || i < 0 || i >= len(p.s.Queue) {
 			return
 		}
+		p.smartRemoved(p.s.Queue[i : i+1])
 		p.s.Queue = slices.Delete(slices.Clone(p.s.Queue), i, i+1)
 		if i < p.s.Index {
 			p.s.Index--
@@ -270,6 +279,7 @@ func (p *Player) playItems(items []Item, first int, list bool) {
 	p.setQueueName(p.nameFor)
 	p.unshuffled = nil
 	p.played = nil
+	p.smartReset()
 	if p.s.Shuffle {
 		p.unshuffled = items
 		items = p.shuffledFrom(items, first)
@@ -319,14 +329,16 @@ func (p *Player) setShuffle(on bool) {
 				order = append(order, it)
 			}
 		}
-		p.s.Queue = order
+		p.s.Queue = p.smartOrder(q, order)
 		p.unshuffled = nil
+		p.smartShuffleOff()
 	}
 	p.s.Shuffle = on
 	if hasCur {
 		p.s.Index = p.indexOf(cur.UID)
 	}
 	p.emit(QueueChange)
+	p.smartAhead()
 	p.report()
 }
 

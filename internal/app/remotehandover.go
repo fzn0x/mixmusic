@@ -181,7 +181,10 @@ func handOverOf(st player.State) (remote.HandOver, bool) {
 	if !st.Live {
 		h.PositionMs = st.Position.Milliseconds()
 	}
-	for _, it := range st.Queue[from:to] {
+	for i, it := range st.Queue[from:to] {
+		if it.Suggested && from+i > st.Index {
+			continue // Smart Shuffle's: the computer that takes it mixes in its own
+		}
 		h.Queue = append(h.Queue, queueTrackOf(it.Track))
 	}
 	return h, true

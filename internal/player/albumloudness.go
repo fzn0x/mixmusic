@@ -23,11 +23,11 @@ func (p *Player) withinAlbum(uid string) bool {
 	}
 	q := p.s.Queue
 	it := q[i]
-	if it.Radio {
+	if it.Radio || it.Suggested {
 		return false
 	}
 	joins := func(a, b Item) bool {
-		return !a.Radio && !b.Radio && sameAlbum(a.Track, b.Track) && follows(a.Track, b.Track)
+		return !a.Radio && !b.Radio && !a.Suggested && !b.Suggested && sameAlbum(a.Track, b.Track) && follows(a.Track, b.Track)
 	}
 	return i > 0 && joins(q[i-1], it) || i+1 < len(q) && joins(it, q[i+1])
 }

@@ -121,6 +121,7 @@
   },
   "autoplay": true,
   "autoplayPlays": "balanced",
+  "smartShuffle": false,
   "songSpeed": 1,
   "podcastSpeed": 1,
   "pitch": 0,

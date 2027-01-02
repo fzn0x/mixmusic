@@ -370,11 +370,21 @@ func (a *App) keepOwnQueue() *ownQueue {
 	}
 	p.Flush()
 	st := p.State()
-	o := &ownQueue{index: max(st.Index, 0), position: st.Position, shuffle: st.Shuffle, repeat: st.Repeat}
-	for _, it := range st.Queue {
-		o.tracks = append(o.tracks, it.Track)
+	return &ownQueue{tracks: ownTracks(st), index: max(st.Index, 0), position: st.Position, shuffle: st.Shuffle, repeat: st.Repeat}
+}
+
+// ownTracks are the tracks of the queue of st kept while in a room: all
+// but Smart Shuffle's ahead of the current one, as it mixes in others once
+// the queue is back.
+func ownTracks(st player.State) []media.Track {
+	var out []media.Track
+	for i, it := range st.Queue {
+		if it.Suggested && i > st.Index {
+			continue
+		}
+		out = append(out, it.Track)
 	}
-	return o
+	return out
 }
 
 // giveOwnQueueBack gives the user their own queue back, paused where it

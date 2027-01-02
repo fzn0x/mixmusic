@@ -122,6 +122,9 @@ type queueState struct {
 	// played the entries that became current: as the player keeps them.
 	unshuffled []Item
 	played     map[string]bool
+	// refused holds the songs of the suggestions the user removed, filled
+	// the entries a suggestion was placed after (smartshuffle.go).
+	refused, filled map[string]bool
 }
 
 // slot is a queue the player keeps. The active one's tracks are the
@@ -136,7 +139,8 @@ type slot struct {
 // queueNow is the active queue as it is.
 func (p *Player) queueNow() queueState {
 	return queueState{queue: p.s.Queue, index: p.s.Index, position: p.s.Position, shuffle: p.s.Shuffle,
-		repeat: p.s.Repeat, unshuffled: p.unshuffled, played: p.played}
+		repeat: p.s.Repeat, unshuffled: p.unshuffled, played: p.played, refused: p.smart.refused,
+		filled: p.smart.filled}
 }
 
 // queueFrom is the queue a saved one holds, as a restart restores it: the
@@ -153,12 +157,14 @@ func (p *Player) queueFrom(saved Saved) queueState {
 		return q
 	}
 	radio := marks(saved.Radio, n)
+	suggested := marks(saved.Suggested, n)
 	chosen := marks(saved.Chosen, n)
 	asVideo := marks(saved.AsVideo, n)
 	listedSongs := marks(saved.ListedSongs, n)
 	items := make([]Item, n)
 	for i, t := range saved.Tracks {
 		items[i] = p.item(t, radio[i])
+		items[i].Suggested = suggested[i]
 		if chosen[i] {
 			items[i].Chosen, items[i].Skip = true, p.keptSkip(t)
 		}
@@ -186,7 +192,8 @@ func (p *Player) queueFrom(saved Saved) queueState {
 		}
 	}
 	if q.shuffle && len(saved.Order) > 0 {
-		q.unshuffled = ordered(items, saved.Order)
+		// Smart Shuffle's songs are never in the queue's own order.
+		q.unshuffled = slices.DeleteFunc(ordered(items, saved.Order), func(it Item) bool { return it.Suggested })
 	}
 	q.queue = items
 	if p.videos {
@@ -202,6 +209,9 @@ func (p *Player) install(q queueState) {
 	p.s.Queue, p.s.Index, p.s.Position, p.s.Duration = q.queue, q.index, q.position, 0
 	p.s.Shuffle, p.s.Repeat = q.shuffle, q.repeat
 	p.unshuffled, p.played = q.unshuffled, q.played
+	p.smartReset()
+	p.smart.refused, p.smart.filled = q.refused, q.filled
+	p.smartSync()
 	if cur, ok := p.s.Current(); ok {
 		p.s.Duration = ms(cur.Track.DurationMs)
 		// Whether it is a live stream, its stream tells once found.

@@ -57,10 +57,19 @@ func effectiveSpotifyPlayback(playsHere bool, mode settings.SpotifyPlayback) set
 }
 
 // soloistRunsHere tells whether Spotify has Soloist for this computer
-// (soloist.Manager): Windows on x86-64, macOS on Apple silicon, Linux, not
-// phones and tablets. "In MixMusic through Spotify Soloist" plays from
-// YouTube Music elsewhere, as a settings file from another computer may say.
-func soloistRunsHere() bool { return soloist.BuildHere(onPhone) }
+// (soloist.Manager), not for phones and tablets. "In MixMusic through
+// Spotify Soloist" plays from YouTube Music elsewhere, as a settings file
+// from another computer may say (soloistOr). A variable for tests.
+var soloistRunsHere = func() bool { return soloist.BuildHere(onPhone) }
+
+// soloistOr is mode, or From YouTube Music where mode is "In MixMusic
+// through Spotify Soloist" and Spotify has no Soloist for this computer.
+func soloistOr(mode settings.SpotifyPlayback) settings.SpotifyPlayback {
+	if mode == settings.SpotifyPlaybackSoloist && !soloistRunsHere() {
+		return settings.SpotifyPlaybackMatch
+	}
+	return mode
+}
 
 // SoloistRunsHere tells whether Spotify has Soloist for this computer, for
 // the settings to offer its way to play Spotify tracks.

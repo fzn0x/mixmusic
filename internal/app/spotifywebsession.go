@@ -40,7 +40,7 @@ func (a *App) webSessionCantStream() bool {
 // from Spotify, in MixMusic or on Spotify Connect, while the web session
 // signed in can't stream (#1518).
 func (a *App) spotifyPlays(s settings.Settings) settings.SpotifyPlayback {
-	mode := s.SpotifyPlays()
+	mode := soloistOr(s.SpotifyPlays())
 	if fromSpotify(mode) && a.webSessionCantStream() {
 		return settings.SpotifyPlaybackMatch
 	}
@@ -92,6 +92,7 @@ func (a *App) playSettings(s settings.Settings) settings.Settings {
 // Connect's devices show; it changes with the settings and the sign-in
 // alone.
 func PlayerSpotifyPlays(mode settings.SpotifyPlayback, sp SpotifyAccount) settings.SpotifyPlayback {
+	mode = soloistOr(mode)
 	if mode == settings.SpotifyPlaybackHere && !sp.SignedIn || fromSpotify(mode) && sp.WebSession && !sp.Streaming {
 		return settings.SpotifyPlaybackMatch
 	}

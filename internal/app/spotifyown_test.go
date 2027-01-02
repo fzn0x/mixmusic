@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/soloist/soloisttest"
@@ -82,5 +83,45 @@ func TestOwnSpotifyNotHere(t *testing.T) {
 	a.here.mu.Unlock()
 	if opened {
 		t.Error("the page opened")
+	}
+}
+
+// TestSoloistNowhere plays Spotify tracks from YouTube Music on a computer
+// Spotify has no Soloist for, as a settings file from another may choose it:
+// for the player, and for the windows, which then leave speed and moods on.
+func TestSoloistNowhere(t *testing.T) {
+	was := soloistRunsHere
+	soloistRunsHere = func() bool { return false }
+	t.Cleanup(func() { soloistRunsHere = was })
+	a := fileApp(t, "")
+	spotifyWay(t, a, settings.SpotifyPlaybackSoloist)
+	if got := a.spotifyPlays(a.settings.Get()); got != settings.SpotifyPlaybackMatch {
+		t.Errorf("the player plays them %q", got)
+	}
+	if got := PlayerSpotifyPlays(settings.SpotifyPlaybackSoloist, SpotifyAccount{SignedIn: true}); got != settings.SpotifyPlaybackMatch {
+		t.Errorf("the windows tell they play %q", got)
+	}
+}
+
+// TestSoloistEpisodesWebSession plays Spotify's episodes on Soloist under a
+// web session that can't stream, which Soloist, signed in on its own, needs
+// not: the podcast's page tells no hint.
+func TestSoloistEpisodesWebSession(t *testing.T) {
+	if !soloistRunsHere() {
+		t.Skip("Spotify has no Soloist for this computer")
+	}
+	a, accts, _, _ := webSessionApp(t, true, settings.SpotifyPlaybackSoloist)
+	if _, err := accts.SpotifyPasteSPDC(context.Background(), "sp_dc=valid-spdc-token"); err != nil {
+		t.Fatal(err)
+	}
+	if !a.webSessionCantStream() {
+		t.Fatal("the web session streams")
+	}
+	if !(&Catalog{a}).SpotifyEpisodesPlay() {
+		t.Error("Spotify's episodes don't play")
+	}
+	src, err := (&Player{a: a}).Prepare(context.Background(), media.Track{ID: "sp:ep1", Source: media.SourceSpotify, Episode: &media.Episode{Show: media.Ref{ID: "sp:sh1", Name: "Show"}}})
+	if err != nil || src.Mode != PlaybackSpotify {
+		t.Errorf("an episode: %+v, %v", src, err)
 	}
 }

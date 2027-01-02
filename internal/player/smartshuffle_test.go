@@ -192,8 +192,15 @@ func TestSmartShuffleCurrentStays(t *testing.T) {
 }
 
 // TestSmartShufflePlayedStays keeps a suggestion that played as shuffle
-// turns off, after the song it followed, and takes out the one ahead.
+// turns off, after the song it followed, whether it is before the current
+// entry or after it, and takes out the one that hasn't played.
 func TestSmartShufflePlayedStays(t *testing.T) {
+	for _, back := range []bool{false, true} {
+		t.Run(map[bool]string{false: "before", true: "ahead"}[back], func(t *testing.T) { playedStays(t, back) })
+	}
+}
+
+func playedStays(t *testing.T, back bool) {
 	h, _ := smartQueue(t)
 	var before string
 	h.on(func(p *Player) { before = strings.TrimPrefix(p.s.Queue[2].Track.ID, "yt:") })
@@ -201,6 +208,11 @@ func TestSmartShufflePlayedStays(t *testing.T) {
 	h.wait("x playing", playing("x"))
 	h.p.Next()
 	h.wait("the next track playing", func(p *Player) bool { return anyPlaying(p) && p.s.Index == 4 })
+	if back {
+		// Back before x, which played: it lies ahead now.
+		h.p.PlayAt(0)
+		h.wait("the first track playing", func(p *Player) bool { return anyPlaying(p) && p.s.Index == 0 })
+	}
 	h.p.SetShuffle(false)
 	h.wait("the queue's own order", func(p *Player) bool { return p.unshuffled == nil })
 	ids := queueIDs(h.p.State())
@@ -264,6 +276,80 @@ func TestSmartShuffleRemovedStaysOut(t *testing.T) {
 	h.wait("the places filled again", func(p *Player) bool { return len(suggested(p.s)) == 2 })
 	if got := suggested(h.p.State()); slices.Contains(got, "x") {
 		t.Errorf("suggested %v: x was removed", got)
+	}
+}
+
+// TestSmartShufflePlayNextAtOnSuggestion has an entry moved with Play
+// next, while a suggestion plays, follow it in the queue's own order too.
+func TestSmartShufflePlayNextAtOnSuggestion(t *testing.T) {
+	h, _ := smartQueue(t)
+	var moved string
+	h.on(func(p *Player) { moved = strings.TrimPrefix(p.s.Queue[5].Track.ID, "yt:") })
+	h.p.PlayAt(3)
+	h.wait("x playing", playing("x"))
+	h.p.PlayNextAt(5)
+	h.p.SetShuffle(false)
+	h.wait("the queue's own order", func(p *Player) bool { return p.unshuffled == nil })
+	ids := queueIDs(h.p.State())
+	if i := slices.Index(ids, "x"); i < 0 || i+1 >= len(ids) || ids[i+1] != moved {
+		t.Errorf("the queue is %v: %s should follow x", ids, moved)
+	}
+}
+
+// TestSmartShuffleRemoteRemove refuses a suggestion removed from a paired
+// phone's queue, as from the window's.
+func TestSmartShuffleRemoteRemove(t *testing.T) {
+	h, _ := smartQueue(t)
+	h.p.RemoveEntry(h.p.State().Queue[3].UID)
+	h.shaped("oooooo+oo")
+	h.p.SetShuffle(false)
+	h.p.SetShuffle(true)
+	h.wait("the places filled again", func(p *Player) bool { return len(suggested(p.s)) == 2 })
+	if got := suggested(h.p.State()); slices.Contains(got, "x") {
+		t.Errorf("suggested %v: x was removed", got)
+	}
+}
+
+// TestSmartShuffleEmptiedAfterSwitch keeps a place the user emptied empty
+// once the queue is switched to again.
+func TestSmartShuffleEmptiedAfterSwitch(t *testing.T) {
+	h, _ := smartQueue(t)
+	h.p.RemoveEntries([]string{h.p.State().Queue[3].UID})
+	h.shaped("oooooo+oo")
+	id := h.p.State().QueueID
+	h.p.NewQueue()
+	h.wait("a new queue", func(p *Player) bool { return p.s.QueueID != id })
+	h.p.SwitchQueue(id)
+	h.wait("the queue back", func(p *Player) bool { return p.s.QueueID == id && len(p.s.Queue) == 9 })
+	h.p.Play()
+	h.wait("a track playing", anyPlaying)
+	h.p.Time(2*time.Second, 200*time.Second)
+	h.on(func(p *Player) {
+		if got := shape(p.s); got != "oooooo+oo" {
+			t.Errorf("the queue is %s", got)
+		}
+	})
+}
+
+// TestSmartShuffleUndoAfterOff puts no suggestion back once shuffle is
+// off: the queue plays in its own order then.
+func TestSmartShuffleUndoAfterOff(t *testing.T) {
+	h, _ := smartQueue(t)
+	var taken Taken
+	took := make(chan bool, 1)
+	h.p.TakeEntry(h.p.State().Queue[3].UID, func(t Taken, ok bool) { taken = t; took <- ok })
+	if !<-took {
+		t.Fatal("x wasn't taken")
+	}
+	h.p.SetShuffle(false)
+	// From the first entry, every entry the suggestion followed is ahead:
+	// only shuffle off keeps it from going back.
+	h.p.PlayAt(0)
+	h.wait("the first track playing", func(p *Player) bool { return anyPlaying(p) && p.s.Index == 0 && p.unshuffled == nil })
+	back := make(chan bool, 1)
+	h.p.PutBack(taken, func(ok bool) { back <- ok })
+	if <-back {
+		t.Errorf("x was put back in the queue's own order: %v", queueIDs(h.p.State()))
 	}
 }
 

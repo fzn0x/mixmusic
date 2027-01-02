@@ -64,6 +64,9 @@ func (p *Player) putBack(t Taken) bool {
 	if indexIn(p.s.Queue, t.Item.UID) >= 0 {
 		return false
 	}
+	if t.Item.Suggested && !p.smartOn() {
+		return false // Smart Shuffle, or shuffle, went off since
+	}
 	at := p.s.Index + 1
 	if t.After != "" {
 		i := indexIn(p.s.Queue, t.After)

@@ -5,7 +5,8 @@ package player
 // own songs. The songs come from the radio autoplay would play after the
 // current one, as the app filters and ranks it (taste.go), and pass what
 // any radio's songs pass (addRadio). They are marked Suggested and stay
-// out of the queue's own order, so that shuffle off takes them out again.
+// out of the queue's own order, so that shuffle off takes out those that
+// haven't played; those that have join it, as the queue's own.
 //
 // Only the next smartSlots places are filled, and never the one right
 // after the current entry, which may be found or fading already. A place
@@ -133,15 +134,18 @@ func (p *Player) smartFill() (wants bool) {
 	if !p.smartOn() || p.s.Index < 0 {
 		return false
 	}
-	if p.smart.filled == nil {
-		p.smart.filled = map[string]bool{}
+	// The marks are replaced rather than changed, as a queue held aside
+	// shares them.
+	filled := maps.Clone(p.smart.filled)
+	if filled == nil {
+		filled = map[string]bool{}
 	}
 	var added []Item
 	q := p.s.Queue
 	for _, i := range p.smartPlaces() {
 		i += len(added) // each suggestion added moves the places after it on
 		after := q[i]
-		if i+1 < len(q) && q[i+1].Suggested || p.smart.filled[after.UID] {
+		if i+1 < len(q) && q[i+1].Suggested || filled[after.UID] {
 			continue
 		}
 		t, ok := p.smartNext(q)
@@ -152,12 +156,13 @@ func (p *Player) smartFill() (wants bool) {
 		it := p.item(t, false)
 		it.Suggested = true
 		q = slices.Insert(slices.Clone(q), i+1, it)
-		p.smart.filled[after.UID] = true
+		filled[after.UID] = true
 		added = append(added, it)
 	}
 	if len(added) == 0 {
 		return wants
 	}
+	p.smart.filled = filled
 	cur, _ := p.s.Current()
 	p.s.Queue = q
 	p.s.Index = p.indexOf(cur.UID)
@@ -289,7 +294,7 @@ func (p *Player) smartOrder(q, order []Item) []Item {
 			anchor = it.UID
 			continue
 		}
-		if !hasCur || i > at || i < at && !p.played[it.UID] {
+		if !hasCur || i != at && !p.played[it.UID] {
 			continue
 		}
 		it.Suggested = false

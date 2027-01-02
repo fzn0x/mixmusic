@@ -65,9 +65,6 @@ type Session struct {
 	Addr string
 	// Ended closes if Soloist ends before that.
 	Ended <-chan struct{}
-	// Started is when that Soloist started: one that just did signs in again
-	// with the account it keeps, which takes a moment.
-	Started time.Time
 
 	m    *Manager
 	p    *process
@@ -106,8 +103,12 @@ func (m *Manager) Use(ctx context.Context) (_ *Session, err error) {
 			return nil, err
 		}
 	}
-	return &Session{Addr: p.addr, Ended: p.ended, Started: p.started, m: m, p: p}, nil
+	return &Session{Addr: p.addr, Ended: p.ended, m: m, p: p}, nil
 }
+
+// Started is when the session's Soloist started: one that just did signs in
+// again with the account it keeps, which takes a moment.
+func (s *Session) Started() time.Time { return s.p.started }
 
 // Release ends the need.
 func (s *Session) Release() { s.once.Do(s.m.release) }

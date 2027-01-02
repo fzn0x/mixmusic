@@ -83,6 +83,9 @@ func (a *App) exportRow(t media.Track) playlistio.Row {
 		r.Service = "Radio"
 	case media.SourceFile:
 		r.Service = "File"
+		if localfiles.IsPart(t.ID) {
+			break // its ID tells it: its file is the whole album
+		}
 		path, ok := "", false
 		if a.localFiles != nil {
 			path, ok = a.localFiles.FileOf(t.ID)

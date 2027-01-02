@@ -2,11 +2,13 @@ package app
 
 import (
 	"context"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -16,6 +18,7 @@ import (
 	"golang.org/x/text/unicode/norm"
 
 	"github.com/fzn0x/mixmusic/builtin"
+	"github.com/fzn0x/mixmusic/internal/localfiles"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/playlistio"
 	"github.com/fzn0x/mixmusic/internal/youtube"
@@ -502,9 +505,26 @@ func TestPlaylistImportNeverStatsShares(t *testing.T) {
 	if len(asked) != 0 {
 		t.Fatalf("a share was looked at: %q", asked)
 	}
+	// Nor is the file of a track of a cue sheet, by its ID (#1926).
+	for _, p := range []string{`\\host\share\x.flac`, `//host/share/x.flac`, `/\host\share\x.flac`, `\??\UNC\host\share\x.flac`} {
+		if !isUNC(p) {
+			t.Errorf("%s is no share", p)
+		}
+		id := media.ID(media.SourceFile, "cue:1:"+base64.RawURLEncoding.EncodeToString([]byte(p)))
+		if _, _, ok := localfiles.PartOf(id); !ok && runtime.GOOS == "windows" {
+			t.Errorf("no path in the ID of %s", p)
+		}
+		if tr, ok := a.ownImportTrack(lib, playlistio.Entry{MixMusicID: id}); ok {
+			t.Errorf("%s is the track %+v", p, tr)
+		}
+	}
+	if len(asked) != 0 {
+		t.Fatalf("a share was looked at for a track of a sheet: %q", asked)
+	}
 	here := filepath.Join(t.TempDir(), "x.mp3")
 	a.importPath(lib, here)
-	if len(asked) != 1 || asked[0] != here {
+	a.ownImportTrack(lib, playlistio.Entry{MixMusicID: localfiles.PartID(here, 1)})
+	if !slices.Equal(asked, []string{here, here}) {
 		t.Errorf("a path of this computer was looked at as %q", asked)
 	}
 }

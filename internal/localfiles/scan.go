@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io/fs"
 	"log"
+	"maps"
 	"path/filepath"
 	"reflect"
 	"slices"
@@ -89,15 +90,19 @@ func (x *Index) scanSome(ctx context.Context, folders, some []string) error {
 }
 
 // found is a file a scan found, the music folder it's in, of the folders
-// scanned, and what the folder it's in told of it.
+// scanned, what the folder it's in told of it, and the cue sheets there,
+// nil for none.
 type found struct {
-	path string
-	root int
-	info fs.FileInfo
+	path   string
+	root   int
+	info   fs.FileInfo
+	sheets *folderSheets
 }
 
 func (x *Index) scan(ctx context.Context, folders, some []string) error {
 	var files []found
+	// sheets are the folders that hold cue sheets, by their paths.
+	sheets := map[string]*folderSheets{}
 	left := x.leftOutFolders()
 	status := make([]Folder, len(folders))
 	why := make([]error, len(folders))
@@ -134,20 +139,26 @@ func (x *Index) scan(ctx context.Context, folders, some []string) error {
 			continue
 		}
 		files = append(files, w.files...)
+		maps.Copy(sheets, w.sheets)
 		status[i].Unread, why[i] = w.unread, w.why
 		status[i].LeftOut = w.leftOut
 	}
 	x.changed()
 
 	// The files read again: those new or changed, a file of a share by
-	// its ETag too, and those whose cover the cache lost.
+	// its ETag too, those whose cover the cache lost, and those whose cue
+	// sheets changed.
 	x.mu.Lock()
-	old := x.entries
+	old, oldCues := x.entries, x.cues
 	x.mu.Unlock()
+	for dir, f := range sheets {
+		f.seed(oldCues[dir])
+	}
 	var todo []found
 	for _, f := range files {
 		e, ok := old[f.path]
-		if !ok || e.Size != f.info.Size() || e.Modified != f.info.ModTime().UnixNano() || e.ETag != etagOf(f.info) || !x.hasArt(e.Art) {
+		if !ok || e.Size != f.info.Size() || e.Modified != f.info.ModTime().UnixNano() || e.ETag != etagOf(f.info) || !x.hasArt(e.Art) ||
+			resheeted(f.path, e, f.sheets) {
 			todo = append(todo, f)
 		}
 	}
@@ -191,6 +202,18 @@ func (x *Index) scan(ctx context.Context, folders, some []string) error {
 			next[path] = e
 		}
 	}
+	// So does what their cue sheets told.
+	cues := map[string]cueFolder{}
+	for dir, c := range oldCues {
+		if in := filepath.Join(dir, "cue"); kept(in, status) || stays(in, status, passed) {
+			cues[dir] = c
+		}
+	}
+	for dir, f := range sheets {
+		if !kept(filepath.Join(dir, "cue"), status) {
+			cues[dir] = cueFolderOf(f, oldCues)
+		}
+	}
 	for i, f := range status {
 		if len(f.Unread) > 0 {
 			log.Printf("mixmusic: scanning the music on this computer: %d of the folders in %s can't be read, as %v", len(f.Unread), f.Path, why[i])
@@ -203,18 +226,11 @@ func (x *Index) scan(ctx context.Context, folders, some []string) error {
 		if _, ok := passed[i]; ok {
 			continue // counted as the last scan found it
 		}
-		for path, e := range next {
-			if within(path, status[i].Path) {
-				if e.Skipped == "" {
-					status[i].Tracks++
-				} else {
-					status[i].Skipped++
-				}
-			}
-		}
+		status[i].count(next, cues)
 	}
 	for i, j := range same {
 		status[i].Tracks, status[i].Skipped, status[i].LeftOut = status[j].Tracks, status[j].Skipped, status[j].LeftOut
+		status[i].Sheets = status[j].Sheets
 	}
 	x.mu.Lock()
 	// The files found missing stay so, but those the scan read.
@@ -228,8 +244,8 @@ func (x *Index) scan(ctx context.Context, folders, some []string) error {
 	// scans of those on a network drive do, bumps no version, so no view
 	// is built again, and writes no index file.
 	still := some != nil && len(read) == 0 && len(next) == len(old) && len(gone) == len(x.gone) &&
-		reflect.DeepEqual(status, x.folders)
-	x.entries, x.folders = next, status
+		reflect.DeepEqual(status, x.folders) && sameCues(cues, x.cues)
+	x.entries, x.folders, x.cues = next, status, cues
 	x.keepRefusedLocked(status)
 	x.gone, x.stats = gone, map[string]stat{}
 	if !still {
@@ -248,9 +264,11 @@ func (x *Index) scan(ctx context.Context, folders, some []string) error {
 
 // walked is what a scan found in a music folder: its music files, the
 // folders in it that it couldn't read, of the first of which why tells
-// why, and those it passed over, as the settings leave them out.
+// why, and those it passed over, as the settings leave them out. sheets
+// are those of its folders that hold cue sheets, by their paths.
 type walked struct {
 	files   []found
+	sheets  map[string]*folderSheets
 	unread  []string
 	why     error
 	leftOut []LeftOut
@@ -280,6 +298,7 @@ func (x *Index) walkFolder(ctx context.Context, i int, root string, left map[str
 			w.why = err
 		}
 	}
+	cues := map[string][]cueFile{}
 	var rootErr error
 	err = walk(root, func(path string, d fs.DirEntry, err error) error {
 		if ctx.Err() != nil {
@@ -303,7 +322,7 @@ func (x *Index) walkFolder(ctx context.Context, i int, root string, left map[str
 				return filepath.SkipDir
 			}
 			return nil
-		case !d.Type().IsRegular() || !Plays(path):
+		case !d.Type().IsRegular() || !Plays(path) && !isCue(path):
 			return nil
 		}
 		info, err := d.Info()
@@ -313,7 +332,12 @@ func (x *Index) walkFolder(ctx context.Context, i int, root string, left map[str
 			}
 			return nil
 		}
-		w.files = append(w.files, found{path, i, info})
+		if isCue(path) {
+			dir := filepath.Dir(path)
+			cues[dir] = append(cues[dir], cueFile{filepath.Base(path), info.Size(), info.ModTime().UnixNano()})
+			return nil
+		}
+		w.files = append(w.files, found{path: path, root: i, info: info})
 		x.mu.Lock()
 		x.found++
 		x.mu.Unlock()
@@ -324,7 +348,32 @@ func (x *Index) walkFolder(ctx context.Context, i int, root string, left map[str
 	}
 	slices.Sort(w.unread)
 	sortLeftOut(w.leftOut)
+	if !IsShare(root) {
+		w.sheets = withSheets(w.files, cues)
+	}
 	return w, err
+}
+
+// withSheets gives each of files the cue sheets of its folder, of cues,
+// the .cue files of the folders by their paths, and returns them.
+func withSheets(files []found, cues map[string][]cueFile) map[string]*folderSheets {
+	sheets := make(map[string]*folderSheets, len(cues))
+	for dir, in := range cues {
+		sheets[dir] = &folderSheets{dir: dir, cues: in}
+	}
+	if len(sheets) == 0 {
+		return sheets
+	}
+	for i, f := range files {
+		if s := sheets[filepath.Dir(f.path)]; s != nil {
+			s.add(filepath.Base(f.path))
+			files[i].sheets = s
+		}
+	}
+	for _, s := range sheets {
+		s.seal()
+	}
+	return sheets
 }
 
 // kept reports whether the entry of a file a scan didn't find stays, as it
@@ -428,7 +477,7 @@ func (x *Index) readAny(ctx context.Context, f found) (Entry, bool) {
 	if IsShare(f.path) {
 		return x.readShareFile(ctx, f.path, f.info)
 	}
-	return x.readFile(f.path, f.info), true
+	return x.readFile(f.path, f.info, f.sheets), true
 }
 
 // within reports whether path is in the folder root, or below it.

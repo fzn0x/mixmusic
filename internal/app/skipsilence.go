@@ -11,6 +11,7 @@ package app
 
 import (
 	"io"
+	"time"
 
 	"github.com/fzn0x/mixmusic/internal/audio"
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -43,13 +44,20 @@ func (s fileSource) Ahead() (io.ReadSeekCloser, error) {
 	if err != nil {
 		return nil, err
 	}
-	return aheadFile{io.NewSectionReader(s.File, 0, info.Size())}, nil
+	return aheadFile{io.NewSectionReader(s.File, 0, info.Size()), s}, nil
 }
 
-// aheadFile is a read of a fileSource apart from its own: its Close leaves
-// the file open.
-type aheadFile struct{ *io.SectionReader }
+// aheadFile is a read of a fileSource, of, apart from its own: its Close
+// leaves the file open.
+type aheadFile struct {
+	*io.SectionReader
+	of fileSource
+}
 
 func (aheadFile) Close() error { return nil }
+
+// Part returns the part of the file that plays, whose end the silence
+// lasts to.
+func (f aheadFile) Part() (from, to time.Duration) { return f.of.Part() }
 
 var _ audio.Ahead = fileSource{}

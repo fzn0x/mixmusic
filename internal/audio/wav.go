@@ -45,7 +45,7 @@ func openWAV(src io.ReadSeeker) (track, timing, error) {
 		return nil, timing{}, readError(err)
 	}
 	total := time.Duration(c.frames) * time.Second / time.Duration(rate)
-	return newPCMTrack(c, rate, c.ch, timing{total: total})
+	return newFileTrack(src, c, rate, c.ch, total)
 }
 
 // readWAV reads the chunks of a WAV file up to its audio: its "fmt "

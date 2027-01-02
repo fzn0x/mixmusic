@@ -122,6 +122,8 @@ func comments(b []byte, t *Tags) {
 			t.setLyrics(key, values[key]...)
 		case gainKeys[key]:
 			t.setGain(key, values[key]...)
+		case key == "CUESHEET":
+			t.CueSheet = values[key][0]
 		case key == "METADATA_BLOCK_PICTURE":
 			for _, v := range values[key] {
 				if raw, err := base64.StdEncoding.DecodeString(strings.TrimSpace(v)); err == nil {

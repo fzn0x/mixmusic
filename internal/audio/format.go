@@ -130,7 +130,11 @@ func describe(tr track) Format {
 		return Format{Container: "Ogg", Codec: "Opus", SampleRate: Rate, Channels: t.ch}
 	case *pcmTrack:
 		f := Format{SampleRate: int(t.conv.rate), Channels: t.in}
-		switch c := t.codec.(type) {
+		codec := t.codec
+		if p, ok := codec.(*partCodec); ok {
+			codec = p.pcmCodec
+		}
+		switch c := codec.(type) {
 		case *flacCodec:
 			f.Container, f.Codec, f.BitDepth = "FLAC", "FLAC", c.r.Info().BitsPerSample
 		case *wavCodec:

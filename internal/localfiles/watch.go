@@ -647,9 +647,9 @@ func (w *Watcher) changesOf(path string, f *watched) Changes {
 
 // note takes in that path changed: moved when it was made, renamed or
 // removed. A file of a kind the library doesn't take, only written, as a
-// log or a download's part, changes nothing.
+// log or a download's part, changes nothing, but a cue sheet does.
 func (w *Watcher) note(path string, moved bool) {
-	if !moved && !Plays(path) {
+	if !moved && !Plays(path) && !isCue(path) {
 		return
 	}
 	w.mu.Lock()

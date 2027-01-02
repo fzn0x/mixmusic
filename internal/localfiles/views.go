@@ -71,14 +71,17 @@ func (x *Index) view() *views {
 		if e.Skipped != "" {
 			continue
 		}
-		// What the settings leave out shows nowhere (leaveout.go).
-		if out, short := x.leave.why(e); out {
-			if short {
-				v.short++
+		// A file with a cue sheet shows as the sheet's tracks (sheets.go).
+		for _, e := range e.parts() {
+			// What the settings leave out shows nowhere (leaveout.go).
+			if out, short := x.leave.why(e); out {
+				if short {
+					v.short++
+				}
+				continue
 			}
-			continue
+			entries = append(entries, e)
 		}
-		entries = append(entries, e)
 	}
 	v.shown = entries
 	for _, f := range x.folders {
@@ -92,13 +95,19 @@ func (x *Index) view() *views {
 	var leads []Entry
 	// Tracks in the order of their albums, then of their numbers and
 	// titles, as a shelf of records.
-	keys := make(map[string][2]string, len(entries))
-	for _, e := range entries {
-		keys[e.Path] = [2]string{fold(e.Album), fold(title(e))}
+	type place struct {
+		path string
+		part int
 	}
+	asIs := func(n int) int { return n }
+	keys := make(map[place][2]string, len(entries))
+	for _, e := range entries {
+		keys[place{e.Path, e.Part}] = [2]string{fold(e.Album), fold(title(e))}
+	}
+	aheadOfSheets(entries, func(e Entry) string { return strconv.Itoa(e.Disc) + " " + e.albumKey() })
 	slices.SortFunc(entries, func(a, b Entry) int {
-		ka, kb := keys[a.Path], keys[b.Path]
-		return cmp.Or(strings.Compare(ka[0], kb[0]), cmp.Compare(a.Disc, b.Disc), cmp.Compare(a.Track, b.Track),
+		ka, kb := keys[place{a.Path, a.Part}], keys[place{b.Path, b.Part}]
+		return cmp.Or(strings.Compare(ka[0], kb[0]), cmp.Compare(a.Disc, b.Disc), sheetOrder(a, b, asIs), cmp.Compare(a.Track, b.Track),
 			strings.Compare(ka[1], kb[1]), cmp.Compare(a.Path, b.Path))
 	})
 	albumOf := map[string]*media.Album{}
@@ -249,8 +258,7 @@ func title(e Entry) string {
 	if e.Title != "" {
 		return e.Title
 	}
-	base := filepath.Base(e.Path)
-	return strings.TrimSuffix(base, filepath.Ext(base))
+	return stem(e.Path)
 }
 
 // albumKey is what an entry's album is grouped by: its title, and its
@@ -264,9 +272,14 @@ func (e Entry) albumKey() string {
 	return fold(e.Album) + "\x00" + by
 }
 
-// track is the entry as a track.
+// track is the entry as a track: of a file with a cue sheet, the whole
+// file's.
 func (e Entry) track() media.Track {
-	t := media.Track{ID: TrackID(e.Path), Source: media.SourceFile, Title: title(e), DurationMs: e.DurationMs, Explicit: e.Explicit,
+	id := TrackID(e.Path)
+	if e.Part > 0 {
+		id = PartID(e.Path, e.Part)
+	}
+	t := media.Track{ID: id, Source: media.SourceFile, Title: title(e), DurationMs: e.DurationMs, Explicit: e.Explicit,
 		TrackNumber: e.Track, DiscNumber: e.Disc}
 	t.Artists = refs(e.Artists)
 	if len(t.Artists) == 0 {
@@ -347,15 +360,24 @@ func TrackOf(e Entry) media.Track { return e.track() }
 // Search returns what the index holds of q: the tracks whose titles,
 // artists or albums hold each of its words, regardless of case and
 // accents, up to limit, and the albums and artists whose names do.
-func (x *Index) Search(q string, limit int) media.SearchResults { return x.search(q, limit, false) }
+func (x *Index) Search(q string, limit int) media.SearchResults {
+	return x.search(q, limit, false, false)
+}
+
+// SearchFiles returns the tracks Search finds that are a file each, as what
+// stands in for another song has to be: not the tracks of a cue sheet,
+// which are parts of one.
+func (x *Index) SearchFiles(q string, limit int) []media.Track {
+	return x.search(q, limit, false, true).Tracks
+}
 
 // SearchNewest is Search with the tracks whose files came last, the newest
 // first, rather than the first in the order of the albums (#1249).
 func (x *Index) SearchNewest(q string, limit int) media.SearchResults {
-	return x.search(q, limit, true)
+	return x.search(q, limit, true, false)
 }
 
-func (x *Index) search(q string, limit int, newest bool) media.SearchResults {
+func (x *Index) search(q string, limit int, newest, files bool) media.SearchResults {
 	words := strings.Fields(fold(q))
 	var res media.SearchResults
 	if len(words) == 0 {
@@ -364,7 +386,7 @@ func (x *Index) search(q string, limit int, newest bool) media.SearchResults {
 	v := x.view()
 	var found []int
 	for i := range v.tracks {
-		if (newest || len(found) < limit) && allIn(words, v.text[i]) {
+		if (newest || len(found) < limit) && allIn(words, v.text[i]) && !(files && IsPart(v.tracks[i].ID)) {
 			found = append(found, i)
 		}
 	}

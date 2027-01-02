@@ -107,7 +107,7 @@ func failureTrack(t media.Track) string {
 // which its ID would tell too.
 func failureFrom(t media.Track, pr privacy) string {
 	if t.Source == media.SourceFile {
-		if path, ok := localfiles.PathOf(t.ID); ok {
+		if path, ok := localfiles.HolderOf(t.ID); ok {
 			return "a file on this computer, " + pr.inHome(path)
 		}
 		return "a file on this computer"

@@ -12,6 +12,7 @@ import (
 	"math"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -139,6 +140,7 @@ func buildFolders(entries []Entry, roots []string, names map[string]string) *fol
 		return n
 	}
 	sorted := slices.Clone(entries)
+	aheadOfSheets(sorted, func(e Entry) string { return strconv.Itoa(max(e.Disc, 1)) + " " + filepath.Dir(e.Path) })
 	slices.SortFunc(sorted, compareInFolder)
 	for _, e := range sorted {
 		dir := filepath.Dir(e.Path)
@@ -197,7 +199,8 @@ func buildFolders(entries []Entry, roots []string, names map[string]string) *fol
 // compareInFolder orders the files of a folder by their discs, a file
 // that names none on the first, then by their numbers, those that name
 // none after those that do, then by their names, with their numbers by
-// value: "9" before "10".
+// value: "9" before "10". The tracks of a cue sheet follow one another
+// (sheetOrder).
 func compareInFolder(a, b Entry) int {
 	number := func(n int) int {
 		if n > 0 {
@@ -205,6 +208,6 @@ func compareInFolder(a, b Entry) int {
 		}
 		return math.MaxInt
 	}
-	return cmp.Or(cmp.Compare(max(a.Disc, 1), max(b.Disc, 1)), cmp.Compare(number(a.Track), number(b.Track)),
+	return cmp.Or(cmp.Compare(max(a.Disc, 1), max(b.Disc, 1)), sheetOrder(a, b, number), cmp.Compare(number(a.Track), number(b.Track)),
 		media.CompareText(filepath.Base(a.Path), filepath.Base(b.Path)), strings.Compare(a.Path, b.Path))
 }

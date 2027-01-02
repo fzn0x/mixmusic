@@ -11,6 +11,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/egoist/mygo"
 
@@ -211,6 +212,12 @@ func (l *LocalFiles) Search(q string, limit int) media.SearchResults {
 	return l.a.localFiles.Search(q, limit)
 }
 
+// SearchFiles returns the tracks Search finds that are a file each, not a
+// part of one.
+func (l *LocalFiles) SearchFiles(q string, limit int) []media.Track {
+	return l.a.localFiles.SearchFiles(q, limit)
+}
+
 // SearchNewest is Search with the tracks whose files came last.
 func (l *LocalFiles) SearchNewest(q string, limit int) media.SearchResults {
 	return l.a.localFiles.SearchNewest(q, limit)
@@ -284,11 +291,12 @@ func (l *LocalFiles) ChooseFiles(parent *mygo.Window) ([]string, error) {
 // maxOpened bounds the files opened at once, of folders dropped whole.
 const maxOpened = 2000
 
-// Opened is what opening files found: the tracks that play, and how many
-// files didn't.
+// Opened is what opening files found: the tracks that play, how many files
+// they're of, and how many files didn't play. An album kept as one file is
+// the tracks of its cue sheet.
 type Opened struct {
-	Tracks  []media.Track
-	Skipped int
+	Tracks         []media.Track
+	Files, Skipped int
 }
 
 // Open reads files the user opened or dropped, and the music files of the
@@ -329,7 +337,8 @@ func (l *LocalFiles) Open(paths []string) Opened {
 			out.Skipped++
 			continue
 		}
-		out.Tracks = append(out.Tracks, localfiles.TrackOf(e))
+		out.Files++
+		out.Tracks = append(out.Tracks, localfiles.TracksOf(e)...)
 	}
 	return out
 }
@@ -341,6 +350,9 @@ func (l *LocalFiles) Open(paths []string) Opened {
 func (a *App) prepareFile(ctx context.Context, track media.Track) (PlaybackSource, error) {
 	if localfiles.IsShareTrack(track.ID) {
 		return a.prepareShareFile(ctx, track)
+	}
+	if localfiles.IsPart(track.ID) {
+		return a.preparePart(track)
 	}
 	for {
 		path, ok := a.localFiles.FileOf(track.ID)
@@ -364,11 +376,58 @@ func (a *App) prepareFile(ctx context.Context, track media.Track) (PlaybackSourc
 	}
 }
 
+// preparePart is prepareFile of a track of a cue sheet, which plays from
+// its part of the sheet's file: one whose sheet lists it no longer is
+// missing, as one whose file is gone (#1926).
+func (a *App) preparePart(track media.Track) (PlaybackSource, error) {
+	path, _, _ := localfiles.PartOf(track.ID)
+	if info, err := os.Stat(path); err != nil || info.IsDir() {
+		a.localFiles.Gone(track.ID)
+		return PlaybackSource{}, fileMissing()
+	}
+	if _, ok := a.localFiles.Part(track.ID); !ok {
+		return PlaybackSource{}, fileMissing()
+	}
+	a.localFiles.Found(track.ID)
+	return PlaybackSource{Mode: PlaybackStream, URL: fileURLOf(track.ID), Track: track, Cached: true}, nil
+}
+
+// fileURLOf is the address the engine plays the local track of id from,
+// of a file's or of a track's of a cue sheet.
+func fileURLOf(id string) string {
+	_, native, _ := media.ParseID(id)
+	return schemeURL(streamScheme) + "file/" + native
+}
+
+// openPart opens the file p is a part of, as the engine reads it: that
+// part alone plays.
+func openPart(p localfiles.Part) (fileSource, error) {
+	f, err := store.OpenShared(p.Path)
+	if err != nil {
+		return fileSource{}, err
+	}
+	s := newFileSource(f)
+	s.from, s.to = p.From, p.To
+	return s, nil
+}
+
 // openFile opens, for the engine, the file of a local track, by the native
 // part of its ID that the address of prepareFile ends with. Its tags can
 // change meanwhile, the new file taking its place, as the engine goes on
 // playing it (store.OpenShared).
 func (a *App) openFile(native string) (audio.Source, error) {
+	if id := media.ID(media.SourceFile, native); localfiles.IsPart(id) {
+		p, ok := a.localFiles.Part(id)
+		if !ok {
+			return nil, fileMissing()
+		}
+		s, err := openPart(p)
+		if err != nil {
+			a.localFiles.Gone(id)
+			return nil, fileMissing()
+		}
+		return a.withLoudness(p.Path, s), nil
+	}
 	path, ok := localfiles.PathOf(media.ID(media.SourceFile, native))
 	if !ok {
 		return nil, notIndexed(native)
@@ -385,10 +444,12 @@ func (a *App) openFile(native string) (audio.Source, error) {
 
 // fileSource is a file as the engine reads it: all of it is there, so a
 // read never waits, and one that fails is the file's failure, not the
-// network's. size is the file's when it was opened.
+// network's. size is the file's when it was opened, and from and to the
+// part of it that plays, as audio.Parted tells it: 0 and 0 for all of it.
 type fileSource struct {
 	*os.File
-	size int64
+	size     int64
+	from, to time.Duration
 }
 
 func newFileSource(f *os.File) fileSource {
@@ -402,6 +463,10 @@ func newFileSource(f *os.File) fileSource {
 func (fileSource) Wake() {}
 
 func (fileSource) Local() bool { return true }
+
+// Part returns the part of the file that plays, as of a track of a cue
+// sheet.
+func (s fileSource) Part() (from, to time.Duration) { return s.from, s.to }
 
 // Shortened reports whether the file is shorter now than when it was
 // opened: cut short as it played, it ends at the cut, which isn't the end

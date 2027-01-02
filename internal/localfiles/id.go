@@ -13,7 +13,8 @@ import (
 // and plays as long as the file is there: "file:<path>". Its album's and
 // its artists' name what the index groups them by: "file:album:<key>"
 // and "file:artist:<name>". base64url has no colon, so that the three
-// never meet.
+// never meet. A track of a cue sheet, which is a part of its file, has an
+// ID of its own (sheets.go).
 const (
 	albumPrefix  = "album:"
 	artistPrefix = "artist:"
@@ -31,12 +32,12 @@ func TrackID(path string) string {
 }
 
 // filePathOf returns the path of the file of a track's ID, of the
-// computer or of a share.
+// computer or of a share, or the file a track of a cue sheet is in.
 func filePathOf(id string) (string, bool) {
 	if p, ok := SharePathOf(id); ok {
 		return p, true
 	}
-	return PathOf(id)
+	return HolderOf(id)
 }
 
 // PathOf returns the path of the file of a local track's ID, and false

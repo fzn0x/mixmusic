@@ -104,7 +104,7 @@ func (x *Index) SetOwn(id, fileID string) error {
 	e, indexed := x.entries[path]
 	x.mu.Unlock()
 	info, err := os.Stat(path)
-	if !indexed || e.Skipped != "" || err != nil || info.IsDir() {
+	if !indexed || e.Skipped != "" || len(e.Sheet) > 0 || err != nil || info.IsDir() {
 		return ErrNotOwnFile
 	}
 	return x.keepOwn(func(own []savedOwn) []savedOwn {

@@ -140,6 +140,41 @@ func mixKey(rawURL string) (string, error) {
 	return "yt:" + videoID, nil
 }
 
+// mixKeyOf is mixKey, which also keys a track of a cue sheet, by the part
+// of its file it plays.
+func (a *App) mixKeyOf(rawURL string) (string, error) {
+	u, err := url.Parse(rawURL)
+	if err != nil {
+		return "", err
+	}
+	native, _ := strings.CutPrefix(u.Path, "/file/")
+	id := media.ID(media.SourceFile, native)
+	if a.localFiles == nil || !localfiles.IsPart(id) {
+		return mixKey(rawURL)
+	}
+	p, ok := a.localFiles.Part(id)
+	if !ok {
+		return "", errNotMeasurable
+	}
+	info, err := os.Stat(p.Path)
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("part:%d-%d:%s@%d", p.From, p.To, p.Path, info.ModTime().UnixNano()), nil
+}
+
+// partOfKey is the part of a file that a key of mixKeyOf names.
+func partOfKey(key string) (localfiles.Part, bool) {
+	var p localfiles.Part
+	rest, ok := strings.CutPrefix(key, "part:")
+	at, path, ok2 := strings.Cut(rest, ":")
+	if _, err := fmt.Sscanf(at, "%d-%d", &p.From, &p.To); !ok || !ok2 || err != nil {
+		return localfiles.Part{}, false
+	}
+	p.Path = path[:max(0, strings.LastIndexByte(path, '@'))]
+	return p, true
+}
+
 // mixSource opens what is on this computer of the audio of the song of
 // key, to measure.
 func (a *App) mixSource(key string) (io.ReadSeekCloser, error) {
@@ -149,6 +184,9 @@ func (a *App) mixSource(key string) (io.ReadSeekCloser, error) {
 	if rest, ok := strings.CutPrefix(key, "file:"); ok {
 		path := rest[:strings.LastIndexByte(rest, '@')]
 		return store.OpenShared(path)
+	}
+	if p, ok := partOfKey(key); ok {
+		return openPart(p)
 	}
 	videoID, _ := strings.CutPrefix(key, "yt:")
 	if a.proxy == nil {
@@ -169,7 +207,7 @@ func (s playerServices) Measure(ctx context.Context, src player.Source, rawURL s
 	if src.Live {
 		return automix.Edge{}, errNotMeasurable
 	}
-	key, err := mixKey(rawURL)
+	key, err := s.a.mixKeyOf(rawURL)
 	if err != nil {
 		return automix.Edge{}, err
 	}
@@ -204,7 +242,7 @@ func (s playerServices) Measure(ctx context.Context, src player.Source, rawURL s
 
 // Measured is Measure of what was measured before, as player.Mixer.
 func (s playerServices) Measured(src player.Source, rawURL string, part automix.Part) (automix.Edge, bool) {
-	key, err := mixKey(rawURL)
+	key, err := s.a.mixKeyOf(rawURL)
 	if err != nil || src.Live {
 		return automix.Edge{}, false
 	}

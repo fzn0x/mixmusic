@@ -3407,6 +3407,10 @@
   "@castRendererModel": {
     "description": "In the player bar's cast menu and the mini player's Cast section, beside the name of a DLNA or UPnP renderer (a smart TV, an AV receiver or a network speaker) that names no model of its own. DLNA is a name, kept as it is."
   },
+  "castSheetTrack": "a track of a cue sheet doesn't play on cast devices",
+  "@castSheetTrack": {
+    "description": "Why a track couldn't play: {error} of playerCouldntPlay, and a step of a failure's details. The track is one of an album on this computer or phone that's kept as one audio file, whose tracks a cue sheet, a .cue file, lists, and MixMusic casts to a device."
+  },
   "castSpeedRefused": "{device} turned down {speed}, and plays on at the speed it had",
   "@castSpeedRefused": {
     "description": "A notice by the player while it plays on a cast device (Google Cast, DLNA or FCast) that refused the speed MixMusic asked it to play at, as some devices refuse speeds under 0.5×. {device} is the device's name, {speed} the speed, as 0.2×.",
@@ -4557,6 +4561,24 @@
   },
   "computerSettingsRescan": "rescan",
   "computerSettingsRescanLabel": "Read the folders again",
+  "computerSettingsSheetsBroken": "{count, plural, one {# cue sheet skipped, which is broken or doesn't fit its audio file} other {# cue sheets skipped, which are broken or don't fit their audio files}}",
+  "@computerSettingsSheetsBroken": {
+    "description": "Settings › Playback › Music on this computer, in the line of a music folder after its count of tracks and a dot, as \"120 tracks · 1 cue sheet skipped, ...\", with no full stop: MixMusic couldn't use cue sheets in it. A cue sheet is the .cue file, or the tag, that lists the tracks of an album kept as one audio file, with the time each starts; without it the album shows as one track.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "computerSettingsSheetsNoFile": "{count, plural, one {# cue sheet skipped, whose audio file isn't there} other {# cue sheets skipped, whose audio files aren't there}}",
+  "@computerSettingsSheetsNoFile": {
+    "description": "Settings › Playback › Music on this computer, in the line of a music folder after its count of tracks and a dot, with no full stop, as computerSettingsSheetsBroken: cue sheets in it name an audio file that isn't in their folder.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "computerSettingsTracks": "{count, plural, one {# track} other {# tracks}}",
   "@computerSettingsTracks": {
     "placeholders": {

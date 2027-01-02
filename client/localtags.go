@@ -134,9 +134,10 @@ func (s *shell) editAlbumOf(m *ui.Menu, source media.Source, tracks []media.Trac
 	s.editAlbumItem(m, media.Album{ID: tracks[0].Album.ID, Source: source})
 }
 
-// editAlbumItem is Edit album… in the menu of an album on this computer.
+// editAlbumItem is Edit album… in the menu of an album on this computer,
+// but one of a cue sheet, which tells its tags.
 func (s *shell) editAlbumItem(m *ui.Menu, a media.Album) {
-	if s.mini.win != nil || a.Source != media.SourceFile {
+	if s.mini.win != nil || a.Source != media.SourceFile || s.svc.LocalFiles.OfSheet(a.ID) {
 		return
 	}
 	m.Item(locales.LocalTagsEditAlbumItem()).OnClick(func() {
@@ -503,7 +504,7 @@ func (s *shell) moveToAlbum(t media.Track) {
 }
 
 // moveFound returns the albums of the library that query finds, but the one
-// t is on.
+// t is on, and those of cue sheets alone, which a file can't join.
 func (s *shell) moveFound(t media.Track, query string) []media.Album {
 	var found []media.Album
 	words := strings.Fields(fold(query))
@@ -512,7 +513,7 @@ func (s *shell) moveFound(t media.Track, query string) []media.Album {
 			continue
 		}
 		text := fold(a.Title + " " + names(a.Artists))
-		if !slices.ContainsFunc(words, func(w string) bool { return !strings.Contains(text, w) }) {
+		if !slices.ContainsFunc(words, func(w string) bool { return !strings.Contains(text, w) }) && s.svc.LocalFiles.HoldsFiles(a.ID) {
 			found = append(found, a)
 			if len(found) == moveChoices {
 				break

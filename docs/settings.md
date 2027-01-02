@@ -369,6 +369,7 @@ See [yt-dlp and the JavaScript runtime](how-it-works.md#yt-dlp-and-the-javascrip
 - **Own ffmpeg**, the path to one of yours.
 - **Spotify Soloist**, [Spotify's own player without a window](how-it-works.md#spotify-soloist), on the computers Spotify has one for: **install Spotify Soloist**, its version and the day it stops working, and **remove**. On phones and tablets, Tools holds this row alone, which says that Spotify has none for them.
 - **Soloist API key**, once Soloist is installed: the key it needs, which you make at Spotify, and **remove**.
+- **Spotify account**, once Soloist has its key: that a Spotify app signed it in, or the [three steps](spotify-playback.md#in-mixmusic-through-spotify-soloist) that do, once, with **connect**, which starts Soloist and waits for Spotify on your phone or another computer to choose MixMusic, and **cancel**.
 
 #### Network
 

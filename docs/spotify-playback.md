@@ -192,23 +192,36 @@ Tools, and a computer Spotify has Soloist for: Windows on x86-64, macOS on
 Apple silicon, or Linux, where nothing else in MixMusic plays Spotify's
 own audio. The choice shows only there.
 
-- **Its sign-in.** Soloist signs in through Spotify Connect: once, open
-  Spotify on your phone or a computer on the same network, and choose
-  MixMusic among its devices. Soloist keeps that sign-in. Until then, the
-  track plays from YouTube Music, and MixMusic says why once. It needs no
-  Client ID: signed in to MixMusic with your web session, Spotify tracks
-  play through Soloist all the same.
+- **Its sign-in.** Soloist signs in through Spotify Connect, once.
+  Settings › Playback › Tools shows the steps under **Spotify account**:
+  1. Press **connect**, then open Spotify on your phone or a computer on
+     the same Wi-Fi or network, and play any song.
+  2. Tap the devices button beside the song, a speaker with a phone.
+  3. Choose **MixMusic** in the list. What Spotify moves onto it then,
+     MixMusic pauses.
+
+  Soloist keeps that sign-in, and the row says so. Until then, a Spotify
+  track plays from YouTube Music, and MixMusic says why once. Each time it
+  starts, Soloist takes a moment to sign in again, which MixMusic waits
+  for. It needs no Client ID: signed in to MixMusic with your web session,
+  Spotify's songs and episodes play through Soloist all the same.
 - **How MixMusic follows it.** MixMusic starts Soloist as the first
   Spotify track plays, steers it over its WebSocket API on this computer,
   and follows what it tells of each change, rather than asking. A paused
   Spotify track keeps it. Ten seconds after other music took its place,
   MixMusic lets go of it, and it ends five minutes later, unless a Spotify
   track comes first.
+- **What it would play by itself.** Soloist plays a track as part of its
+  album, and at the track's end would go on to the album's next: MixMusic
+  pauses it there and plays its own next track. It pauses what Spotify
+  resumes on Soloist as it starts too, and pauses Soloist as you choose
+  another way to play Spotify tracks, or quit.
 - **When it fails.** A track Soloist doesn't start within 10 seconds, or
   that it says it plays but stands still for 10 seconds, or that it stops
   as it ends by itself, starts again on a Soloist started anew, from where
   it was. After three tries, the track plays on from YouTube Music, and
-  MixMusic says why once.
+  MixMusic says why once. A Soloist that doesn't start at all, or isn't
+  signed in, plays the track from YouTube Music at once.
 - **The sound.** Soloist plays at your volume, on the same curve as
   MixMusic's own, on the system's default device. The output device
   chosen in Settings › Playback, the equalizer, crossfade, Even loudness,

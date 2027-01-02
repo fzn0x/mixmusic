@@ -96,9 +96,9 @@ func herePage(goos string) mygo.PageOptions {
 // it in its own page. Tracks play on it through the Web API, as on Spotify
 // Connect, and the player follows it by asking the page. The window opens
 // at the first Spotify track that plays in MixMusic, and closes when the
-// sign-in or the settings change, or half an hour after the last Spotify
-// track: a WebView2 takes memory, and its page rests while the device
-// plays nothing (spotifyrest.go).
+// sign-in or the settings change, or, on Windows, half an hour after the
+// last Spotify track: a WebView2 takes memory, and its page rests while
+// the device plays nothing (spotifyrest.go).
 type spotifyHere struct {
 	a *App
 
@@ -115,7 +115,24 @@ func (h *spotifyHere) page(ctx context.Context) (*mygo.Page, error) {
 	if err := needWebView(webViewSpotify); err != nil {
 		return nil, err
 	}
-	h.rest.closes(h.close)
+	h.rest.closes(h.closeIdle)
+	ctx, cancel := context.WithTimeout(ctx, hereLoad)
+	defer cancel()
+	for {
+		page, err := h.opened(ctx)
+		if err != nil {
+			return nil, err
+		}
+		if page != nil {
+			return page, nil
+		}
+		// Its window closed as the track came, idle: another opens.
+	}
+}
+
+// opened returns the page of the device, opening its window if need be, or
+// nil if the window closed as the page was taken.
+func (h *spotifyHere) opened(ctx context.Context) (*mygo.Page, error) {
 	h.mu.Lock()
 	if h.win == nil {
 		win := mygo.NewWindow(mygo.WindowOptions{
@@ -145,12 +162,16 @@ func (h *spotifyHere) page(ctx context.Context) (*mygo.Page, error) {
 	}
 	win, loaded := h.win, h.loaded
 	h.mu.Unlock()
-	ctx, cancel := context.WithTimeout(ctx, hereLoad)
-	defer cancel()
 	select {
 	case <-loaded:
 		page := win.Page()
 		h.rest.use(page, usePlay)
+		h.mu.Lock()
+		ours := h.win == win
+		h.mu.Unlock()
+		if !ours {
+			return nil, nil
+		}
 		return page, nil
 	case <-ctx.Done():
 		return nil, worded("MixMusic's Spotify player didn't load", locales.SpotifyHereNotLoaded(), nil)
@@ -167,11 +188,12 @@ func waitLoaded(win *mygo.Window, loaded chan struct{}) {
 	}
 }
 
-// open returns the page of the device for a command, or nil while it isn't
-// open: a device that never played is paused, as is one whose page sleeps.
-func (h *spotifyHere) open() *mygo.Page {
+// open returns the page of the device for a command, or an ask of what it
+// plays (useAsk), or nil while it isn't open: a device that never played is
+// paused, as is one whose page sleeps.
+func (h *spotifyHere) open(use hereUse) *mygo.Page {
 	page := h.ready()
-	if page == nil || !h.rest.use(page, useCommand) {
+	if page == nil || !h.rest.use(page, use) {
 		return nil
 	}
 	return page
@@ -190,6 +212,22 @@ func (h *spotifyHere) ready() *mygo.Page {
 	default:
 		return nil
 	}
+}
+
+// closeIdle closes the window of the page asleep, unless the device used it
+// since uses: checked with the window taken, so that a play either comes
+// first and keeps it, or finds it gone (page).
+func (h *spotifyHere) closeIdle(uses uint64) {
+	h.mu.Lock()
+	win := h.win
+	if win == nil || !h.rest.unused(uses) {
+		h.mu.Unlock()
+		return
+	}
+	h.win, h.loaded = nil, nil
+	h.mu.Unlock()
+	h.rest.forget()
+	win.Close()
 }
 
 // close closes the window: MixMusic leaves the user's Spotify devices.
@@ -374,7 +412,7 @@ func (d hereDevice) gain(v float64) string {
 
 // do runs a command of the device in its page, if it's open.
 func (d hereDevice) do(ctx context.Context, code string) error {
-	page := d.h.open()
+	page := d.h.open(useCommand)
 	if page == nil {
 		return nil
 	}
@@ -401,7 +439,7 @@ type hereState struct {
 }
 
 func (d hereDevice) State(ctx context.Context) (*player.DeviceState, error) {
-	page := d.h.open()
+	page := d.h.open(useAsk)
 	if page == nil {
 		return nil, nil
 	}

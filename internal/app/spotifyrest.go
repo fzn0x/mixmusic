@@ -2,10 +2,11 @@ package app
 
 // The page of MixMusic's own Spotify device rests after its last Spotify
 // track (#930). Its window, a whole WebView2 on Windows, stays open from
-// the first Spotify track until the sign-in or the settings change, rather
-// than paying its start again at each Spotify track; resting, it costs
-// little while other music plays, or nothing. A Spotify track paused keeps
-// it awake: the player asks the device what it plays all the while.
+// the first Spotify track, rather than paying its start again at each
+// Spotify track; resting, it costs little while other music plays. A
+// Spotify track paused keeps it awake: the player asks the device what it
+// plays all the while, and an ask gives a lowered page its memory back, as
+// when the computer slept and its rest came before the ask.
 //
 // A moment after the device's last use, the page that plays nothing has
 // its memory lowered. Minutes later, still playing nothing, its player
@@ -95,10 +96,14 @@ type hereUse int
 const (
 	// usePlay plays a track: it wakes the page from any rest.
 	usePlay hereUse = iota
-	// useCommand commands the player, or asks it what it plays: a page
-	// that rests plays nothing, and goes on resting, and one asleep has no
-	// player to command.
+	// useCommand commands the player: a page that rests plays nothing, and
+	// goes on resting, and one asleep has no player to command.
 	useCommand
+	// useAsk asks the player what it plays, as the player does each second
+	// while a Spotify track of the device is its own, paused too: it wakes
+	// from a lowered memory, where the rest came first, as the computer
+	// woke from sleep. Asleep, the page has no player to ask.
+	useAsk
 	// useStir is the page telling that what its player plays changed, as
 	// when it is played on from Spotify's apps: it wakes from a lowered
 	// memory. Asleep, it doesn't tell.
@@ -130,8 +135,9 @@ type pageRest struct {
 	page restingPage
 	uses uint64
 	// close closes the window of the page once it slept hereCloseAfter,
-	// where it's set (spotifyHere's).
-	close func()
+	// unless the device used it since uses (unused), where it's set
+	// (spotifyHere's).
+	close func(uses uint64)
 	// stop stops the rest due next.
 	stop func() bool
 	// after runs f after d, and returns what stops it: time.AfterFunc,
@@ -152,7 +158,7 @@ func (r *pageRest) use(page restingPage, use hereUse) bool {
 		r.restPage, r.state = page, pageAwake
 	}
 	switch {
-	case use == useCommand && r.state != pageAwake, use == useStir && r.state == pageAsleep:
+	case use == useCommand && r.state != pageAwake, (use == useStir || use == useAsk) && r.state == pageAsleep:
 		return r.state != pageAsleep
 	}
 	r.mu.Lock()
@@ -213,10 +219,10 @@ func (r *pageRest) rest(uses uint64) {
 		return
 	}
 	if r.state == pageAsleep {
-		// Asleep all the while: the window goes, off this step, as its
-		// close forgets the page.
+		// Asleep all the while: the window goes, off this step, as a play
+		// meanwhile takes it (use).
 		if closeWin != nil {
-			go closeWin()
+			go closeWin(uses)
 		}
 		return
 	}
@@ -292,10 +298,18 @@ func (r *pageRest) sleep(page restingPage) bool {
 
 // closes has the window of the page close with f once it slept
 // hereCloseAfter.
-func (r *pageRest) closes(f func()) {
+func (r *pageRest) closes(f func(uses uint64)) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.close = f
+}
+
+// unused tells whether the device used the page, still there, no more
+// since uses.
+func (r *pageRest) unused(uses uint64) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.uses == uses && r.page != nil
 }
 
 // forget forgets the page, as its window closed: a rest due is dropped, and

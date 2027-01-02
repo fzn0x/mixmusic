@@ -188,7 +188,8 @@ func group(entries map[string]Entry, saved savedLinks, factsOf func(Entry) Facts
 	for p, e := range entries {
 		// A file of a network share is a song of its own: it plays from
 		// the share, which a copy of the computer's would stand in for.
-		if e.Skipped == "" && !IsShare(p) {
+		// One of a cue sheet is an album, no song.
+		if e.Skipped == "" && !IsShare(p) && len(e.Sheet) == 0 {
 			present[p] = e
 		}
 	}

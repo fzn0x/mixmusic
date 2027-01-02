@@ -25,7 +25,7 @@ func (x *Index) Reread(paths []string) {
 			continue
 		}
 		if info, err := os.Stat(p); err == nil && info.Mode().IsRegular() {
-			read[p] = x.readFile(p, info)
+			read[p] = x.readFile(p, info, x.sheetsFor(p))
 		}
 	}
 	if len(read) == 0 {

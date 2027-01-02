@@ -7,6 +7,7 @@ package localfiles
 import (
 	"encoding/json"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -33,6 +34,16 @@ func MoveID(id string, move func(path string) (string, bool)) (string, bool) {
 			moved += "." + n
 		}
 		return moved, true
+	}
+	if rest, ok := strings.CutPrefix(native, partPrefix); ok {
+		// A track of a cue sheet: its number, then its file's path.
+		number, key, _ := strings.Cut(rest, ":")
+		to, ok := movedPath(key, move)
+		n, err := strconv.Atoi(number)
+		if !ok || err != nil {
+			return "", false
+		}
+		return PartID(to, n), true
 	}
 	if strings.Contains(native, ":") {
 		return "", false

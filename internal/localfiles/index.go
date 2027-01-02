@@ -62,19 +62,39 @@ type Entry struct {
 	Art string `json:"art,omitempty"`
 	// Skipped is why MixMusic can't play the file, "" when it can.
 	Skipped string `json:"skipped,omitempty"`
+	// Sheet are the tracks its cue sheet lists, which it shows as in place
+	// of its own (#1926, sheets.go), and Genre the sheet's: none for a file
+	// without a sheet. Cue marks the .cue files that list its tracks as
+	// they were when it was read, and BadSheet is a sheet that doesn't fit
+	// it.
+	Sheet    []SheetTrack  `json:"sheet,omitempty"`
+	Genre    string        `json:"genre,omitempty"`
+	Cue      string        `json:"cue,omitempty"`
+	BadSheet *SkippedSheet `json:"badSheet,omitempty"`
+	// Part is, of a track of the sheet, its number there, and first that
+	// of the file's first track: the views make an entry of each. 0 of a
+	// file, of which ahead tells its place among them (aheadOfSheets).
+	Part  int `json:"-"`
+	first int
+	ahead bool
 }
 
 // saved is what the index file holds.
 type saved struct {
 	Version int     `json:"version"`
 	Files   []Entry `json:"files"`
+	// Sheets are the folders that hold cue sheets (sheets.go).
+	Sheets []savedSheets `json:"sheets,omitempty"`
 }
 
 // Folder is a folder of the index, as the last scan found it.
 type Folder struct {
 	Path string
-	// Tracks counts the files MixMusic plays, and Skipped those it can't.
+	// Tracks counts the tracks MixMusic plays, and Skipped the files it
+	// can't.
 	Tracks, Skipped int
+	// Sheets are the cue sheets in it that left their files one track.
+	Sheets []SkippedSheet
 	// Unread are the folders in it that the scan couldn't read, as one
 	// MixMusic isn't allowed to: their tracks stay as the scan before
 	// found them, until a scan reads them.
@@ -94,7 +114,7 @@ type Status struct {
 	// Found so far.
 	Scanning    bool
 	Read, Found int
-	// Tracks counts the files MixMusic plays, of every folder.
+	// Tracks counts the tracks MixMusic plays, of every folder.
 	Tracks int
 }
 
@@ -114,6 +134,13 @@ type Index struct {
 	mu      sync.Mutex
 	entries map[string]Entry // by path
 	folders []Folder
+	// cues are the folders that hold cue sheets, by their paths, and
+	// lastSheets the one read last (sheets.go).
+	cues       map[string]cueFolder
+	lastSheets *folderSheets
+	// opened are the files with a cue sheet read last that no folder of
+	// the index holds, by their paths (keepOpened).
+	opened map[string]Entry
 	// scanning is set while a scan runs; again when one more was asked for
 	// meanwhile, to the folders of next.
 	scanning    bool
@@ -170,9 +197,13 @@ func Open(path, art string, probe func(io.ReadSeeker) (time.Duration, error)) (*
 		for _, e := range s.Files {
 			// A path that isn't UTF-8 is kept in base64, as save keeps it.
 			if e.Path = store.DecodePath(e.Path); filepath.IsAbs(e.Path) || IsShare(e.Path) {
+				if e.BadSheet != nil {
+					e.BadSheet.Path = store.DecodePath(e.BadSheet.Path)
+				}
 				x.entries[e.Path] = e
 			}
 		}
+		x.cues = decodeSheets(s.Sheets)
 	}
 	if err := x.openLinks(path); err != nil {
 		return nil, err
@@ -213,9 +244,7 @@ func (x *Index) Status() Status {
 	defer x.mu.Unlock()
 	st := Status{Folders: slices.Clone(x.folders), Scanning: x.scanning, Read: x.read, Found: x.found}
 	for _, e := range x.entries {
-		if e.Skipped == "" {
-			st.Tracks++
-		}
+		st.Tracks += e.tracks()
 	}
 	return st
 }
@@ -240,7 +269,8 @@ func (x *Index) Entry(path string) (Entry, bool) {
 // last scan found that playing found gone since, or, beyond the index, as
 // of a mix, or in a folder the last scan couldn't read, one that isn't
 // there when looked at, at most every 30 seconds; and of a song with
-// copies, while none of its copies is there.
+// copies, while none of its copies is there. A track of a cue sheet is
+// missing with its file, and once the sheet lists it no longer.
 func (x *Index) Missing(id string) bool {
 	if IsSong(id) {
 		// A song with copies, while none of its files is there.
@@ -253,7 +283,10 @@ func (x *Index) Missing(id string) bool {
 		return x.shareMissingLocked(p)
 	}
 	path, ok := PathOf(id)
-	if !ok {
+	sheetPath, n, part := PartOf(id)
+	if part {
+		path = sheetPath
+	} else if !ok {
 		return false
 	}
 	x.mu.Lock()
@@ -262,6 +295,10 @@ func (x *Index) Missing(id string) bool {
 		return true
 	}
 	if e, ok := x.entries[path]; ok && e.Skipped == "" {
+		// A track its file's sheet lists no longer.
+		if _, listed := e.part(n); part && !listed {
+			return true
+		}
 		// The files of a folder that can't be read stay in the index:
 		// those of a music folder that can't be read at all, as on a
 		// drive unplugged, are missing meanwhile, and those of a folder
@@ -331,8 +368,12 @@ func (x *Index) save() error {
 	s := saved{Version: version, Files: make([]Entry, 0, len(x.entries))}
 	for _, e := range x.entries {
 		e.Path = store.EncodePath(e.Path)
+		if b := e.BadSheet; b != nil {
+			e.BadSheet = &SkippedSheet{store.EncodePath(b.Path), b.Why}
+		}
 		s.Files = append(s.Files, e)
 	}
+	s.Sheets = encodeSheets(x.cues)
 	x.mu.Unlock()
 	slices.SortFunc(s.Files, func(a, b Entry) int { return strings.Compare(a.Path, b.Path) })
 	return x.file.Set(s)

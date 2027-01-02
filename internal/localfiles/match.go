@@ -68,8 +68,9 @@ func (x *Index) Match(t media.Track) (string, bool) {
 	matched := map[string][]string{} // the matching files, by their song's ID, or their own
 	for p, e := range x.entries {
 		// A file of a network share plays only from the share, not in
-		// place of a stream, which fails as the network does.
-		if e.Skipped != "" || IsShare(p) || e.DurationMs <= 0 || abs(e.DurationMs-t.DurationMs) > within || matchKey(e) != key {
+		// place of a stream, which fails as the network does; and one of a
+		// cue sheet is a whole album.
+		if e.Skipped != "" || IsShare(p) || len(e.Sheet) > 0 || e.DurationMs <= 0 || abs(e.DurationMs-t.DurationMs) > within || matchKey(e) != key {
 			continue
 		}
 		if have := squash(fold(e.Album)); album != "" && have != "" && have != album {

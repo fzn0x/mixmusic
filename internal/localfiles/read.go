@@ -24,9 +24,13 @@ const maxCover = 16 << 20
 
 // readFile reads a file's tags, whether the engine plays it, and how long
 // it plays, and keeps its cover: a broken file, or one the engine can't
-// play, is an entry of why.
-func (x *Index) readFile(path string, info fs.FileInfo) (e Entry) {
+// play, is an entry of why. sheets are the cue sheets of its folder, nil
+// for none, of which, as of the one its tags hold, it takes its tracks.
+func (x *Index) readFile(path string, info fs.FileInfo, sheets *folderSheets) (e Entry) {
 	e = Entry{Path: path, Size: info.Size(), Modified: info.ModTime().UnixNano()}
+	if sheeted(path) {
+		e.Cue = sheets.markRead(filepath.Base(path))
+	}
 	defer func() {
 		// Tags made to break what reads them are a broken file.
 		if p := recover(); p != nil {
@@ -51,6 +55,9 @@ func (x *Index) readFile(path string, info fs.FileInfo) (e Entry) {
 		return e
 	}
 	e.setTags(t)
+	if sheeted(path) {
+		e.readSheets(sheets, t.CueSheet)
+	}
 	if t.Picture != nil {
 		e.Art = x.keepArt(t.Picture.Data, t.Picture.MIME)
 	}
@@ -214,7 +221,8 @@ func (x *Index) ReadFile(path string) (Entry, error) {
 	if info.IsDir() {
 		return Entry{}, errors.New("it's a folder")
 	}
-	e := x.readFile(path, info)
+	e := x.readFile(path, info, x.sheetsFor(path))
+	x.keepOpened(e)
 	if e.Skipped != "" {
 		return e, errors.New(e.Skipped)
 	}

@@ -111,7 +111,7 @@ func stateOf(saved savedLinks, entries map[string]Entry) linkState {
 			ls.linked[p] = true
 		}
 		for _, p := range s.Copies {
-			if e, ok := entries[p]; ok && e.Skipped == "" && st.ofPath[p] == nil {
+			if e, ok := entries[p]; ok && e.Skipped == "" && len(e.Sheet) == 0 && st.ofPath[p] == nil {
 				ls.copies = append(ls.copies, p)
 				st.ofPath[p] = ls
 			}

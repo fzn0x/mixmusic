@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 
 	"github.com/fzn0x/mixmusic/internal/audio"
@@ -96,6 +97,22 @@ func (l *LocalFiles) Editable(ids []string) error {
 		}
 	}
 	return nil
+}
+
+// OfSheet reports whether tracks of the album of id, an album of the music
+// on this computer, are a cue sheet's: the sheet tells their tags, which
+// MixMusic doesn't write.
+func (l *LocalFiles) OfSheet(id string) bool {
+	a, _ := l.a.localFiles.Album(id)
+	return slices.ContainsFunc(a.Tracks, func(t media.Track) bool { return localfiles.IsPart(t.ID) })
+}
+
+// HoldsFiles reports whether a track of the album of id, an album of the
+// music on this computer, is a file of its own: a song can move to it then,
+// as it takes their tags.
+func (l *LocalFiles) HoldsFiles(id string) bool {
+	a, _ := l.a.localFiles.Album(id)
+	return slices.ContainsFunc(a.Tracks, func(t media.Track) bool { return !localfiles.IsPart(t.ID) })
 }
 
 // AlbumTags are the tags an album's songs share, as the dialog that edits

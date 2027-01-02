@@ -148,6 +148,10 @@ func castFile(native, rawURL string, server *castServer, name string, plays func
 	beyond func(file string, f castFormat) error) (string, string, error) {
 	file, ok := localfiles.PathOf(media.ID(media.SourceFile, native))
 	f, known := fileFormats[strings.ToLower(filepath.Ext(file))]
+	if localfiles.IsPart(media.ID(media.SourceFile, native)) {
+		// Its file is the whole album.
+		return "", "", wordedLater(errLocalCast.Error(), locales.CastSheetTrack, errLocalCast)
+	}
 	if !ok || !known {
 		return "", "", wordedLater(errLocalCast.Error(), castLocalFilesWords, errLocalCast)
 	}

@@ -6,6 +6,7 @@ package app
 // it, and asks no service.
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"io/fs"
@@ -137,14 +138,20 @@ type TrackFile struct {
 	Format  audio.Format
 	Problem string
 	// Tags are the tags of a file of the music on this computer, without
-	// its picture.
+	// its picture: of a track of a cue sheet, what the sheet tells.
 	Tags *tags.Tags
+	// Whole is how long the whole file plays, of a track that plays a part
+	// of it, as one of a cue sheet: Format tells the track's length. 0 for
+	// another track, or when the file doesn't tell.
+	Whole time.Duration
 }
 
 // Bitrate is how many kbit/s the file holds in each second of its audio,
 // on average, its tags and pictures among them: 0 when its length is
 // unknown.
-func (f TrackFile) Bitrate() float64 { return averageBitrate(f.Size, f.Format.Duration) }
+func (f TrackFile) Bitrate() float64 {
+	return averageBitrate(f.Size, max(f.Whole, f.Format.Duration))
+}
 
 // averageBitrate is the kbit/s of size bytes that last d, 0 when d is unknown.
 func averageBitrate(size int64, d time.Duration) float64 {
@@ -224,6 +231,12 @@ func (a *App) trackInfo(ctx context.Context, t media.Track, now *player.Source, 
 			}
 		}
 		info.Share = &TrackShare{Size: e.Size}
+		info.engine(a, now)
+		return info, ctx.Err()
+	}
+	if path, n, ok := localfiles.PartOf(t.ID); ok {
+		info.File = a.partFile(path, n, read)
+		info.fileLoudness(a, path)
 		info.engine(a, now)
 		return info, ctx.Err()
 	}
@@ -412,6 +425,36 @@ func (info *TrackInfo) fileLoudness(a *App, path string) {
 	if info.EvenLoudness {
 		info.Trim = audio.LoudnessTrim(l.Track, info.LoudnessLevel)
 	}
+}
+
+// partFile is the file at path, as read reads it, that track n of its cue
+// sheet plays a part of: with the track's length, and what the sheet tells
+// for its tags.
+func (a *App) partFile(path string, n int, read fileReader) *TrackFile {
+	f := read(FileMusic, path, true)
+	id := localfiles.PartID(path, n)
+	t, ok := a.localFiles.PartTrack(id)
+	if !ok {
+		return f
+	}
+	e, _ := a.localFiles.EntryOf(path)
+	f.Whole = time.Duration(e.DurationMs) * time.Millisecond
+	if f.Format.Duration > 0 {
+		f.Whole = f.Format.Duration
+	}
+	f.Format.Duration = time.Duration(t.DurationMs) * time.Millisecond
+	if f.Tags != nil {
+		tg := tags.Tags{Title: t.Title, Track: t.TrackNumber, Disc: t.DiscNumber, AlbumArtists: e.AlbumArtists,
+			Year: e.Year, Genre: cmp.Or(e.Genre, f.Tags.Genre), Explicit: t.Explicit, Gain: f.Tags.Gain}
+		for _, ar := range t.Artists {
+			tg.Artists = append(tg.Artists, ar.Name)
+		}
+		if t.Album != nil {
+			tg.Album = t.Album.Name
+		}
+		f.Tags = &tg
+	}
+	return f
 }
 
 // readTrackFile reads a file a track plays from: its size, what it holds,

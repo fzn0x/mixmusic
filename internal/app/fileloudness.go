@@ -26,7 +26,6 @@ import (
 	"github.com/fzn0x/mixmusic/internal/audio"
 	"github.com/fzn0x/mixmusic/internal/localfiles"
 	"github.com/fzn0x/mixmusic/internal/loudness"
-	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/store"
 )
@@ -259,14 +258,17 @@ func (a *App) measuredNow(path string) {
 		album = l.Album
 	}
 	e.SetMeasure(fileEngineURL(path), l.Track, album)
+	// Each track of its cue sheet plays at the loudness of the file.
+	if entry, ok := a.localFiles.Entry(path); ok {
+		for _, t := range entry.Sheet {
+			e.SetMeasure(fileURLOf(localfiles.PartID(path, t.Number)), l.Track, album)
+		}
+	}
 }
 
 // fileEngineURL is the address the engine plays the file at path from, as
 // prepareFile and fileSource give it.
-func fileEngineURL(path string) string {
-	_, native, _ := media.ParseID(localfiles.TrackID(path))
-	return schemeURL(streamScheme) + "file/" + native
-}
+func fileEngineURL(path string) string { return fileURLOf(localfiles.TrackID(path)) }
 
 // errCalledOff is why a measure was called off: MixMusic quits.
 var errCalledOff = errors.New("the measure was called off")

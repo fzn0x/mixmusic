@@ -587,6 +587,17 @@ func (a *App) ownImportTrack(lib *importLibrary, e playlistio.Entry) (media.Trac
 		return media.Track{}, false
 	}
 	if source == media.SourceFile {
+		if p, _, ok := localfiles.PartOf(e.MixMusicID); ok {
+			// A track of a cue sheet, of a file the library holds, or
+			// one to read.
+			if a.localFiles == nil {
+				return media.Track{}, false
+			}
+			if _, held := a.localFiles.Entry(p); !held && !a.importReads(p) {
+				return media.Track{}, false
+			}
+			return a.localFiles.PartTrack(e.MixMusicID)
+		}
 		p, ok := localfiles.PathOf(e.MixMusicID)
 		if !ok {
 			return media.Track{}, false
@@ -601,6 +612,18 @@ func (a *App) ownImportTrack(lib *importLibrary, e playlistio.Entry) (media.Trac
 // count what it is asked.
 var statPath = os.Stat
 
+// importReads reports whether the file at p, which a list names and the
+// library doesn't hold, is one of music that's there. A path of a network
+// share names another computer, whose server a stat would call, with the
+// user's sign-in on Windows: it's never looked at.
+func (a *App) importReads(p string) bool {
+	if a.localFiles == nil || !filepath.IsAbs(p) || isUNC(p) || !localfiles.Plays(p) {
+		return false
+	}
+	info, err := statPath(p)
+	return err == nil && !info.IsDir()
+}
+
 // importPath is the track of a file a list names: as the music on this
 // computer has it, by its path or, failing that, by its name, of one file
 // of that name alone; else the file, read, while it's there. A path of
@@ -613,14 +636,10 @@ func (a *App) importPath(lib *importLibrary, p string) (t media.Track, byName, o
 	if t, ok := lib.files[pathKey(p)]; ok {
 		return t, false, true
 	}
-	// A path of a network share names another computer, whose server a
-	// stat would call, with the user's sign-in on Windows: it's found by
-	// its name only.
-	if a.localFiles != nil && filepath.IsAbs(p) && !isUNC(p) && localfiles.Plays(p) {
-		if info, err := statPath(p); err == nil && !info.IsDir() {
-			if e, err := a.localFiles.ReadFile(p); err == nil {
-				return localfiles.TrackOf(e), false, true
-			}
+	// One it can't look at is found by its name only.
+	if a.importReads(p) {
+		if e, err := a.localFiles.ReadFile(p); err == nil {
+			return localfiles.TrackOf(e), false, true
 		}
 	}
 	if ts := lib.names[pathKey(playlistio.PathName(p))]; len(ts) == 1 {
@@ -680,7 +699,9 @@ func (i *Imports) Search(ctx context.Context, query string) ([]media.Track, erro
 }
 
 // isUNC reports whether p is a path of a network share, \\host\share or
-// //host/share.
+// //host/share, with slashes of either kind, or one Windows may read as
+// such, \??\UNC\host\share.
 func isUNC(p string) bool {
-	return strings.HasPrefix(p, `\\`) || strings.HasPrefix(p, "//")
+	slash := func(i int) bool { return p[i] == '\\' || p[i] == '/' }
+	return len(p) > 1 && slash(0) && slash(1) || strings.HasPrefix(p, `\??\`)
 }

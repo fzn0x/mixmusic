@@ -36,7 +36,7 @@ func (l *LocalFiles) loudnessPaths(id string) []string {
 	}
 	var in []string
 	for _, tid := range l.a.copyIDs(ids) {
-		if p, ok := localfiles.PathOf(tid); ok && inFolder(p, page.Path) {
+		if p, ok := localfiles.HolderOf(tid); ok && inFolder(p, page.Path) {
 			in = append(in, p)
 		}
 	}
@@ -52,7 +52,7 @@ func (l *LocalFiles) albumLoudnessPaths(id string) []string {
 	}
 	var in []string
 	for _, t := range a.Tracks {
-		if p, ok := localfiles.PathOf(t.ID); ok {
+		if p, ok := localfiles.HolderOf(t.ID); ok {
 			in = append(in, p)
 		}
 	}

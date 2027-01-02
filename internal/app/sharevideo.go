@@ -50,6 +50,9 @@ func (a *App) FFmpegIsOurs(path string) bool { return a.tools.FFmpegIsOurs(path)
 // song's, as LyricsVideoAudio says.
 func (a *App) songAudio(ctx context.Context, t media.Track) (io.ReadSeekCloser, error) {
 	if t.Source == media.SourceFile {
+		if p, ok := a.localFiles.Part(t.ID); ok {
+			return openPart(p)
+		}
 		path, ok := localfiles.PathOf(t.ID)
 		if !ok {
 			return nil, ErrNoSongAudio

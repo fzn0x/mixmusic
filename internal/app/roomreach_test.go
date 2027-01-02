@@ -191,8 +191,13 @@ func TestRoomTellsWhenItsAddressMoves(t *testing.T) {
 	router.Set(func(r *portmaptest.Router) { r.External = netip.MustParseAddr("203.0.113.99") })
 	desk.Rooms().ReachAgain()
 	v := untilReach(t, desk.App, "the move", func(v RoomReach) bool { return v.Moved })
-	if !strings.HasPrefix(v.Addrs[0], "203.0.113.99:") || moved.Load() != 1 {
-		t.Fatalf("reach %+v; told %d times", v, moved.Load())
+	if !strings.HasPrefix(v.Addrs[0], "203.0.113.99:") {
+		t.Fatalf("reach %+v", v)
+	}
+	// The reach has moved a moment before the windows are told.
+	untilReached(t, "the note of the move", func() bool { return moved.Load() > 0 })
+	if n := moved.Load(); n != 1 {
+		t.Fatalf("told of the move %d times, want once", n)
 	}
 	desk.Rooms().LinkCopied()
 	if v, _ := desk.Rooms().Reach(); v.Moved {

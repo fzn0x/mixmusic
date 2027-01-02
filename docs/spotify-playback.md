@@ -195,7 +195,9 @@ Apple silicon, or Linux, where nothing else in MixMusic plays Spotify's
 own audio. The choice shows only there.
 
 - **Its guide.** **set up Spotify Soloist**, under the choice in Settings ›
-  Playback and in Settings › Accounts, opens a guide of four steps:
+  Playback and in Settings › Accounts, opens a guide of four steps. Opened
+  while Spotify tracks play another way, it offers **play Spotify tracks
+  through Soloist** too.
   1. **Your key**: make one on Spotify's developer dashboard, which takes
      Premium, and paste it.
   2. **Download**: MixMusic downloads Soloist from Spotify, with its
@@ -203,14 +205,15 @@ own audio. The choice shows only there.
   3. **Pair**: sign it in from a Spotify app, as below. After a minute with
      no app, the guide tells what keeps one from finding MixMusic: both must
      be on the same network, and the router, a VPN and the firewall must let
-     its devices find each other, which a guest Wi-Fi often doesn't;
-     Spotify's desktop app may find MixMusic first. A wait that fails says
-     so, and offers Spotify tracks from YouTube Music again.
+     its devices find each other, which a guest Wi-Fi often doesn't. Then
+     try Spotify's desktop app, check the key, or cancel and connect again.
+     A wait that fails, or finds no app in 10 minutes, says so, and offers
+     **play Spotify tracks from YouTube Music**.
   4. **Lossless**: play a song, then in a Spotify app open the devices,
      choose MixMusic, then **Change quality settings** › **Lossless**. The
-     guide says what Soloist plays as it reports it, "Lossless, 24-bit", or
-     "High: Lossless isn't on for this device yet", and which plans have
-     lossless. MixMusic can't choose it for you: Spotify has no way for apps
+     guide says what Soloist plays as it reports it, "Lossless, 24-bit" or
+     "High, not lossless yet", and which plans have lossless; a screen reader
+     is told each. MixMusic can't choose it for you: Spotify has no way for apps
      to.
 
   Each step stays done, so the guide, left at any step, goes on where it

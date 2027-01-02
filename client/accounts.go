@@ -25,6 +25,8 @@ func (s *shell) accountSettings() {
 	st := s.accounts()
 	if s.set.SpotifyOn {
 		s.spotifyAccount(st.Spotify)
+		// Spotify Soloist's guide, where Spotify has it (#1630).
+		s.soloistGuideAccounts()
 	}
 	if s.set.YouTubeMusicOn {
 		s.youtubeAccount(st.YouTube)
@@ -221,10 +223,6 @@ func (s *shell) spotifyAccount(sp app.SpotifyAccount) {
 				})
 				s.hint(locales.AccountSettingsSpotifyHint())
 			})
-		}
-		// Spotify Soloist, where Spotify has it: its guide (#1630).
-		if app.SoloistRunsHere() && !onPhone {
-			s.row("Spotify Soloist", locales.SoloistGuideAccounts(), func() { s.soloistGuideButton("soloist-guide-accounts") }, "soloist", "lossless")
 		}
 	})
 }

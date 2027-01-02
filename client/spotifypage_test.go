@@ -38,7 +38,9 @@ func spotifyPage(t *testing.T, secure bool, granted []string) *sobek.Runtime {
 			requestMediaKeySystemAccess(system) {
 				asked.push(system);
 				return granted.includes(system)
-					? Promise.resolve({ createMediaKeys: () => Promise.resolve({}) })
+					// Keys made would start a decryption module for this
+					// page (#1952): the page asks, and makes none.
+					? Promise.resolve({ createMediaKeys: () => Promise.reject(new Error("keys made")) })
 					: Promise.reject(new Error("NotSupportedError"));
 			},
 		};`); err != nil {

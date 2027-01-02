@@ -645,7 +645,7 @@
     "where": "#features h3"
   },
   {
-    "text": "The music of your own Navidrome, another Subsonic server or Jellyfin, in the same search and queue as Spotify and YouTube Music. Your likes and plays reach the server too.",
+    "text": "The music of your own Navidrome, another Subsonic server, Jellyfin or Plex, in the same search and queue as Spotify and YouTube Music. Your likes and plays reach the server too.",
     "kind": "text",
     "where": "#features p"
   },

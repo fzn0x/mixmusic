@@ -44,8 +44,8 @@
          * asks whether a key system is there, and makes no keys: keys made
          * here would start a decryption module for this page, which stays,
          * besides the one Spotify's player starts in its own frame (#1952).
-         * A webview whose module then fails to load tells so through the
-         * player's initialization_error, a "drm" problem too.
+         * A module granted here that then fails to start is for the player
+         * to tell: its initialization_error is a "drm" problem too.
          */
         const canPlay = () =>
           (supported ??= (async () => {

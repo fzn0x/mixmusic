@@ -8,7 +8,6 @@ package main
 import (
 	"context"
 	"errors"
-	"strings"
 
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -57,8 +56,10 @@ func (s *shell) startPlex(address string) {
 			s.plex.cancel = nil
 			s.plexCode().Set("")
 			// The button takes the focus back where the form still shows:
-			// not on another page, where it would later jump to it.
-			back := strings.HasPrefix(s.router.Path(), "/settings")
+			// on Accounts, or a search of the settings; not elsewhere, where
+			// it would later jump to it.
+			tab, on := s.settingsTab()
+			back := on && (tab == "accounts" || s.router.Query("q") != "")
 			switch {
 			case err != nil:
 				s.plex.refocus = back

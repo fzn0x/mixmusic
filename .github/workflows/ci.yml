@@ -228,9 +228,24 @@ jobs:
             echo "A test skipped."
             exit 1
           fi
+      # The add-ons must hold. registry-2.json, which lists them, the
+      # Registry workflow writes once they are on main: a pull request
+      # needn't, as one sent from the website's Make a theme page can't
+      # (#1950). One that changes it, though, writes it as the tool does
+      # (-exact), against the main it merges onto, its merge commit's first
+      # parent: so does one this can't tell of.
       - name: Community registry
         if: env.CHECKS == 'full'
-        run: go run ./tools/registry -check
+        shell: bash
+        run: |
+          exact=
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            if ! bash .github/scripts/retry.sh 3 git fetch -q --no-tags --depth=2 origin "$GITHUB_SHA" ||
+              ! git diff --quiet "$GITHUB_SHA^1" "$GITHUB_SHA" -- community/registry-2.json; then
+              exact=-exact
+            fi
+          fi
+          go run ./tools/registry -check $exact
       # MyGo's checks of the catalogs, and catalog_gen.go generated of them.
       - name: Catalogs of the interface's words
         if: (env.CHECKS == 'full' || env.CATALOGS == 'true') && runner.os == 'Linux'

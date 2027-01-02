@@ -8,11 +8,11 @@ import "github.com/egoist/mygo"
 // computer's sleep (Power.OnSuspend), on the main thread, and gives the
 // app a few seconds there.
 
-// saveAsSuspended saves at once what waits a moment to be saved (save) as
+// saveAsSuspended saves at once what waits a moment to be saved (Save) as
 // the system suspends MixMusic: as a phone's app goes to the background,
 // and as a computer goes to sleep, which it may not wake from, as a
-// battery runs out. What only a quit does, as the backup of each quit,
-// waits for one.
+// battery runs out. What only a quit does, as the backup of each quit, or
+// the end of a cast (OnQuit), waits for one.
 func (a *App) saveAsSuspended() {
-	mygo.Power.OnSuspend(a.save)
+	mygo.Power.OnSuspend(a.Save)
 }

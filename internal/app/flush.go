@@ -8,7 +8,8 @@ import (
 )
 
 // OnFlush has fn save at once what a window holds back, as MixMusic quits
-// or the system suspends it, until cancel. It runs on the main thread.
+// or the system suspends it, until cancel. It runs on the main thread. What
+// ends something takes OnQuit: MixMusic goes on after a suspend.
 func (a *App) OnFlush(fn func()) (cancel func()) {
 	f := &fn
 	a.mu.Lock()
@@ -20,6 +21,12 @@ func (a *App) OnFlush(fn func()) (cancel func()) {
 		a.mu.Unlock()
 	}
 }
+
+// OnQuit has fn end what runs, as a cast or the plugins, as MixMusic quits,
+// until cancel. It runs on the main thread, before anything is saved. It
+// doesn't as the system suspends MixMusic: a computer that wakes, and a
+// phone's app in the background, have it run on.
+func (a *App) OnQuit(fn func()) (cancel func()) { return a.quits.add(fn) }
 
 // Close waits for the likes and dislikes kept beside their callers, the
 // covers of mixes tried again to remove, the records of the offline
@@ -56,8 +63,8 @@ func (a *App) Close() {
 // flush saves at once what waits a moment to be saved, as MixMusic quits:
 // it gives a device the player has to itself back its rate, its format
 // and its volume first (#659), as the player's output doesn't stop, stops
-// following settings.json, saves (save), and last makes the backup of
-// each quit, when the settings ask for one.
+// following settings.json, ends what runs (OnQuit), saves (Save), and last
+// makes the backup of each quit, when the settings ask for one.
 func (a *App) flush() {
 	output.Release()
 	a.mu.Lock()
@@ -66,12 +73,13 @@ func (a *App) flush() {
 	if stop != nil {
 		stop()
 	}
-	a.save()
+	a.quits.tell()
+	a.Save()
 	// Once all is saved, the backup of each quit, if the settings ask.
 	a.backupAtQuit()
 }
 
-// save saves at once what waits a moment to be saved: what the windows
+// Save saves at once what waits a moment to be saved: what the windows
 // hold back, then the queue and the volume, the index of the downloads,
 // where episodes were left,
 // then settings.json where it holds no settings MixMusic can read: gone,
@@ -82,7 +90,7 @@ func (a *App) flush() {
 // as MixMusic quits, or as the system suspends it (lifecycle.go), and
 // never waits on the player's goroutine, which may wait on the main
 // thread itself.
-func (a *App) save() {
+func (a *App) Save() {
 	a.mu.Lock()
 	fns := a.flushers
 	a.mu.Unlock()

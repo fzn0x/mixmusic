@@ -7,7 +7,8 @@ import (
 )
 
 // As MixMusic quits, the app saves what waits to be saved, and stops the
-// plugins first: their stop functions run, and what they keep is kept.
+// plugins first: their stop functions run, and what they keep is kept. What
+// the app saves as the system suspends it stops none.
 func TestPluginsStopAtQuit(t *testing.T) {
 	s := newTestShell(t)
 	dir := filepath.Join(s.svc.System.Info().DataDir, "addons", "plugins", "bye")
@@ -28,6 +29,10 @@ func TestPluginsStopAtQuit(t *testing.T) {
 	h.Sync([]string{"bye"}, s.svc.Addons.List().Plugins)
 	if !h.Running("bye") {
 		t.Fatalf("the plugin doesn't run: %s", h.Failure("bye"))
+	}
+	s.a.Save()
+	if !h.Running("bye") {
+		t.Error("the plugin stopped as MixMusic was suspended")
 	}
 	// What MixMusic saves as it quits, as the test's cleanup does again.
 	s.a.Close()

@@ -288,7 +288,7 @@ func (a *App) setPhone(change func(v *remoteFile)) error {
 // phones kept, unless it runs. Where it can't, PhoneProblem tells why.
 func (a *App) startPhone() {
 	r := &a.remote
-	r.flushing.Do(func() { a.OnFlush(a.closeRemote) })
+	r.flushing.Do(func() { a.OnQuit(a.closeRemote) })
 	kept := a.remoteKept()
 	all := phoneNetworks()
 	host := chooseNetwork(all, kept.PhoneAddr)

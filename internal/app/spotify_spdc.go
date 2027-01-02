@@ -406,7 +406,7 @@ func (s *Accounts) SpotifyBrowserLogin(ctx context.Context, id string) (Accounts
 	b := found[i]
 	wait, cancel := context.WithTimeout(ctx, browserSignInTimeout)
 	defer cancel()
-	defer s.a.OnFlush(browser.KillAll)()
+	defer s.a.OnQuit(browser.KillAll)()
 	cookies, err := ways.SignIn(wait, b, browser.Options{
 		URL: spotifyWebLoginURL,
 		SignedIn: func(cookies []*http.Cookie) bool {

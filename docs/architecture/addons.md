@@ -70,7 +70,7 @@
   modules, `console`, timers and `fetch`, and the API of
   [plugins.md](../plugins.md), built in `api.js` over Go natives. The host
   stops them as MixMusic quits, with what the app saves then (`pluginui.go`
-  hands `Host.Close` to `App.OnFlush`), and waits for their stop functions
+  hands `Host.Close` to `App.OnQuit`), and waits for their stop functions
   and what they keep in storage, 3 seconds at most. `api.net.connect`
   (`socket.go`) dials a TCP socket for a plugin, to loopback only (the host
   is checked before anything is resolved: `localhost`, 127.0.0.1 or ::1), after

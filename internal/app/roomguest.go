@@ -378,6 +378,7 @@ func (a *App) entered(g *guestRoom, s *room.Session, own bool) {
 	if own {
 		a.notifyRooms(locales.RoomNoteJoined(shownName(g.name)))
 	}
+	a.room.asleep.Store(false)
 	f.follow(s)
 	a.watchRoomAsks(s, g.name)
 	a.watchMove(g, s)
@@ -482,7 +483,9 @@ func (a *App) comeBack(g *guestRoom) {
 }
 
 // roomsWoke has a guest that dropped off try to come back at once, as the
-// computer woke.
+// computer woke. One still in the room drops off first, and comes back too:
+// the room may be gone since the sleep, which its session would tell only
+// after a while, with the host's track playing meanwhile.
 func (a *App) roomsWoke() {
 	g := a.guestRoom()
 	if g == nil {
@@ -490,11 +493,19 @@ func (a *App) roomsWoke() {
 	}
 	r := &a.room
 	r.mu.Lock()
+	var old *room.Session
+	if g.step == RoomIn && a.room.asleep.Load() {
+		old, g.session, g.step = g.session, nil, RoomAway
+	}
 	away := g.step == RoomAway
 	if away && g.retry != nil {
 		g.retry.Stop()
 	}
 	r.mu.Unlock()
+	if old != nil {
+		old.Close()
+		a.notifyRooms("")
+	}
 	if away {
 		go a.comeBack(g)
 	}

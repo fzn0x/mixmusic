@@ -337,7 +337,7 @@ func (a *App) identity(wait bool) (*remote.Identity, error) {
 	}
 	// What runs of remote control, on either side, ends as MixMusic
 	// quits.
-	r.flushing.Do(func() { a.OnFlush(a.closeRemote) })
+	r.flushing.Do(func() { a.OnQuit(a.closeRemote) })
 	if o := a.opts.Remote; o != nil && o.Identity != nil {
 		r.id.CompareAndSwap(nil, o.Identity)
 		return r.id.Load(), nil

@@ -117,16 +117,35 @@ type killer struct {
 	net.Listener
 	mu    sync.Mutex
 	conns []net.Conn
+	muted atomic.Bool
 }
 
 func (k *killer) Accept() (net.Conn, error) {
 	c, err := k.Listener.Accept()
 	if err == nil {
+		c = mutable{c, &k.muted}
 		k.mu.Lock()
 		k.conns = append(k.conns, c)
 		k.mu.Unlock()
 	}
 	return c, err
+}
+
+// mute has the room say nothing from now on, as a computer that went, with
+// the connections left open.
+func (k *killer) mute() { k.muted.Store(true) }
+
+// mutable is a connection whose writes go nowhere once muted.
+type mutable struct {
+	net.Conn
+	muted *atomic.Bool
+}
+
+func (c mutable) Write(b []byte) (int, error) {
+	if c.muted.Load() {
+		return len(b), nil
+	}
+	return c.Conn.Write(b)
 }
 
 func (k *killer) kill() {
@@ -490,6 +509,75 @@ func TestRoomQuitKeepsTheOwnQueue(t *testing.T) {
 		h, _ := desk.Rooms().Hosted()
 		return len(h.Guests) == 0
 	})
+}
+
+// TestRoomStaysAsSuspended puts a host and its guest to sleep: the room
+// stays, and the guest stays silent, though its host still plays, until its
+// computer wakes. It comes back to the room then, in step. A quit leaves it.
+func TestRoomStaysAsSuspended(t *testing.T) {
+	desk, lap := roomAsleep(t)
+	lp := lap.GoPlayer()
+	// A guest waits a second after it asked its player to play, before it
+	// asks again.
+	staysSilent(t, lp, "while its computer goes to sleep", time.Second+3*room.FollowEvery)
+	if v, ok := lap.Rooms().Guest(); !ok || v.Step != RoomIn {
+		t.Fatalf("suspended, the guest shows %+v", v)
+	}
+	if h, ok := desk.Rooms().Hosted(); !ok || len(h.Guests) != 1 || !h.Guests[0].Here {
+		t.Fatalf("suspended, the host shows %+v", h)
+	}
+	lap.roomsWoke()
+	untilGuest(t, lap.App, "the room again", func(v GuestView) bool { return v.Step == RoomIn })
+	waitPlayer(t, lp, "the guest playing once back", func(s player.State) bool { return s.Playing })
+	untilInStep(t, "the guest in step once back", desk, lap)
+
+	lap.flush()
+	until(t, "the host to see the guest leave", func() bool {
+		h, _ := desk.Rooms().Hosted()
+		return len(h.Guests) == 0
+	})
+}
+
+// TestRoomWakesSilentWithoutItsHost has the host's computer go while the
+// guest's sleeps, with no word of it: the guest wakes silent, and stays so as
+// it tries to come back.
+func TestRoomWakesSilentWithoutItsHost(t *testing.T) {
+	desk, lap := roomAsleep(t)
+	desk.ln.mute()
+	lap.roomsWoke()
+	untilGuest(t, lap.App, "away", func(v GuestView) bool { return v.Step == RoomAway })
+	staysSilent(t, lap.GoPlayer(), "with its host gone", time.Second+3*room.FollowEvery)
+}
+
+// roomAsleep is a room whose host plays, and whose guest's computer went to
+// sleep, as its host's told it does.
+func roomAsleep(t *testing.T) (desk, lap *roomApp) {
+	t.Helper()
+	n := roomtest.New()
+	desk, lap = newRoomApp(t, n, "Desk"), newRoomApp(t, n, "Lap")
+	dp, lp := desk.GoPlayer(), lap.GoPlayer()
+	dp.PlayTracks(tracksOf("a"), 0)
+	waitPlayer(t, dp, "a playing", func(s player.State) bool { return s.Playing })
+	if err := desk.Rooms().Start(); err != nil {
+		t.Fatal(err)
+	}
+	joinRoom(t, lap, desk)
+	waitPlayer(t, lp, "a on the guest", func(s player.State) bool { return s.Playing })
+	desk.Save()
+	lap.suspended()
+	lap.Save()
+	waitPlayer(t, lp, "the guest silent", func(s player.State) bool { return !s.Playing })
+	return desk, lap
+}
+
+// staysSilent fails if p plays within d.
+func staysSilent(t *testing.T, p *player.Player, when string, d time.Duration) {
+	t.Helper()
+	for end := time.Now().Add(d); time.Now().Before(end); time.Sleep(time.Millisecond) {
+		if p.State().Playing {
+			t.Fatalf("the guest plays %s", when)
+		}
+	}
 }
 
 // TestRoomSettingsRestWhileFollowing changes the settings while a guest

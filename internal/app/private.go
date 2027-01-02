@@ -6,7 +6,8 @@ package app
 // year and the Plays sort, and none goes to YouTube Music's history, as a
 // play or an episode's watch time, to Last.fm, ListenBrainz, Libre.fm or
 // the music server, as a scrobble, a now-playing update or a play report;
-// the Discord status clears, and Home leaves out Recently played. A play
+// the Discord status clears, and Home and the car's screen leave out
+// Recently played (carscreen.go). A play
 // counts as the session is at its count point, once: the player counts it
 // as before, and the app keeps it or not then. Its searches: none joins
 // the recent searches, which hide, no song named joins Identified, and

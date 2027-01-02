@@ -38,7 +38,8 @@ func TestCarBrowse(t *testing.T) {
 		}
 		return out
 	}
-	if want := []string{"q:4:yt:d", "q:5:yt:a"}; !slices.Equal(ids(got.UpNext), want) {
+	q := func(uid, track string) string { return "q:" + carRun + ":" + uid + ":yt:" + track }
+	if want := []string{q("4", "d"), q("5", "a")}; !slices.Equal(ids(got.UpNext), want) {
 		t.Errorf("up next %q, want %q", ids(got.UpNext), want)
 	}
 	if want := []string{"r:yt:b", "r:yt:a"}; !slices.Equal(ids(got.Recent), want) {
@@ -47,10 +48,10 @@ func TestCarBrowse(t *testing.T) {
 	if it := got.UpNext[0]; it.Title != "D" || !slices.Equal(it.Artists, []string{"M83", "Zola Jesus"}) || it.Album != "Hurry Up" {
 		t.Errorf("listed %+v", it)
 	}
-	if got.Current == nil || got.Current.ID != "q:2:yt:b" || got.Current.Title != "B" {
+	if got.Current == nil || got.Current.ID != q("2", "b") || got.Current.Title != "B" {
 		t.Errorf("current %+v", got.Current)
 	}
-	if got := carBrowse(player.State{Index: -1, Queue: st.Queue[:2]}, nil); !slices.Equal(ids(got.UpNext), []string{"q:1:yt:a", "q:2:yt:b"}) ||
+	if got := carBrowse(player.State{Index: -1, Queue: st.Queue[:2]}, nil); !slices.Equal(ids(got.UpNext), []string{q("1", "a"), q("2", "b")}) ||
 		got.Recent != nil || got.Current != nil {
 		t.Errorf("with nothing current: %+v", got)
 	}
@@ -58,7 +59,7 @@ func TestCarBrowse(t *testing.T) {
 	for i := range carUpNext + 20 {
 		long = append(long, player.Item{UID: fmt.Sprint(i), Track: a})
 	}
-	if got := carBrowse(player.State{Index: 0, Queue: long}, nil); len(got.UpNext) != carUpNext || got.UpNext[0].ID != "q:1:yt:a" {
+	if got := carBrowse(player.State{Index: 0, Queue: long}, nil); len(got.UpNext) != carUpNext || got.UpNext[0].ID != q("1", "a") {
 		t.Errorf("a long queue lists %d from %+v", len(got.UpNext), got.UpNext[0])
 	}
 }
@@ -143,8 +144,9 @@ func TestCarFollowsTheQueue(t *testing.T) {
 	waitPlayer(t, p, "Z playing", trackPlays("yt:z"))
 	waitCar(t, shown, "nothing up next", func(b nowplaying.Browse) bool { return len(b.UpNext) == 0 })
 
-	// An entry that left the queue plays nothing.
-	a.controlsAsked(nowplaying.Request{Command: nowplaying.PlayItem, Item: "q:gone"})
+	// An entry of this run that left the queue plays nothing, though its
+	// track is still there.
+	a.controlsAsked(nowplaying.Request{Command: nowplaying.PlayItem, Item: "q:" + carRun + ":gone:yt:x"})
 	a.controlsAsked(nowplaying.Request{Command: nowplaying.PlayItem, Item: "r:yt:gone"})
 	time.Sleep(50 * time.Millisecond)
 	if cur, _ := p.State().Current(); cur.Track.ID != "yt:z" {
@@ -188,9 +190,9 @@ func TestCarAfterARestart(t *testing.T) {
 	x, y := carTrack("x", "X"), carTrack("y", "Y")
 	p.PlayTracks([]media.Track{y, x, y}, 1)
 	waitPlayer(t, p, "X playing", trackPlays("yt:x"))
-	a.controlsAsked(nowplaying.Request{Command: nowplaying.PlayItem, Item: "q:old:yt:y"})
+	a.controlsAsked(nowplaying.Request{Command: nowplaying.PlayItem, Item: "q:old:gone:yt:y"})
 	waitPlayer(t, p, "the Y after X playing", func(s player.State) bool { return trackPlays("yt:y")(s) && s.Index == 2 })
-	a.controlsAsked(nowplaying.Request{Command: nowplaying.PlayItem, Item: "q:old:yt:x"})
+	a.controlsAsked(nowplaying.Request{Command: nowplaying.PlayItem, Item: "q:old:gone:yt:x"})
 	waitPlayer(t, p, "X before it playing", func(s player.State) bool { return trackPlays("yt:x")(s) && s.Index == 1 })
 }
 

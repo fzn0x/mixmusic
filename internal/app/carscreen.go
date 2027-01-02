@@ -9,9 +9,11 @@ package app
 import (
 	"reflect"
 	"runtime"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/nowplaying"
@@ -32,12 +34,21 @@ const (
 	// carRecent is how many of the tracks played last it lists.
 	carRecent = 50
 	// carQueued and carRecently start the IDs of the two lists' items: a
-	// queue entry's UID and its track's ID, a recent track's ID. The UIDs
-	// are new at each start: the track's ID finds the entry that a car
-	// chose from the lists the phone kept from the run before.
+	// queue entry's run (carRun), UID and track's ID, a recent track's ID.
+	// The UIDs are new at each start: the track's ID finds the entry that
+	// a car chose from the lists the phone kept from the run before.
 	carQueued   = "q:"
 	carRecently = "r:"
 )
+
+// carRun tells the lists of this run from those the phone kept of the run
+// before, whose UIDs name no entry now.
+var carRun = strconv.FormatInt(time.Now().UnixNano(), 36)
+
+// carEntry is the ID of the queue's entry it on the car's screen.
+func carEntry(it player.Item) string {
+	return carQueued + carRun + ":" + it.UID + ":" + it.Track.ID
+}
 
 // carLists is what the car's screen was shown last.
 type carLists struct {
@@ -133,11 +144,11 @@ func carBrowse(st player.State, recent []media.Track) nowplaying.Browse {
 	b := nowplaying.Browse{UpNextName: locales.PanelUpNext(), RecentName: locales.HomeShelfRecent()}
 	for i := max(st.Index+1, 0); i < len(st.Queue) && len(b.UpNext) < carUpNext; i++ {
 		if it := st.Queue[i]; it.Skip == "" {
-			b.UpNext = append(b.UpNext, carItem(carQueued+it.UID+":"+it.Track.ID, it.Track))
+			b.UpNext = append(b.UpNext, carItem(carEntry(it), it.Track))
 		}
 	}
 	if cur, ok := st.Current(); ok {
-		it := carItem(carQueued+cur.UID+":"+cur.Track.ID, cur.Track)
+		it := carItem(carEntry(cur), cur.Track)
 		b.Current = &it
 	}
 	for _, t := range recent {
@@ -162,14 +173,21 @@ func carItem(id string, t media.Track) nowplaying.BrowseItem {
 // of that UID, or, from lists the phone kept from the run before, the
 // first after the current one of that track, else any; or the tracks
 // played last from the one of that ID, as Home's Recently played plays
-// them. One that went meanwhile plays nothing.
+// them. An entry of this run that went meanwhile plays nothing.
 func (a *App) playCarItem(id string) {
 	p := a.goPlayer.Load()
 	if p == nil {
 		return
 	}
 	if rest, ok := strings.CutPrefix(id, carQueued); ok {
+		run, rest, _ := strings.Cut(rest, ":")
 		uid, tid, _ := strings.Cut(rest, ":")
+		if run == carRun {
+			// The player finds it by its UID, where it is then, if it's
+			// still there.
+			p.PlayEntry(uid)
+			return
+		}
 		st := p.State()
 		found := ""
 		for i, it := range st.Queue {

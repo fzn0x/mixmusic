@@ -1,10 +1,46 @@
 package colors
 
 import (
+	"encoding/json"
+	"fmt"
 	"image/color"
+	"os"
 	"slices"
 	"testing"
 )
+
+// TestParseCases reads the colours of testdata/parse.json as they say: the
+// Make a theme page reads them the same (site/static/theme-colors.js), which
+// the site's tests check. A hue that is NaN or infinite is no colour.
+func TestParseCases(t *testing.T) {
+	data, err := os.ReadFile("testdata/parse.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cases []struct {
+		In  string  `json:"in"`
+		Out *string `json:"out"`
+	}
+	if err := json.Unmarshal(data, &cases); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range cases {
+		got, ok := Parse(c.In)
+		switch {
+		case c.Out == nil && ok:
+			t.Errorf("%q read as %v, want no colour", c.In, got)
+		case c.Out != nil && !ok:
+			t.Errorf("%q isn't read, want %s", c.In, *c.Out)
+		case c.Out != nil && fmt.Sprintf("#%02x%02x%02x%02x", got.R, got.G, got.B, got.A) != *c.Out:
+			t.Errorf("%q read as %v, want %s", c.In, got, *c.Out)
+		}
+	}
+	for _, s := range []string{"hsl(nan 50% 50%)", "hsl(infdeg 50% 50%)", "oklch(0.6 0.1 -inf)"} {
+		if c, ok := Parse(s); ok {
+			t.Errorf("%q read as %v", s, c)
+		}
+	}
+}
 
 // TestNearest finds the shade nearest to a colour that reads: one that reads
 // stays, it goes to the nearer side, one step less wouldn't read, and there

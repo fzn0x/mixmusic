@@ -3,8 +3,11 @@
 // in, as MixMusic's own check does (internal/addons/contrast.go), and offers
 // the nearest colour that reads for one that doesn't. Download gives its
 // folder as a zip, and Copy link puts the whole theme in the address after
-// the #, which a browser never sends: nothing leaves the browser. The rules
-// are those of MixMusic's theme reader (internal/addons/manifest.go, facts.go).
+// the #, which a browser never sends: nothing leaves the browser until the
+// listener opens it on GitHub. The rules are those of MixMusic's theme reader
+// (internal/addons/manifest.go, facts.go), and its colours are read as
+// MixMusic reads them (theme-colors.js); the marketplace asks more
+// (tools/registry): every pair at 4.5:1, and an id of its own.
 (() => {
   const d = document;
   const root = d.querySelector("[data-make]");
@@ -32,20 +35,8 @@
   const ID_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
   const GENERIC = ["serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "ui-serif", "ui-sans-serif", "ui-monospace", "ui-rounded", "math", "emoji", "fangsong"];
 
-  // A colour as the browser draws it, by painting it: any colour CSS reads.
-  const canvas = d.createElement("canvas");
-  canvas.width = canvas.height = 1;
-  const ctx = canvas.getContext("2d", { willReadFrequently: true });
-  const parse = (s) => {
-    if (!COLOR_RE.test(s)) return null;
-    ctx.fillStyle = "#010203";
-    ctx.fillStyle = s;
-    if (ctx.fillStyle === "#010203" && s.toLowerCase() !== "#010203") return null;
-    ctx.clearRect(0, 0, 1, 1);
-    ctx.fillRect(0, 0, 1, 1);
-    const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
-    return { r, g, b, a };
-  };
+  // A colour as MixMusic reads it, in the form a theme may write it.
+  const parse = (s) => (COLOR_RE.test(s) ? globalThis.MixMusicColors.parse(s) : null);
   const mix = (a, b, t) => {
     const f = (x, y) => Math.round(x + (y - x) * t);
     return { r: f(a.r, b.r), g: f(a.g, b.g), b: f(a.b, b.b), a: f(a.a, b.a) };
@@ -79,17 +70,19 @@
     return best;
   };
   // A font list quoted again family by family, as the site's drawings take
-  // it (tools/sitethemes): a quote left open can't run on.
+  // it (tools/sitethemes), of the characters a font list may hold alone: a
+  // quote, a backslash or a semicolon a link holds can't run on in the style.
   const fontList = (stack) => {
-    const out = stack
+    const out = String(stack)
       .split(",")
-      .map((f) => f.replace(/["']/g, "").trim())
+      .map((f) => f.replace(/[^A-Za-z0-9 _-]/g, "").trim())
       .filter(Boolean)
       .map((f) => (GENERIC.includes(f.toLowerCase()) ? f.toLowerCase() : `'${f}'`));
     return out.length ? out.join(", ") : "Selawik, sans-serif";
   };
   const slug = (s) =>
-    s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64);
+    String(s)
+      .normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64);
 
   // The fields.
   const field = (name) => form.elements[name];
@@ -159,7 +152,8 @@
       field("id").value = t.id || slug(t.name || "");
       field("author").value = t.author && !t.builtin ? t.author : field("author").value;
       field("description").value = t.description || "";
-      for (const c of form.querySelectorAll("input[name=tags]")) c.checked = (t.tags || []).includes(c.value);
+      const tags = Array.isArray(t.tags) ? t.tags : [];
+      for (const c of form.querySelectorAll("input[name=tags]")) c.checked = tags.includes(c.value);
     }
     for (const r of form.querySelectorAll("input[name=scheme]")) r.checked = r.value === (t.scheme || "dark");
     for (const key of KEYS) {
@@ -188,9 +182,20 @@
     return out;
   };
 
+  // What the marketplace refuses besides, though MixMusic plays the theme: a
+  // pair under 4.5:1, and an id another community theme has, whose file
+  // GitHub won't make again.
+  const marketProblems = (m, under) => {
+    const out = [];
+    if (under > 0) out.push(`${under} ${under === 1 ? "pair is" : "pairs are"} under 4.5:1: the marketplace takes a theme once every pair reads.`);
+    if (starts.some((t) => !t.builtin && t.id === m.id)) out.push("A theme of the marketplace has this id: choose another.");
+    return out;
+  };
+
   const pairsEl = d.querySelector("[data-make-pairs]");
   const contrastStatus = d.querySelector("[data-make-contrast-status]");
   const problemsEl = d.querySelector("[data-make-problems]");
+  const marketEl = d.querySelector("[data-make-market-problems]");
   const told = d.querySelector("[data-make-told]");
   const download = d.querySelector("[data-make-download]");
   const copy = d.querySelector("[data-make-link]");
@@ -256,12 +261,17 @@
       }
     }
     const list = problems(m);
-    problemsEl.replaceChildren(...list.map((p) => Object.assign(d.createElement("li"), { textContent: p })));
+    const items = (l) => l.map((p) => Object.assign(d.createElement("li"), { textContent: p }));
+    problemsEl.replaceChildren(...items(list));
     download.disabled = copy.disabled = list.length > 0;
-    github.setAttribute("aria-disabled", String(list.length > 0));
-    github.href = list.length
-      ? "https://github.com/fzn0x/mixmusic"
-      : `https://github.com/fzn0x/mixmusic/new/main/community/themes?filename=${encodeURIComponent(`${m.id}/theme.json`)}&value=${encodeURIComponent(json(m))}`;
+    // GitHub's page opens once the marketplace would take it too: until then
+    // the link is no link, nor does it lead anywhere.
+    const market = KEYS.every((k) => parsed[k]) ? marketProblems(m, under) : [];
+    marketEl.replaceChildren(...items(market));
+    const held = list.length > 0 || market.length > 0;
+    github.setAttribute("aria-disabled", String(held));
+    if (held) github.removeAttribute("href");
+    else github.href = `https://github.com/fzn0x/mixmusic/new/main/community/themes?filename=${encodeURIComponent(`${m.id}/theme.json`)}&value=${encodeURIComponent(json(m))}`;
     // Told once the typing pauses.
     clearTimeout(tellTimer);
     tellTimer = setTimeout(() => {
@@ -291,10 +301,16 @@
     const path = enc.encode(name);
     const data = enc.encode(content);
     const crc = crc32(data);
+    // Now, as MS-DOS writes a time and a day.
+    const now = new Date();
+    const time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+    const date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
     const local = new DataView(new ArrayBuffer(30));
     local.setUint32(0, 0x04034b50, true);
     local.setUint16(4, 20, true);
     local.setUint16(6, 0x0800, true); // UTF-8 names
+    local.setUint16(10, time, true);
+    local.setUint16(12, date, true);
     local.setUint32(14, crc, true);
     local.setUint32(18, data.length, true);
     local.setUint32(22, data.length, true);
@@ -304,6 +320,8 @@
     central.setUint16(4, 20, true);
     central.setUint16(6, 20, true);
     central.setUint16(8, 0x0800, true);
+    central.setUint16(12, time, true);
+    central.setUint16(14, date, true);
     central.setUint32(16, crc, true);
     central.setUint32(20, data.length, true);
     central.setUint32(24, data.length, true);
@@ -329,11 +347,18 @@
     told.textContent = `Downloaded ${m.id}.zip.`;
   });
 
-  // The theme in the address, as base64url of its theme.json.
+  // The theme in the address, as base64url of its theme.json, and the one
+  // the form last took from there, or put there.
+  let opened = "";
+  // Its encoding.
   const encode = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const decode = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)));
   copy.addEventListener("click", async () => {
-    history.replaceState(null, "", `#t=${encode(JSON.stringify(manifest()))}`);
+    // The address holds this theme now: the link that opened the page, pasted
+    // again, opens it again.
+    const link = encode(JSON.stringify(manifest()));
+    opened = link;
+    history.replaceState(null, "", `#t=${link}`);
     try {
       await navigator.clipboard.writeText(location.href);
       told.textContent = "The link is copied: it holds the whole theme.";
@@ -342,29 +367,41 @@
     }
   });
 
+  // Another start keeps what one wrote of oneself, and of the theme.
   startEl.addEventListener("change", () => {
     const t = starts.find((s) => s.id === startEl.value);
     if (t) {
       idTyped = false;
-      fill({ ...t, name: `${t.name} remix`, id: slug(`${t.name} remix`), description: "", author: "" }, false);
+      const tags = [...form.querySelectorAll("input[name=tags]:checked")].map((c) => c.value);
+      fill({ ...t, name: `${t.name} remix`, id: slug(`${t.name} remix`), description: field("description").value, author: field("author").value, tags }, false);
     }
   });
 
-  // From the address, or from Mix.
-  let shared = null;
-  const at = location.hash.match(/^#t=([A-Za-z0-9_-]+)$/);
-  if (at) {
+  // The theme of a link, as the page opens, or as another is pasted in the
+  // same tab: true once the form holds it.
+  const fromAddress = () => {
+    const at = location.hash.match(/^#t=([A-Za-z0-9_-]+)$/);
+    if (!at || at[1] === opened) return false;
+    opened = at[1];
+    let shared = null;
     try {
       shared = JSON.parse(decode(at[1]));
     } catch {
-      told.textContent = "The link's theme can't be read: here is Mix instead.";
+      told.textContent = "The link's theme can't be read.";
+      return false;
     }
-  }
-  root.hidden = false;
-  if (shared && typeof shared === "object") {
+    if (!shared || typeof shared !== "object" || Array.isArray(shared)) return false;
     idTyped = true;
     fill(shared, false);
-  } else {
+    // It is none of the themes to start from.
+    startEl.selectedIndex = -1;
+    return true;
+  };
+  window.addEventListener("hashchange", fromAddress);
+
+  root.hidden = false;
+  if (!fromAddress()) {
+    if (location.hash.startsWith("#t=")) told.textContent = "The link's theme can't be read: here is Mix instead.";
     const mix = starts.find((s) => s.id === "mix") || starts[0];
     if (mix) {
       startEl.value = mix.id;

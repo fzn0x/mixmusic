@@ -5,8 +5,11 @@
     at once, with the contrast of each pair its words are read in. Download
     gives the theme's folder as a zip, and Copy link keeps the whole theme in
     the address, after the #, which a browser never sends: nothing goes
-    anywhere. make-theme.js does it all, so the page without script says so.
-    tools/sitethemes writes data/themes.json, the themes to start from. #}
+    anywhere until the listener opens it on GitHub. make-theme.js does it
+    all, with theme-colors.js reading colours as MixMusic does, so the page
+    without script says so. tools/sitethemes writes data/themes.json, the
+    themes to start from, with Go's escapes of <, > and &: printed as it is,
+    no theme's name can end the script it is in. #}
 
 {%- block title %}{{ page.title }} · MixMusic{% endblock title %}
 {%- block description %}{{ page.description }}{% endblock description %}
@@ -20,22 +23,23 @@
 {%- endblock meta %}
 {%- block head %}
   <link rel="stylesheet" href="{{ get_url(path='themes.css') }}" />
+  <script src="{{ get_url(path='theme-colors.js') }}" defer></script>
   <script src="{{ get_url(path='make-theme.js') }}" defer></script>
 {%- endblock head %}
 {%- block themes_current %} aria-current="true"{% endblock themes_current %}
 
 {%- block body %}
-  {%- set data = load_data(path="data/themes.json", required=false) %}
+  {%- set data = load_data(path="data/themes.json", format="plain", required=false) %}
   {%- set mix_page = get_page(path="themes/mix/index.md") %}
   {%- set x = mix_page.extra %}
   <main id="content" class="themes make-theme">
     <p class="theme-back"><a href="{{ get_url(path='@/themes/_index.md') }}"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-back" /></svg>All themes</a></p>
     <header class="theme-head">
       <h1>{{ page.title }}</h1>
-      <p class="themes-lead">Start from any theme, change its colours, typefaces and corners, and see MixMusic in it as you go. Then download it for MixMusic's themes folder, or share it as a link. Nothing you make leaves your browser: there is no account, and nothing is uploaded.</p>
+      <p class="themes-lead">Start from any theme, change its colours, typefaces and corners, and see MixMusic in it as you go. Then download it for MixMusic's themes folder, or share it as a link. Nothing you make leaves your browser until you open it on GitHub yourself: there is no account here, and nothing is uploaded.</p>
     </header>
     <noscript><p class="theme-hint">This page needs JavaScript. <a href="{{ get_url(path='@/docs/themes/index.md') }}">How to make a theme</a> tells how to make one in a text editor.</p></noscript>
-    <script type="application/json" id="theme-data">{% if data %}{{ data | json_encode | safe }}{% else %}{"themes": []}{% endif %}</script>
+    <script type="application/json" id="theme-data">{% if data %}{{ data | safe }}{% else %}{"themes": []}{% endif %}</script>
 
     <div class="make" data-make hidden>
       <form class="make-form" data-make-form>
@@ -101,8 +105,8 @@
           <h2 id="make-take-title">Take it with you</h2>
           <ul class="make-problems" data-make-problems></ul>
           <div class="theme-actions">
-            <button class="btn btn-filled" type="button" data-make-download>Download</button>
-            <button class="btn btn-tonal" type="button" data-make-link>Copy link</button>
+            <button class="btn btn-filled" type="button" data-make-download disabled>Download</button>
+            <button class="btn btn-tonal" type="button" data-make-link disabled>Copy link</button>
           </div>
           <p class="make-status" role="status" data-make-told></p>
           <p class="theme-hint">Download gives a zip of the theme's folder. Unpack it into MixMusic's themes folder: in Settings › Appearance, choose open themes folder. Then run Reload add-ons from the command palette, and choose your theme.</p>
@@ -112,9 +116,10 @@
           <h2 id="make-share-title">Send it to the marketplace</h2>
           <ol class="make-steps">
             <li>Try it in MixMusic first.</li>
-            <li><a href="https://github.com/fzn0x/mixmusic" data-make-github>Open its file on GitHub</a>, with your theme in it. GitHub asks you to sign in, and makes a copy of MixMusic's repository for you.</li>
-            <li>Propose the new file, then open the pull request. It is reviewed in the open, and once it's merged, your theme is in MixMusic's marketplace and on the Themes page.</li>
+            <li><a data-make-github aria-disabled="true">Open its file on GitHub</a>, with your theme in it. GitHub asks you to sign in, and makes a copy of MixMusic's repository for you.</li>
+            <li>Propose the new file, then open the pull request. It is reviewed in the open. A maintainer adds your theme to the marketplace's list, which its checks wait for, and once it's merged, your theme is in MixMusic's marketplace and on the Themes page.</li>
           </ol>
+          <ul class="make-problems" data-make-market-problems></ul>
           <p class="theme-hint"><a href="https://github.com/fzn0x/mixmusic/blob/main/community/README.md#share-yours">How to share a theme</a> tells what a theme needs, and what the review checks.</p>
         </section>
       </div>

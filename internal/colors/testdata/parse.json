@@ -1,0 +1,278 @@
+[
+  {
+    "in": "#fff",
+    "out": "#ffffffff"
+  },
+  {
+    "in": "#FFF",
+    "out": "#ffffffff"
+  },
+  {
+    "in": "#ffff",
+    "out": "#ffffffff"
+  },
+  {
+    "in": "#0a0b0c",
+    "out": "#0a0b0cff"
+  },
+  {
+    "in": "#0a0b0c80",
+    "out": "#0a0b0c80"
+  },
+  {
+    "in": "#12345",
+    "out": null
+  },
+  {
+    "in": "#1234567",
+    "out": null
+  },
+  {
+    "in": "#ggg",
+    "out": null
+  },
+  {
+    "in": "#",
+    "out": null
+  },
+  {
+    "in": "transparent",
+    "out": "#00000000"
+  },
+  {
+    "in": " Transparent ",
+    "out": "#00000000"
+  },
+  {
+    "in": "rgb(1, 2, 3)",
+    "out": "#010203ff"
+  },
+  {
+    "in": "rgb(1 2 3)",
+    "out": "#010203ff"
+  },
+  {
+    "in": "rgb(1,2,3)",
+    "out": "#010203ff"
+  },
+  {
+    "in": "rgba(10, 20, 30, 0.5)",
+    "out": "#0a141e80"
+  },
+  {
+    "in": "rgb(10 20 30 / 50%)",
+    "out": "#0a141e80"
+  },
+  {
+    "in": "rgb(100% 50% 0%)",
+    "out": "#ff7f00ff"
+  },
+  {
+    "in": "rgb(300 -20 128)",
+    "out": "#ff0080ff"
+  },
+  {
+    "in": "rgb(1 2)",
+    "out": null
+  },
+  {
+    "in": "rgb(1 2 3 4 5)",
+    "out": null
+  },
+  {
+    "in": "rgb(none 0 0)",
+    "out": null
+  },
+  {
+    "in": "rgb(1e500 0 0)",
+    "out": null
+  },
+  {
+    "in": "rgb(1e-400 0 0)",
+    "out": "#000000ff"
+  },
+  {
+    "in": "rgb(0x1p7 0 0)",
+    "out": "#800000ff"
+  },
+  {
+    "in": "rgb(.5 5. +7)",
+    "out": "#010507ff"
+  },
+  {
+    "in": "rgb(1_0 0 0)",
+    "out": "#0a0000ff"
+  },
+  {
+    "in": "rgb(1 2 3 / 0.25)",
+    "out": "#01020340"
+  },
+  {
+    "in": "rgb(1 2 3 / 2)",
+    "out": "#010203ff"
+  },
+  {
+    "in": "rgb(1 2 3 / x)",
+    "out": null
+  },
+  {
+    "in": "rgb(1 2 3)x",
+    "out": null
+  },
+  {
+    "in": "rgb 1 2 3",
+    "out": null
+  },
+  {
+    "in": "RGB(1,2,3)",
+    "out": "#010203ff"
+  },
+  {
+    "in": "hsl(120 50% 50%)",
+    "out": "#40bf40ff"
+  },
+  {
+    "in": "hsl(120, 50%, 50%)",
+    "out": "#40bf40ff"
+  },
+  {
+    "in": "hsl(0.5turn 100% 25%)",
+    "out": "#007f80ff"
+  },
+  {
+    "in": "hsl(200grad 40% 60%)",
+    "out": "#70c2c2ff"
+  },
+  {
+    "in": "hsl(3.14159rad 80% 40%)",
+    "out": "#14b8b8ff"
+  },
+  {
+    "in": "hsl(-90deg 60% 50%)",
+    "out": "#7f33ccff"
+  },
+  {
+    "in": "hsl(720 50% 50%)",
+    "out": "#bf4040ff"
+  },
+  {
+    "in": "hsla(30 80% 60% / 0.3)",
+    "out": "#eb99474d"
+  },
+  {
+    "in": "hsl(none 50% 50%)",
+    "out": null
+  },
+  {
+    "in": "hsl(nan 50% 50%)",
+    "out": null
+  },
+  {
+    "in": "hsl(infdeg 50% 50%)",
+    "out": null
+  },
+  {
+    "in": "hsl(30 150% -10%)",
+    "out": "#000000ff"
+  },
+  {
+    "in": "oklch(0.6 0.15 30)",
+    "out": "#ca5747ff"
+  },
+  {
+    "in": "oklch(60% 0.15 30)",
+    "out": "#ca5747ff"
+  },
+  {
+    "in": "oklch(0.6 37.5% 30)",
+    "out": "#ca5747ff"
+  },
+  {
+    "in": "oklch(0.7 0.1 200deg / 0.5)",
+    "out": "#40b1b780"
+  },
+  {
+    "in": "oklch(0.6 0 none)",
+    "out": null
+  },
+  {
+    "in": "oklch(1 0 0)",
+    "out": "#ffffffff"
+  },
+  {
+    "in": "oklch(0 0 0)",
+    "out": "#000000ff"
+  },
+  {
+    "in": "oklch(0.5 0.4 145)",
+    "out": "#008e00ff"
+  },
+  {
+    "in": "oklab(0.5 0.1 -0.1)",
+    "out": "#81459aff"
+  },
+  {
+    "in": "oklab(50% 25% -25%)",
+    "out": "#81459aff"
+  },
+  {
+    "in": "oklab(0.9 0 0)",
+    "out": "#dededeff"
+  },
+  {
+    "in": "oklab(0.5 none 0)",
+    "out": null
+  },
+  {
+    "in": "red",
+    "out": null
+  },
+  {
+    "in": "",
+    "out": null
+  },
+  {
+    "in": "color(srgb 1 0 0)",
+    "out": null
+  },
+  {
+    "in": "rgb(1 2 3",
+    "out": null
+  },
+  {
+    "in": "rgb(1 2 3))",
+    "out": null
+  },
+  {
+    "in": "hsl(1e308turn 50% 50%)",
+    "out": null
+  },
+  {
+    "in": "oklch(0.5 0.1 1e307turn)",
+    "out": null
+  },
+  {
+    "in": "oklab(1e200 0 0)",
+    "out": null
+  },
+  {
+    "in": "oklch(0.5 1e200 30)",
+    "out": null
+  },
+  {
+    "in": "rgb(0x0.8p1024 0 0)",
+    "out": "#ff0000ff"
+  },
+  {
+    "in": "rgb(0x0p1024 0 0)",
+    "out": "#000000ff"
+  },
+  {
+    "in": "rgb(0x0p99999 0 0)",
+    "out": "#000000ff"
+  },
+  {
+    "in": "rgb(-0x1p3 0x1p-2 0x1.8p2)",
+    "out": "#000006ff"
+  }
+]

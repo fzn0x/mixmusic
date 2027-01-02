@@ -117,6 +117,14 @@ AppImage or archive copy's.
   [Listen with friends](listen-with-friends.md), yours as it was as you
   joined. A room keeps nothing else: its chat stays in memory, and goes
   as the room ends.
+- On Android, `carscreen.json`, in the app's folder that backups leave
+  out: what the car's screen in
+  [Android Auto](desktop.md#in-the-car-with-android-auto) listed last, the
+  titles, artists and albums of up to 100 songs up next, 50 played last and
+  the one that plays, so that a car that connects before MixMusic starts
+  lists them. Android Auto, Google's assistant and the phone's own system
+  apps, as its Bluetooth and its media controls, may read them through
+  MixMusic's media browser service.
 - `positions.json`: where you left the latest 500 podcast episodes.
 - `identified.json`: the songs [Identify a song](identify.md) named, while
   Keep a history is on: what the service told of each, which source the

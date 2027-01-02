@@ -432,7 +432,8 @@ MixMusic, as Spotify takes none.
 Settings › Accounts › Music server signs in to your own server, between
 YouTube Music and Last.fm: Navidrome or another Subsonic server, or
 Jellyfin, at the address you give, with your user name and your password,
-or an API key of a Subsonic server's. **test** says what fails before
+or an API key of a Subsonic server's; or Plex, with **sign in with Plex**,
+by a code you type at plex.tv/link. **test** says what fails before
 you sign in, and Server quality chooses the files as the server keeps
 them, or a smaller transcode. [Your music server](music-server.md) tells
 how, and what MixMusic sends it.

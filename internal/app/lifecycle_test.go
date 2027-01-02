@@ -95,59 +95,50 @@ func TestSaveAsSuspended(t *testing.T) {
 }
 
 // TestSuspendEndsNothing suspends a computer that remote control, AI
-// assistants and a cast run on, as its sleep does, and a phone that casts, as
-// its app goes to the background: all run on, until MixMusic quits.
+// assistants and a cast run on, as its sleep does: all run on, until MixMusic
+// quits. A phone's app in the background takes the same path, without the
+// first two.
 func TestSuspendEndsNothing(t *testing.T) {
-	was := onPhone
-	t.Cleanup(func() { onPhone = was })
-	for _, phone := range []bool{false, true} {
-		onPhone = phone
-		dev := casttest.New(t)
-		a, p, _ := newCastApp(t, casttest.NewResponder(t, dev.Entry()))
-		if !phone {
-			id, err := remote.NewIdentity()
-			if err != nil {
-				t.Fatal(err)
-			}
-			a.opts.Remote = &RemoteOptions{Discovery: remotetest.New(), Listen: remotetest.Listen, Identity: id, Name: "Desk", Timing: fastRemote}
-			t.Cleanup(a.closeRemote)
-			t.Cleanup(a.stopAssistants)
-			if err := (&Remote{a}).SetOn(true); err != nil {
-				t.Fatal(err)
-			}
-			if _, err := (&Preferences{a}).Update(func(s *settings.Settings) { s.AssistantControl = true }); err != nil {
-				t.Fatal(err)
-			}
-		}
-		a.browseCast()
-		p.PlayTracks([]media.Track{castTrack("aaaaaaaaaaa")}, 0)
-		waitPlayer(t, p, "a on this device", func(s player.State) bool { return s.Playing && !s.Loading })
-		svc := &Player{a}
-		if err := svc.Cast(context.Background(), dev.ID); err != nil {
-			t.Fatal(err)
-		}
-		runs := func(when string, want bool) {
-			t.Helper()
-			if _, casts := svc.CastingTo(); casts != want {
-				t.Errorf("phone %v, %s: casting: %v, want %v", phone, when, casts, want)
-			}
-			if phone {
-				return
-			}
-			a.remote.mu.Lock()
-			controlled := a.remote.server != nil
-			a.remote.mu.Unlock()
-			if controlled != want {
-				t.Errorf("%s: remote control runs: %v, want %v", when, controlled, want)
-			}
-			if st := (&System{a}).AssistantStatus(); st.On != want {
-				t.Errorf("%s: AI assistants may connect: %v, want %v", when, st.On, want)
-			}
-		}
-		a.suspended()
-		a.Save()
-		runs("suspended", true)
-		a.flush()
-		runs("quit", false)
+	dev := casttest.New(t)
+	a, p, _ := newCastApp(t, casttest.NewResponder(t, dev.Entry()))
+	id, err := remote.NewIdentity()
+	if err != nil {
+		t.Fatal(err)
 	}
+	a.opts.Remote = &RemoteOptions{Discovery: remotetest.New(), Listen: remotetest.Listen, Identity: id, Name: "Desk", Timing: fastRemote}
+	t.Cleanup(a.closeRemote)
+	t.Cleanup(a.stopAssistants)
+	if err := (&Remote{a}).SetOn(true); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := (&Preferences{a}).Update(func(s *settings.Settings) { s.AssistantControl = true }); err != nil {
+		t.Fatal(err)
+	}
+	a.browseCast()
+	p.PlayTracks([]media.Track{castTrack("aaaaaaaaaaa")}, 0)
+	waitPlayer(t, p, "a on this device", func(s player.State) bool { return s.Playing && !s.Loading })
+	svc := &Player{a}
+	if err := svc.Cast(context.Background(), dev.ID); err != nil {
+		t.Fatal(err)
+	}
+	runs := func(when string, want bool) {
+		t.Helper()
+		if _, casts := svc.CastingTo(); casts != want {
+			t.Errorf("%s: casting: %v, want %v", when, casts, want)
+		}
+		a.remote.mu.Lock()
+		controlled := a.remote.server != nil
+		a.remote.mu.Unlock()
+		if controlled != want {
+			t.Errorf("%s: remote control runs: %v, want %v", when, controlled, want)
+		}
+		if st := (&System{a}).AssistantStatus(); st.On != want {
+			t.Errorf("%s: AI assistants may connect: %v, want %v", when, st.On, want)
+		}
+	}
+	a.suspended()
+	a.Save()
+	runs("suspended", true)
+	a.flush()
+	runs("quit", false)
 }

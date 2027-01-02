@@ -310,3 +310,21 @@ func TestLocalSongsFind(t *testing.T) {
 		}
 	}
 }
+
+// TestHandOverLeavesSuggestions hands over the songs Smart Shuffle mixed
+// in before the current entry, as they played, but not those ahead: the
+// computer that takes the queue mixes in its own.
+func TestHandOverLeavesSuggestions(t *testing.T) {
+	song := func(id string, suggested bool) player.Item {
+		return player.Item{Track: media.Track{ID: "yt:" + id, Source: media.SourceYouTube, Title: id}, Suggested: suggested}
+	}
+	queue := []player.Item{song("a", false), song("x", true), song("b", false), song("c", false), song("y", true), song("d", false)}
+	h, ok := handOverOf(player.State{Queue: queue, Index: 2, Shuffle: true})
+	var ids []string
+	for _, q := range h.Queue {
+		ids = append(ids, q.ID)
+	}
+	if !ok || h.Index != 2 || strings.Join(ids, " ") != "yt:a yt:x yt:b yt:c yt:d" {
+		t.Errorf("handed over %v, at %d", ids, h.Index)
+	}
+}

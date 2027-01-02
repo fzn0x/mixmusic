@@ -371,7 +371,10 @@ func (a *App) keepOwnQueue() *ownQueue {
 	p.Flush()
 	st := p.State()
 	o := &ownQueue{index: max(st.Index, 0), position: st.Position, shuffle: st.Shuffle, repeat: st.Repeat}
-	for _, it := range st.Queue {
+	for i, it := range st.Queue {
+		if it.Suggested && i > st.Index {
+			continue // Smart Shuffle's, which mixes in others when it's back
+		}
 		o.tracks = append(o.tracks, it.Track)
 	}
 	return o

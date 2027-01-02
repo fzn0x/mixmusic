@@ -20,7 +20,7 @@ func openFLAC(src io.ReadSeeker) (track, timing, error) {
 		return nil, timing{}, readError(err)
 	}
 	i := r.Info()
-	return newPCMTrack(&flacCodec{r: r}, i.SampleRate, i.Channels, timing{total: i.Duration()})
+	return newFileTrack(src, &flacCodec{r: r}, i.SampleRate, i.Channels, i.Duration())
 }
 
 func (c *flacCodec) seek(f int64) (int64, error) { return c.r.SeekSample(f) }

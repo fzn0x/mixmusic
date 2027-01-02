@@ -351,7 +351,7 @@ func (a *App) jellyfinCheck(ctx context.Context, server, user, password string) 
 		client = a.jellyfinClient(c, api)
 	}
 	if user == "" && c.Emby {
-		return serverCredentials{}, ServerCheck{}, worded("type your user name: Emby signs in with it", locales.ServerErrorUserEmby(), nil)
+		return serverCredentials{}, ServerCheck{}, worded("type your user name: Emby signs in with it", locales.ServerErrorEmbyUser(), nil)
 	}
 	if user == "" {
 		return serverCredentials{}, ServerCheck{}, worded("type your user name: Jellyfin signs in with it", locales.ServerErrorUser(), nil)

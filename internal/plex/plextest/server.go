@@ -55,6 +55,7 @@ type Server struct {
 	// lax has it ignore the filters of a list; page bounds its pages, 0
 	// for none; second has it keep a second music library, of nothing.
 	refuse   bool
+	revoked  bool
 	lax      bool
 	page     int
 	second   bool
@@ -116,6 +117,14 @@ func (s *Server) RefuseStreams() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.refuse = true
+}
+
+// Revoke has the server no longer take its token, as once it's no longer
+// shared with the account.
+func (s *Server) Revoke() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.revoked = true
 }
 
 // IgnoreFilters has the server ignore the filters of a list, as a server
@@ -207,7 +216,10 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		w.Write(b.Bytes())
 		return
 	}
-	if token(r) != ServerToken {
+	s.mu.Lock()
+	revoked := s.revoked
+	s.mu.Unlock()
+	if token(r) != ServerToken || revoked {
 		w.Header().Set("Content-Type", "text/html")
 		w.WriteHeader(http.StatusUnauthorized)
 		w.Write([]byte("<html><head><title>Unauthorized</title></head><body><h1>401 Unauthorized</h1></body></html>"))

@@ -95,7 +95,7 @@ func device() string {
 }
 
 // sign adds who calls to h, with token once there is one: not the
-// platform, which a transcode's address says itself (transcodeURL).
+// platform, which a transcode's address says itself (transcodeQuery).
 func (id Identity) sign(h http.Header, token string) {
 	version := id.Version
 	if version == "" {
@@ -119,8 +119,8 @@ func call(ctx context.Context, client *http.Client, id Identity, token, method, 
 		return nil, err
 	}
 	id.sign(req.Header, token)
-	// A transcode's address names its platform (transcodeURL): the header
-	// would name another.
+	// A transcode's address names its platform (transcodeQuery): the
+	// header would name another.
 	if req.URL.Query().Get("X-Plex-Platform") == "" {
 		req.Header.Set("X-Plex-Platform", device())
 	}
@@ -510,7 +510,9 @@ func privateHTTP(uri string) bool {
 // MachineID, Owned and Connections are the server's as plex.tv listed
 // them, whose addresses the client reaches again (Reach) when the one it
 // calls stops answering, as a phone's does away from home; Plain tells
-// which of them plain http may go to.
+// which of them plain http may go to, and Refresh, when set, lists the
+// server's addresses anew, as plex.tv has them now, once none of those
+// kept answers: a home's address changes, and its plex.direct name with it.
 type Credentials struct {
 	Server string
 	Token  string
@@ -519,24 +521,35 @@ type Credentials struct {
 	Owned       bool
 	Connections []Connection
 	Plain       func(uri string) bool
+	Refresh     func(ctx context.Context) ([]Connection, error)
 }
 
 // reachAgainAfter is how soon after the client reached the server anew it
-// may again, so that a server down isn't asked at every address each call.
-const reachAgainAfter = 30 * time.Second
+// may again, so that a server down isn't asked at every address each call;
+// reachFor bounds a reach anew, which no one call's end cuts short.
+const (
+	reachAgainAfter = 30 * time.Second
+	reachFor        = 2*reachTimeout + 20*time.Second
+)
 
 // Client calls a Plex Media Server's API.
 type Client struct {
 	http  *http.Client
 	creds Credentials
 
-	// mu guards the server's address, which a reach anew changes, when it
-	// was reached last, and the server's music libraries, found once.
+	// mu guards the server's address and addresses, which a reach anew
+	// changes, when it ended last, the reach under way, which the calls
+	// that failed meanwhile wait for, the plain http addresses whose
+	// server was checked to be this one, and the server's music
+	// libraries, found once.
 	mu       sync.Mutex
 	reached  time.Time
+	reaching chan struct{}
+	checked  map[string]bool
 	sections []string
-	// moved hears of an address the client reached anew.
-	moved func(server string)
+	// moved hears of an address the client reached the server at anew,
+	// and of its addresses, when they were listed anew.
+	moved func(server string, connections []Connection)
 }
 
 // New returns a client of the server of c, which calls it with client.
@@ -545,12 +558,12 @@ func New(c Credentials, client *http.Client) *Client {
 		client = http.DefaultClient
 	}
 	c.Server = strings.TrimRight(c.Server, "/")
-	return &Client{http: client, creds: c}
+	return &Client{http: client, creds: c, checked: map[string]bool{}}
 }
 
 // OnMove has moved hear of the address the client reached the server at
-// anew.
-func (c *Client) OnMove(moved func(server string)) {
+// anew, and of the server's addresses.
+func (c *Client) OnMove(moved func(server string, connections []Connection)) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.moved = moved
@@ -564,9 +577,22 @@ func (c *Client) Server() string {
 }
 
 // Authorize adds the token to req, a request of one of the server's
-// addresses, as of a cover or a stream, and reports whether it is one.
+// addresses, as of a cover or a stream, and reports whether it is one: of
+// the one called, or another the client knows, as the one a song started
+// streaming from before the client moved.
 func (c *Client) Authorize(req *http.Request) bool {
-	if !strings.HasPrefix(req.URL.Scheme+"://"+req.URL.Host+req.URL.Path, c.Server()+"/") {
+	at := req.URL.Scheme + "://" + req.URL.Host + req.URL.Path
+	c.mu.Lock()
+	known := strings.HasPrefix(at, c.creds.Server+"/")
+	for _, conn := range c.creds.Connections {
+		if known {
+			break
+		}
+		known = strings.HasPrefix(at, conn.URI+"/") ||
+			conn.Local && conn.Address != "" && conn.Port > 0 && strings.HasPrefix(at, "http://"+net.JoinHostPort(conn.Address, strconv.Itoa(conn.Port))+"/")
+	}
+	c.mu.Unlock()
+	if !known {
 		return false
 	}
 	c.creds.Identity.sign(req.Header, c.creds.Token)
@@ -575,47 +601,130 @@ func (c *Client) Authorize(req *http.Request) bool {
 
 // address is the address of path, with query.
 func (c *Client) address(path string, query url.Values) string {
+	return at(c.Server(), path, query)
+}
+
+// at is the address of path at server, with query.
+func at(server, path string, query url.Values) string {
 	if len(query) == 0 {
-		return c.Server() + path
+		return server + path
 	}
-	return c.Server() + path + "?" + query.Encode()
+	return server + path + "?" + query.Encode()
 }
 
 // do calls path, with query, as method, into out: once more at another
-// address of the server when the one it called doesn't answer, and it
-// reached another.
+// address of the server when the one it called doesn't answer, and the
+// client moved meanwhile, or reached another. An address of plain http is
+// called with the token only once its server was checked to be this one,
+// as on another network another server may have the same address.
 func (c *Client) do(ctx context.Context, method, path string, query url.Values, out any) (http.Header, error) {
-	h, err := call(ctx, c.http, c.creds.Identity, c.creds.Token, method, c.address(path, query), out)
-	if err != nil && unreachable(err) && ctx.Err() == nil && c.reachAgain(ctx) {
-		h, err = call(ctx, c.http, c.creds.Identity, c.creds.Token, method, c.address(path, query), out)
+	server := c.Server()
+	err := c.checkPlain(ctx, server)
+	if err == nil {
+		var h http.Header
+		h, err = call(ctx, c.http, c.creds.Identity, c.creds.Token, method, at(server, path, query), out)
+		if err == nil || !unreachable(err) || ctx.Err() != nil {
+			return h, err
+		}
 	}
-	return h, err
+	if !c.reachAgain(ctx, server) {
+		return nil, err
+	}
+	server = c.Server()
+	if err := c.checkPlain(ctx, server); err != nil {
+		return nil, err
+	}
+	return call(ctx, c.http, c.creds.Identity, c.creds.Token, method, at(server, path, query), out)
+}
+
+// errNotThis is a server of plain http that answers, but isn't this one.
+var errNotThis = &net.OpError{Op: "check", Net: "tcp", Err: errors.New("another server answers at this address")}
+
+// checkPlain checks, once a run, that the server at the plain http
+// address server is this one, with no token.
+func (c *Client) checkPlain(ctx context.Context, server string) error {
+	if !strings.HasPrefix(server, "http:") || c.creds.MachineID == "" {
+		return nil
+	}
+	c.mu.Lock()
+	ok := c.checked[server]
+	c.mu.Unlock()
+	if ok {
+		return nil
+	}
+	info, err := New(Credentials{Server: server, Identity: c.creds.Identity}, c.http).Info(ctx)
+	switch {
+	case errors.Is(err, ErrNotServer):
+		return errNotThis
+	case err != nil:
+		return err
+	case info.MachineID != c.creds.MachineID:
+		return errNotThis
+	}
+	c.mu.Lock()
+	c.checked[server] = true
+	c.mu.Unlock()
+	return nil
 }
 
 // reachAgain reaches the server anew at the address of it that answers,
-// and reports whether it's another than the one called.
-func (c *Client) reachAgain(ctx context.Context) bool {
+// and reports whether the client calls another address than was now: one
+// reach at a time, which the calls that fail meanwhile wait for, and none
+// within reachAgainAfter of the last. It asks the addresses kept, then
+// those Refresh lists.
+func (c *Client) reachAgain(ctx context.Context, was string) bool {
 	c.mu.Lock()
-	if c.creds.MachineID == "" || len(c.creds.Connections) == 0 || time.Since(c.reached) < reachAgainAfter {
+	switch {
+	case c.creds.Server != was:
+		c.mu.Unlock()
+		return true
+	case c.reaching != nil:
+		ch := c.reaching
+		c.mu.Unlock()
+		select {
+		case <-ch:
+		case <-ctx.Done():
+			return false
+		}
+		return c.Server() != was
+	case c.creds.MachineID == "" || len(c.creds.Connections) == 0 && c.creds.Refresh == nil || time.Since(c.reached) < reachAgainAfter:
 		c.mu.Unlock()
 		return false
 	}
-	c.reached = time.Now()
-	was := c.creds.Server
+	ch := make(chan struct{})
+	c.reaching = ch
+	conns := c.creds.Connections
 	c.mu.Unlock()
-	r := Resource{ClientID: c.creds.MachineID, Owned: c.creds.Owned, Connections: c.creds.Connections}
-	addr, err := Reach(ctx, c.http, c.creds.Identity, r, c.creds.Plain)
-	if err != nil || addr == was {
-		return false
+	// A reach the calls after it share: the one call's end doesn't end it.
+	rctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), reachFor)
+	defer cancel()
+	r := Resource{ClientID: c.creds.MachineID, Owned: c.creds.Owned, Connections: conns}
+	addr, err := Reach(rctx, c.http, c.creds.Identity, r, c.creds.Plain)
+	listed := false
+	if err != nil && c.creds.Refresh != nil {
+		if fresh, ferr := c.creds.Refresh(rctx); ferr == nil && len(fresh) > 0 {
+			r.Connections, listed = fresh, true
+			addr, err = Reach(rctx, c.http, c.creds.Identity, r, c.creds.Plain)
+		}
 	}
 	c.mu.Lock()
-	c.creds.Server = addr
-	moved := c.moved
-	c.mu.Unlock()
-	if moved != nil {
-		moved(addr)
+	c.reached = time.Now()
+	c.reaching = nil
+	moved := err == nil && addr != was
+	if moved {
+		c.creds.Server = addr
 	}
-	return true
+	if listed {
+		c.creds.Connections = r.Connections
+	}
+	hear := c.moved
+	server, connections := c.creds.Server, c.creds.Connections
+	c.mu.Unlock()
+	close(ch)
+	if (moved || listed) && hear != nil {
+		hear(server, connections)
+	}
+	return moved
 }
 
 // unreachable reports whether err is the network's: the address doesn't

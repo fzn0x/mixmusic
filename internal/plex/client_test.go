@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -294,21 +295,45 @@ func TestAuthorize(t *testing.T) {
 }
 
 // TestReachAgain calls the server at another of its addresses once the one
-// it called stops answering, as a phone's away from home, and tells of it;
-// plain http goes to no public address, nor an unknown one.
+// it called stops answering, as a phone's away from home, and tells of it:
+// two calls that fail at once share one reach; a request of the address it
+// left, as of a song that started streaming there, still carries the
+// token; plain http goes to no public address, nor an unknown one.
 func TestReachAgain(t *testing.T) {
 	srv := plextest.New()
 	defer srv.Close()
 	ctx := context.Background()
+	var mu sync.Mutex
 	var moved []string
-	c := plex.New(plex.Credentials{Server: "http://127.0.0.1:1", Token: plextest.ServerToken, Identity: id, MachineID: plextest.MachineID, Owned: true,
-		Connections: []plex.Connection{{URI: srv.URL, Local: true}}}, nil)
-	c.OnMove(func(s string) { moved = append(moved, s) })
-	if albums, err := c.Albums(ctx); err != nil || len(albums) != 2 {
-		t.Fatalf("albums %+v, %v", albums, err)
+	dead := "http://127.0.0.1:1"
+	c := plex.New(plex.Credentials{Server: dead, Token: plextest.ServerToken, Identity: id, MachineID: plextest.MachineID, Owned: true,
+		Connections: []plex.Connection{{URI: dead, Local: true}, {URI: srv.URL, Local: true}}}, nil)
+	c.OnMove(func(s string, _ []plex.Connection) {
+		mu.Lock()
+		defer mu.Unlock()
+		moved = append(moved, s)
+	})
+	var wg sync.WaitGroup
+	errs := make([]error, 2)
+	for i := range errs {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			_, errs[i] = c.Albums(ctx)
+		}()
 	}
+	wg.Wait()
+	if errs[0] != nil || errs[1] != nil {
+		t.Fatalf("the calls that failed at once: %v", errs)
+	}
+	mu.Lock()
 	if c.Server() != srv.URL || !slices.Equal(moved, []string{srv.URL}) {
 		t.Errorf("calls %q, moved %q", c.Server(), moved)
+	}
+	mu.Unlock()
+	req, _ := http.NewRequest(http.MethodGet, dead+"/library/parts/101/1700000000/file.flac", nil)
+	if !c.Authorize(req) || req.Header.Get("X-Plex-Token") != plextest.ServerToken {
+		t.Errorf("a request of the address left carries no token: %v", req.Header)
 	}
 	// An address that answers, of plain http where it may not go.
 	never := func(string) bool { return false }
@@ -323,6 +348,50 @@ func TestReachAgain(t *testing.T) {
 		if _, err := plex.Reach(ctx, nil, id, plex.Resource{ClientID: plextest.MachineID, Owned: true, Connections: []plex.Connection{conn}}, nil); !errors.Is(err, plex.ErrUnreachable) {
 			t.Errorf("plain http to %s: %v", conn.URI, err)
 		}
+	}
+}
+
+// TestReachRefreshed asks plex.tv's list anew once none of the addresses
+// kept answers, as a home's address changed, and reaches the server at one
+// of those it lists now.
+func TestReachRefreshed(t *testing.T) {
+	srv := plextest.New()
+	defer srv.Close()
+	var kept []plex.Connection
+	c := plex.New(plex.Credentials{Server: "http://127.0.0.1:1", Token: plextest.ServerToken, Identity: id, MachineID: plextest.MachineID, Owned: true,
+		Connections: []plex.Connection{{URI: "http://127.0.0.1:1", Local: true}},
+		Refresh: func(context.Context) ([]plex.Connection, error) {
+			return []plex.Connection{{URI: srv.URL, Local: true}}, nil
+		}}, nil)
+	c.OnMove(func(_ string, conns []plex.Connection) { kept = conns })
+	if _, err := c.Albums(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if c.Server() != srv.URL || len(kept) != 1 || kept[0].URI != srv.URL {
+		t.Errorf("calls %q, keeps %+v", c.Server(), kept)
+	}
+}
+
+// TestPlainImpostor checks that the server at an address of plain http is
+// this one before it gets the token: on another network another server
+// may answer there.
+func TestPlainImpostor(t *testing.T) {
+	srv := plextest.New()
+	defer srv.Close()
+	var tokens []string
+	other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		tokens = append(tokens, r.Header.Get("X-Plex-Token"))
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"MediaContainer":{"machineIdentifier":"someone-else","version":"1.40"}}`))
+	}))
+	defer other.Close()
+	c := plex.New(plex.Credentials{Server: other.URL, Token: plextest.ServerToken, Identity: id, MachineID: plextest.MachineID, Owned: true,
+		Connections: []plex.Connection{{URI: other.URL, Local: true}, {URI: srv.URL, Local: true}}}, nil)
+	if _, err := c.Albums(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if c.Server() != srv.URL || slices.Contains(tokens, plextest.ServerToken) {
+		t.Errorf("calls %q; the other server got %q", c.Server(), tokens)
 	}
 }
 

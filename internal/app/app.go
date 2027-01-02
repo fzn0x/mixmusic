@@ -567,6 +567,7 @@ func New(opts Options) (*App, error) {
 		return nil, fmt.Errorf("opening where episodes were left: %w", err)
 	}
 	a.positions.OnChange(a.library.Tell)
+	a.followLikes()
 	keepExclusiveRecords(opts.DataDir)
 	a.followGivenBack()
 	a.openTaste()

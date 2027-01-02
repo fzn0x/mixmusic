@@ -91,8 +91,9 @@ func TestPhoneControls(t *testing.T) {
 		f.press(cmd, 0)
 	}
 	f.press(phoneaudio.CommandSeek, 83*time.Second)
+	f.press(phoneaudio.CommandLike, 0)
 	want := []Request{{Command: Play}, {Command: Pause}, {Command: Toggle}, {Command: Next}, {Command: Previous},
-		{Command: Seek, Position: 83 * time.Second}}
+		{Command: Seek, Position: 83 * time.Second}, {Command: Like}}
 	if !slices.Equal(got, want) {
 		t.Errorf("asked %+v, want %+v", got, want)
 	}
@@ -231,6 +232,36 @@ func TestPhoneControlsLine(t *testing.T) {
 		if got.Title != want.title || !slices.Equal(got.Artists, want.artists) || got.Line != want.line || got.Album != "Album" || !slices.Equal(got.Cover, cover) {
 			t.Errorf("show %d: %q by %q, the line %q, album %q, cover %v", i, got.Title, got.Artists, got.Line, got.Album, got.Cover)
 		}
+	}
+}
+
+// TestPhoneControlsLike shows a like made or taken back while nothing else
+// changes, with where the song is then, and a track that can't be liked as
+// such (#1922).
+func TestPhoneControlsLike(t *testing.T) {
+	f := &fakeSession{}
+	c := openPhone(f, func(Request) {})
+	info := Info{ID: "a", Title: "Song", Duration: 3 * time.Minute, Position: 10 * time.Second, At: time.Now().Add(-20 * time.Second),
+		Playing: true, Likeable: true}
+	c.show(&info)
+	liked := info
+	liked.Liked = true
+	c.show(&liked)
+	same := liked
+	c.show(&same) // nothing new
+	c.show(&info)
+	station := Info{ID: "b", Title: "Jazz FM", At: time.Now(), Playing: true}
+	c.show(&station)
+	if len(f.shown) != 4 {
+		t.Fatalf("shown %d times, want 4: a song, liked, no longer, and a station", len(f.shown))
+	}
+	for i, want := range [][2]bool{{true, false}, {true, true}, {true, false}, {false, false}} {
+		if got := f.shown[i]; got.Likeable != want[0] || got.Liked != want[1] {
+			t.Errorf("show %d: likeable %v, liked %v, want %v", i, got.Likeable, got.Liked, want)
+		}
+	}
+	if at := f.shown[1].Position; at < 30*time.Second || at > 31*time.Second {
+		t.Errorf("liked at %v of the song, want about 30s: 10s twenty seconds ago", at)
 	}
 }
 

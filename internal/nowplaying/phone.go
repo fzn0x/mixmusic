@@ -68,22 +68,24 @@ func phoneRequest(command phoneaudio.Command, position time.Duration) (Request, 
 		return Request{Command: Previous}, true
 	case phoneaudio.CommandSeek:
 		return Request{Command: Seek, Position: max(position, 0)}, true
+	case phoneaudio.CommandLike:
+		return Request{Command: Like}, true
 	}
 	return Request{}, false
 }
 
 // show shows info, when what the phone shows of it changed: the track, its
 // cover, the line sung in place of the artist or the title (#557), or beside
-// them (#1814), playing or paused, the rate, or a seek. The phone moves the
-// position on by itself, so a second's progress shows nothing new, and
-// Android rebuilds the notification once a change.
+// them (#1814), playing or paused, the rate, a like, or a seek. The phone
+// moves the position on by itself, so a second's progress shows nothing new,
+// and Android rebuilds the notification once a change.
 func (c *phoneControls) show(info *Info) {
 	if info == nil {
 		c.prev = nil
 		c.s.Clear()
 		return
 	}
-	if d := diff(c.prev, info); c.prev != nil && !d.track && !d.playing && !d.seeked && !d.rate && !d.line {
+	if d := diff(c.prev, info); c.prev != nil && !d.track && !d.playing && !d.seeked && !d.rate && !d.line && !d.like {
 		return
 	}
 	c.prev = info
@@ -99,6 +101,8 @@ func (c *phoneControls) show(info *Info) {
 		Rate:     info.rate(),
 		Playing:  info.Playing,
 		Waiting:  info.Waiting,
+		Likeable: info.Likeable,
+		Liked:    info.Liked,
 	})
 	if err != nil {
 		log.Printf("mixmusic: the phone's media controls: %v", err)

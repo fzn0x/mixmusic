@@ -421,6 +421,9 @@ type App struct {
 	// another (spotifyown.go).
 	here        spotifyHere
 	soloistPlay soloistPlay
+	// ownOn is the device MixMusic's own Spotify device last played on
+	// (spotifyown.go).
+	ownOn atomic.Int32
 	// cast is the cast devices found, and the one the player plays on.
 	cast castState
 	// remote is remote control's: the server, the computers found and

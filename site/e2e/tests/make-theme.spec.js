@@ -89,10 +89,32 @@ test.describe("make a theme", () => {
     await load(page, linkTo({ name: "Odd", id: "odd", tags: 5, colors: "none" }));
     await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Odd");
     await expect(page.getByRole("button", { name: "Download" })).toBeDisabled();
-    await page.evaluate((hash) => (location.hash = hash), linkTo({ name: "Pasted", id: "pasted" }).split("#")[1]);
+    const paste = (theme) => page.evaluate((hash) => (location.hash = hash), linkTo(theme).split("#")[1]);
+    await paste({ name: "Pasted", id: "pasted" });
     await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Pasted");
     await expect(page.getByLabel("A theme")).toHaveValue("");
+    // A name that is no text, with no id.
+    await paste({ name: 5 });
+    await expect(page.getByLabel("Id, its folder's name")).toHaveValue("5");
     expect(seen.console, "console errors").toEqual([]);
+  });
+
+  test("opens the link it was opened with again, after Copy link", async ({ page }) => {
+    await load(page, "/make-a-theme/");
+    await page.getByLabel("Your name").fill("Someone");
+    await page.getByLabel("What it is, in a sentence").fill("Mine.");
+    await page.getByRole("button", { name: "Copy link" }).click();
+    await expect(page).toHaveURL(/#t=[A-Za-z0-9_-]+$/);
+    const first = page.url();
+    const accent = await colour(page, "accent").inputValue();
+    await page.goto("about:blank");
+    await page.goto(first);
+    await expect(colour(page, "accent")).toHaveValue(accent);
+    await colour(page, "accent").fill("#654321");
+    await page.getByRole("button", { name: "Copy link" }).click();
+    await expect(page).not.toHaveURL(first);
+    await page.evaluate((hash) => (location.hash = hash), new URL(first).hash);
+    await expect(colour(page, "accent")).toHaveValue(accent);
   });
 
   test("holds GitHub back until the marketplace would take the theme", async ({ page }) => {

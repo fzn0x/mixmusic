@@ -402,6 +402,9 @@ func TestGlassTopBarKeepsTheGround(t *testing.T) {
 					s.settle(t, func(st player.State) bool { return st.Playing })
 					show(s, tt, playlistPath(p.ID))
 					artCame(s, tt)
+					// The cover's colour, asked for apart from the cover, turns
+					// the accent, one of the ground's lights.
+					waitFor(t, s, func() bool { return s.artColor != "" })
 					at := func(y float32) *image.RGBA {
 						s.pageScrolled().ScrollTo(0, y)
 						tt.Advance(2 * time.Second)

@@ -255,5 +255,7 @@ the firewall".
 - Lyrics or the picture of music videos on a TV's screen.
 - Songs on this computer beyond what a Google Cast device plays, as FLAC
   of 192 kHz: MixMusic doesn't convert them to fit.
+- Tracks of [an album kept as one file](local-music.md#albums-kept-as-one-file):
+  the device would play the whole file.
 - Songs of [network folders](local-music.md#add-a-network-folder) MixMusic reads
   itself, of WebDAV and SMB, and tracks of [plugins](plugins.md).

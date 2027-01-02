@@ -15,8 +15,9 @@ Library › On this computer, opens your system's folder picker. MixMusic
 reads the folder and the folders in it, and keeps what it finds:
 
 - **Folders** lists each folder with how many tracks it holds, how many
-  files it skipped, files of kinds it can't play or broken, and how many
-  folders in it can't be read, as one MixMusic isn't allowed to read.
+  files it skipped, files of kinds it can't play or broken, how many
+  folders in it can't be read, as one MixMusic isn't allowed to read, and
+  how many [cue sheets](#albums-kept-as-one-file) it skipped, and why.
 - **Remove** takes a folder out of the library. Its files stay where they
   are, and its tracks stay in your mixes, greyed.
 - **Leave out a folder** picks folders inside one, as a folder of sound
@@ -137,8 +138,10 @@ on the server.
 A network folder's files aren't on this computer, so what works on a file
 doesn't work on them: Show in Explorer, editing their tags, writing their
 loudness, measuring it (their ReplayGain or R128 tags still count), casting
-them, exporting them, a copy of a song standing in for another, or
-playing in place of a stream that fails. A network folder is a computer's
+them, exporting them, a copy of a song standing in for another, playing in
+place of a stream that fails, or the tracks of a
+[cue sheet](#albums-kept-as-one-file): an album kept as one file there is
+one track. A network folder is a computer's
 alone: phones and tablets read their own folder of music.
 
 ### SMB shares
@@ -323,6 +326,38 @@ other kinds, as `.wma`, aren't read. A file MixMusic can't play counts as
 skipped in Settings, and never stops a scan: a WebM or Matroska file of
 another codec than Opus, as Vorbis or FLAC.
 
+### Albums kept as one file
+
+An album ripped to one FLAC or WAV file, with a cue sheet that lists its
+tracks, shows as those tracks, in the library, the search and your mixes:
+
+- **The sheet** is a `.cue` file beside the audio file, which names it, or
+  the `CUESHEET` tag of a FLAC file. The `.cue` file goes first. One that
+  names a file since renamed or converted, as `Album.wav` beside
+  `Album.flac`, counts for the file of the same name without its kind. It
+  may be in UTF-8, UTF-16 or an older encoding, as Shift JIS, GB18030,
+  Big5, EUC-KR, Windows-1251 or Windows-1252.
+- **On Android 11 and later**, only the tag works: Android lets MixMusic
+  see the music on the device, but not a `.cue` file beside it.
+- **Each track** has the title, the artist and the number the sheet tells,
+  and the album, its artist, its year, its genre and its disc. What the
+  sheet leaves out comes from the file's tags. The cover is the file's, or
+  the image beside it.
+- **Each plays from its start to its end** in the file, seeks within
+  itself, and goes on to the next with no gap, as the disc does. Crossfade
+  and mixing between songs take it as a song of its own. All play at the
+  loudness of the file.
+- **A sheet that doesn't work leaves the file one track**: one that names
+  no file that's there, that can't be read, or whose times don't fit the
+  file. The folder's row in Settings counts it, and says why. A sheet of an
+  album with a file for each track changes nothing: those play as they are.
+- **What works on a file doesn't work on a part of one.** These tracks
+  don't play on cast devices, don't export, and aren't in an M3U8 list,
+  though CSV and JSON lists hold them. MixMusic doesn't write cue sheets,
+  so their menus have no Edit info…, Move to album…, Edit album… or Hide
+  from library, an album of them alone takes no other song, and they're no
+  copies of other songs.
+
 ## Tags and covers
 
 MixMusic reads the title, artists, album, album artists, track and disc
@@ -330,7 +365,7 @@ numbers, year and genre your files' tags tell: ID3v2 and ID3v1 of MP3 and
 of `.aac` files, MP4's tags, the Vorbis comments of FLAC, Opus and
 Vorbis, WAV's INFO list, the ID3 chunk of AIFF and its NAME and AUTH, and
 the tags of WebM and Matroska files, their LYRICS among them. The genre
-shows in Edit info… only.
+shows in Edit info… and in [Track info](playing-music.md#track-info).
 
 - **A file without tags** shows by its file's name, by Unknown artist.
 - **Explicit:** a song is explicit when its tags' content advisory says

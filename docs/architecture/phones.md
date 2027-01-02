@@ -980,10 +980,20 @@ passes on what the controls ask, and what the audio session tells:
   session's notification needs no `POST_NOTIFICATIONS`, which Android 13
   exempts it from, so MixMusic asks for none. Go tells the module the
   names of the notification's buttons, which Android 12 and older show and
-  TalkBack reads, and of its channel, in the app's language, and again as
-  that changes (`SetWords`, #1921). The line of the lyrics
-  being sung goes beside the title and the artist
-  (`nowplaying.LineApart`), in `METADATA_KEY_DISPLAY_TITLE`, which
+  TalkBack reads, of the heart, on every Android, and of the
+  notification's channel, in the app's language, and again as that changes
+  (`SetWords`, #1921). The heart (#1922) is a custom action of the
+  session, which Android 13's controls, watches and cars show, and a
+  fourth button of the notification, which Android 12 and older show once
+  it is opened up. `NowPlaying.Likeable` has it there, for any track but a
+  radio station, and `Liked` fills it. `internal/app` shows the controls
+  again as the library changes (`followLikes`), so the heart follows a
+  like made anywhere. A press on it likes as a shortcut does, but with no
+  notification to tell of it, as the heart shows it (`likeGoPlayer`). A
+  notification the user dismissed, paused, stays away as the heart or the
+  words change (`PlaybackService.renew`). The line of the lyrics being
+  sung goes beside the title and the artist (`nowplaying.LineApart`), in
+  `METADATA_KEY_DISPLAY_TITLE`, which
   Android's controls show before the title: scrobblers and Bluetooth read
   `METADATA_KEY_TITLE` and `METADATA_KEY_ARTIST`, which stay the song's,
   or each line would be a new song to them (#1814). Its small icon is

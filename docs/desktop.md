@@ -448,6 +448,9 @@ cover, the title and the artists, and takes their buttons:
   minutes later, or as the phone next wakes after that, to save the
   battery, unless you play on or open it. Newer versions of Android stop it
   in the background instead, where it uses no battery and Play goes on.
+  A heart beside its buttons likes the song, as the one in MixMusic does,
+  and is filled while the song is liked. A radio station has none. On
+  Android 12 and older, open the notification up to see it.
 
 The covers there come from the
 [covers MixMusic keeps](library.md#the-offline-cache) on disk, so a cover

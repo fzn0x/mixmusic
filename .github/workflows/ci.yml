@@ -233,15 +233,20 @@ jobs:
       # needn't, as one sent from the website's Make a theme page can't
       # (#1950). One that changes it, though, writes it as the tool does
       # (-exact), against the main it merges onto, its merge commit's first
-      # parent: so does one this can't tell of.
+      # parent, and so does one that removes or renames an add-on's file,
+      # which the list drops before the registry branch does: so does one
+      # this can't tell of.
       - name: Community registry
         if: env.CHECKS == 'full'
         shell: bash
         run: |
           exact=
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            if ! bash .github/scripts/retry.sh 3 git fetch -q --no-tags --depth=2 origin "$GITHUB_SHA" ||
-              ! git diff --quiet "$GITHUB_SHA^1" "$GITHUB_SHA" -- community/registry-2.json; then
+            if ! bash .github/scripts/retry.sh 3 git fetch -q --no-tags --depth=2 origin "$GITHUB_SHA"; then
+              echo "::warning::Couldn't read what this pull request changes: registry-2.json is to list the add-ons as they are."
+              exact=-exact
+            elif ! git diff --quiet "$GITHUB_SHA^1" "$GITHUB_SHA" -- community/registry-2.json ||
+              ! git diff --quiet --diff-filter=DR "$GITHUB_SHA^1" "$GITHUB_SHA" -- community/themes community/plugins; then
               exact=-exact
             fi
           fi

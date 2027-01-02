@@ -707,11 +707,17 @@ func (s *shell) downloadsLibrary() {
 		waiting, done int
 	}
 	pg := s.cur
+	var last shown
+	made := false
 	ui.DynamicOn(func() shown {
+		if made && s.heldForShelf(pg) {
+			return last
+		}
 		s.keptNow.Get()
 		s.cacheNow.Get()
 		st := s.kept.Status()
-		return shown{version: s.kept.Version(), hold: st.Hold, problem: st.Problem, paused: st.Paused, waiting: st.Waiting, done: st.BatchDone}
+		last, made = shown{version: s.kept.Version(), hold: st.Hold, problem: st.Problem, paused: st.Paused, waiting: st.Waiting, done: st.BatchDone}, true
+		return last
 	}, func(shown) {
 		// The settings make it again too.
 		s.inPage(pg, func() { s.island(s.downloadsPage) })

@@ -332,6 +332,9 @@ type shell struct {
 	localBuilt   bool
 	// shelfMore is which shelves show all they hold in place (shelfmore.go).
 	shelfMore shelfMoreState
+	// shelfHold is the shelf that scrolls, which the islands of its page
+	// wait for (shelfhold.go).
+	shelfHold shelfHold
 	// shelfScroll is where the shelves scrolled, by page and shelf.
 	shelfScroll map[string]*ui.ScrollState
 	// chipChosen is the line of chips one was just chosen in, by its key in

@@ -494,9 +494,11 @@ func (s *shell) shelfWith(key, title string, level int, links, tiles func()) {
 		}
 		step := func() float32 { return 0.8 * (s.paneWidth() - 2*k.gutter) }
 		s.iconButton(key+"-back", "back", locales.TilesScrollBack(title), false, 18).OnClick(func() {
+			s.holdForShelf(pg, st)
 			st.ScrollTo(max(st.X()-step(), 0), 0, ui.Smooth)
 		})
 		s.iconButton(key+"-on", "forward", locales.TilesScrollOn(title), false, 18).OnClick(func() {
+			s.holdForShelf(pg, st)
 			st.ScrollTo(min(st.X()+step(), st.MaxX()), 0, ui.Smooth)
 		})
 	}
@@ -514,6 +516,7 @@ func (s *shell) shelfWith(key, title string, level int, links, tiles func()) {
 	}
 	s.nearBuilds("shelf "+key, col, k.shelfHeight(), head, func() {
 		shelf := ui.ScrollView().Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.Gap(k.gap), style.Padding(0, 0, 12)).TrackScroll(st)
+		s.holdsWhileScrolled(shelf, pg, st)
 		s.readsAcross(shelf)
 		shelf.Children(tiles)
 	})

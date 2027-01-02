@@ -223,12 +223,13 @@ func TestMarketDrawingColours(t *testing.T) {
 }
 
 // TestEntryLookByValue makes a theme's look once for what it tells: the same
-// entry read twice, whose lyrics' part holds pointers, is one look.
+// entry read twice, whose lyrics' part holds pointers, is one look; one whose
+// lyrics changed, or drawn in another layout, is another.
 func TestEntryLookByValue(t *testing.T) {
 	reg := drawnMarket(t)
-	i := slices.IndexFunc(reg.Themes, func(e addons.Entry) bool { return e.Lyrics != nil })
+	i := slices.IndexFunc(reg.Themes, func(e addons.Entry) bool { return e.Lyrics != nil && e.Lyrics.Shade != nil })
 	if i < 0 {
-		t.Fatal("no theme of the registry sets its lyrics")
+		t.Fatal("no theme of the registry sets its lyrics' shade")
 	}
 	data, err := json.Marshal(reg.Themes[i])
 	if err != nil {
@@ -238,9 +239,29 @@ func TestEntryLookByValue(t *testing.T) {
 	if json.Unmarshal(data, &a) != nil || json.Unmarshal(data, &b) != nil {
 		t.Fatal("can't read it back")
 	}
+	if entryTheme(a).Lyrics == nil {
+		t.Fatalf("%s's lyrics aren't drawn", a.ID)
+	}
 	s := newTestShell(t)
-	if s.entryLook(entryTheme(a)) != s.entryLook(entryTheme(b)) {
+	s.set.Layout = settings.LayoutTiles
+	look := s.entryLook(entryTheme(a))
+	if s.entryLook(entryTheme(b)) != look {
 		t.Errorf("%s, read twice, is made twice", a.ID)
+	}
+	*b.Lyrics.Shade = *a.Lyrics.Shade/2 + 0.1
+	if s.entryLook(entryTheme(b)) == look {
+		t.Errorf("%s with other lyrics is drawn as before", a.ID)
+	}
+	// In another layout, whose accent reads on its surface as that layout
+	// has it.
+	subject := reg.Themes[slices.IndexFunc(reg.Themes, func(e addons.Entry) bool { return e.ID == "dracula" })]
+	subject.Colors = maps.Clone(subject.Colors)
+	subject.Colors["accent"] = "#e91e63"
+	tiles := s.entryLook(entryTheme(subject))
+	s.set.Layout = settings.LayoutGlass
+	glass := s.entryLook(entryTheme(subject))
+	if glass == tiles || glass.accent == tiles.accent {
+		t.Errorf("the glass layout draws %v, as tiles does %v", glass.accent, tiles.accent)
 	}
 }
 

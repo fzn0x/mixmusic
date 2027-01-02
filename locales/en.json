@@ -20310,6 +20310,80 @@
       }
     }
   },
+  "soloistGuideAccounts": "Spotify tracks in MixMusic through Spotify Soloist, in lossless where Spotify offers it.",
+  "@soloistGuideAccounts": {
+    "description": "The description of the Spotify Soloist row in Settings › Accounts, beside the button that opens the guide (soloistGuideOpen)."
+  },
+  "soloistGuideDone": "Done.",
+  "@soloistGuideDone": {
+    "description": "Under a step of the guide that is done."
+  },
+  "soloistGuideDownload": "Download",
+  "@soloistGuideDownload": {
+    "description": "The name of the guide's second step: MixMusic downloads Spotify Soloist from Spotify."
+  },
+  "soloistGuideIntro": "Four steps have Spotify tracks play in MixMusic through Spotify Soloist, in lossless where Spotify offers it. Each stays done: leave the guide at any step and open it again to go on.",
+  "@soloistGuideIntro": {
+    "description": "The first line of the guide (soloistGuideTitle)."
+  },
+  "soloistGuideKey": "Your key",
+  "@soloistGuideKey": {
+    "description": "The name of the guide's first step: the listener's key of Spotify Soloist, made on Spotify's developer dashboard."
+  },
+  "soloistGuideLossless": "Lossless",
+  "@soloistGuideLossless": {
+    "description": "The name of the guide's fourth step: turning lossless on for Spotify Soloist in a Spotify app."
+  },
+  "soloistGuideOpen": "set up Spotify Soloist",
+  "@soloistGuideOpen": {
+    "description": "A settings button that opens the guide (soloistGuideTitle): lowercase, as the settings' other buttons."
+  },
+  "soloistGuidePair": "Pair",
+  "@soloistGuidePair": {
+    "description": "The name of the guide's third step: signing Spotify Soloist in from a Spotify app, once."
+  },
+  "soloistGuideStep": "Step {n} of 4: {name}",
+  "@soloistGuideStep": {
+    "description": "The heading of a step of the guide, read by screen readers too. {name} is one of soloistGuideKey, soloistGuideDownload, soloistGuidePair or soloistGuideLossless.",
+    "placeholders": {
+      "n": {
+        "type": "int",
+        "example": "1"
+      },
+      "name": {
+        "type": "String",
+        "example": "Your key"
+      }
+    }
+  },
+  "soloistGuideTitle": "Set up Spotify Soloist",
+  "@soloistGuideTitle": {
+    "description": "The title of the guide of four steps that has Spotify tracks play in MixMusic through Spotify Soloist, a dialog opened from Settings › Playback and Settings › Accounts."
+  },
+  "soloistHearsLossless": "Spotify Soloist plays {quality}.",
+  "@soloistHearsLossless": {
+    "description": "The guide's Lossless step, as Spotify Soloist plays lossless: {quality} is what it reports, as \"Lossless, 24-bit\".",
+    "placeholders": {
+      "quality": {
+        "type": "String",
+        "example": "Lossless, 24-bit"
+      }
+    }
+  },
+  "soloistHearsLossy": "Spotify Soloist plays {quality}: Lossless isn't on for this device yet.",
+  "@soloistHearsLossy": {
+    "description": "The guide's Lossless step, as Spotify Soloist plays a lossy quality: {quality} is the one it reports, as \"High\".",
+    "placeholders": {
+      "quality": {
+        "type": "String",
+        "example": "High"
+      }
+    }
+  },
+  "soloistHearsNothing": "Play a song through Spotify Soloist to hear what it plays.",
+  "@soloistHearsNothing": {
+    "description": "The guide's Lossless step, while nothing plays through Spotify Soloist, or it hasn't told its quality yet."
+  },
   "soloistInstall": "install Spotify Soloist",
   "@soloistInstall": {
     "description": "A button in Settings › Playback › Tools. Spotify Soloist is a product's name."
@@ -20355,6 +20429,14 @@
       }
     }
   },
+  "soloistLosslessPlans": "Lossless needs Spotify Premium, or Premium Platinum in the countries where Spotify sells Lite, Standard and Platinum plans, and Spotify doesn't offer it in every country yet.",
+  "@soloistLosslessPlans": {
+    "description": "Under the guide's Lossless step."
+  },
+  "soloistLosslessSteps": "Play a song here, then in Spotify on your phone or computer, open the devices, choose MixMusic, then Change quality settings › Lossless. MixMusic can't choose it for you: Spotify has no way for apps to.",
+  "@soloistLosslessSteps": {
+    "description": "The guide's Lossless step. MixMusic is the name of the device in Spotify's list. \"Change quality settings\" is the button of Spotify's app, as Spotify words it in English."
+  },
   "soloistNoBuild": "Spotify has no Soloist for this device, only for computers with Windows on x86-64, macOS on Apple silicon, or Linux.",
   "@soloistNoBuild": {
     "description": "Under Spotify Soloist in Settings › Playback › Tools, on phones, tablets, TVs and the computers it doesn't run on."
@@ -20362,6 +20444,10 @@
   "soloistNotSigned": "the download isn't signed by Spotify",
   "@soloistNotSigned": {
     "description": "Why Spotify Soloist couldn't be installed, after soloistFailed's colon."
+  },
+  "soloistPairBack": "play them from YouTube Music",
+  "@soloistPairBack": {
+    "description": "A button under a failed pairing in the guide: Spotify tracks then play In MixMusic, from YouTube Music (playbackFromYouTube), as before Spotify Soloist was chosen. Lowercase, as the settings' other buttons."
   },
   "soloistPairCancel": "cancel",
   "@soloistPairCancel": {
@@ -20386,6 +20472,10 @@
   "soloistPairOpen": "1. Press connect here, then open Spotify there and play any song.",
   "@soloistPairOpen": {
     "description": "The first step of signing Spotify Soloist in. 'connect' is the button beside it (soloistConnect): use the same word. 'There' is the phone or computer of the step before."
+  },
+  "soloistPairSlow": "Nothing yet? Spotify there and this computer must be on the same network, and the router, a VPN and the firewall must let its devices find each other: a guest Wi-Fi often keeps them apart. Spotify's desktop app may find MixMusic first. Check the key too.",
+  "@soloistPairSlow": {
+    "description": "Shown in the guide's Pair step after a minute of waiting with no Spotify app signing Spotify Soloist in."
   },
   "soloistPairing": "Waiting for you to choose MixMusic in Spotify…",
   "@soloistPairing": {

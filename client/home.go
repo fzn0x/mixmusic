@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"slices"
 
 	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/style"
@@ -28,6 +29,7 @@ var networkOnline = func(s *shell) bool { return s.svc.Downloads.Online() }
 func (s *shell) homePage() {
 	k := &s.lk
 	s.pageScroll(func() {
+		s.homeHead()
 		s.island(func() {
 			// Made again as the settings, what plays and the music on this
 			// computer change.
@@ -35,30 +37,16 @@ func (s *shell) homePage() {
 			s.curEntry.Get()
 			s.localVer.Get()
 			if s.homeEditing().Get() {
-				s.pageHeader(locales.HomeTitle(), nil, nil)
 				s.homeEditor()
 				return
 			}
-			// The pivots of the services shown (#951), which a pivot of one
-			// turned off since leaves for the first.
-			var filters []int
-			var labels []string
-			for i, f := range homeFilters {
-				if s.uses(f.source) {
-					filters, labels = append(filters, i), append(labels, f.label())
-				}
-			}
+			filters := s.homeFiltersShown()
 			pick := s.homePivot()
 			pivot := pick.Get()
 			if pivot < 0 || pivot >= len(filters) {
 				pivot = 0
 				ui.Current().Post(func() { pick.Set(0) })
 			}
-			row := chipsWrap
-			if onPhone {
-				row = chipsLine
-			}
-			s.pageHeaderOf(locales.HomeTitle(), labels, nil, pick, nil, row)
 			s.homeFilter = filters[pivot]
 			s.toolProblems()
 			accounts := fetch(s, "accounts", func(ctx context.Context) (app.AccountsStatus, error) { return s.svc.Accounts.Status(ctx), nil })
@@ -200,6 +188,48 @@ func (s *shell) homePage() {
 			s.setHomeShelves(nil)
 			ui.Current().Announce(locales.ArrangeResetDone(locales.RailHome()))
 		})
+}
+
+// homeFiltersShown are the pivots of the services shown (#951), by their
+// places in homeFilters. The pivot of one turned off since leaves for the
+// first.
+func (s *shell) homeFiltersShown() (shown []int) {
+	for i, f := range homeFilters {
+		if s.uses(f.source) {
+			shown = append(shown, i)
+		}
+	}
+	return shown
+}
+
+// homeHead is Home's title, with its filters under it unless the user edits
+// the page. It is made apart from what Home fetches, and made again only as
+// what it shows changes: on a phone the filters are a line that a finger
+// scrolls across, and that goes on to the filter chosen, which an answer's
+// remake would stop on the way (#1920).
+func (s *shell) homeHead() {
+	type head struct {
+		title   string
+		filters []string
+	}
+	pg := s.cur
+	ui.DynamicOnFunc(func() head {
+		s.prefs.Get()
+		s.viewVer.Get()
+		h := head{title: locales.HomeTitle()}
+		if !s.homeEditing().Get() {
+			for _, i := range s.homeFiltersShown() {
+				h.filters = append(h.filters, homeFilters[i].label())
+			}
+		}
+		return h
+	}, func(h head) {
+		row := chipsWrap
+		if onPhone {
+			row = chipsLine
+		}
+		s.inPage(s.partOf(pg), func() { s.pageHeaderOf(h.title, h.filters, nil, s.homePivot(), nil, row) })
+	}, func(a, b head) bool { return a.title == b.title && slices.Equal(a.filters, b.filters) })
 }
 
 // showHomeShelf shows the shelf sh of Home, of the pivot of source, and

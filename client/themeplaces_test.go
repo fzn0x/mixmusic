@@ -72,28 +72,13 @@ func TestPhoneThemesKeepPlaces(t *testing.T) {
 // window, whose wheel goes up and down, still wraps them.
 func TestPhoneHomeChipsOneLine(t *testing.T) {
 	registerFonts()
-	filters := func(tt *ui.Tester) []ui.AccessInfo {
-		var out []ui.AccessInfo
-		for _, f := range homeFilters {
-			for _, a := range tt.AccessAll() {
-				if a.Role == tabRole() && a.Name == f.label() {
-					out = append(out, a)
-				}
-			}
-		}
-		if len(out) != len(homeFilters) {
-			t.Fatalf("Home shows %d filters of %d: %q", len(out), len(homeFilters), places(tt))
-		}
-		return out
-	}
 	lines := func(tt *ui.Tester) int {
 		ys := map[float32]bool{}
-		for _, a := range filters(tt) {
+		for _, a := range homeTabs(t, tt) {
 			ys[a.UnclippedBounds.Y] = true
 		}
 		return len(ys)
 	}
-	whole := func(a ui.AccessInfo) bool { return a.Bounds.W >= a.UnclippedBounds.W-0.5 }
 
 	s := newTestShell(t)
 	s.setPref(func(st *settings.Settings) { st.Layout = settings.LayoutBlend })
@@ -111,19 +96,18 @@ func TestPhoneHomeChipsOneLine(t *testing.T) {
 	s.restyle()
 	tt = testerOf(t, s, w, 700)
 	show(s, tt, "/")
-	answered(t, s, tt) // an answer makes the page again, under the finger too
-	got := filters(tt)
+	got := homeTabs(t, tt)
 	if n := lines(tt); n != 1 {
 		t.Errorf("a phone's filters take %d lines", n)
 	}
 	last := len(got) - 1
-	if !whole(got[0]) || whole(got[last]) {
+	if !wholeTab(got[0]) || wholeTab(got[last]) {
 		t.Fatalf("the filters aren't cut at the end: %+v", got)
 	}
 	// The one the edge cuts goes on to the screen's own.
 	cut := false
 	for _, a := range got {
-		cut = cut || a.Bounds.W > 0 && a.Bounds.X+a.Bounds.W == w && !whole(a)
+		cut = cut || a.Bounds.W > 0 && a.Bounds.X+a.Bounds.W == w && !wholeTab(a)
 	}
 	if !cut {
 		t.Errorf("no filter is cut by the screen's edge: %+v", got)
@@ -131,11 +115,11 @@ func TestPhoneHomeChipsOneLine(t *testing.T) {
 
 	fingerSwipe(tt, 280, got[0].Bounds.Y+16, 20, got[0].Bounds.Y+16)
 	settle(tt)
-	if got = filters(tt); !whole(got[last]) {
+	if got = homeTabs(t, tt); !wholeTab(got[last]) {
 		t.Fatalf("a finger's swipe doesn't bring the last filter into view: %+v", got[last])
 	}
 	for _, i := range []int{last, 2, 1, 0} {
-		was := filters(tt)
+		was := homeTabs(t, tt)
 		b := was[i].Bounds
 		if b.W == 0 {
 			t.Fatalf("filter %d is out of view", i)
@@ -145,21 +129,21 @@ func TestPhoneHomeChipsOneLine(t *testing.T) {
 		// The line goes on from where it was, rather than start over.
 		way := []float32{was[0].UnclippedBounds.X}
 		for range 60 {
-			way = append(way, filters(tt)[0].UnclippedBounds.X)
+			way = append(way, homeTabs(t, tt)[0].UnclippedBounds.X)
 			tt.Frame()
 		}
 		settle(tt)
-		from, to := way[0], filters(tt)[0].UnclippedBounds.X
+		from, to := way[0], homeTabs(t, tt)[0].UnclippedBounds.X
 		if slices.Min(way) < min(from, to)-0.5 || slices.Max(way) > max(from, to)+0.5 {
 			t.Errorf("filter %d chosen, the line went from %v to %v by %v", i, from, to, way)
 		}
-		if got = filters(tt); !whole(got[i]) || !got[i].Selected {
+		if got = homeTabs(t, tt); !wholeTab(got[i]) || !got[i].Selected {
 			t.Errorf("filter %d, chosen, shows %+v", i, got[i])
 		}
 		at := got[i].Bounds.X
 		s.touch()
 		settle(tt)
-		if got = filters(tt); got[i].Bounds.X != at {
+		if got = homeTabs(t, tt); got[i].Bounds.X != at {
 			t.Errorf("filter %d moved from %v to %v as the page was made again", i, at, got[i].Bounds.X)
 		}
 	}

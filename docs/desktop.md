@@ -772,9 +772,11 @@ portal, which may ask you first.
 ## Sleep
 
 MixMusic pauses as the computer goes to sleep, and stays paused when it
-wakes, ready where it was. A Spotify Connect device elsewhere plays on.
-The computer going to sleep ends the
-[sleep timer](playing-music.md#a-sleep-timer).
+wakes, ready where it was. A Spotify Connect device elsewhere plays on. In a
+[Listen with friends](listen-with-friends.md) room you joined, the music plays
+again once MixMusic is back in the room, and what you [cast](casting.md) comes
+back to the computer, paused, unless the sleep was short. The computer going to
+sleep ends the [sleep timer](playing-music.md#a-sleep-timer).
 
 ## Control from a key or a script
 

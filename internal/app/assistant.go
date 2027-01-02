@@ -48,7 +48,7 @@ func (a *App) assistantServer() *mcp.Server {
 			Instructions: assistantInstructions, Tools: a.assistantTools(), Dir: a.opts.DataDir,
 			Changed: notify})
 		// Every session ends as MixMusic quits, and the file goes.
-		a.OnFlush(a.stopAssistants)
+		a.OnQuit(a.stopAssistants)
 	})
 	return h.server.Load()
 }

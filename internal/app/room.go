@@ -85,6 +85,9 @@ type roomState struct {
 	// (roomfollow.go).
 	held      heldStart
 	following atomic.Bool
+	// asleep is set from the computer's sleep (suspended) until a guest is
+	// in its room again (entered), paused meanwhile, as the sleep paused it.
+	asleep atomic.Bool
 	// fade is the crossfade that waits for the guests (roomfade.go).
 	fade heldFade
 	// reactions are those of the chat that rise now (roomchat.go).
@@ -137,7 +140,7 @@ func (rs *Rooms) Name() string { return rs.a.roomName() }
 
 // keepRooms has what runs of rooms end as MixMusic quits.
 func (a *App) keepRooms() {
-	a.room.flushing.Do(func() { a.OnFlush(a.closeRooms) })
+	a.room.flushing.Do(func() { a.OnQuit(a.closeRooms) })
 }
 
 // closeRooms ends the room this computer hosts, and leaves the one it is a

@@ -76,6 +76,7 @@ func (a *App) suspended() {
 		a.sight.lost()
 		return
 	}
+	a.room.asleep.Store(true)
 	if p := a.goPlayer.Load(); p != nil {
 		p.Sleeping()
 	}

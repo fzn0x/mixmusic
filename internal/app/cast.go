@@ -54,6 +54,8 @@ type CastDevice struct {
 // castState is the app's casting: the devices found, and the one the
 // player's streams play on.
 type castState struct {
+	flushing sync.Once
+
 	mu    sync.Mutex
 	found map[string]castFound
 	// active is the cast under way, and starting the device a cast starts
@@ -105,10 +107,8 @@ func castDeviceOf(d cast.Device) CastDevice {
 }
 
 // watchCast looks for cast devices a moment after start, then every
-// castBrowseEvery (lookEvery), and stops the cast device's receiver as
-// MixMusic quits.
+// castBrowseEvery (lookEvery).
 func (a *App) watchCast() {
-	a.OnFlush(a.quitCasting)
 	go a.lookEvery(a.browseCast)
 }
 
@@ -333,6 +333,8 @@ func (a *App) castTo(ctx context.Context, id string) error {
 	}
 	out.start(session)
 
+	// The cast device's receiver stops as MixMusic quits.
+	c.flushing.Do(func() { a.OnQuit(a.quitCasting) })
 	cur := &casting{device: d, out: out, session: session, server: server}
 	c.mu.Lock()
 	prev := c.active

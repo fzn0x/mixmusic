@@ -740,11 +740,13 @@ A phone never quits an app either: the user leaves it, and the system may
 end it in the background without a word, so that the handlers of a quit
 never run (#886). MyGo tells the app's going to the background as the
 computer's sleep (`Power.OnSuspend`), on the main thread, and there
-`save` (`internal/app/flush.go`, `lifecycle.go`) saves at once what
+`Save` (`internal/app/flush.go`, `lifecycle.go`) saves at once what
 waits a moment to be saved: what the windows hold back, the queue and the
 volume, the downloads' index, where episodes were left and the settings.
 It saves as a computer goes to sleep too. What only a quit does waits for
-one: the backup of each quit, and the end of following `settings.json`.
+one: the backup of each quit, the end of following `settings.json`, and the
+end of what runs (`App.OnQuit`): a cast, remote control, AI assistants, a
+Listen with friends room and the plugins run on.
 MyGo also asks what to keep as the app goes to the background
 (`App.OnSaveState`): the main window keeps the page it shows and how far
 it scrolled (`place.go`). The next start gets them back

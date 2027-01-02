@@ -71,7 +71,7 @@ func (s *Accounts) YouTubeBrowserLogin(ctx context.Context, id string) (Accounts
 	wait, cancel := context.WithTimeout(ctx, browserSignInTimeout)
 	defer cancel()
 	// MixMusic quitting meanwhile ends the browser at once.
-	defer s.a.OnFlush(browser.KillAll)()
+	defer s.a.OnQuit(browser.KillAll)()
 	cookies, err := ways.SignIn(wait, b, browser.Options{
 		URL: youtubeSignInURL,
 		SignedIn: func(cookies []*http.Cookie) bool {

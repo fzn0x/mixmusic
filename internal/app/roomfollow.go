@@ -303,6 +303,9 @@ func (f *follower) align(s *room.Session, p *player.Player) {
 // step compares the guest's track with the host's, and corrects it; and
 // has due fire at the moment a start is due.
 func (f *follower) step(s *room.Session, p *player.Player, due *time.Timer) {
+	if f.a.room.asleep.Load() {
+		return
+	}
 	st, ok := s.State()
 	off, has := s.Offset()
 	if !ok || !has {

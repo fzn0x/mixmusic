@@ -686,7 +686,7 @@ YouTube serves YouTube Music Premium's audio of a higher bitrate, near 256 kbit/
 - **When the network drops** partway through a song, the song waits for it, and plays on from where it stopped once it's back. The player bar says that it waits for the network, and the play button chooses whether the song plays then. Songs whose audio MixMusic holds still play meanwhile, and one that was playing in a better quality than the copy kept of it goes on from that copy.
 - **A downloaded song, or one on this computer, that can't be read,** as a damaged file or one on a drive unplugged, doesn't wait for the network, which wouldn't help: MixMusic tries it again at once, and then moves on, saying why, as File not found or Can't read the file.
 - **A song whose audio stops arriving,** as on a slow connection, loads again where it was, up to three times. When three songs in a row can't play, MixMusic stops, rather than step through the rest of the queue.
-- **When the computer goes to sleep,** MixMusic pauses, and stays paused when it wakes, ready where it was. A Spotify Connect device elsewhere plays on.
+- **When the computer goes to sleep,** MixMusic pauses, and stays paused when it wakes, ready where it was. A Spotify Connect device elsewhere plays on, and [a room you joined](listen-with-friends.md#dropping-off) plays again once MixMusic is back in it.
 
 ## A sleep timer
 

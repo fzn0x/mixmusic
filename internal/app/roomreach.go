@@ -96,7 +96,7 @@ func (a *App) reachable(listen func() (net.Listener, error)) func() (net.Listene
 		far := &a.room.far
 		o := a.opts.Room
 		far.flushing.Do(func() {
-			a.OnFlush(a.waitForRouters)
+			a.OnQuit(a.waitForRouters)
 			if o == nil {
 				// A computer that woke may have another address, and its
 				// router may have forgotten the forward.

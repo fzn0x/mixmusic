@@ -274,13 +274,14 @@ func (s *shell) readCache() {
 }
 
 // followAll has the shell follow the player and the app as its window does
-// (follow), but the settings, which the tests change themselves (setPref).
+// (follow), but the settings, which the tests change themselves (setPref),
+// and the downloads, which drain reads: they tell on a timer of their own, up
+// to a quarter of a second late, which asked windows at rest for a frame.
 func (s *shell) followAll(t testing.TB) {
 	for _, stop := range []func(){
 		s.followPlayer(),
 		s.followLyricsTiming(),
 		s.followLyricsPicks(),
-		s.svc.Downloads.Watch(func() { s.update(s.keptChanged) }),
 		s.svc.System.WatchCache(func() { s.update(s.readCache) }),
 		s.svc.LocalFiles.Watch(func() { s.update(s.localChanged) }),
 		s.followLibrary(),

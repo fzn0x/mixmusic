@@ -69457,6 +69457,26 @@ func (msgs Messages) SoloistGuideAccounts() string {
 	return Catalog.Format(msgs.locale, "soloistGuideAccounts", nil)
 }
 
+// SoloistGuideChoose says "Spotify tracks play another way now: choose Soloist for them, to play through it once its steps are done."
+// in the language the app shows.
+//
+// In the guide (soloistGuideTitle), above its steps, while Settings ›
+// Playback › Spotify tracks is set to another way than In MixMusic,
+// through Spotify Soloist (playbackThroughSoloist).
+func SoloistGuideChoose() string {
+	return Catalog.Say("soloistGuideChoose", nil)
+}
+
+// SoloistGuideChoose says "Spotify tracks play another way now: choose Soloist for them, to play through it once its steps are done."
+// in the language of msgs.
+//
+// In the guide (soloistGuideTitle), above its steps, while Settings ›
+// Playback › Spotify tracks is set to another way than In MixMusic,
+// through Spotify Soloist (playbackThroughSoloist).
+func (msgs Messages) SoloistGuideChoose() string {
+	return Catalog.Format(msgs.locale, "soloistGuideChoose", nil)
+}
+
 // SoloistGuideDone says "Done."
 // in the language the app shows.
 //
@@ -69491,7 +69511,7 @@ func (msgs Messages) SoloistGuideDownload() string {
 	return Catalog.Format(msgs.locale, "soloistGuideDownload", nil)
 }
 
-// SoloistGuideIntro says "Four steps have Spotify tracks play in MixMusic through Spotify Soloist, in lossless where Spotify offers it. Each st…"
+// SoloistGuideIntro says "Four steps have Spotify tracks play in MixMusic through Spotify Soloist, in lossless where Spotify offers it. A step …"
 // in the language the app shows.
 //
 // The first line of the guide (soloistGuideTitle).
@@ -69499,7 +69519,7 @@ func SoloistGuideIntro() string {
 	return Catalog.Say("soloistGuideIntro", nil)
 }
 
-// SoloistGuideIntro says "Four steps have Spotify tracks play in MixMusic through Spotify Soloist, in lossless where Spotify offers it. Each st…"
+// SoloistGuideIntro says "Four steps have Spotify tracks play in MixMusic through Spotify Soloist, in lossless where Spotify offers it. A step …"
 // in the language of msgs.
 //
 // The first line of the guide (soloistGuideTitle).
@@ -69619,6 +69639,26 @@ func (msgs Messages) SoloistGuideTitle() string {
 	return Catalog.Format(msgs.locale, "soloistGuideTitle", nil)
 }
 
+// SoloistGuideUse says "play Spotify tracks through Soloist"
+// in the language the app shows.
+//
+// A button beside soloistGuideChoose: Spotify tracks then play In MixMusic,
+// through Spotify Soloist (playbackThroughSoloist). Lowercase, as the
+// settings' other buttons.
+func SoloistGuideUse() string {
+	return Catalog.Say("soloistGuideUse", nil)
+}
+
+// SoloistGuideUse says "play Spotify tracks through Soloist"
+// in the language of msgs.
+//
+// A button beside soloistGuideChoose: Spotify tracks then play In MixMusic,
+// through Spotify Soloist (playbackThroughSoloist). Lowercase, as the
+// settings' other buttons.
+func (msgs Messages) SoloistGuideUse() string {
+	return Catalog.Format(msgs.locale, "soloistGuideUse", nil)
+}
+
 // SoloistHearsLossless says "Spotify Soloist plays {quality}."
 // in the language the app shows.
 //
@@ -69637,7 +69677,7 @@ func (msgs Messages) SoloistHearsLossless(quality string) string {
 	return Catalog.Format(msgs.locale, "soloistHearsLossless", map[string]any{"quality": quality})
 }
 
-// SoloistHearsLossy says "Spotify Soloist plays {quality}: Lossless isn't on for this device yet."
+// SoloistHearsLossy says "Spotify Soloist plays {quality}, not lossless yet: choose Lossless for MixMusic as above, if your plan has it."
 // in the language the app shows.
 //
 // The guide's Lossless step, as Spotify Soloist plays a lossy quality:
@@ -69646,7 +69686,7 @@ func SoloistHearsLossy(quality string) string {
 	return Catalog.Say("soloistHearsLossy", map[string]any{"quality": quality})
 }
 
-// SoloistHearsLossy says "Spotify Soloist plays {quality}: Lossless isn't on for this device yet."
+// SoloistHearsLossy says "Spotify Soloist plays {quality}, not lossless yet: choose Lossless for MixMusic as above, if your plan has it."
 // in the language of msgs.
 //
 // The guide's Lossless step, as Spotify Soloist plays a lossy quality:
@@ -69655,7 +69695,7 @@ func (msgs Messages) SoloistHearsLossy(quality string) string {
 	return Catalog.Format(msgs.locale, "soloistHearsLossy", map[string]any{"quality": quality})
 }
 
-// SoloistHearsNothing says "Play a song through Spotify Soloist to hear what it plays."
+// SoloistHearsNothing says "Play a song through Spotify Soloist to see its quality here."
 // in the language the app shows.
 //
 // The guide's Lossless step, while nothing plays through Spotify Soloist,
@@ -69664,7 +69704,7 @@ func SoloistHearsNothing() string {
 	return Catalog.Say("soloistHearsNothing", nil)
 }
 
-// SoloistHearsNothing says "Play a song through Spotify Soloist to hear what it plays."
+// SoloistHearsNothing says "Play a song through Spotify Soloist to see its quality here."
 // in the language of msgs.
 //
 // The guide's Lossless step, while nothing plays through Spotify Soloist,
@@ -69851,22 +69891,24 @@ func (msgs Messages) SoloistNotSigned() string {
 	return Catalog.Format(msgs.locale, "soloistNotSigned", nil)
 }
 
-// SoloistPairBack says "play them from YouTube Music"
+// SoloistPairBack says "play Spotify tracks from YouTube Music"
 // in the language the app shows.
 //
 // A button under a failed pairing in the guide: Spotify tracks then play In
 // MixMusic, from YouTube Music (playbackFromYouTube), as before Spotify
-// Soloist was chosen. Lowercase, as the settings' other buttons.
+// Soloist was chosen. A screen reader reads it alone: it names what it
+// does. Lowercase, as the settings' other buttons.
 func SoloistPairBack() string {
 	return Catalog.Say("soloistPairBack", nil)
 }
 
-// SoloistPairBack says "play them from YouTube Music"
+// SoloistPairBack says "play Spotify tracks from YouTube Music"
 // in the language of msgs.
 //
 // A button under a failed pairing in the guide: Spotify tracks then play In
 // MixMusic, from YouTube Music (playbackFromYouTube), as before Spotify
-// Soloist was chosen. Lowercase, as the settings' other buttons.
+// Soloist was chosen. A screen reader reads it alone: it names what it
+// does. Lowercase, as the settings' other buttons.
 func (msgs Messages) SoloistPairBack() string {
 	return Catalog.Format(msgs.locale, "soloistPairBack", nil)
 }
@@ -69931,6 +69973,28 @@ func (msgs Messages) SoloistPairDevices() string {
 	return Catalog.Format(msgs.locale, "soloistPairDevices", nil)
 }
 
+// SoloistPairEnded says "Spotify Soloist stopped before a Spotify app signed it in: connect again"
+// in the language the app shows.
+//
+// Under the pairing steps, once Spotify Soloist ended while it waited, as
+// it does when it can't sign in with the account a Spotify app gave it.
+// "connect" is the button soloistConnect. No final full stop, as the other
+// failures of the pairing.
+func SoloistPairEnded() string {
+	return Catalog.Say("soloistPairEnded", nil)
+}
+
+// SoloistPairEnded says "Spotify Soloist stopped before a Spotify app signed it in: connect again"
+// in the language of msgs.
+//
+// Under the pairing steps, once Spotify Soloist ended while it waited, as
+// it does when it can't sign in with the account a Spotify app gave it.
+// "connect" is the button soloistConnect. No final full stop, as the other
+// failures of the pairing.
+func (msgs Messages) SoloistPairEnded() string {
+	return Catalog.Format(msgs.locale, "soloistPairEnded", nil)
+}
+
 // SoloistPairFirst says "Spotify Soloist isn't signed in yet: sign it in once under Settings › Playback › Tools, from Spotify on a phone o…"
 // in the language the app shows.
 //
@@ -69993,7 +70057,7 @@ func (msgs Messages) SoloistPairOpen() string {
 	return Catalog.Format(msgs.locale, "soloistPairOpen", nil)
 }
 
-// SoloistPairSlow says "Nothing yet? Spotify there and this computer must be on the same network, and the router, a VPN and the firewall must…"
+// SoloistPairSlow says "Nothing yet? The phone or computer with Spotify and this one must be on the same network, and the router, a VPN or th…"
 // in the language the app shows.
 //
 // Shown in the guide's Pair step after a minute of waiting with no Spotify
@@ -70002,13 +70066,33 @@ func SoloistPairSlow() string {
 	return Catalog.Say("soloistPairSlow", nil)
 }
 
-// SoloistPairSlow says "Nothing yet? Spotify there and this computer must be on the same network, and the router, a VPN and the firewall must…"
+// SoloistPairSlow says "Nothing yet? The phone or computer with Spotify and this one must be on the same network, and the router, a VPN or th…"
 // in the language of msgs.
 //
 // Shown in the guide's Pair step after a minute of waiting with no Spotify
 // app signing Spotify Soloist in.
 func (msgs Messages) SoloistPairSlow() string {
 	return Catalog.Format(msgs.locale, "soloistPairSlow", nil)
+}
+
+// SoloistPairTimedOut says "No Spotify app chose MixMusic in 10 minutes"
+// in the language the app shows.
+//
+// Under the pairing steps, once the wait for a Spotify app to choose
+// MixMusic among its devices ran out. No final full stop, as the other
+// failures of the pairing.
+func SoloistPairTimedOut() string {
+	return Catalog.Say("soloistPairTimedOut", nil)
+}
+
+// SoloistPairTimedOut says "No Spotify app chose MixMusic in 10 minutes"
+// in the language of msgs.
+//
+// Under the pairing steps, once the wait for a Spotify app to choose
+// MixMusic among its devices ran out. No final full stop, as the other
+// failures of the pairing.
+func (msgs Messages) SoloistPairTimedOut() string {
+	return Catalog.Format(msgs.locale, "soloistPairTimedOut", nil)
 }
 
 // SoloistPairing says "Waiting for you to choose MixMusic in Spotify…"

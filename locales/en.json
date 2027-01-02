@@ -20334,6 +20334,10 @@
   "@soloistGuideAccounts": {
     "description": "The description of the Spotify Soloist row in Settings › Accounts, beside the button that opens the guide (soloistGuideOpen)."
   },
+  "soloistGuideChoose": "Spotify tracks play another way now: choose Soloist for them, to play through it once its steps are done.",
+  "@soloistGuideChoose": {
+    "description": "In the guide (soloistGuideTitle), above its steps, while Settings › Playback › Spotify tracks is set to another way than In MixMusic, through Spotify Soloist (playbackThroughSoloist)."
+  },
   "soloistGuideDone": "Done.",
   "@soloistGuideDone": {
     "description": "Under a step of the guide that is done."
@@ -20342,7 +20346,7 @@
   "@soloistGuideDownload": {
     "description": "The name of the guide's second step: MixMusic downloads Spotify Soloist from Spotify."
   },
-  "soloistGuideIntro": "Four steps have Spotify tracks play in MixMusic through Spotify Soloist, in lossless where Spotify offers it. Each stays done: leave the guide at any step and open it again to go on.",
+  "soloistGuideIntro": "Four steps have Spotify tracks play in MixMusic through Spotify Soloist, in lossless where Spotify offers it. A step stays done once done, so you can leave the guide at any step and go on later.",
   "@soloistGuideIntro": {
     "description": "The first line of the guide (soloistGuideTitle)."
   },
@@ -20380,6 +20384,10 @@
   "@soloistGuideTitle": {
     "description": "The title of the guide of four steps that has Spotify tracks play in MixMusic through Spotify Soloist, a dialog opened from Settings › Playback and Settings › Accounts."
   },
+  "soloistGuideUse": "play Spotify tracks through Soloist",
+  "@soloistGuideUse": {
+    "description": "A button beside soloistGuideChoose: Spotify tracks then play In MixMusic, through Spotify Soloist (playbackThroughSoloist). Lowercase, as the settings' other buttons."
+  },
   "soloistHearsLossless": "Spotify Soloist plays {quality}.",
   "@soloistHearsLossless": {
     "description": "The guide's Lossless step, as Spotify Soloist plays lossless: {quality} is what it reports, as \"Lossless, 24-bit\".",
@@ -20390,7 +20398,7 @@
       }
     }
   },
-  "soloistHearsLossy": "Spotify Soloist plays {quality}: Lossless isn't on for this device yet.",
+  "soloistHearsLossy": "Spotify Soloist plays {quality}, not lossless yet: choose Lossless for MixMusic as above, if your plan has it.",
   "@soloistHearsLossy": {
     "description": "The guide's Lossless step, as Spotify Soloist plays a lossy quality: {quality} is the one it reports, as \"High\".",
     "placeholders": {
@@ -20400,7 +20408,7 @@
       }
     }
   },
-  "soloistHearsNothing": "Play a song through Spotify Soloist to hear what it plays.",
+  "soloistHearsNothing": "Play a song through Spotify Soloist to see its quality here.",
   "@soloistHearsNothing": {
     "description": "The guide's Lossless step, while nothing plays through Spotify Soloist, or it hasn't told its quality yet."
   },
@@ -20465,9 +20473,9 @@
   "@soloistNotSigned": {
     "description": "Why Spotify Soloist couldn't be installed, after soloistFailed's colon."
   },
-  "soloistPairBack": "play them from YouTube Music",
+  "soloistPairBack": "play Spotify tracks from YouTube Music",
   "@soloistPairBack": {
-    "description": "A button under a failed pairing in the guide: Spotify tracks then play In MixMusic, from YouTube Music (playbackFromYouTube), as before Spotify Soloist was chosen. Lowercase, as the settings' other buttons."
+    "description": "A button under a failed pairing in the guide: Spotify tracks then play In MixMusic, from YouTube Music (playbackFromYouTube), as before Spotify Soloist was chosen. A screen reader reads it alone: it names what it does. Lowercase, as the settings' other buttons."
   },
   "soloistPairCancel": "cancel",
   "@soloistPairCancel": {
@@ -20481,6 +20489,10 @@
   "@soloistPairDevices": {
     "description": "The second step of signing Spotify Soloist in: the button of a Spotify app that lists the devices it can play on, drawn as a speaker with a phone."
   },
+  "soloistPairEnded": "Spotify Soloist stopped before a Spotify app signed it in: connect again",
+  "@soloistPairEnded": {
+    "description": "Under the pairing steps, once Spotify Soloist ended while it waited, as it does when it can't sign in with the account a Spotify app gave it. \"connect\" is the button soloistConnect. No final full stop, as the other failures of the pairing."
+  },
   "soloistPairFirst": "Spotify Soloist isn't signed in yet: sign it in once under Settings › Playback › Tools, from Spotify on a phone or computer on the same network",
   "@soloistPairFirst": {
     "description": "An error as a Spotify track was to play on Spotify Soloist, which nobody signed in yet: Soloist signs in when a Spotify app on the same network chooses it, named MixMusic, among its devices; Settings › Playback › Tools shows the steps. The track then plays from YouTube Music."
@@ -20493,9 +20505,13 @@
   "@soloistPairOpen": {
     "description": "The first step of signing Spotify Soloist in. 'connect' is the button beside it (soloistConnect): use the same word. 'There' is the phone or computer of the step before."
   },
-  "soloistPairSlow": "Nothing yet? Spotify there and this computer must be on the same network, and the router, a VPN and the firewall must let its devices find each other: a guest Wi-Fi often keeps them apart. Spotify's desktop app may find MixMusic first. Check the key too.",
+  "soloistPairSlow": "Nothing yet? The phone or computer with Spotify and this one must be on the same network, and the router, a VPN or the firewall must not stop devices on it from finding each other, as a guest Wi-Fi often does. Try Spotify's desktop app, check the key, or cancel and connect again.",
   "@soloistPairSlow": {
     "description": "Shown in the guide's Pair step after a minute of waiting with no Spotify app signing Spotify Soloist in."
+  },
+  "soloistPairTimedOut": "No Spotify app chose MixMusic in 10 minutes",
+  "@soloistPairTimedOut": {
+    "description": "Under the pairing steps, once the wait for a Spotify app to choose MixMusic among its devices ran out. No final full stop, as the other failures of the pairing."
   },
   "soloistPairing": "Waiting for you to choose MixMusic in Spotify…",
   "@soloistPairing": {

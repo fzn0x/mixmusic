@@ -119,7 +119,8 @@ func TestSpotifyLocksFollowSignIn(t *testing.T) {
 // TestSpotifyPodcastWebSession has a Spotify podcast's page, with a web
 // session, ask for a sign-in with a Client ID in Settings › Accounts, not
 // for a choice of Settings › Playback, whichever is chosen: none plays its
-// episodes (#1516). With a Client ID and In MixMusic, it asks nothing.
+// episodes (#1516). With a Client ID and In MixMusic, it asks nothing, nor
+// through Spotify Soloist, which plays them with a web session too.
 func TestSpotifyPodcastWebSession(t *testing.T) {
 	sp := media.Podcast{ID: "sp:s1", Source: media.SourceSpotify, Title: "The Daily Thing", Authors: []media.Ref{},
 		Episodes: []media.Track{{ID: "sp:e1", Source: media.SourceSpotify, Title: "Monday", Episode: &media.Episode{Released: "2026-11"}}}}
@@ -150,6 +151,19 @@ func TestSpotifyPodcastWebSession(t *testing.T) {
 	show(s, tt, podcastPath("sp:s1"))
 	if showsText(tt.Texts(), "Client ID") || showsText(tt.Texts(), "Settings ›") {
 		t.Errorf("with a Client ID, the page shows %q", tt.Texts())
+	}
+	// Spotify Soloist, signed in on its own, plays them with a web session.
+	if !app.SoloistRunsHere() {
+		return
+	}
+	s = newTestShell(t)
+	s.setPref(func(st *settings.Settings) { st.SpotifyOn, st.SpotifyPlayback = true, settings.SpotifyPlaybackSoloist })
+	signedInAs(s, app.SpotifyAccount{SignedIn: true, WebSession: true})
+	s.loads["podcast:sp:s1"] = &loaded[media.Podcast]{done: true, value: sp}
+	tt = testerOf(t, s, 1280, 1000)
+	show(s, tt, podcastPath("sp:s1"))
+	if showsText(tt.Texts(), "Client ID") || showsText(tt.Texts(), "Settings ›") {
+		t.Errorf("through Spotify Soloist, the page shows %q", tt.Texts())
 	}
 }
 

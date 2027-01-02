@@ -16,6 +16,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -172,12 +173,12 @@ func (s *shell) podcastPage(id string) {
 			if p.Source == media.SourceSpotify {
 				// A web session that can't stream plays them with no choice of
 				// Settings › Playback: a sign-in with a Client ID does (#1516).
-				// Spotify Soloist plays them whatever the session.
+				// Spotify Soloist, signed in on its own, plays them whatever the
+				// session.
 				words, path := "", ""
-				if sp := s.accounts().Spotify; s.svc.Catalog.SpotifyEpisodesPlay() {
-				} else if sp.WebSession && !sp.Streaming {
+				if sp := s.accounts().Spotify; sp.WebSession && !sp.Streaming && s.spotifyPlays() != settings.SpotifyPlaybackSoloist {
 					words, path = locales.PodcastsSpotifyWebSession(mark(0, locales.PodcastsSettingsAccounts())), "/settings/accounts"
-				} else {
+				} else if !s.svc.Catalog.SpotifyEpisodesPlay() {
 					words, path = locales.PodcastsSpotifyOnly(mark(0, locales.PodcastsSettingsPlayback())), "/settings/playback"
 				}
 				if words != "" {

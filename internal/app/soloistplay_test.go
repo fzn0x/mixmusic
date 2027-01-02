@@ -452,6 +452,36 @@ func TestSoloistStopWhileStarting(t *testing.T) {
 	}
 }
 
+// TestSoloistStopAsItStarts lets go of Soloist as a track it was told to play
+// still starts there: the track is overtaken at once, and Soloist pauses
+// after its play, which would start it with nobody to pause it.
+func TestSoloistStopAsItStarts(t *testing.T) {
+	a := fileApp(t, "")
+	f := soloisttest.New(t, []string{soloisttest.SignedIn}, func(cmd map[string]any) []string {
+		return []string{soloisttest.Result(cmd["command"].(string))} // it takes the play, and starts later
+	})
+	d := soloistOf(t, a, f)
+	played := make(chan error, 1)
+	go func() { played <- d.Play(context.Background(), soloistTrack, 0) }()
+	deadline := time.Now().Add(5 * time.Second)
+	for !slices.Contains(f.Names(), "play") && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	done := a.soloistPlay.Stop()
+	select {
+	case err := <-played:
+		if !errors.Is(err, errSoloistOvertaken) {
+			t.Errorf("the track: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("the track still starts")
+	}
+	<-done
+	if got := f.Names(); !slices.Equal(got, []string{"set_volume", "play", "pause"}) {
+		t.Errorf("it was sent %q", got)
+	}
+}
+
 // TestSoloistUnpairedAtOnce tells at once that a track doesn't play on a
 // Soloist that ran long without an account: nobody chose it in a Spotify app.
 func TestSoloistUnpairedAtOnce(t *testing.T) {

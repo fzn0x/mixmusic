@@ -77,8 +77,10 @@ type soloistPlay struct {
 	used     time.Time
 	starting int
 	// plays counts the tracks Soloist was told to play: one a later play, or
-	// Stop, overtook leaves Soloist alone.
+	// Stop, overtook leaves Soloist alone. over closes as the next overtakes
+	// the last.
 	plays int
+	over  chan struct{}
 	// playing is the ID of the track it was last told to play, and started,
 	// and uri what Soloist told it plays it by: Spotify may play its copy for
 	// the listener's country. wentOn tells that Soloist went on by itself
@@ -201,12 +203,28 @@ func (s *soloistPlay) starts() (done func()) {
 }
 
 // play counts a track the player starts on Soloist, which overtakes the one
-// before, and returns its number.
-func (s *soloistPlay) play() int {
+// before, and returns its number, and what closes as it is overtaken.
+func (s *soloistPlay) play() (int, <-chan struct{}) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.overtake()
+	return s.plays, s.over
+}
+
+// overtake has the track that plays last overtaken. s.mu is held.
+func (s *soloistPlay) overtake() {
 	s.plays++
-	return s.plays
+	if s.over != nil {
+		close(s.over)
+	}
+	s.over = make(chan struct{})
+}
+
+// startingNow counts the tracks starting on Soloist.
+func (s *soloistPlay) startingNow() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.starting
 }
 
 // overtaken tells whether the track the player started as play was
@@ -328,12 +346,13 @@ func (s *soloistPlay) started(c *soloist.Client, play int, id, uri string) error
 
 // Stop lets go of Soloist, as Spotify tracks no longer play on it: it pauses,
 // as Spotify would resume on it what it played, and ends once nothing else
-// uses it (soloist.Manager). A track starting there meanwhile is overtaken.
-// done closes once it paused, or gave up: the settings don't wait for it.
+// uses it (soloist.Manager). A track starting there meanwhile is overtaken,
+// and Soloist pauses once it gave up, as it may have sent its play. done
+// closes once it paused, or gave up: the settings don't wait for it.
 func (s *soloistPlay) Stop() (done <-chan struct{}) {
 	s.mu.Lock()
 	s.left++
-	s.plays++
+	s.overtake()
 	c, use := s.client, s.use
 	s.client, s.use = nil, nil
 	s.playing, s.uri, s.wentOn = "", "", false
@@ -345,11 +364,12 @@ func (s *soloistPlay) Stop() (done <-chan struct{}) {
 	}
 	go func() {
 		defer close(paused)
-		if sounds(c.State()) {
-			ctx, cancel := context.WithTimeout(context.Background(), soloistPauses)
-			_ = c.Command(ctx, "pause", nil)
-			cancel()
+		for give := time.Now().Add(soloistPauses); s.startingNow() > 0 && time.Now().Before(give); {
+			time.Sleep(20 * time.Millisecond)
 		}
+		ctx, cancel := context.WithTimeout(context.Background(), soloistPauses)
+		_ = c.Command(ctx, "pause", nil)
+		cancel()
 		c.Close()
 		if use != nil {
 			use.Release()
@@ -499,14 +519,14 @@ type soloistDevice struct{ s *soloistPlay }
 // track, or Stop, overtakes it: it then leaves Soloist alone.
 func (d soloistDevice) Play(ctx context.Context, t media.Track, at time.Duration) error {
 	d.s.asked(t.ID)
-	play := d.s.play()
+	play, over := d.s.play()
 	defer d.s.starts()()
 	for {
 		c, err := d.s.connected(ctx)
 		if err != nil {
 			return err
 		}
-		err = d.playOn(ctx, c, play, t, at)
+		err = d.playOn(ctx, c, play, over, t, at)
 		switch {
 		case err == nil:
 			return nil
@@ -519,8 +539,8 @@ func (d soloistDevice) Play(ctx context.Context, t media.Track, at time.Duration
 }
 
 // playOn plays t, the player's play, on Soloist through c from at, and
-// returns once it moves.
-func (d soloistDevice) playOn(ctx context.Context, c *soloist.Client, play int, t media.Track, at time.Duration) error {
+// returns once it moves, or as it is overtaken (over).
+func (d soloistDevice) playOn(ctx context.Context, c *soloist.Client, play int, over <-chan struct{}, t media.Track, at time.Duration) error {
 	if !d.s.signedIn(ctx, c) {
 		return unpaired()
 	}
@@ -555,6 +575,8 @@ func (d soloistDevice) playOn(ctx context.Context, c *soloist.Client, play int, 
 			changed = c.Changed()
 		case <-c.Done():
 			return stopped()
+		case <-over:
+			return errSoloistOvertaken
 		case <-wait.Done():
 			if ctx.Err() != nil {
 				return ctx.Err()

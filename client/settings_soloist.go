@@ -116,8 +116,16 @@ func (s *shell) soloistAccount(st app.SoloistStatus) {
 				}
 			})
 		}, func() {
+			// One button, of one key, for the focus to stay on it. Its stop is
+			// the wait's it was made for: the wait may end before the next
+			// frame makes it again.
 			if p.busy {
-				s.button("soloist-pair-cancel", locales.SoloistPairCancel(), false).OnClick(func() { p.stop() })
+				stop := p.stop
+				s.button("soloist-pair", locales.SoloistPairCancel(), false).OnClick(func() {
+					if stop != nil {
+						stop()
+					}
+				})
 				return
 			}
 			s.button("soloist-pair", locales.SoloistConnect(), false).OnClick(s.pairSoloist)

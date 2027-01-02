@@ -33,6 +33,8 @@ func TestKindsOfMoreFormats(t *testing.T) {
 		{"alac", fixture(t, "../../alac/testdata/stereo-16.m4a"), MP4, nil},
 		{"aiff", []byte("FORM\x00\x00\x00\x04AIFF"), "", ErrUnsupported},
 		{"aifc", []byte("FORM\x00\x00\x00\x04AIFC"), "", ErrUnsupported},
+		{"ape", fixture(t, "../../ape/testdata/stereo-16.ape"), "", ErrUnsupported},
+		{"ape after ID3", append(id3Tag4(textFrame4("TIT2", "x")), fixture(t, "../../ape/testdata/stereo-16.ape")...), "", ErrUnsupported},
 		{"mka", fixture(t, "../../webm/testdata/stereo-cues-front.webm"), "", ErrUnsupported},
 	} {
 		got, err := KindOf(bytes.NewReader(c.data))

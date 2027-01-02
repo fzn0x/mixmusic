@@ -3,7 +3,8 @@
 // genre, ISRC, lyrics and cover a file tells of itself, and how loud its
 // audio is, as its ReplayGain or R128 tags tell (gain.go). It reads ID3v2
 // and ID3v1 tags, as MP3 and .aac files have them, and WAV and AIFF files
-// in a chunk, an MP3 file's APEv2 tag, the items of an MP4 file's ilst,
+// in a chunk, the APEv2 tag of Monkey's Audio files, and how loud that of
+// an MP3 file tells it is, the items of an MP4 file's ilst,
 // Vorbis comments and pictures, as FLAC, Opus and Vorbis files have them,
 // the INFO list of a WAV file, the NAME and AUTH chunks of an AIFF file,
 // and the Tags of a Matroska or WebM file.
@@ -89,8 +90,8 @@ type Picture struct {
 
 // Read reads the tags of a file, of the kind its first bytes tell: ID3v2
 // at its start, as MP3 and .aac files and some FLAC files have, MP4,
-// FLAC, Ogg, WAV, AIFF or Matroska, and ID3v1 at its end. Its errors are
-// those of r, or ErrUnknown.
+// FLAC, Monkey's Audio, Ogg, WAV, AIFF or Matroska, and ID3v1 at its end.
+// Its errors are those of r, or ErrUnknown.
 func Read(r io.ReadSeeker) (Tags, error) {
 	size, err := r.Seek(0, io.SeekEnd)
 	if err != nil {
@@ -119,6 +120,10 @@ func Read(r io.ReadSeeker) (Tags, error) {
 	switch {
 	case n >= 4 && string(head[:4]) == "fLaC":
 		err = f.flac(at+4, &t)
+	case n >= 4 && (string(head[:4]) == "MAC " || string(head[:4]) == "MACF"):
+		// Its own tag goes before what an ID3 tag before it told.
+		t = Tags{}
+		err = f.monkeys(&t, known)
 	case n >= 4 && string(head[:4]) == "OggS":
 		err = f.ogg(&t)
 	case n >= 12 && string(head[:4]) == "RIFF" && string(head[8:12]) == "WAVE":

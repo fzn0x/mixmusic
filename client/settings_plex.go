@@ -18,11 +18,13 @@ import (
 
 // plexSignIn is a sign-in with Plex under way: the code shown, which its
 // signal tells the dialog, "" for none, the end of its wait, and the
-// servers of the account to pick from.
+// servers of the account to pick from; refocus has sign in with Plex take
+// the focus back once its dialog closed, with the form still shown.
 type plexSignIn struct {
 	code    *ui.Signal[string]
 	cancel  context.CancelFunc
 	servers []app.PlexServer
+	refocus bool
 }
 
 // plexCode is the code of the sign-in with Plex shown, "" for none.
@@ -55,8 +57,10 @@ func (s *shell) startPlex(address string) {
 			s.plexCode().Set("")
 			switch {
 			case err != nil:
+				s.plex.refocus = true
 			case len(picks) > 0:
 				s.plex.servers = picks
+				s.plex.refocus = true
 				s.touch()
 			default:
 				s.tell(notice(locales.ServerSettingsSignedIn(status.Server.Name)))
@@ -103,9 +107,18 @@ func (s *shell) plexPicker() {
 	if len(s.plex.servers) == 0 {
 		return
 	}
+	// Each by its name, and of two of one name, as a server installed
+	// anew that plex.tv still lists, by the start of its ID too.
 	names := make([]string, len(s.plex.servers))
+	seen := map[string]int{}
+	for _, p := range s.plex.servers {
+		seen[p.Name]++
+	}
 	for i, p := range s.plex.servers {
 		names[i] = p.Name
+		if seen[p.Name] > 1 {
+			names[i] = p.Name + " · " + p.ID[:min(6, len(p.ID))]
+		}
 	}
 	chosen := ui.NewSignal(names[0])
 	s.row(locales.ServerSettingsPlexPick(), locales.ServerSettingsPlexPickHint(), func() {
@@ -113,9 +126,9 @@ func (s *shell) plexPicker() {
 			s.selectOf(chosen, names).Key("server-plex-pick").Style(s.lk.wideField(220)).Label(locales.ServerSettingsPlexPick())
 			s.button("server-plex-in", locales.ServerSettingsSignIn(), true).Disabled(func() bool { return s.signingIn != "" }).OnClick(func() {
 				id := ""
-				for _, p := range s.plex.servers {
-					if p.Name == chosen.Peek() {
-						id = p.ID
+				for i, name := range names {
+					if name == chosen.Peek() {
+						id = s.plex.servers[i].ID
 						break
 					}
 				}

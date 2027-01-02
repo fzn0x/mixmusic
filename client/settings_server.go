@@ -60,7 +60,9 @@ func (s *shell) serverAccount(sv app.ServerAccount) {
 			case "server":
 				signIn = locales.ServerSettingsSigningIn()
 			}
-			ui.Row().Style(style.Gap(8), style.Padding(12, 0)).Children(func() {
+			// The row wraps, as three buttons outgrow a phone's width in
+			// some languages.
+			ui.Row().Style(style.Gap(8), style.Wrap(true), style.Padding(12, 0)).Children(func() {
 				s.button("server-in", signIn, true).Disabled(func() bool {
 					return busy || strings.TrimSpace(addr.text.Get()) == "" || password.text.Get() == ""
 				}).OnClick(func() {
@@ -76,10 +78,19 @@ func (s *shell) serverAccount(sv app.ServerAccount) {
 						return err
 					})
 				})
-				// Plex signs in by a code, with the address or none.
-				s.button("server-plex", locales.ServerSettingsPlex(), false).Disabled(func() bool { return busy }).OnClick(func() {
-					s.startPlex(strings.TrimSpace(addr.text.Peek()))
+				// Plex signs in by a code, with the address or none. The
+				// button stays enabled while its sign-in runs, so that the
+				// focus comes back to it as its dialog closes: a press
+				// meanwhile does nothing.
+				plexIn := s.button("server-plex", locales.ServerSettingsPlex(), false).OnClick(func() {
+					if s.signingIn == "" {
+						s.startPlex(strings.TrimSpace(addr.text.Peek()))
+					}
 				})
+				if s.plex.refocus {
+					s.plex.refocus = false
+					s.focusOn(plexIn)
+				}
 				s.button("server-test", test, false).Disabled(func() bool { return busy || strings.TrimSpace(addr.text.Get()) == "" }).OnClick(func() {
 					a, u, p := strings.TrimSpace(addr.text.Peek()), strings.TrimSpace(user.text.Peek()), password.text.Peek()
 					s.account("server-test", "", func(ctx context.Context) error {

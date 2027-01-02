@@ -40,7 +40,12 @@
         let supported = null;
         /**
          * canPlay tells whether the webview decrypts Spotify's audio: with
-         * Widevine or PlayReady in WebView2, with FairPlay in macOS's.
+         * Widevine or PlayReady in WebView2, with FairPlay in macOS's. It
+         * asks whether a key system is there, and makes no keys: keys made
+         * here would start a decryption module for this page, which stays,
+         * besides the one Spotify's player starts in its own frame (#1952).
+         * A module granted here that then fails to start is for the player
+         * to tell: its initialization_error is a "drm" problem too.
          */
         const canPlay = () =>
           (supported ??= (async () => {
@@ -48,7 +53,7 @@
             const config = [{ initDataTypes: ["cenc"], audioCapabilities: [{ contentType: 'audio/mp4; codecs="mp4a.40.2"' }] }];
             for (const system of ["com.widevine.alpha", "com.microsoft.playready.recommendation", "com.microsoft.playready", "com.apple.fps"]) {
               try {
-                await (await navigator.requestMediaKeySystemAccess(system, config)).createMediaKeys();
+                await navigator.requestMediaKeySystemAccess(system, config);
                 return true;
               } catch {
                 // The next one, then.

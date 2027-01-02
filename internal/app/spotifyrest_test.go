@@ -154,8 +154,9 @@ func TestHerePageRestsWhilePlayingNothing(t *testing.T) {
 	if page.left != 1 || page.suspends != 1 {
 		t.Fatalf("asleep, the player left the devices %d times and the page was suspended %d times, want 1 and 1", page.left, page.suspends)
 	}
-	if got := c.due(); got != 0 {
-		t.Fatalf("a sleeping page has a rest due after %v", got)
+	// Asleep, its window closes later (#1952), unless a track comes.
+	if got := c.due(); got != hereCloseAfter {
+		t.Fatalf("a sleeping page's window closes after %v, want %v", got, hereCloseAfter)
 	}
 	if r.use(page, useCommand) {
 		t.Error("a command found the sleeping page there to use")
@@ -236,6 +237,37 @@ func TestHerePageUsedMeanwhile(t *testing.T) {
 	r.use(page, useStir)
 	if page.target() != mygo.MemoryNormal || page.resumes != 0 {
 		t.Fatalf("a stir: target %v, resumed %d; want normal, 0", page.target(), page.resumes)
+	}
+}
+
+// TestHerePageAskedAfterALateRest: a Spotify track paused keeps the page
+// awake, the player asking it each second what it plays; where the rest
+// came first, as the computer woke from sleep, the ask gives the page its
+// memory back and puts its rest off. Asleep, the page has no player to ask.
+func TestHerePageAskedAfterALateRest(t *testing.T) {
+	r, c := newRest(t)
+	page := &restFake{}
+	r.use(page, usePlay)
+	c.fire(t)
+	if page.target() != mygo.MemoryLow {
+		t.Fatal("the late rest didn't lower the memory")
+	}
+	if !r.use(page, useAsk) {
+		t.Fatal("an ask found no page with its memory lowered")
+	}
+	if page.target() != mygo.MemoryNormal {
+		t.Error("an ask left the page's memory low")
+	}
+	if got := c.due(); got != hereLowAfter {
+		t.Errorf("after an ask, the next rest is due after %v, want %v", got, hereLowAfter)
+	}
+	c.fire(t)
+	c.fire(t)
+	if !page.asleep {
+		t.Fatal("the page didn't sleep")
+	}
+	if r.use(page, useAsk) || page.resumes != 0 {
+		t.Errorf("an ask found the page asleep, resumed %d times", page.resumes)
 	}
 }
 
@@ -388,5 +420,62 @@ func TestHerePageRestsOnlyOnWindows(t *testing.T) {
 	}
 	if c.due() != 0 {
 		t.Fatal("a rest is due where pages don't rest")
+	}
+}
+
+// TestHerePageWindowCloses closes the window of a page asleep for
+// hereCloseAfter, with all its WebView2 (#1952); a play meanwhile keeps it,
+// and a page that never fell asleep isn't closed.
+func TestHerePageWindowCloses(t *testing.T) {
+	r, c := newRest(t)
+	closed := make(chan struct{}, 4)
+	r.closes(func(uint64) { closed <- struct{}{} })
+	page := &restFake{}
+	r.use(page, usePlay)
+	c.fire(t) // its memory lowered
+	c.fire(t) // asleep
+	if got := c.fire(t); got != hereCloseAfter {
+		t.Fatalf("the close was due after %v, want %v", got, hereCloseAfter)
+	}
+	select {
+	case <-closed:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the window of the page asleep didn't close")
+	}
+	if got := c.due(); got != 0 {
+		t.Errorf("a rest is due after %v once the window closed", got)
+	}
+
+	// A play before the close keeps the window, and rests its page anew:
+	// the close due from before it is dropped.
+	r2, c2 := newRest(t)
+	r2.closes(func(uint64) { closed <- struct{}{} })
+	page2 := &restFake{}
+	r2.use(page2, usePlay)
+	c2.fire(t)
+	c2.fire(t)
+	stale := c2.f
+	r2.use(page2, usePlay)
+	stale()
+	if page2.target() != mygo.MemoryNormal {
+		t.Error("the close due from before a play rested the page")
+	}
+	if got := c2.due(); got != hereLowAfter {
+		t.Fatalf("after a play, the next rest is due after %v, want %v", got, hereLowAfter)
+	}
+	// A page that can't sleep stays, its window too.
+	r3, c3 := newRest(t)
+	r3.closes(func(uint64) { closed <- struct{}{} })
+	page3 := &restFake{suspendErr: errors.ErrUnsupported}
+	r3.use(page3, usePlay)
+	c3.fire(t)
+	c3.fire(t)
+	if got := c3.due(); got != 0 {
+		t.Errorf("a page that can't sleep has a rest due after %v", got)
+	}
+	select {
+	case <-closed:
+		t.Error("a window closed that it shouldn't")
+	case <-time.After(100 * time.Millisecond):
 	}
 }

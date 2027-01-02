@@ -34,11 +34,14 @@ func spotifyPage(t *testing.T, secure bool, granted []string) *sobek.Runtime {
 	if _, err := vm.RunString(`
 		var window = globalThis;
 		var asked = [];
+		var keys = 0;
 		var navigator = granted === null ? {} : {
 			requestMediaKeySystemAccess(system) {
 				asked.push(system);
 				return granted.includes(system)
-					? Promise.resolve({ createMediaKeys: () => Promise.resolve({}) })
+					// Keys made would start a decryption module for this
+					// page (#1952): the page asks, and makes none.
+					? Promise.resolve({ createMediaKeys: () => (keys++, Promise.reject(new Error("keys made"))) })
 					: Promise.reject(new Error("NotSupportedError"));
 			},
 		};`); err != nil {
@@ -74,6 +77,9 @@ func TestSpotifyPageDecryptsWithFairPlay(t *testing.T) {
 		}
 		if got := vm.Get("supported").Export(); got != c.want {
 			t.Errorf("%s: mm.supported() = %v, want %v (asked %v)", c.name, got, c.want, vm.Get("asked").Export())
+		}
+		if n := vm.Get("keys").ToInteger(); n != 0 {
+			t.Errorf("%s: the page made keys %d times", c.name, n)
 		}
 	}
 	// Widevine first, as before: WebView2 asks for nothing it didn't.

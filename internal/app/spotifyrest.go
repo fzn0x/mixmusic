@@ -14,7 +14,7 @@ package app
 // puts a tab to sleep: a suspended page couldn't answer Spotify. The next
 // Spotify track wakes it, and its player connects again as it plays. A
 // suspended page leaves WebView2's other processes running, its decryption
-// module's among them, about 70 MB: half an hour after the last use, the
+// module's among them, up to 70 MB: half an hour after the last use, the
 // window closes, and the next Spotify track opens it again, which takes a
 // few seconds more (#1952).
 

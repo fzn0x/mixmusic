@@ -38,11 +38,17 @@ type soloistPairing struct {
 	stop   context.CancelFunc
 	n      int
 	failed string
+	// at is when the wait began.
+	at time.Time
 }
 
 // soloistPairWait is how long MixMusic waits for a Spotify app to sign
 // Soloist in.
 const soloistPairWait = 10 * time.Minute
+
+// soloistPairTwice is how soon after connect a press of the same button is
+// the second of a double click, which cancels nothing: a variable for tests.
+var soloistPairTwice = 500 * time.Millisecond
 
 // installSoloist, removeSoloist, soloistStatus and pairSoloist are the app's:
 // variables for tests.
@@ -120,9 +126,9 @@ func (s *shell) soloistAccount(st app.SoloistStatus) {
 			// the wait's it was made for: the wait may end before the next
 			// frame makes it again.
 			if p.busy {
-				stop := p.stop
+				stop, at := p.stop, p.at
 				s.button("soloist-pair", locales.SoloistPairCancel(), false).OnClick(func() {
-					if stop != nil {
+					if stop != nil && time.Since(at) >= soloistPairTwice {
 						stop()
 					}
 				})
@@ -142,7 +148,7 @@ func (s *shell) pairSoloist() {
 	}
 	ctx, stop := context.WithTimeout(context.Background(), soloistPairWait)
 	n := p.n + 1
-	*p = soloistPairing{busy: true, stop: stop, n: n}
+	*p = soloistPairing{busy: true, stop: stop, n: n, at: time.Now()}
 	s.touch()
 	go func() {
 		err := pairSoloist(s, ctx)

@@ -299,6 +299,16 @@ func TestSoloistPairing(t *testing.T) {
 	if _, ok := tt.AccessByRole(ui.RoleStatus, locales.SoloistPairing()); !ok {
 		t.Error("the wait isn't told to screen readers")
 	}
+	// The second press of a double click cancels nothing, however slow the
+	// computer of the test is; a press after it does.
+	twice := soloistPairTwice
+	t.Cleanup(func() { soloistPairTwice = twice })
+	soloistPairTwice = time.Hour
+	clickRole(t, s, tt, ui.RoleButton, locales.SoloistPairCancel())
+	if !tt.HasText(locales.SoloistPairing()) {
+		t.Error("a double click cancelled the wait")
+	}
+	soloistPairTwice = 0
 	clickRole(t, s, tt, ui.RoleButton, locales.SoloistPairCancel())
 	until(t, s, tt, "the cancel", func() bool {
 		_, ok := tt.AccessByRole(ui.RoleButton, locales.SoloistConnect())

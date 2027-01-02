@@ -159,10 +159,11 @@ type queueLine struct {
 	kind int
 	uid  string
 	skip string
-	// radio is set for an entry a radio added, and tags counts the changes
-	// of the tags of its file.
-	radio bool
-	tags  int
+	// radio is set for an entry a radio added, suggested for one Smart
+	// Shuffle mixed in, and tags counts the changes of the tags of its
+	// file.
+	radio, suggested bool
+	tags             int
 	// gap leaves room under the entry: the last one played, and the one
 	// playing while more come.
 	gap bool
@@ -176,17 +177,17 @@ func queueLines(st player.State) []queueLine {
 	if at > 0 && at <= len(q) {
 		out = append(out, queueLine{kind: qlPlayedHead})
 		for i := 0; i < at; i++ {
-			out = append(out, queueLine{kind: qlPlayed, uid: q[i].UID, skip: q[i].Skip, radio: q[i].Radio, tags: q[i].Tags, gap: i == at-1})
+			out = append(out, queueLine{kind: qlPlayed, uid: q[i].UID, skip: q[i].Skip, radio: q[i].Radio, suggested: q[i].Suggested, tags: q[i].Tags, gap: i == at-1})
 		}
 	}
 	if cur, ok := st.Current(); ok {
-		out = append(out, queueLine{kind: qlNowHead}, queueLine{kind: qlCurrent, uid: cur.UID, radio: cur.Radio, tags: cur.Tags, gap: upcomingOf(st) > 0})
+		out = append(out, queueLine{kind: qlNowHead}, queueLine{kind: qlCurrent, uid: cur.UID, radio: cur.Radio, suggested: cur.Suggested, tags: cur.Tags, gap: upcomingOf(st) > 0})
 	}
 	if upcomingOf(st) == 0 {
 		return append(out, queueLine{kind: qlEmpty})
 	}
 	for i := at + 1; i < len(q); i++ {
-		out = append(out, queueLine{kind: qlUpcoming, uid: q[i].UID, skip: q[i].Skip, radio: q[i].Radio, tags: q[i].Tags})
+		out = append(out, queueLine{kind: qlUpcoming, uid: q[i].UID, skip: q[i].Skip, radio: q[i].Radio, suggested: q[i].Suggested, tags: q[i].Tags})
 	}
 	return out
 }
@@ -471,11 +472,15 @@ func (s *shell) queueRow(line ui.Element, it player.Item, kind int) {
 }
 
 // queueUnder is what the entry it says under its title: its artists, that a
-// radio added it, and why the queue passes over it, if it does.
+// radio added it or Smart Shuffle mixed it in, and why the queue passes
+// over it, if it does.
 func (s *shell) queueUnder(it player.Item, current bool) string {
 	line := names(it.Track.Artists)
-	if it.Radio {
+	switch {
+	case it.Radio:
 		line = locales.PanelRadioLine(line)
+	case it.Suggested:
+		line = locales.PanelSuggestedLine(line)
 	}
 	if gone := s.queueGone(it.Track); gone != "" {
 		return gone
@@ -1341,7 +1346,7 @@ func (s *shell) trackMenuOf(m *ui.Menu, t media.Track, queued int, suggested boo
 	one := []media.Track{t}
 	entry := s.entryAt(queued)
 	// Read now: More opens later, over a queue that may have changed.
-	autoplayed := queued >= 0 && queued < len(s.st.Queue) && s.st.Queue[queued].Radio
+	autoplayed := queued >= 0 && queued < len(s.st.Queue) && (s.st.Queue[queued].Radio || s.st.Queue[queued].Suggested)
 	var rest menuRest
 	switch {
 	case queued >= 0:

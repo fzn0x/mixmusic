@@ -14292,6 +14292,15 @@
       }
     }
   },
+  "panelSuggestedLine": "{line} · suggested",
+  "@panelSuggestedLine": {
+    "description": "Under a song in the queue that Smart Shuffle mixed in: its artists, then that it was suggested.",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
   "panelSuggestionHidden": "{title} is hidden from suggestions",
   "@panelSuggestionHidden": {
     "description": "The notice, with Undo, that shows after Hide from suggestions in the menu of a song. {title} is the song's title.",
@@ -14770,6 +14779,14 @@
     }
   },
   "playbackSignedInSpotify": "Signed in to Spotify",
+  "playbackSmartShuffle": "Smart Shuffle",
+  "@playbackSmartShuffle": {
+    "description": "The label of the switch in Settings › Playback › Sound, under Autoplay, that has a shuffled queue mix in suggested songs."
+  },
+  "playbackSmartShuffleDesc": "While Shuffle is on, adds a song like yours after every three of the queue's own, from the radios autoplay plays, marked as suggested. Turning Shuffle or this off takes out those that haven't played. Off at first.",
+  "@playbackSmartShuffleDesc": {
+    "description": "Under the switch Smart Shuffle in Settings › Playback › Sound: what it adds, where, and that it is off at first."
+  },
   "playbackSound": "Sound",
   "playbackSpotifyHere": "MixMusic plays them itself, at Spotify's own quality, and shows among your Spotify devices. Needs Spotify Premium, and no Spotify app.",
   "playbackSpotifyNoWebKit": "This computer's webview, WebKitGTK, can't play Spotify's protected audio, so MixMusic can't play Spotify itself.",

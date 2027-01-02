@@ -376,3 +376,28 @@ func TestGitDates(t *testing.T) {
 		t.Errorf("a shallow clone: %v, want it refused", err)
 	}
 }
+
+// TestDataEscapes writes a theme's name and author into themes.json with Go's
+// escapes of <, > and &: the Make a theme page prints the file as it is, in a
+// script, which no theme's name can end then (#1936).
+func TestDataEscapes(t *testing.T) {
+	var th theme
+	th.ID, th.Name, th.Author = "evil", "a</script><img src=x onerror=alert(1)>", "<!-- <script> & more"
+	path := filepath.Join(t.TempDir(), "themes.json")
+	if err := writeData(path, []theme{th}); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.ContainsAny(string(data), "<>&") {
+		t.Errorf("themes.json holds < > or & as they are: %s", data)
+	}
+	var back struct {
+		Themes []struct{ Name, Author string }
+	}
+	if err := json.Unmarshal(data, &back); err != nil || len(back.Themes) != 1 || back.Themes[0].Name != th.Name || back.Themes[0].Author != th.Author {
+		t.Errorf("read back %+v, %v", back, err)
+	}
+}

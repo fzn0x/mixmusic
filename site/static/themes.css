@@ -426,3 +426,4 @@
 .footer-langs a:hover { color: var(--primary); text-decoration: underline; }
 .footer-langs a[aria-current="page"] { color: var(--on-surface); font-weight: 700; }
 @media (max-width: 899.98px) { .footer-langs { grid-column: auto; } }
+.make-steps a[aria-disabled="true"] { color: var(--on-surface-variant); text-decoration: none; cursor: not-allowed; }

@@ -63,15 +63,17 @@ func TestThemeContrast(t *testing.T) {
 	}
 }
 
-// TestThemesTellOfThemselves has the registry tell what each theme does of
-// itself, its scheme too, and refuses a theme that tells a thing wrong.
+// TestThemesTellOfThemselves has the registry, as the tool writes it, tell
+// what each theme does of itself, its scheme too, and refuses a theme that
+// tells a thing wrong. The registry main has may not list a theme yet: the
+// Registry workflow writes it once the theme is merged.
 func TestThemesTellOfThemselves(t *testing.T) {
 	community := filepath.Join("..", "..", "community")
 	themes, err := collect(community, addons.KindTheme, nil, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
-	data, err := os.ReadFile(filepath.Join(community, "registry-2.json"))
+	data, err := json.MarshalIndent(addons.Registry{Version: 2, BaseURL: baseURL, Themes: themes}, "", "  ")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -234,22 +236,30 @@ func TestDate(t *testing.T) {
 	}
 }
 
-// TestListed tells a registry that lists the add-ons as they are, checked
-// out with Windows' line ends too, from one that lists them otherwise, or
-// isn't written yet, which -check tells of and passes.
-func TestListed(t *testing.T) {
+// TestChecked passes a registry that lists the add-ons as they are, checked
+// out with Windows' line ends too, and one that lists them otherwise, as a
+// pull request leaves it that adds a theme from the website, but not with
+// -exact, for one that writes it; a registry that is missing fails.
+func TestChecked(t *testing.T) {
 	data := []byte("{\n  \"version\": 2\n}\n")
 	for _, c := range []struct {
-		current string
-		want    bool
+		current     []byte
+		exact       bool
+		fails, same bool
 	}{
-		{"{\n  \"version\": 2\n}\n", true},
-		{"{\r\n  \"version\": 2\r\n}\r\n", true},
-		{"{\n  \"version\": 1\n}\n", false},
-		{"", false},
+		{current: data, same: true},
+		{current: data, exact: true, same: true},
+		{current: []byte("{\r\n  \"version\": 2\r\n}\r\n"), exact: true, same: true},
+		{current: []byte("{\n  \"version\": 1\n}\n")},
+		{current: []byte("{\n  \"version\": 1\n}\n"), exact: true, fails: true},
+		{current: nil, fails: true},
 	} {
-		if got := listed([]byte(c.current), data); got != c.want {
-			t.Errorf("listed(%q) = %v, want %v", c.current, got, c.want)
+		said, err := checked(c.current, data, c.exact)
+		switch {
+		case (err != nil) != c.fails:
+			t.Errorf("%q, exact %v: %q, %v", c.current, c.exact, said, err)
+		case err == nil && strings.HasPrefix(said, "as registry-2.json lists them") != c.same:
+			t.Errorf("%q, exact %v: says %q", c.current, c.exact, said)
 		}
 	}
 }

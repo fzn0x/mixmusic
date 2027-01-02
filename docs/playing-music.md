@@ -625,7 +625,7 @@ Some videos, podcasts and long ones more often than songs, carry several audio t
 
 When Spotify can't play a track the way you chose, MixMusic plays it from YouTube Music instead, and says why once. Spotify's [podcast episodes](podcasts.md) play only from Spotify, in every way but from YouTube Music.
 
-While Spotify plays a track, in MixMusic, through Spotify Soloist or on Spotify Connect, its sound is Spotify's: the equalizer, Even loudness, the speed and crossfade leave it as it is.
+While Spotify plays a track, in MixMusic, through Spotify Soloist or on Spotify Connect, its sound is Spotify's: the equalizer, the speed and crossfade leave it as it is, and Even loudness too but for Soloist. Soloist plays on the output device chosen, with Exclusive mode, and at Spotify's level of loudness nearest yours: see [Spotify Soloist's sound](spotify-playback.md#in-mixmusic-through-spotify-soloist).
 
 ## Audio quality
 

@@ -25,8 +25,10 @@ what to do when Spotify refuses the sign-in. For the code, read
 | Lossless | no | in the quality set for it in a Spotify app | yes, once it's on in the device's Spotify ([how](#lossless)) | no |
 | Needs Premium | yes | yes, and a Soloist key of your own | yes | no |
 | Systems | Windows and macOS | Windows on x86-64, macOS on Apple silicon, Linux | every system, with a device that has Spotify open | every system |
-| Equalizer, crossfade, speed, Even loudness | no | no | no | yes |
-| Visualizer | on Windows, and macOS 14.2 and later | no | on Windows, for the Spotify app on this computer | yes |
+| Equalizer, crossfade, speed | no | no | no | yes |
+| Even loudness | no | yes, at Spotify's level nearest yours | no | yes |
+| Output device, Exclusive mode | no | yes, but an ASIO driver, and on Linux with PipeWire only | no | yes |
+| Visualizer | on Windows, and macOS 14.2 and later | on Windows, and macOS 14.2 and later | on Windows, for the Spotify app on this computer | yes |
 | Cast, 5.1 | no | no | no | yes |
 | Podcast episodes | yes | yes | yes | no |
 | Default | on Windows and macOS | no | on Linux | no |
@@ -224,10 +226,28 @@ own audio. The choice shows only there.
   track from YouTube Music at once, and one that isn't signed in does once
   it had its moment to sign in again.
 - **The sound.** Soloist plays at your volume, on the same curve as
-  MixMusic's own, on the system's default device. The output device
-  chosen in Settings › Playback, the equalizer, crossfade, Even loudness,
-  speed and the visualizer don't reach it. Soloist takes one track at a
-  time, so a moment of silence comes between two Spotify tracks.
+  MixMusic's own, with Settings › Playback's sound where Soloist has it
+  (#1635):
+  - **The output device** chosen, by its ID: the endpoint's on Windows,
+    the device's UID on macOS, and on Linux PipeWire's node. Soloist plays
+    through PipeWire alone, so with PulseAudio, an ALSA device or an ASIO
+    driver it plays on the system's default device.
+  - **Exclusive mode**, on that device: Soloist takes it to itself, and a
+    lossless track reaches it at its own sample rate. While it's on,
+    Soloist ends as soon as MixMusic lets go of it, so the device is free
+    for MixMusic's own player.
+  - **Even loudness**, at Spotify's own level nearest yours: Quiet (-19
+    LUFS) for -20, Normal (-14) for -14, and Loud (-11) for -11 and -7.
+    Off, or set aside by Exclusive mode, Soloist plays each track as loud
+    as it was made.
+
+  Soloist starts with them, so changing one starts it anew, and the track
+  goes on from the same place. The equalizer, crossfade and speed don't
+  reach it, and the settings say so. Soloist takes one track at a time, so
+  a moment of silence comes between two Spotify tracks.
+- **The visualizer** hears Soloist as it hears Spotify's player in
+  MixMusic: through Windows' process loopback, from build 20348, and
+  macOS's process tap, from 14.2. On Linux it draws nothing.
 
 ## On Spotify Connect
 

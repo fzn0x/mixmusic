@@ -64,7 +64,7 @@ func webSessionApp(t *testing.T, playsHere bool, mode settings.SpotifyPlayback) 
 	p := player.New(recordingServices{offlineServices{playerServices{a}}, &prepared}, stream, connectDevice{a}, player.Saved{})
 	stream.p.Store(p)
 	if playsHere {
-		p.SpotifyHere(hereDevice{&a.here}) // as goplayer.go gives it
+		p.SpotifyHere(hereDevice{&a.here}) // the page alone, of MixMusic's own device (spotifyown.go)
 	}
 	// The player writes the queue beside its goroutine, which Close doesn't
 	// wait for: Flush does, before the folder goes.

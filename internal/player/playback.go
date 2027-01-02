@@ -334,9 +334,12 @@ func (p *Player) settingsChanged(s settings.Settings, session bool) {
 			p.reflag()
 		}
 		if reload {
-			if cur, ok := p.s.Current(); ok && cur.Track.Source == media.SourceSpotify && p.s.Source != nil {
-				// It loads again, at the speed of the settings.
-				p.playAt(p.s.Index, p.s.Position, p.s.Playing)
+			// One still starting on a device loads again too: the device may
+			// no longer be the one to play it (#1629).
+			if cur, ok := p.s.Current(); ok && cur.Track.Source == media.SourceSpotify && (p.s.Source != nil || p.connect.starting) {
+				// It loads again, at the speed of the settings, to play if it
+				// played or was loading to.
+				p.playAt(p.s.Index, p.s.Position, p.s.Playing || p.s.Loading)
 				return
 			}
 		}

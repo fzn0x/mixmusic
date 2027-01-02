@@ -111,10 +111,11 @@ How MixMusic plays; [Playing music](playing-music.md) tells all of it.
 [How Spotify tracks play](playing-music.md#how-spotify-tracks-play):
 
 - **In MixMusic, from Spotify** (Premium, on Windows and macOS).
+- **[In MixMusic, through Spotify Soloist](spotify-playback.md#in-mixmusic-through-spotify-soloist)** (Premium and a Soloist key, on Windows on x86-64, macOS on Apple silicon and Linux). Until Soloist is installed with its key under Tools, a line says so.
 - **On Spotify Connect**, with the **Device** that plays them.
 - **In MixMusic, from YouTube Music**.
 
-Under them, how to hear Spotify in [lossless](spotify-playback.md#lossless), which On Spotify Connect alone plays. See [Spotify](spotify.md).
+Under them, but through Spotify Soloist, how to hear Spotify in [lossless](spotify-playback.md#lossless). See [Spotify](spotify.md).
 
 #### Audio quality
 
@@ -369,6 +370,7 @@ See [yt-dlp and the JavaScript runtime](how-it-works.md#yt-dlp-and-the-javascrip
 - **Own ffmpeg**, the path to one of yours.
 - **Spotify Soloist**, [Spotify's own player without a window](how-it-works.md#spotify-soloist), on the computers Spotify has one for: **install Spotify Soloist**, its version and the day it stops working, and **remove**. On phones and tablets, Tools holds this row alone, which says that Spotify has none for them.
 - **Soloist API key**, once Soloist is installed: the key it needs, which you make at Spotify, and **remove**.
+- **Spotify account**, once Soloist has its key: that a Spotify app signed it in, or the [three steps](spotify-playback.md#in-mixmusic-through-spotify-soloist) that do, once, with **connect**, which starts Soloist and waits for Spotify on your phone or another computer to choose MixMusic, and **cancel**.
 
 #### Network
 

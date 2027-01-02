@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -35,6 +36,24 @@ func TestSpotifyLosslessHint(t *testing.T) {
 		if !strings.Contains(hint, "Premium Platinum in the countries where Spotify sells Lite, Standard and Platinum plans") {
 			t.Errorf("%s: the hint doesn't tell the plan lossless needs: %q", mode, hint)
 		}
+	}
+	// Spotify Soloist plays it, where it runs: neither hint is of it.
+	if app.SoloistRunsHere() {
+		st := s.svc.Preferences.Get()
+		st.SpotifyPlayback = settings.SpotifyPlaybackSoloist
+		if _, err := s.svc.Preferences.Set(st); err != nil {
+			t.Fatal(err)
+		}
+		s.refresh()
+		show(s, tt, "/settings/playback")
+		if tt.HasText(spotifyLossless(settings.SpotifyPlaybackMatch)) || tt.HasText(spotifyLossless(settings.SpotifyPlaybackConnect)) {
+			t.Errorf("through Soloist, a lossless hint shows: %q", tt.Texts())
+		}
+		st.SpotifyPlayback = settings.SpotifyPlaybackMatch
+		if _, err := s.svc.Preferences.Set(st); err != nil {
+			t.Fatal(err)
+		}
+		s.refresh()
 	}
 	show(s, tt, "/settings?q=lossless")
 	until(t, s, tt, "the search", func() bool { return tt.HasText(spotifyLossless(settings.SpotifyPlaybackMatch)) })

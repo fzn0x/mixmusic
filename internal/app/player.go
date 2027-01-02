@@ -103,10 +103,11 @@ func (p *Player) Prepare(ctx context.Context, track media.Track) (PlaybackSource
 		// way, On Spotify Connect neither, whose Web API refuses its token
 		// (#1514): it says so at once, rather than try Connect and fall
 		// back to YouTube Music, which has no recording of them (#1516).
-		if track.IsEpisode() && p.a.webSessionCantStream() {
+		// Soloist, signed in on its own, plays them whatever the session.
+		mode := soloistOr(p.a.settings.Get().SpotifyPlays())
+		if track.IsEpisode() && p.a.webSessionCantStream() && mode != settings.SpotifyPlaybackSoloist {
 			return PlaybackSource{}, errSpotifyEpisodeWebSession
 		}
-		mode := p.a.settings.Get().SpotifyPlays()
 		// Its songs play from YouTube Music at once, under On Spotify
 		// Connect too, rather than after Connect refuses it (#1518).
 		if fromSpotify(mode) && p.a.webSessionCantStream() {
@@ -115,7 +116,7 @@ func (p *Player) Prepare(ctx context.Context, track media.Track) (PlaybackSource
 			}
 			return p.PrepareStream(ctx, track)
 		}
-		if mode == settings.SpotifyPlaybackConnect || mode == settings.SpotifyPlaybackHere {
+		if mode == settings.SpotifyPlaybackConnect || mode == settings.SpotifyPlaybackHere || mode == settings.SpotifyPlaybackSoloist {
 			if p.a.offline() {
 				if p.a.playsOffline(track) {
 					return p.PrepareStream(ctx, track)
@@ -166,7 +167,9 @@ func (p *Player) PrepareStream(ctx context.Context, track media.Track) (Playback
 		}
 	}
 	if track.Source == media.SourceSpotify && track.IsEpisode() {
-		if p.a.webSessionCantStream() {
+		// Spotify Soloist plays them whatever the session: a Client ID
+		// wouldn't help one that failed there.
+		if p.a.webSessionCantStream() && soloistOr(p.a.settings.Get().SpotifyPlays()) != settings.SpotifyPlaybackSoloist {
 			return PlaybackSource{}, errSpotifyEpisodeWebSession
 		}
 		return PlaybackSource{}, errSpotifyEpisode

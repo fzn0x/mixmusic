@@ -220,5 +220,10 @@ func (a *App) updateSoloist() {
 	}
 }
 
-// stopSoloist ends Soloist as MixMusic quits, if any was started.
-func (a *App) stopSoloist() { a.soloistState().manager.Stop() }
+// stopSoloist ends Soloist as MixMusic quits, if any was started: paused
+// first, as Spotify resumes on a Soloist that starts what the account last
+// played there, and let go of, for no track to start it again.
+func (a *App) stopSoloist() {
+	<-a.soloistPlay.Stop()
+	a.soloistState().manager.Stop()
+}

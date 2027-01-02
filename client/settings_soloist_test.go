@@ -10,6 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/soloist"
 	"github.com/fzn0x/mixmusic/internal/tools"
 	"github.com/fzn0x/mixmusic/locales"
@@ -227,5 +228,104 @@ func TestSoloistNoBuild(t *testing.T) {
 		if _, ok := tt.AccessByRole(ui.RoleButton, locales.SoloistInstall()); ok || phone == tt.HasText("ffmpeg") {
 			t.Errorf("phone %v: %q", phone, tt.Texts())
 		}
+	}
+}
+
+// TestSoloistSpotifyChoice offers Spotify tracks through Spotify Soloist
+// where it runs, saves the choice, and tells, until Soloist is installed
+// with its key, that they play from YouTube Music (#1629).
+func TestSoloistSpotifyChoice(t *testing.T) {
+	if !app.SoloistRunsHere() {
+		t.Skip("Spotify has no Soloist for this system")
+	}
+	build := soloist.Status{Supported: true}
+	s, tt := soloistHere(t, &build, func(func(done, total int64)) error { return nil })
+	s.setPref(func(st *settings.Settings) { st.SpotifyOn, st.SpotifyPlayback = true, settings.SpotifyPlaybackMatch })
+	show(s, tt, "/settings/playback")
+	through := s.lk.words(locales.PlaybackThroughSoloist())
+	if !tt.HasText(locales.PlaybackThroughSoloistDesc()) || tt.HasText(locales.SoloistSetUpHint()) {
+		t.Fatalf("Settings › Playback: %q", tt.Texts())
+	}
+	clickRole(t, s, tt, ui.RoleRadio, through)
+	until(t, s, tt, "the choice saved", func() bool {
+		return s.svc.Preferences.Get().SpotifyPlayback == settings.SpotifyPlaybackSoloist
+	})
+	until(t, s, tt, "the hint to set it up", func() bool { return tt.HasText(locales.SoloistSetUpHint()) })
+	s.update(func() {
+		build = soloist.Status{Supported: true, Installed: true, Version: "2.1.1.14", Expires: time.Now().Add(80 * 24 * time.Hour)}
+	})
+	s.touch()
+	tt.Frame()
+	if key := soloistStatus(s).Key; tt.HasText(locales.SoloistSetUpHint()) == key {
+		t.Errorf("installed, with a key %v: %q", key, tt.Texts())
+	}
+}
+
+// TestSoloistPairing tells the steps that sign Soloist in from a Spotify app,
+// waits for the app as the listener connects, and stops as they cancel. Once
+// the app signed it in, the row tells so, without the steps.
+func TestSoloistPairing(t *testing.T) {
+	build := soloist.Status{Supported: true, Installed: true, Version: "2.1.1.14", Expires: time.Now().Add(80 * 24 * time.Hour)}
+	s, tt := soloistHere(t, &build, nil)
+	status := soloistStatus
+	soloistStatus = func(s *shell) app.SoloistStatus {
+		st := status(s)
+		st.Key, st.KeyHint = true, "cdef"
+		return st
+	}
+	answers := make(chan error)
+	was := pairSoloist
+	t.Cleanup(func() { pairSoloist = was })
+	pairSoloist = func(_ *shell, ctx context.Context) error {
+		select {
+		case err := <-answers:
+			return err
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+	s.touch()
+	tt.Frame()
+	for _, step := range []string{locales.SoloistPairIntro(), locales.SoloistPairOpen(), locales.SoloistPairDevices(), locales.SoloistPairChoose()} {
+		if !tt.HasText(step) {
+			t.Fatalf("no step %q: %q", step, tt.Texts())
+		}
+	}
+	if tt.HasText(locales.SoloistSignedIn()) {
+		t.Error("signed in before an app chose it")
+	}
+	clickRole(t, s, tt, ui.RoleButton, locales.SoloistConnect())
+	until(t, s, tt, "the wait", func() bool { return tt.HasText(locales.SoloistPairing()) })
+	if _, ok := tt.AccessByRole(ui.RoleStatus, locales.SoloistPairing()); !ok {
+		t.Error("the wait isn't told to screen readers")
+	}
+	// The second press of a double click cancels nothing, however slow the
+	// computer of the test is; a press after it does.
+	twice := soloistPairTwice
+	t.Cleanup(func() { soloistPairTwice = twice })
+	soloistPairTwice = time.Hour
+	clickRole(t, s, tt, ui.RoleButton, locales.SoloistPairCancel())
+	if !tt.HasText(locales.SoloistPairing()) {
+		t.Error("a double click cancelled the wait")
+	}
+	soloistPairTwice = 0
+	clickRole(t, s, tt, ui.RoleButton, locales.SoloistPairCancel())
+	until(t, s, tt, "the cancel", func() bool {
+		_, ok := tt.AccessByRole(ui.RoleButton, locales.SoloistConnect())
+		return ok && !tt.HasText(locales.SoloistPairing())
+	})
+
+	clickRole(t, s, tt, ui.RoleButton, locales.SoloistConnect())
+	until(t, s, tt, "the wait", func() bool { return tt.HasText(locales.SoloistPairing()) })
+	answers <- errors.New("Spotify Soloist didn't start on this computer")
+	until(t, s, tt, "the failure", func() bool { return tt.HasText("Spotify Soloist didn't start on this computer") })
+
+	clickRole(t, s, tt, ui.RoleButton, locales.SoloistConnect())
+	until(t, s, tt, "the wait", func() bool { return tt.HasText(locales.SoloistPairing()) })
+	s.update(func() { build.SignedIn = true })
+	answers <- nil
+	until(t, s, tt, "signed in", func() bool { return tt.HasText(locales.SoloistSignedIn()) })
+	if tt.HasText(locales.SoloistPairOpen()) || tt.HasText("Spotify Soloist didn't start on this computer") {
+		t.Errorf("signed in, the row says %q", tt.Texts())
 	}
 }

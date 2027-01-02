@@ -93,6 +93,9 @@ type state struct {
 	// that it found one that isn't here yet.
 	Checked time.Time `json:"checked,omitzero"`
 	Failed  bool      `json:"failed,omitempty"`
+	// SignedIn tells that a Spotify app signed Soloist in, as MixMusic last
+	// saw it (SawSignIn): Soloist keeps that sign-in in its data.
+	SignedIn bool `json:"signed_in,omitempty"`
 }
 
 // Manager installs Soloist and runs it.
@@ -126,6 +129,13 @@ type Manager struct {
 	proc *process
 	uses int
 	idle *time.Timer
+}
+
+// BuildHere tells whether Spotify has a build of Soloist for this computer, a
+// phone or a tablet if phone.
+func BuildHere(phone bool) bool {
+	_, err := (&Manager{Phone: phone}).archive()
+	return err == nil
 }
 
 // archive returns the name of Spotify's build for this system: ErrNoBuild on
@@ -210,6 +220,8 @@ type Status struct {
 	Version   string
 	Expires   time.Time
 	Expired   bool
+	// SignedIn tells that a Spotify app signed it in, as MixMusic last saw.
+	SignedIn bool
 }
 
 // Status returns what the settings tell of Soloist.
@@ -221,10 +233,22 @@ func (m *Manager) Status() (Status, error) {
 	defer m.mu.Unlock()
 	st, err := m.kept()
 	if err != nil || !st.Current.here() {
-		return Status{Supported: true}, err
+		return Status{Supported: true, SignedIn: st.SignedIn}, err
 	}
 	b := st.Current
-	return Status{Supported: true, Installed: true, Version: b.Version, Expires: b.Expires(), Expired: b.expired()}, nil
+	return Status{Supported: true, Installed: true, Version: b.Version, Expires: b.Expires(), Expired: b.expired(), SignedIn: st.SignedIn}, nil
+}
+
+// SawSignIn keeps whether a Spotify app signed Soloist in, as MixMusic saw
+// it, for the settings to tell, and tells whether that changed.
+func (m *Manager) SawSignIn(in bool) (changed bool, err error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	st, err := m.kept()
+	if err != nil || st.SignedIn == in {
+		return false, err
+	}
+	return true, m.change(func(st *state) { st.SignedIn = in })
 }
 
 // Remove stops Soloist, and a download of it, and removes its data, with its

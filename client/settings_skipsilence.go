@@ -4,6 +4,7 @@ import (
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -18,7 +19,8 @@ func init() { addSettings(speedRows, 50, (*shell).skipSilenceRow) }
 // plays them, as Even loudness says.
 func (s *shell) skipSilenceRow() {
 	desc := locales.SkipSilenceDesc()
-	if mode := s.spotifyPlays(); mode == settings.SpotifyPlaybackConnect || mode == settings.SpotifyPlaybackHere && spotifyPlaysHere {
+	if mode := s.spotifyPlays(); mode == settings.SpotifyPlaybackConnect || mode == settings.SpotifyPlaybackHere && spotifyPlaysHere ||
+		mode == settings.SpotifyPlaybackSoloist && app.SoloistRunsHere() {
 		desc = locales.SkipSilenceDescSpotify()
 	}
 	s.row(locales.SkipSilenceTitle(), desc, func() {

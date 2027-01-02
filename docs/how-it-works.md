@@ -59,10 +59,10 @@ When you play a YouTube Music track, this happens:
    the next one's stream; ten seconds in, it fetches its audio, so that
    it starts at once when its turn comes.
 
-A Spotify track plays one of three ways, which you choose in Settings ›
-Playback › Spotify tracks: in MixMusic through Spotify's own player, on a
-Spotify Connect device, or from its recording on YouTube Music through
-MixMusic's own engine. [How Spotify tracks play](spotify-playback.md)
+A Spotify track plays one of four ways, which you choose in Settings ›
+Playback › Spotify tracks: in MixMusic through Spotify's own player, in
+MixMusic through Spotify Soloist, on a Spotify Connect device, or from its
+recording on YouTube Music through MixMusic's own engine. [How Spotify tracks play](spotify-playback.md)
 compares them.
 
 ## YouTube Music
@@ -244,9 +244,10 @@ yt-dlp is found), while Settings › Playback › Tools still offers it.
 ### Spotify Soloist
 
 Soloist is Spotify's own player for computers, a program without a window.
-MixMusic gets it for you, and keeps it current. It doesn't play your
-Spotify tracks on it yet: [Spotify playback](spotify-playback.md) tells
-what plays them.
+MixMusic gets it for you, and keeps it current. Your Spotify tracks play on
+it once you choose
+[In MixMusic, through Spotify Soloist](spotify-playback.md#in-mixmusic-through-spotify-soloist)
+in Settings › Playback › Spotify tracks.
 
 - **You ask for it.** Nothing is downloaded until you press **install
   Spotify Soloist** in Settings › Playback › Tools. It then comes from

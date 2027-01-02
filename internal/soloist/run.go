@@ -55,6 +55,8 @@ type process struct {
 	// ran well, both under Manager.mu.
 	stopped  error
 	answered bool
+	// started is when it started.
+	started time.Time
 }
 
 // Session is a need of Soloist, which runs until the last one's Release.
@@ -104,8 +106,26 @@ func (m *Manager) Use(ctx context.Context) (_ *Session, err error) {
 	return &Session{Addr: p.addr, Ended: p.ended, m: m, p: p}, nil
 }
 
+// Started is when the session's Soloist started: one that just did signs in
+// again with the account it keeps, which takes a moment.
+func (s *Session) Started() time.Time { return s.p.started }
+
 // Release ends the need.
 func (s *Session) Release() { s.once.Do(s.m.release) }
+
+// Restart ends the session's Soloist, as it failed to play, whoever else
+// needs it, and returns once it ended: the next Use starts it anew. One that
+// took its place since stays. The session still ends with Release.
+func (s *Session) Restart() {
+	m := s.m
+	m.mu.Lock()
+	wait := func() {}
+	if m.proc == s.p {
+		wait = m.end(s.p)
+	}
+	m.mu.Unlock()
+	wait()
+}
 
 // Played tells that a track played: the build is a good one, which a crash
 // later doesn't change for the one before.
@@ -179,7 +199,11 @@ func (m *Manager) Forget() error {
 	m.starting.takeFrom(&m.starts)
 	defer m.starting.give()
 	m.stop()()
-	return patiently(func() error { return os.RemoveAll(m.data()) })
+	if err := patiently(func() error { return os.RemoveAll(m.data()) }); err != nil {
+		return err
+	}
+	_, err := m.SawSignIn(false)
+	return err
 }
 
 // start starts Soloist, and returns once it answers. m.starting is held.
@@ -327,7 +351,7 @@ func (m *Manager) startOnce(ctx context.Context, b Build, key string) (*process,
 	}
 
 	said := &lastWords{hide: key}
-	p := &process{build: b, ended: make(chan struct{})}
+	p := &process{build: b, ended: make(chan struct{}), started: time.Now()}
 	p.cmd = proc.Command(context.Background(), path,
 		"--device-name", m.Name, "--data-dir", m.data(), "--cache-dir", m.Cache,
 		"--cache-size", strconv.Itoa(cacheMB), "--ws", "127.0.0.1:0")

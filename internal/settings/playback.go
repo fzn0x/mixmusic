@@ -24,6 +24,11 @@ const (
 	// Web Playback SDK makes a Spotify Connect device of its own. It needs
 	// Spotify Premium, and no Spotify app.
 	SpotifyPlaybackHere SpotifyPlayback = "here"
+	// SpotifyPlaybackSoloist plays Spotify tracks in MixMusic through
+	// Spotify Soloist, Spotify's own player without a window, which MixMusic
+	// runs (#1629): on Linux too. It needs Spotify Premium, a Soloist key,
+	// and Soloist chosen once in a Spotify app, which signs it in.
+	SpotifyPlaybackSoloist SpotifyPlayback = "soloist"
 )
 
 // Quality chooses how many bits the streams of YouTube Music take.
@@ -383,7 +388,7 @@ func volumeOn(goos string, v float64) float64 {
 // that are missing or invalid.
 func (p Playback) clean(d Playback) Playback {
 	switch p.SpotifyPlayback {
-	case SpotifyPlaybackMatch, SpotifyPlaybackConnect, SpotifyPlaybackHere:
+	case SpotifyPlaybackMatch, SpotifyPlaybackConnect, SpotifyPlaybackHere, SpotifyPlaybackSoloist:
 	default:
 		p.SpotifyPlayback = d.SpotifyPlayback
 	}

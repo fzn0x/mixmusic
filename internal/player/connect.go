@@ -64,6 +64,15 @@ type aheadPlayer interface {
 	PlayAhead(ctx context.Context, track media.Track, position time.Duration, ahead []media.Track) error
 }
 
+// playAnswered, when set, runs once what a device answered a play was taken
+// in: tests wait for it.
+var playAnswered func()
+
+// aheadChooser is an aheadPlayer that may, for now, play one track at a
+// time, as MixMusic's own does on Spotify Soloist: the engine gives it no
+// tracks after the one it plays, nor waits at the end for it to go on.
+type aheadChooser interface{ PlaysAhead() bool }
+
 // settler is a device that tells how long its reports may still tell what
 // it did before a command: one at hand settles at once.
 type settler interface{ Settle() time.Duration }
@@ -158,6 +167,15 @@ type connectEngine struct {
 	sounds bool
 	// volume sends the device the volumes asked, in turn (setVolume).
 	volume volumeSends
+	// plays counts the tracks the device was told to play, and unwanted
+	// ends the wait of the last, once another is played or the engine
+	// stops: a device may then leave what it was still to do of it.
+	// starting tells that the last is still on its way, and overtook that
+	// one before it was left to it, which may have started all the same.
+	plays    int
+	unwanted context.CancelFunc
+	starting bool
+	overtook bool
 	// most is the loudest the device is set to, or 0 for any
 	// (Player.DeviceAtMost).
 	most float64
@@ -222,12 +240,17 @@ func (c *connectEngine) play(track media.Track, ahead []Item, position time.Dura
 	c.stop(false)
 	d := c.device
 	ap, ok := d.(aheadPlayer)
-	if !ok {
+	if ch, chooses := d.(aheadChooser); !ok || chooses && !ch.PlaysAhead() {
 		ahead = nil
 	}
 	token := c.p.loadToken
 	c.sounds = true
-	await(c.p, func(ctx context.Context) (struct{}, error) {
+	c.plays++
+	play := c.plays
+	ctx, unwanted := context.WithCancel(c.p.ctx)
+	c.unwanted = unwanted
+	c.starting = true
+	await(c.p, func(context.Context) (struct{}, error) {
 		if len(ahead) == 0 {
 			return struct{}{}, d.Play(ctx, track, position)
 		}
@@ -237,6 +260,32 @@ func (c *connectEngine) play(track media.Track, ahead []Item, position time.Dura
 		}
 		return struct{}{}, ap.PlayAhead(ctx, track, position, tracks)
 	}, func(_ struct{}, err error) {
+		unwanted()
+		if playAnswered != nil {
+			defer playAnswered()
+		}
+		// A track played after this one tells how that went. While it has
+		// the device, pausing or hushing this one would silence it; once the
+		// engine left the device, what this one may have started stops.
+		if play != c.plays {
+			switch {
+			case c.device == d && (c.starting || c.track != nil):
+				c.overtook = true
+			case err == nil:
+				c.send(d.Pause)
+			case c.own(d):
+				c.send(silencer(d))
+			}
+			return
+		}
+		c.starting = false
+		// The one it overtook may sound there, as Spotify took it before its
+		// wait ended: this one failing, nothing else stops it.
+		if err != nil && c.overtook && c.device == d && !c.own(d) {
+			c.sounds = false
+			c.send(d.Pause)
+		}
+		c.overtook = false
 		if err != nil && c.own(d) && c.device == d {
 			// MixMusic's own device may have taken the track all the same, as
 			// when Spotify took the play but its answer failed: what plays in
@@ -392,6 +441,11 @@ func (c *connectEngine) stop(pause bool) {
 		c.sounds = false
 		c.send(silencer(c.device))
 	}
+	if c.unwanted != nil {
+		c.unwanted()
+		c.unwanted = nil
+	}
+	c.starting = false
 	c.track = nil
 	c.ahead = nil
 	c.followed = nil

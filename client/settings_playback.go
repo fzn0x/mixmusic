@@ -56,6 +56,11 @@ func (s *shell) spotifyTrackSettings() {
 			{k.words(locales.PlaybackOnConnect()), locales.PlaybackOnConnectDesc(), false},
 			{k.words(locales.PlaybackFromYouTube()), locales.PlaybackFromYouTubeDesc(), false},
 		}
+		// Through Spotify Soloist, where Spotify has it (#1629).
+		if app.SoloistRunsHere() {
+			modes = slices.Insert(modes, 1, settings.SpotifyPlaybackSoloist)
+			choices = slices.Insert(choices, 1, choice{k.words(locales.PlaybackThroughSoloist()), locales.PlaybackThroughSoloistDesc(), false})
+		}
 		if onPhone {
 			// A phone plays Spotify in the Spotify app or on a Spotify Connect
 			// device (#899), never itself: a computer's reason, its webview,
@@ -68,7 +73,12 @@ func (s *shell) spotifyTrackSettings() {
 			s.save()
 			s.touch()
 		})
+		soloistReady := func() bool { st := soloistStatus(s); return st.Installed && st.Key }
 		switch {
+		case s.set.SpotifyPlayback == settings.SpotifyPlaybackSoloist && app.SoloistRunsHere() && !soloistReady():
+			s.found("", locales.SoloistSetUpHint(), func() {
+				s.hint(locales.SoloistSetUpHint())
+			})
 		case !signedIn:
 			s.found("", locales.PlaybackSignInSpotify(locales.SettingsTabAccounts()), func() {
 				s.linkedText(func() {
@@ -106,7 +116,8 @@ func (s *shell) spotifyTrackSettings() {
 			s.deviceRow()
 		}
 		// A web session plays no lossless audio: Spotify plays nothing to it.
-		if !sp.WebSession || sp.Streaming {
+		// Soloist plays it, with steps of its own (#1630).
+		if (!sp.WebSession || sp.Streaming) && s.set.SpotifyPlayback != settings.SpotifyPlaybackSoloist {
 			s.hint(spotifyLossless(s.set.SpotifyPlayback))
 		}
 	})

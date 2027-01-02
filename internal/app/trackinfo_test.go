@@ -256,6 +256,20 @@ func TestTrackInfoOfSpotify(t *testing.T) {
 	if info := infoOf(t, a, tr, &player.Source{Mode: player.ModeSpotify, Track: tr}); info.Plays != PlaysSpotify || !info.Playing {
 		t.Errorf("in MixMusic: %+v", info)
 	}
+	// Through Spotify Soloist, where it runs, before it plays.
+	if soloistRunsHere() {
+		st.SpotifyPlayback = settings.SpotifyPlaybackSoloist
+		if err := a.settings.Set(st); err != nil {
+			t.Fatal(err)
+		}
+		if info := infoOf(t, a, tr, nil); info.Plays != PlaysSpotify || info.Playing {
+			t.Errorf("through Soloist: %+v", info)
+		}
+		st.SpotifyPlayback = settings.SpotifyPlaybackConnect
+		if err := a.settings.Set(st); err != nil {
+			t.Fatal(err)
+		}
+	}
 	// Played from YouTube Music, as when no device answers.
 	rec := ytTrack("fffffffffff")
 	now := &player.Source{Mode: player.ModeStream, URL: streamURL("fffffffffff"), Track: rec}

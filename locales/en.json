@@ -14795,6 +14795,14 @@
   "@playbackSpotifyWebSessionHint": {
     "description": "Hint in Settings › Playback › Spotify tracks when signed in with a Spotify web session (sp_dc) and In MixMusic or On Spotify Connect is chosen, neither of which a web session can play; also the toast the player shows once a web session, as it signs in or as the first Spotify track plays from YouTube Music for that reason."
   },
+  "playbackThroughSoloist": "In MixMusic, through Spotify Soloist",
+  "@playbackThroughSoloist": {
+    "description": "A choice of Settings › Playback › How Spotify tracks play: they play on Spotify Soloist, Spotify's own player without a window, which MixMusic runs."
+  },
+  "playbackThroughSoloistDesc": "Spotify's own player without a window, which MixMusic runs, on Linux too. It needs Spotify Premium, Soloist installed with its key under Tools, and MixMusic chosen once among the devices of a Spotify app on this network.",
+  "@playbackThroughSoloistDesc": {
+    "description": "The description of the choice In MixMusic, through Spotify Soloist."
+  },
   "playbackWaitingBrowser": "waiting for the browser…",
   "playerAllDisliked": "You dislike every song here",
   "@playerAllDisliked": {
@@ -20265,6 +20273,18 @@
       }
     }
   },
+  "soloistAccount": "Spotify account",
+  "@soloistAccount": {
+    "description": "The title of the row of Settings › Playback › Tools that tells whether a Spotify app signed Spotify Soloist in, and how to sign it in."
+  },
+  "soloistConnect": "connect",
+  "@soloistConnect": {
+    "description": "A button under Spotify account: it starts Spotify Soloist and waits for a Spotify app to choose it, which signs it in. Lowercase, as the other buttons of the settings."
+  },
+  "soloistDidntStart": "Spotify Soloist didn't start the track",
+  "@soloistDidntStart": {
+    "description": "An error as a Spotify track was to play on Spotify Soloist, which didn't start it within 10 seconds; the track then plays from YouTube Music."
+  },
   "soloistExpired": "Version {version} stopped working on {date}. Install the newest from Spotify.",
   "@soloistExpired": {
     "description": "Under Spotify Soloist in Settings › Playback › Tools, once the version installed is past the 90 days each works for. version is as 2.1.1.14.",
@@ -20339,9 +20359,57 @@
   "@soloistNotSigned": {
     "description": "Why Spotify Soloist couldn't be installed, after soloistFailed's colon."
   },
+  "soloistPairCancel": "cancel",
+  "@soloistPairCancel": {
+    "description": "A button under Spotify account, while MixMusic waits for a Spotify app to choose Spotify Soloist: it stops waiting. Lowercase, as the other buttons of the settings."
+  },
+  "soloistPairChoose": "3. Choose MixMusic in the list. What Spotify moves here, MixMusic pauses.",
+  "@soloistPairChoose": {
+    "description": "The last step of signing Spotify Soloist in: MixMusic is the name Soloist shows among the devices. Choosing it, Spotify may move the song it plays there to this computer, which MixMusic pauses."
+  },
+  "soloistPairDevices": "2. Tap the devices button beside the song, a speaker with a phone.",
+  "@soloistPairDevices": {
+    "description": "The second step of signing Spotify Soloist in: the button of a Spotify app that lists the devices it can play on, drawn as a speaker with a phone."
+  },
+  "soloistPairFirst": "Spotify Soloist isn't signed in yet: sign it in once under Settings › Playback › Tools, from Spotify on a phone or computer on the same network",
+  "@soloistPairFirst": {
+    "description": "An error as a Spotify track was to play on Spotify Soloist, which nobody signed in yet: Soloist signs in when a Spotify app on the same network chooses it, named MixMusic, among its devices; Settings › Playback › Tools shows the steps. The track then plays from YouTube Music."
+  },
+  "soloistPairIntro": "Sign Spotify Soloist in once, from Spotify on a phone or computer on the same Wi-Fi or network as this one:",
+  "@soloistPairIntro": {
+    "description": "Under Spotify account, before three numbered steps: Spotify Soloist signs in when a Spotify app on the same local network chooses it among its devices (Spotify Connect)."
+  },
+  "soloistPairOpen": "1. Press connect here, then open Spotify there and play any song.",
+  "@soloistPairOpen": {
+    "description": "The first step of signing Spotify Soloist in. 'connect' is the button beside it (soloistConnect): use the same word. 'There' is the phone or computer of the step before."
+  },
+  "soloistPairing": "Waiting for you to choose MixMusic in Spotify…",
+  "@soloistPairing": {
+    "description": "Under Spotify account, after the connect button was pressed: MixMusic runs Spotify Soloist and waits for a Spotify app to choose it, named MixMusic, among its devices."
+  },
+  "soloistSetUpFirst": "Spotify Soloist isn't set up: install it and give its key under Settings › Playback › Tools",
+  "@soloistSetUpFirst": {
+    "description": "An error as a Spotify track was to play on Spotify Soloist, which isn't installed or has no key. The track then plays from YouTube Music."
+  },
+  "soloistSetUpHint": "Install Spotify Soloist and give its key under Tools, below, for Spotify tracks to play on it. Until then they play from YouTube Music.",
+  "@soloistSetUpHint": {
+    "description": "A hint under Settings › Playback › Spotify tracks, while In MixMusic, through Spotify Soloist is chosen but Soloist isn't installed or has no key."
+  },
+  "soloistSignedIn": "Signed in from a Spotify app, once. Spotify tracks play here.",
+  "@soloistSignedIn": {
+    "description": "Under Spotify account: a Spotify app on the same network signed Spotify Soloist in, which it keeps, so Spotify tracks play in MixMusic through it."
+  },
+  "soloistStopped": "Spotify Soloist stopped playing the track",
+  "@soloistStopped": {
+    "description": "An error as Spotify Soloist, which played a Spotify track, stood still for 10 seconds or ended by itself, three times. The track then plays from YouTube Music."
+  },
   "soloistTerms": "Spotify's terms",
   "@soloistTerms": {
     "description": "A link in soloistAbout: the terms Spotify has for Spotify Soloist."
+  },
+  "soloistWontStart": "Spotify Soloist didn't start on this computer",
+  "@soloistWontStart": {
+    "description": "Why a Spotify track played from YouTube Music, or why signing Spotify Soloist in failed: the program didn't start, or ended at once."
   },
   "songClipsDesc": "A song's or album's own short clip, from a plugin, loops muted in place of its cover on the now playing page. Plugins that give them: {plugins}. MixMusic hands each the song that plays, its title, artists, album, length, cover and ID, and fetches the clip from the address the plugin gives.",
   "@songClipsDesc": {
@@ -22104,6 +22172,7 @@
     }
   },
   "trackToolsSortTitle": "Title",
+  "tracksDislike": "Dislike {title}",
   "@tracksDislike": {
     "description": "What a screen reader calls the thumb of a song's row in a list, which is on while the user dislikes the song. {title} is the song's title.",
     "placeholders": {
@@ -22112,16 +22181,16 @@
       }
     }
   },
-  "tracksDislike": "Dislike {title}",
+  "tracksDisliked": "disliked",
   "@tracksDisliked": {
     "description": "A screen reader reads a song's row as one: its title, artists and length, and then this, if the user dislikes the song. Lowercase, among others with commas between them."
   },
-  "tracksDisliked": "disliked",
   "tracksEmpty": "No tracks here yet.",
   "tracksFileNotFound": "File not found",
   "@tracksFileNotFound": {
     "description": "A track whose file on this computer is gone, in a list of tracks."
   },
+  "tracksLike": "Like {title}",
   "@tracksLike": {
     "description": "What a screen reader calls the heart of a song's row in a list, which is on while the user likes the song. {title} is the song's title.",
     "placeholders": {
@@ -22130,11 +22199,10 @@
       }
     }
   },
-  "tracksLike": "Like {title}",
+  "tracksLiked": "liked",
   "@tracksLiked": {
     "description": "A screen reader reads a song's row as one: its title, artists and length, and then this, if the user likes the song. Lowercase, among others with commas between them."
   },
-  "tracksLiked": "liked",
   "tracksMoreFor": "More for {title}",
   "@tracksMoreFor": {
     "placeholders": {
@@ -22143,6 +22211,7 @@
       }
     }
   },
+  "tracksOf": "Tracks of {title}",
   "@tracksOf": {
     "description": "What a screen reader calls the list of the songs of an album, a playlist, a mix or a folder. {title} is its title.",
     "placeholders": {
@@ -22151,7 +22220,6 @@
       }
     }
   },
-  "tracksOf": "Tracks of {title}",
   "tracksPause": "Pause {title}",
   "@tracksPause": {
     "placeholders": {

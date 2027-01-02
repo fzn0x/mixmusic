@@ -498,6 +498,9 @@ func TestUse(t *testing.T) {
 	if a.Addr != "127.0.0.1:40479" || b.p != a.p {
 		t.Errorf("sessions %+v and %+v", a, b)
 	}
+	if a.Started().IsZero() || !b.Started().Equal(a.Started()) || time.Since(a.Started()) > time.Minute {
+		t.Errorf("started at %v and %v", a.Started(), b.Started())
+	}
 	args, err := os.ReadFile(filepath.Join(m.data(), "args"))
 	if err != nil {
 		t.Fatal(err)
@@ -597,6 +600,78 @@ func TestNewKey(t *testing.T) {
 	}
 	if v := version(t, m); v != "1" {
 		t.Errorf("version %q is here", v)
+	}
+}
+
+// TestSignedIn keeps that a Spotify app signed Soloist in, as MixMusic saw,
+// until it forgets Soloist's data, or removes Soloist.
+func TestSignedIn(t *testing.T) {
+	m, s := newManager(t)
+	s.has(`"one"`, fake{Version: "1", Built: daysOld(1)})
+	install(t, m)
+	signed := func() bool {
+		t.Helper()
+		st, err := m.Status()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return st.SignedIn
+	}
+	if signed() {
+		t.Error("signed in once installed")
+	}
+	if changed, err := m.SawSignIn(true); !changed || err != nil || !signed() {
+		t.Errorf("seen signed in: %v, %v", changed, err)
+	}
+	if changed, err := m.SawSignIn(true); changed || err != nil {
+		t.Errorf("seen signed in again: %v, %v", changed, err)
+	}
+	if err := m.Forget(); err != nil {
+		t.Fatal(err)
+	}
+	if signed() {
+		t.Error("signed in once its data is forgotten")
+	}
+	if _, err := m.SawSignIn(true); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.Remove(); err != nil {
+		t.Fatal(err)
+	}
+	install(t, m)
+	if signed() {
+		t.Error("signed in once removed and installed again")
+	}
+}
+
+// TestRestart ends a Soloist that failed to play for all who use it, without
+// counting it against the build, starts another for the next use, and leaves
+// that one running when the first is restarted once more.
+func TestRestart(t *testing.T) {
+	m, s := newManager(t)
+	s.has(`"one"`, fake{Version: "1", Built: daysOld(1)})
+	install(t, m)
+	a := use(t, m)
+	b := use(t, m)
+	a.Restart()
+	ended(t, b)
+	c := use(t, m)
+	defer c.Release()
+	if c.p == a.p {
+		t.Fatal("the restarted one is used again")
+	}
+	a.Restart()
+	a.Release()
+	b.Release()
+	select {
+	case <-c.Ended:
+		t.Error("restarting the one before ended the new one")
+	case <-time.After(200 * time.Millisecond):
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if st, _ := m.kept(); st.Current.Failures != 0 {
+		t.Errorf("a restart counts %d failures", st.Current.Failures)
 	}
 }
 

@@ -2024,6 +2024,41 @@ func TestSpotifyHere(t *testing.T) {
 	}
 }
 
+// TestSpotifyHereFails plays a Spotify track again on MixMusic's own device
+// from where it was, as the device failed under it, and from YouTube Music
+// from there, with a notice, once the device gave up.
+func TestSpotifyHereFails(t *testing.T) {
+	connectTick, connectAskEvery, connectSettle = time.Hour, time.Hour, 0
+	t.Cleanup(func() { connectTick, connectAskEvery, connectSettle = time.Second, 3*time.Second, 5*time.Second })
+	h := newHarness(t, Saved{}, func(f *fakeServices) { f.prepare = here })
+	own := &fakeDevice{}
+	h.p.SpotifyHere(own)
+	sp1 := spotifyTrack("1")
+	h.p.PlayTracks([]media.Track{sp1}, 0)
+	h.wait("MixMusic's device playing", func(p *Player) bool { return p.connect.active() && p.s.Playing })
+	own.set(&DeviceState{Playing: true, Progress: 40 * time.Second, Track: &sp1})
+	h.p.HereChanged()
+	h.wait("40 s in", func(p *Player) bool { return p.connect.progress == 40*time.Second })
+	h.p.HereFailed(nil)
+	h.wait("played again from there", func(p *Player) bool {
+		return own.has("play spotify:1 40s") && p.connect.active() && p.s.Playing && !p.s.Loading
+	})
+	if n := h.notices(); len(n) != 0 {
+		t.Errorf("notices as it plays again: %+v", n)
+	}
+	h.p.HereFailed(errors.New("it stopped playing the track"))
+	h.wait("a stream from there", func(p *Player) bool { return h.stream.lastLoad() == "load url:spotify:1 40s true" })
+	if n := h.notices(); len(n) != 1 || !strings.Contains(n[0].Message, "It stopped playing the track") {
+		t.Errorf("notices %+v", n)
+	}
+	// A device that plays nothing of the player's has nothing to fail.
+	h.p.HereFailed(nil)
+	time.Sleep(50 * time.Millisecond)
+	if plays := own.with("play"); len(plays) != 2 {
+		t.Errorf("the device was told to play %v", plays)
+	}
+}
+
 // aheadDevice is MixMusic's own Spotify device, which plays the tracks
 // after the one it's asked to by itself.
 type aheadDevice struct{ fakeDevice }

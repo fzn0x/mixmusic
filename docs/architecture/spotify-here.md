@@ -285,8 +285,10 @@ fake Soloist of the tests is the test binary itself.
   alone: Soloist also shows itself on the local network, as MixMusic, for
   Spotify's apps to find it and sign it in, and nothing turns that off.
 - **Windows' firewall** asks about a program by its path, and each build
-  has a folder of its own, so it may ask again after an update. To check
-  before a track plays on it (#1629).
+  has a folder of its own, so it may ask again after an update. Soloist
+  listens on the local network for Spotify's apps to sign it in; on a
+  network whose firewall is off, as a home network may be, nothing asks.
+  MixMusic changes no firewall rule for it.
 - **The key** goes to it over its standard input (`setup-api-key`), never
   in its command line, which other programs can read. What it prints is
   kept without the key, for the log. It keeps a copy of its own in
@@ -294,3 +296,65 @@ fake Soloist of the tests is the test binary itself.
   `Manager.Remove` delete.
 - **The network settings of MixMusic** reach the downloads, not Soloist
   itself, which connects as the system does.
+
+### Playing on Soloist
+
+"In MixMusic, through Spotify Soloist" (#1629) plays Spotify tracks on
+Soloist where Spotify has it, Linux too. The player knows one device of
+MixMusic's own, `ownSpotify` (`internal/app/spotifyown.go`), which plays
+each track on the hidden page's `hereDevice` or on Soloist's
+`soloistDevice` (`soloistplay.go`), as the settings choose, and sends the
+commands after it to the one it played on: the settings may change
+between. Where the page can't play, as on Linux with a "here" setting
+from another computer, it refuses at once (`player.ErrSpotifyNotHere`),
+without opening the page.
+
+- **Its API.** `internal/soloist/ws.go` is a small WebSocket client of its
+  own, so that no module comes in for it (the Nix build's vendorHash and
+  the Flathub sources would change), and `api.go` keeps Soloist's state as
+  its events tell it. Soloist's commands carry no ID, so they go one at a
+  time, each waiting for its `command_result` or `error`.
+- **It tells, rather than being asked.** Each change of the track or of
+  whether it plays calls `Player.HereChanged`, and `State` answers from the
+  state kept: asking costs nothing.
+- **Its sign-in.** Each start, Soloist tells it has no account while it
+  signs in again with the one it keeps, 0.5 to 4 seconds on a home
+  network. A track waits for it, up to 10 seconds from Soloist's start
+  (`Session.Started`): one that ran longer without an account was never
+  chosen. The manager keeps what MixMusic last saw (`SawSignIn`), for the
+  settings' Spotify account row, whose connect button (`App.PairSoloist`)
+  starts Soloist and waits for a Spotify app to choose it.
+- **A track starts** with `set_volume` at the player's volume, on the
+  settings' curve, then `play` with its URI, and counts as started once
+  Soloist tells it plays it, or its copy for the listener's country, and
+  that it moves. `State` tells that copy by the track's own ID, as the
+  player knows it. A start into the track seeks after that: `play` takes no
+  position.
+- **The connection** is made beside the track that asks for it, without
+  the device's lock: the settings, which let go of Soloist on the main
+  thread, never wait for Soloist to start. The engine ends the wait of a
+  track another one overtook (`connectEngine.plays`), which then sends
+  nothing more, and leaves Soloist to the later one. A track still
+  starting as the way to play changes loads again, the new way.
+- **What it plays by itself.** `play` plays a track within its album, and
+  Soloist goes on to the album's next by itself at the track's end; Spotify
+  also resumes on a Soloist that starts what the account last played
+  there. `follow` pauses what Soloist plays that MixMusic didn't ask for,
+  and `State` then tells nothing, for the player to go on to its own next
+  track. MixMusic pauses Soloist as it lets go of it (`Stop`), when another
+  way to play Spotify tracks is chosen and as MixMusic quits.
+- **Failures.** A track that doesn't start within 10 seconds, stands
+  still for as long as Soloist says it plays, or stops as Soloist ends
+  counts as a failure of that track: Soloist is restarted
+  (`Session.Restart`), which counts nothing against its build, and the
+  track starts again from where it was (`Player.HereFailed`). After three,
+  the player plays it from YouTube Music and says why once. A refusal for
+  want of the Spotify Connect sign-in isn't tried again.
+- **One track at a time.** `play` takes one URI (`uris` resumes, it
+  plays no list), and a track added to Spotify's queue stays there whatever
+  MixMusic plays next, so the player tells Soloist each track as the one
+  before ends: `ownSpotify.PlaysAhead` is false, and the engine moves on
+  at once, without waiting for it to go on by itself.
+- **Its use ends** 10 seconds after the player last used it, while it
+  plays nothing: the player asks it what it plays all the while a track is
+  there, paused too. `Manager` then ends it five minutes later.

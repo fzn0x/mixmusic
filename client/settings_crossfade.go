@@ -8,6 +8,7 @@ import (
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -41,8 +42,20 @@ func (s *shell) crossfadeRow() {
 					s.toggle(func(st *settings.Settings) *bool { return &st.AutomixKeys }, locales.CrossfadeMatchKeys()).Key("automix-keys")
 				})
 			}
+			if s.spotifyApart() {
+				ui.Text(locales.CrossfadeSpotify()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(280))
+			}
 		})
 	}, locales.CrossfadeAutomix(), locales.CrossfadeLongestBlend(), locales.CrossfadeMatchKeys())
+}
+
+// spotifyApart tells whether Spotify tracks play on a player of Spotify's
+// own, one at a time (#1635): on Spotify Connect, or in MixMusic on
+// Spotify's page or on Spotify Soloist.
+func (s *shell) spotifyApart() bool {
+	mode := s.spotifyPlays()
+	return mode == settings.SpotifyPlaybackConnect || mode == settings.SpotifyPlaybackHere && spotifyPlaysHere ||
+		mode == settings.SpotifyPlaybackSoloist && app.SoloistRunsHere()
 }
 
 // crossfadeWords says how the tracks follow each other with a crossfade of

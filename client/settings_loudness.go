@@ -7,7 +7,6 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -18,8 +17,9 @@ func init() { addSettings(soundRows, 30, (*shell).loudnessRow) }
 // (#656), in Settings › Playback › Sound.
 func (s *shell) loudnessRow() {
 	even := locales.LoudnessEvenDesc()
-	if mode := s.spotifyPlays(); mode == settings.SpotifyPlaybackConnect || mode == settings.SpotifyPlaybackHere && spotifyPlaysHere ||
-		mode == settings.SpotifyPlaybackSoloist && app.SoloistRunsHere() {
+	// Spotify's players play its tracks at their own loudness, but Soloist,
+	// which MixMusic tells the level (#1635).
+	if mode := s.spotifyPlays(); mode == settings.SpotifyPlaybackConnect || mode == settings.SpotifyPlaybackHere && spotifyPlaysHere {
 		even = locales.LoudnessEvenDescSpotify()
 	}
 	s.row(locales.LoudnessEven(), even, func() {

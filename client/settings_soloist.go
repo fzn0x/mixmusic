@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"strings"
+	"time"
 
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -30,14 +31,28 @@ type soloistWork struct {
 	failed     string
 }
 
-// installSoloist, removeSoloist and soloistStatus are the app's: variables for
-// tests.
+// soloistPairing is the wait for a Spotify app to sign Soloist in: busy while
+// it goes on, which stop ends, n counting the waits, and why the last failed.
+type soloistPairing struct {
+	busy   bool
+	stop   context.CancelFunc
+	n      int
+	failed string
+}
+
+// soloistPairWait is how long MixMusic waits for a Spotify app to sign
+// Soloist in.
+const soloistPairWait = 10 * time.Minute
+
+// installSoloist, removeSoloist, soloistStatus and pairSoloist are the app's:
+// variables for tests.
 var (
 	installSoloist = func(s *shell, ctx context.Context, progress func(done, total int64)) error {
 		return s.a.InstallSoloist(ctx, progress)
 	}
 	removeSoloist = func(s *shell) error { return s.a.RemoveSoloist() }
 	soloistStatus = func(s *shell) app.SoloistStatus { return s.a.SoloistStatus() }
+	pairSoloist   = func(s *shell, ctx context.Context) error { return s.a.PairSoloist(ctx) }
 )
 
 // soloistSettings are the rows of Soloist and of its key.
@@ -66,6 +81,75 @@ func (s *shell) soloistSettings() {
 	if st.Installed || st.Key {
 		s.soloistKey(st)
 	}
+	if st.Installed && !st.Expired && st.Key {
+		s.soloistAccount(st)
+	}
+}
+
+// soloistAccount is the row of the Spotify account Soloist plays for: signed
+// in, or the steps that sign it in once, from a Spotify app on the same
+// network, with the button that starts Soloist for the app to find it.
+func (s *shell) soloistAccount(st app.SoloistStatus) {
+	p := &s.soloistPair
+	title := locales.SoloistAccount()
+	if st.SignedIn && !p.busy {
+		s.row(title, locales.SoloistSignedIn(), func() {}, "pair", "sign in")
+		return
+	}
+	if !s.findable(title, "", "pair", "sign in") {
+		return
+	}
+	k := &s.lk
+	s.show(func() {
+		s.settingRow(func(text ui.Element) {
+			text.Children(func() {
+				ui.Text(title).Style(style.FontSize(k.bodySize()))
+				// A line each, for the steps to read in turn.
+				for _, line := range []string{locales.SoloistPairIntro(), locales.SoloistPairOpen(), locales.SoloistPairDevices(), locales.SoloistPairChoose()} {
+					ui.Text(line).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+				}
+				if p.busy {
+					ui.Text(locales.SoloistPairing()).Style(style.FontSize(k.smallSize())).Role(ui.RoleStatus)
+				}
+				if p.failed != "" {
+					s.alertText(p.failed).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
+				}
+			})
+		}, func() {
+			if p.busy {
+				s.button("soloist-pair-cancel", locales.SoloistPairCancel(), false).OnClick(func() { p.stop() })
+				return
+			}
+			s.button("soloist-pair", locales.SoloistConnect(), false).OnClick(s.pairSoloist)
+		})
+	})
+}
+
+// pairSoloist starts Soloist and waits, beside the main thread, for a Spotify
+// app to sign it in, until the listener stops it.
+func (s *shell) pairSoloist() {
+	p := &s.soloistPair
+	if p.busy {
+		return
+	}
+	ctx, stop := context.WithTimeout(context.Background(), soloistPairWait)
+	n := p.n + 1
+	*p = soloistPairing{busy: true, stop: stop, n: n}
+	s.touch()
+	go func() {
+		err := pairSoloist(s, ctx)
+		stop()
+		s.update(func() {
+			if p.n != n {
+				return
+			}
+			*p = soloistPairing{n: n}
+			if err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, context.DeadlineExceeded) {
+				p.failed = app.ErrorWords(err)
+			}
+			s.touch()
+		})
+	}()
 }
 
 // soloistButtons install Soloist, or the newest in place of one past its days,

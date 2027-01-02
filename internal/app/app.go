@@ -777,9 +777,12 @@ func (a *App) apply(s settings.Settings) {
 	if a.spotifyPlays(s) != settings.SpotifyPlaybackHere {
 		a.here.close()
 	}
-	// Soloist runs while Spotify tracks play on it, and stops a while after.
+	// Soloist runs while Spotify tracks play on it, and stops a while after;
+	// it starts anew once its audio changed.
 	if a.spotifyPlays(s) != settings.SpotifyPlaybackSoloist {
 		a.soloistPlay.Stop()
+	} else {
+		a.soloistPlay.audioChanged()
 	}
 	a.followColorFile(s)
 	a.retitle()

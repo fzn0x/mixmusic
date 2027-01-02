@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -13,6 +14,8 @@ import (
 
 	"github.com/egoist/mygo"
 
+	"github.com/fzn0x/mixmusic/internal/audio/output"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/soloist"
 )
 
@@ -59,6 +62,7 @@ func (a *App) soloistState() *soloistState {
 			Key:   func() (string, error) { return st.loadKey(true) },
 			HTTP:  &http.Client{},
 			Phone: onPhone,
+			Audio: func() soloist.Audio { return soloistAudioOf(a.settings.Get(), runtime.GOOS, output.ServerName) },
 		}
 	})
 	return st
@@ -226,4 +230,40 @@ func (a *App) updateSoloist() {
 func (a *App) stopSoloist() {
 	<-a.soloistPlay.Stop()
 	a.soloistState().manager.Stop()
+}
+
+// soloistAudioOf is how Soloist sounds under the settings s on goos, as
+// MixMusic's own player does (#1635): on the output device chosen, to
+// itself with Exclusive mode, and with Even loudness at Spotify's level
+// nearest its own. Exclusive mode sets Even loudness aside, as it does for
+// MixMusic's player. Soloist plays on the system's default device, shared,
+// where it can't take the one chosen: an ASIO driver; on Linux, where
+// PipeWire doesn't serve (server), which Soloist plays through alone, and
+// an ALSA device.
+func soloistAudioOf(s settings.Settings, goos string, server func() string) soloist.Audio {
+	var a soloist.Audio
+	d := s.OutputDevice
+	switch {
+	case d.ID == "" || d.IsASIO():
+	case goos == "linux" && (strings.HasPrefix(d.ID, "alsa:") || server() != "PipeWire"):
+	default:
+		a.Device = d.ID
+		a.Exclusive = settings.ExclusiveModes && s.ExclusiveMode
+	}
+	if p := s.SetAside().Playback; p.Loudness {
+		a.Loudness = soloistLevel(p.LoudnessLevel)
+	}
+	return a
+}
+
+// soloistLevel is Soloist's level of loudness nearest Even loudness's
+// level, in LKFS: Quiet is -19 LUFS, Normal -14 and Loud -11.
+func soloistLevel(lkfs int) string {
+	switch {
+	case lkfs <= -17:
+		return soloist.LoudnessQuiet
+	case lkfs >= -12:
+		return soloist.LoudnessLoud
+	}
+	return soloist.LoudnessNormal
 }

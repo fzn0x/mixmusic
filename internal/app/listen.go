@@ -14,6 +14,7 @@ package app
 
 import (
 	"log"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -43,6 +44,9 @@ const (
 	// hearSpotifyApp hears the Spotify app on this computer, which plays
 	// what plays on Spotify Connect when it is the device.
 	hearSpotifyApp
+	// hearSoloist hears Spotify Soloist, which plays Spotify in MixMusic
+	// when the settings choose it (#1635).
+	hearSoloist
 )
 
 // heard is what the listener hears of what st plays outside the engine.
@@ -69,6 +73,20 @@ func (h hearing) process() uint32 {
 		return rootNamed(processes(), "Spotify.exe")
 	}
 	return 0
+}
+
+// heardProcess is the process that plays what h hears. Soloist's is the
+// one the player plays on, once the system's audio knows it: one that
+// just started plays nothing yet, which macOS can't hear.
+func (a *App) heardProcess(h hearing) uint32 {
+	if h != hearSoloist {
+		return h.process()
+	}
+	pid := a.soloistPlay.pid()
+	if pid == 0 || !slices.ContainsFunc(processes(), func(p proc) bool { return p.pid == pid }) {
+		return 0
+	}
+	return pid
 }
 
 // proc is a process that runs.
@@ -135,6 +153,12 @@ type listener struct {
 	// hearing it.
 	find  func(hearing) uint32
 	start func(pid uint32, write func([]float32)) (capture, error)
+	// onSoloist tells that MixMusic's own Spotify plays on Soloist, not on
+	// the page, nil for never: its tracks play as player.ModeSpotify too.
+	onSoloist func() bool
+	// stale is set once the process heard changed, as a Soloist started
+	// anew: it is found again.
+	stale bool
 	// hearing is what capture hears, which run owns, as missing, set while
 	// the process of hearing isn't found, and failed, set once a capture
 	// failed and said why.
@@ -143,8 +167,6 @@ type listener struct {
 	missing bool
 	failed  bool
 }
-
-func newListener() *listener { return listenFinding(hearing.process) }
 
 // listenFinding returns a listener that finds what it hears with find.
 func listenFinding(find func(hearing) uint32) *listener { return listenWith(find, captureProcess) }
@@ -171,8 +193,20 @@ func captureProcess(pid uint32, write func([]float32)) (capture, error) {
 // its own goroutine.
 func (l *listener) follow(st player.State) {
 	l.outside.Store(st.Source != nil && st.Source.Mode != player.ModeStream)
+	want := heard(st)
+	if want == hearMixMusic && l.onSoloist != nil && l.onSoloist() {
+		want = hearSoloist
+	}
 	l.mu.Lock()
-	l.want = heard(st)
+	l.want = want
+	l.mu.Unlock()
+	l.poke()
+}
+
+// again has the listener find what it hears again, as its process changed.
+func (l *listener) again() {
+	l.mu.Lock()
+	l.stale = true
 	l.mu.Unlock()
 	l.poke()
 }
@@ -235,7 +269,8 @@ func (l *listener) run() {
 		case <-again:
 		}
 		l.mu.Lock()
-		want, closed := l.want, l.closed
+		want, closed, stale := l.want, l.closed, l.stale
+		l.stale = false
 		l.mu.Unlock()
 		if l.capture != nil {
 			// As when the user refused it at macOS's question: it hears
@@ -256,7 +291,7 @@ func (l *listener) run() {
 		} else {
 			l.unheard.Store(false)
 		}
-		if want != l.hearing || l.missing {
+		if want != l.hearing || l.missing || stale && want != hearNothing {
 			l.hear(want)
 		}
 		if closed {

@@ -96,6 +96,9 @@ type soloistPlay struct {
 	// asked is the URI of the track the player last told it to play:
 	// Spotify may resume another before it, as Soloist starts.
 	asked string
+	// renewing is set while Soloist may start anew, as the settings' audio
+	// changed (audioChanged), and renewAgain once they changed again since.
+	renewing, renewAgain bool
 }
 
 // soloistDial is a connection to Soloist under way: done closes once it is
@@ -113,8 +116,9 @@ type soloistUse interface {
 	// failed to play.
 	Played()
 	Restart()
-	// Started is when its Soloist started.
+	// Started is when its Soloist started, and PID its process ID.
 	Started() time.Time
+	PID() uint32
 }
 
 var (
@@ -203,6 +207,85 @@ func (s *soloistPlay) dial(d *soloistDial, left int, stopping <-chan struct{}) {
 	d.client, d.err = client, err
 	if err == nil {
 		go s.follow(client)
+		// The visualizer hears this Soloist, not the one before.
+		if l := s.a.listen.Load(); l != nil {
+			l.again()
+		}
+	}
+}
+
+// pid is the process ID of the Soloist the player plays on, 0 for none.
+func (s *soloistPlay) pid() uint32 {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.use == nil {
+		return 0
+	}
+	return s.use.PID()
+}
+
+// soloistOutdated tells whether the Soloist that runs was started with
+// other audio than the settings ask for now (soloist.Manager.Outdated).
+// Tests tell it themselves.
+var soloistOutdated = func(a *App) bool { return a.soloistState().manager.Outdated() }
+
+// audioChanged starts Soloist anew, as the settings changed, if it was
+// started with other audio than they ask for now and the player plays on
+// it (anew). It returns at once: on Linux, the settings ask the sound
+// server. Settings that change again meanwhile are looked at once it's
+// done.
+func (s *soloistPlay) audioChanged() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.client == nil && s.dialing == nil {
+		return // the next Soloist starts with the settings' audio
+	}
+	if s.renewing {
+		s.renewAgain = true
+		return
+	}
+	s.renewing = true
+	go func() {
+		for again := true; again; {
+			if soloistOutdated(s.a) {
+				s.anew()
+			}
+			s.mu.Lock()
+			again, s.renewAgain = s.renewAgain, false
+			s.renewing = again
+			s.mu.Unlock()
+		}
+	}()
+}
+
+// anew ends the Soloist the player plays on, for it to start anew with the
+// settings' audio: the track it plays, or holds paused, plays again there
+// from where it was (player.HereFailed), as the Soloist that ended counts
+// no failure. A track that starts there, or a connection under way, goes
+// first.
+func (s *soloistPlay) anew() {
+	give := time.Now().Add(soloistStarts)
+	s.mu.Lock()
+	for (s.starting > 0 || s.dialing != nil) && time.Now().Before(give) {
+		s.mu.Unlock()
+		time.Sleep(20 * time.Millisecond)
+		s.mu.Lock()
+	}
+	if s.client == nil {
+		s.mu.Unlock()
+		return
+	}
+	id, use := s.playing, s.use
+	s.use = nil
+	s.let()
+	s.mu.Unlock()
+	log.Printf("mixmusic: starting Spotify Soloist anew, with the output device, exclusive mode and loudness chosen")
+	if use != nil {
+		use.Restart()
+		use.Release()
+	}
+	if id != "" {
+		soloistHereFailed(s.a, nil)
 	}
 }
 

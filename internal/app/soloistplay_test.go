@@ -43,6 +43,8 @@ func (u *soloistUsed) Started() time.Time {
 	return u.began
 }
 
+func (u *soloistUsed) PID() uint32 { return 4242 }
+
 func (u *soloistUsed) Release() {
 	u.mu.Lock()
 	defer u.mu.Unlock()

@@ -53,7 +53,8 @@ func (a *App) startGoPlayer() (*player.Player, error) {
 		p.SpotifyHere(ownSpotify{a})
 	}
 	a.speakerAtFirst(p)
-	l := newListener()
+	l := listenFinding(a.heardProcess)
+	l.onSoloist = func() bool { return a.ownOn.Load() == ownSoloist }
 	a.listen.Store(l)
 	p.Subscribe(func(player.Event) { l.follow(p.State()) })
 	a.goPlayer.Store(p)

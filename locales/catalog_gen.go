@@ -69183,6 +69183,44 @@ func (msgs Messages) SoloistAbout(name string, terms string) string {
 	return Catalog.Format(msgs.locale, "soloistAbout", map[string]any{"name": name, "terms": terms})
 }
 
+// SoloistAccount says "Spotify account"
+// in the language the app shows.
+//
+// The title of the row of Settings › Playback › Tools that tells
+// whether a Spotify app signed Spotify Soloist in, and how to sign it in.
+func SoloistAccount() string {
+	return Catalog.Say("soloistAccount", nil)
+}
+
+// SoloistAccount says "Spotify account"
+// in the language of msgs.
+//
+// The title of the row of Settings › Playback › Tools that tells
+// whether a Spotify app signed Spotify Soloist in, and how to sign it in.
+func (msgs Messages) SoloistAccount() string {
+	return Catalog.Format(msgs.locale, "soloistAccount", nil)
+}
+
+// SoloistConnect says "connect"
+// in the language the app shows.
+//
+// A button under Spotify account: it starts Spotify Soloist and waits for a
+// Spotify app to choose it, which signs it in. Lowercase, as the other
+// buttons of the settings.
+func SoloistConnect() string {
+	return Catalog.Say("soloistConnect", nil)
+}
+
+// SoloistConnect says "connect"
+// in the language of msgs.
+//
+// A button under Spotify account: it starts Spotify Soloist and waits for a
+// Spotify app to choose it, which signs it in. Lowercase, as the other
+// buttons of the settings.
+func (msgs Messages) SoloistConnect() string {
+	return Catalog.Format(msgs.locale, "soloistConnect", nil)
+}
+
 // SoloistDidntStart says "Spotify Soloist didn't start the track"
 // in the language the app shows.
 //
@@ -69379,26 +69417,146 @@ func (msgs Messages) SoloistNotSigned() string {
 	return Catalog.Format(msgs.locale, "soloistNotSigned", nil)
 }
 
-// SoloistPairFirst says "Choose MixMusic among the devices of a Spotify app on this network, once, for Spotify Soloist to play"
+// SoloistPairCancel says "cancel"
+// in the language the app shows.
+//
+// A button under Spotify account, while MixMusic waits for a Spotify app to
+// choose Spotify Soloist: it stops waiting. Lowercase, as the other buttons
+// of the settings.
+func SoloistPairCancel() string {
+	return Catalog.Say("soloistPairCancel", nil)
+}
+
+// SoloistPairCancel says "cancel"
+// in the language of msgs.
+//
+// A button under Spotify account, while MixMusic waits for a Spotify app to
+// choose Spotify Soloist: it stops waiting. Lowercase, as the other buttons
+// of the settings.
+func (msgs Messages) SoloistPairCancel() string {
+	return Catalog.Format(msgs.locale, "soloistPairCancel", nil)
+}
+
+// SoloistPairChoose says "3. Choose MixMusic in the list. What Spotify moves here, MixMusic pauses."
+// in the language the app shows.
+//
+// The last step of signing Spotify Soloist in: MixMusic is the name Soloist
+// shows among the devices. Choosing it, Spotify may move the song it plays
+// there to this computer, which MixMusic pauses.
+func SoloistPairChoose() string {
+	return Catalog.Say("soloistPairChoose", nil)
+}
+
+// SoloistPairChoose says "3. Choose MixMusic in the list. What Spotify moves here, MixMusic pauses."
+// in the language of msgs.
+//
+// The last step of signing Spotify Soloist in: MixMusic is the name Soloist
+// shows among the devices. Choosing it, Spotify may move the song it plays
+// there to this computer, which MixMusic pauses.
+func (msgs Messages) SoloistPairChoose() string {
+	return Catalog.Format(msgs.locale, "soloistPairChoose", nil)
+}
+
+// SoloistPairDevices says "2. Tap the devices button beside the song, a speaker with a phone."
+// in the language the app shows.
+//
+// The second step of signing Spotify Soloist in: the button of a Spotify
+// app that lists the devices it can play on, drawn as a speaker with a
+// phone.
+func SoloistPairDevices() string {
+	return Catalog.Say("soloistPairDevices", nil)
+}
+
+// SoloistPairDevices says "2. Tap the devices button beside the song, a speaker with a phone."
+// in the language of msgs.
+//
+// The second step of signing Spotify Soloist in: the button of a Spotify
+// app that lists the devices it can play on, drawn as a speaker with a
+// phone.
+func (msgs Messages) SoloistPairDevices() string {
+	return Catalog.Format(msgs.locale, "soloistPairDevices", nil)
+}
+
+// SoloistPairFirst says "Spotify Soloist isn't signed in yet: sign it in once under Settings › Playback › Tools, from Spotify on a phone o…"
 // in the language the app shows.
 //
 // An error as a Spotify track was to play on Spotify Soloist, which nobody
 // signed in yet: Soloist signs in when a Spotify app on the same network
-// chooses it, named MixMusic, among its devices. The track then plays from
-// YouTube Music.
+// chooses it, named MixMusic, among its devices; Settings › Playback ›
+// Tools shows the steps. The track then plays from YouTube Music.
 func SoloistPairFirst() string {
 	return Catalog.Say("soloistPairFirst", nil)
 }
 
-// SoloistPairFirst says "Choose MixMusic among the devices of a Spotify app on this network, once, for Spotify Soloist to play"
+// SoloistPairFirst says "Spotify Soloist isn't signed in yet: sign it in once under Settings › Playback › Tools, from Spotify on a phone o…"
 // in the language of msgs.
 //
 // An error as a Spotify track was to play on Spotify Soloist, which nobody
 // signed in yet: Soloist signs in when a Spotify app on the same network
-// chooses it, named MixMusic, among its devices. The track then plays from
-// YouTube Music.
+// chooses it, named MixMusic, among its devices; Settings › Playback ›
+// Tools shows the steps. The track then plays from YouTube Music.
 func (msgs Messages) SoloistPairFirst() string {
 	return Catalog.Format(msgs.locale, "soloistPairFirst", nil)
+}
+
+// SoloistPairIntro says "Sign Spotify Soloist in once, from Spotify on a phone or computer on the same Wi-Fi or network as this one:"
+// in the language the app shows.
+//
+// Under Spotify account, before three numbered steps: Spotify Soloist signs
+// in when a Spotify app on the same local network chooses it among its
+// devices (Spotify Connect).
+func SoloistPairIntro() string {
+	return Catalog.Say("soloistPairIntro", nil)
+}
+
+// SoloistPairIntro says "Sign Spotify Soloist in once, from Spotify on a phone or computer on the same Wi-Fi or network as this one:"
+// in the language of msgs.
+//
+// Under Spotify account, before three numbered steps: Spotify Soloist signs
+// in when a Spotify app on the same local network chooses it among its
+// devices (Spotify Connect).
+func (msgs Messages) SoloistPairIntro() string {
+	return Catalog.Format(msgs.locale, "soloistPairIntro", nil)
+}
+
+// SoloistPairOpen says "1. Press connect here, then open Spotify there and play any song."
+// in the language the app shows.
+//
+// The first step of signing Spotify Soloist in. 'connect' is the button
+// beside it (soloistConnect): use the same word. 'There' is the phone or
+// computer of the step before.
+func SoloistPairOpen() string {
+	return Catalog.Say("soloistPairOpen", nil)
+}
+
+// SoloistPairOpen says "1. Press connect here, then open Spotify there and play any song."
+// in the language of msgs.
+//
+// The first step of signing Spotify Soloist in. 'connect' is the button
+// beside it (soloistConnect): use the same word. 'There' is the phone or
+// computer of the step before.
+func (msgs Messages) SoloistPairOpen() string {
+	return Catalog.Format(msgs.locale, "soloistPairOpen", nil)
+}
+
+// SoloistPairing says "Waiting for you to choose MixMusic in Spotify…"
+// in the language the app shows.
+//
+// Under Spotify account, after the connect button was pressed: MixMusic
+// runs Spotify Soloist and waits for a Spotify app to choose it, named
+// MixMusic, among its devices.
+func SoloistPairing() string {
+	return Catalog.Say("soloistPairing", nil)
+}
+
+// SoloistPairing says "Waiting for you to choose MixMusic in Spotify…"
+// in the language of msgs.
+//
+// Under Spotify account, after the connect button was pressed: MixMusic
+// runs Spotify Soloist and waits for a Spotify app to choose it, named
+// MixMusic, among its devices.
+func (msgs Messages) SoloistPairing() string {
+	return Catalog.Format(msgs.locale, "soloistPairing", nil)
 }
 
 // SoloistSetUpFirst says "Spotify Soloist isn't set up: install it and give its key under Settings › Playback › Tools"
@@ -69417,6 +69575,26 @@ func SoloistSetUpFirst() string {
 // installed or has no key. The track then plays from YouTube Music.
 func (msgs Messages) SoloistSetUpFirst() string {
 	return Catalog.Format(msgs.locale, "soloistSetUpFirst", nil)
+}
+
+// SoloistSignedIn says "Signed in from a Spotify app, once. Spotify tracks play here."
+// in the language the app shows.
+//
+// Under Spotify account: a Spotify app on the same network signed Spotify
+// Soloist in, which it keeps, so Spotify tracks play in MixMusic through
+// it.
+func SoloistSignedIn() string {
+	return Catalog.Say("soloistSignedIn", nil)
+}
+
+// SoloistSignedIn says "Signed in from a Spotify app, once. Spotify tracks play here."
+// in the language of msgs.
+//
+// Under Spotify account: a Spotify app on the same network signed Spotify
+// Soloist in, which it keeps, so Spotify tracks play in MixMusic through
+// it.
+func (msgs Messages) SoloistSignedIn() string {
+	return Catalog.Format(msgs.locale, "soloistSignedIn", nil)
 }
 
 // SoloistStopped says "Spotify Soloist stopped playing the track"
@@ -69453,6 +69631,24 @@ func SoloistTerms() string {
 // A link in soloistAbout: the terms Spotify has for Spotify Soloist.
 func (msgs Messages) SoloistTerms() string {
 	return Catalog.Format(msgs.locale, "soloistTerms", nil)
+}
+
+// SoloistWontStart says "Spotify Soloist didn't start on this computer"
+// in the language the app shows.
+//
+// Why a Spotify track played from YouTube Music, or why signing Spotify
+// Soloist in failed: the program didn't start, or ended at once.
+func SoloistWontStart() string {
+	return Catalog.Say("soloistWontStart", nil)
+}
+
+// SoloistWontStart says "Spotify Soloist didn't start on this computer"
+// in the language of msgs.
+//
+// Why a Spotify track played from YouTube Music, or why signing Spotify
+// Soloist in failed: the program didn't start, or ended at once.
+func (msgs Messages) SoloistWontStart() string {
+	return Catalog.Format(msgs.locale, "soloistWontStart", nil)
 }
 
 // SongClipsDesc says "A song's or album's own short clip, from a plugin, loops muted in place of its cover on the now playing page. Plugins…"

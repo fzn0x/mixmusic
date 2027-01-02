@@ -16,6 +16,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
 	"math"
 	"sync"
 	"time"
@@ -157,8 +158,12 @@ func (s *soloistPlay) dial(d *soloistDial, left int) {
 	ctx, cancel := context.WithTimeout(context.Background(), soloistStarts)
 	defer cancel()
 	client, use, err := soloistConnects(ctx, s.a)
-	if errors.Is(err, soloist.ErrNotInstalled) || errors.Is(err, soloist.ErrNoKey) || errors.Is(err, soloist.ErrBadKey) {
+	switch {
+	case errors.Is(err, soloist.ErrNotInstalled) || errors.Is(err, soloist.ErrNoKey) || errors.Is(err, soloist.ErrBadKey):
 		err = worded(err.Error(), locales.SoloistSetUpFirst(), err)
+	case err != nil:
+		// It starts again at the next track: the manager tried it twice.
+		err = worded(err.Error(), locales.SoloistWontStart(), err)
 	}
 	s.mu.Lock()
 	s.dialing = nil
@@ -531,12 +536,12 @@ func (d soloistDevice) playOn(ctx context.Context, c *soloist.Client, play int, 
 	d.s.playing, d.s.uri, d.s.wentOn = "", "", false
 	d.s.mu.Unlock()
 	if err := c.Command(ctx, "set_volume", map[string]any{"volume": d.level()}); err != nil {
-		return asUnpaired(err)
+		return d.asUnpaired(err)
 	}
 	before, changed := c.State(), c.Changed()
 	// A podcast's episode plays by its own URI.
 	if err := c.Command(ctx, "play", map[string]any{"uri": spotify.TrackURI(t)}); err != nil {
-		return asUnpaired(err)
+		return d.asUnpaired(err)
 	}
 	// It plays once it tells another track, or the same one from anew, and
 	// that it moves: Spotify may play its copy for the listener's country,
@@ -579,6 +584,7 @@ func (s *soloistPlay) signedIn(ctx context.Context, c *soloist.Client) bool {
 	for {
 		changed := c.Changed()
 		if c.State().SignedIn {
+			s.a.sawSoloistSignIn(true)
 			return true
 		}
 		select {
@@ -586,7 +592,74 @@ func (s *soloistPlay) signedIn(ctx context.Context, c *soloist.Client) bool {
 		case <-c.Done():
 			return false
 		case <-wait.Done():
+			if ctx.Err() == nil {
+				s.a.sawSoloistSignIn(false)
+			}
 			return false
+		}
+	}
+}
+
+// sawSoloistSignIn keeps whether a Spotify app signed Soloist in, as MixMusic
+// saw, for the settings to tell: they are told when it changes.
+func (a *App) sawSoloistSignIn(in bool) {
+	changed, err := a.soloistState().manager.SawSignIn(in)
+	switch {
+	case err != nil:
+		log.Printf("mixmusic: keeping Spotify Soloist's sign-in: %v", err)
+	case changed:
+		go notify()
+	}
+}
+
+// soloistHushes is how long after a Spotify app signed Soloist in MixMusic
+// pauses what Spotify moves onto it: the app may hand it what it played.
+var soloistHushes = 5 * time.Second
+
+// PairSoloist starts Soloist, for the listener to sign it in from a Spotify
+// app on the same network, choosing MixMusic among its devices, and returns
+// once they did, or ctx ends. What the app then hands it is paused: MixMusic
+// plays its own there.
+func (a *App) PairSoloist(ctx context.Context) error {
+	c, use, err := soloistConnects(ctx, a)
+	if err != nil {
+		if errors.Is(err, soloist.ErrNotInstalled) || errors.Is(err, soloist.ErrNoKey) || errors.Is(err, soloist.ErrBadKey) {
+			return worded(err.Error(), locales.SoloistSetUpFirst(), err)
+		}
+		return worded(err.Error(), locales.SoloistWontStart(), err)
+	}
+	defer use.Release()
+	defer c.Close()
+	for {
+		changed := c.Changed()
+		if c.State().SignedIn {
+			break
+		}
+		select {
+		case <-changed:
+		case <-c.Done():
+			return worded("Spotify Soloist ended", locales.SoloistWontStart(), c.Err())
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+	a.sawSoloistSignIn(true)
+	hushed := time.After(soloistHushes)
+	for {
+		changed := c.Changed()
+		if sounds(c.State()) {
+			paused, cancel := context.WithTimeout(context.Background(), soloistPauses)
+			_ = c.Command(paused, "pause", nil)
+			cancel()
+		}
+		select {
+		case <-changed:
+		case <-hushed:
+			return nil
+		case <-c.Done():
+			return nil
+		case <-ctx.Done():
+			return nil
 		}
 	}
 }
@@ -604,8 +677,9 @@ func unpaired() error {
 
 // asUnpaired is err, or unpaired() where Soloist refused a command as nobody
 // chose it in a Spotify app: starting it again wouldn't help.
-func asUnpaired(err error) error {
+func (d soloistDevice) asUnpaired(err error) error {
 	if errors.Is(err, soloist.ErrNotSignedIn) {
+		d.s.a.sawSoloistSignIn(false)
 		return fmt.Errorf("%w: %w", unpaired(), err)
 	}
 	return err

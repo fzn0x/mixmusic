@@ -317,6 +317,53 @@ func TestSoloistQuits(t *testing.T) {
 	}
 }
 
+// TestPairSoloist waits for a Spotify app to sign Soloist in, keeps that it
+// did, for the settings, and pauses the song the app then moves onto it. A
+// Soloist that runs without an account is kept as signed out.
+func TestPairSoloist(t *testing.T) {
+	a := fileApp(t, "")
+	was := soloistHushes
+	soloistHushes = 300 * time.Millisecond
+	t.Cleanup(func() { soloistHushes = was })
+	f := soloisttest.New(t, []string{soloisttest.SignedOut}, nil)
+	soloistOf(t, a, f)
+	signed := func() bool {
+		st, _ := a.soloistState().manager.Status()
+		return st.SignedIn
+	}
+	paired := make(chan error, 1)
+	go func() { paired <- a.PairSoloist(context.Background()) }()
+	time.Sleep(200 * time.Millisecond)
+	if signed() {
+		t.Fatal("signed in before an app chose it")
+	}
+	f.Send(soloisttest.SignedIn)
+	f.Send(`{"type":"playback_state","status":"playing","item":{"uri":"spotify:track:fromthephone0000000000","entity_type":"track","decorations":{"playback":{"duration_ms":180000}}},` +
+		`"position":{"position_ms":5000,"timestamp_ms":` + strconv.FormatInt(time.Now().UnixMilli(), 10) + `,"speed":1.0}}`)
+	if err := <-paired; err != nil {
+		t.Fatal(err)
+	}
+	if !signed() {
+		t.Error("not kept as signed in")
+	}
+	if got := f.Names(); !slices.Contains(got, "pause") {
+		t.Errorf("what the app moved onto it: %q", got)
+	}
+
+	// Later, a Soloist long without an account is signed out.
+	unpaired := soloisttest.New(t, []string{soloisttest.SignedOut}, nil)
+	d, used := soloistUsedOf(t, a, unpaired)
+	used.mu.Lock()
+	used.began = time.Now().Add(-time.Hour)
+	used.mu.Unlock()
+	if err := d.Play(context.Background(), soloistTrack, 0); !errors.Is(err, errSoloistUnpaired) {
+		t.Fatalf("unpaired: %v", err)
+	}
+	if signed() {
+		t.Error("still kept as signed in")
+	}
+}
+
 // heldSoloist has the test's Soloist, f, start only once the channel
 // returned closes, and tells on started each time it's asked to.
 func heldSoloist(t *testing.T, a *App, f *soloisttest.Fake) (d soloistDevice, used *soloistUsed, release chan struct{}, asked <-chan struct{}) {

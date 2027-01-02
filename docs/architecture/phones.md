@@ -1004,6 +1004,37 @@ passes on what the controls ask, and what the audio session tells:
   (`endsLeft`). The notification is detached from the service, as Android 8
   and later end a service of an app in the background within minutes, and
   would take it away with it.
+- **Android Auto** (#1919): `CarBrowserService`, a `MediaBrowserService`
+  the manifest exports with the `automotive_app_desc.xml` Android Auto
+  reads, hands the car the session and lists two tabs, Up next and Recently
+  played (`CarScreen.kt`). `internal/app/carscreen.go` shows them through
+  `Session.ShowBrowse`: the queue's entries after the current one that it
+  doesn't pass over, at most 100, by their UID (`q:`), and the last 50
+  tracks played, by ID (`r:`), under the app's own names of them. A tap
+  comes back through `ListenItems` as `nowplaying.PlayItem`: `PlayAt` of
+  the entry of that UID, or the recent tracks from that one, as Home's
+  shelf plays them; one gone meanwhile plays nothing. The session's queue
+  is Up next too, which the car's queue button lists and
+  `onSkipToQueueItem` plays. Only the system's apps, MixMusic itself and
+  Android Auto's (`CALLERS`) may browse. The car may bind while MixMusic
+  isn't running: the session is the process's (`CarMedia`), made by the
+  service or by the player, whichever comes first, and the lists the player
+  showed last are kept in `noBackupFilesDir/carscreen.json`, which answer
+  at once. A car's root starts Go with no window
+  (`HostImpl.startHeadless`), and what it asks meanwhile, a command or an
+  item, waits for the player's `Listen` or `ListenItems`; a list asked
+  before any is known waits 15 seconds for one. For that, on Android the
+  media controls open as the player starts, not with its first track
+  (`carScreen`, `controls.early`). Android's media controls after a
+  restart (Android 11 and later) ask the recent root, the last track
+  played, which the file answers without starting Go. A command the
+  session's callback gets lets the app start its service in the foreground
+  for ten seconds from the background (`MEDIA_SESSION_CALLBACK`): on the
+  emulator, Go's start and the track's load took five. Apps from outside
+  Google Play show in Android Auto once its developer setting Unknown
+  sources is on ([the guide](../desktop.md#in-the-car-with-android-auto)).
+  iOS lists nothing: CarPlay's audio apps need an entitlement Apple grants
+  only to the accounts it approves.
 
 The phone shows the track only as what it shows changes: it moves the
 position on by itself. MixMusic's own notification of each track stays

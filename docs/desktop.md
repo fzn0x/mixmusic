@@ -465,6 +465,34 @@ global shortcut to confirm.
 While a track loads, they and the system's controls do nothing:
 a track can't be paused or moved until you hear it.
 
+### In the car with Android Auto
+
+On an Android phone, MixMusic is one of the media apps on the car's screen in
+Android Auto:
+
+- **What plays**, with its cover, the seek bar, play, pause, previous and
+  next. A song you change on the phone changes in the car, and one you choose
+  in the car plays on the phone.
+- **Up next**: the songs after the one that plays, as the
+  [queue](playing-music.md) has them, up to 100. Tap one to play it.
+- **Recently played**: the last 50 songs you played. Tap one to play them on
+  from it, as Home's Recently played does.
+
+The car may connect while MixMusic is closed: MixMusic starts without its
+window, and the car lists what it showed last at once. After the phone
+restarts, Android 11 and later show the song played last in their media
+controls, and Play goes on from it.
+
+Android Auto lists apps installed from outside Google Play, as MixMusic is,
+once you allow them. It costs nothing:
+
+1. Open Android Auto's settings on the phone: on most phones, Settings ›
+   Connected devices › Connection preferences › Android Auto.
+2. Tap **Version** at the bottom ten times, and allow the developer settings.
+3. In the menu at the top, open **Developer settings**, and turn on
+   **Unknown sources**.
+4. Connect the phone to the car again.
+
 ### Lyrics in the media controls
 
 **Show lyrics in media controls**, in Settings › Desktop below Media keys

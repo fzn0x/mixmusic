@@ -51,6 +51,8 @@ downloads the file for macOS, Windows, Linux and Android. Or take it from the
 
   It has the last three releases, a while after GitHub has them, as the APK that works on every chip. That is the same MixMusic, with the same signature: it updates one you installed from GitHub or with Obtainium, and they update it. F-Droid shows two notes on it: YouTube Music and Spotify aren't free network services, and from 0.5.15 the APK holds Discord's Social SDK, which is closed source.
 
+  In the car, MixMusic shows in Android Auto once you allow apps from outside Google Play there: see [In the car with Android Auto](desktop.md#in-the-car-with-android-auto).
+
 - **iPhone and iPad**, iOS and iPadOS 17 and later, from MixMusic 0.5.15: `mixmusic-<version>-ios.ipa`, one file for both. It isn't on the App Store, so a sideloading tool installs it, signed with your own Apple ID, a free one too. [AltStore Classic](https://faq.altstore.io) and [SideStore](https://docs.sidestore.io) also update it, when you add MixMusic's source to them, the address below, and install MixMusic from it:
 
   ```text

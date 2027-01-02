@@ -171,7 +171,7 @@ the queue plays what the cache holds, as it does for every service.
   same one. Once none of the addresses it keeps answers, MixMusic asks
   plex.tv again, with that token, for the addresses of a server you own.
   The addresses are kept in `plex-addresses.json` of MixMusic's data
-  folder, which signing out deletes. It goes with each request in a header, never in an address,
+  folder, which signing out deletes. The token goes with each request in a header, never in an address,
   and never to another host a server's answer sends a request on to.
   Through Plex's relay, the last address MixMusic tries, your requests
   pass through Plex's servers.

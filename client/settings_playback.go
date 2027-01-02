@@ -74,6 +74,13 @@ func (s *shell) spotifyTrackSettings() {
 			s.touch()
 		})
 		soloistReady := func() bool { st := soloistStatus(s); return st.Installed && st.Key }
+		// Its guide, under the choice, set up or not: its last step is
+		// lossless (#1630).
+		if s.set.SpotifyPlayback == settings.SpotifyPlaybackSoloist && app.SoloistRunsHere() {
+			s.found("", locales.SoloistGuideTitle(), func() {
+				ui.Row().Style(style.Margin(4, 0)).Children(func() { s.soloistGuideButton("soloist-guide-playback") })
+			})
+		}
 		switch {
 		case s.set.SpotifyPlayback == settings.SpotifyPlaybackSoloist && app.SoloistRunsHere() && !soloistReady():
 			s.found("", locales.SoloistSetUpHint(), func() {

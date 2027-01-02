@@ -222,6 +222,10 @@ func (s *shell) spotifyAccount(sp app.SpotifyAccount) {
 				s.hint(locales.AccountSettingsSpotifyHint())
 			})
 		}
+		// Spotify Soloist, where Spotify has it: its guide (#1630).
+		if app.SoloistRunsHere() && !onPhone {
+			s.row("Spotify Soloist", locales.SoloistGuideAccounts(), func() { s.soloistGuideButton("soloist-guide-accounts") }, "soloist", "lossless")
+		}
 	})
 }
 

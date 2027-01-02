@@ -254,11 +254,13 @@ func TestRightToLeftRemote(t *testing.T) {
 	pc := found(t, lap, "Desktop")
 	show(lap, lt, remotePath(pc.ID))
 	click(t, lap, lt, "pair")
+	// Desktop shows its code before Laptop's page asks for it: wait for the
+	// field, or the code is typed into nothing.
 	var code string
 	untilBoth(t, desk, dt, lap, lt, "the code", func() bool {
 		c, ok := desk.a.Remote().Code()
 		code = c.Code
-		return ok
+		return ok && lt.HasText("Type the code Desktop shows.")
 	})
 	lt.Type(code)
 	drain(lap)

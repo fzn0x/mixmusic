@@ -72,6 +72,9 @@ type soloistPlay struct {
 	// kept.
 	dialing *soloistDial
 	left    int
+	// stopping closes once the last Stop paused Soloist, which a connection
+	// made after waits for: the pause comes before the next track's play.
+	stopping <-chan struct{}
 	// used is when the player last used Soloist, starting counts the
 	// tracks it starts there, and inflight holds the numbers (plays) of those.
 	used     time.Time
@@ -130,8 +133,13 @@ var (
 // for, and connects to, the first time. The connection is made beside the
 // track that asks for it, which may be overtaken meanwhile, and the lock
 // isn't held while it is: the settings, which let go of Soloist, don't wait.
-func (s *soloistPlay) connected(ctx context.Context) (*soloist.Client, error) {
+func (s *soloistPlay) connected(ctx context.Context, play int) (*soloist.Client, error) {
 	s.mu.Lock()
+	// One overtaken starts no Soloist.
+	if s.overtaken(play) {
+		s.mu.Unlock()
+		return nil, overtaken()
+	}
 	if s.client != nil {
 		select {
 		case <-s.client.Done():
@@ -146,7 +154,7 @@ func (s *soloistPlay) connected(ctx context.Context) (*soloist.Client, error) {
 	if dial == nil {
 		dial = &soloistDial{done: make(chan struct{})}
 		s.dialing = dial
-		go s.dial(dial, s.left)
+		go s.dial(dial, s.left, s.stopping)
 	}
 	s.mu.Unlock()
 	select {
@@ -159,8 +167,11 @@ func (s *soloistPlay) connected(ctx context.Context) (*soloist.Client, error) {
 
 // dial starts Soloist, unless it runs, and connects to it, for d, unless
 // MixMusic let go of it since it counted left.
-func (s *soloistPlay) dial(d *soloistDial, left int) {
+func (s *soloistPlay) dial(d *soloistDial, left int, stopping <-chan struct{}) {
 	defer close(d.done)
+	if stopping != nil {
+		<-stopping
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), soloistStarts)
 	defer cancel()
 	client, use, err := soloistConnects(ctx, s.a)
@@ -365,8 +376,9 @@ func (s *soloistPlay) started(c *soloist.Client, play int, id, uri string) error
 // Stop lets go of Soloist, as Spotify tracks no longer play on it: it pauses,
 // as Spotify would resume on it what it played, and ends once nothing else
 // uses it (soloist.Manager). A track starting there meanwhile is overtaken,
-// and Soloist pauses once it gave up, as it may have sent its play. done
-// closes once it paused, or gave up: the settings don't wait for it.
+// and Soloist pauses once it gave up, as it may have sent its play; a track
+// played after connects once it did. done closes once it paused, or gave up:
+// the settings don't wait for it.
 func (s *soloistPlay) Stop() (done <-chan struct{}) {
 	s.mu.Lock()
 	s.left++
@@ -376,8 +388,11 @@ func (s *soloistPlay) Stop() (done <-chan struct{}) {
 	// A track played after this starts Soloist anew.
 	s.client, s.use, s.dialing = nil, nil, nil
 	s.playing, s.uri, s.wentOn, s.asked = "", "", false, ""
-	s.mu.Unlock()
 	paused := make(chan struct{})
+	if c != nil {
+		s.stopping = paused
+	}
+	s.mu.Unlock()
 	if c == nil {
 		close(paused)
 		return paused
@@ -387,15 +402,9 @@ func (s *soloistPlay) Stop() (done <-chan struct{}) {
 		for give := time.Now().Add(soloistPauses); s.startingBefore(upTo) && time.Now().Before(give); {
 			time.Sleep(20 * time.Millisecond)
 		}
-		// A track played since plays on the same Soloist: it isn't paused.
-		s.mu.Lock()
-		since := s.plays != upTo
-		s.mu.Unlock()
-		if !since {
-			ctx, cancel := context.WithTimeout(context.Background(), soloistPauses)
-			_ = c.Command(ctx, "pause", nil)
-			cancel()
-		}
+		ctx, cancel := context.WithTimeout(context.Background(), soloistPauses)
+		_ = c.Command(ctx, "pause", nil)
+		cancel()
 		c.Close()
 		if use != nil {
 			use.Release()
@@ -553,7 +562,7 @@ func (d soloistDevice) Play(ctx context.Context, t media.Track, at time.Duration
 	play, over := d.s.play()
 	defer d.s.starts(play)()
 	for {
-		c, err := d.s.connected(ctx)
+		c, err := d.s.connected(ctx, play)
 		if err != nil {
 			return err
 		}

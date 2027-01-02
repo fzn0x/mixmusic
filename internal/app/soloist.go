@@ -67,7 +67,7 @@ func (a *App) soloistState() *soloistState {
 			HTTP:  &http.Client{},
 			Phone: onPhone,
 			Audio: func() soloist.Audio {
-				return soloistAudioOf(a.settings.Get(), runtime.GOOS, st.soundServer, soloistDevicePresent)
+				return soloistAudioOf(a.settings.Get(), runtime.GOOS, st.soundServer, soloistDevicePresent, soloistTakesRate)
 			},
 		}
 	})
@@ -240,14 +240,15 @@ func (a *App) stopSoloist() {
 
 // soloistAudioOf is how Soloist sounds under the settings s on goos, as
 // MixMusic's own player does (#1635): on the output device chosen, to
-// itself with Exclusive mode, and with Even loudness at Spotify's level
-// nearest its own, set aside while it plays to itself, as for MixMusic's
-// player. Soloist takes a device by its name only where the system lists
-// it now (present), and on Linux only while PipeWire serves the sound
-// (server), by its node's name, shared: MixMusic's own player shares the
-// sound server's devices too. Elsewhere, and for an ASIO driver or an
-// ALSA device, it plays on the system's default device, shared.
-func soloistAudioOf(s settings.Settings, goos string, server func() string, present func(id string) bool) soloist.Audio {
+// itself with Exclusive mode where the device takes Spotify's rate so
+// (takes), and with Even loudness at Spotify's level nearest its own, set
+// aside while it plays to itself, as for MixMusic's player. Soloist takes
+// a device by its name only where the system lists it now (present), and
+// on Linux only while PipeWire serves the sound (server), by its node's
+// name, shared: MixMusic's own player shares the sound server's devices
+// too. Elsewhere, and for an ASIO driver or an ALSA device, it plays on
+// the system's default device, shared.
+func soloistAudioOf(s settings.Settings, goos string, server func() string, present, takes func(id string) bool) soloist.Audio {
 	var a soloist.Audio
 	d := s.OutputDevice
 	switch {
@@ -258,13 +259,24 @@ func soloistAudioOf(s settings.Settings, goos string, server func() string, pres
 		}
 	case present(d.ID):
 		a.Device = d.ID
-		a.Exclusive = settings.ExclusiveModes && s.ExclusiveMode
+		a.Exclusive = settings.ExclusiveModes && s.ExclusiveMode && takes(d.ID)
 	}
 	if s.Loudness && !a.Exclusive {
 		a.Loudness = soloistLevel(s.LoudnessLevel)
 	}
 	return a
 }
+
+// soloistRate is the sample rate of Spotify's tracks, 44.1 kHz, which
+// Soloist asks a device it has to itself for as it is: on one that doesn't
+// take it so, as many USB headsets take 48 kHz alone, it plays nothing
+// ("Could not negotiate a format", seen live on Windows), where MixMusic's
+// own player would play at another rate.
+const soloistRate = 44100
+
+// soloistTakesRate tells whether the output device id takes soloistRate to
+// itself. Tests tell it themselves.
+var soloistTakesRate = func(id string) bool { return output.TakesExclusive(id, soloistRate) }
 
 // soloistDevicePresent tells whether the system lists the output device id
 // now: one that doesn't, unplugged, would have Soloist play nowhere. Where

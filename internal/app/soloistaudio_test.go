@@ -15,13 +15,16 @@ import (
 )
 
 // TestSoloistAudioOf has Soloist play on the output device chosen, to
-// itself with Exclusive mode, and with Even loudness at Spotify's level
+// itself with Exclusive mode where the device takes 44.1 kHz so, and with
+// Even loudness at Spotify's level
 // nearest MixMusic's, where it can: an ASIO driver, an ALSA device, a
 // device the system doesn't list, or a Linux without PipeWire leave it on
 // the system's default, shared. On Linux it shares PipeWire's device, as
 // MixMusic's own player does. Even loudness goes while it plays to itself.
 func TestSoloistAudioOf(t *testing.T) {
 	const endpoint = "{0.0.0.00000000}.{5e2c3f1a-9b0d-4c1e-8f7a-2d6b4e8c1a3f}"
+	// rate48 is a headset's, which takes 48 kHz to itself alone.
+	const rate48 = "{0.0.0.00000000}.{headset}"
 	of := func(edit func(p *settings.Playback)) settings.Settings {
 		s := settings.Default()
 		s.Loudness = false
@@ -45,6 +48,9 @@ func TestSoloistAudioOf(t *testing.T) {
 		{"exclusive", of(func(p *settings.Playback) { p.OutputDevice.ID, p.ExclusiveMode = endpoint, true }), "windows", nil, present,
 			soloist.Audio{Device: endpoint, Exclusive: settings.ExclusiveModes}},
 		{"exclusive on the default", of(func(p *settings.Playback) { p.ExclusiveMode = true }), "windows", nil, present, soloist.Audio{}},
+		{"exclusive on a 48 kHz headset", of(func(p *settings.Playback) {
+			p.OutputDevice.ID, p.ExclusiveMode, p.Loudness, p.LoudnessLevel = rate48, true, true, -14
+		}), "windows", nil, present, soloist.Audio{Device: rate48, Loudness: "normal"}},
 		{"asio", of(func(p *settings.Playback) {
 			p.OutputDevice.ID, p.ExclusiveMode, p.Loudness, p.LoudnessLevel = "asio:{8a9c1f2e-0000-4000-8000-000000000001}", true, true, -14
 		}), "windows", nil, present, soloist.Audio{Loudness: "normal"}},
@@ -68,7 +74,8 @@ func TestSoloistAudioOf(t *testing.T) {
 			p.OutputDevice.ID, p.ExclusiveMode, p.Loudness, p.LoudnessLevel = endpoint, true, true, -14
 		}), "windows", nil, present, soloist.Audio{Device: endpoint, Exclusive: settings.ExclusiveModes, Loudness: map[bool]string{false: "normal"}[settings.ExclusiveModes]}},
 	} {
-		if got := soloistAudioOf(c.s, c.goos, c.server, c.present); got != c.want {
+		takes := func(id string) bool { return id != rate48 }
+		if got := soloistAudioOf(c.s, c.goos, c.server, c.present, takes); got != c.want {
 			t.Errorf("%s: %+v, want %+v", c.name, got, c.want)
 		}
 	}
@@ -100,9 +107,9 @@ func TestSoloistSoundServer(t *testing.T) {
 // app's settings.
 func TestSoloistAudioWired(t *testing.T) {
 	a := fileApp(t, "")
-	was := soloistDevicePresent
-	soloistDevicePresent = func(string) bool { return true }
-	t.Cleanup(func() { soloistDevicePresent = was })
+	was, wasTakes := soloistDevicePresent, soloistTakesRate
+	soloistDevicePresent, soloistTakesRate = func(string) bool { return true }, func(string) bool { return true }
+	t.Cleanup(func() { soloistDevicePresent, soloistTakesRate = was, wasTakes })
 	const endpoint = "{0.0.0.00000000}.{dac}"
 	if _, err := (&Preferences{a}).Update(func(s *settings.Settings) {
 		s.OutputDevice.ID, s.Loudness, s.LoudnessLevel, s.ExclusiveMode = endpoint, true, -20, false
@@ -228,39 +235,32 @@ func TestSoloistAnewUnused(t *testing.T) {
 	}
 }
 
-// TestSoloistYields lets go of Soloist, which holds its device to itself,
-// as MixMusic's own player loads a track: it pauses, and the load waits
-// for it to end. One that shares its device stays.
+// TestSoloistYields pauses Soloist, which plays on a device it has to
+// itself, as MixMusic's own player loads a track, and the load goes on once
+// Soloist told it paused: paused, it lets go of the device. Soloist stays,
+// for the next Spotify track. One that shares its device isn't paused.
 func TestSoloistYields(t *testing.T) {
 	a := fileApp(t, "")
-	f := soloisttest.New(t, []string{soloisttest.SignedIn}, soloistPlaying(""))
-	d, used := soloistUsedOf(t, a, f)
+	playing := soloistPlaying("")
+	f := soloisttest.New(t, []string{soloisttest.SignedIn}, func(cmd map[string]any) []string {
+		if cmd["command"] == "pause" {
+			return []string{soloisttest.Result("pause"), `{"type":"playback_changed","status":"paused"}`}
+		}
+		return playing(cmd)
+	})
+	d := soloistOf(t, a, f)
 	if err := d.Play(context.Background(), soloistTrack, 0); err != nil {
 		t.Fatal(err)
 	}
 	var holds atomic.Bool
-	ended := make(chan struct{})
 	was := soloistHolds
-	soloistHolds = func(*App) (<-chan struct{}, bool) { return ended, holds.Load() }
+	soloistHolds = func(*App) (<-chan struct{}, bool) { return nil, holds.Load() }
 	t.Cleanup(func() { soloistHolds = was })
 	a.soloistPlay.yield()
-	if a.soloistPlay.open() == nil {
-		t.Fatal("let go of a Soloist that shares its device")
+	if got := f.Names(); got[len(got)-1] == "pause" {
+		t.Errorf("paused Soloist, which shares its device: %q", got)
 	}
 	holds.Store(true)
-	go func() {
-		// The manager ends it once let go of.
-		for {
-			used.mu.Lock()
-			let := used.releases > 0
-			used.mu.Unlock()
-			if let {
-				close(ended)
-				return
-			}
-			time.Sleep(5 * time.Millisecond)
-		}
-	}()
 	yielded := make(chan struct{})
 	go func() {
 		a.soloistPlay.yield()
@@ -268,14 +268,18 @@ func TestSoloistYields(t *testing.T) {
 	}()
 	select {
 	case <-yielded:
-	case <-time.After(3 * time.Second):
-		t.Fatal("the load didn't go on once Soloist ended")
+	case <-time.After(time.Second):
+		t.Fatal("the load didn't go on once Soloist told it paused")
 	}
 	if got := f.Names(); got[len(got)-1] != "pause" {
-		t.Errorf("as it let go, Soloist was sent %q", got)
+		t.Errorf("as the load came, Soloist was sent %q", got)
 	}
-	if a.soloistPlay.open() != nil {
-		t.Error("kept Soloist, which holds its device")
+	c := a.soloistPlay.open()
+	if c == nil {
+		t.Fatal("let go of Soloist")
+	}
+	if sounds(c.State()) {
+		t.Error("Soloist plays on")
 	}
 }
 

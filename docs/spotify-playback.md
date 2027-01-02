@@ -27,7 +27,7 @@ what to do when Spotify refuses the sign-in. For the code, read
 | Systems | Windows and macOS | Windows on x86-64, macOS on Apple silicon, Linux | every system, with a device that has Spotify open | every system |
 | Equalizer, crossfade, speed | no | no | no | yes |
 | Even loudness | no | yes, at Spotify's level nearest yours | no | yes |
-| Output device, Exclusive mode | no | yes, but an ASIO driver; on Linux the device under PipeWire, shared | no | yes |
+| Output device, Exclusive mode | no | the device, but an ASIO driver, on Linux under PipeWire; Exclusive mode on Windows, where the device takes 44.1 kHz so | no | yes |
 | Visualizer | on Windows, and macOS 14.2 and later | on Windows, but in Exclusive mode, and macOS 14.2 and later | on Windows, for the Spotify app on this computer | yes |
 | Cast, 5.1 | no | no | no | yes |
 | Podcast episodes | yes | yes | yes | no |
@@ -233,8 +233,7 @@ own audio. The choice shows only there.
   and follows what it tells of each change, rather than asking. A paused
   Spotify track keeps it. Ten seconds after other music took its place,
   MixMusic lets go of it, and it ends five minutes later, unless a Spotify
-  track comes first. With Exclusive mode, it ends as soon as MixMusic's own
-  player plays the next track.
+  track comes first.
 - **What it would play by itself.** Soloist plays a track as part of its
   album, and at the track's end would go on to the album's next: MixMusic
   pauses it there and plays its own next track. It pauses what Spotify
@@ -256,11 +255,14 @@ own audio. The choice shows only there.
     device or an ASIO driver, or while the device chosen is unplugged, it
     plays on the system's default device; a device plugged back in is
     taken at the next Spotify track.
-  - **Exclusive mode**, on that device, on Windows and macOS: Soloist takes
-    it to itself, and a lossless track reaches it at its own sample rate.
-    On Linux it shares the device, as MixMusic's own player shares the
-    sound server's. While it holds the device, Soloist ends as soon as
-    MixMusic's own player plays the next track, which then takes it.
+  - **Exclusive mode**, on that device, on Windows: Soloist takes it to
+    itself, and a track reaches it at Spotify's own 44.1 kHz, where the
+    device takes that rate so. Soloist asks for the track's rate alone and
+    converts nothing, so on a device that doesn't, as many USB headsets
+    take 48 kHz alone, it would play nothing: there it shares the device.
+    On macOS and Linux it shares it too. Paused, Soloist lets go of the
+    device, so MixMusic pauses it first as its own player plays the next
+    track, which then takes it.
   - **Even loudness**, at Spotify's own level nearest yours: Quiet (-19
     LUFS) for -20, Normal (-14) for -14, and Loud (-11) for -11 and -7.
     Off, or while Soloist plays to its device alone, it plays each track

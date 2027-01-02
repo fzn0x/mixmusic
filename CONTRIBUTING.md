@@ -675,8 +675,13 @@ What only the maintainer can do, once:
    Rulesets, open main's ruleset and add **Deploy keys** to its bypass
    list, as **Always allow** (the REST API's bypass actor `DeployKey`).
    Every deploy key of this repository then pushes past main's checks:
-   keep this one the only one. Without the key, the workflow's last step
-   fails whenever main's list is behind, and says so.
+   keep this one the only one. Without the key, while main's list is
+   behind, the workflow fails before it publishes anything, and says so:
+   the registry branch never holds files main's list doesn't name. Once the
+   key is in, run the Registry workflow by hand (Actions › Registry › Run
+   workflow) for what merged meanwhile. A pull request that changes
+   `registry-2.json` itself writes it as `go run ./tools/registry` does:
+   CI checks it with `-check -exact`.
 
 The first signed release: check on a Mac and on Windows that it opens
 without a warning, and that `brew install`, `brew upgrade` and

@@ -57,7 +57,12 @@ Three web pages still show, and only while they're needed:
   `stream.PickVideoLines`), so that a window resized keeps it; another
   view or height fetches another, the one before playing until it comes.
   One the page can't play steps down to the next lower height once
-  (`videoBroke`). On Linux, MyGo gives a web view it hid its new size
+  (`videoBroke`). What only offers the picture, as the rows of the settings
+  and the video button while it is off, asks `videoMissing`: on Linux, where
+  asking MyGo for a web view loads WebKitGTK, it looks for the files where
+  the system's loader does (`internal/app/webkit.go`). A switch turned on
+  asks MyGo (`videoSwitch`), as does a picture about to show (#1927).
+  On Linux, MyGo gives a web view it hid its new size
   before it shows it again, which GTK doesn't measure: the page kept the
   size it last showed at (#1859). So there the picture and the clips are
   three points shorter as they come into view, scrolled there too, and

@@ -52,10 +52,23 @@ func (m *Manager) audio() Audio {
 }
 
 // Outdated tells whether the Soloist that runs was started with other Audio
-// than m.Audio returns now: the next Use starts it anew.
+// than m.Audio returns now: the next Use starts it anew. One that ends
+// already isn't.
 func (m *Manager) Outdated() bool {
 	m.mu.Lock()
 	p := m.proc
+	ending := p != nil && p.stopped != nil
 	m.mu.Unlock()
-	return p != nil && p.audio != m.audio()
+	return p != nil && !ending && p.audio != m.audio()
+}
+
+// Exclusive returns what closes as the Soloist that runs ends, and whether
+// it holds its device to itself.
+func (m *Manager) Exclusive() (ended <-chan struct{}, holds bool) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.proc == nil || !m.proc.audio.Exclusive {
+		return nil, false
+	}
+	return m.proc.ended, true
 }

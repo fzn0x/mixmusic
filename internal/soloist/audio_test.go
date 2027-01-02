@@ -95,6 +95,41 @@ func TestReleaseExclusive(t *testing.T) {
 	install(t, m)
 	m.Audio = func() Audio { return Audio{Device: "{0.0.0.00000000}.{dac}", Exclusive: true} }
 	a := use(t, m)
+	if gone, holds := m.Exclusive(); !holds || gone != a.Ended {
+		t.Error("doesn't tell it holds its device")
+	}
 	a.Release()
 	ended(t, a) // idleStop is a minute in these tests
+	if _, holds := m.Exclusive(); holds {
+		t.Error("tells it holds its device once it ended")
+	}
+}
+
+// TestOutdatedEnding tells no Soloist that ends already outdated: the next
+// Use starts one anew anyway.
+func TestOutdatedEnding(t *testing.T) {
+	m, s := newManager(t)
+	s.has(`"one"`, fake{Version: "1", Built: daysOld(1)})
+	install(t, m)
+	var mu sync.Mutex
+	audio := Audio{Loudness: LoudnessNormal}
+	m.Audio = func() Audio {
+		mu.Lock()
+		defer mu.Unlock()
+		return audio
+	}
+	a := use(t, m)
+	defer a.Release()
+	mu.Lock()
+	audio = Audio{}
+	mu.Unlock()
+	if !m.Outdated() {
+		t.Fatal("not outdated once the audio changed")
+	}
+	m.mu.Lock()
+	m.proc.stopped = ErrStopped // as it ends
+	m.mu.Unlock()
+	if m.Outdated() {
+		t.Error("outdated as it ends")
+	}
 }

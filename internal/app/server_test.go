@@ -421,6 +421,21 @@ func testServerJellyfin(t *testing.T, srv *jellyfintest.Server, name string) {
 	if al, err := (&Catalog{a}).Album(ctx, "srv:al1"); err != nil || len(al.Tracks) != 2 {
 		t.Errorf("Album = %+v, %v", al, err)
 	}
+	// After an update, Emby hears of the version MixMusic signed in with,
+	// as it tells devices apart by it; Jellyfin of MixMusic's.
+	a.opts.Version = "1.2.4"
+	a.openServer()
+	if _, err := (&Catalog{a}).Album(ctx, "srv:al1"); err != nil {
+		t.Fatal(err)
+	}
+	calls := srv.Calls()
+	version := `Version="1.2.4"`
+	if srv.Emby {
+		version = `Version="1.2.3"`
+	}
+	if got := calls[len(calls)-1].Authorization; !strings.Contains(got, version) {
+		t.Errorf("after an update, the server heard %s, want %s", got, version)
+	}
 	song := media.Track{ID: "srv:a1", Source: media.SourceServer, Title: "BrownSmoke", Artists: []media.Ref{{Name: "Synthetic"}}}
 	if err := (&Collection{a}).SetLiked(ctx, song, true); err != nil || !srv.Favorite("a1") {
 		t.Errorf("SetLiked: %v, favourite %v", err, srv.Favorite("a1"))
@@ -441,7 +456,7 @@ func testServerJellyfin(t *testing.T, srv *jellyfintest.Server, name string) {
 	if _, err := acc.ServerLogout(ctx); err != nil {
 		t.Fatal(err)
 	}
-	calls := srv.Calls()
+	calls = srv.Calls()
 	if last := calls[len(calls)-1]; last.Path != "/Sessions/Logout" {
 		t.Errorf("signing out called %s last", last.Path)
 	}

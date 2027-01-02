@@ -67,8 +67,11 @@ type serverCredentials struct {
 	Token    string `json:"token,omitempty"`
 	UserID   string `json:"userId,omitempty"`
 	DeviceID string `json:"deviceId,omitempty"`
-	// Emby is set for an Emby server, signed in to as Jellyfin is.
-	Emby bool `json:"emby,omitempty"`
+	// Emby is set for an Emby server, signed in to as Jellyfin is, and
+	// Version is MixMusic's as it signed in there: Emby tells devices apart
+	// by their version too.
+	Emby    bool   `json:"emby,omitempty"`
+	Version string `json:"version,omitempty"`
 	// Name names the server, as it tells it: "Navidrome".
 	Name string `json:"name,omitempty"`
 }
@@ -242,7 +245,11 @@ func (a *App) serverClient(c serverCredentials) musicServer {
 // jellyfinClient is the client of the Jellyfin or Emby server c signs in
 // to.
 func (a *App) jellyfinClient(c serverCredentials, api *http.Client) *jellyfin.Client {
-	return jellyfin.New(jellyfin.Credentials{Server: c.Server, Token: c.Token, UserID: c.UserID, DeviceID: c.DeviceID, Version: a.opts.Version,
+	version := a.opts.Version
+	if c.Emby && c.Version != "" {
+		version = c.Version
+	}
+	return jellyfin.New(jellyfin.Credentials{Server: c.Server, Token: c.Token, UserID: c.UserID, DeviceID: c.DeviceID, Version: version,
 		Emby: c.Emby}, api)
 }
 
@@ -347,7 +354,7 @@ func (a *App) jellyfinCheck(ctx context.Context, server, user, password string) 
 		return serverCredentials{}, ServerCheck{}, a.serverWords(c, err)
 	}
 	if info.Emby {
-		c.Emby, c.Name = true, "Emby"
+		c.Emby, c.Name, c.Version = true, "Emby", a.opts.Version
 		client = a.jellyfinClient(c, api)
 	}
 	if user == "" && c.Emby {

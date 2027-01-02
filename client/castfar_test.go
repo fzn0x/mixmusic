@@ -4,7 +4,6 @@ import (
 	"context"
 	"slices"
 	"testing"
-	"time"
 
 	"github.com/egoist/mygo/ui"
 
@@ -39,12 +38,12 @@ func newFarShell(t *testing.T) *shell {
 func openCastMenu(t *testing.T, s *shell, tt *ui.Tester) []string {
 	t.Helper()
 	s.svc.Player.FindCastDevices()
-	for deadline := time.Now().Add(5 * time.Second); len(s.svc.Player.CastDevices()) < 5; time.Sleep(time.Millisecond) {
-		if time.Now().After(deadline) {
-			t.Fatalf("found %+v", s.svc.Player.CastDevices())
-		}
-	}
-	tt.Frame()
+	// The app tells the window of the devices a moment after the player
+	// has them, and the window makes the cast button then.
+	until(t, s, tt, "the cast button", func() bool {
+		_, shown := tt.Find(locales.CastToDevice())
+		return shown && len(s.svc.Player.CastDevices()) >= 5
+	})
 	if err := tt.Click(locales.CastToDevice()); err != nil {
 		t.Fatal(err)
 	}

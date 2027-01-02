@@ -13,8 +13,10 @@ import (
 	"github.com/fzn0x/mixmusic/locales"
 )
 
-// roomTiming is the rooms' timing in these tests.
-var roomTiming = room.Timing{Ping: 100 * time.Millisecond, Silence: 3 * time.Second, Gate: time.Second, Lead: 50 * time.Millisecond,
+// roomTiming is the rooms' timing in these tests. Silence stays the app's
+// 6 s, as in internal/app's tests: a guest connects, TLS too, within one,
+// which a busy computer can make take seconds.
+var roomTiming = room.Timing{Ping: 100 * time.Millisecond, Silence: 6 * time.Second, Gate: time.Second, Lead: 50 * time.Millisecond,
 	Wait: time.Second, Changes: 10 * time.Millisecond}
 
 // newRoomShell is a test shell of the computer named name, whose rooms are

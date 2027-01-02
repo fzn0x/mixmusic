@@ -21,8 +21,10 @@ import (
 	"github.com/fzn0x/mixmusic/internal/store"
 )
 
-// fastRoom is the rooms' timing in these tests.
-var fastRoom = room.Timing{Ping: 100 * time.Millisecond, Silence: 3 * time.Second, Keep: time.Minute, Gate: 2 * time.Second,
+// fastRoom is the rooms' timing in these tests. Silence stays the app's
+// 6 s: a guest connects, TLS too, within one, which a busy computer can
+// make take seconds; no test waits for a silence to run out.
+var fastRoom = room.Timing{Ping: 100 * time.Millisecond, Silence: 6 * time.Second, Keep: time.Minute, Gate: 2 * time.Second,
 	Lead: 100 * time.Millisecond, Wait: time.Second, Changes: 10 * time.Millisecond}
 
 // roomEngine is an engine that plays a track in time, at its speed: where

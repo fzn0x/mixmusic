@@ -15,8 +15,11 @@ import (
 	"github.com/fzn0x/mixmusic/locales"
 )
 
-// remoteTiming is the protocol's timing in these tests.
-var remoteTiming = remote.Timing{Ping: 100 * time.Millisecond, Silence: 3 * time.Second, Code: 20 * time.Second,
+// remoteTiming is the protocol's timing in these tests. Silence stays the
+// app's 6 s, as in internal/app's tests: a computer connects to the
+// other, TLS too, within one, which a busy computer can make take
+// seconds; no test waits for a silence to run out.
+var remoteTiming = remote.Timing{Ping: 100 * time.Millisecond, Silence: 6 * time.Second, Code: 20 * time.Second,
 	StateEvery: 10 * time.Millisecond, Rest: 100 * time.Millisecond}
 
 // newRemoteShell is a test shell of the computer named name on the network

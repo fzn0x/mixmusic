@@ -5,14 +5,16 @@ Playback SDK, in the hidden window of `public/spotify.html`
 ([its web view](webviews.md)). Spotify encrypts its audio, and the SDK
 plays only where the web view has a decryption module (a CDM) it takes.
 Here is what each system's web view gives it, as tried for #295 in
-November 2026, and what playing there takes. MixMusic plays Spotify
-itself on Windows and macOS.
+November 2026 and, on phones, for #1627 in January 2027, and what playing
+there takes. MixMusic plays Spotify itself on Windows and macOS.
 
 | System | Its web view | Spotify in MixMusic |
 |---|---|---|
 | Windows | WebView2: Chromium, with Widevine | plays; the default |
 | macOS | WKWebView: WebKit, with FairPlay | plays; the default |
 | Linux | WebKitGTK: WebKit, without EME | not in its web view; costly with an embedded Chromium |
+| Android | Android System WebView: Chromium, with Widevine | the SDK starts without a sign-in; playing not tried yet |
+| iPhone and iPad | WKWebView: WebKit | not tried yet: the simulator has no FairPlay |
 
 ## What the SDK asks for
 
@@ -250,6 +252,83 @@ remains:
   - In August 2026 Spotify closed its private endpoints to the client IDs
     of other apps
     ([librespot-org/librespot#1737](https://github.com/librespot-org/librespot/issues/1737)).
+
+## Android
+
+Spotify has no Soloist for phones, so on Android its tracks play in the
+Spotify app or from YouTube Music. Spotify's docs name Android and iOS
+among the Web Playback SDK's platforms, with Premium plans for mobile only
+left out. A probe asked, without a sign-in, whether the SDK starts in the
+web view of a MyGo app (#1627).
+
+The probe was a small MyGo app (MyGo 1.0.0-beta.20): one window at
+`https://mygo.localhost`, the app's own origin there, a secure context. It
+ran on two emulators, headless:
+
+- Android 15 (API 35), Google Play image, Android System WebView 124;
+- Android 8.0 (API 26), Google APIs image, with its own WebView 69.
+
+It asked EME for each key system, loaded the SDK, and gave it a made-up
+token. Both emulators answered alike, but for MyGo's bridge (below).
+
+- **EME.**
+  - Widevine (`com.widevine.alpha`) is granted, with no robustness named
+    and at `SW_SECURE_CRYPTO`, and `createMediaKeys` works.
+  - `SW_SECURE_DECODE` and both `HW_SECURE` levels are refused: the
+    emulators have software Widevine (L3), which Spotify takes on Linux's
+    Chrome.
+  - ClearKey is granted. PlayReady and FairPlay aren't.
+- **Media Source Extensions** play AAC in MP4 (`mp4a.40.2`, `mp4a.40.5`),
+  Opus in WebM and FLAC in MP4.
+- **The SDK's frame asks to play protected media.** Android's web view asks
+  the app, and MyGo hands the request to the page's permission handler with
+  no permission named (`PermissionRequest.Permissions` is empty), from
+  `https://sdk.scdn.co/`.
+  - **Refused**, as MyGo's default refuses it to any origin but the app's
+    own, the SDK fails with `initialization_error` ("Failed to initialize
+    player") 0.4 to 3.6 s after its script loads.
+  - **Granted** by a handler, it fails only with `authentication_error`,
+    after asking for the token, as on the Mac. It would go on with a real
+    sign-in.
+- **Sound without a tap.** The web view refuses `play()` without a gesture
+  ("play() can only be initiated by a user gesture"). With MyGo's
+  `AutoplayAllow`, which sets the web view's
+  `mediaPlaybackRequiresUserGesture` off, an audio element of digital
+  silence plays at once.
+- **In the background.** Behind the home screen, then with the screen off,
+  for over a minute in all, the page's timers kept their 2 s beat and that
+  audio went on playing. The page is `hidden` then. The emulators have no
+  Doze and no sound card (`-no-audio`): an hour with the screen off, and a
+  real phone's battery, are still to try.
+- **MyGo's bridge on an old web view.** On Android 8.0's own WebView 69,
+  `window.mygo` is undefined: MyGo adds its runtime with document-start
+  scripts, which that web view lacks
+  (`WebViewFeature.DOCUMENT_START_SCRIPT`). Only its `mygoAndroid`
+  interface is there. `public/spotify.html` asks Go
+  for the token with `mygo.call`, so it can't run on a web view that old.
+  Android 8 phones update their web view from Google Play, and whether an
+  updated one has the feature is the real phone's check.
+
+What playing there would take, if a signed-in check holds:
+
+- **The gate.** `playsSpotifyOn` in `internal/app/spotifyhere.go` takes
+  Android.
+- **The grant.** The device's window grants `https://sdk.scdn.co` its
+  request with no permission named, in a permission handler.
+- **Autoplay.** The window's page has `Autoplay: mygo.AutoplayAllow`.
+- **Keeping on.** MixMusic's media playback service keeps the app running,
+  as for its own music, with the lock screen's controls, calls and
+  headphones (`internal/phonemedia`).
+
+Not tried yet, as they need a signed-in Premium account or a real device:
+
+- whether the device gets ready, and a track plays, at volume 0;
+- whether it goes on with the screen off, in another app, and after an hour;
+- its battery and memory, beside a YouTube Music track;
+- a real phone's Widevine, on Android 8 and the newest;
+- iPhone and iPad: whether WKWebView finds FairPlay, on a real device.
+  Spotify's docs say that on iOS a track doesn't start after playback moves
+  to the SDK until the user interacts with it.
 
 ## Spotify Soloist in MixMusic
 

@@ -24,6 +24,7 @@
 
 <p align="center">
   <a href="https://trendshift.io/repositories/313095?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-313095" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/313095/daily?language=Go" alt="fzn0x%2Fmixmusic | Trendshift" width="250" height="55"/></a>
+  <a href="https://mixmusic.functionx.dev/make-a-theme/"><img src="docs/make-a-theme-badge.svg" alt="Make a theme for MixMusic, in your browser" width="250" height="55"/></a>
 </p>
 
 <p align="center">
@@ -176,6 +177,11 @@ A package manager can install it too, and keep it up to date:
 
 Anyone can install community themes and plugins from the marketplace, the
 store icon in the sidebar, and you can add yours.
+
+### Themes
+
+- **[Themes](https://mixmusic.functionx.dev/themes/)**: every built-in and community theme, drawn in its own look, with a page for each.
+- **[Make a theme](https://mixmusic.functionx.dev/make-a-theme/)**: start from any theme, change its colors and fonts in your browser, see its contrast checked as you go, then download it.
 
 ### Make a theme
 

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"math"
 	"time"
 
 	"github.com/egoist/mygo/ui"
@@ -10,9 +11,10 @@ import (
 // as an answer comes in (#1935). MyGo drops the swipe and the glide of what is
 // made again, so the islands of the shelf's page, once made, stay as they are
 // until the shelf rests, and are made again then (waitsForShelf); so do the
-// downloads (heldForShelf). What the user does elsewhere waits for nothing: a
-// press outside the shelf lets them go on. A page whose colours changed is made
-// again at once, for its words to read on the new ground.
+// downloads (heldForShelf). What the user does meanwhile waits for nothing: a
+// click, a tap or a key lets them go on, once what it is for heard it
+// (shelfHears). A page whose colours changed is made again at once, for its
+// words to read on the new ground.
 
 const (
 	// shelfLook is how often a shelf that scrolls is looked at. Where it was at
@@ -22,9 +24,12 @@ const (
 	// shelfHoldMost is the longest an island waits for a shelf: a finger may
 	// stay on it, and its lift may never be told.
 	shelfHoldMost = 4 * time.Second
-	// shelfPressed is how long after a press outside the shelf the islands that
-	// waited are made again: what was pressed hears its click first.
-	shelfPressed = 500 * time.Millisecond
+	// shelfNear is how near the end of its glide a shelf counts as there: the
+	// glide's last point takes as long as the rest of it.
+	shelfNear = 0.5
+	// shelfTap is how far a finger may move in a tap: one that moved further
+	// scrolled.
+	shelfTap = 10
 )
 
 // shelfHold is the shelf that scrolls, and what waits for it.
@@ -40,8 +45,12 @@ type shelfHold struct {
 	still   int
 	// since is when an island first waited, zero while none does.
 	since time.Time
-	// next cancels the next look, or the end of the wait after a press outside.
+	// next cancels the next look.
 	next func()
+	// holds counts the shelves held. pressed is the count as a key or the
+	// pointer was last pressed, and at where the pointer was then.
+	holds, pressed int
+	at             ui.Point
 	// freed has the islands that wait run again.
 	freed *ui.Signal[int]
 }
@@ -91,10 +100,6 @@ func (s *shell) holdsWhileScrolled(shelf ui.Element, pg *pageCtx, st *ui.ScrollS
 				h.fingers = max(h.fingers-1, 0)
 			}
 		}
-	}).OnPressOutside(func() {
-		if h.st == st {
-			s.leaveShelf()
-		}
 	})
 	// One that goes while it scrolls, as its page does, rests.
 	ui.OnCleanup(func() {
@@ -117,6 +122,7 @@ func (s *shell) holdForShelf(pg *pageCtx, st *ui.ScrollState) {
 		h.fingers = 0
 	}
 	h.page, h.st = pg.title, st
+	h.holds++
 	h.x, h.still = ui.Untrack(st.X), 0
 	s.lookAtShelf()
 }
@@ -129,6 +135,11 @@ func (s *shell) lookAtShelf() {
 	h.next = s.ctx.After(shelfLook, func() {
 		h.next = nil
 		x := ui.Untrack(h.st.X)
+		if to, _, glides := h.st.Target(); glides && h.fingers == 0 && math.Abs(float64(to-x)) < shelfNear {
+			h.st.ScrollTo(to, 0)
+			s.freeShelf()
+			return
+		}
 		if h.fingers > 0 || x != h.x || ui.Untrack(h.st.Scrolling) {
 			h.still = 0
 		} else {
@@ -143,16 +154,34 @@ func (s *shell) lookAtShelf() {
 	})
 }
 
-// leaveShelf has no more islands wait for the shelf that scrolls, as the user
-// went on to something else. Those that wait run again as it changes what they
-// show, or a moment later.
-func (s *shell) leaveShelf() {
+// shelfHears has what waits for a shelf made again after what the user did, as
+// it may have changed what the page shows: once a click, a tap or a key ran what
+// it is for, which needs what it pressed to be there still. A finger that
+// scrolled did nothing, nor does a click of an arrow end the wait it starts.
+func (s *shell) shelfHears(ev ui.InputEvent) {
 	h := &s.shelfHold
-	h.stop()
-	h.page, h.st, h.fingers = nil, nil, 0
-	if !h.since.IsZero() {
-		h.next = s.ctx.After(shelfPressed, s.freeShelf)
+	switch ev.Kind {
+	case ui.InputKeyDown:
+		h.pressed = h.holds
+	case ui.InputPointerDown:
+		h.pressed, h.at = h.holds, ui.Point{X: ev.X, Y: ev.Y}
+		return
+	case ui.InputKeyUp:
+	case ui.InputPointerUp:
+		if ev.Canceled || ev.Pointer == ui.PointerTouch && math.Hypot(float64(ev.X-h.at.X), float64(ev.Y-h.at.Y)) > shelfTap {
+			return
+		}
+	default:
+		return
 	}
+	if h.st == nil {
+		return
+	}
+	s.update(func() {
+		if h.holds == h.pressed {
+			s.freeShelf()
+		}
+	})
 }
 
 // freeShelf has what waited for the shelf made again.

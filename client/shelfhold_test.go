@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -107,6 +106,16 @@ func (p shelfPage) shown(t *testing.T, w int) (*shell, *ui.Tester, *ui.ScrollSta
 	return s, tt, s.shelfScroll[keys[0]]
 }
 
+// scrollOn clicks the arrow that scrolls p's first shelf on.
+func (p shelfPage) scrollOn(t *testing.T, s *shell, tt *ui.Tester) {
+	t.Helper()
+	if tt.Click(locales.TilesScrollOn(s.lk.words(p.shelf))) != nil {
+		if err := tt.Click(locales.TilesScrollOn(p.shelf)); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
 // cover is where the first cover of the first shelf shows.
 func (p shelfPage) cover(t *testing.T, tt *ui.Tester) ui.Rect {
 	t.Helper()
@@ -165,10 +174,9 @@ func TestShelfSwipeKept(t *testing.T) {
 	}
 }
 
-// TestDownloadsShelfSwipeKept: so does a change of the downloads, which make
-// their page again by themselves.
-func TestDownloadsShelfSwipeKept(t *testing.T) {
-	asDevice(t, "android", 390, 1400)
+// downloadsShelf is the page of the downloads, with a shelf of 20 albums.
+func downloadsShelf(t *testing.T) shelfPage {
+	t.Helper()
 	dir := seedDownloads(t, keptTracks...)
 	index := filepath.Join(dir, "index.json")
 	data, err := os.ReadFile(index)
@@ -180,7 +188,7 @@ func TestDownloadsShelfSwipeKept(t *testing.T) {
 		t.Fatal(err)
 	}
 	cols := map[string]downloads.Collection{}
-	for i := range 12 {
+	for i := range 20 {
 		id := "album:al-" + count(i)
 		cols[id] = downloads.Collection{ID: id, Kind: "album", Title: "Album " + count(i), Source: media.SourceYouTube,
 			Tracks: []string{keptTracks[0].ID}, Added: time.Now().Add(-time.Duration(i) * time.Minute)}
@@ -192,9 +200,16 @@ func TestDownloadsShelfSwipeKept(t *testing.T) {
 	if err := os.WriteFile(index, data, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	p := shelfPage{name: "the downloads", path: "/library/downloads", shell: func(t *testing.T) *shell {
+	return shelfPage{name: "the downloads", path: "/library/downloads", shelf: locales.DownloadsShelfAlbums(), shell: func(t *testing.T) *shell {
 		return newTestShellOf(t, func(o *app.Options) { o.DownloadsDir = dir })
 	}}
+}
+
+// TestDownloadsShelfSwipeKept: so does a change of the downloads, which make
+// their page again by themselves.
+func TestDownloadsShelfSwipeKept(t *testing.T) {
+	asDevice(t, "android", 390, 1400)
+	p := downloadsShelf(t)
 	swipe := func(change bool) float32 {
 		s, tt, st := p.shown(t, 390)
 		paused := false
@@ -221,11 +236,7 @@ func TestShelfArrowKept(t *testing.T) {
 	for _, p := range shelfPages() {
 		arrow := func(t *testing.T, remade int) float32 {
 			s, tt, st := p.shown(t, 1000)
-			if err := tt.Click(locales.TilesScrollOn(s.lk.words(p.shelf))); err != nil {
-				if err := tt.Click(locales.TilesScrollOn(p.shelf)); err != nil {
-					t.Fatal(err)
-				}
-			}
+			p.scrollOn(t, s, tt)
 			for i := range 60 {
 				if i == remade {
 					s.touch()
@@ -329,28 +340,36 @@ func TestShelfAnswerShows(t *testing.T) {
 			t.Errorf("the answer shows %v after the finger went", d)
 		}
 	})
-	for _, acts := range []bool{false, true} {
-		t.Run(fmt.Sprintf("after a press elsewhere, which changes the page: %v", acts), func(t *testing.T) {
-			s, tt, f := homeWaits(t)
-			f.lift()
-			tt.Advance(32 * time.Millisecond)
-			tt.FingerDown(pt(5, 690))
-			tt.Advance(50 * time.Millisecond)
-			if cameSince(tt) {
-				t.Error("the page is made again between the press and its release")
-			}
-			tt.FingerUp(pt(5, 690))
-			want := shelfPressed
-			if acts {
-				s.touch()
-				tt.Frame()
-				want = 0
-			}
-			if d := after(t, tt); d > want {
-				t.Errorf("the answer shows %v after the press", d)
-			}
-		})
-	}
+	t.Run("after a tap elsewhere", func(t *testing.T) {
+		_, tt, f := homeWaits(t)
+		f.lift()
+		tt.Advance(32 * time.Millisecond)
+		tt.FingerDown(pt(5, 690))
+		tt.Advance(50 * time.Millisecond)
+		if cameSince(tt) {
+			t.Error("the page is made again between the press and its release")
+		}
+		tt.FingerUp(pt(5, 690))
+		tt.Frame()
+		if !cameSince(tt) {
+			t.Error("the answer doesn't show after the tap")
+		}
+	})
+	t.Run("as the page scrolls", func(t *testing.T) {
+		_, tt, f := homeWaits(t)
+		f.lift()
+		tt.Advance(32 * time.Millisecond)
+		tt.FingerDown(pt(5, 690))
+		for y := float32(690); y > 600; y -= 30 {
+			tt.FingerMove(pt(5, y))
+			tt.Frame()
+		}
+		tt.FingerUp(pt(5, 600))
+		tt.Frame()
+		if cameSince(tt) {
+			t.Error("a finger that scrolled the page cut the shelf's scroll")
+		}
+	})
 	t.Run("as the page shows again", func(t *testing.T) {
 		s, tt, _ := homeWaits(t)
 		show(s, tt, "/settings")
@@ -359,4 +378,169 @@ func TestShelfAnswerShows(t *testing.T) {
 			t.Errorf("the answer shows %v after the page does", d)
 		}
 	})
+}
+
+// TestShelfArrowAgain: a second click of the arrow as the shelf glides goes on
+// from there, whatever came between the two (#1935).
+func TestShelfArrowAgain(t *testing.T) {
+	p := shelfPages()[0]
+	twice := func(came bool) float32 {
+		s, tt, st := p.shown(t, 1000)
+		r, ok := tt.Find(locales.TilesScrollOn(p.shelf))
+		if !ok {
+			t.Fatalf("no arrow: %q", places(tt))
+		}
+		at := pt(r.X+r.W/2, r.Y+r.H/2)
+		tt.ClickAt(at)
+		tt.Advance(100 * time.Millisecond)
+		if came {
+			s.touch()
+		}
+		tt.Frame()
+		tt.Press(at, 0)
+		tt.Advance(100 * time.Millisecond)
+		tt.Release(at)
+		settle(tt)
+		settle(tt)
+		return ui.Untrack(st.X)
+	}
+	if calm, got := twice(false), twice(true); got != calm {
+		t.Errorf("with an answer between the clicks, the shelf ends at %v, and at %v without", got, calm)
+	}
+}
+
+// TestShelfActsAtOnce: what the user does as a shelf glides shows at once, in
+// the shelf, elsewhere in its page, and by the keys (#1935).
+func TestShelfActsAtOnce(t *testing.T) {
+	// soon reports whether shows is true within a few frames.
+	soon := func(tt *ui.Tester, shows func() bool) bool {
+		for range 3 {
+			tt.Frame()
+		}
+		return shows()
+	}
+	t.Run("a tile of the shelf", func(t *testing.T) {
+		p := downloadsShelf(t)
+		s, tt, _ := p.shown(t, 1000)
+		p.scrollOn(t, s, tt)
+		tt.Advance(500 * time.Millisecond)
+		var at ui.Rect
+		for _, a := range tt.AccessAll() {
+			if strings.HasPrefix(a.Name, "Album ") && a.Bounds.H > 60 && a.Bounds.W > 120 && a.Bounds.X > 200 && a.Bounds.X < 800 {
+				at = a.Bounds
+			}
+		}
+		if at.W == 0 {
+			t.Fatalf("no tile: %q", places(tt))
+		}
+		tt.ClickAt(pt(at.X+40, at.Y+60))
+		if s.downloadsOf == "" {
+			t.Fatal("the click chose no album")
+		}
+		if !soon(tt, func() bool { _, ok := tt.Find(locales.DownloadsShowAll()); return ok }) {
+			t.Error("the album clicked doesn't show its tracks")
+		}
+	})
+	t.Run("a tap on a phone", func(t *testing.T) {
+		asDevice(t, "android", 390, 1400)
+		p := downloadsShelf(t)
+		_, tt, _ := p.shown(t, 390)
+		c := p.cover(t, tt)
+		f := putFinger(tt, c.X+30, c.Y+40)
+		tt.Advance(60 * time.Millisecond)
+		f.lift()
+		if !soon(tt, func() bool { _, ok := tt.Find(locales.DownloadsShowAll()); return ok }) {
+			t.Error("the album tapped doesn't show its tracks")
+		}
+	})
+	for _, came := range []bool{false, true} {
+		t.Run("a button of the page, an answer waiting: "+map[bool]string{true: "yes", false: "no"}[came], func(t *testing.T) {
+			p := shelfPages()[0]
+			s, tt, _ := p.shown(t, 1000)
+			p.scrollOn(t, s, tt)
+			if came {
+				s.touch()
+				tt.Frame()
+			}
+			if err := tt.Click(locales.HomeEditButton()); err != nil {
+				t.Fatal(err)
+			}
+			if !soon(tt, func() bool { _, ok := tt.Find(locales.HomeEditButton()); return !ok }) {
+				t.Error("Edit home doesn't change the page")
+			}
+		})
+	}
+	t.Run("a key", func(t *testing.T) {
+		asTV(t)
+		_, tt := lessFeed(t, 60)
+		if err := tt.Focus(locales.TilesScrollOn("New releases")); err != nil {
+			t.Fatal(err)
+		}
+		tt.Key(0, ui.KeyEnter)
+		for range 2 {
+			tt.Key(ui.Shift, ui.KeyTab)
+		}
+		if was := focusedName(tt); was != locales.ShelfMoreLabel("New releases") {
+			t.Fatalf("the focus is on %q", was)
+		}
+		tt.Key(0, ui.KeyEnter)
+		less := locales.ShelfLessLabel("New releases")
+		if !soon(tt, func() bool { return labeled(tt, less) }) {
+			t.Error("More doesn't show all at once")
+		}
+		if now := focusedName(tt); now != less {
+			t.Errorf("the focus goes to %q, not to %q", now, less)
+		}
+	})
+}
+
+// TestShelfKeyGlides: the shelf a key's press of its arrow scrolls goes the
+// whole way too, though the key is let go as it glides (#1935).
+func TestShelfKeyGlides(t *testing.T) {
+	p := shelfPages()[0]
+	press := func(key ui.Key, came bool) float32 {
+		s, tt, st := p.shown(t, 1000)
+		if err := tt.Focus(locales.TilesScrollOn(p.shelf)); err != nil {
+			t.Fatal(err)
+		}
+		tt.KeyPress(0, key)
+		if came && s.shelfHold.st != nil { // Space clicks as it's let go
+			s.touch()
+		}
+		tt.Advance(50 * time.Millisecond)
+		tt.KeyRelease(0, key)
+		if came {
+			s.touch()
+		}
+		settle(tt)
+		settle(tt)
+		return ui.Untrack(st.X)
+	}
+	for _, key := range []ui.Key{ui.KeyEnter, ui.KeySpace} {
+		if calm, got := press(key, false), press(key, true); calm < 300 || got != calm {
+			t.Errorf("%v: the shelf ends at %v, and at %v left alone", key, got, calm)
+		}
+	}
+}
+
+// TestShelfHoldsItsPage: only the page of the shelf that scrolls waits for it,
+// and no longer than the eye sees the shelf move (#1935).
+func TestShelfHoldsItsPage(t *testing.T) {
+	p := shelfPages()[0]
+	s, tt, _ := p.shown(t, 1000)
+	p.scrollOn(t, s, tt)
+	home := s.shelfHold.page
+	if home == nil || !s.heldForShelf(&pageCtx{title: home}) {
+		t.Fatal("the shelf's page doesn't wait")
+	}
+	if s.heldForShelf(&pageCtx{title: ui.NewSignal("another")}) || s.heldForShelf(&pageCtx{}) {
+		t.Error("another page waits for the shelf")
+	}
+	// The glide's last point takes as long as the rest of it, unseen.
+	for range 60 {
+		tt.Frame()
+	}
+	if s.shelfHold.st != nil {
+		t.Error("the page still waits a second after the arrow")
+	}
 }

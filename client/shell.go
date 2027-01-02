@@ -67,7 +67,13 @@ func (s *shell) window() {
 	if !onPhone {
 		s.computerToasts()
 	}
-	s.noteKeyboard(root)
+	s.rootHears = []func(ui.InputEvent){s.shelfHears}
+	root.ObserveInput(func(ev ui.InputEvent) {
+		for _, hears := range s.rootHears {
+			hears(ev)
+		}
+	})
+	s.noteKeyboard()
 	s.pageKeys(root)
 	s.ground(root)
 	s.restsUnderStage(root)

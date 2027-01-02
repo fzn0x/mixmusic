@@ -335,6 +335,10 @@ type shell struct {
 	// shelfHold is the shelf that scrolls, which the islands of its page
 	// wait for (shelfhold.go).
 	shelfHold shelfHold
+	// rootHears see the input of the window before what it goes to does: the
+	// window's root observes it for them all, as MyGo keeps one observer an
+	// element.
+	rootHears []func(ui.InputEvent)
 	// shelfScroll is where the shelves scrolled, by page and shelf.
 	shelfScroll map[string]*ui.ScrollState
 	// chipChosen is the line of chips one was just chosen in, by its key in

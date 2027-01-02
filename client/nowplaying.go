@@ -132,7 +132,9 @@ func (s *shell) nowPlayingPage() {
 					s.pluginWidgets()
 				})
 			})
-			s.related(t)
+			// Apart from the page, which its answer would make again, and with
+			// it the seek bar in the user's hand.
+			s.island(func() { s.related(t) })
 		})
 	})
 }

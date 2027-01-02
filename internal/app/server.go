@@ -346,7 +346,7 @@ func (a *App) jellyfinCheck(ctx context.Context, server, user, password string) 
 		host := c.host()
 		// A Plex server signs in by a code, not a password.
 		if _, perr := a.plexClient(serverCredentials{Server: server}, api).Info(ctx); perr == nil {
-			return serverCredentials{}, ServerCheck{}, wordedLater(host+" is a Plex server: use Sign in with Plex",
+			return serverCredentials{}, ServerCheck{}, wordedLater(host+" is a Plex server, which signs in with Plex by a code, not a password",
 				func() string { return locales.ServerErrorPlexAddress(host) }, err)
 		}
 		return serverCredentials{}, ServerCheck{}, wordedLater(host+" isn't a Subsonic, Jellyfin or Plex server",

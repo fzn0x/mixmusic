@@ -16,7 +16,7 @@ import (
 func plexApp(t *testing.T, srv *plextest.Server) (*App, *fakeKeeper) {
 	t.Helper()
 	a, keep := serverApp(t)
-	a.server.plex.tv = srv.URL
+	a.opts.PlexTV = srv.URL
 	return a, keep
 }
 
@@ -132,7 +132,7 @@ func TestServerPlexAddress(t *testing.T) {
 	acc := &Accounts{a}
 	ctx := context.Background()
 	host := strings.TrimPrefix(srv.URL, "http://")
-	if _, err := acc.ServerTest(ctx, srv.URL, "alice", "sesame"); err == nil || ErrorWords(err) != host+" is a Plex server: use Sign in with Plex" {
+	if _, err := acc.ServerTest(ctx, srv.URL, "alice", "sesame"); err == nil || ErrorWords(err) != host+" is a Plex server, which signs in with Plex by a code, not a password" {
 		t.Errorf("a Plex server's address with a password: %q", ErrorWords(err))
 	}
 	srv.Link()

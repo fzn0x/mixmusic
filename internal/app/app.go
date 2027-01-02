@@ -179,6 +179,9 @@ type Options struct {
 	// OnBattery, when set, tells whether the computer runs on battery in
 	// place of the system: tests set it (power.go).
 	OnBattery func() bool
+	// PlexTV, when set, is the address of plex.tv's sign-in and list of
+	// servers: tests set it to a server of theirs (serverplex.go).
+	PlexTV string
 	// ReadShow, when set, reads a show's first page for the checks of new
 	// episodes in place of its service: tests set it (newepisodes.go).
 	ReadShow func(ctx context.Context, id string) (media.Podcast, error)

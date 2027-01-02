@@ -30,8 +30,6 @@ type plexState struct {
 	clientID string
 	user     string
 	servers  []plex.Resource
-	// tv stands in for plex.tv in tests.
-	tv string
 }
 
 // PlexCode is the code of a sign-in to Plex, which the user types at
@@ -64,11 +62,8 @@ func (a *App) plexIdentity() plex.Identity {
 func (a *App) plexAccount(token string) *plex.Account {
 	api, _ := a.serverClients()
 	acct := plex.NewAccount(a.plexIdentity(), token, api)
-	a.mu.Lock()
-	tv := a.server.plex.tv
-	a.mu.Unlock()
-	if tv != "" {
-		acct.At(tv)
+	if a.opts.PlexTV != "" {
+		acct.At(a.opts.PlexTV)
 	}
 	return acct
 }

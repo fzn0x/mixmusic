@@ -122,9 +122,10 @@ func (a *App) plexClient(c serverCredentials, api *http.Client) *plex.Client {
 	}
 	creds := plex.Credentials{Server: c.Server, Token: c.Token, Identity: id, MachineID: c.MachineID, Owned: c.Owned,
 		Connections: conns, Plain: a.plexPlain}
-	if c.MachineID != "" {
+	if c.MachineID != "" && c.Owned {
 		// plex.tv lists the server's addresses now, with its token: the
-		// account's for a server the user owns.
+		// account's for a server the user owns. A shared server's token is
+		// the server's alone, which plex.tv may not take.
 		creds.Refresh = func(ctx context.Context) ([]plex.Connection, error) {
 			servers, err := a.plexAccount(c.Token).Servers(ctx)
 			if err != nil {
@@ -143,6 +144,17 @@ func (a *App) plexClient(c serverCredentials, api *http.Client) *plex.Client {
 		client.OnMove(func(server string, conns []plex.Connection) { go a.plexMoved(client, server, conns) })
 	}
 	return client
+}
+
+// plexNetworkChanged has a Plex server's client check its addresses of
+// plain http anew before they get its token: on the network the computer
+// joined, or woke on, another server may answer there.
+func (a *App) plexNetworkChanged() {
+	if c := a.serverConnection(); c != nil {
+		if p, ok := c.src.(*plex.Client); ok {
+			p.NetworkChanged()
+		}
+	}
 }
 
 // plexMoved keeps server as the address of the Plex server its client

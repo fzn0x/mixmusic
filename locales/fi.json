@@ -4448,7 +4448,7 @@
   "soloistPairChoose": "3. Valitse luettelosta MixMusic. Minkä Spotify siirtää tänne, sen MixMusic keskeyttää.",
   "soloistPairDevices": "2. Napauta kappaleen vieressä olevaa laitepainiketta, jossa on kaiutin ja puhelin.",
   "soloistPairFirst": "Spotify Soloist ei ole vielä kirjautunut sisään: kirjaa se kerran sisään kohdassa Asetukset › Toisto › Työkalut Spotifysta samassa verkossa olevassa puhelimessa tai tietokoneessa",
-  "soloistPairIntro": "Kirjaa Spotify Soloist kerran sisään Spotifysta puhelimessa tai tietokoneessa, joka on samassa Wi-Fi-verkossa tai muussa verkossa kuin tämä laite:",
+  "soloistPairIntro": "Kirjaa Spotify Soloist kerran sisään Spotifysta puhelimessa tai tietokoneessa, joka on samassa Wi-Fi- tai lähiverkossa tämän laitteen kanssa:",
   "soloistPairOpen": "1. Paina tässä ”yhdistä”, avaa sitten siellä Spotify ja toista mikä tahansa kappale.",
   "soloistPairing": "Odotetaan, että valitset Spotifyssa MixMusicin…",
   "soloistSetUpFirst": "Spotify Soloistia ei ole määritetty: asenna se ja anna sen avain kohdassa Asetukset › Toisto › Työkalut",

@@ -145,7 +145,7 @@ func (s *shell) copiesFound(q string, own []string) []media.Track {
 	if q == "" {
 		return nil
 	}
-	for _, t := range s.svc.LocalFiles.Search(q, 50).Tracks {
+	for _, t := range s.svc.LocalFiles.SearchFiles(q, 50) {
 		if slices.Contains(own, t.ID) {
 			continue
 		}

@@ -92,7 +92,7 @@ func failureTrackSaid(t media.Track) string {
 // computer, its file's path.
 func failureFromSaid(t media.Track, pr privacy) string {
 	if t.Source == media.SourceFile {
-		if path, ok := localfiles.PathOf(t.ID); ok {
+		if path, ok := localfiles.HolderOf(t.ID); ok {
 			if onPhone {
 				return locales.FailureFromFileAtDevice(pr.inHome(path))
 			}
@@ -113,7 +113,7 @@ func failureFromSaid(t media.Track, pr privacy) string {
 func failurePlayedAsSaid(r media.Track, pr privacy) string {
 	track := pr.clean(failureTrackSaid(r))
 	if r.Source == media.SourceFile {
-		if path, ok := localfiles.PathOf(r.ID); ok {
+		if path, ok := localfiles.HolderOf(r.ID); ok {
 			if onPhone {
 				return locales.FailurePlayedAsFileAtDevice(track, pr.inHome(path))
 			}

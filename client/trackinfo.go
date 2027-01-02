@@ -488,5 +488,6 @@ func tagRows(info app.TrackInfo) []infoRow {
 	add(locales.TrackInfoTagTrack(), number(tg.Track))
 	add(locales.TrackInfoTagDisc(), number(tg.Disc))
 	add(locales.TrackInfoTagYear(), number(tg.Year))
+	add(locales.LocalTagsGenre(), tg.Genre)
 	return rows
 }

@@ -103,8 +103,7 @@ func (s *shell) ownFileFound(q string) []media.Track {
 	if q == "" {
 		return nil
 	}
-	found := s.svc.LocalFiles.Search(q, ownFileChoices).Tracks
-	return found[:min(len(found), ownFileChoices)]
+	return s.svc.LocalFiles.SearchFiles(q, ownFileChoices)
 }
 
 // ownFileDialog is the dialog of Play my own file…: the file chosen now,

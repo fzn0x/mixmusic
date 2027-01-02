@@ -279,8 +279,8 @@ func (s *shell) computerSettings() {
 
 // folderLine tells what the last scan found of the folder of music f: why
 // it can't be read, or how many tracks it holds, how many files MixMusic
-// skipped, as of kinds it can't play or broken, and how many of the
-// folders in it it couldn't read.
+// skipped, as of kinds it can't play or broken, how many of the folders in
+// it it couldn't read, and how many cue sheets it skipped.
 func (s *shell) folderLine(st localfiles.Status, f localfiles.Folder) {
 	k := &s.lk
 	switch {
@@ -301,6 +301,22 @@ func (s *shell) folderLine(st localfiles.Status, f localfiles.Folder) {
 		if len(f.Unread) > 0 {
 			ui.Text(" · " + unreadLine(len(f.Unread))).Style(style.TextColor(k.danger))
 		}
+		sheetLines(f)
+	}
+}
+
+// sheetLines tells how many cue sheets of the folder of music f left their
+// album one track, and why.
+func sheetLines(f localfiles.Folder) {
+	why := map[string]int{}
+	for _, sh := range f.Sheets {
+		why[sh.Why]++
+	}
+	if n := why[localfiles.SheetNoFile]; n > 0 {
+		ui.Text(" · " + locales.ComputerSettingsSheetsNoFile(n))
+	}
+	if n := why[localfiles.SheetBroken]; n > 0 {
+		ui.Text(" · " + locales.ComputerSettingsSheetsBroken(n))
 	}
 }
 
@@ -404,16 +420,26 @@ func (s *shell) playOpened(o app.Opened) {
 	s.p.PlayAll(o.Tracks, false)
 	var msg string
 	switch {
-	case len(o.Tracks) > 1 && o.Skipped > 0:
-		msg = locales.ComputerPlayingFilesSkipped(len(o.Tracks), o.Skipped)
-	case len(o.Tracks) > 1:
-		msg = locales.ComputerPlayingFiles(len(o.Tracks))
+	case o.Files > 1 && o.Skipped > 0:
+		msg = locales.ComputerPlayingFilesSkipped(o.Files, o.Skipped)
+	case o.Files > 1:
+		msg = locales.ComputerPlayingFiles(o.Files)
 	case o.Skipped > 0:
-		msg = locales.ComputerPlayingSkipped(o.Tracks[0].Title, o.Skipped)
+		msg = locales.ComputerPlayingSkipped(openedTitle(o.Tracks), o.Skipped)
 	default:
-		msg = locales.ComputerPlaying(o.Tracks[0].Title)
+		msg = locales.ComputerPlaying(openedTitle(o.Tracks))
 	}
 	s.tell(notice(msg))
+}
+
+// openedTitle names tracks, those of one file opened: the track, or the
+// album of a cue sheet's.
+func openedTitle(tracks []media.Track) string {
+	t := tracks[0]
+	if len(tracks) == 1 || t.Album == nil || t.Album.Name == "" {
+		return t.Title
+	}
+	return t.Album.Name
 }
 
 // missingFile reports whether t is a track on this computer whose file is
@@ -426,6 +452,10 @@ func (s *shell) missingFile(t media.Track) bool {
 // a way to its file.
 func (s *shell) localItems(m *ui.Menu, t media.Track) {
 	path, ok := s.svc.LocalFiles.FileOf(t.ID)
+	part := localfiles.IsPart(t.ID)
+	if part {
+		path, _, ok = localfiles.PartOf(t.ID)
+	}
 	if !ok || s.missingFile(t) {
 		return
 	}
@@ -442,6 +472,11 @@ func (s *shell) localItems(m *ui.Menu, t media.Track) {
 	m.Item(label).OnClick(func() {
 		mygo.Shell.ShowItemInFolder(path)
 	})
+	if part {
+		// The file is the whole album, and its tags aren't the track's: the
+		// cue sheet tells those.
+		return
+	}
 	s.hideFileItem(m, t, path)
 	s.tagItems(m, t)
 }

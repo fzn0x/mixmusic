@@ -46,8 +46,9 @@ func (e *StatusError) Error() string { return fmt.Sprintf("jellyfin: HTTP %d", e
 
 // Credentials sign in to a server: its address, and the access token and
 // the user's ID its sign-in gave. DeviceID tells this copy of MixMusic
-// apart from the user's other devices, and Version is MixMusic's. Emby is
-// set for an Emby server (Info.Emby).
+// apart from the user's other devices, and Version is MixMusic's: for an
+// Emby server, which tells devices apart by their version too, the one it
+// signed in with. Emby is set for an Emby server (Info.Emby).
 type Credentials struct {
 	Server   string `json:"server"`
 	Token    string `json:"token,omitempty"`

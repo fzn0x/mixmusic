@@ -3,7 +3,8 @@
 // (https://api.jellyfin.org/), in JSON whose fields are in PascalCase, from
 // a small music library of one user, and checks each call's token. An Emby
 // server (NewEmby) answers as Emby's API documents them
-// (https://dev.emby.media/), and not the calls only Jellyfin has.
+// (https://dev.emby.media/), and not the forms the client keeps for
+// Jellyfin.
 package jellyfintest
 
 import (
@@ -225,8 +226,8 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 }
 
 // embyPath is the path an Emby call of path is answered as: the calls of
-// the user's items are of the user there, and the calls only Jellyfin has
-// are not found.
+// the user's items are of the user there, and the forms the client keeps
+// for Jellyfin are not found.
 func embyPath(path string) (string, bool) {
 	user := "/Users/" + UserID
 	switch {
@@ -276,6 +277,13 @@ func (s *Server) items(w http.ResponseWriter, q map[string][]string) {
 		}
 		if a := get(by); a != "" && a != "ar1" {
 			out = nil
+		}
+		if s.Emby && get("ArtistIds") != "" && get("ArtistType") != "AlbumArtist" {
+			// Emby's ArtistIds alone takes in the albums the artist has a
+			// track on, as a compilation.
+			out = append(out, map[string]any{"Id": "al9", "Name": "Night Drive", "Type": "MusicAlbum", "ProductionYear": 2010,
+				"ImageTags": map[string]string{}, "AlbumArtists": []any{map[string]any{"Name": "Various Artists", "Id": "ar9"}},
+				"AlbumArtist": "Various Artists", "ChildCount": 14})
 		}
 		if t := strings.ToLower(get("searchTerm")); t != "" {
 			out = nil

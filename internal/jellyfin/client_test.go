@@ -91,6 +91,15 @@ func TestNotJellyfin(t *testing.T) {
 	if _, err := New(Credentials{Server: notFound.URL}, nil).PublicInfo(context.Background()); !errors.Is(err, ErrNotServer) {
 		t.Errorf("a 404: %v", err)
 	}
+	// Emby's answer, where it names its product.
+	named := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"ServerName":"nas","Version":"4.9.1.21","Id":"x1","ProductName":"Emby Server"}`))
+	}))
+	defer named.Close()
+	if info, err := New(Credentials{Server: named.URL}, nil).PublicInfo(context.Background()); err != nil || !info.Emby {
+		t.Errorf("Emby, named: %+v, %v", info, err)
+	}
 	// JSON of the same shape, of another server, or of none.
 	for _, answer := range []string{
 		`{"ServerName":"nas","Version":"1.40.0","Id":"x1","ProductName":"Plex Media Server"}`,
@@ -164,7 +173,8 @@ func testCatalog(t *testing.T, start func(user, password string) *jellyfintest.S
 	}
 	by := "albumArtistIds"
 	if srv.Emby {
-		// Emby's filter of an artist's albums; it ignores Jellyfin's.
+		// Emby's filter of an artist's albums, of those the artist made;
+		// it ignores Jellyfin's.
 		by = "ArtistIds"
 	}
 	if calls := srv.Calls(); !slices.ContainsFunc(calls, func(c jellyfintest.Call) bool { return slices.Equal(c.Query[by], []string{"ar1"}) }) {

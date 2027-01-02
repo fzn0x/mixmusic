@@ -151,7 +151,7 @@ func (c *Client) item(ctx context.Context, id string, fields string) (item, erro
 	}
 	path := "/Items/" + url.PathEscape(id)
 	if c.creds.Emby {
-		// Emby has no item at /Items/{id}: the user's is.
+		// Emby documents no item at /Items/{id}: the user's.
 		path, q = c.itemsPath()+"/"+url.PathEscape(id), url.Values{}
 		if fields != "" {
 			q.Set("fields", fields)
@@ -187,13 +187,15 @@ func (c *Client) Artist(ctx context.Context, artistID string) (media.Artist, err
 	if err != nil {
 		return media.Artist{}, err
 	}
-	by := "albumArtistIds"
+	by := url.Values{"albumArtistIds": {artistID}}
 	if c.creds.Emby {
-		// Emby's documented filter of an artist's albums.
-		by = "ArtistIds"
+		// Emby's documented filter of an artist's albums, of those the
+		// artist made, not of every one with a track of theirs.
+		by = url.Values{"ArtistIds": {artistID}, "ArtistType": {"AlbumArtist"}}
 	}
-	albums, err := c.list(ctx, c.itemsPath(), c.query("MusicAlbum", url.Values{by: {artistID},
-		"sortBy": {"ProductionYear,SortName"}, "sortOrder": {"Descending"}}))
+	by.Set("sortBy", "ProductionYear,SortName")
+	by.Set("sortOrder", "Descending")
+	albums, err := c.list(ctx, c.itemsPath(), c.query("MusicAlbum", by))
 	if err != nil {
 		return media.Artist{}, err
 	}

@@ -54,6 +54,9 @@ laterChanges() {
 	[ -n "$changed" ]
 }
 
+# Sourced, as registry-main.sh sources it for laterChanges, it ends here.
+[ "${BASH_SOURCE[0]}" = "$0" ] || return 0
+
 newest=true
 if [ "${GITHUB_EVENT_NAME:-}" = push ]; then
 	head=""

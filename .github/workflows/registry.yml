@@ -5,6 +5,10 @@ name: Registry
 # as their manifests list them, with the plugins' JavaScript compiled from
 # their TypeScript, which main doesn't keep. The branch's web/, the
 # add-ons of registry.json for MixMusic 0.4 and before, stays as it is.
+# Then it lists them in main's registry-2.json, which MixMusic reads the
+# marketplace's list from, when main lists them otherwise, as after a pull
+# request that added a theme without writing it: one sent from the
+# website's Make a theme page, with no computer at hand (#1936).
 on:
   push:
     branches: [main]
@@ -15,6 +19,7 @@ on:
       - "package.json"
       - "bun.lock"
       - "tools/registry/**"
+      - "internal/addons/**"
       - ".github/workflows/registry.yml"
   workflow_dispatch:
 
@@ -38,11 +43,21 @@ jobs:
       # The shell's tools, fetched once, again if a download breaks off.
       - name: The Nix shell
         run: bash .github/scripts/nix-retry.sh nix develop --command true
-      - name: Compile the plugins, and check the registry
+      # tools/registry checks the add-ons, and writes registry-2.json of
+      # them, which the last step lists on main.
+      - name: Compile the plugins, and write the registry
         run: |
           nix develop --command bash .github/scripts/retry.sh 45 bun install --frozen-lockfile
           nix develop --command bun run build:plugins
-          nix develop --command go run ./tools/registry -check
+          nix develop --command go run ./tools/registry
+      # Without the key that lists them on main, when main's list is to
+      # change, it publishes nothing: the registry branch never holds files
+      # that list doesn't name.
+      - name: The key that lists them on main
+        if: github.ref == 'refs/heads/main'
+        env:
+          DEPLOY_KEY: ${{ secrets.REGISTRY_DEPLOY_KEY }}
+        run: bash .github/scripts/registry-main.sh check
       - name: Stage the files apps download
         run: nix develop --command go run ./tools/registry -publish "$RUNNER_TEMP/addons"
       - name: Publish them to the registry branch
@@ -62,3 +77,10 @@ jobs:
             commit -q -m "Publish the add-ons of ${GITHUB_SHA::7}"
           git push origin HEAD:registry
           git show --stat --format="%h %s" HEAD
+      # Once their files are on the registry branch. Only for main: a run
+      # started by hand on another branch publishes, and lists nothing.
+      - name: List them on main
+        if: github.ref == 'refs/heads/main'
+        env:
+          DEPLOY_KEY: ${{ secrets.REGISTRY_DEPLOY_KEY }}
+        run: bash .github/scripts/registry-main.sh

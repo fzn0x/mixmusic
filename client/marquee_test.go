@@ -115,6 +115,7 @@ func TestQueueHoverScrollsLongTitle(t *testing.T) {
 	s.showPanel(panelQueue)
 	tt, builds := countedTester(t, s, 1280, 800)
 	show(s, tt, "/")
+	answered(t, s, tt) // each answer asks for a frame
 
 	if tt.FrameRequested() {
 		t.Fatal("idle window has a frame pending before hover")

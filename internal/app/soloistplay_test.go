@@ -31,6 +31,14 @@ type soloistUsed struct {
 	f                          *soloisttest.Fake
 	mu                         sync.Mutex
 	played, restarts, releases int
+	// began is when its Soloist started.
+	began time.Time
+}
+
+func (u *soloistUsed) Started() time.Time {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	return u.began
 }
 
 func (u *soloistUsed) Release() {
@@ -62,7 +70,7 @@ func (u *soloistUsed) counts() (played, restarts int) {
 // soloistUsedOf is soloistOf, with what the device did with Soloist.
 func soloistUsedOf(t *testing.T, a *App, f *soloisttest.Fake) (soloistDevice, *soloistUsed) {
 	t.Helper()
-	used := &soloistUsed{f: f}
+	used := &soloistUsed{f: f, began: time.Now()}
 	was := soloistConnects
 	soloistConnects = func(ctx context.Context, _ *App) (*soloist.Client, soloistUse, error) {
 		c, err := soloist.Connect(ctx, f.Addr)
@@ -70,7 +78,7 @@ func soloistUsedOf(t *testing.T, a *App, f *soloisttest.Fake) (soloistDevice, *s
 	}
 	t.Cleanup(func() {
 		soloistConnects = was
-		a.soloistPlay.Stop()
+		<-a.soloistPlay.Stop()
 	})
 	return soloistDevice{&a.soloistPlay}, used
 }
@@ -89,9 +97,18 @@ func soloistFailures(t *testing.T) <-chan error {
 // shorten has Soloist's waits take d.
 func shorten(t *testing.T, d time.Duration) {
 	t.Helper()
-	sounds, restores := soloistSounds, soloistRestores
-	soloistSounds, soloistRestores = d, d
-	t.Cleanup(func() { soloistSounds, soloistRestores = sounds, restores })
+	sounds, still, restores := soloistSounds, soloistStill, soloistRestores
+	soloistSounds, soloistStill, soloistRestores = d, d, d
+	t.Cleanup(func() { soloistSounds, soloistStill, soloistRestores = sounds, still, restores })
+}
+
+// shortenStill has Soloist's wait for a track that stands still take d, and
+// that for one to start as ever.
+func shortenStill(t *testing.T, d time.Duration) {
+	t.Helper()
+	still := soloistStill
+	soloistStill = d
+	t.Cleanup(func() { soloistStill = still })
 }
 
 // soloistPlaying answers Soloist's play of a track as Soloist does: taken, the track
@@ -161,8 +178,11 @@ func TestSoloistPlays(t *testing.T) {
 			t.Errorf("sent %v, want %v", got, c.want)
 		}
 	}
-	// Once let go, nothing is sent.
-	a.soloistPlay.Stop()
+	// Let go of, it pauses what it plays, and nothing is sent after.
+	<-a.soloistPlay.Stop()
+	if got := f.Names(); got[len(got)-1] != "pause" {
+		t.Errorf("let go of as it played: %q", got)
+	}
 	n := len(f.Commands())
 	if err := d.Pause(ctx); err != nil || len(f.Commands()) != n {
 		t.Errorf("a pause once let go: %v, %d commands", err, len(f.Commands())-n)
@@ -199,8 +219,8 @@ func TestSoloistEpisode(t *testing.T) {
 }
 
 // TestSoloistRelinked takes a track Soloist plays in its copy for the
-// listener's country, of another ID, as started: the player knows it by more
-// than its ID.
+// listener's country, of another ID, as started, and tells it plays that
+// track, by the track's own ID: Soloist may not tell its name at first.
 func TestSoloistRelinked(t *testing.T) {
 	a := fileApp(t, "")
 	f := soloisttest.New(t, []string{soloisttest.SignedIn}, soloistPlaying("spotify:track:relinkedcopy0000000000"))
@@ -208,8 +228,198 @@ func TestSoloistRelinked(t *testing.T) {
 	if err := d.Play(context.Background(), soloistTrack, 0); err != nil {
 		t.Fatal(err)
 	}
-	if st, _ := d.State(context.Background()); st == nil || st.Track.ID != media.ID(media.SourceSpotify, "relinkedcopy0000000000") {
+	if st, _ := d.State(context.Background()); st == nil || st.Track.ID != soloistTrack.ID || !st.Playing {
 		t.Errorf("state %+v", st)
+	}
+}
+
+// TestSoloistGoesOn pauses Soloist as it goes on by itself, past the track it
+// was told to play, to the next of its album, and tells it plays nothing of
+// the player's: the player goes on to its own next track.
+func TestSoloistGoesOn(t *testing.T) {
+	a := fileApp(t, "")
+	f := soloisttest.New(t, []string{soloisttest.SignedIn}, soloistPlaying(""))
+	d := soloistOf(t, a, f)
+	ctx := context.Background()
+	if err := d.Play(ctx, soloistTrack, 0); err != nil {
+		t.Fatal(err)
+	}
+	f.Send(`{"type":"track_changed","item":{"uri":"spotify:track:nextofthealbum00000000","entity_type":"track","decorations":{"playback":{"duration_ms":180000}}}}`)
+	deadline := time.Now().Add(5 * time.Second)
+	for f.Names()[len(f.Names())-1] != "pause" && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	if got := f.Names(); got[len(got)-1] != "pause" {
+		t.Fatalf("gone on by itself, it was sent %q", got)
+	}
+	if st, _ := d.State(ctx); st != nil {
+		t.Errorf("gone on by itself, it plays %+v", st)
+	}
+	// The next the player plays there plays as ever.
+	next := soloistTrack
+	next.ID = media.ID(media.SourceSpotify, "3n3Ppam7vgaVa1iaRUc9Lp")
+	if err := d.Play(ctx, next, 0); err != nil {
+		t.Fatal(err)
+	}
+	if st, _ := d.State(ctx); st == nil || st.Track.ID != next.ID {
+		t.Errorf("the next plays %+v", st)
+	}
+}
+
+// TestSoloistResumedByItself pauses what Spotify resumes by itself on a
+// Soloist that started for a track the player no longer played once it did.
+func TestSoloistResumedByItself(t *testing.T) {
+	a := fileApp(t, "")
+	f := soloisttest.New(t, []string{soloisttest.SignedIn}, soloistPlaying(""))
+	d, _, release, asked := heldSoloist(t, a, f)
+	ctx, cancel := context.WithCancel(context.Background())
+	played := make(chan error, 1)
+	go func() { played <- d.Play(ctx, soloistTrack, 0) }()
+	<-asked
+	cancel()
+	if err := <-played; !errors.Is(err, context.Canceled) {
+		t.Errorf("the track: %v", err)
+	}
+	close(release)
+	deadline := time.Now().Add(5 * time.Second)
+	for a.soloistPlay.open() == nil && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	f.Send(`{"type":"playback_state","status":"playing","item":{"uri":"spotify:track:lastplayedonit00000000","entity_type":"track","decorations":{"playback":{"duration_ms":180000}}},` +
+		`"position":{"position_ms":0,"timestamp_ms":` + strconv.FormatInt(time.Now().UnixMilli(), 10) + `,"speed":1.0}}`)
+	for !slices.Contains(f.Names(), "pause") && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	if got := f.Names(); !slices.Equal(got, []string{"pause"}) {
+		t.Errorf("it was sent %q", got)
+	}
+}
+
+// TestSoloistQuits pauses what plays on Soloist as MixMusic quits, and lets
+// go of it first: its end fails no track, which would start it again.
+func TestSoloistQuits(t *testing.T) {
+	a := fileApp(t, "")
+	failed := soloistFailures(t)
+	f := soloisttest.New(t, []string{soloisttest.SignedIn}, soloistPlaying(""))
+	d := soloistOf(t, a, f)
+	if err := d.Play(context.Background(), soloistTrack, 0); err != nil {
+		t.Fatal(err)
+	}
+	a.stopSoloist()
+	f.Drop() // as the manager ends it
+	if got := f.Names(); got[len(got)-1] != "pause" {
+		t.Errorf("as MixMusic quit, it was sent %q", got)
+	}
+	select {
+	case why := <-failed:
+		t.Errorf("its end failed the track: %v", why)
+	case <-time.After(300 * time.Millisecond):
+	}
+}
+
+// heldSoloist has the test's Soloist, f, start only once the channel
+// returned closes, and tells on started each time it's asked to.
+func heldSoloist(t *testing.T, a *App, f *soloisttest.Fake) (d soloistDevice, used *soloistUsed, release chan struct{}, asked <-chan struct{}) {
+	t.Helper()
+	d, used = soloistUsedOf(t, a, f)
+	release = make(chan struct{})
+	ask := make(chan struct{}, 8)
+	connects := soloistConnects
+	soloistConnects = func(ctx context.Context, a *App) (*soloist.Client, soloistUse, error) {
+		ask <- struct{}{}
+		<-release
+		return connects(ctx, a)
+	}
+	return d, used, release, ask
+}
+
+// TestSoloistOvertaken plays the last of two tracks the player started on a
+// Soloist that was still starting: the first is overtaken, and never sent.
+func TestSoloistOvertaken(t *testing.T) {
+	a := fileApp(t, "")
+	f := soloisttest.New(t, []string{soloisttest.SignedIn}, soloistPlaying(""))
+	d, _, release, asked := heldSoloist(t, a, f)
+	ctx := context.Background()
+	first := make(chan error, 1)
+	go func() { first <- d.Play(ctx, soloistTrack, 0) }()
+	<-asked
+	next := soloistTrack
+	next.ID = media.ID(media.SourceSpotify, "3n3Ppam7vgaVa1iaRUc9Lp")
+	second := make(chan error, 1)
+	go func() { second <- d.Play(ctx, next, 0) }()
+	// Both wait for the one start.
+	time.Sleep(100 * time.Millisecond)
+	close(release)
+	if err := <-second; err != nil {
+		t.Fatal(err)
+	}
+	if err := <-first; !errors.Is(err, errSoloistOvertaken) {
+		t.Errorf("the first: %v", err)
+	}
+	var plays []any
+	for _, c := range f.Commands() {
+		if c["command"] == "play" {
+			plays = append(plays, c["uri"])
+		}
+	}
+	if len(plays) != 1 || plays[0] != "spotify:track:3n3Ppam7vgaVa1iaRUc9Lp" {
+		t.Errorf("played %v", plays)
+	}
+}
+
+// TestSoloistStopWhileStarting lets go of a Soloist that still starts at
+// once, and of that Soloist once it did: the track that waited for it is
+// overtaken, and never sent.
+func TestSoloistStopWhileStarting(t *testing.T) {
+	a := fileApp(t, "")
+	f := soloisttest.New(t, []string{soloisttest.SignedIn}, soloistPlaying(""))
+	d, used, release, asked := heldSoloist(t, a, f)
+	played := make(chan error, 1)
+	go func() { played <- d.Play(context.Background(), soloistTrack, 0) }()
+	<-asked
+	began := time.Now()
+	done := a.soloistPlay.Stop()
+	if waited := time.Since(began); waited > 100*time.Millisecond {
+		t.Errorf("Stop waited %v for Soloist to start", waited)
+	}
+	<-done
+	close(release)
+	if err := <-played; !errors.Is(err, errSoloistOvertaken) {
+		t.Errorf("the track: %v", err)
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		used.mu.Lock()
+		releases := used.releases
+		used.mu.Unlock()
+		if releases == 1 {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("%d releases", releases)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if got := f.Names(); len(got) != 0 {
+		t.Errorf("it was sent %q", got)
+	}
+}
+
+// TestSoloistUnpairedAtOnce tells at once that a track doesn't play on a
+// Soloist that ran long without an account: nobody chose it in a Spotify app.
+func TestSoloistUnpairedAtOnce(t *testing.T) {
+	a := fileApp(t, "")
+	f := soloisttest.New(t, []string{soloisttest.SignedOut}, nil)
+	d, used := soloistUsedOf(t, a, f)
+	used.mu.Lock()
+	used.began = time.Now().Add(-time.Hour)
+	used.mu.Unlock()
+	began := time.Now()
+	if err := d.Play(context.Background(), soloistTrack, 0); !errors.Is(err, errSoloistUnpaired) {
+		t.Errorf("unpaired: %v", err)
+	}
+	if took := time.Since(began); took > 2*time.Second {
+		t.Errorf("it took %v to tell", took)
 	}
 }
 
@@ -290,7 +500,7 @@ func soloistPlays(f *soloisttest.Fake) int {
 // still, again on a Soloist started anew, and plays it the third time.
 func TestSoloistTriesAgain(t *testing.T) {
 	a := fileApp(t, "")
-	shorten(t, 300*time.Millisecond)
+	shorten(t, time.Second)
 	var n atomic.Int32
 	f := soloisttest.New(t, []string{soloisttest.SignedIn}, func(cmd map[string]any) []string {
 		if cmd["command"] != "play" || cmd["uri"] == nil {
@@ -360,7 +570,7 @@ func TestSoloistGivesUp(t *testing.T) {
 // time, with why. A Soloist MixMusic let go of fails nothing.
 func TestSoloistStandsStill(t *testing.T) {
 	a := fileApp(t, "")
-	shorten(t, 200*time.Millisecond)
+	shortenStill(t, 200*time.Millisecond)
 	failed := soloistFailures(t)
 	f := soloisttest.New(t, []string{soloisttest.SignedIn}, soloistPlaying(""))
 	d, used := soloistUsedOf(t, a, f)
@@ -416,7 +626,7 @@ func TestSoloistStandsStill(t *testing.T) {
 func TestSoloistLetsGo(t *testing.T) {
 	a := fileApp(t, "")
 	saved := soloistLetGo
-	soloistLetGo = 200 * time.Millisecond
+	soloistLetGo = 600 * time.Millisecond
 	t.Cleanup(func() { soloistLetGo = saved })
 	f := soloisttest.New(t, []string{soloisttest.SignedIn}, soloistPlaying(""))
 	d, used := soloistUsedOf(t, a, f)
@@ -424,12 +634,12 @@ func TestSoloistLetsGo(t *testing.T) {
 	if err := d.Play(ctx, soloistTrack, 0); err != nil {
 		t.Fatal(err)
 	}
-	time.Sleep(500 * time.Millisecond)
+	time.Sleep(1500 * time.Millisecond)
 	if a.soloistPlay.open() == nil {
 		t.Fatal("let go of as it plays")
 	}
 	f.Send(`{"type":"playback_changed","status":"paused"}`)
-	for range 10 {
+	for range 30 {
 		if _, err := d.State(ctx); err != nil {
 			t.Fatal(err)
 		}

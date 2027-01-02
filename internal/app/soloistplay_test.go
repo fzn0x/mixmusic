@@ -330,6 +330,27 @@ func TestSoloistQuits(t *testing.T) {
 // TestPairSoloist waits for a Spotify app to sign Soloist in, keeps that it
 // did, for the settings, and pauses the song the app then moves onto it. A
 // Soloist that runs without an account is kept as signed out.
+// TestPairSoloistEnded tells, of a Soloist that ends as it waits for a Spotify
+// app, as it does when it can't sign in with what the app gave it, that it
+// stopped before a Spotify app signed it in, not that it didn't start (#1965).
+func TestPairSoloistEnded(t *testing.T) {
+	a := fileApp(t, "")
+	f := soloisttest.New(t, []string{soloisttest.SignedOut}, nil)
+	soloistOf(t, a, f)
+	paired := make(chan error, 1)
+	go func() { paired <- a.PairSoloist(context.Background()) }()
+	time.Sleep(200 * time.Millisecond)
+	f.Drop()
+	select {
+	case err := <-paired:
+		if got := ErrorWords(err); got != locales.SoloistPairEnded() {
+			t.Errorf("Soloist ended as it waited: %q, want %q", got, locales.SoloistPairEnded())
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("the wait goes on once Soloist ended")
+	}
+}
+
 func TestPairSoloist(t *testing.T) {
 	a := fileApp(t, "")
 	was := soloistHushes

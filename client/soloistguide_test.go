@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -261,5 +262,132 @@ func TestSoloistGuidePairing(t *testing.T) {
 	})
 	if said := tt.Announcements(); !slices.Contains(said, locales.SoloistSignedIn()) {
 		t.Errorf("signed in, a screen reader was told %q", said)
+	}
+}
+
+// TestSoloistGuideAsksNothingClosed asks nothing of Soloist while the guide is
+// closed, as the app touches its windows: its status reads the system's
+// credential store.
+func TestSoloistGuideAsksNothingClosed(t *testing.T) {
+	build := soloist.Status{Supported: true}
+	key := false
+	s, tt := soloistGuideHere(t, &build, &key)
+	show(s, tt, "/")
+	var asked atomic.Int32
+	status := soloistStatus
+	soloistStatus = func(s *shell) app.SoloistStatus {
+		asked.Add(1)
+		return status(s)
+	}
+	for range 5 {
+		s.update(s.touch)
+		tt.Frame()
+	}
+	if n := asked.Load(); n != 0 {
+		t.Errorf("Soloist's status was asked %d times with the guide closed", n)
+	}
+}
+
+// TestSoloistGuideKeepsTheFocus keeps the focus where the keyboard pressed in
+// the guide: play Spotify tracks through Soloist gives it to the first step
+// left; install to its progress, which a screen reader is told of, and back;
+// a step done past one left to the one left; connect to cancel and back. Signed
+// in while Spotify tracks play another way, the guide says they still do.
+func TestSoloistGuideKeepsTheFocus(t *testing.T) {
+	build := soloist.Status{Supported: true}
+	key := false
+	s, tt := soloistGuideHere(t, &build, &key)
+	more, installs := make(chan struct{}), make(chan error)
+	installSoloist = func(_ *shell, _ context.Context, progress func(done, total int64)) error {
+		progress(1, 10)
+		<-more
+		progress(5, 10)
+		return <-installs
+	}
+	answers := make(chan error)
+	was := pairSoloist
+	t.Cleanup(func() { pairSoloist = was })
+	pairSoloist = func(_ *shell, ctx context.Context) error {
+		select {
+		case err := <-answers:
+			return err
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+	s.update(func() { s.spotifyPlayback(settings.SpotifyPlaybackMatch) })
+	show(s, tt, "/")
+	tt.UseScreenReader()
+	s.update(s.openSoloistGuide)
+	until(t, s, tt, "the guide", func() bool { return tt.HasText(locales.SoloistGuideChoose()) })
+	focused := func(what, want string) {
+		t.Helper()
+		for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(10 * time.Millisecond) {
+			tt.Advance(50 * time.Millisecond)
+			drain(s)
+			tt.Frame()
+			got := focusedName(tt)
+			if got == want {
+				return
+			}
+			if time.Now().After(deadline) {
+				t.Fatalf("%s: the focus is on %q, want %q", what, got, want)
+			}
+		}
+	}
+
+	focusOn(t, tt, locales.SoloistGuideUse())
+	tt.Key(0, ui.KeyEnter)
+	focused("Soloist chosen", locales.SoloistGuideStep(1, locales.SoloistGuideKey()))
+
+	// Installed before the key: the progress, then back on install as it fails.
+	focusOn(t, tt, locales.SoloistInstall())
+	tt.Key(0, ui.KeyEnter)
+	focused("installing", locales.DownloadsMarkProgress(10))
+	tt.Announcements()
+	more <- struct{}{}
+	until(t, s, tt, "half", func() bool { return tt.HasText(locales.DownloadsMarkProgress(50)) })
+	tt.Advance(time.Second)
+	if said := tt.Announcements(); !slices.Contains(said, locales.DownloadsMarkProgress(50)) {
+		t.Errorf("the download's progress: a screen reader was told %q", said)
+	}
+	installs <- errors.New("no network")
+	focused("the install failed", locales.SoloistInstall())
+	// Installed: the focus goes to the first step left, the key, not the
+	// download's.
+	tt.Key(0, ui.KeyEnter)
+	focused("installing", locales.DownloadsMarkProgress(10))
+	more <- struct{}{}
+	s.update(func() {
+		build.Installed, build.Version, build.Expires = true, "2.1.1.14", time.Now().Add(80*24*time.Hour)
+	})
+	installs <- nil
+	focused("installed", locales.SoloistGuideStep(1, locales.SoloistGuideKey()))
+
+	// The key: the pairing is the step left. Connect, then cancel, keep it.
+	s.update(func() {
+		key = true
+		s.touch()
+	})
+	focused("the key kept", locales.SoloistGuideStep(3, locales.SoloistGuidePair()))
+	focusOn(t, tt, locales.SoloistConnect())
+	tt.Key(0, ui.KeyEnter)
+	focused("waiting", locales.SoloistPairCancel())
+	answers <- context.DeadlineExceeded
+	focused("the wait ran out", locales.SoloistConnect())
+
+	// Signed in from Settings › Accounts, Spotify tracks playing from YouTube
+	// Music: the guide says they still do.
+	s.update(func() { s.spotifyPlayback(settings.SpotifyPlaybackMatch) })
+	focusOn(t, tt, locales.SoloistConnect())
+	tt.Key(0, ui.KeyEnter)
+	focused("waiting", locales.SoloistPairCancel())
+	tt.Announcements()
+	s.update(func() { build.SignedIn = true })
+	answers <- nil
+	until(t, s, tt, "signed in", func() bool { return doneSteps(tt) == 3 })
+	tt.Advance(time.Second)
+	if said := tt.Announcements(); !slices.Contains(said, locales.SoloistGuideChoose()) || slices.Contains(said, locales.SoloistSignedIn()) {
+		t.Errorf("signed in from YouTube Music, a screen reader was told %q", said)
 	}
 }

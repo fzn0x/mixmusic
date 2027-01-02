@@ -30,7 +30,7 @@ func TestSpotifyLosslessHint(t *testing.T) {
 			t.Errorf("%s: Settings › Playback doesn't tell %q: %q", mode, hint, tt.Texts())
 		}
 		onlyConnect := strings.Contains(hint, "plays only with On Spotify Connect")
-		soloist := strings.Contains(hint, "In MixMusic, through Spotify Soloist, and On Spotify Connect")
+		soloist := strings.Contains(hint, "plays only through Spotify Soloist, or On Spotify Connect")
 		switch {
 		case mode == settings.SpotifyPlaybackConnect && (onlyConnect || soloist):
 			t.Errorf("%s: the hint %q", mode, hint)

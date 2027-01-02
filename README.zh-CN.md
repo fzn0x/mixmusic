@@ -94,7 +94,7 @@
 | EQ / AutoEq / 频谱图 | 10 段（23 个预设）、8,800+ AutoEq、频谱图、独占模式、ASIO | 10 段 EQ + 预设、交叉淡入淡出、响度归一化（v6.2.0）；无 AutoEq/频谱图 | 插件：Web Audio EQ（`bass-booster` 预设）；无 AutoEq/频谱图 | 12 段 EQ（MPV/WebAudio）；无 AutoEq/频谱图 | Web Audio EQ 插件；无 AutoEq/频谱图 |
 | 布局 / 主题 / 插件 | 5 种布局、15 款内置主题、市场主题与 JS 插件 | 2 款内置主题（Millennium、Modern）+ ZIP 主题/图标包 + Zipline JS 插件 | 自定义 CSS 主题 + 内置插件开关（SponsorBlock、下载器等） | 内置 + 自定义 JSON 主题（仅桌面端）；无插件商店 | 基础 + JSON 主题 + 主题与插件商店 |
 | 投放 / 一起听 / MCP | 投放（Chromecast/DLNA/FCast）、和朋友一起听、远程控制、stdio MCP | Jam 同步房间 + 输出设备选择；无投放/MCP | `music-together`（PeerJS）+ HTTP `api-server`；无投放/MCP | DLNA 投放 + 网页遥控；无一起听/MCP | Nuclear Jam 局域网手机遥控 + HTTP MCP + MPD 服务器；无投放 |
-| 本地音乐文件 | 支持（文件夹、监视、标签编辑、含 ALAC/AIFF 在内 8 种格式） | 支持（本地文件浏览器 + 本地歌单/专辑/艺人） | 不支持 | 不支持（仅限服务器托管文件） | 未确认内置本地扫描器 |
+| 本地音乐文件 | 支持（文件夹、监视、标签编辑、含 ALAC/AIFF 在内 9 种格式） | 支持（本地文件浏览器 + 本地歌单/专辑/艺人） | 不支持 | 不支持（仅限服务器托管文件） | 未确认内置本地扫描器 |
 | 平台（含 Android TV） | macOS、Win（x64/Arm）、Linux、Android、Android TV、iOS | Win x64、macOS（Arm/Intel）、Linux、Android、iOS IPA（无 Android TV 清单） | Win、macOS、Linux（无移动端/TV） | Win、macOS、Linux、Web/Docker（无移动端/TV） | Win、macOS、Linux（无移动端/TV） |
 | 许可证 | MIT 或 GPL-3.0（Windows 版本：GPL-3.0） | AGPL-3.0-or-later | MIT | GPL-3.0 | AGPL-3.0 |
 

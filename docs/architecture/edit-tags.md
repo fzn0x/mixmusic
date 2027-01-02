@@ -9,7 +9,8 @@ on this computer (#339). MixMusic changes a file only then.
   fields a `Fields` mask names, and keeps the rest; `Write` changes a
   file on the disk, and `Writable` tells first why it can't: a file
   read-only, a folder that can't take a new file, or a kind it doesn't
-  write (`ErrUnsupported`, as WAV, AIFF and Matroska). `Rewritable` is
+  write (`ErrUnsupported`, as WAV, AIFF, Monkey's Audio and Matroska).
+  `Rewritable` is
   `Writable` without the permissions, for a phone's songs of other apps
   (below). Each kind has its
   file:

@@ -36,7 +36,7 @@ typefaces and the code it ports, keep licences of their own, listed below.
   version 3 only, as below.
 
 The Go packages anyone can import, `opus`, `aac`, `ac3`, `webm`, `mp4`,
-`flac`, `ogg`, `resample`, `lyrics` and `brand`, come under the same
+`flac`, `ape`, `ogg`, `resample`, `lyrics` and `brand`, come under the same
 choice, with the licences of the code they derive from, below.
 
 ## MixMusic for Windows
@@ -105,6 +105,7 @@ tells.
 |---|---|---|---|
 | The Opus decoder, `opus` | a port of libopus 1.6.1's decoder, by Xiph.Org and others | libopus's BSD license | [opus/LICENSE.libopus](../opus/LICENSE.libopus) |
 | The AAC decoder, `aac` | derived from SharpJaad, the C# port of JAAD, whose authors placed it in the public domain | MIT | [aac/LICENSE.sharpjaad](../aac/LICENSE.sharpjaad) |
+| The Monkey's Audio decoder, `ape` | derived from Monkey's Audio's SDK, by Matthew T. Ashland | BSD 3-Clause | [ape/LICENSE.monkeysaudio](../ape/LICENSE.monkeysaudio) |
 | The equalizer's filters, the compressor and the analyser, in `internal/audio` | ports of Blink's biquad, DynamicsCompressor and AnalyserNode, of Chromium | Blink's BSD licenses | [internal/audio/LICENSE.blink](../internal/audio/LICENSE.blink) |
 | The definitions of ASIO, in `internal/audio/asio` | what a host needs of Steinberg's ASIO SDK 2.3.5, translated into Go | the GPL, version 3 only, under which Steinberg licenses the SDK | [LICENSE](../internal/audio/asio/LICENSE), [LICENSE.asiosdk](../internal/audio/asio/LICENSE.asiosdk) |
 | The ASIO Compatible logo, in `docs/trademarks` | Steinberg's artwork, from the ASIO SDK, as it is, which these pages show, and the builds for Windows too, where ASIO is set up | none of MixMusic's: Steinberg's trademark, shown as its ASIO Usage Guidelines, in the SDK, ask | [the ASIO SDK](https://www.steinberg.net/asiosdk) |

@@ -58,7 +58,7 @@ decoders, as it comes, with no length:
 
 These decoders are Go packages anyone can import, documented on
 [pkg.go.dev](https://pkg.go.dev/github.com/fzn0x/mixmusic): `opus`, `aac`,
-`ac3`, `flac`, `ogg`, `webm`, `mp4` and `resample`. Among the module's
+`ac3`, `flac`, `ape`, `ogg`, `webm`, `mp4` and `resample`. Among the module's
 other public packages are `lyrics`, which finds lyrics on Better Lyrics, Unison
 and LRCLIB and reads TTML and LRC, and `brand`, MixMusic's logo and the
 Discord status badges. They come under the same choice of licences as the
@@ -73,6 +73,7 @@ engine, from its files, which the engine tells apart by their first bytes:
 | Format | Decoder | Notes |
 |---|---|---|
 | FLAC | `flac`, written from RFC 9639 | every frame and subframe kind, up to 8 channels and 32 bits; it decodes FFmpeg's FLAC as it was encoded, sample for sample, as the MD5 of its STREAMINFO checks; seeking by the SEEKTABLE, else by searching for frames |
+| Monkey's Audio | `ape`, derived from Monkey's Audio's SDK | every compression level, of 16 or 24 bits, mono and stereo, sample for sample as FFmpeg's decoder; seeking by its table of frames, and then by decoding up to the sample, as a frame can't be entered partway: up to 27 seconds of sound at Insane |
 | Opus in Ogg | `opus`, after `ogg`, written from RFC 3533 and RFC 7845 | mono and stereo; seeking by the pages' granule positions |
 | Vorbis in Ogg | [jfreymuth/vorbis](https://github.com/jfreymuth/vorbis), after `ogg` | within about 109 dB of FFmpeg's decoder |
 | MP3 | [go-mp3](https://github.com/hajimehoshi/go-mp3), of Hajime Hoshi | MPEG-1, 2 and 2.5 Layer III, to 16 bits, within about 80 dB of FFmpeg's decoder; the delay and padding LAME's tag tells are dropped, as FFmpeg drops them, so that an album plays without gaps |

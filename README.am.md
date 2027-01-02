@@ -103,7 +103,7 @@
 | EQ / AutoEq / ስፔክትሮግራም | 10-ባንድ (23 ፕሪሴቶች)፣ 8,800+ AutoEq፣ ስፔክትሮግራም፣ Exclusive፣ ASIO | 10-ባንድ EQ + ፕሪሴቶች፣ crossfade፣ loudness norm (v6.2.0)፤ AutoEq/ስፔክትሮግራም የለም | ፕለጊን፦ Web Audio EQ (`bass-booster` ፕሪሴት)፤ AutoEq/ስፔክትሮግራም የለም | 12-ባንድ EQ (MPV/WebAudio)፤ AutoEq/ስፔክትሮግራም የለም | Web Audio EQ ፕለጊን፤ AutoEq/ስፔክትሮግራም የለም |
 | አቀማመጦች / ገጽታዎች / ፕለጊኖች | 5 አቀማመጦች፣ 15 አብሮ የተሰሩ ገጽታዎች፣ የገበያ ገጽታዎችና JS ፕለጊኖች | 2 አብሮ የተሰሩ ገጽታዎች (Millennium፣ Modern) + ZIP ገጽታ/አዶ ጥቅሎች + Zipline JS ፕለጊኖች | ብጁ CSS ገጽታዎች + አብሮ የተሰሩ ፕለጊን መቀያየሪያዎች (SponsorBlock፣ አውራጅ ወዘተ) | አብሮ የተሰሩ + ብጁ JSON ገጽታዎች (ዴስክቶፕ ብቻ)፤ የፕለጊን መደብር የለም | መሰረታዊ + JSON ገጽታዎች + የገጽታና ፕለጊን መደብሮች |
 | ካስቲንግ / አብሮ ማዳመጥ / MCP | Cast (Chromecast/DLNA/FCast)፣ ከጓደኞች ጋር ማዳመጥ፣ የርቀት መቆጣጠሪያ፣ stdio MCP | Jam የተመሳሰሉ ክፍሎች + የውጤት መምረጫ፤ Cast/MCP የለም | `music-together` (PeerJS) + HTTP `api-server`፤ Cast/MCP የለም | DLNA ካስቲንግ + የድር የርቀት መቆጣጠሪያ፤ አብሮ ማዳመጥ/MCP የለም | Nuclear Jam LAN ስልክ መቆጣጠሪያ + HTTP MCP + MPD ሰርቨሮች፤ Cast የለም |
-| የአካባቢ የሙዚቃ ፋይሎች | አዎ (ፎልደሮች፣ ክትትል፣ መለያ አርትዖት፣ ALAC/AIFF ጨምሮ 8 ቅርጸቶች) | አዎ (የአካባቢ ፋይል አሳሽ + የአካባቢ ፕሌይሊስቶች/አልበሞች/አርቲስቶች) | አይ | አይ (በሰርቨር ላይ ያሉ ፋይሎች ብቻ) | አብሮ የተሰራ የአካባቢ ስካነር አልተረጋገጠም |
+| የአካባቢ የሙዚቃ ፋይሎች | አዎ (ፎልደሮች፣ ክትትል፣ መለያ አርትዖት፣ ALAC/AIFF ጨምሮ 9 ቅርጸቶች) | አዎ (የአካባቢ ፋይል አሳሽ + የአካባቢ ፕሌይሊስቶች/አልበሞች/አርቲስቶች) | አይ | አይ (በሰርቨር ላይ ያሉ ፋይሎች ብቻ) | አብሮ የተሰራ የአካባቢ ስካነር አልተረጋገጠም |
 | Android TV ጨምሮ መድረኮች | macOS፣ Win (x64/Arm)፣ Linux፣ Android፣ Android TV፣ iOS | Win x64፣ macOS (Arm/Intel)፣ Linux፣ Android፣ iOS IPA (የAndroid TV manifest የለም) | Win፣ macOS፣ Linux (ሞባይል/ቲቪ የለም) | Win፣ macOS፣ Linux፣ Web/Docker (ሞባይል/ቲቪ የለም) | Win፣ macOS፣ Linux (ሞባይል/ቲቪ የለም) |
 | ፈቃድ | MIT ወይም GPL-3.0 (የWindows ግንባታዎች፦ GPL-3.0) | AGPL-3.0-or-later | MIT | GPL-3.0 | AGPL-3.0 |
 

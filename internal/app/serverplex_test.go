@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/plex"
 	"github.com/fzn0x/mixmusic/internal/plex/plextest"
 	"github.com/fzn0x/mixmusic/internal/scrobble"
 	"github.com/fzn0x/mixmusic/internal/subsonic/subsonictest"
@@ -264,5 +265,32 @@ func TestKeepTokens(t *testing.T) {
 	}
 	if len(got) != 2 || got[0] != "" || got[1] != "secret" {
 		t.Errorf("the tokens the redirects reached: %q", got)
+	}
+}
+
+// TestServerPlexListsOwnedAnew asks plex.tv for the addresses of a server
+// the user owns once none of those kept answers, and of a shared one, whose
+// token plex.tv may not take, never.
+func TestServerPlexListsOwnedAnew(t *testing.T) {
+	srv := plextest.New()
+	defer srv.Close()
+	a, _ := plexApp(t, srv)
+	api, _ := a.serverClients()
+	resources := func() (n int) {
+		for _, c := range srv.Calls() {
+			if c.Path == "/api/v2/resources" {
+				n++
+			}
+		}
+		return n
+	}
+	for _, owned := range []bool{false, true} {
+		before := resources()
+		c := a.plexClient(serverCredentials{Kind: ServerPlex, Server: "http://127.0.0.1:1", Token: plextest.ServerToken, MachineID: plextest.MachineID,
+			Owned: owned, Connections: []plex.Connection{{URI: "http://127.0.0.1:1", Local: true}}}, api)
+		c.Albums(context.Background())
+		if asked := resources() > before; asked != owned {
+			t.Errorf("owned %v: plex.tv asked %v", owned, asked)
+		}
 	}
 }

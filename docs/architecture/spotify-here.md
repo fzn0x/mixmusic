@@ -304,7 +304,8 @@ token. Both emulators answered alike, but for MyGo's bridge (below).
   `window.mygo` is undefined: MyGo adds its runtime with document-start
   scripts, which that web view lacks
   (`WebViewFeature.DOCUMENT_START_SCRIPT`). Only its `mygoAndroid`
-  interface is there. `public/spotify.html` asks Go
+  interface is there
+  ([egoist/mygo#5180](https://github.com/egoist/mygo/issues/5180)). `public/spotify.html` asks Go
   for the token with `mygo.call`, so it can't run on a web view that old.
   Android 8 phones update their web view from Google Play, and whether an
   updated one has the feature is the real phone's check.

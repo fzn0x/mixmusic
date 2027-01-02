@@ -149,6 +149,7 @@ Under them, how to hear Spotify in [lossless](spotify-playback.md#lossless), whi
   - Under it, **[Autoplay plays](playing-music.md#what-autoplay-learns)**: Familiar, Balanced (the default) or Discover, kept as `autoplayPlays`.
   - Under it, **Bring back hidden songs**.
   - Under it, **[Find new music through ListenBrainz](playing-music.md#autoplay-and-radios)** (off at first), which does nothing while Autoplay plays is Familiar.
+  - Under it, **[Smart Shuffle](playing-music.md#shuffle-and-repeat)** (off at first), kept as `smartShuffle`: a shuffled queue mixes in songs like yours.
 - **[Skip songs made with AI](playing-music.md#skipping-songs-made-with-ai)**.
 - **[Skip songs you dislike](playing-music.md#dislikes-and-skipping)**.
   - Under it, the list of **[Blocked artists](playing-music.md#blocking-an-artist)**.

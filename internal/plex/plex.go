@@ -540,12 +540,15 @@ type Client struct {
 	// mu guards the server's address and addresses, which a reach anew
 	// changes, when it ended last, the reach under way, which the calls
 	// that failed meanwhile wait for, the plain http addresses whose
-	// server was checked to be this one, and the server's music
-	// libraries, found once.
+	// server was checked to be this one, and those whose check failed
+	// lately, of the generation of checks gen, which a network change and
+	// a reach begin anew, and the server's music libraries, found once.
 	mu       sync.Mutex
 	reached  time.Time
 	reaching chan struct{}
 	checked  map[string]bool
+	failed   map[string]failedCheck
+	gen      int
 	sections []string
 	// moved hears of an address the client reached the server at anew,
 	// and of its addresses, when they were listed anew.
@@ -558,8 +561,19 @@ func New(c Credentials, client *http.Client) *Client {
 		client = http.DefaultClient
 	}
 	c.Server = strings.TrimRight(c.Server, "/")
-	return &Client{http: client, creds: c, checked: map[string]bool{}}
+	return &Client{http: client, creds: c, checked: map[string]bool{}, failed: map[string]failedCheck{}}
 }
+
+// failedCheck is a check of a plain http address that failed, at when, and
+// why: another server's answer (errNotThis), or none.
+type failedCheck struct {
+	at  time.Time
+	err error
+}
+
+// checkAgainAfter is how soon a check that failed is made again, so that
+// the covers of an address left don't each ask it.
+const checkAgainAfter = 30 * time.Second
 
 // OnMove has moved hear of the address the client reached the server at
 // anew, and of the server's addresses.
@@ -580,28 +594,35 @@ func (c *Client) Server() string {
 // addresses, as of a cover or a stream, and reports whether it is one: of
 // the one called, or another the client knows, as the one a song started
 // streaming from before the client moved. An address of plain http gets
-// it only once its server was checked to be this one (checkPlain): on
-// another network, another server may answer there.
+// none once another server answered its check (checkPlain): on another
+// network, another server may answer there. A check that got no answer
+// leaves the request its token, as none would answer it either, and a
+// request that lost it would be refused for good.
 func (c *Client) Authorize(req *http.Request) bool {
-	origin := req.URL.Scheme + "://" + req.URL.Host
-	at := origin + req.URL.Path
+	at := req.URL.Scheme + "://" + req.URL.Host + req.URL.Path
+	base := ""
 	c.mu.Lock()
-	known := strings.HasPrefix(at, c.creds.Server+"/")
+	bases := []string{c.creds.Server}
 	for _, conn := range c.creds.Connections {
-		if known {
-			break
+		bases = append(bases, conn.URI)
+		if conn.Local && conn.Address != "" && conn.Port > 0 {
+			bases = append(bases, "http://"+net.JoinHostPort(conn.Address, strconv.Itoa(conn.Port)))
 		}
-		known = strings.HasPrefix(at, conn.URI+"/") ||
-			conn.Local && conn.Address != "" && conn.Port > 0 && strings.HasPrefix(at, "http://"+net.JoinHostPort(conn.Address, strconv.Itoa(conn.Port))+"/")
 	}
 	c.mu.Unlock()
-	if !known {
+	for _, b := range bases {
+		if strings.HasPrefix(at, b+"/") {
+			base = b
+			break
+		}
+	}
+	if base == "" {
 		return false
 	}
-	if req.URL.Scheme == "http" {
+	if strings.HasPrefix(base, "http:") {
 		ctx, cancel := context.WithTimeout(req.Context(), reachTimeout)
 		defer cancel()
-		if c.checkPlain(ctx, origin) != nil {
+		if errors.Is(c.checkPlain(ctx, base), errNotThis) {
 			return false
 		}
 	}
@@ -615,7 +636,16 @@ func (c *Client) Authorize(req *http.Request) bool {
 func (c *Client) NetworkChanged() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	c.forgetChecks()
+	// A reach that failed as the network went may be made again now.
+	c.reached = time.Time{}
+}
+
+// forgetChecks begins a new generation of checks. c.mu is held.
+func (c *Client) forgetChecks() {
+	c.gen++
 	clear(c.checked)
+	clear(c.failed)
 }
 
 // address is the address of path, with query.
@@ -662,31 +692,43 @@ func (c *Client) do(ctx context.Context, method, path string, query url.Values, 
 // errNotThis is a server of plain http that answers, but isn't this one.
 var errNotThis = &net.OpError{Op: "check", Net: "tcp", Err: errors.New("another server answers at this address")}
 
-// checkPlain checks, once a run, that the server at the plain http
-// address server is this one, with no token.
+// checkPlain checks that the server at the plain http address server is
+// this one, with no token: once a generation of checks, which a network
+// change or a reach begins anew; a check that failed is made again after
+// checkAgainAfter. A check that ended as a new generation began counts
+// for neither.
 func (c *Client) checkPlain(ctx context.Context, server string) error {
 	if !strings.HasPrefix(server, "http:") || c.creds.MachineID == "" {
 		return nil
 	}
 	c.mu.Lock()
-	ok := c.checked[server]
+	gen, ok := c.gen, c.checked[server]
+	f, failed := c.failed[server]
 	c.mu.Unlock()
-	if ok {
+	switch {
+	case ok:
 		return nil
+	case failed && time.Since(f.at) < checkAgainAfter:
+		return f.err
 	}
 	info, err := New(Credentials{Server: server, Identity: c.creds.Identity}, c.http).Info(ctx)
 	switch {
-	case errors.Is(err, ErrNotServer):
-		return errNotThis
-	case err != nil:
-		return err
-	case info.MachineID != c.creds.MachineID:
-		return errNotThis
+	case errors.Is(err, ErrNotServer), err == nil && info.MachineID != c.creds.MachineID:
+		err = errNotThis
+	case err != nil && ctx.Err() != nil:
+		return err // the caller's end, which tells nothing of the server
 	}
 	c.mu.Lock()
-	c.checked[server] = true
-	c.mu.Unlock()
-	return nil
+	defer c.mu.Unlock()
+	if c.gen == gen {
+		if err == nil {
+			c.checked[server] = true
+			delete(c.failed, server)
+		} else {
+			c.failed[server] = failedCheck{at: time.Now(), err: err}
+		}
+	}
+	return err
 }
 
 // reachAgain reaches the server anew at the address of it that answers,
@@ -716,7 +758,7 @@ func (c *Client) reachAgain(ctx context.Context, was string) bool {
 	ch := make(chan struct{})
 	c.reaching = ch
 	// Where it is now, the addresses of plain http are checked anew.
-	clear(c.checked)
+	c.forgetChecks()
 	c.mu.Unlock()
 	// A reach the calls share, of its own goroutine: one call's end ends
 	// neither the reach nor the others' wait, and it waits no longer than

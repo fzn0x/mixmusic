@@ -33,6 +33,9 @@ type controls struct {
 	waits bool
 	np    NowPlaying
 	at    time.Time // when np came
+	// unkept is the track, by ID, that a private session covered last,
+	// until another is shown (notKept).
+	unkept string
 	// covers hands the controls the covers of the artwork store, once
 	// they're reached.
 	covers *controlsCovers
@@ -97,6 +100,9 @@ func (a *App) showControls() {
 		// An episode's skips, which macOS's Now Playing offers (#647).
 		info.SkipBack, info.SkipForward = controlsSkip(a.settings.Get(), c.np)
 		info.Line, info.Lyrics, info.LineIn = mediaLine(c.sung, info.ID, a.settings.Get().Desktop)
+		// Android's home screen widget keeps the last track for after a
+		// restart, but none of a private session's (#1924).
+		info.NotKept = onPhone && c.notKept(info.ID, a.PlaysPrivate())
 	}
 	c.c.Show(info)
 }
@@ -169,6 +175,19 @@ func (c *controls) take(np NowPlaying, at time.Time) {
 // has tells whether the system's controls have a track to show. c.mu is
 // held.
 func (c *controls) has() bool { return (c.native || c.waits) && c.np.Track != nil }
+
+// notKept tells whether nothing may keep the track id, which is shown now:
+// while a private session covers it, and for as long as it stays loaded
+// after one did, as a play that counted in a session stays out of the
+// history once the session is off (countsPlay). c.mu is held.
+func (c *controls) notKept(id string, private bool) bool {
+	if private {
+		c.unkept = id
+	} else if c.unkept != id {
+		c.unkept = ""
+	}
+	return c.unkept != ""
+}
 
 // shown is what the system's controls show: the engine's track, with its
 // cover once the artwork store has it, or nil. c.mu is held.

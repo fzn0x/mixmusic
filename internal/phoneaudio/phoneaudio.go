@@ -172,6 +172,10 @@ type NowPlaying struct {
 	// background off the network, which the track would then wait for until
 	// MixMusic is opened (#1590).
 	Waiting bool
+	// NotKept is set while a private session keeps the plays private:
+	// Android's home screen widget shows the track while it plays, and keeps
+	// nothing of it for after a restart (#1924). iOS has no use for it.
+	NotKept bool
 }
 
 // Words are what Android's notification of the music says besides what

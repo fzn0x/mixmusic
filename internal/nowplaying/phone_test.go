@@ -273,3 +273,45 @@ func TestPhoneControlsWords(t *testing.T) {
 		t.Errorf("shown %d times, want once", len(f.shown))
 	}
 }
+
+// TestPhoneWidget hands the phone's session what Android's home screen widget
+// draws (#1924): the song, its cover once it comes, paused, kept by a private
+// session, and nothing once none is loaded. A second's progress hands it
+// nothing.
+func TestPhoneWidget(t *testing.T) {
+	f := &fakeSession{}
+	c := openPhone(f, func(Request) {})
+	song := Info{ID: "a", Title: "Song", Artists: []string{"One", "Two"}, Duration: 3 * time.Minute, At: time.Now(), Playing: true}
+	c.show(&song)
+	covered := song
+	covered.Artwork, covered.Cover = "https://x/a.jpg", []byte("jpeg")
+	c.show(&covered)
+	later := covered
+	later.Position, later.At = covered.Position+time.Second, covered.At.Add(time.Second)
+	c.show(&later)
+	paused := later
+	paused.Playing = false
+	c.show(&paused)
+	private := paused
+	private.NotKept = true
+	c.show(&private)
+
+	want := []struct {
+		cover            string
+		playing, notKept bool
+	}{{"", true, false}, {"jpeg", true, false}, {"jpeg", false, false}, {"jpeg", false, true}}
+	if len(f.shown) != len(want) {
+		t.Fatalf("shown %d times, want %d: the song, its cover, paused and private", len(f.shown), len(want))
+	}
+	for i, w := range want {
+		s := f.shown[i]
+		if s.Title != "Song" || !slices.Equal(s.Artists, song.Artists) || string(s.Cover) != w.cover ||
+			s.Playing != w.playing || s.NotKept != w.notKept {
+			t.Errorf("shown %d: %+v, want %+v", i, s, w)
+		}
+	}
+	c.show(nil)
+	if f.clears != 1 {
+		t.Errorf("cleared %d times with nothing loaded, want once", f.clears)
+	}
+}

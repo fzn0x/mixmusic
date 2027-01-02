@@ -65,6 +65,10 @@ type Info struct {
 	// desktop as xesam:asText: "" for none. Only Linux's controls have a
 	// field for it.
 	Lyrics string
+	// NotKept is set for a track a private session covers, or did while it
+	// was loaded: what shows the track may keep nothing of it, as Android's
+	// home screen widget would for after a restart (#1924).
+	NotKept bool
 }
 
 // LineIn is the field of the media controls the line sung shows in the
@@ -171,15 +175,17 @@ type change struct {
 	// line is set when the line sung, the field it takes the place of, or
 	// the lyrics differ: only text changes, and the cover stays.
 	line bool
+	// kept is set when a private session began or ended.
+	kept bool
 }
 
 func (c change) any() bool {
-	return c.track || c.playing || c.seeked || c.volume || c.rate || c.skip || c.line
+	return c.track || c.playing || c.seeked || c.volume || c.rate || c.skip || c.line || c.kept
 }
 
 // onlyLine reports whether nothing but the line sung changed.
 func (c change) onlyLine() bool {
-	return c.line && !c.track && !c.playing && !c.seeked && !c.volume && !c.rate && !c.skip
+	return c.line && !c.track && !c.playing && !c.seeked && !c.volume && !c.rate && !c.skip && !c.kept
 }
 
 // diff returns what changed from prev, what the system's controls go on
@@ -201,6 +207,7 @@ func diff(prev, next *Info) change {
 	c.rate = prev.rate() != next.rate()
 	c.skip = prev.SkipBack != next.SkipBack || prev.SkipForward != next.SkipForward
 	c.line = prev.Line != next.Line || prev.LineIn != next.LineIn || prev.Lyrics != next.Lyrics
+	c.kept = prev.NotKept != next.NotKept
 	return c
 }
 

@@ -55,12 +55,12 @@ func (s *shell) miniVideoRow() {
 		return
 	}
 	title, about := locales.DesktopSettingsMiniVideoTitle(), locales.DesktopSettingsMiniVideoAbout()
-	problem := s.videoProblem()
+	problem := s.videoMissing()
 	if problem != "" {
 		about = problem
 	}
 	s.row(title, about, func() {
-		s.toggle(func(st *settings.Settings) *bool { return &st.MiniVideo }, title).Key("mini-video-on").Disabled(problem != "" || !s.set.MusicVideos)
+		s.videoSwitch(func(st *settings.Settings) *bool { return &st.MiniVideo }, title).Key("mini-video-on").Disabled(problem != "" || !s.set.MusicVideos)
 	}, "mini player video window music video picture")
 }
 

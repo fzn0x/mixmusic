@@ -69,6 +69,9 @@ const videoFilter = "grayscale(1) sepia(1) hue-rotate(60deg) saturate(3) brightn
 // when it can: it asks MyGo's main loop, which tests don't run.
 var webViewProblem = func(s *shell) string { return s.svc.System.WebViewProblem() }
 
+// webViewMissing is webViewProblem without loading WebKitGTK on Linux.
+var webViewMissing = func(s *shell) string { return s.svc.System.WebViewMissing() }
+
 // videoStatus is what the page tells of the picture it plays.
 type videoStatus struct {
 	// Src is the stream it plays, Shown set once its first frame showed,
@@ -311,6 +314,9 @@ type videoView struct {
 	// or a page that didn't load.
 	problem string
 	checked bool
+	// missing is what videoMissing found, once it looked.
+	missing string
+	looked  bool
 	// web is the web view, once made, and view what ui.WebView shows of
 	// it, link what talks to its page and families the codecs it plays,
 	// in the order it prefers them; making is set while it is made.
@@ -495,6 +501,21 @@ func (s *shell) videoProblem() string {
 		v.problem = webViewProblem(s)
 	}
 	return v.problem
+}
+
+// videoMissing is videoProblem for what only offers the picture: until
+// something needs the web view, it looks whether the system has one, without
+// loading WebKitGTK on Linux (#1927).
+func (s *shell) videoMissing() string {
+	v := &s.video
+	if v.checked {
+		return v.problem
+	}
+	if !v.looked {
+		v.looked = true
+		v.missing = webViewMissing(s)
+	}
+	return v.missing
 }
 
 // hasPicture reports whether what st plays is a music video whose picture
@@ -1325,7 +1346,15 @@ func (s *shell) videoToggle() {
 		})
 		return
 	}
-	if !hasPicture(s.st) || s.videoProblem() != "" || s.hasOther() {
+	if !hasPicture(s.st) || s.hasOther() {
+		return
+	}
+	// Off, the button only offers the picture.
+	problem := s.videoMissing
+	if s.set.MusicVideos {
+		problem = s.videoProblem
+	}
+	if problem() != "" {
 		return
 	}
 	label := locales.VideoShowVideo()
@@ -1333,6 +1362,12 @@ func (s *shell) videoToggle() {
 		label = locales.VideoShowCover()
 	}
 	s.iconButton("now-video", "video", label, s.set.MusicVideos, 18).OnClick(func() {
+		if problem := s.videoProblem(); problem != "" && !s.set.MusicVideos {
+			// The button goes, as no picture can show.
+			s.tell(player.Notice{Message: problem, Error: true})
+			s.touch()
+			return
+		}
 		s.toggleVideos()
 	})
 }

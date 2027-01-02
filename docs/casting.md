@@ -75,7 +75,7 @@ rather than play on, and the rooms of
   Subsonic server, or Jellyfin, with their cover, at your **Server
   quality**. MixMusic gets the song from your server and hands it on, so
   the device never learns your server's address or your sign-in, and your
-  server needs nothing set up.
+  server needs nothing set up. An Emby server's songs cast the same way.
   - The device plays the file as your server keeps it, or the transcode
     Server quality asks for, when it plays that format, within the bounds
     above. When it doesn't, as FLAC on a renderer without it, or FLAC of

@@ -56,8 +56,11 @@ sources of music plugins add (#918) take it too, as
   one item as the item, and IDs as numbers: `list` and `id` read both.
   `subsonictest` answers as the documentation's examples do, and checks
   each call's token.
-- **`internal/jellyfin`** is a client of Jellyfin's API. `PublicInfo`
-  (`System/Info/Public`, no sign-in) tells a Jellyfin server; `SignIn`
+- **`internal/jellyfin`** is a client of Jellyfin's API, and of Emby's
+  (#1928), whose calls are mostly the same. `PublicInfo`
+  (`System/Info/Public`, no sign-in) tells a Jellyfin server by its
+  product name, and an Emby one by an answer with an ID and a version but
+  no product name, or an Emby one; `SignIn`
   posts the user's name and password to `Users/AuthenticateByName`, and
   keeps the token it gives, which every call sends in the `Authorization`
   header of the MediaBrowser scheme, with the client, the device, a
@@ -72,8 +75,15 @@ sources of music plugins add (#918) take it too, as
   `Sessions/Logout` as the user signs out. A song plays as
   `Audio/{id}/stream?static=true` when the engine plays its container and
   codec, else as a transcode to MP3 or to Opus in Ogg at `audioBitRate`.
-  Lengths are in ticks of 100 ns. `jellyfintest` answers as the API
-  documents.
+  Lengths are in ticks of 100 ns. For an Emby server,
+  `Credentials.Emby` switches to Emby's forms: `Users/{userId}/Items` and
+  `Users/{userId}/Items/{id}`, `Users/{userId}/FavoriteItems/{id}`,
+  `Users/{userId}/PlayedItems/{id}` with `DatePlayed` as `yyyyMMddHHmmss`
+  in UTC, covers by `maxWidth` and `maxHeight`, and an artist's albums by
+  `ArtistIds`. `jellyfintest` answers as the API documents. Its
+  `NewEmby` is an Emby server, which answers 404 to the calls only
+  Jellyfin has, and 400 to a sign-in without the client header; the
+  client's tests and the app's `TestServerJellyfin` run on both.
 - **`internal/app/sources.go`** routes an item of a source by its ID:
   `apiSource` tells the sources of this kind, `sourceOf` the one the user
   signed in to, or the plugin's source that runs, and `fromSource` asks

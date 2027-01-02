@@ -437,6 +437,9 @@ you sign in, and Server quality chooses the files as the server keeps
 them, or a smaller transcode. [Your music server](music-server.md) tells
 how, and what MixMusic sends it.
 
+An Emby server signs in as Jellyfin does, with your user name and your
+password.
+
 ## Last.fm
 
 MixMusic scrobbles what you listen to to your Last.fm profile. It comes
@@ -731,8 +734,8 @@ Each account has its button in Settings › Accounts, which asks first:
 - **Libre.fm: disconnect.** MixMusic forgets the connection; your
   scrobbles stay on Libre.fm, or on the GNU FM server.
 - **Music server: sign out.** MixMusic forgets the sign-in, and the plays
-  still to send it; your music stays on the server. A Jellyfin server
-  ends the session too.
+  still to send it; your music stays on the server. A Jellyfin or Emby
+  server ends the session too.
 - **Discord, on an iPhone or an iPad: unlink.** MixMusic forgets the
   account on the device, which ends your status, and asks Discord to
   revoke its access.

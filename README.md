@@ -67,7 +67,7 @@ self-hosted servers, and radio.
 
 | Feature | MixMusic | YouTube Music | Spotify Desktop |
 |---|---|---|---|
-| Services & unified queue | YouTube Music, Spotify, local files, Navidrome/Jellyfin, radio in one queue | YouTube Music only | Spotify + local files only |
+| Services & unified queue | YouTube Music, Spotify, local files, Navidrome/Jellyfin/Emby, radio in one queue | YouTube Music only | Spotify + local files only |
 | Account required | No for YouTube Music; optional for Spotify & library | No for basic web playback; Google account for library/mixes (ads on Free) | Yes (Free w/ ads; Premium for lossless, offline) |
 | Memory & architecture | Native Go/MyGo GPU UI; 84 MB measured* | Browser/Chromium PWA; 399 MB measured* | Chromium/CEF desktop app; 578 MB measured* |
 | Synced lyrics & translation | Yes: word-by-word, 9+ sources, 47-lang translation, romaji/romanization | Synced lyrics; translation rolling out selectively (Premium) | Synced lyrics; official translation is mobile-only |
@@ -94,7 +94,7 @@ with the version each came in.
 | Feature | MixMusic | Spotube | Pear Desktop | Feishin | Nuclear |
 |---|---|---|---|---|---|
 | Architecture / UI stack | Go + MyGo native GPU UI + pure-Go decoders | Kotlin / Compose Multiplatform + Rust + GraalVM + vlcj | Electron 45 + SolidJS (YT Music web wrapper) | Electron 43 + React 19 (MPV/Web) + Web/Docker | Tauri (Rust + React) |
-| Music sources | YouTube Music, Spotify, local, Navidrome/Jellyfin, radio | Plugin-only (bring your own metadata/audio plugins) | YouTube Music only | Self-hosted only (Navidrome, Jellyfin, OpenSubsonic) | Plugin-only (bring your own metadata/audio plugins) |
+| Music sources | YouTube Music, Spotify, local, Navidrome/Jellyfin/Emby, radio | Plugin-only (bring your own metadata/audio plugins) | YouTube Music only | Self-hosted only (Navidrome, Jellyfin, OpenSubsonic) | Plugin-only (bring your own metadata/audio plugins) |
 | Unified search & mixed queue | Yes (YT Music + Spotify + local + server) | Via plugins; mixed queue in player | No (YT Music only) | No (single active server) | Via plugins; single active metadata provider |
 | No-account playback | Yes (YouTube Music built in) | Yes (depends on installed plugins) | Yes (same as YT Music web) | No (needs self-hosted server login) | Yes (depends on installed plugins) |
 | Synced word-by-word lyrics & romaji/translation | Yes: word-by-word, 9+ sources, on-device romaji/romanization, 47-lang translation | Synced lyrics via LRCLIB/plugins (no word-sync confirmed) | Plugin: line-synced (LRCLIB/Genius/Megalobiz/YTMusic) + romanization | Synced/plain (LRCLIB/Genius/NetEase/etc.) + Kuroshiro furigana/romaji | Plugin-driven: word-by-word, furigana/pinyin, romanization & translation |

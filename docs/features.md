@@ -287,6 +287,7 @@ The music of your own Navidrome, other Subsonic server or Jellyfin, beside the s
 - **[Search your server](music-server.md#search).** The search finds your server's songs, albums and artists in a section of their own. *Search* · since 0.5.14
 - **[Play from your server](music-server.md#playing).** Plays its tracks in MixMusic's engine, the files as the server keeps them or a smaller transcode, and keeps them in the offline cache. *Settings › Accounts › Music server* · since 0.5.14
 - **[Likes and plays reach your server](music-server.md#plays).** A like stars the song on your server, and what you play counts there. *Built in* · since 0.5.14
+- **[Emby servers](music-server.md#sign-in).** Signs in to an Emby server as to Jellyfin, with your user name and password, and browses, searches, plays, likes and casts its music the same way. *Settings › Accounts › Music server* · since 0.5.19
 
 ## Accounts and services
 

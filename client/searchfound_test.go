@@ -494,6 +494,8 @@ func TestSearchEnterFromFarDown(t *testing.T) {
 	r.Tracks, r.Videos = nil, nil
 	x.come(r)
 	first := "Harbour"
+	until(t, x.s, x.tt, "the album of the source", func() bool { return x.tt.HasText(first) })
+	x.settle()
 	x.on(t, "as the results came", first)
 	for range 20 {
 		x.tt.Scroll(pt(600, 300), 0, 300)

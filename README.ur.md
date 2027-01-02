@@ -26,6 +26,7 @@
 
 <p align="center">
   <a href="https://trendshift.io/repositories/313095?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-313095" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/313095/daily?language=Go" alt="fzn0x%2Fmixmusic | Trendshift" width="250" height="55"/></a>
+  <a href="https://mixmusic.functionx.dev/make-a-theme/"><img src="docs/make-a-theme-badge.svg" alt="اپنے براؤزر میں MixMusic کے لیے تھیم بنائیں" width="250" height="55"/></a>
 </p>
 
 <p align="center">
@@ -169,6 +170,11 @@ MixMusic کو macOS 13 یا اس سے نیا درکار ہے، اور Linux پر
 
 کوئی بھی مارکیٹ پلیس سے، یعنی سائڈ بار میں اسٹور کے آئیکن سے، کمیونٹی تھیمز
 اور پلگ اِنز انسٹال کر سکتا ہے، اور آپ اپنے بھی شامل کر سکتے ہیں۔
+
+### تھیمز
+
+- **[تھیمز](https://mixmusic.functionx.dev/themes/)**: ہر بلٹ اِن اور کمیونٹی تھیم، اپنی ہی شکل میں دکھائی گئی، ہر ایک کا اپنا صفحہ۔
+- **[تھیم بنائیں](https://mixmusic.functionx.dev/make-a-theme/)**: کسی بھی تھیم سے شروع کریں، براؤزر میں اس کے رنگ اور فونٹ بدلیں، بدلتے ہی اس کا کنٹراسٹ جانچا جاتا ہے، پھر اسے ڈاؤن لوڈ کریں۔
 
 ### تھیم بنائیں
 

@@ -26,6 +26,7 @@
 
 <p align="center">
   <a href="https://trendshift.io/repositories/313095?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-313095" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/313095/daily?language=Go" alt="fzn0x%2Fmixmusic | Trendshift" width="250" height="55"/></a>
+  <a href="https://mixmusic.functionx.dev/make-a-theme/"><img src="docs/make-a-theme-badge.svg" alt="በአሳሽዎ ውስጥ ለMixMusic ገጽታ ይስሩ" width="250" height="55"/></a>
 </p>
 
 <p align="center">
@@ -172,6 +173,11 @@ MixMusic macOS 13 ወይም ከዚያ በኋላ ያለውን ይፈልጋል፤ 
 
 ማንኛውም ሰው የማህበረሰብ ገጽታዎችንና ፕለጊኖችን ከገበያው፣ በጎን አሞሌው ላይ ካለው
 የሱቅ አዶ መጫን ይችላል፣ የእርስዎንም መጨመር ይችላሉ።
+
+### ገጽታዎች
+
+- **[ገጽታዎች](https://mixmusic.functionx.dev/themes/)**: እያንዳንዱ አብሮ የተሰራና የማህበረሰብ ገጽታ፣ በራሱ መልክ የተሳለ፣ ለእያንዳንዱም የራሱ ገጽ ያለው።
+- **[ገጽታ ይስሩ](https://mixmusic.functionx.dev/make-a-theme/)**: ከማንኛውም ገጽታ ይጀምሩ፣ ቀለሞቹንና ፊደላቱን በአሳሽዎ ውስጥ ይቀይሩ፣ ሲቀይሩ ንፅፅሩ ወዲያው ይፈተሻል፣ ከዚያም ያውርዱት።
 
 ### ገጽታ ይስሩ
 

@@ -26,6 +26,7 @@
 
 <p align="center">
   <a href="https://trendshift.io/repositories/313095?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-313095" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/313095/daily?language=Go" alt="fzn0x%2Fmixmusic | Trendshift" width="250" height="55"/></a>
+  <a href="https://mixmusic.functionx.dev/make-a-theme/"><img src="docs/make-a-theme-badge.svg" alt="আপনার ব্রাউজারে MixMusic-এর জন্য একটি থিম বানান" width="250" height="55"/></a>
 </p>
 
 <p align="center">
@@ -172,6 +173,11 @@ MixMusic-এর জন্য macOS 13 বা তার পরের সংস্
 
 যে কেউ মার্কেটপ্লেস থেকে, অর্থাৎ সাইডবারের স্টোর আইকন থেকে, কমিউনিটি থিম ও
 প্লাগইন ইনস্টল করতে পারে, আর আপনিও নিজেরটি যোগ করতে পারেন।
+
+### থিম
+
+- **[থিম](https://mixmusic.functionx.dev/themes/)**: প্রতিটি বিল্ট-ইন ও কমিউনিটি থিম, নিজের চেহারায় আঁকা, প্রতিটির নিজের পাতা।
+- **[একটি থিম বানান](https://mixmusic.functionx.dev/make-a-theme/)**: যেকোনো থিম থেকে শুরু করুন, ব্রাউজারে এর রং ও ফন্ট বদলান, বদলানোর সঙ্গে সঙ্গে এর কনট্রাস্ট যাচাই হয়, তারপর ডাউনলোড করুন।
 
 ### একটি থিম বানান
 

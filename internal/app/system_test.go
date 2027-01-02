@@ -14,6 +14,7 @@ func TestNotices(t *testing.T) {
 	for _, want := range []struct{ name, text string }{
 		{"libopus", "Copyright 2001-2023 Xiph.Org"},
 		{"SharpJaad", "Copyright (c) 2023 Lukas Volf"},
+		{"Monkey's Audio", "Matthew T. Ashland"},
 		{"Chromium", "Copyright (C) 2010 Google Inc."},
 		{"Material Color Utilities", "Copyright 2021 Google LLC"},
 		{"Unihan", "Unicode, Inc."},

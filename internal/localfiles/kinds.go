@@ -14,6 +14,7 @@ import (
 var kinds = []struct{ ext, codec string }{
 	{".mp3", "MP3"},
 	{".flac", "FLAC"},
+	{".ape", "APE"},
 	{".ogg", "Vorbis"}, {".oga", "Vorbis"}, {".opus", "Opus"},
 	{".m4a", "AAC"}, {".m4b", "AAC"}, {".mp4", "AAC"}, {".3gp", "AAC"}, {".3ga", "AAC"}, {".aac", "AAC"},
 	{".wav", "PCM"}, {".wave", "PCM"}, {".aif", "PCM"}, {".aiff", "PCM"}, {".aifc", "PCM"},

@@ -8,11 +8,11 @@ import (
 	"time"
 )
 
-// TestKinds takes the files of each kind the engine plays, 19 extensions
+// TestKinds takes the files of each kind the engine plays, 20 extensions
 // of any case, and offers them to the Open dialog without their dots; it
 // leaves the others.
 func TestKinds(t *testing.T) {
-	takes := []string{"a.mp3", "a.flac", "a.ogg", "a.oga", "a.opus", "a.m4a", "a.M4B", "a.mp4", "a.3gp", "a.3ga", "a.aac",
+	takes := []string{"a.mp3", "a.flac", "a.APE", "a.ogg", "a.oga", "a.opus", "a.m4a", "a.M4B", "a.mp4", "a.3gp", "a.3ga", "a.aac",
 		"a.wav", "a.wave", "a.aif", "a.AIFF", "a.aifc", "a.webm", "a.weba", "a.mka"}
 	for _, path := range takes {
 		if !Plays(path) {
@@ -37,12 +37,13 @@ func TestKinds(t *testing.T) {
 	}
 }
 
-// TestLosslessKinds takes Apple Lossless and AIFF as lossless, as FLAC
-// and WAV: a song's best copy is one of them, before a lossy one of a
-// higher bitrate, as their extensions tell until their audio is read.
+// TestLosslessKinds takes Apple Lossless, AIFF and Monkey's Audio as
+// lossless, as FLAC and WAV: a song's best copy is one of them, before a
+// lossy one of a higher bitrate, as their extensions tell until their
+// audio is read.
 func TestLosslessKinds(t *testing.T) {
 	for path, want := range map[string]Facts{"a.aif": {Codec: "PCM"}, "a.aiff": {Codec: "PCM"}, "a.AIFC": {Codec: "PCM"},
-		"a.aac": {Codec: "AAC"}, "a.m4b": {Codec: "AAC"}, "a.3gp": {Codec: "AAC"}, "a.webm": {Codec: "Opus"}, "a.mka": {Codec: "Opus"}} {
+		"a.ape": {Codec: "APE"}, "a.aac": {Codec: "AAC"}, "a.m4b": {Codec: "AAC"}, "a.3gp": {Codec: "AAC"}, "a.webm": {Codec: "Opus"}, "a.mka": {Codec: "Opus"}} {
 		if got := guessFacts(path); got != want {
 			t.Errorf("%s: %+v, want %+v", path, got, want)
 		}
@@ -50,12 +51,13 @@ func TestLosslessKinds(t *testing.T) {
 	alac := Copy{Path: "/music/b.m4a", Facts: Facts{Codec: "ALAC", SampleRate: 44100, BitDepth: 16}, Bitrate: 700}
 	aiff := Copy{Path: "/music/c.aiff", Facts: Facts{Codec: "PCM", SampleRate: 44100, BitDepth: 16}, Bitrate: 1411}
 	aac := Copy{Path: "/music/a.m4a", Facts: Facts{Codec: "AAC", SampleRate: 48000}, Bitrate: 1500}
-	if !alac.Lossless() || !aiff.Lossless() || aac.Lossless() {
-		t.Error("ALAC and AIFF aren't lossless, or AAC is")
+	ape := Copy{Path: "/music/d.ape", Facts: Facts{Codec: "APE", SampleRate: 44100, BitDepth: 16}, Bitrate: 600}
+	if !alac.Lossless() || !aiff.Lossless() || !ape.Lossless() || aac.Lossless() {
+		t.Error("ALAC, AIFF and Monkey's Audio aren't lossless, or AAC is")
 	}
-	got := []Copy{aac, alac, aiff}
+	got := []Copy{aac, ape, alac, aiff}
 	slices.SortFunc(got, compareCopies)
-	if got[0].Path != aiff.Path || got[1].Path != alac.Path {
+	if got[0].Path != aiff.Path || got[1].Path != alac.Path || got[2].Path != ape.Path {
 		t.Errorf("the order is %v", paths(got))
 	}
 }

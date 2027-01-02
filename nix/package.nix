@@ -108,6 +108,7 @@ in
       mimeTypes = [
         "audio/mpeg"
         "audio/flac"
+        "audio/x-ape"
         "audio/ogg"
         "audio/mp4"
         "audio/3gpp"

@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"image"
+	"slices"
 	"testing"
 	"time"
 
@@ -272,7 +273,10 @@ func TestSectionPaths(t *testing.T) {
 func TestSectionPivots(t *testing.T) {
 	s := newTestShell(t)
 	s.setPref(func(st *settings.Settings) { st.LibraryTabs = []settings.Arranged{{Key: "mixes", Hidden: true}} })
+	reg := marketOf()
+	registryAsks(t, s, &reg)
 	tt := tester(t, s)
+	filters := marketFilterLabels(addons.KindTheme)
 	for _, c := range []struct {
 		// open is a path a link opens, or press a pivot pressed.
 		open, press string
@@ -306,6 +310,10 @@ func TestSectionPivots(t *testing.T) {
 			t.Errorf("%s%s is at %s, want %s", c.open, c.press, got, c.path)
 		}
 		for _, a := range tt.AccessAll() {
+			// The Marketplace's filters are tabs too, over its list.
+			if slices.Contains(filters, a.Name) {
+				continue
+			}
 			if a.Role == ui.RoleTab && a.Selected && a.Bounds.H > 0 && a.Name != c.pivot && a.Name != s.lk.words(c.pivot) {
 				t.Errorf("at %s the pivot is %q, want %q", c.path, a.Name, c.pivot)
 			}

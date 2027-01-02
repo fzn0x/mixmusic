@@ -65611,7 +65611,7 @@ func (msgs Messages) ServerErrorNoKeys() string {
 	return Catalog.Format(msgs.locale, "serverErrorNoKeys", nil)
 }
 
-// ServerErrorNotServer says "{host} isn't a Subsonic or Jellyfin server"
+// ServerErrorNotServer says "{host} isn't a Subsonic, Jellyfin or Plex server"
 // in the language the app shows.
 //
 // Why testing or signing in to a music server failed, as a toast: the
@@ -65621,7 +65621,7 @@ func ServerErrorNotServer(host string) string {
 	return Catalog.Say("serverErrorNotServer", map[string]any{"host": host})
 }
 
-// ServerErrorNotServer says "{host} isn't a Subsonic or Jellyfin server"
+// ServerErrorNotServer says "{host} isn't a Subsonic, Jellyfin or Plex server"
 // in the language of msgs.
 //
 // Why testing or signing in to a music server failed, as a toast: the
@@ -65679,6 +65679,160 @@ func (msgs Messages) ServerErrorPlain() string {
 	return Catalog.Format(msgs.locale, "serverErrorPlain", nil)
 }
 
+// ServerErrorPlexAddress says "{host} is a Plex server: use Sign in with Plex"
+// in the language the app shows.
+//
+// Why testing or signing in to a music server failed, as a toast: the
+// address typed is a Plex server's, which signs in by a code instead of a
+// password. "Sign in with Plex" is the button's text (serverSettingsPlex):
+// translate it the same way. {host} is the server's address.
+func ServerErrorPlexAddress(host string) string {
+	return Catalog.Say("serverErrorPlexAddress", map[string]any{"host": host})
+}
+
+// ServerErrorPlexAddress says "{host} is a Plex server: use Sign in with Plex"
+// in the language of msgs.
+//
+// Why testing or signing in to a music server failed, as a toast: the
+// address typed is a Plex server's, which signs in by a code instead of a
+// password. "Sign in with Plex" is the button's text (serverSettingsPlex):
+// translate it the same way. {host} is the server's address.
+func (msgs Messages) ServerErrorPlexAddress(host string) string {
+	return Catalog.Format(msgs.locale, "serverErrorPlexAddress", map[string]any{"host": host})
+}
+
+// ServerErrorPlexExpired says "the code ran out before it was typed: sign in with Plex again"
+// in the language the app shows.
+//
+// Why signing in with Plex failed, as a toast: the code shown to type at
+// plex.tv/link ran out, as Plex's codes do within minutes.
+func ServerErrorPlexExpired() string {
+	return Catalog.Say("serverErrorPlexExpired", nil)
+}
+
+// ServerErrorPlexExpired says "the code ran out before it was typed: sign in with Plex again"
+// in the language of msgs.
+//
+// Why signing in with Plex failed, as a toast: the code shown to type at
+// plex.tv/link ran out, as Plex's codes do within minutes.
+func (msgs Messages) ServerErrorPlexExpired() string {
+	return Catalog.Format(msgs.locale, "serverErrorPlexExpired", nil)
+}
+
+// ServerErrorPlexNoMusic says "{name} has no music library"
+// in the language the app shows.
+//
+// Why signing in to a Plex server failed, or its music didn't show, as a
+// toast. {name} is the server's name, as its owner named it.
+func ServerErrorPlexNoMusic(name string) string {
+	return Catalog.Say("serverErrorPlexNoMusic", map[string]any{"name": name})
+}
+
+// ServerErrorPlexNoMusic says "{name} has no music library"
+// in the language of msgs.
+//
+// Why signing in to a Plex server failed, or its music didn't show, as a
+// toast. {name} is the server's name, as its owner named it.
+func (msgs Messages) ServerErrorPlexNoMusic(name string) string {
+	return Catalog.Format(msgs.locale, "serverErrorPlexNoMusic", map[string]any{"name": name})
+}
+
+// ServerErrorPlexNoServer says "your Plex account reaches no Plex server"
+// in the language the app shows.
+//
+// Why signing in with Plex failed, as a toast: the Plex account signed in
+// owns no server and has none shared with it.
+func ServerErrorPlexNoServer() string {
+	return Catalog.Say("serverErrorPlexNoServer", nil)
+}
+
+// ServerErrorPlexNoServer says "your Plex account reaches no Plex server"
+// in the language of msgs.
+//
+// Why signing in with Plex failed, as a toast: the Plex account signed in
+// owns no server and has none shared with it.
+func (msgs Messages) ServerErrorPlexNoServer() string {
+	return Catalog.Format(msgs.locale, "serverErrorPlexNoServer", nil)
+}
+
+// ServerErrorPlexNotYours says "{host} isn't a server your Plex account reaches"
+// in the language the app shows.
+//
+// Why signing in with Plex failed, as a toast: the address typed is a Plex
+// server's, but not one the account owns or has shared with it. {host} is
+// its address.
+func ServerErrorPlexNotYours(host string) string {
+	return Catalog.Say("serverErrorPlexNotYours", map[string]any{"host": host})
+}
+
+// ServerErrorPlexNotYours says "{host} isn't a server your Plex account reaches"
+// in the language of msgs.
+//
+// Why signing in with Plex failed, as a toast: the address typed is a Plex
+// server's, but not one the account owns or has shared with it. {host} is
+// its address.
+func (msgs Messages) ServerErrorPlexNotYours(host string) string {
+	return Catalog.Format(msgs.locale, "serverErrorPlexNotYours", map[string]any{"host": host})
+}
+
+// ServerErrorPlexSignedOut says "{name} no longer takes your Plex sign-in: sign in with Plex again"
+// in the language the app shows.
+//
+// Why a Plex server's music didn't load, as a toast: the server refused the
+// sign-in kept, as once it's no longer shared with the account, or the
+// account signed MixMusic out. {name} is the server's name.
+func ServerErrorPlexSignedOut(name string) string {
+	return Catalog.Say("serverErrorPlexSignedOut", map[string]any{"name": name})
+}
+
+// ServerErrorPlexSignedOut says "{name} no longer takes your Plex sign-in: sign in with Plex again"
+// in the language of msgs.
+//
+// Why a Plex server's music didn't load, as a toast: the server refused the
+// sign-in kept, as once it's no longer shared with the account, or the
+// account signed MixMusic out. {name} is the server's name.
+func (msgs Messages) ServerErrorPlexSignedOut(name string) string {
+	return Catalog.Format(msgs.locale, "serverErrorPlexSignedOut", map[string]any{"name": name})
+}
+
+// ServerErrorPlexStream says "{name} refused to stream this song: it may have no bandwidth left for it"
+// in the language the app shows.
+//
+// Why a song of a Plex server didn't play, as a toast: the server refused
+// the stream, as Plex servers do when the bandwidth their owner allows is
+// used up. {name} is the server's name.
+func ServerErrorPlexStream(name string) string {
+	return Catalog.Say("serverErrorPlexStream", map[string]any{"name": name})
+}
+
+// ServerErrorPlexStream says "{name} refused to stream this song: it may have no bandwidth left for it"
+// in the language of msgs.
+//
+// Why a song of a Plex server didn't play, as a toast: the server refused
+// the stream, as Plex servers do when the bandwidth their owner allows is
+// used up. {name} is the server's name.
+func (msgs Messages) ServerErrorPlexStream(name string) string {
+	return Catalog.Format(msgs.locale, "serverErrorPlexStream", map[string]any{"name": name})
+}
+
+// ServerErrorPlexUnreachable says "no address of {name} answers: check that the server runs"
+// in the language the app shows.
+//
+// Why signing in with Plex failed, as a toast: Plex listed the server's
+// addresses, and none answered. {name} is the server's name.
+func ServerErrorPlexUnreachable(name string) string {
+	return Catalog.Say("serverErrorPlexUnreachable", map[string]any{"name": name})
+}
+
+// ServerErrorPlexUnreachable says "no address of {name} answers: check that the server runs"
+// in the language of msgs.
+//
+// Why signing in with Plex failed, as a toast: Plex listed the server's
+// addresses, and none answered. {name} is the server's name.
+func (msgs Messages) ServerErrorPlexUnreachable(name string) string {
+	return Catalog.Format(msgs.locale, "serverErrorPlexUnreachable", map[string]any{"name": name})
+}
+
 // ServerErrorRefused says "{name} refused it: {why}"
 // in the language the app shows.
 //
@@ -65715,7 +65869,7 @@ func (msgs Messages) ServerErrorUser() string {
 	return Catalog.Format(msgs.locale, "serverErrorUser", nil)
 }
 
-// ServerSettingsAbout says "Play the music of your own server: Navidrome or another Subsonic server, or Jellyfin. MixMusic talks to its address a…"
+// ServerSettingsAbout says "Play the music of your own server: Navidrome or another Subsonic server, Jellyfin, or Plex. MixMusic talks to its add…"
 // in the language the app shows.
 //
 // Settings › Accounts › Music server, above the sign-in form.
@@ -65723,7 +65877,7 @@ func ServerSettingsAbout(where string) string {
 	return Catalog.Say("serverSettingsAbout", map[string]any{"where": where})
 }
 
-// ServerSettingsAbout says "Play the music of your own server: Navidrome or another Subsonic server, or Jellyfin. MixMusic talks to its address a…"
+// ServerSettingsAbout says "Play the music of your own server: Navidrome or another Subsonic server, Jellyfin, or Plex. MixMusic talks to its add…"
 // in the language of msgs.
 //
 // Settings › Accounts › Music server, above the sign-in form.
@@ -65843,6 +65997,80 @@ func ServerSettingsPlain() string {
 // plain http.
 func (msgs Messages) ServerSettingsPlain() string {
 	return Catalog.Format(msgs.locale, "serverSettingsPlain", nil)
+}
+
+// ServerSettingsPlex says "Sign in with Plex"
+// in the language the app shows.
+//
+// A button in Settings › Accounts › Music server: signs in to a Plex
+// account by a code typed at plex.tv/link, then to its server. Plex is a
+// name: keep it.
+func ServerSettingsPlex() string {
+	return Catalog.Say("serverSettingsPlex", nil)
+}
+
+// ServerSettingsPlex says "Sign in with Plex"
+// in the language of msgs.
+//
+// A button in Settings › Accounts › Music server: signs in to a Plex
+// account by a code typed at plex.tv/link, then to its server. Plex is a
+// name: keep it.
+func (msgs Messages) ServerSettingsPlex() string {
+	return Catalog.Format(msgs.locale, "serverSettingsPlex", nil)
+}
+
+// ServerSettingsPlexCode says "On a device signed in to Plex, open plex.tv/link and type this code."
+// in the language the app shows.
+//
+// The text of the dialog that shows the code of signing in with Plex, above
+// the code. Keep plex.tv/link as it is.
+func ServerSettingsPlexCode() string {
+	return Catalog.Say("serverSettingsPlexCode", nil)
+}
+
+// ServerSettingsPlexCode says "On a device signed in to Plex, open plex.tv/link and type this code."
+// in the language of msgs.
+//
+// The text of the dialog that shows the code of signing in with Plex, above
+// the code. Keep plex.tv/link as it is.
+func (msgs Messages) ServerSettingsPlexCode() string {
+	return Catalog.Format(msgs.locale, "serverSettingsPlexCode", nil)
+}
+
+// ServerSettingsPlexPick says "Your Plex server"
+// in the language the app shows.
+//
+// A setting's title, in Settings › Accounts › Music server, once
+// signing in with Plex found several servers: a list of them to choose
+// from.
+func ServerSettingsPlexPick() string {
+	return Catalog.Say("serverSettingsPlexPick", nil)
+}
+
+// ServerSettingsPlexPick says "Your Plex server"
+// in the language of msgs.
+//
+// A setting's title, in Settings › Accounts › Music server, once
+// signing in with Plex found several servers: a list of them to choose
+// from.
+func (msgs Messages) ServerSettingsPlexPick() string {
+	return Catalog.Format(msgs.locale, "serverSettingsPlexPick", nil)
+}
+
+// ServerSettingsPlexPickHint says "Your Plex account reaches more than one server: choose the one to play."
+// in the language the app shows.
+//
+// The description under serverSettingsPlexPick.
+func ServerSettingsPlexPickHint() string {
+	return Catalog.Say("serverSettingsPlexPickHint", nil)
+}
+
+// ServerSettingsPlexPickHint says "Your Plex account reaches more than one server: choose the one to play."
+// in the language of msgs.
+//
+// The description under serverSettingsPlexPick.
+func (msgs Messages) ServerSettingsPlexPickHint() string {
+	return Catalog.Format(msgs.locale, "serverSettingsPlexPickHint", nil)
 }
 
 // ServerSettingsQuality says "Server quality"

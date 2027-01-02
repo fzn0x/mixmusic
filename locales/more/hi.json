@@ -4196,6 +4196,7 @@
   "seekMixTip": "अगला गाना {at} पर शुरू होता है",
   "seekPartTip": "{kind}, {from} से {to}",
   "serverErrorAddress": "यह किसी सर्वर का पता नहीं है: इसे https://music.example.com की तरह लिखें, या अपने नेटवर्क पर http://192.168.1.10:4533 की तरह",
+  "serverErrorEmbyUser": "अपना यूज़रनेम लिखें: Emby उसी से साइन इन करता है",
   "serverErrorNoAnswer": "{host} जवाब नहीं दे रहा: उसका पता जाँचें, और यह भी कि सर्वर चल रहा है",
   "serverErrorNoKeys": "यह सर्वर API कुंजी नहीं लेता: अपना यूज़रनेम और पासवर्ड लिखें",
   "serverErrorNotServer": "{host} कोई Subsonic या Jellyfin सर्वर नहीं है",

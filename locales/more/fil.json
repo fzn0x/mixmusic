@@ -4196,6 +4196,7 @@
   "seekMixTip": "Papasok ang susunod na kanta sa {at}",
   "seekPartTip": "{kind}, {from} hanggang {to}",
   "serverErrorAddress": "hindi ito address ng server: isulat ito bilang https://music.example.com, o bilang http://192.168.1.10:4533 sa sarili mong network",
+  "serverErrorEmbyUser": "i-type ang username mo: dito nagsa-sign in ang Emby",
   "serverErrorNoAnswer": "hindi sumasagot ang {host}: tingnan ang address nito, at kung tumatakbo ang server",
   "serverErrorNoKeys": "hindi tumatanggap ng API key ang server na ito: i-type ang username at password mo",
   "serverErrorNotServer": "hindi Subsonic o Jellyfin server ang {host}",

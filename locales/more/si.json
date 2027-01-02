@@ -4196,6 +4196,7 @@
   "seekMixTip": "ඊළඟ ගීතය {at} ට ඇරඹේ",
   "seekPartTip": "{kind}, {from} සිට {to} දක්වා",
   "serverErrorAddress": "මෙය සේවාදායකයක ලිපිනයක් නොවේ: එය https://music.example.com ලෙස, හෝ ඔබේම ජාලයේ http://192.168.1.10:4533 ලෙස ලියන්න",
+  "serverErrorEmbyUser": "ඔබේ පරිශීලක නාමය ටයිප් කරන්න: Emby එයින් පුරනය වේ",
   "serverErrorNoAnswer": "{host} පිළිතුරු නොදෙයි: එහි ලිපිනය සහ සේවාදායකය ක්‍රියාත්මක වන බව පරීක්ෂා කරන්න",
   "serverErrorNoKeys": "මෙම සේවාදායකය API යතුරු භාර නොගනී: ඔබේ පරිශීලක නාමය සහ මුරපදය ටයිප් කරන්න",
   "serverErrorNotServer": "{host} Subsonic හෝ Jellyfin සේවාදායකයක් නොවේ",

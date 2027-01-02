@@ -4197,6 +4197,7 @@
   "seekMixTip": "Bài tiếp theo vào lúc {at}",
   "seekPartTip": "{kind}, {from} đến {to}",
   "serverErrorAddress": "đây không phải là địa chỉ của máy chủ: hãy viết như https://music.example.com, hoặc như http://192.168.1.10:4533 trong mạng của chính bạn",
+  "serverErrorEmbyUser": "hãy nhập tên người dùng của bạn: Emby đăng nhập bằng tên này",
   "serverErrorNoAnswer": "{host} không phản hồi: hãy kiểm tra địa chỉ của nó, và máy chủ có đang chạy không",
   "serverErrorNoKeys": "máy chủ này không nhận khóa API: hãy nhập tên người dùng và mật khẩu của bạn",
   "serverErrorNotServer": "{host} không phải là máy chủ Subsonic hay Jellyfin",

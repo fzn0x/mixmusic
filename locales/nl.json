@@ -4197,6 +4197,7 @@
   "seekMixTip": "Het volgende nummer komt erin op {at}",
   "seekPartTip": "{kind}, {from} tot {to}",
   "serverErrorAddress": "dit is geen adres van een server: schrijf het als https://music.example.com, of als http://192.168.1.10:4533 op je eigen netwerk",
+  "serverErrorEmbyUser": "typ je gebruikersnaam: Emby logt ermee in",
   "serverErrorNoAnswer": "{host} antwoordt niet: controleer het adres, en of de server draait",
   "serverErrorNoKeys": "deze server neemt geen API-sleutels aan: typ je gebruikersnaam en je wachtwoord",
   "serverErrorNotServer": "{host} is geen Subsonic- of Jellyfin-server",

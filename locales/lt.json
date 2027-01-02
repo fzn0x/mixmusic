@@ -4197,6 +4197,7 @@
   "seekMixTip": "Kitas takelis įsijungia ties {at}",
   "seekPartTip": "{kind}, nuo {from} iki {to}",
   "serverErrorAddress": "tai ne serverio adresas: rašykite taip: https://music.example.com, arba savo tinkle taip: http://192.168.1.10:4533",
+  "serverErrorEmbyUser": "įveskite savo naudotojo vardą: Emby prisijungia su juo",
   "serverErrorNoAnswer": "{host} neatsako: patikrinkite jo adresą ir ar serveris veikia",
   "serverErrorNoKeys": "šis serveris nepriima API raktų: įveskite savo naudotojo vardą ir slaptažodį",
   "serverErrorNotServer": "{host} nėra Subsonic ar Jellyfin serveris",

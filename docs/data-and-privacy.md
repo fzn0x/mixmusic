@@ -269,7 +269,8 @@ music server's password, or its API key, is kept there for a Subsonic server, wh
 asks a token made of it with each request; Jellyfin's token in its place. Signing in to YouTube Music
 [with your browser](accounts.md#sign-in-with-your-browser) opens it with
 a profile made for that sign-in alone, which MixMusic deletes once it took
-the session; it never reads your own profiles.
+the session; it never reads your own profiles. An Emby server's token is
+kept as Jellyfin's is, in place of your password.
 
 Where the credential store can't keep a secret:
 

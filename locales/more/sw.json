@@ -4196,6 +4196,7 @@
   "seekMixTip": "Wimbo unaofuata unaingia saa {at}",
   "seekPartTip": "{kind}, {from} hadi {to}",
   "serverErrorAddress": "hii si anwani ya seva: iandike kama https://music.example.com, au kama http://192.168.1.10:4533 kwenye mtandao wako mwenyewe",
+  "serverErrorEmbyUser": "andika jina lako la mtumiaji: Emby huingia kwa kutumia jina hilo",
   "serverErrorNoAnswer": "{host} haijibu: angalia anwani yake, na kwamba seva inafanya kazi",
   "serverErrorNoKeys": "seva hii haikubali funguo za API: andika jina lako la mtumiaji na nenosiri lako",
   "serverErrorNotServer": "{host} si seva ya Subsonic wala ya Jellyfin",

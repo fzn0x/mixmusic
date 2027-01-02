@@ -4197,6 +4197,7 @@
   "seekMixTip": "تبدأ الأغنية التالية عند {at}",
   "seekPartTip": "{kind}، من {from} إلى {to}",
   "serverErrorAddress": "هذا ليس عنوان خادم: اكتبه بالشكل https://music.example.com، أو بالشكل http://192.168.1.10:4533 على شبكتك الخاصة",
+  "serverErrorEmbyUser": "اكتب اسم المستخدم: يسجّل Emby الدخول به",
   "serverErrorNoAnswer": "لا يجيب {host}: تحقق من عنوانه، ومن أن الخادم يعمل",
   "serverErrorNoKeys": "لا يقبل هذا الخادم مفاتيح API: اكتب اسم المستخدم وكلمة المرور",
   "serverErrorNotServer": "{host} ليس خادم Subsonic أو Jellyfin",

@@ -4197,6 +4197,7 @@
   "seekMixTip": "Nākamā dziesma ienāk no {at}",
   "seekPartTip": "{kind}, no {from} līdz {to}",
   "serverErrorAddress": "šī nav servera adrese: raksti to šādi: https://music.example.com vai savā tīklā šādi: http://192.168.1.10:4533",
+  "serverErrorEmbyUser": "ievadi savu lietotājvārdu: Emby pierakstās ar to",
   "serverErrorNoAnswer": "{host} neatbild: pārbaudi tā adresi un to, vai serveris darbojas",
   "serverErrorNoKeys": "šis serveris nepieņem API atslēgas: ievadi savu lietotājvārdu un paroli",
   "serverErrorNotServer": "{host} nav Subsonic vai Jellyfin serveris",

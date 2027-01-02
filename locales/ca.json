@@ -4197,6 +4197,7 @@
   "seekMixTip": "La cançó següent entra a {at}",
   "seekPartTip": "{kind}, de {from} a {to}",
   "serverErrorAddress": "això no és l’adreça d’un servidor: escriu-la com https://music.example.com, o com http://192.168.1.10:4533 a la teva xarxa",
+  "serverErrorEmbyUser": "escriu el nom d’usuari: Emby inicia la sessió amb ell",
   "serverErrorNoAnswer": "{host} no respon: comprova’n l’adreça i que el servidor estigui en marxa",
   "serverErrorNoKeys": "aquest servidor no accepta claus d’API: escriu el nom d’usuari i la contrasenya",
   "serverErrorNotServer": "{host} no és un servidor Subsonic ni Jellyfin",

@@ -19274,6 +19274,10 @@
   "@serverErrorAddress": {
     "description": "Why testing or signing in to a music server failed, as a toast: the address isn't one. Keep the two addresses as they are."
   },
+  "serverErrorEmbyUser": "type your user name: Emby signs in with it",
+  "@serverErrorEmbyUser": {
+    "description": "Why signing in to an Emby server failed, as a toast: the user name is empty. Emby is a name: keep it. Say it as serverErrorUser says it of Jellyfin."
+  },
   "serverErrorNoAnswer": "{host} doesn't answer: check its address, and that the server runs",
   "@serverErrorNoAnswer": {
     "description": "Why testing or signing in to a music server failed, as a toast. {host} is the server's address, as music.example.com.",

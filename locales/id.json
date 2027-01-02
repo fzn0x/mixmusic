@@ -4197,6 +4197,7 @@
   "seekMixTip": "Lagu berikutnya masuk pada {at}",
   "seekPartTip": "{kind}, {from} sampai {to}",
   "serverErrorAddress": "ini bukan alamat server: tulis seperti https://music.example.com, atau seperti http://192.168.1.10:4533 di jaringan Anda sendiri",
+  "serverErrorEmbyUser": "ketik nama pengguna Anda: Emby masuk dengannya",
   "serverErrorNoAnswer": "{host} tidak menjawab: periksa alamatnya, dan pastikan servernya berjalan",
   "serverErrorNoKeys": "server ini tidak menerima kunci API: ketik nama pengguna dan kata sandi Anda",
   "serverErrorNotServer": "{host} bukan server Subsonic atau Jellyfin",

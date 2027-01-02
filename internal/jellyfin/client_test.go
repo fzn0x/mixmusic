@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -18,28 +19,41 @@ import (
 	"github.com/fzn0x/mixmusic/internal/sources"
 )
 
+// eachServer runs test on a Jellyfin server, and on an Emby one.
+func eachServer(t *testing.T, test func(t *testing.T, start func(user, password string) *jellyfintest.Server)) {
+	t.Run("Jellyfin", func(t *testing.T) { test(t, jellyfintest.New) })
+	t.Run("Emby", func(t *testing.T) { test(t, jellyfintest.NewEmby) })
+}
+
 // signedIn is a client of srv, signed in as alice.
 func signedIn(t *testing.T, srv *jellyfintest.Server) *Client {
 	t.Helper()
-	c := New(Credentials{Server: srv.URL, DeviceID: "device-1", Version: "1.2.3"}, srv.Client())
+	c := New(Credentials{Server: srv.URL, DeviceID: "device-1", Version: "1.2.3", Emby: srv.Emby}, srv.Client())
 	if _, err := c.SignIn(context.Background(), "alice", "sesame"); err != nil {
 		t.Fatal(err)
 	}
 	return c
 }
 
-// TestSignIn finds a Jellyfin server, and signs in with the user's name
-// and password, which go in the body alone: the token comes back, and goes
-// with each call in the MediaBrowser Authorization header.
-func TestSignIn(t *testing.T) {
-	srv := jellyfintest.New("alice", "sesame")
+// TestSignIn finds a Jellyfin server, or an Emby one, and signs in with
+// the user's name and password, which go in the body alone: the token
+// comes back, and goes with each call in the MediaBrowser Authorization
+// header.
+func TestSignIn(t *testing.T) { eachServer(t, testSignIn) }
+
+func testSignIn(t *testing.T, start func(user, password string) *jellyfintest.Server) {
+	srv := start("alice", "sesame")
 	defer srv.Close()
-	c := New(Credentials{Server: srv.URL + "/", DeviceID: "device-1", Version: "1.2.3"}, srv.Client())
 	ctx := context.Background()
-	info, err := c.PublicInfo(ctx)
-	if err != nil || info.Product != "Jellyfin Server" || info.Version != "10.11.0" {
+	info, err := New(Credentials{Server: srv.URL + "/", DeviceID: "device-1", Version: "1.2.3"}, srv.Client()).PublicInfo(ctx)
+	product, version := "Jellyfin Server", "10.11.0"
+	if srv.Emby {
+		product, version = "Emby Server", "4.9.1.21"
+	}
+	if err != nil || info.Product != product || info.Version != version || info.Emby != srv.Emby || info.Name != "living-room" {
 		t.Fatalf("PublicInfo = %+v, %v", info, err)
 	}
+	c := New(Credentials{Server: srv.URL + "/", DeviceID: "device-1", Version: "1.2.3", Emby: info.Emby}, srv.Client())
 	if _, err := c.SignIn(ctx, "alice", "wrong"); !errors.Is(err, ErrRefused) {
 		t.Errorf("a wrong password: %v", err)
 	}
@@ -77,13 +91,39 @@ func TestNotJellyfin(t *testing.T) {
 	if _, err := New(Credentials{Server: notFound.URL}, nil).PublicInfo(context.Background()); !errors.Is(err, ErrNotServer) {
 		t.Errorf("a 404: %v", err)
 	}
+	// Emby's answer, where it names its product.
+	named := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"ServerName":"nas","Version":"4.9.1.21","Id":"x1","ProductName":"Emby Server"}`))
+	}))
+	defer named.Close()
+	if info, err := New(Credentials{Server: named.URL}, nil).PublicInfo(context.Background()); err != nil || !info.Emby {
+		t.Errorf("Emby, named: %+v, %v", info, err)
+	}
+	// JSON of the same shape, of another server, or of none.
+	for _, answer := range []string{
+		`{"ServerName":"nas","Version":"1.40.0","Id":"x1","ProductName":"Plex Media Server"}`,
+		`{"ServerName":"nas","Id":"x1"}`,
+		`{"ServerName":"nas","Version":"4.9.1.21"}`,
+	} {
+		other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.Write([]byte(answer))
+		}))
+		if info, err := New(Credentials{Server: other.URL}, nil).PublicInfo(context.Background()); !errors.Is(err, ErrNotServer) {
+			t.Errorf("%s: %+v, %v", answer, info, err)
+		}
+		other.Close()
+	}
 }
 
 // TestCatalog reads the library as MixMusic shows it: IDs of the server's
 // source, lengths of Jellyfin's ticks, covers by their tags whose
 // addresses carry no token.
-func TestCatalog(t *testing.T) {
-	srv := jellyfintest.New("alice", "sesame")
+func TestCatalog(t *testing.T) { eachServer(t, testCatalog) }
+
+func testCatalog(t *testing.T, start func(user, password string) *jellyfintest.Server) {
+	srv := start("alice", "sesame")
 	defer srv.Close()
 	c := signedIn(t, srv)
 	ctx := context.Background()
@@ -98,6 +138,14 @@ func TestCatalog(t *testing.T) {
 	}
 	if strings.Contains(tr.Artwork[0].URL, jellyfintest.Token) {
 		t.Errorf("a cover's address carries the token: %s", tr.Artwork[0].URL)
+	}
+	width := "fillWidth="
+	if srv.Emby {
+		// Emby documents no fill.
+		width = "maxWidth="
+	}
+	if !strings.Contains(tr.Artwork[0].URL, width) {
+		t.Errorf("a cover's address asks no %s: %s", width, tr.Artwork[0].URL)
 	}
 	req, _ := http.NewRequest(http.MethodGet, tr.Artwork[0].URL, nil)
 	if !c.Authorize(req) {
@@ -122,6 +170,15 @@ func TestCatalog(t *testing.T) {
 	ar, err := c.Artist(ctx, "ar1")
 	if err != nil || ar.Name != "Synthetic" || len(ar.Albums) != 2 {
 		t.Errorf("Artist = %+v, %v", ar, err)
+	}
+	by := "albumArtistIds"
+	if srv.Emby {
+		// Emby's filter of an artist's albums, of those the artist made;
+		// it ignores Jellyfin's.
+		by = "ArtistIds"
+	}
+	if calls := srv.Calls(); !slices.ContainsFunc(calls, func(c jellyfintest.Call) bool { return slices.Equal(c.Query[by], []string{"ar1"}) }) {
+		t.Errorf("the artist's albums weren't asked by %s", by)
 	}
 	p, err := c.Playlist(ctx, "pl1")
 	if err != nil || p.Title != "Evening" || len(p.Tracks) != 2 || p.Tracks[0].ID != "srv:a2" {
@@ -150,8 +207,10 @@ func TestCatalog(t *testing.T) {
 
 // TestFavorites marks songs liked in MixMusic as favourites, and reads
 // them.
-func TestFavorites(t *testing.T) {
-	srv := jellyfintest.New("alice", "sesame")
+func TestFavorites(t *testing.T) { eachServer(t, testFavorites) }
+
+func testFavorites(t *testing.T, start func(user, password string) *jellyfintest.Server) {
+	srv := start("alice", "sesame")
 	defer srv.Close()
 	c := signedIn(t, srv)
 	ctx := context.Background()
@@ -168,8 +227,10 @@ func TestFavorites(t *testing.T) {
 
 // TestStream plays a file the engine plays as it is (static), a song in
 // Apple Lossless as a transcode, and a lower quality as Opus.
-func TestStream(t *testing.T) {
-	srv := jellyfintest.New("alice", "sesame")
+func TestStream(t *testing.T) { eachServer(t, testStream) }
+
+func testStream(t *testing.T, start func(user, password string) *jellyfintest.Server) {
+	srv := start("alice", "sesame")
 	defer srv.Close()
 	c := signedIn(t, srv)
 	ctx := context.Background()
@@ -223,9 +284,11 @@ func TestStream(t *testing.T) {
 }
 
 // TestPlays reports what starts, and marks the plays that counted played,
-// at their time.
-func TestPlays(t *testing.T) {
-	srv := jellyfintest.New("alice", "sesame")
+// at their time: in UTC, as each server reads it.
+func TestPlays(t *testing.T) { eachServer(t, testPlays) }
+
+func testPlays(t *testing.T, start func(user, password string) *jellyfintest.Server) {
+	srv := start("alice", "sesame")
 	defer srv.Close()
 	c := signedIn(t, srv)
 	ctx := context.Background()
@@ -236,11 +299,15 @@ func TestPlays(t *testing.T) {
 	if last := calls[len(calls)-1]; last.Path != "/Sessions/Playing" || last.Body["ItemId"] != "a1" {
 		t.Errorf("now playing = %+v", last)
 	}
-	at := time.Date(2026, 12, 6, 10, 0, 0, 0, time.UTC)
+	at := time.Date(2026, 12, 6, 17, 0, 0, 0, time.FixedZone("WIB", 7*60*60))
 	if err := c.Played(ctx, []sources.Play{{ID: "a1", Start: at}, {ID: "gone", Start: at}}); err != nil {
 		t.Fatal(err)
 	}
-	if got := srv.Played("a1"); got != "2026-12-06T10:00:00Z" {
-		t.Errorf("played at %q", got)
+	want := "2026-12-06T10:00:00Z"
+	if srv.Emby {
+		want = "20261206100000"
+	}
+	if got := srv.Played("a1"); got != want {
+		t.Errorf("played at %q, want %q", got, want)
 	}
 }

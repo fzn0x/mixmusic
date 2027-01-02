@@ -4197,6 +4197,7 @@
   "seekMixTip": "Järgmine lugu tuleb sisse hetkel {at}",
   "seekPartTip": "{kind}, {from} kuni {to}",
   "serverErrorAddress": "see pole serveri aadress: kirjuta see kujul https://music.example.com või oma võrgus kujul http://192.168.1.10:4533",
+  "serverErrorEmbyUser": "sisesta oma kasutajanimi: Emby logib sellega sisse",
   "serverErrorNoAnswer": "{host} ei vasta: kontrolli aadressi ja seda, et server töötaks",
   "serverErrorNoKeys": "see server ei võta API-võtmeid vastu: sisesta oma kasutajanimi ja parool",
   "serverErrorNotServer": "{host} pole Subsonicu ega Jellyfini server",

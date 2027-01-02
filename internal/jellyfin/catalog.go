@@ -89,6 +89,15 @@ type items struct {
 	TotalRecordCount int    `json:"TotalRecordCount"`
 }
 
+// itemsPath is the path of the user's items: Emby's is of the user, which
+// Jellyfin also keeps.
+func (c *Client) itemsPath() string {
+	if c.creds.Emby {
+		return "/Users/" + url.PathEscape(c.creds.UserID) + "/Items"
+	}
+	return "/Items"
+}
+
 // query is the query of a list of the user's items, of kinds, with more.
 func (c *Client) query(kinds string, more url.Values) url.Values {
 	q := url.Values{"userId": {c.creds.UserID}, "recursive": {"true"}, "enableUserData": {"true"}}
@@ -111,12 +120,12 @@ func (c *Client) list(ctx context.Context, path string, q url.Values) (items, er
 // Search finds the server's songs, albums and artists.
 func (c *Client) Search(ctx context.Context, query string) (media.SearchResults, error) {
 	res := media.SearchResults{Tracks: []media.Track{}, Videos: []media.Track{}, Albums: []media.Album{}, Artists: []media.Artist{}, Playlists: []media.Playlist{}}
-	songs, err := c.list(ctx, "/Items", c.query("Audio", url.Values{"searchTerm": {query}, "limit": {strconv.Itoa(searchSongs)}, "fields": {"MediaSources"}}))
+	songs, err := c.list(ctx, c.itemsPath(), c.query("Audio", url.Values{"searchTerm": {query}, "limit": {strconv.Itoa(searchSongs)}, "fields": {"MediaSources"}}))
 	if err != nil {
 		return res, err
 	}
 	res.Tracks = c.tracks(songs.Items)
-	albums, err := c.list(ctx, "/Items", c.query("MusicAlbum", url.Values{"searchTerm": {query}, "limit": {strconv.Itoa(searchAlbums)}}))
+	albums, err := c.list(ctx, c.itemsPath(), c.query("MusicAlbum", url.Values{"searchTerm": {query}, "limit": {strconv.Itoa(searchAlbums)}}))
 	if err != nil {
 		return res, err
 	}
@@ -140,7 +149,15 @@ func (c *Client) item(ctx context.Context, id string, fields string) (item, erro
 	if fields != "" {
 		q.Set("fields", fields)
 	}
-	err := c.call(ctx, http.MethodGet, "/Items/"+url.PathEscape(id), q, nil, &it)
+	path := "/Items/" + url.PathEscape(id)
+	if c.creds.Emby {
+		// Emby documents no item at /Items/{id}: the user's.
+		path, q = c.itemsPath()+"/"+url.PathEscape(id), url.Values{}
+		if fields != "" {
+			q.Set("fields", fields)
+		}
+	}
+	err := c.call(ctx, http.MethodGet, path, q, nil, &it)
 	return it, err
 }
 
@@ -151,7 +168,7 @@ func (c *Client) Album(ctx context.Context, albumID string) (media.Album, error)
 	if err != nil {
 		return media.Album{}, err
 	}
-	songs, err := c.list(ctx, "/Items", c.query("Audio", url.Values{"parentId": {albumID},
+	songs, err := c.list(ctx, c.itemsPath(), c.query("Audio", url.Values{"parentId": {albumID},
 		"sortBy": {"ParentIndexNumber,IndexNumber,SortName"}, "fields": {"MediaSources"}}))
 	if err != nil {
 		return media.Album{}, err
@@ -170,8 +187,15 @@ func (c *Client) Artist(ctx context.Context, artistID string) (media.Artist, err
 	if err != nil {
 		return media.Artist{}, err
 	}
-	albums, err := c.list(ctx, "/Items", c.query("MusicAlbum", url.Values{"albumArtistIds": {artistID},
-		"sortBy": {"ProductionYear,SortName"}, "sortOrder": {"Descending"}}))
+	by := url.Values{"albumArtistIds": {artistID}}
+	if c.creds.Emby {
+		// Emby's documented filter of an artist's albums, of those the
+		// artist made, not of every one with a track of theirs.
+		by = url.Values{"ArtistIds": {artistID}, "ArtistType": {"AlbumArtist"}}
+	}
+	by.Set("sortBy", "ProductionYear,SortName")
+	by.Set("sortOrder", "Descending")
+	albums, err := c.list(ctx, c.itemsPath(), c.query("MusicAlbum", by))
 	if err != nil {
 		return media.Artist{}, err
 	}
@@ -213,7 +237,7 @@ func (c *Client) Playlist(ctx context.Context, playlistID string) (media.Playlis
 
 // Playlists returns the user's playlists.
 func (c *Client) Playlists(ctx context.Context) ([]media.Playlist, error) {
-	page, err := c.list(ctx, "/Items", c.query("Playlist", url.Values{"sortBy": {"SortName"}}))
+	page, err := c.list(ctx, c.itemsPath(), c.query("Playlist", url.Values{"sortBy": {"SortName"}}))
 	if err != nil {
 		return nil, err
 	}
@@ -263,7 +287,7 @@ func (c *Client) whole(ctx context.Context, path string, q url.Values) ([]item, 
 
 // Albums returns every album of the user's library, by name.
 func (c *Client) Albums(ctx context.Context) ([]media.Album, error) {
-	all, err := c.whole(ctx, "/Items", c.query("MusicAlbum", url.Values{"sortBy": {"SortName"}}))
+	all, err := c.whole(ctx, c.itemsPath(), c.query("MusicAlbum", url.Values{"sortBy": {"SortName"}}))
 	albums := make([]media.Album, 0, len(all))
 	for _, it := range all {
 		albums = append(albums, c.album(it))
@@ -284,7 +308,7 @@ func (c *Client) Artists(ctx context.Context) ([]media.Artist, error) {
 
 // Liked returns the songs the user marked as favourites.
 func (c *Client) Liked(ctx context.Context) ([]media.Track, error) {
-	page, err := c.list(ctx, "/Items", c.query("Audio", url.Values{"filters": {"IsFavorite"}, "sortBy": {"SortName"}, "fields": {"MediaSources"}}))
+	page, err := c.list(ctx, c.itemsPath(), c.query("Audio", url.Values{"filters": {"IsFavorite"}, "sortBy": {"SortName"}, "fields": {"MediaSources"}}))
 	if err != nil {
 		return nil, err
 	}
@@ -296,6 +320,9 @@ func (c *Client) SetLiked(ctx context.Context, songID string, liked bool) error 
 	method := http.MethodDelete
 	if liked {
 		method = http.MethodPost
+	}
+	if c.creds.Emby {
+		return c.call(ctx, method, "/Users/"+url.PathEscape(c.creds.UserID)+"/FavoriteItems/"+url.PathEscape(songID), nil, nil, nil)
 	}
 	return c.call(ctx, method, "/UserFavoriteItems/"+url.PathEscape(songID), url.Values{"userId": {c.creds.UserID}}, nil, nil)
 }
@@ -312,7 +339,7 @@ func (c *Client) Shelves(ctx context.Context) ([]media.Shelf, error) {
 	} {
 		q := c.query("MusicAlbum", kind.sort)
 		q.Set("limit", strconv.Itoa(shelfSize))
-		page, err := c.list(ctx, "/Items", q)
+		page, err := c.list(ctx, c.itemsPath(), q)
 		if err != nil {
 			return shelves, err
 		}
@@ -331,7 +358,7 @@ func (c *Client) Shelves(ctx context.Context) ([]media.Shelf, error) {
 
 // Shuffle returns n songs of the user's library, picked at random.
 func (c *Client) Shuffle(ctx context.Context, n int) ([]media.Track, error) {
-	page, err := c.list(ctx, "/Items", c.query("Audio", url.Values{"sortBy": {"Random"}, "limit": {strconv.Itoa(n)}, "fields": {"MediaSources"}}))
+	page, err := c.list(ctx, c.itemsPath(), c.query("Audio", url.Values{"sortBy": {"Random"}, "limit": {strconv.Itoa(n)}, "fields": {"MediaSources"}}))
 	if err != nil {
 		return nil, err
 	}
@@ -348,8 +375,12 @@ func (c *Client) NowPlaying(ctx context.Context, songID string) error {
 // played at the time it started, which counts a play of it.
 func (c *Client) Played(ctx context.Context, plays []sources.Play) error {
 	for _, p := range plays {
-		q := url.Values{"userId": {c.creds.UserID}, "datePlayed": {p.Start.UTC().Format(time.RFC3339)}}
-		if err := c.call(ctx, http.MethodPost, "/UserPlayedItems/"+url.PathEscape(p.ID), q, nil, nil); err != nil && !errors.Is(err, ErrNotFound) {
+		path, q := "/UserPlayedItems/"+url.PathEscape(p.ID), url.Values{"userId": {c.creds.UserID}, "datePlayed": {p.Start.UTC().Format(time.RFC3339)}}
+		if c.creds.Emby {
+			// Emby's, with the date as its clients send it, in UTC.
+			path, q = "/Users/"+url.PathEscape(c.creds.UserID)+"/PlayedItems/"+url.PathEscape(p.ID), url.Values{"DatePlayed": {p.Start.UTC().Format("20060102150405")}}
+		}
+		if err := c.call(ctx, http.MethodPost, path, q, nil, nil); err != nil && !errors.Is(err, ErrNotFound) {
 			return err
 		}
 	}
@@ -497,9 +528,14 @@ func (c *Client) covers(id, tag string) []media.Image {
 	if id == "" || tag == "" {
 		return []media.Image{}
 	}
+	width, height := "fillWidth", "fillHeight"
+	if c.creds.Emby {
+		// Emby documents no fill: its bounds, which Jellyfin also takes.
+		width, height = "maxWidth", "maxHeight"
+	}
 	cover := func(px int) media.Image {
-		u := c.address("/Items/"+url.PathEscape(id)+"/Images/Primary", url.Values{"fillWidth": {strconv.Itoa(px)},
-			"fillHeight": {strconv.Itoa(px)}, "quality": {"90"}, "tag": {tag}})
+		u := c.address("/Items/"+url.PathEscape(id)+"/Images/Primary", url.Values{width: {strconv.Itoa(px)},
+			height: {strconv.Itoa(px)}, "quality": {"90"}, "tag": {tag}})
 		return media.Image{URL: u, Width: px, Height: px}
 	}
 	return []media.Image{cover(smallCover), cover(largeCover)}

@@ -4197,6 +4197,7 @@
   "seekMixTip": "Keyingi qoʻshiq {at} da boshlanadi",
   "seekPartTip": "{kind}, {from} dan {to} gacha",
   "serverErrorAddress": "bu server manzili emas: uni https://music.example.com kabi yoki oʻz tarmogʻingizda http://192.168.1.10:4533 kabi yozing",
+  "serverErrorEmbyUser": "foydalanuvchi nomingizni kiriting: Emby u bilan kiradi",
   "serverErrorNoAnswer": "{host} javob bermayapti: uning manzilini va server ishlayotganini tekshiring",
   "serverErrorNoKeys": "bu server API kalitlarini qabul qilmaydi: foydalanuvchi nomingiz va parolingizni kiriting",
   "serverErrorNotServer": "{host} Subsonic yoki Jellyfin serveri emas",

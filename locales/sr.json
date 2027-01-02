@@ -4197,6 +4197,7 @@
   "seekMixTip": "Следећа песма почиње у {at}",
   "seekPartTip": "{kind}, {from} до {to}",
   "serverErrorAddress": "ово није адреса сервера: упишите је као https://music.example.com или као http://192.168.1.10:4533 на сопственој мрежи",
+  "serverErrorEmbyUser": "упишите своје корисничко име: Emby се пријављује помоћу њега",
   "serverErrorNoAnswer": "{host} не одговара: проверите његову адресу и да ли сервер ради",
   "serverErrorNoKeys": "овај сервер не прихвата API кључеве: упишите своје корисничко име и лозинку",
   "serverErrorNotServer": "{host} није Subsonic ни Jellyfin сервер",

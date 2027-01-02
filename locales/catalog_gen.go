@@ -65687,6 +65687,26 @@ func (msgs Messages) ServerErrorAddress() string {
 	return Catalog.Format(msgs.locale, "serverErrorAddress", nil)
 }
 
+// ServerErrorEmbyUser says "type your user name: Emby signs in with it"
+// in the language the app shows.
+//
+// Why signing in to an Emby server failed, as a toast: the user name is
+// empty. Emby is a name: keep it. Say it as serverErrorUser says it of
+// Jellyfin.
+func ServerErrorEmbyUser() string {
+	return Catalog.Say("serverErrorEmbyUser", nil)
+}
+
+// ServerErrorEmbyUser says "type your user name: Emby signs in with it"
+// in the language of msgs.
+//
+// Why signing in to an Emby server failed, as a toast: the user name is
+// empty. Emby is a name: keep it. Say it as serverErrorUser says it of
+// Jellyfin.
+func (msgs Messages) ServerErrorEmbyUser() string {
+	return Catalog.Format(msgs.locale, "serverErrorEmbyUser", nil)
+}
+
 // ServerErrorNoAnswer says "{host} doesn't answer: check its address, and that the server runs"
 // in the language the app shows.
 //

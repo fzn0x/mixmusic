@@ -4196,6 +4196,7 @@
   "seekMixTip": "Келесі ән {at} кезінде басталады",
   "seekPartTip": "{kind}, {from} - {to}",
   "serverErrorAddress": "бұл сервер мекенжайы емес: оны https://music.example.com түрінде, ал өз желіңізде http://192.168.1.10:4533 түрінде жазыңыз",
+  "serverErrorEmbyUser": "пайдаланушы атыңызды теріңіз: Emby-ге сонымен кіресіз",
   "serverErrorNoAnswer": "{host} жауап бермейді: мекенжайын және сервердің жұмыс істеп тұрғанын тексеріңіз",
   "serverErrorNoKeys": "бұл сервер API кілттерін қабылдамайды: пайдаланушы атыңыз бен құпиясөзіңізді теріңіз",
   "serverErrorNotServer": "{host} Subsonic немесе Jellyfin сервері емес",

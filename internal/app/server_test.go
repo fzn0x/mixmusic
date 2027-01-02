@@ -382,33 +382,59 @@ func TestServerScrobbles(t *testing.T) {
 }
 
 // TestServerJellyfin finds a Jellyfin server where there is no Subsonic
-// API, signs in to it, keeping its token and not the password, opens,
-// likes and plays its tracks, and ends the session as it signs out.
+// API, or an Emby one, signs in to it, keeping its token and not the
+// password, opens, likes and plays its tracks, and ends the session as it
+// signs out.
 func TestServerJellyfin(t *testing.T) {
-	srv := jellyfintest.New("alice", "sesame")
+	t.Run("Jellyfin", func(t *testing.T) { testServerJellyfin(t, jellyfintest.New("alice", "sesame"), "Jellyfin") })
+	// Emby's calls of the user's items are its own: its client is
+	// Jellyfin's, told it is Emby's.
+	t.Run("Emby", func(t *testing.T) { testServerJellyfin(t, jellyfintest.NewEmby("alice", "sesame"), "Emby") })
+}
+
+func testServerJellyfin(t *testing.T, srv *jellyfintest.Server, name string) {
 	defer srv.Close()
 	a, keep := serverApp(t)
 	acc := &Accounts{a}
 	ctx := context.Background()
-	if _, err := acc.ServerTest(ctx, srv.URL, "", "sesame"); err == nil || ErrorWords(err) != "type your user name: Jellyfin signs in with it" {
+	if _, err := acc.ServerTest(ctx, srv.URL, "", "sesame"); err == nil || ErrorWords(err) != "type your user name: "+name+" signs in with it" {
 		t.Errorf("no user name: %q", ErrorWords(err))
 	}
-	if _, err := acc.ServerTest(ctx, srv.URL+"/web/#/home.html", "alice", "wrong"); err == nil || ErrorWords(err) != "Jellyfin refused the user name or the password" {
+	if _, err := acc.ServerTest(ctx, srv.URL+"/web/#/home.html", "alice", "wrong"); err == nil || ErrorWords(err) != name+" refused the user name or the password" {
 		t.Errorf("a wrong password: %q", ErrorWords(err))
+	}
+	check, err := acc.ServerTest(ctx, srv.URL, "alice", "sesame")
+	if err != nil || check.Kind != ServerJellyfin || check.Name != name || check.User != "alice" {
+		t.Errorf("ServerTest = %+v, %v", check, err)
 	}
 	status, err := acc.ServerLogin(ctx, srv.URL, "alice", "sesame")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := status.Server; !got.SignedIn || got.Kind != ServerJellyfin || got.Name != "Jellyfin" || got.User != "alice" {
+	if got := status.Server; !got.SignedIn || got.Kind != ServerJellyfin || got.Name != name || got.User != "alice" {
 		t.Errorf("status = %+v", got)
 	}
 	kept := string(keep.kept[serverSecret])
-	if strings.Contains(kept, "sesame") || !strings.Contains(kept, jellyfintest.Token) {
+	if strings.Contains(kept, "sesame") || !strings.Contains(kept, jellyfintest.Token) || strings.Contains(kept, `"emby":true`) != srv.Emby {
 		t.Errorf("the credential store keeps %s", kept)
 	}
 	if al, err := (&Catalog{a}).Album(ctx, "srv:al1"); err != nil || len(al.Tracks) != 2 {
 		t.Errorf("Album = %+v, %v", al, err)
+	}
+	// After an update, Emby hears of the version MixMusic signed in with,
+	// as it tells devices apart by it; Jellyfin of MixMusic's.
+	a.opts.Version = "1.2.4"
+	a.openServer()
+	if _, err := (&Catalog{a}).Album(ctx, "srv:al1"); err != nil {
+		t.Fatal(err)
+	}
+	calls := srv.Calls()
+	version := `Version="1.2.4"`
+	if srv.Emby {
+		version = `Version="1.2.3"`
+	}
+	if got := calls[len(calls)-1].Authorization; !strings.Contains(got, version) {
+		t.Errorf("after an update, the server heard %s, want %s", got, version)
 	}
 	song := media.Track{ID: "srv:a1", Source: media.SourceServer, Title: "BrownSmoke", Artists: []media.Ref{{Name: "Synthetic"}}}
 	if err := (&Collection{a}).SetLiked(ctx, song, true); err != nil || !srv.Favorite("a1") {
@@ -430,7 +456,7 @@ func TestServerJellyfin(t *testing.T) {
 	if _, err := acc.ServerLogout(ctx); err != nil {
 		t.Fatal(err)
 	}
-	calls := srv.Calls()
+	calls = srv.Calls()
 	if last := calls[len(calls)-1]; last.Path != "/Sessions/Logout" {
 		t.Errorf("signing out called %s last", last.Path)
 	}

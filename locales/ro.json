@@ -4197,6 +4197,7 @@
   "seekMixTip": "Piesa următoare intră la {at}",
   "seekPartTip": "{kind}, de la {from} la {to}",
   "serverErrorAddress": "aceasta nu este adresa unui server: scrie-o ca https://music.example.com sau ca http://192.168.1.10:4533 în propria ta rețea",
+  "serverErrorEmbyUser": "scrie numele tău de utilizator: Emby se conectează cu el",
   "serverErrorNoAnswer": "{host} nu răspunde: verifică adresa lui și dacă serverul rulează",
   "serverErrorNoKeys": "acest server nu acceptă chei API: scrie numele tău de utilizator și parola ta",
   "serverErrorNotServer": "{host} nu este un server Subsonic sau Jellyfin",

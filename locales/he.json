@@ -4197,6 +4197,7 @@
   "seekMixTip": "השיר הבא נכנס ב-{at}",
   "seekPartTip": "{kind}, מ-{from} עד {to}",
   "serverErrorAddress": "זו לא כתובת של שרת: יש לכתוב אותה כך: https://music.example.com, או כך ברשת שלך: http://192.168.1.10:4533",
+  "serverErrorEmbyUser": "יש להקליד את שם המשתמש שלך: Emby מתחבר באמצעותו",
   "serverErrorNoAnswer": "{host} לא עונה: יש לבדוק את הכתובת שלו, ושהשרת פועל",
   "serverErrorNoKeys": "השרת הזה לא מקבל מפתחות API: יש להקליד את שם המשתמש והסיסמה שלך",
   "serverErrorNotServer": "{host} אינו שרת Subsonic או Jellyfin",

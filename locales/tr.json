@@ -4197,6 +4197,7 @@
   "seekMixTip": "Sonraki parça {at} noktasında girer",
   "seekPartTip": "{kind}, {from} - {to}",
   "serverErrorAddress": "bu bir sunucu adresi değil: https://music.example.com biçiminde ya da kendi ağınızda http://192.168.1.10:4533 biçiminde yazın",
+  "serverErrorEmbyUser": "kullanıcı adınızı yazın: Emby onunla oturum açar",
   "serverErrorNoAnswer": "{host} yanıt vermiyor: adresini ve sunucunun çalıştığını kontrol edin",
   "serverErrorNoKeys": "bu sunucu API anahtarı kabul etmiyor: kullanıcı adınızı ve parolanızı yazın",
   "serverErrorNotServer": "{host} bir Subsonic ya da Jellyfin sunucusu değil",

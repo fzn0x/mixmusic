@@ -4197,6 +4197,7 @@
   "seekMixTip": "A következő szám belépése: {at}",
   "seekPartTip": "{kind}, {from} – {to}",
   "serverErrorAddress": "ez nem egy szerver címe: írja így: https://music.example.com, vagy a saját hálózatán így: http://192.168.1.10:4533",
+  "serverErrorEmbyUser": "írja be a felhasználónevét: az Embybe azzal lehet bejelentkezni",
   "serverErrorNoAnswer": "{host} nem válaszol: ellenőrizze a címét, és hogy fut-e a szerver",
   "serverErrorNoKeys": "ez a szerver nem fogad API-kulcsot: írja be a felhasználónevét és a jelszavát",
   "serverErrorNotServer": "{host} nem Subsonic- vagy Jellyfin-szerver",

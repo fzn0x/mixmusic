@@ -1,7 +1,10 @@
 // Package jellyfintest is a Jellyfin server for tests: it answers the
 // calls MixMusic makes as Jellyfin's API documents them
 // (https://api.jellyfin.org/), in JSON whose fields are in PascalCase, from
-// a small music library of one user, and checks each call's token.
+// a small music library of one user, and checks each call's token. An Emby
+// server (NewEmby) answers as Emby's API documents them
+// (https://dev.emby.media/), and not the forms the client keeps for
+// Jellyfin.
 package jellyfintest
 
 import (
@@ -27,11 +30,12 @@ type Song struct {
 }
 
 // Server is a Jellyfin server of one user, who signs in with User and
-// Password.
+// Password, or an Emby server when Emby is set.
 type Server struct {
 	*httptest.Server
 	User, Password string
 	Songs          []Song
+	Emby           bool
 
 	mu        sync.Mutex
 	token     string
@@ -58,7 +62,16 @@ const UserID = "4e4b7a2c90f84d6c8b1e2a3f5d6c7b8a"
 // New starts a server of user and password, with two songs of one album,
 // a song in Apple Lossless of another, and a playlist.
 func New(user, password string) *Server {
-	s := &Server{User: user, Password: password, favorites: map[string]bool{}, played: map[string]string{}}
+	return start(user, password, false)
+}
+
+// NewEmby starts an Emby server of the library New's has.
+func NewEmby(user, password string) *Server {
+	return start(user, password, true)
+}
+
+func start(user, password string, emby bool) *Server {
+	s := &Server{User: user, Password: password, Emby: emby, favorites: map[string]bool{}, played: map[string]string{}}
 	s.Songs = []Song{
 		{ID: "a1", Name: "BrownSmoke", AlbumID: "al1", Album: "Colorsmoke EP", ArtistID: "ar1", Artist: "Synthetic", Container: "flac", Codec: "flac",
 			Index: 1, Seconds: 304, Kbps: 880, SampleRate: 44100, BitDepth: 16, Data: append([]byte("fLaC"), bytes.Repeat([]byte{1}, 4096)...)},
@@ -107,11 +120,21 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 	s.mu.Unlock()
 	q := r.URL.Query()
 	switch {
+	case r.URL.Path == "/System/Info/Public" && s.Emby:
+		// Emby 4.9's answer: no ProductName, which Jellyfin added.
+		write(w, map[string]any{"LocalAddresses": []string{}, "RemoteAddresses": []string{}, "ServerName": "living-room",
+			"Version": "4.9.1.21", "Id": "b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5"})
+		return
 	case r.URL.Path == "/System/Info/Public":
 		write(w, map[string]any{"LocalAddress": "http://192.168.1.10:8096", "ServerName": "living-room", "Version": "10.11.0",
 			"ProductName": "Jellyfin Server", "OperatingSystem": "", "Id": "f2a7c4f0b6c84e7da4f0e4d4b2d3e1a0", "StartupWizardCompleted": true})
 		return
 	case r.URL.Path == "/Users/AuthenticateByName" && r.Method == http.MethodPost:
+		if s.Emby && !strings.Contains(auth, "Client=") {
+			// Emby signs in only a client that names itself.
+			http.Error(w, "Value cannot be null. (Parameter 'appName')", http.StatusBadRequest)
+			return
+		}
 		if !strings.HasPrefix(auth, "MediaBrowser ") || !strings.Contains(auth, `Client="MixMusic"`) ||
 			body["Username"] != s.User || body["Pw"] != s.Password {
 			w.WriteHeader(http.StatusUnauthorized)
@@ -135,6 +158,13 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	path := r.URL.Path
+	if s.Emby {
+		var ok bool
+		if path, ok = embyPath(path); !ok {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+	}
 	switch {
 	case path == "/Items":
 		s.items(w, q)
@@ -158,8 +188,17 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		write(w, map[string]any{"IsFavorite": r.Method == http.MethodPost, "ItemId": id})
 	case strings.HasPrefix(path, "/UserPlayedItems/"):
 		id := strings.TrimPrefix(path, "/UserPlayedItems/")
+		date := q.Get("datePlayed")
+		if s.Emby {
+			// Emby's date, in UTC, of no other form.
+			date = q.Get("DatePlayed")
+			if _, err := time.Parse("20060102150405", date); err != nil {
+				http.Error(w, "String was not recognized as a valid DateTime.", http.StatusBadRequest)
+				return
+			}
+		}
 		s.mu.Lock()
-		s.played[id] = q.Get("datePlayed")
+		s.played[id] = date
 		s.mu.Unlock()
 		write(w, map[string]any{"Played": true, "ItemId": id})
 	case path == "/Sessions/Playing" || path == "/Sessions/Logout":
@@ -184,6 +223,27 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 	default:
 		w.WriteHeader(http.StatusNotFound)
 	}
+}
+
+// embyPath is the path an Emby call of path is answered as: the calls of
+// the user's items are of the user there, and the forms the client keeps
+// for Jellyfin are not found.
+func embyPath(path string) (string, bool) {
+	user := "/Users/" + UserID
+	switch {
+	case path == "/Items" || strings.HasPrefix(path, "/Items/") || strings.HasPrefix(path, "/UserFavoriteItems/") ||
+		strings.HasPrefix(path, "/UserPlayedItems/"):
+		return "", false
+	case path == user+"/Items" || strings.HasPrefix(path, user+"/Items/"):
+		return strings.TrimPrefix(path, user), true
+	case strings.HasPrefix(path, user+"/FavoriteItems/"):
+		return "/UserFavoriteItems/" + strings.TrimPrefix(path, user+"/FavoriteItems/"), true
+	case strings.HasPrefix(path, user+"/PlayedItems/"):
+		return "/UserPlayedItems/" + strings.TrimPrefix(path, user+"/PlayedItems/"), true
+	case strings.HasPrefix(path, "/Users/"):
+		return "", false
+	}
+	return path, true
 }
 
 // items answers /Items, of the kinds and the filters asked.
@@ -211,6 +271,20 @@ func (s *Server) items(w http.ResponseWriter, q map[string][]string) {
 		}
 	case "MusicAlbum":
 		out = []any{s.album("al1"), s.album("al2")}
+		by := "albumArtistIds"
+		if s.Emby {
+			by = "ArtistIds"
+		}
+		if a := get(by); a != "" && a != "ar1" {
+			out = nil
+		}
+		if s.Emby && get("ArtistIds") != "" && get("ArtistType") != "AlbumArtist" {
+			// Emby's ArtistIds alone takes in the albums the artist has a
+			// track on, as a compilation.
+			out = append(out, map[string]any{"Id": "al9", "Name": "Night Drive", "Type": "MusicAlbum", "ProductionYear": 2010,
+				"ImageTags": map[string]string{}, "AlbumArtists": []any{map[string]any{"Name": "Various Artists", "Id": "ar9"}},
+				"AlbumArtist": "Various Artists", "ChildCount": 14})
+		}
 		if t := strings.ToLower(get("searchTerm")); t != "" {
 			out = nil
 			if strings.Contains("colorsmoke ep", t) {

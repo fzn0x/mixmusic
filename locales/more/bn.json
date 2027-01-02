@@ -4196,6 +4196,7 @@
   "seekMixTip": "পরের গান {at}-এ শুরু হয়",
   "seekPartTip": "{kind}, {from} থেকে {to}",
   "serverErrorAddress": "এটি কোনো সার্ভারের ঠিকানা নয়: এভাবে লিখুন: https://music.example.com, অথবা নিজের নেটওয়ার্কে http://192.168.1.10:4533",
+  "serverErrorEmbyUser": "আপনার ইউজার নেম লিখুন: Emby এটি দিয়ে সাইন ইন করে",
   "serverErrorNoAnswer": "{host} সাড়া দিচ্ছে না: এর ঠিকানা দেখুন, আর সার্ভারটি চলছে কি না দেখুন",
   "serverErrorNoKeys": "এই সার্ভার API কী নেয় না: আপনার ইউজার নেম ও পাসওয়ার্ড লিখুন",
   "serverErrorNotServer": "{host} কোনো Subsonic বা Jellyfin সার্ভার নয়",

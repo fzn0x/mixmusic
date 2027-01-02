@@ -4197,6 +4197,7 @@
   "seekMixTip": "Το επόμενο κομμάτι μπαίνει στο {at}",
   "seekPartTip": "{kind}, {from} έως {to}",
   "serverErrorAddress": "αυτή δεν είναι διεύθυνση διακομιστή: γράψτε τη ως https://music.example.com ή ως http://192.168.1.10:4533 στο δικό σας δίκτυο",
+  "serverErrorEmbyUser": "πληκτρολογήστε το όνομα χρήστη σας: το Emby συνδέεται με αυτό",
   "serverErrorNoAnswer": "το {host} δεν απαντά: ελέγξτε τη διεύθυνσή του και ότι ο διακομιστής λειτουργεί",
   "serverErrorNoKeys": "αυτός ο διακομιστής δεν δέχεται κλειδιά API: πληκτρολογήστε το όνομα χρήστη και τον κωδικό πρόσβασής σας",
   "serverErrorNotServer": "το {host} δεν είναι διακομιστής Subsonic ή Jellyfin",

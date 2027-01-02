@@ -4199,6 +4199,7 @@
   "seekMixTip": "下一首在 {at} 进入",
   "seekPartTip": "{kind}，{from} 到 {to}",
   "serverErrorAddress": "这不是服务器地址：请写成 https://music.example.com 的形式，在你自己的网络中也可写成 http://192.168.1.10:4533 的形式",
+  "serverErrorEmbyUser": "请输入你的用户名：Emby 需要用它登录",
   "serverErrorNoAnswer": "{host} 没有响应：请检查其地址，并确认服务器正在运行",
   "serverErrorNoKeys": "此服务器不接受 API 密钥：请输入你的用户名和密码",
   "serverErrorNotServer": "{host} 不是 Subsonic 或 Jellyfin 服务器",

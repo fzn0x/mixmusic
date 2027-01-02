@@ -4196,6 +4196,7 @@
   "seekMixTip": "ቀጣዩ ዘፈን በ{at} ይገባል",
   "seekPartTip": "{kind}፣ ከ{from} እስከ {to}",
   "serverErrorAddress": "ይህ የሰርቨር አድራሻ አይደለም፦ እንደ https://music.example.com፣ ወይም በራስዎ አውታረ መረብ ላይ እንደ http://192.168.1.10:4533 ይጻፉት",
+  "serverErrorEmbyUser": "የተጠቃሚ ስምዎን ይተይቡ፦ Emby ለመግባት ይፈልገዋል",
   "serverErrorNoAnswer": "{host} አይመልስም፦ አድራሻውን፣ እንዲሁም ሰርቨሩ እየሠራ መሆኑን ያረጋግጡ",
   "serverErrorNoKeys": "ይህ ሰርቨር API ቁልፎችን አይቀበልም፦ የተጠቃሚ ስምዎንና የይለፍ ቃልዎን ይተይቡ",
   "serverErrorNotServer": "{host} የSubsonic ወይም የJellyfin ሰርቨር አይደለም",

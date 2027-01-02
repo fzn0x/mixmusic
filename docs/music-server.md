@@ -12,6 +12,11 @@ address you give alone, through the server's own API: the
 with [OpenSubsonic](https://opensubsonic.github.io/docs/)'s additions, or
 [Jellyfin's](https://api.jellyfin.org/).
 
+An Emby server works too, through [Emby's API](https://dev.emby.media/).
+MixMusic signs in to it as to Jellyfin, with nothing to choose, and names
+it Emby once you're signed in. What this page says of Jellyfin holds for
+Emby. None of it needs Emby Premiere.
+
 ## Sign in
 
 Settings › Accounts › Music server, between YouTube Music and Last.fm:
@@ -24,7 +29,8 @@ Settings › Accounts › Music server, between YouTube Music and Last.fm:
    `/rest` or its `/web/…`, works too.
 2. **User name** and **Password or API key:** your account on the server.
    A Subsonic server that offers API keys, as Navidrome does, takes one in
-   place of the password: leave the user name empty then.
+   place of the password: leave the user name empty then. An Emby server
+   takes your user name and password.
 3. **test** checks the address and the sign-in, without signing in, and
    says what failed: no answer from the address, a wrong user name or
    password, or an address that isn't a Subsonic or Jellyfin server.

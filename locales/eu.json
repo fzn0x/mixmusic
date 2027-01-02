@@ -4197,6 +4197,7 @@
   "seekMixTip": "Hurrengo abestia {at} puntuan sartzen da",
   "seekPartTip": "{kind}, {from} - {to}",
   "serverErrorAddress": "hau ez da zerbitzari baten helbidea: idatzi honela: https://music.example.com, edo zure sarean honela: http://192.168.1.10:4533",
+  "serverErrorEmbyUser": "idatzi zure erabiltzaile-izena: Emby-k harekin hasten du saioa",
   "serverErrorNoAnswer": "{host} helbideak ez du erantzuten: egiaztatu helbidea, eta zerbitzaria martxan dagoela",
   "serverErrorNoKeys": "zerbitzari honek ez du API gakorik onartzen: idatzi zure erabiltzaile-izena eta pasahitza",
   "serverErrorNotServer": "{host} ez da Subsonic edo Jellyfin zerbitzari bat",

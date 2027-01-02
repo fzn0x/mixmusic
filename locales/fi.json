@@ -4197,6 +4197,7 @@
   "seekMixTip": "Seuraava kappale alkaa kohdassa {at}",
   "seekPartTip": "{kind}, {from}–{to}",
   "serverErrorAddress": "tämä ei ole palvelimen osoite: kirjoita se muodossa https://music.example.com tai omassa verkossasi muodossa http://192.168.1.10:4533",
+  "serverErrorEmbyUser": "kirjoita käyttäjänimesi: Emby kirjautuu sillä",
   "serverErrorNoAnswer": "{host} ei vastaa: tarkista sen osoite ja että palvelin on käynnissä",
   "serverErrorNoKeys": "tämä palvelin ei hyväksy API-avaimia: kirjoita käyttäjänimesi ja salasanasi",
   "serverErrorNotServer": "{host} ei ole Subsonic- tai Jellyfin-palvelin",

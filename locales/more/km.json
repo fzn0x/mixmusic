@@ -4196,6 +4196,7 @@
   "seekMixTip": "បទបន្ទាប់ចូលមកនៅ {at}",
   "seekPartTip": "{kind}, {from} ដល់ {to}",
   "serverErrorAddress": "នេះមិនមែនជាអាសយដ្ឋាននៃម៉ាស៊ីនមេទេ៖ សរសេរវាជា https://music.example.com ឬជា http://192.168.1.10:4533 នៅលើបណ្ដាញផ្ទាល់ខ្លួនរបស់អ្នក",
+  "serverErrorEmbyUser": "វាយឈ្មោះអ្នកប្រើរបស់អ្នក៖ Emby ចូលដោយប្រើវា",
   "serverErrorNoAnswer": "{host} មិនឆ្លើយតបទេ៖ ពិនិត្យអាសយដ្ឋានរបស់វា និងថាម៉ាស៊ីនមេកំពុងដំណើរការ",
   "serverErrorNoKeys": "ម៉ាស៊ីនមេនេះមិនទទួលសោ API ទេ៖ វាយឈ្មោះអ្នកប្រើ និងពាក្យសម្ងាត់របស់អ្នក",
   "serverErrorNotServer": "{host} មិនមែនជាម៉ាស៊ីនមេ Subsonic ឬ Jellyfin ទេ",

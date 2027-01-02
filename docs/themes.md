@@ -16,7 +16,9 @@ To make one without a text editor, the website's
 [Make a theme](https://mixmusic.functionx.dev/make-a-theme/) page starts from
 any theme, draws MixMusic in it as you change its colours, typefaces and
 corners, tells the contrast of each pair, and gives you its folder as a zip,
-or the whole theme as a link. Nothing you make there leaves your browser.
+or the whole theme as a link. Nothing you make there leaves your browser
+until you open it on GitHub yourself, to send it to the marketplace, which
+takes a theme once every pair reads at 4.5:1.
 
 The quickest start in MixMusic is the look you wear:
 [save it as a theme](look-and-feel.md#save-your-look-as-a-theme), and change

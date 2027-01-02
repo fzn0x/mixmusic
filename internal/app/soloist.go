@@ -7,8 +7,10 @@ import (
 	"net/http"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -43,6 +45,8 @@ type soloistState struct {
 	keyErr  error
 	reading chan struct{}
 	keeps   int
+	// server is the sound server that answered, on Linux (soundServer).
+	server atomic.Pointer[string]
 }
 
 // soloistState returns Soloist's state, made on first use.
@@ -62,7 +66,9 @@ func (a *App) soloistState() *soloistState {
 			Key:   func() (string, error) { return st.loadKey(true) },
 			HTTP:  &http.Client{},
 			Phone: onPhone,
-			Audio: func() soloist.Audio { return soloistAudioOf(a.settings.Get(), runtime.GOOS, output.ServerName) },
+			Audio: func() soloist.Audio {
+				return soloistAudioOf(a.settings.Get(), runtime.GOOS, st.soundServer, soloistDevicePresent)
+			},
 		}
 	})
 	return st
@@ -235,25 +241,56 @@ func (a *App) stopSoloist() {
 // soloistAudioOf is how Soloist sounds under the settings s on goos, as
 // MixMusic's own player does (#1635): on the output device chosen, to
 // itself with Exclusive mode, and with Even loudness at Spotify's level
-// nearest its own. Exclusive mode sets Even loudness aside, as it does for
-// MixMusic's player. Soloist plays on the system's default device, shared,
-// where it can't take the one chosen: an ASIO driver; on Linux, where
-// PipeWire doesn't serve (server), which Soloist plays through alone, and
-// an ALSA device.
-func soloistAudioOf(s settings.Settings, goos string, server func() string) soloist.Audio {
+// nearest its own, set aside while it plays to itself, as for MixMusic's
+// player. Soloist takes a device by its name only where the system lists
+// it now (present), and on Linux only while PipeWire serves the sound
+// (server), by its node's name, shared: MixMusic's own player shares the
+// sound server's devices too. Elsewhere, and for an ASIO driver or an
+// ALSA device, it plays on the system's default device, shared.
+func soloistAudioOf(s settings.Settings, goos string, server func() string, present func(id string) bool) soloist.Audio {
 	var a soloist.Audio
 	d := s.OutputDevice
 	switch {
 	case d.ID == "" || d.IsASIO():
-	case goos == "linux" && (strings.HasPrefix(d.ID, "alsa:") || server() != "PipeWire"):
-	default:
+	case goos == "linux":
+		if !strings.HasPrefix(d.ID, "alsa:") && server() == "PipeWire" && present(d.ID) {
+			a.Device = d.ID
+		}
+	case present(d.ID):
 		a.Device = d.ID
 		a.Exclusive = settings.ExclusiveModes && s.ExclusiveMode
 	}
-	if p := s.SetAside().Playback; p.Loudness {
-		a.Loudness = soloistLevel(p.LoudnessLevel)
+	if s.Loudness && !a.Exclusive {
+		a.Loudness = soloistLevel(s.LoudnessLevel)
 	}
 	return a
+}
+
+// soloistDevicePresent tells whether the system lists the output device id
+// now: one that doesn't, unplugged, would have Soloist play nowhere. Where
+// it can't tell, it is. Tests tell it themselves.
+var soloistDevicePresent = func(id string) bool {
+	found, err := output.DevicesFor(false)
+	if err != nil {
+		return true
+	}
+	return slices.ContainsFunc(found, func(d output.Device) bool { return d.ID == id })
+}
+
+// serverName is output.ServerName. Tests tell it themselves.
+var serverName = output.ServerName
+
+// soundServer is output.ServerName, kept once a server answered: a
+// question that ran out of time tells of no other server.
+func (st *soloistState) soundServer() string {
+	if name := st.server.Load(); name != nil {
+		return *name
+	}
+	name := serverName()
+	if name != "" {
+		st.server.Store(&name)
+	}
+	return name
 }
 
 // soloistLevel is Soloist's level of loudness nearest Even loudness's

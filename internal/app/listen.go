@@ -75,9 +75,18 @@ func (h hearing) process() uint32 {
 	return 0
 }
 
+// newListener returns the listener of the app's player, which hears
+// Soloist where MixMusic's own Spotify plays on it.
+func (a *App) newListener() *listener {
+	l := listenFinding(a.heardProcess)
+	l.onSoloist = func() bool { return a.ownOn.Load() == ownSoloist }
+	return l
+}
+
 // heardProcess is the process that plays what h hears. Soloist's is the
-// one the player plays on, once the system's audio knows it: one that
-// just started plays nothing yet, which macOS can't hear.
+// one the player plays on, once the processes listed hold it: on macOS,
+// those Core Audio knows, which one that just started, playing nothing
+// yet, isn't among, and a tap of it fails.
 func (a *App) heardProcess(h hearing) uint32 {
 	if h != hearSoloist {
 		return h.process()

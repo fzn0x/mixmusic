@@ -782,7 +782,7 @@ func (a *App) apply(s settings.Settings) {
 	if a.spotifyPlays(s) != settings.SpotifyPlaybackSoloist {
 		a.soloistPlay.Stop()
 	} else {
-		a.soloistPlay.audioChanged()
+		a.soloistPlay.audioChanged(s)
 	}
 	a.followColorFile(s)
 	a.retitle()

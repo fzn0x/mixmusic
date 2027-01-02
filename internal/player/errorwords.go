@@ -28,6 +28,12 @@ type errorWords struct {
 // MixMusic can't play Spotify itself.
 var errSpotifyNotHere = errors.New("Spotify can't play inside MixMusic on this computer")
 
+// ErrSpotifyNotHere is what MixMusic's own Spotify device returns where the
+// way the settings choose can't play on this computer, as a settings file
+// from another one may say: the track plays from YouTube Music, as where
+// MixMusic has no such device.
+var ErrSpotifyNotHere = errSpotifyNotHere
+
 // say is err in the words set, or as Go says it; the player's own errors
 // it says in the interface's language.
 func (w *errorWords) say(err error) string {

@@ -49,7 +49,8 @@ type ServerKind string
 const (
 	// ServerSubsonic is Navidrome, or another server of the Subsonic API.
 	ServerSubsonic ServerKind = "subsonic"
-	// ServerJellyfin is Jellyfin.
+	// ServerJellyfin is Jellyfin, or Emby (serverCredentials.Emby), whose
+	// API Jellyfin's client speaks too.
 	ServerJellyfin ServerKind = "jellyfin"
 )
 
@@ -66,6 +67,8 @@ type serverCredentials struct {
 	Token    string `json:"token,omitempty"`
 	UserID   string `json:"userId,omitempty"`
 	DeviceID string `json:"deviceId,omitempty"`
+	// Emby is set for an Emby server, signed in to as Jellyfin is.
+	Emby bool `json:"emby,omitempty"`
 	// Name names the server, as it tells it: "Navidrome".
 	Name string `json:"name,omitempty"`
 }
@@ -236,9 +239,11 @@ func (a *App) serverClient(c serverCredentials) musicServer {
 	return subsonic.New(subsonic.Credentials{Server: c.Server, User: c.User, Password: c.Password, APIKey: c.APIKey}, api)
 }
 
-// jellyfinClient is the client of the Jellyfin server c signs in to.
+// jellyfinClient is the client of the Jellyfin or Emby server c signs in
+// to.
 func (a *App) jellyfinClient(c serverCredentials, api *http.Client) *jellyfin.Client {
-	return jellyfin.New(jellyfin.Credentials{Server: c.Server, Token: c.Token, UserID: c.UserID, DeviceID: c.DeviceID, Version: a.opts.Version}, api)
+	return jellyfin.New(jellyfin.Credentials{Server: c.Server, Token: c.Token, UserID: c.UserID, DeviceID: c.DeviceID, Version: a.opts.Version,
+		Emby: c.Emby}, api)
 }
 
 // openServer connects to the user's music server with the sign-in kept,
@@ -325,9 +330,9 @@ func (a *App) serverCheck(ctx context.Context, address, user, secret string) (se
 	return serverCredentials{}, ServerCheck{}, a.serverWords(c, err)
 }
 
-// jellyfinCheck finds a Jellyfin server at server, of no Subsonic API, and
-// signs in to it as user with password, which Jellyfin trades for a token:
-// the credentials keep the token, not the password.
+// jellyfinCheck finds a Jellyfin or an Emby server at server, of no
+// Subsonic API, and signs in to it as user with password, which the server
+// trades for a token: the credentials keep the token, not the password.
 func (a *App) jellyfinCheck(ctx context.Context, server, user, password string) (serverCredentials, ServerCheck, error) {
 	api, _ := a.serverClients()
 	c := serverCredentials{Kind: ServerJellyfin, Server: server, User: user, Name: "Jellyfin", DeviceID: newDeviceID()}
@@ -340,6 +345,13 @@ func (a *App) jellyfinCheck(ctx context.Context, server, user, password string) 
 	}
 	if err != nil {
 		return serverCredentials{}, ServerCheck{}, a.serverWords(c, err)
+	}
+	if info.Emby {
+		c.Emby, c.Name = true, "Emby"
+		client = a.jellyfinClient(c, api)
+	}
+	if user == "" && c.Emby {
+		return serverCredentials{}, ServerCheck{}, worded("type your user name: Emby signs in with it", locales.ServerErrorUserEmby(), nil)
 	}
 	if user == "" {
 		return serverCredentials{}, ServerCheck{}, worded("type your user name: Jellyfin signs in with it", locales.ServerErrorUser(), nil)

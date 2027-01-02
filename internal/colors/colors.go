@@ -95,6 +95,11 @@ func Parse(s string) (color.NRGBA, bool) {
 	default:
 		return color.NRGBA{}, false
 	}
+	// Numbers so far out of range that the conversion gives none read as
+	// nothing: uint8 of NaN is whatever the machine makes of it.
+	if math.IsNaN(r) || math.IsNaN(g) || math.IsNaN(b) {
+		return color.NRGBA{}, false
+	}
 	return color.NRGBA{R: unit(r), G: unit(g), B: unit(b), A: unit(alpha)}, true
 }
 
@@ -171,7 +176,8 @@ func angle(s string) (float64, bool) {
 		}
 	}
 	f, err := strconv.ParseFloat(s, 64)
-	return f * scale, err == nil && !math.IsNaN(f) && !math.IsInf(f, 0)
+	h := f * scale
+	return h, err == nil && !math.IsNaN(h) && !math.IsInf(h, 0)
 }
 
 // HSLToRGB converts a hue in degrees, and a saturation and a lightness from

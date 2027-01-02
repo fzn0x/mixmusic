@@ -242,5 +242,37 @@
   {
     "in": "rgb(1 2 3))",
     "out": null
+  },
+  {
+    "in": "hsl(1e308turn 50% 50%)",
+    "out": null
+  },
+  {
+    "in": "oklch(0.5 0.1 1e307turn)",
+    "out": null
+  },
+  {
+    "in": "oklab(1e200 0 0)",
+    "out": null
+  },
+  {
+    "in": "oklch(0.5 1e200 30)",
+    "out": null
+  },
+  {
+    "in": "rgb(0x0.8p1024 0 0)",
+    "out": "#ff0000ff"
+  },
+  {
+    "in": "rgb(0x0p1024 0 0)",
+    "out": "#000000ff"
+  },
+  {
+    "in": "rgb(0x0p99999 0 0)",
+    "out": "#000000ff"
+  },
+  {
+    "in": "rgb(-0x1p3 0x1p-2 0x1.8p2)",
+    "out": "#000006ff"
   }
 ]

@@ -110,33 +110,44 @@ func (s *shell) soloistAccount(st app.SoloistStatus) {
 		s.settingRow(func(text ui.Element) {
 			text.Children(func() {
 				ui.Text(title).Style(style.FontSize(k.bodySize()))
-				// A line each, for the steps to read in turn.
-				for _, line := range []string{locales.SoloistPairIntro(), locales.SoloistPairOpen(), locales.SoloistPairDevices(), locales.SoloistPairChoose()} {
-					ui.Text(line).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
-				}
-				if p.busy {
-					ui.Text(locales.SoloistPairing()).Style(style.FontSize(k.smallSize())).Role(ui.RoleStatus)
-				}
-				if p.failed != "" {
-					s.alertText(p.failed).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
-				}
+				s.soloistPairLines()
 			})
-		}, func() {
-			// One button, of one key, for the focus to stay on it. Its stop is
-			// the wait's it was made for: the wait may end before the next
-			// frame makes it again.
-			if p.busy {
-				stop, at := p.stop, p.at
-				s.button("soloist-pair", locales.SoloistPairCancel(), false).OnClick(func() {
-					if stop != nil && time.Since(at) >= soloistPairTwice {
-						stop()
-					}
-				})
-				return
-			}
-			s.button("soloist-pair", locales.SoloistConnect(), false).OnClick(s.pairSoloist)
-		})
+		}, func() { s.soloistPairButton("soloist-pair", true) })
 	})
+}
+
+// soloistPairLines are the steps that sign Soloist in, a line each, for them
+// to read in turn, what goes on, and why the last wait failed: the account
+// row's, and the guide's (soloistguide.go).
+func (s *shell) soloistPairLines() {
+	k, p := &s.lk, &s.soloistPair
+	for _, line := range []string{locales.SoloistPairIntro(), locales.SoloistPairOpen(), locales.SoloistPairDevices(), locales.SoloistPairChoose()} {
+		ui.Text(line).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+	}
+	if p.busy {
+		ui.Text(locales.SoloistPairing()).Style(style.FontSize(k.smallSize())).Role(ui.RoleStatus)
+	}
+	if p.failed != "" {
+		s.alertText(p.failed).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
+	}
+}
+
+// soloistPairButton is the button, of key, that starts the wait, once ready,
+// and cancels it: one button, of one key, for the focus to stay on it. Its
+// stop is the wait's it was made for: the wait may end before the next frame
+// makes it again.
+func (s *shell) soloistPairButton(key string, ready bool) {
+	p := &s.soloistPair
+	if p.busy {
+		stop, at := p.stop, p.at
+		s.button(key, locales.SoloistPairCancel(), false).OnClick(func() {
+			if stop != nil && time.Since(at) >= soloistPairTwice {
+				stop()
+			}
+		})
+		return
+	}
+	s.button(key, locales.SoloistConnect(), false).Disabled(func() bool { return !ready }).OnClick(s.pairSoloist)
 }
 
 // pairSoloist starts Soloist and waits, beside the main thread, for a Spotify
@@ -150,7 +161,16 @@ func (s *shell) pairSoloist() {
 	n := p.n + 1
 	*p = soloistPairing{busy: true, stop: stop, n: n, at: time.Now()}
 	s.touch()
+	// The guide tells, then, what keeps a Spotify app from finding MixMusic.
+	slow := time.AfterFunc(soloistPairSlow, func() {
+		s.update(func() {
+			if p.n == n && p.busy {
+				s.touch()
+			}
+		})
+	})
 	go func() {
+		defer slow.Stop()
 		err := pairSoloist(s, ctx)
 		stop()
 		s.update(func() {
@@ -257,6 +277,29 @@ func (s *shell) soloistKey(st app.SoloistStatus) {
 		})
 		return
 	}
+	s.rowWith(title, func() {
+		inlineMessage(locales.SoloistKeySteps(mark(0, locales.AccountSettingsSpotifyDashboard())), func(text string) { s.linkOf(text, soloist.KeyURL) })
+		if st.KeyErr != nil {
+			s.alertText(app.ErrorWords(st.KeyErr)).Style(style.TextColor(s.lk.danger))
+		}
+	}, func() { s.soloistKeyField(soloistKeyField) }, "token")
+}
+
+// soloistKeyForm is the guide's key: how to make one, why the last was
+// refused, and the field it goes in, of key.
+func (s *shell) soloistKeyForm(st app.SoloistStatus, key string) {
+	k := &s.lk
+	inlineMessage(locales.SoloistKeySteps(mark(0, locales.AccountSettingsSpotifyDashboard())), func(text string) { s.linkOf(text, soloist.KeyURL) })
+	if st.KeyErr != nil {
+		s.alertText(app.ErrorWords(st.KeyErr)).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
+	}
+	s.soloistKeyField(key)
+}
+
+// soloistKeyField is the field of the listener's key, of key, and the button
+// that keeps it. Its draft is one, whichever field shows it.
+func (s *shell) soloistKeyField(fieldKey string) {
+	title := locales.SoloistKey()
 	key := s.textDraft(soloistKeyField)
 	save := func() {
 		switch err := s.a.SetSoloistKey(key.text.Peek()); {
@@ -271,16 +314,9 @@ func (s *shell) soloistKey(st app.SoloistStatus) {
 			s.touch()
 		}
 	}
-	s.rowWith(title, func() {
-		inlineMessage(locales.SoloistKeySteps(mark(0, locales.AccountSettingsSpotifyDashboard())), func(text string) { s.linkOf(text, soloist.KeyURL) })
-		if st.KeyErr != nil {
-			s.alertText(app.ErrorWords(st.KeyErr)).Style(style.TextColor(s.lk.danger))
-		}
-	}, func() {
-		ui.Row().Style(style.Gap(8), style.Align(style.Center), style.Wrap(true)).Children(func() {
-			s.keyboard(ui.TextInput(key.text).OnSubmit(save), fieldCode).Password(true).Key(soloistKeyField).Style(style.Width(260)).Label(title)
-			s.button("soloist-key-save", locales.IdentifySettingsSave(), false).OnClick(save).
-				Disabled(func() bool { return strings.TrimSpace(key.text.Get()) == "" })
-		})
-	}, "token")
+	ui.Row().Style(style.Gap(8), style.Align(style.Center), style.Wrap(true)).Children(func() {
+		s.keyboard(ui.TextInput(key.text).OnSubmit(save), fieldCode).Password(true).Key(fieldKey).Style(style.Width(260)).Label(title)
+		s.button(fieldKey+"-save", locales.IdentifySettingsSave(), false).OnClick(save).
+			Disabled(func() bool { return strings.TrimSpace(key.text.Get()) == "" })
+	})
 }

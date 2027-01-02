@@ -104,7 +104,7 @@ func checked(current, data []byte, exact bool) (string, error) {
 	case listed(current, data):
 		return "as registry-2.json lists them", nil
 	case exact:
-		return "", errors.New("community/registry-2.json doesn't list the add-ons as they are: run go run ./tools/registry, or leave the file as main has it, for the Registry workflow to write once they are merged")
+		return "", errors.New("community/registry-2.json doesn't list the add-ons as they are: with main merged in, run go run ./tools/registry; or, unless an add-on's file is removed or renamed, leave the file as main has it, for the Registry workflow to write once they are merged")
 	}
 	return "which registry-2.json lists otherwise: once they are merged, the Registry workflow writes it to main, as go run ./tools/registry writes it here", nil
 }

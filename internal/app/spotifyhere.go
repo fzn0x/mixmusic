@@ -115,8 +115,10 @@ type spotifyHere struct {
 	opening chan struct{}
 	shut    bool
 	// idled is the window closeIdle closed last: a play that took its page
-	// as it closed opens another.
-	idled hereWindow
+	// as it closed opens another. closes counts the times close ran: a play
+	// from before it opens none.
+	idled  hereWindow
+	closes uint64
 
 	// newWin makes the window, and loads tells once its page is ready, or
 	// false once it didn't get ready within hereLoad: mygo's, unless tests
@@ -134,9 +136,9 @@ type hereWindow interface {
 	Close()
 }
 
-// hereTook runs as a play took the window whose page it waits for: a
-// variable for tests.
-var hereTook = func() {}
+// hereTook runs as a play took the window whose page it waits for, and
+// hereUses as it is about to use the page: variables for tests.
+var hereTook, hereUses = func() {}, func() {}
 
 // page returns the page of the device, opening its window if need be.
 func (h *spotifyHere) page(ctx context.Context) (*mygo.Page, error) {
@@ -146,8 +148,11 @@ func (h *spotifyHere) page(ctx context.Context) (*mygo.Page, error) {
 	h.rest.closes(h.closeIdle)
 	ctx, cancel := context.WithTimeout(ctx, hereLoad)
 	defer cancel()
+	h.mu.Lock()
+	closes := h.closes
+	h.mu.Unlock()
 	for {
-		page, again, err := h.opened(ctx)
+		page, again, err := h.opened(ctx, closes)
 		if !again {
 			return page, err
 		}
@@ -162,7 +167,9 @@ func notLoaded() error {
 
 // opened returns the page of the device, opening its window if need be, or
 // tells to open another, as the window closed idle as its page was taken.
-func (h *spotifyHere) opened(ctx context.Context) (page *mygo.Page, again bool, err error) {
+// A play that began before close ran, as the sign-in or the settings
+// changed or the main window closed, of closes, opens no window.
+func (h *spotifyHere) opened(ctx context.Context, closes uint64) (page *mygo.Page, again bool, err error) {
 	h.mu.Lock()
 	for h.win == nil && h.opening != nil {
 		opening := h.opening
@@ -175,7 +182,7 @@ func (h *spotifyHere) opened(ctx context.Context) (page *mygo.Page, again bool, 
 		h.mu.Lock()
 	}
 	// A play that went away opens no window.
-	if ctx.Err() != nil || h.win == nil && !h.openWin() {
+	if ctx.Err() != nil || h.closes != closes || h.win == nil && !h.openWin() {
 		h.mu.Unlock()
 		return nil, false, notLoaded()
 	}
@@ -191,12 +198,14 @@ func (h *spotifyHere) opened(ctx context.Context) (page *mygo.Page, again bool, 
 	// there: an idle close after the use keeps it (closeIdle).
 	for used := false; ; used = true {
 		h.mu.Lock()
+		// A retry from before close opens nothing: opened checks closes.
 		ours, idled := h.win == win, h.idled == win
 		h.mu.Unlock()
 		switch {
 		case ours && used:
 			return page, false, nil
 		case ours:
+			hereUses()
 			page = win.Page()
 			h.rest.use(page, usePlay)
 		case idled:
@@ -259,19 +268,33 @@ func (h *spotifyHere) waitLoaded(win hereWindow, loaded chan struct{}) {
 	loads := h.loads
 	if loads == nil {
 		loads = func(win hereWindow) bool {
-			for deadline := time.Now().Add(hereLoad); time.Now().Before(deadline); time.Sleep(100 * time.Millisecond) {
-				if ok, _ := mygo.EvalAs[bool](win.Page(), "return typeof mm === 'object'"); ok {
+			// Each ask has its time: a page that never answers, as one
+			// whose web view didn't start, tells nothing.
+			ctx, cancel := context.WithTimeout(context.Background(), hereLoad)
+			defer cancel()
+			for ctx.Err() == nil && h.holds(win) {
+				if ok, _ := eval[bool](ctx, win.Page(), "return typeof mm === 'object'"); ok {
 					return true
+				}
+				select {
+				case <-time.After(100 * time.Millisecond):
+				case <-ctx.Done():
 				}
 			}
 			return false
 		}
 	}
 	if !loads(win) {
-		log.Printf("mixmusic: Spotify's player didn't load")
-		h.closed(win)
+		// A window closed meanwhile is gone already.
+		ours := h.holds(win)
+		if ours {
+			log.Printf("mixmusic: Spotify's player didn't load")
+			h.closed(win)
+		}
 		close(loaded)
-		win.Close()
+		if ours {
+			win.Close()
+		}
 		return
 	}
 	h.mu.Lock()
@@ -281,6 +304,13 @@ func (h *spotifyHere) waitLoaded(win hereWindow, loaded chan struct{}) {
 		h.rest.use(win.Page(), usePlay)
 	}
 	close(loaded)
+}
+
+// holds tells whether win is the device's window.
+func (h *spotifyHere) holds(win hereWindow) bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return h.win == win
 }
 
 // closed forgets win, as it closed, if it's the device's.
@@ -345,6 +375,7 @@ func (h *spotifyHere) close() {
 	win := h.win
 	h.win, h.loaded = nil, nil
 	h.shut = h.opening != nil
+	h.closes++
 	h.mu.Unlock()
 	h.rest.forget()
 	if win != nil {

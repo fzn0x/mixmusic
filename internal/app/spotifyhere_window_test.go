@@ -189,6 +189,26 @@ func (w *hereWins) uses() uint64 {
 	return w.h.rest.uses
 }
 
+// holds tells whether the device's window is win.
+func (w *hereWins) holds(win *hereWin) bool { return w.h.holds(win) }
+
+// recv waits for ch, and fails the test after 5 s.
+func recv[T any](t *testing.T, what string, ch <-chan T) {
+	t.Helper()
+	select {
+	case <-ch:
+	case <-time.After(5 * time.Second):
+		t.Fatalf("waited 5 s for %s", what)
+	}
+}
+
+// first waits for the device's first window, held as its own.
+func (w *hereWins) first(t *testing.T) *hereWin {
+	t.Helper()
+	until(t, "the window", func() bool { wins := w.wins(); return len(wins) > 0 && w.holds(wins[0]) })
+	return w.wins()[0]
+}
+
 // TestHereWindowOpensAsOneCloses: a Spotify track that opens the window as
 // the idle one closes waits for neither, though the main thread takes the
 // device's lock as a window closes (#1952). Made under it, the new window
@@ -202,25 +222,19 @@ func TestHereWindowOpensAsOneCloses(t *testing.T) {
 	first := w.wins()[0]
 	w.m.gate.Store(true)
 	go w.h.closeIdle(w.uses())
-	<-w.m.held
+	recv(t, "the close on the main thread", w.m.held)
 	if err := wait(t, w.play(context.Background()), "a track as the window closes"); err != nil {
 		t.Fatal(err)
 	}
 	wins := w.wins()
-	if len(wins) != 2 || !first.isClosed() || wins[1].isClosed() {
+	if len(wins) != 2 || !first.isClosed() || wins[1].isClosed() || !w.holds(wins[1]) {
 		t.Fatalf("made %d windows, the first closed %v", len(wins), first.isClosed())
-	}
-	w.h.mu.Lock()
-	ours := w.h.win == wins[1]
-	w.h.mu.Unlock()
-	if !ours {
-		t.Error("the device lost its new window")
 	}
 }
 
 // TestHereWindowIdleCloseKeepsAPlay: the close of the idle window skips a
 // window whose page a track used since the rest; a track that took the
-// page of the window as it closed opens another.
+// window, or was about to use its page, as it closed opens another.
 func TestHereWindowIdleCloseKeepsAPlay(t *testing.T) {
 	w := newHereWins(t)
 	wait(t, w.play(context.Background()), "the first track")
@@ -231,33 +245,53 @@ func TestHereWindowIdleCloseKeepsAPlay(t *testing.T) {
 		t.Fatal("the idle close closed a window a track used since")
 	}
 
-	took := make(chan struct{})
+	for _, hook := range []*func(){&hereTook, &hereUses} {
+		w := newHereWins(t)
+		wait(t, w.play(context.Background()), "the first track")
+		at := make(chan struct{})
+		goOn := make(chan struct{})
+		*hook = func() { at <- struct{}{}; <-goOn }
+		t.Cleanup(func() { hereTook, hereUses = func() {}, func() {} })
+		done := w.play(context.Background())
+		recv(t, "the track to take the window", at)
+		*hook = func() {}
+		w.h.closeIdle(w.uses())
+		close(goOn)
+		if err := wait(t, done, "a track whose window closed idle"); err != nil {
+			t.Fatal(err)
+		}
+		if wins := w.wins(); len(wins) != 2 || !wins[0].isClosed() || wins[1].isClosed() || !w.holds(wins[1]) {
+			t.Fatalf("a track whose window closed idle: %d windows", len(wins))
+		}
+	}
+
+	// Closed idle, then on purpose, as the track took the window: it opens
+	// none.
+	w = newHereWins(t)
+	wait(t, w.play(context.Background()), "the first track")
+	at := make(chan struct{})
 	goOn := make(chan struct{})
-	hereTook = func() { took <- struct{}{}; <-goOn }
-	t.Cleanup(func() { hereTook = func() {} })
+	hereTook = func() { at <- struct{}{}; <-goOn }
 	done := w.play(context.Background())
-	<-took
+	recv(t, "the track to take the window", at)
 	hereTook = func() {}
 	w.h.closeIdle(w.uses())
+	w.h.close()
 	close(goOn)
-	if err := wait(t, done, "a track whose window closed idle"); err != nil {
-		t.Fatal(err)
-	}
-	if wins := w.wins(); len(wins) != 2 || !wins[0].isClosed() || wins[1].isClosed() {
-		t.Fatalf("a track whose window closed idle: %d windows", len(wins))
+	if err := wait(t, done, "a track whose window closed idle, then on purpose"); err == nil || len(w.wins()) != 1 {
+		t.Errorf("a track whose window closed idle, then on purpose: %v, %d windows", err, len(w.wins()))
 	}
 }
 
 // TestHereWindowClosedOnPurpose: a track that waits for the page as the
 // sign-in or the settings close the window opens no other, nor does one
-// that went away; a window made as they close it closes at once.
+// that went away, nor one that waited for a window opening; a window made
+// as they close it closes at once.
 func TestHereWindowClosedOnPurpose(t *testing.T) {
 	w := newHereWins(t)
 	w.slow = true
 	done := w.play(context.Background())
-	for len(w.wins()) == 0 {
-		time.Sleep(time.Millisecond)
-	}
+	w.first(t)
 	w.h.close()
 	w.release <- true
 	if err := wait(t, done, "a track as the window closes"); err == nil {
@@ -267,30 +301,36 @@ func TestHereWindowClosedOnPurpose(t *testing.T) {
 		t.Errorf("a track whose window closed on purpose opened %d windows", n)
 	}
 
+	w = newHereWins(t)
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	if err := wait(t, w.play(ctx), "a track that went away"); err == nil || len(w.wins()) != 1 {
+	if err := wait(t, w.play(ctx), "a track that went away"); err == nil || len(w.wins()) != 0 {
 		t.Errorf("a track that went away: %v, %d windows", err, len(w.wins()))
 	}
 
+	// One track opens the window, and another waits for it, as the
+	// player closes.
+	w = newHereWins(t)
 	w.hold = true
-	done = w.play(context.Background())
-	for {
+	first := w.play(context.Background())
+	until(t, "the window to open", func() bool {
 		w.h.mu.Lock()
-		opening := w.h.opening != nil
-		w.h.mu.Unlock()
-		if opening {
-			break
-		}
-		time.Sleep(time.Millisecond)
-	}
+		defer w.h.mu.Unlock()
+		return w.h.opening != nil
+	})
+	second := w.play(context.Background())
+	time.Sleep(10 * time.Millisecond)
 	w.h.close()
 	w.release <- true
-	if err := wait(t, done, "a track as its window opens"); err == nil {
-		t.Error("a track whose window closed as it opened played")
+	if wait(t, first, "a track as its window opens") == nil || wait(t, second, "a track that waited for it") == nil {
+		t.Error("a track from before the player closed played")
 	}
-	if wins := w.wins(); len(wins) != 2 || !wins[1].isClosed() {
-		t.Error("a window made as it was closed stayed open")
+	if wins := w.wins(); len(wins) != 1 || !wins[0].isClosed() {
+		t.Errorf("tracks from before the player closed: %d windows", len(wins))
+	}
+	// A track after it opens one.
+	if err := wait(t, w.play(context.Background()), "a track after"); err != nil || len(w.wins()) != 2 {
+		t.Errorf("a track after the player closed: %v, %d windows", err, len(w.wins()))
 	}
 }
 
@@ -301,40 +341,30 @@ func TestHereWindowRestsOnceLoaded(t *testing.T) {
 	w.slow = true
 	ctx, cancel := context.WithCancel(context.Background())
 	done := w.play(ctx)
-	for len(w.wins()) == 0 {
-		time.Sleep(time.Millisecond)
-	}
+	w.first(t)
 	cancel()
 	wait(t, done, "a track that went away")
 	w.release <- true
-	deadline := time.Now().Add(5 * time.Second)
-	for w.clock.due() == 0 && time.Now().Before(deadline) {
-		time.Sleep(time.Millisecond)
-	}
+	until(t, "the rest of the page loaded", func() bool { return w.clock.due() != 0 })
 	if got := w.clock.due(); got != hereLowAfter {
 		t.Fatalf("a page loaded with no track waiting rests after %v, want %v", got, hereLowAfter)
 	}
 
-	w2 := newHereWins(t)
-	w2.slow = true
-	done = w2.play(context.Background())
-	for len(w2.wins()) == 0 {
-		time.Sleep(time.Millisecond)
-	}
-	w2.release <- false
-	for deadline := time.Now().Add(5 * time.Second); !w2.wins()[0].isClosed() && time.Now().Before(deadline); {
-		time.Sleep(time.Millisecond)
-	}
-	if !w2.wins()[0].isClosed() {
-		t.Fatal("the window of a page that didn't load stayed open")
-	}
-	w2.h.mu.Lock()
-	gone := w2.h.win == nil
-	w2.h.mu.Unlock()
-	if !gone {
-		t.Error("the device kept the window of a page that didn't load")
-	}
+	// The close of the window waits on the main thread: the track learns
+	// that it's gone before it closes.
+	w = newHereWins(t)
+	w.slow = true
+	done = w.play(context.Background())
+	win := w.first(t)
+	w.m.gate.Store(true)
+	w.release <- false
+	recv(t, "the close on the main thread", w.m.held)
 	if err := wait(t, done, "a track whose page didn't load"); err == nil {
 		t.Error("a track whose page didn't load played")
 	}
+	if w.holds(win) {
+		t.Error("the device kept the window of a page that didn't load")
+	}
+	w.m.post("next", func() {})
+	until(t, "the window of a page that didn't load to close", win.isClosed)
 }

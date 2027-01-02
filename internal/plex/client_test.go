@@ -307,8 +307,12 @@ func TestReachAgain(t *testing.T) {
 	var mu sync.Mutex
 	var moved []string
 	dead := "http://127.0.0.1:1"
+	// An https address of the server's, which TLS tells apart from any
+	// other's: its requests keep the token without a check.
+	secure := httptest.NewTLSServer(http.NotFoundHandler())
+	defer secure.Close()
 	c := plex.New(plex.Credentials{Server: dead, Token: plextest.ServerToken, Identity: id, MachineID: plextest.MachineID, Owned: true,
-		Connections: []plex.Connection{{URI: dead, Local: true}, {URI: srv.URL, Local: true}}}, nil)
+		Connections: []plex.Connection{{URI: dead, Local: true}, {URI: secure.URL, HTTPS: true}, {URI: srv.URL, Local: true}}}, nil)
 	c.OnMove(func(s string, _ []plex.Connection) {
 		mu.Lock()
 		defer mu.Unlock()
@@ -332,9 +336,14 @@ func TestReachAgain(t *testing.T) {
 		t.Errorf("calls %q, moved %q", c.Server(), moved)
 	}
 	mu.Unlock()
-	req, _ := http.NewRequest(http.MethodGet, dead+"/library/parts/101/1700000000/file.flac", nil)
+	req, _ := http.NewRequest(http.MethodGet, secure.URL+"/library/parts/101/1700000000/file.flac", nil)
 	if !c.Authorize(req) || req.Header.Get("X-Plex-Token") != plextest.ServerToken {
-		t.Errorf("a request of the address left carries no token: %v", req.Header)
+		t.Errorf("a request of a known https address carries no token: %v", req.Header)
+	}
+	// The plain http address left, where no server answers now, gets none.
+	req, _ = http.NewRequest(http.MethodGet, dead+"/photo/:/transcode?url=x", nil)
+	if c.Authorize(req) || req.Header.Get("X-Plex-Token") != "" {
+		t.Errorf("a request of the plain http address left carries the token: %v", req.Header)
 	}
 	// An address that answers, of plain http where it may not go.
 	never := func(string) bool { return false }
@@ -393,6 +402,104 @@ func TestPlainImpostor(t *testing.T) {
 	}
 	if c.Server() != srv.URL || slices.Contains(tokens, plextest.ServerToken) {
 		t.Errorf("calls %q; the other server got %q", c.Server(), tokens)
+	}
+	// A cover kept of that address, of a client just made, isn't signed.
+	fresh := plex.New(plex.Credentials{Server: other.URL, Token: plextest.ServerToken, Identity: id, MachineID: plextest.MachineID, Owned: true}, nil)
+	req, _ := http.NewRequest(http.MethodGet, other.URL+"/photo/:/transcode?url=x", nil)
+	if fresh.Authorize(req) || req.Header.Get("X-Plex-Token") != "" {
+		t.Errorf("a cover of another server's plain http address is signed: %v", req.Header)
+	}
+}
+
+// TestNetworkChanged checks a plain http address anew once the network
+// changed: on the one joined, another server answers there.
+func TestNetworkChanged(t *testing.T) {
+	srv := plextest.New()
+	defer srv.Close()
+	var mu sync.Mutex
+	impostor := false
+	var tokens []string
+	front := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		other := impostor
+		if other {
+			tokens = append(tokens, r.Header.Get("X-Plex-Token"))
+		}
+		mu.Unlock()
+		if other {
+			w.Header().Set("Content-Type", "application/json")
+			w.Write([]byte(`{"MediaContainer":{"machineIdentifier":"someone-else"}}`))
+			return
+		}
+		// This server, as on the network the check was on.
+		srv.Config.Handler.ServeHTTP(w, r)
+	}))
+	defer front.Close()
+	c := plex.New(plex.Credentials{Server: front.URL, Token: plextest.ServerToken, Identity: id, MachineID: plextest.MachineID, Owned: true}, nil)
+	if _, err := c.Albums(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	mu.Lock()
+	impostor = true
+	mu.Unlock()
+	c.NetworkChanged()
+	c.Albums(context.Background())
+	req, _ := http.NewRequest(http.MethodGet, front.URL+"/photo/:/transcode?url=x", nil)
+	c.Authorize(req)
+	mu.Lock()
+	defer mu.Unlock()
+	if slices.Contains(tokens, plextest.ServerToken) || req.Header.Get("X-Plex-Token") != "" {
+		t.Errorf("the server at the address after the network changed got the token: %q, %v", tokens, req.Header)
+	}
+}
+
+// TestReachEndsWithItsCall ends a call as its context does, though the
+// reach it started goes on, and the calls after it find the client moved.
+func TestReachEndsWithItsCall(t *testing.T) {
+	srv := plextest.New()
+	defer srv.Close()
+	// An address that takes connections and never answers.
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	var mu sync.Mutex
+	var held []net.Conn
+	t.Cleanup(func() {
+		mu.Lock()
+		defer mu.Unlock()
+		for _, conn := range held {
+			conn.Close()
+		}
+	})
+	go func() {
+		for {
+			conn, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			mu.Lock()
+			held = append(held, conn)
+			mu.Unlock()
+		}
+	}()
+	hang := "http://" + ln.Addr().String()
+	c := plex.New(plex.Credentials{Server: "http://127.0.0.1:1", Token: plextest.ServerToken, Identity: id, MachineID: plextest.MachineID, Owned: true,
+		Connections: []plex.Connection{{URI: hang, Local: true}, {URI: srv.URL, Local: true}}}, nil)
+	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+	defer cancel()
+	start := time.Now()
+	c.Albums(ctx)
+	if d := time.Since(start); d > 2*time.Second {
+		t.Errorf("the call waited %v for the reach it started", d)
+	}
+	deadline := time.Now().Add(10 * time.Second)
+	for c.Server() != srv.URL && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	if _, err := c.Albums(context.Background()); err != nil || c.Server() != srv.URL {
+		t.Errorf("after the reach: %q, %v", c.Server(), err)
 	}
 }
 

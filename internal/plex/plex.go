@@ -579,9 +579,12 @@ func (c *Client) Server() string {
 // Authorize adds the token to req, a request of one of the server's
 // addresses, as of a cover or a stream, and reports whether it is one: of
 // the one called, or another the client knows, as the one a song started
-// streaming from before the client moved.
+// streaming from before the client moved. An address of plain http gets
+// it only once its server was checked to be this one (checkPlain): on
+// another network, another server may answer there.
 func (c *Client) Authorize(req *http.Request) bool {
-	at := req.URL.Scheme + "://" + req.URL.Host + req.URL.Path
+	origin := req.URL.Scheme + "://" + req.URL.Host
+	at := origin + req.URL.Path
 	c.mu.Lock()
 	known := strings.HasPrefix(at, c.creds.Server+"/")
 	for _, conn := range c.creds.Connections {
@@ -595,8 +598,24 @@ func (c *Client) Authorize(req *http.Request) bool {
 	if !known {
 		return false
 	}
+	if req.URL.Scheme == "http" {
+		ctx, cancel := context.WithTimeout(req.Context(), reachTimeout)
+		defer cancel()
+		if c.checkPlain(ctx, origin) != nil {
+			return false
+		}
+	}
 	c.creds.Identity.sign(req.Header, c.creds.Token)
 	return true
+}
+
+// NetworkChanged forgets which plain http addresses were checked to be
+// this server's: on the network the computer joined, another may answer
+// there.
+func (c *Client) NetworkChanged() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	clear(c.checked)
 }
 
 // address is the address of path, with query.
@@ -623,9 +642,12 @@ func (c *Client) do(ctx context.Context, method, path string, query url.Values, 
 	if err == nil {
 		var h http.Header
 		h, err = call(ctx, c.http, c.creds.Identity, c.creds.Token, method, at(server, path, query), out)
-		if err == nil || !unreachable(err) || ctx.Err() != nil {
-			return h, err
+		if err == nil {
+			return h, nil
 		}
+	}
+	if !unreachable(err) || ctx.Err() != nil {
+		return nil, err
 	}
 	if !c.reachAgain(ctx, server) {
 		return nil, err
@@ -693,11 +715,28 @@ func (c *Client) reachAgain(ctx context.Context, was string) bool {
 	}
 	ch := make(chan struct{})
 	c.reaching = ch
+	// Where it is now, the addresses of plain http are checked anew.
+	clear(c.checked)
+	c.mu.Unlock()
+	// A reach the calls share, of its own goroutine: one call's end ends
+	// neither the reach nor the others' wait, and it waits no longer than
+	// its context, as the others do.
+	go c.reach(context.WithoutCancel(ctx), was, ch)
+	select {
+	case <-ch:
+	case <-ctx.Done():
+		return false
+	}
+	return c.Server() != was
+}
+
+// reach is reachAgain's reach, which ends closing ch.
+func (c *Client) reach(ctx context.Context, was string, ch chan struct{}) {
+	rctx, cancel := context.WithTimeout(ctx, reachFor)
+	defer cancel()
+	c.mu.Lock()
 	conns := c.creds.Connections
 	c.mu.Unlock()
-	// A reach the calls after it share: the one call's end doesn't end it.
-	rctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), reachFor)
-	defer cancel()
 	r := Resource{ClientID: c.creds.MachineID, Owned: c.creds.Owned, Connections: conns}
 	addr, err := Reach(rctx, c.http, c.creds.Identity, r, c.creds.Plain)
 	listed := false
@@ -724,7 +763,6 @@ func (c *Client) reachAgain(ctx context.Context, was string) bool {
 	if (moved || listed) && hear != nil {
 		hear(server, connections)
 	}
-	return moved
 }
 
 // unreachable reports whether err is the network's: the address doesn't

@@ -53,6 +53,8 @@ of its own.
 - **[SharpJaad](https://github.com/jimm98y/SharpJaad)**, the C# port of
   [JAAD](https://sourceforge.net/projects/jaadec/), which the AAC decoder
   derives from.
+- **[Monkey's Audio](https://www.monkeysaudio.com)**, by Matthew T.
+  Ashland, whose SDK the decoder of `.ape` files derives from.
 - **[Chromium](https://www.chromium.org)**'s Web Audio, in Blink: the
   equalizer's filters, the compressor of volume levelling and the
   visualizer's analyser are ports of its biquad, DynamicsCompressor and

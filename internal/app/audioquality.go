@@ -173,7 +173,7 @@ func fromOf(info TrackInfo) AudioFrom {
 // nothing of what the file was made from.
 func (q AudioQuality) Lossless() bool {
 	switch q.Codec {
-	case "FLAC", "ALAC", "PCM", "WAV", "AIFF": // the last two of a server's file
+	case "FLAC", "ALAC", "APE", "PCM", "WAV", "AIFF": // the last two of a server's file
 		return true
 	}
 	return q.Tier == TierLossless

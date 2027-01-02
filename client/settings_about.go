@@ -129,6 +129,7 @@ var noticeNames = map[string]func() string{
 	"libopus, which decodes Opus audio":                                                          locales.AboutNoticeOpus,
 	"SharpJaad, which decodes AAC audio":                                                         locales.AboutNoticeAac,
 	"go-mp3, which decodes MP3 audio":                                                            locales.AboutNoticeMp3,
+	"Monkey's Audio, which decodes APE audio":                                                    locales.AboutNoticeMonkeysAudio,
 	"jfreymuth/vorbis, which decodes Vorbis audio":                                               locales.AboutNoticeVorbis,
 	"Chromium's Web Audio, which shapes the sound":                                               locales.AboutNoticeWebAudio,
 	"Steinberg's ASIO® SDK, for playing through ASIO drivers on Windows":                         locales.AboutNoticeAsio,

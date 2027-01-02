@@ -12,19 +12,20 @@ import (
 // shows it of the file a track plays from, and of what the engine plays.
 type Format struct {
 	// Container is the kind of file: "MP4", "WebM", "Matroska", "Ogg",
-	// "FLAC", "WAV", "AIFF", "MP3", or "ADTS" for a .aac file and the
-	// packed audio of a live stream.
+	// "FLAC", "APE", "WAV", "AIFF", "MP3", or "ADTS" for a .aac file and
+	// the packed audio of a live stream.
 	Container string
 	// Codec is the audio's: "AAC", "HE-AAC", "HE-AAC v2", "AC-3",
-	// "E-AC-3", "ALAC", "Opus", "Vorbis", "FLAC", "PCM" or "MP3".
+	// "E-AC-3", "ALAC", "Opus", "Vorbis", "FLAC", "APE" for Monkey's
+	// Audio, "PCM" or "MP3".
 	Codec string
 	// SampleRate is the audio's own, in Hz, which the engine converts to
 	// Rate. Opus codes at 48 kHz, whatever its file tells of what it was
 	// made from.
 	SampleRate int
-	// BitDepth is the bits of a sample of FLAC, ALAC, WAV and AIFF, whose
-	// samples keep them; 0 for the other codecs, whose samples have none.
-	// Float is set for a WAV or AIFF-C file of floating-point samples.
+	// BitDepth is the bits of a sample of FLAC, ALAC, APE, WAV and AIFF,
+	// whose samples keep them; 0 for the other codecs, whose samples have
+	// none. Float is set for a WAV or AIFF-C file of floating-point samples.
 	BitDepth int
 	Float    bool
 	// Channels is how many channels the audio has: 1, 2, or 6 for 5.1
@@ -133,6 +134,8 @@ func describe(tr track) Format {
 		switch c := t.codec.(type) {
 		case *flacCodec:
 			f.Container, f.Codec, f.BitDepth = "FLAC", "FLAC", c.r.Info().BitsPerSample
+		case *apeCodec:
+			f.Container, f.Codec, f.BitDepth = "APE", "APE", c.r.Info().BitsPerSample
 		case *wavCodec:
 			f.Container, f.Codec, f.BitDepth, f.Float = "WAV", "PCM", 8*c.size, c.float
 			if c.aiff {

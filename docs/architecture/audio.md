@@ -5,7 +5,7 @@
   in MP4 with `mp4`, `aac` and `resample`, or the AAC of a live stream's
   packed audio, its ID3 tags passed over, which has no length and can't
   seek, or a file of the music on this computer (`pcm.go`): FLAC with
-  `flac`, Opus and Vorbis in Ogg with `ogg`, `opus` and jfreymuth/vorbis,
+  `flac`, Monkey's Audio with `ape`, Opus and Vorbis in Ogg with `ogg`, `opus` and jfreymuth/vorbis,
   MP3 with go-mp3, the delay and padding of its LAME tag dropped, WAV,
   AIFF and AIFF-C (`aiff.go`), and the ADTS frames of a `.aac` file
   (`adts.go`), each converted to the engine's rate and mixed down to stereo, and

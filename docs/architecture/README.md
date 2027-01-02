@@ -38,8 +38,8 @@ A new part gets a file of its own here, and needs a line nowhere else.
 Some of the code is in Go packages at the module root,
 `github.com/fzn0x/mixmusic`, documented on
 [pkg.go.dev](https://pkg.go.dev/github.com/fzn0x/mixmusic). The decoders
-are `opus`, `aac`, `ac3`, `flac`, `ogg`, `webm`, `mp4` and `resample`, told
-in `codecs.md`; `lyrics` finds lyrics on Better Lyrics, Unison and LRCLIB
+are `opus`, `aac`, `ac3`, `flac`, `ape`, `ogg`, `webm`, `mp4` and
+`resample`, told in `codecs.md`; `lyrics` finds lyrics on Better Lyrics, Unison and LRCLIB
 and reads TTML and LRC; `brand` holds MixMusic's logo, the pink rings with
 a play button, and the Discord status badges. The logo isn't in
 `resources/`: `mygo build` ships every file there beside the app, and it

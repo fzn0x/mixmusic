@@ -13,8 +13,9 @@ import (
 // TestOpenWith keeps the music files the file manager offers MixMusic to
 // open (#645), mygo.config.ts's musicFiles, those of every kind the
 // library takes, but .mp4, which mostly holds video, each of a registered
-// MIME type, which Linux would take for MixMusic's own in the x- tree;
-// and the Nix package's desktop entry lists those types.
+// MIME type, which Linux would take for MixMusic's own in the x- tree, but
+// Monkey's Audio's, which Linux knows by no other; and the Nix package's
+// and Flathub's desktop entries list those types.
 func TestOpenWith(t *testing.T) {
 	config, err := os.ReadFile("../mygo.config.ts")
 	if err != nil {
@@ -40,12 +41,19 @@ func TestOpenWith(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	flathub, err := os.ReadFile("../packaging/flathub/io.github.fzn0x.mixmusic.desktop")
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, m := range mimes {
-		if _, sub, _ := strings.Cut(m, "/"); strings.HasPrefix(sub, "x-") {
+		if _, sub, _ := strings.Cut(m, "/"); strings.HasPrefix(sub, "x-") && m != "audio/x-ape" {
 			t.Errorf("%s is of the x- tree, which MyGo defines as MixMusic's own", m)
 		}
 		if !strings.Contains(string(nix), `"`+m+`"`) {
 			t.Errorf("nix/package.nix's desktop entry lacks %s", m)
+		}
+		if !strings.Contains(string(flathub), m+";") {
+			t.Errorf("Flathub's desktop entry lacks %s", m)
 		}
 	}
 }

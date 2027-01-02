@@ -305,7 +305,7 @@ func TestAnalyseStops(t *testing.T) {
 
 // TestLossless tells the codecs that keep audio whole.
 func TestLossless(t *testing.T) {
-	for codec, want := range map[string]bool{"FLAC": true, "ALAC": true, "PCM": true, "MP3": false, "AAC": false,
+	for codec, want := range map[string]bool{"FLAC": true, "ALAC": true, "APE": true, "PCM": true, "MP3": false, "AAC": false,
 		"Opus": false, "Vorbis": false} {
 		var r Result
 		r.Format.Codec = codec

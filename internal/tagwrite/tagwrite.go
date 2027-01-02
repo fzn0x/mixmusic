@@ -5,9 +5,9 @@
 // writes ID3v2 in MP3 and .aac files, Vorbis comments and PICTURE blocks
 // in FLAC files, the comment header of Ogg Opus and Ogg Vorbis files, and
 // the items of an MP4 file's ilst, as M4A files hold them, of AAC or
-// ALAC. WAV, AIFF and Matroska files it leaves as they are. RemuxWebM writes the Opus of
-// a WebM file, whose tags other players don't read, as an Ogg Opus file
-// with tags, for an export.
+// ALAC. WAV, AIFF, Monkey's Audio and Matroska files it leaves as they
+// are. RemuxWebM writes the Opus of a WebM file, whose tags other players
+// don't read, as an Ogg Opus file with tags, for an export.
 //
 // Only the tags change. The audio is copied byte for byte, as are the
 // tags a file holds that the write doesn't name, and the new tags come
@@ -100,7 +100,7 @@ const All = Title | Artists | Album | AlbumArtists | Track | Disc | Year | Genre
 // in, after "Couldn't save the tags of <file>: ".
 var (
 	// ErrUnsupported is returned for a file of a kind whose tags MixMusic
-	// doesn't write, as WAV or AIFF.
+	// doesn't write, as WAV, AIFF or Monkey's Audio.
 	ErrUnsupported = errors.New("MixMusic doesn't change the tags of this kind of file")
 	// ErrFormat is wrapped by the errors of a file whose layout MixMusic
 	// can't change safely, as one that is damaged.
@@ -143,7 +143,8 @@ const (
 )
 
 // KindOf tells the kind of file r holds, by its first bytes: ErrUnsupported
-// for one whose tags aren't written, as WAV, AIFF or Matroska.
+// for one whose tags aren't written, as WAV, AIFF, Monkey's Audio or
+// Matroska.
 func KindOf(r io.ReadSeeker) (Kind, error) {
 	f, err := newFile(r)
 	if err != nil {
@@ -404,6 +405,8 @@ func (f *file) kind() (Kind, error) {
 		switch {
 		case n >= 4 && string(head[:4]) == "fLaC":
 			return FLAC, nil
+		case n >= 4 && (string(head[:4]) == "MAC " || string(head[:4]) == "MACF"):
+			return "", ErrUnsupported // Monkey's Audio, whose own tag is APEv2
 		case n >= 2 && adts(head[:]):
 			return AAC, nil
 		}

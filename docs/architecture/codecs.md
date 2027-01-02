@@ -56,6 +56,23 @@
   codes and headers. Its tests decode FFmpeg's files to the MD5 of their
   STREAMINFO, and, with ffmpeg on the PATH, encode sound at each of its
   levels and ways of coding stereo and decode it back as it was.
+- **`ape`** decodes Monkey's Audio, derived from its SDK, under the SDK's
+  BSD license: the residuals the range coder holds, of version 3.99's way
+  of splitting them, by a pivot, and of 3.98's, by bits, the neural
+  network filters of the levels Normal to Insane, the predictor after
+  them, and a pair's mid and side. A frame, 1.7 seconds of CD sound or,
+  at Insane, 26.7, decodes only from its start, so a seek decodes what
+  comes before its moment; the filters' loops, most of the work at Insane,
+  are in assembly on amd64 (SSE2) and arm64 (NEON), and in Go elsewhere,
+  which a test compares. A damaged frame plays silence from where its
+  residuals or samples can't be right, and the next plays on. Some
+  versions of the SDK summed in 64 bits where others did in 32, which a
+  file doesn't tell: once a sum of a 24-bit file passes 32 bits, the
+  frame's CRC tells which. Older files than 3.98, samples of 8 or 32 bits
+  or of floating point, and more than two channels are
+  `errors.ErrUnsupported`. Its tests write their files with an encoder of
+  their own, decode them to the samples they were made of, and, with
+  ffmpeg on the PATH, check that ffmpeg decodes them to the same.
 - **`ogg`** reads the packets of an Ogg file's first logical bitstream,
   RFC 3533, with the granule positions of their pages, checking their
   CRCs, and seeks by them, as the Opus and Vorbis of files on a computer

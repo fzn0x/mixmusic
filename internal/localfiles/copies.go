@@ -31,8 +31,9 @@ import (
 const copyTolerance = 3000
 
 // Facts are what a copy's audio is, which tells its quality: its codec,
-// as internal/audio names it ("FLAC", "ALAC", "PCM", "MP3", "AAC", "Opus",
-// "Vorbis"), and its sample rate and bit depth, 0 when they weren't read.
+// as internal/audio names it ("FLAC", "ALAC", "APE", "PCM", "MP3", "AAC",
+// "Opus", "Vorbis"), and its sample rate and bit depth, 0 when they
+// weren't read.
 type Facts struct {
 	Codec      string `json:"codec,omitempty"`
 	SampleRate int    `json:"sampleRate,omitempty"`
@@ -40,8 +41,14 @@ type Facts struct {
 }
 
 // Lossless reports whether the codec keeps all of the audio, as FLAC,
-// Apple Lossless and the PCM of WAV and AIFF do.
-func (f Facts) Lossless() bool { return f.Codec == "FLAC" || f.Codec == "ALAC" || f.Codec == "PCM" }
+// Apple Lossless, Monkey's Audio and the PCM of WAV and AIFF do.
+func (f Facts) Lossless() bool {
+	switch f.Codec {
+	case "FLAC", "ALAC", "APE", "PCM":
+		return true
+	}
+	return false
+}
 
 // guessFacts are the facts a file's extension tells, until its audio is
 // read: its codec, as mostly held in that kind of file (kinds), as AAC

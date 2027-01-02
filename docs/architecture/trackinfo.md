@@ -9,8 +9,8 @@ resolver and the engine hold.
   a deck opens it (`openTrack`), and `describe` tells, of the track it
   opened, its kind of file, codec, sample rate, bit depth and channels,
   from what its headers told: an MP4's sample entry, ALAC's config
-  among them, a WebM's or an Ogg's OpusHead, a FLAC's STREAMINFO, a WAV's
-  format chunk, an AIFF's COMM, the first ADTS frame of a `.aac` file,
+  among them, a WebM's or an Ogg's OpusHead, a FLAC's STREAMINFO, a
+  Monkey's Audio file's header, a WAV's format chunk, an AIFF's COMM, the first ADTS frame of a `.aac` file,
   or of an MP3, its first frame's header, which `Inspect` reads as
   `Probe` does, without the scan of every frame a deck makes.
 - **What the engine plays.** A deck keeps what `describe` told as it
@@ -129,7 +129,7 @@ resolver and the engine hold.
   automix's pitch classes use. The thresholds were tuned on noise encoded
   on purpose at the low-passes of known bitrates, which
   `internal/spectrum`'s tests make with ffmpeg where it is. Only a FLAC,
-  ALAC, WAV or AIFF file is warned of: a lossy file's own cut-off is
+  ALAC, Monkey's Audio, WAV or AIFF file is warned of: a lossy file's own cut-off is
   expected. The dialog reads the file in a goroutine as it shows it,
   telling its progress, stops when it closes, and keeps what it found for
   the latest 6 files, by path, until a file's size or time of change

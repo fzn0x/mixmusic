@@ -1,7 +1,7 @@
 // Package spectrum tells what the audio of a file really holds (#1199): a
-// FLAC, ALAC, WAV or AIFF file isn't always lossless, as one made from an
-// MP3 or an AAC file, or upsampled to look like hi-res, isn't, and its
-// format, sample rate and bit depth tell nothing of it.
+// FLAC, ALAC, Monkey's Audio, WAV or AIFF file isn't always lossless, as
+// one made from an MP3 or an AAC file, or upsampled to look like hi-res,
+// isn't, and its format, sample rate and bit depth tell nothing of it.
 //
 // It reads the whole audio of a file, at its own rate, mixed down to mono,
 // and draws its spectrogram: time across, frequency up from 0 to half the
@@ -72,11 +72,12 @@ type Result struct {
 }
 
 // Lossless reports whether the file's codec keeps its audio whole: FLAC,
-// ALAC, or the PCM of a WAV or AIFF file. Only such a file is told of
-// when its audio looks lossy: a lossy file's own cut-off is expected.
+// ALAC, Monkey's Audio, or the PCM of a WAV or AIFF file. Only such a file
+// is told of when its audio looks lossy: a lossy file's own cut-off is
+// expected.
 func (r Result) Lossless() bool {
 	switch r.Format.Codec {
-	case "FLAC", "ALAC", "PCM":
+	case "FLAC", "ALAC", "APE", "PCM":
 		return true
 	}
 	return false

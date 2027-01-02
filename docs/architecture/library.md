@@ -139,10 +139,11 @@
   folders merge keeping the earlier.
 - **`internal/localfiles`** keeps the index of the music on the user's
   computer, `local-files.json`: the music files of the folders the
-  settings name (`musicFolders`), of the 19 extensions of `kinds.go`'s
+  settings name (`musicFolders`), of the 20 extensions of `kinds.go`'s
   one list, which the Open dialog offers too, by path, with their size,
   time of change and tags, which `internal/tags` reads (ID3v2 and ID3v1,
-  MP4's `ilst`, Vorbis comments and FLAC's PICTURE, WAV's INFO, AIFF's
+  MP4's `ilst`, Vorbis comments and FLAC's PICTURE, the APEv2 tag of
+  Monkey's Audio, WAV's INFO, AIFF's
   ID3 chunk and NAME and AUTH, Matroska's Tags), and whether the engine
   plays them, as `audio.Probe` tells, and how loud their ReplayGain or
   R128 tags (`internal/tags/gain.go`, of APEv2 too) tell they are; and

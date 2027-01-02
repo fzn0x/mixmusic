@@ -333,6 +333,28 @@ func (msgs Messages) AboutNoticeMaterialColor() string {
 	return Catalog.Format(msgs.locale, "aboutNoticeMaterialColor", nil)
 }
 
+// AboutNoticeMonkeysAudio says "Monkey's Audio, which decodes APE audio"
+// in the language the app shows.
+//
+// Settings › About › Licenses: the name of the row of the license of
+// Monkey's Audio, whose code MixMusic plays .ape files with. Monkey's Audio
+// and APE are names. Written as the other rows are, as aboutNoticeMp3
+// "go-mp3, which decodes MP3 audio".
+func AboutNoticeMonkeysAudio() string {
+	return Catalog.Say("aboutNoticeMonkeysAudio", nil)
+}
+
+// AboutNoticeMonkeysAudio says "Monkey's Audio, which decodes APE audio"
+// in the language of msgs.
+//
+// Settings › About › Licenses: the name of the row of the license of
+// Monkey's Audio, whose code MixMusic plays .ape files with. Monkey's Audio
+// and APE are names. Written as the other rows are, as aboutNoticeMp3
+// "go-mp3, which decodes MP3 audio".
+func (msgs Messages) AboutNoticeMonkeysAudio() string {
+	return Catalog.Format(msgs.locale, "aboutNoticeMonkeysAudio", nil)
+}
+
 // AboutNoticeMp3 says "go-mp3, which decodes MP3 audio"
 // in the language the app shows.
 func AboutNoticeMp3() string {
@@ -15849,13 +15871,13 @@ func (msgs Messages) ComputerNoMatch(query string) string {
 	return Catalog.Format(msgs.locale, "computerNoMatch", map[string]any{"query": query})
 }
 
-// ComputerNoMusicText says "The folders hold no files MixMusic plays: MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus or Vorbis."
+// ComputerNoMusicText says "The folders hold no files MixMusic plays: MP3, FLAC, ALAC, WAV, AIFF, APE, M4A, AAC, WebM, Opus or Vorbis."
 // in the language the app shows.
 func ComputerNoMusicText() string {
 	return Catalog.Say("computerNoMusicText", nil)
 }
 
-// ComputerNoMusicText says "The folders hold no files MixMusic plays: MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus or Vorbis."
+// ComputerNoMusicText says "The folders hold no files MixMusic plays: MP3, FLAC, ALAC, WAV, AIFF, APE, M4A, AAC, WebM, Opus or Vorbis."
 // in the language of msgs.
 func (msgs Messages) ComputerNoMusicText() string {
 	return Catalog.Format(msgs.locale, "computerNoMusicText", nil)
@@ -16017,13 +16039,13 @@ func (msgs Messages) ComputerScanningTitle() string {
 	return Catalog.Format(msgs.locale, "computerScanningTitle", nil)
 }
 
-// ComputerSettingsAbout says "Folders of music files MixMusic plays from your computer: MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus and Vorbis…"
+// ComputerSettingsAbout says "Folders of music files MixMusic plays from your computer: MP3, FLAC, ALAC, WAV, AIFF, APE, M4A, AAC, WebM, Opus and V…"
 // in the language the app shows.
 func ComputerSettingsAbout() string {
 	return Catalog.Say("computerSettingsAbout", nil)
 }
 
-// ComputerSettingsAbout says "Folders of music files MixMusic plays from your computer: MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus and Vorbis…"
+// ComputerSettingsAbout says "Folders of music files MixMusic plays from your computer: MP3, FLAC, ALAC, WAV, AIFF, APE, M4A, AAC, WebM, Opus and V…"
 // in the language of msgs.
 func (msgs Messages) ComputerSettingsAbout() string {
 	return Catalog.Format(msgs.locale, "computerSettingsAbout", nil)
@@ -74865,7 +74887,7 @@ func (msgs Messages) TrackInfoSpectrumCutoff(frequency string) string {
 // in the language the app shows.
 //
 // Track info, under the spectrogram (trackInfoSpectrogram) of a FLAC, ALAC,
-// WAV or AIFF file, shown as a warning: its audio stops sharply at
+// APE, WAV or AIFF file, shown as a warning: its audio stops sharply at
 // {frequency}, with near silence above, where an MP3 encoder cuts at {kbps}
 // kbit/s, as 128: the file was likely made from an MP3 or another lossy
 // file.
@@ -74877,7 +74899,7 @@ func TrackInfoSpectrumFromLossy(frequency string, kbps int) string {
 // in the language of msgs.
 //
 // Track info, under the spectrogram (trackInfoSpectrogram) of a FLAC, ALAC,
-// WAV or AIFF file, shown as a warning: its audio stops sharply at
+// APE, WAV or AIFF file, shown as a warning: its audio stops sharply at
 // {frequency}, with near silence above, where an MP3 encoder cuts at {kbps}
 // kbit/s, as 128: the file was likely made from an MP3 or another lossy
 // file.
@@ -74889,7 +74911,7 @@ func (msgs Messages) TrackInfoSpectrumFromLossy(frequency string, kbps int) stri
 // in the language the app shows.
 //
 // Track info, under the spectrogram (trackInfoSpectrogram) of a FLAC, ALAC,
-// WAV or AIFF file, shown as a warning: its audio stops sharply at
+// APE, WAV or AIFF file, shown as a warning: its audio stops sharply at
 // {frequency}, far below where a lossless recording's reaches, with near
 // silence above: the file was likely made from an MP3 or another lossy file
 // of a low bitrate.
@@ -74901,7 +74923,7 @@ func TrackInfoSpectrumFromLossyLow(frequency string) string {
 // in the language of msgs.
 //
 // Track info, under the spectrogram (trackInfoSpectrogram) of a FLAC, ALAC,
-// WAV or AIFF file, shown as a warning: its audio stops sharply at
+// APE, WAV or AIFF file, shown as a warning: its audio stops sharply at
 // {frequency}, far below where a lossless recording's reaches, with near
 // silence above: the file was likely made from an MP3 or another lossy file
 // of a low bitrate.
@@ -74951,10 +74973,10 @@ func (msgs Messages) TrackInfoSpectrumUnsure() string {
 // in the language the app shows.
 //
 // Track info, under the spectrogram (trackInfoSpectrogram) of a file of
-// 88.2 kHz or more, as a warning when it's a FLAC, ALAC, WAV or AIFF file:
-// its audio stops sharply at {frequency}, near 22 or 24 kHz, with near
-// silence above, as a 44.1 or 48 kHz file converted to a higher rate holds:
-// it isn't really hi-res.
+// 88.2 kHz or more, as a warning when it's a FLAC, ALAC, APE, WAV or AIFF
+// file: its audio stops sharply at {frequency}, near 22 or 24 kHz, with
+// near silence above, as a 44.1 or 48 kHz file converted to a higher rate
+// holds: it isn't really hi-res.
 func TrackInfoSpectrumUpsampled(frequency string) string {
 	return Catalog.Say("trackInfoSpectrumUpsampled", map[string]any{"frequency": frequency})
 }
@@ -74963,10 +74985,10 @@ func TrackInfoSpectrumUpsampled(frequency string) string {
 // in the language of msgs.
 //
 // Track info, under the spectrogram (trackInfoSpectrogram) of a file of
-// 88.2 kHz or more, as a warning when it's a FLAC, ALAC, WAV or AIFF file:
-// its audio stops sharply at {frequency}, near 22 or 24 kHz, with near
-// silence above, as a 44.1 or 48 kHz file converted to a higher rate holds:
-// it isn't really hi-res.
+// 88.2 kHz or more, as a warning when it's a FLAC, ALAC, APE, WAV or AIFF
+// file: its audio stops sharply at {frequency}, near 22 or 24 kHz, with
+// near silence above, as a 44.1 or 48 kHz file converted to a higher rate
+// holds: it isn't really hi-res.
 func (msgs Messages) TrackInfoSpectrumUpsampled(frequency string) string {
 	return Catalog.Format(msgs.locale, "trackInfoSpectrumUpsampled", map[string]any{"frequency": frequency})
 }

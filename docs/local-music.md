@@ -114,7 +114,7 @@ read, seeking by ranges. A song played whole goes into the
 [offline cache](library.md#the-offline-cache), if it's an MP3, FLAC, WAV,
 M4A, Ogg or Opus file and smaller than 96 MB, as long as the server keeps
 that version of it, so it plays again, and shows, while the server
-doesn't answer. Other kinds, as AIFF or WebM, play without being kept.
+doesn't answer. Other kinds, as AIFF, Monkey's Audio or WebM, play without being kept.
 Files of 96 MB and more, as a mix in FLAC of a quarter of an hour, and
 those whose size the server doesn't tell, play a part at a time, without
 being kept. A server of your local network, as a NAS, plays while the
@@ -223,7 +223,8 @@ this device shows their songs:
   of Android's apps' data, photos and hidden folders are passed over, and a
   folder you add later is read at the next scan. MixMusic asks first: Allow shows
   Android's prompt. If you turned it down, allow it in Android's Settings
-  › Apps › MixMusic › Permissions.
+  › Apps › MixMusic › Permissions. Android 11 and later don't take
+  Monkey's Audio files (`.ape`) for music, and hide them from MixMusic.
 - **iPhone and iPad**: MixMusic's folder in the Files app, under On My
   iPhone or On My iPad. Put songs there, or use Add songs in MixMusic,
   which copies the songs you pick into it.
@@ -311,6 +312,7 @@ of case and accents, and shows even without the network.
 | MP3 | `.mp3` | MPEG-1, 2 and 2.5 Layer III; without the silence LAME's tag tells of at their start and end, so that an album's tracks follow each other without gaps; of a variable bitrate, as long as its Xing or VBRI header tells, or, for one cut short whose header counts more frames than the file holds, as long as the frames it holds, counted up to 1,048,576 frames, some 7½ hours at 44.1 kHz; after an ID3v2 tag of any size, as a large cover makes, and past what comes between the tag and the first frame, as zero padding or a second tag, up to 64 KB |
 | FLAC | `.flac` | up to 8 channels and 32 bits |
 | Apple Lossless (ALAC) | `.m4a`, `.mp4` | of 16, 20, 24 or 32 bits, up to 8 channels |
+| Monkey's Audio (APE) | `.ape` | of every compression level, 16 or 24 bits, mono or stereo, made by version 3.98 or later; files of 8 or 32 bits, of floating-point samples or of more channels aren't played |
 | WAV | `.wav`, `.wave` | PCM of 8 to 32 bits, or floats of 32 or 64 |
 | AIFF | `.aif`, `.aiff`, `.aifc` | PCM of 8 to 32 bits, big-endian, or in AIFF-C little-endian (`sowt`) too, or floats of 32 or 64; AIFF-C's compressed kinds, as μ-law, aren't played |
 | AAC | `.m4a`, `.m4b`, `.mp4`, `.3gp`, `.3ga` | AAC-LC and HE-AAC, of SBR (v1) and of Parametric Stereo (v2), and the AC-3 and E-AC-3 of 5.1 surround |
@@ -328,7 +330,8 @@ another codec than Opus, as Vorbis or FLAC.
 MixMusic reads the title, artists, album, album artists, track and disc
 numbers, year and genre your files' tags tell: ID3v2 and ID3v1 of MP3 and
 of `.aac` files, MP4's tags, the Vorbis comments of FLAC, Opus and
-Vorbis, WAV's INFO list, the ID3 chunk of AIFF and its NAME and AUTH, and
+Vorbis, Monkey's Audio's APEv2 tag, WAV's INFO list, the ID3 chunk of
+AIFF and its NAME and AUTH, and
 the tags of WebM and Matroska files, their LYRICS among them. The genre
 shows in Edit info… only.
 
@@ -383,8 +386,8 @@ MixMusic writes ID3v2 tags to MP3 files (2.3 or 2.4, as the file had,
 else 2.4, and the ID3v1 tag too where the file has one) and to `.aac`
 files, Vorbis comments and the cover's picture to FLAC files, and the
 comment header of Opus and Vorbis files, and the tags of M4A files, of
-AAC or Apple Lossless. WAV, AIFF, WebM and Matroska files can't be
-edited.
+AAC or Apple Lossless. WAV, AIFF, Monkey's Audio, WebM and Matroska files
+can't be edited.
 
 - **Only the tags change.** The audio stays as it was, byte for byte, as
   do the tags you didn't change, as a comment or ReplayGain.
@@ -395,7 +398,8 @@ edited.
   album's where MixMusic measured all of the album, an Opus file's
   `R128_TRACK_GAIN` and `R128_ALBUM_GAIN` instead. It asks first, and
   measures the songs it didn't yet. Songs whose tags tell their loudness
-  already keep them, and WAV and AIFF files aren't written.
+  already keep them, and WAV, AIFF and Monkey's Audio files aren't
+  written.
   [Even loudness](audio-engine.md#even-loudness) levels the music on this
   computer from these tags, or from MixMusic's measures.
 - **Safe writes.** MixMusic writes the new file beside the old one,
@@ -404,8 +408,8 @@ edited.
   file as it was, and the dialog says why. A song can be edited while it
   plays.
 - **What can't be changed says so first:** a file that is read-only, a
-  folder MixMusic can't write in, or a WAV, AIFF, WebM or Matroska file,
-  before any dialog opens. On Windows, a file another program holds open
+  folder MixMusic can't write in, or a WAV, AIFF, Monkey's Audio, WebM or
+  Matroska file, before any dialog opens. On Windows, a file another program holds open
   says so on Save; close it there, and save again.
 - **A new cover takes the place of the pictures** the file holds, as a
   back cover, so that it's the one every player shows.
@@ -420,8 +424,8 @@ whose lengths are three seconds apart at most, as copies of one song:
 - **It shows once** in the songs of Library › On this computer, on its
   artist's page and in the search, which finds it by the album of each
   copy. Each album's page shows its own file, which plays that copy.
-- **It plays its best copy:** lossless (FLAC, Apple Lossless, WAV or
-  AIFF) before lossy, then the higher bitrate, then the higher sample
+- **It plays its best copy:** lossless (FLAC, Apple Lossless, Monkey's
+  Audio, WAV or AIFF) before lossy, then the higher bitrate, then the higher sample
   rate; a copy whose file isn't there, as on a drive unplugged, gives way
   to the next.
 - **Play this copy**, in its menu, plays one of them, each named by its
@@ -543,8 +547,8 @@ a service doesn't apply to them:
   or comes next. A Google Cast device plays MP3, FLAC, WAV, AAC in M4A
   and MP4 files, Opus and Vorbis, but FLAC beyond 96 kHz and 24 bits and
   WAV of floating-point samples; a DLNA renderer or an FCast receiver
-  plays the formats it tells it plays. Apple Lossless, AIFF, `.aac`,
-  WebM and Matroska files don't play on cast devices.
+  plays the formats it tells it plays. Apple Lossless, AIFF, Monkey's
+  Audio, `.aac`, WebM and Matroska files don't play on cast devices.
 - Show in Explorer, in a track's menu (Show in Finder on macOS), opens the
   folder of its file.
 - [Track info](playing-music.md#track-info), in a track's menu, tells what

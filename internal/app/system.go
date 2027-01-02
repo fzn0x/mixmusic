@@ -12,6 +12,7 @@ import (
 	"github.com/egoist/mygo"
 
 	"github.com/fzn0x/mixmusic/aac"
+	"github.com/fzn0x/mixmusic/ape"
 	"github.com/fzn0x/mixmusic/builtin"
 	"github.com/fzn0x/mixmusic/internal/artwork"
 	"github.com/fzn0x/mixmusic/internal/audio"
@@ -160,6 +161,7 @@ func (s *System) Notices() []Notice {
 		{Name: "SharpJaad, which decodes AAC audio", Text: aac.License},
 		{Name: "go-mp3, which decodes MP3 audio", Text: audio.MP3License},
 		{Name: "jfreymuth/vorbis, which decodes Vorbis audio", Text: audio.VorbisLicense},
+		{Name: "Monkey's Audio, which decodes APE audio", Text: ape.License},
 		{Name: "Chromium's Web Audio, which shapes the sound", Text: audio.License},
 	}, outputNotices, phoneNotices(), []Notice{
 		{Name: "Material Color Utilities, which make the Material themes' colours", Text: hct.License},

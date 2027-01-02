@@ -50,7 +50,7 @@ go build -trimpath -tags mygo_noinspector -o mixmusic -ldflags "-s -w \
 	-X $mygo.packageVersion=$version \
 	-X $mygo.packageIdentifier=app.mixmusic.desktop \
 	-X $mygo.packageURLSchemes=mixmusic \
-	-X $mygo.packageFileExtensions=mp3,flac,ogg,oga,opus,m4a,m4b,3gp,3ga,aac,wav,wave,aif,aiff,aifc,webm,weba,mka \
+	-X $mygo.packageFileExtensions=mp3,flac,ape,ogg,oga,opus,m4a,m4b,3gp,3ga,aac,wav,wave,aif,aiff,aifc,webm,weba,mka \
 	-X $mygo.production=1" ./client
 
 install -Dm755 mixmusic "$dest/lib/mixmusic/mixmusic"

@@ -120,8 +120,8 @@ on FCast receivers.
   (`googleSource`): the default media receiver plays the kinds of
   `fileFormats`, but FLAC beyond 96 kHz and 24 bits and WAV of
   floating-point samples, which are refused, with why (`googleBeyond`).
-  The library's other kinds, Apple Lossless, AIFF, `.aac`, WebM and
-  Matroska, aren't cast.
+  The library's other kinds, Apple Lossless, AIFF, Monkey's Audio, `.aac`,
+  WebM and Matroska, aren't cast.
 - **The user's music server** (`castsourced.go`, #1819): a track of it goes
   by the same formats and bounds, as the server tells them of its file:
   the copy the offline cache plays, else the stream Server quality asks

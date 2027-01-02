@@ -70,9 +70,9 @@ type timing struct {
 // openTrack reads the headers of a file, from its start, and returns its
 // audio track, and when it plays: the AAC, AC-3, E-AC-3 or ALAC of an MP4
 // file, the AAC of HLS packed audio, the audio of a file kept on a
-// computer, FLAC, Opus or Vorbis in Ogg, WAV, AIFF, MP3, or AAC in ADTS
-// frames as of HLS (onComputer), else the Opus of a WebM file. Its errors
-// are worded for the player.
+// computer, FLAC, Monkey's Audio, Opus or Vorbis in Ogg, WAV, AIFF, MP3,
+// or AAC in ADTS frames as of HLS (onComputer), else the Opus of a WebM
+// file. Its errors are worded for the player.
 func openTrack(src io.ReadSeeker) (track, timing, error) {
 	// A radio station's stream plays on as it comes (radio.go).
 	if r, ok := src.(Radio); ok {
@@ -92,6 +92,8 @@ func openTrack(src io.ReadSeeker) (track, timing, error) {
 		return openPacked(src)
 	case flacFile:
 		return openFLAC(src)
+	case apeFile:
+		return openAPE(src)
 	case oggFile:
 		return openOgg(src)
 	case wavFile:
@@ -118,6 +120,7 @@ const (
 	packedAudio
 	// The files kept on a computer, as the local library holds them.
 	flacFile
+	apeFile
 	oggFile
 	wavFile
 	aiffFile
@@ -126,12 +129,13 @@ const (
 
 // sniff tells the kind of a file by its first bytes, and goes back to its
 // start: an MP4 file by the type of its first box, at byte 4, packed
-// audio by the syncword of an ADTS frame, FLAC, Ogg, WAV and AIFF files
-// by their magic numbers, and MP3 by the syncword of an MPEG audio frame.
-// After an ID3 tag, as packed audio and MP3 files start with, the first
-// frame tells them apart, as it tells a FLAC file with a tag before it;
-// what else follows a tag is packed audio. A WebM file starts with
-// EBML's magic number, 1A 45 DF A3, instead.
+// audio by the syncword of an ADTS frame, FLAC, Monkey's Audio, Ogg, WAV
+// and AIFF files by their magic numbers, and MP3 by the syncword of an
+// MPEG audio frame. After an ID3 tag, as packed audio and MP3 files start
+// with, the first frame tells them apart, as it tells a FLAC or a Monkey's
+// Audio file with a tag before it; what else follows a tag is packed
+// audio. A WebM file starts with EBML's magic number, 1A 45 DF A3,
+// instead.
 func sniff(src io.ReadSeeker) (container, error) {
 	var head [12]byte
 	n, err := io.ReadFull(src, head[:])
@@ -146,6 +150,8 @@ func sniff(src io.ReadSeeker) (container, error) {
 		}
 	case n >= 4 && string(head[:4]) == "fLaC":
 		kind = flacFile
+	case n >= 4 && monkeys(head[:4]):
+		kind = apeFile
 	case n >= 4 && string(head[:4]) == "OggS":
 		kind = oggFile
 	case n >= 12 && string(head[:4]) == "RIFF" && string(head[8:12]) == "WAVE":
@@ -175,9 +181,9 @@ func sniff(src io.ReadSeeker) (container, error) {
 }
 
 // sniffTagged tells the kind of a file that starts with the ID3 tag whose
-// header head starts with, by what follows the tag: FLAC, MP3, else
-// packed audio. A small tag, as those of packed audio, is read through;
-// past a large one, as an MP3 file's with its cover, the file seeks.
+// header head starts with, by what follows the tag: FLAC, Monkey's Audio,
+// MP3, else packed audio. A small tag, as those of packed audio, is read
+// through; past a large one, as an MP3 file's with its cover, the file seeks.
 // Where neither FLAC nor an ADTS frame follows it, the first frame does,
 // an MP3 frame or ADTS's, past a gap after the tag (firstFrame, #1116).
 func sniffTagged(src io.ReadSeeker, head []byte) (container, error) {
@@ -211,6 +217,8 @@ func sniffTagged(src io.ReadSeeker, head []byte) (container, error) {
 	switch {
 	case string(next[:]) == "fLaC":
 		return flacFile, nil
+	case monkeys(next[:]):
+		return apeFile, nil
 	case next[0] == 0xFF && next[1]&0xF6 == 0xF0:
 		return packedAudio, nil
 	}

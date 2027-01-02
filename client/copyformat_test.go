@@ -15,6 +15,7 @@ func TestCopyFormatOfLosslessKinds(t *testing.T) {
 		want string
 	}{
 		{localfiles.Copy{Path: "/music/a.m4a", Facts: localfiles.Facts{Codec: "ALAC", SampleRate: 44100, BitDepth: 16}}, "ALAC · 16-bit · 44.1 kHz"},
+		{localfiles.Copy{Path: "/music/a.ape", Facts: localfiles.Facts{Codec: "APE", SampleRate: 44100, BitDepth: 16}}, "APE · 16-bit · 44.1 kHz"},
 		{localfiles.Copy{Path: "/music/a.AIFF", Facts: localfiles.Facts{Codec: "PCM", SampleRate: 96000, BitDepth: 24}}, "AIFF · 24-bit · 96 kHz"},
 		{localfiles.Copy{Path: "/music/a.aif", Facts: localfiles.Facts{Codec: "PCM"}}, "AIFF"},
 		{localfiles.Copy{Path: "/music/a.wav", Facts: localfiles.Facts{Codec: "PCM", SampleRate: 48000, BitDepth: 16}}, "WAV · 16-bit · 48 kHz"},

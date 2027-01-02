@@ -6,11 +6,14 @@ import pkg from "./package.json" with { type: "json" };
 // video. Each has its registered MIME type, which Linux tells files by: a
 // type of the x- tree MyGo would define as MixMusic's own. WebM's and
 // AIFF's have none registered (#555): audio/webm and audio/aiff are the
-// names outside the x- tree that systems know them by. The tests keep
+// names outside the x- tree that systems know them by. Monkey's Audio has
+// none outside it: Linux knows it as audio/x-ape, by the same extension
+// MyGo defines it with again (#1929). The tests keep
 // them those of the library (openwith_test.go).
 const musicFiles = [
   { ext: ["mp3"], name: "MP3 audio", mimeType: "audio/mpeg" },
   { ext: ["flac"], name: "FLAC audio", mimeType: "audio/flac" },
+  { ext: ["ape"], name: "Monkey's Audio", mimeType: "audio/x-ape" },
   { ext: ["ogg", "oga", "opus"], name: "Ogg audio", mimeType: "audio/ogg" },
   { ext: ["m4a", "m4b"], name: "MPEG-4 audio", mimeType: "audio/mp4" },
   { ext: ["3gp", "3ga"], name: "3GPP audio", mimeType: "audio/3gpp" },

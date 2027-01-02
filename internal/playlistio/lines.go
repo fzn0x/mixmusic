@@ -6,7 +6,7 @@ import (
 )
 
 // audioExtensions are those of the music files a line of text may name.
-var audioExtensions = map[string]bool{".mp3": true, ".flac": true, ".m4a": true, ".mp4": true, ".aac": true,
+var audioExtensions = map[string]bool{".mp3": true, ".flac": true, ".ape": true, ".m4a": true, ".mp4": true, ".aac": true,
 	".ogg": true, ".oga": true, ".opus": true, ".wav": true, ".wma": true, ".aif": true, ".aiff": true, ".alac": true,
 	".webm": true}
 

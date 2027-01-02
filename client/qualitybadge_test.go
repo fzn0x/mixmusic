@@ -30,6 +30,7 @@ func TestQualityMarks(t *testing.T) {
 		{app.AudioQuality{Codec: "MP3", Bitrate: 320, SampleRate: 44100, Channels: 2}, "bars:MP3"},
 		{app.AudioQuality{Codec: "FLAC", Container: "FLAC", SampleRate: 44100, BitDepth: 16, Channels: 2}, "wave:Lossless flac:"},
 		{app.AudioQuality{Codec: "FLAC", Container: "FLAC", SampleRate: 96000, BitDepth: 24, Channels: 2}, "wave:Lossless 24/96 flac:"},
+		{app.AudioQuality{Codec: "APE", Container: "APE", SampleRate: 44100, BitDepth: 16, Channels: 2}, "wave:Lossless :APE"},
 		{app.AudioQuality{Codec: "ALAC", Container: "MP4", SampleRate: 44100, BitDepth: 16, Channels: 2}, "wave:Lossless :ALAC"},
 		{app.AudioQuality{Codec: "PCM", Container: "WAV", SampleRate: 44100, BitDepth: 16, Channels: 2}, "wave:Lossless :WAV"},
 		{app.AudioQuality{Codec: "FLAC", SampleRate: 48000, BitDepth: 24, Channels: 6}, "surround:5.1 flac:"},

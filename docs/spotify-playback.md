@@ -192,6 +192,27 @@ Tools, and a computer Spotify has Soloist for: Windows on x86-64, macOS on
 Apple silicon, or Linux, where nothing else in MixMusic plays Spotify's
 own audio. The choice shows only there.
 
+- **Its guide.** **set up Spotify Soloist**, under the choice in Settings ›
+  Playback and in Settings › Accounts, opens a guide of four steps:
+  1. **Your key**: make one on Spotify's developer dashboard, which takes
+     Premium, and paste it.
+  2. **Download**: MixMusic downloads Soloist from Spotify, with its
+     progress.
+  3. **Pair**: sign it in from a Spotify app, as below. After a minute with
+     no app, the guide tells what keeps one from finding MixMusic: both must
+     be on the same network, and the router, a VPN and the firewall must let
+     its devices find each other, which a guest Wi-Fi often doesn't;
+     Spotify's desktop app may find MixMusic first. A wait that fails says
+     so, and offers Spotify tracks from YouTube Music again.
+  4. **Lossless**: play a song, then in a Spotify app open the devices,
+     choose MixMusic, then **Change quality settings** › **Lossless**. The
+     guide says what Soloist plays as it reports it, "Lossless, 24-bit", or
+     "High: Lossless isn't on for this device yet", and which plans have
+     lossless. MixMusic can't choose it for you: Spotify has no way for apps
+     to.
+
+  Each step stays done, so the guide, left at any step, goes on where it
+  was when it opens again.
 - **Its sign-in.** Soloist signs in through Spotify Connect, once.
   Settings › Playback › Tools shows the steps under **Spotify account**:
   1. Press **connect**, then open Spotify on your phone or a computer on

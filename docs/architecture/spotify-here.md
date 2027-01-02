@@ -324,6 +324,13 @@ without opening the page.
   chosen. The manager keeps what MixMusic last saw (`SawSignIn`), for the
   settings' Spotify account row, whose connect button (`App.PairSoloist`)
   starts Soloist and waits for a Spotify app to choose it.
+- **Its guide** (`client/soloistguide.go`, #1630) is a dialog over any
+  page, of four steps made of the settings rows' parts: the key's field, the
+  install, the pairing, whose one wait (`shell.soloistPair`) it shares with
+  the Spotify account row, and the Lossless step, which reads the quality of
+  what plays. Each step is done as `SoloistStatus` tells, so the guide has
+  nothing of its own to keep. No event marks a sign-in Spotify refuses:
+  Soloist ends, and the wait fails.
 - **A track starts** with `set_volume` at the player's volume, on the
   settings' curve, then `play` with its URI, and counts as started once
   Soloist tells it plays it, or its copy for the listener's country, and

@@ -12187,6 +12187,28 @@ func (msgs Messages) CastRendererModel() string {
 	return Catalog.Format(msgs.locale, "castRendererModel", nil)
 }
 
+// CastSheetTrack says "a track of a cue sheet doesn't play on cast devices"
+// in the language the app shows.
+//
+// Why a track couldn't play: {error} of playerCouldntPlay, and a step of a
+// failure's details. The track is one of an album on this computer or phone
+// that's kept as one audio file, whose tracks a cue sheet, a .cue file,
+// lists, and MixMusic casts to a device.
+func CastSheetTrack() string {
+	return Catalog.Say("castSheetTrack", nil)
+}
+
+// CastSheetTrack says "a track of a cue sheet doesn't play on cast devices"
+// in the language of msgs.
+//
+// Why a track couldn't play: {error} of playerCouldntPlay, and a step of a
+// failure's details. The track is one of an album on this computer or phone
+// that's kept as one audio file, whose tracks a cue sheet, a .cue file,
+// lists, and MixMusic casts to a device.
+func (msgs Messages) CastSheetTrack() string {
+	return Catalog.Format(msgs.locale, "castSheetTrack", nil)
+}
+
 // CastSpeedRefused says "{device} turned down {speed}, and plays on at the speed it had"
 // in the language the app shows.
 //
@@ -16189,6 +16211,54 @@ func ComputerSettingsRescanLabel() string {
 // in the language of msgs.
 func (msgs Messages) ComputerSettingsRescanLabel() string {
 	return Catalog.Format(msgs.locale, "computerSettingsRescanLabel", nil)
+}
+
+// ComputerSettingsSheetsBroken says "{count, plural, one {# cue sheet skipped, which is broken or doesn't fit its audio file} other {# cue sheets skipped,…"
+// in the language the app shows.
+//
+// Settings › Playback › Music on this computer, in the line of a music
+// folder after its count of tracks and a dot, as "120 tracks · 1 cue sheet
+// skipped, ...", with no full stop: MixMusic couldn't use cue sheets in it.
+// A cue sheet is the .cue file, or the tag, that lists the tracks of an
+// album kept as one audio file, with the time each starts; without it the
+// album shows as one track.
+func ComputerSettingsSheetsBroken(count int) string {
+	return Catalog.Say("computerSettingsSheetsBroken", map[string]any{"count": count})
+}
+
+// ComputerSettingsSheetsBroken says "{count, plural, one {# cue sheet skipped, which is broken or doesn't fit its audio file} other {# cue sheets skipped,…"
+// in the language of msgs.
+//
+// Settings › Playback › Music on this computer, in the line of a music
+// folder after its count of tracks and a dot, as "120 tracks · 1 cue sheet
+// skipped, ...", with no full stop: MixMusic couldn't use cue sheets in it.
+// A cue sheet is the .cue file, or the tag, that lists the tracks of an
+// album kept as one audio file, with the time each starts; without it the
+// album shows as one track.
+func (msgs Messages) ComputerSettingsSheetsBroken(count int) string {
+	return Catalog.Format(msgs.locale, "computerSettingsSheetsBroken", map[string]any{"count": count})
+}
+
+// ComputerSettingsSheetsNoFile says "{count, plural, one {# cue sheet skipped, whose audio file isn't there} other {# cue sheets skipped, whose audio file…"
+// in the language the app shows.
+//
+// Settings › Playback › Music on this computer, in the line of a music
+// folder after its count of tracks and a dot, with no full stop, as
+// computerSettingsSheetsBroken: cue sheets in it name an audio file that
+// isn't in their folder.
+func ComputerSettingsSheetsNoFile(count int) string {
+	return Catalog.Say("computerSettingsSheetsNoFile", map[string]any{"count": count})
+}
+
+// ComputerSettingsSheetsNoFile says "{count, plural, one {# cue sheet skipped, whose audio file isn't there} other {# cue sheets skipped, whose audio file…"
+// in the language of msgs.
+//
+// Settings › Playback › Music on this computer, in the line of a music
+// folder after its count of tracks and a dot, with no full stop, as
+// computerSettingsSheetsBroken: cue sheets in it name an audio file that
+// isn't in their folder.
+func (msgs Messages) ComputerSettingsSheetsNoFile(count int) string {
+	return Catalog.Format(msgs.locale, "computerSettingsSheetsNoFile", map[string]any{"count": count})
 }
 
 // ComputerSettingsTracks says "{count, plural, one {# track} other {# tracks}}"

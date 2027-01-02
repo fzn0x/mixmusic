@@ -16,7 +16,7 @@ import (
 // seeks, reads and decodes its track: it never panics, fails only with
 // the deck's words, and makes finite frames, as many as it says.
 func FuzzFileTrack(f *testing.F) {
-	for _, path := range []string{alacStereo, alacWide, adtsClicks, adtsMono22} {
+	for _, path := range []string{alacStereo, alacWide, adtsClicks, adtsMono22, apeStereo, apeInsane} {
 		b, err := os.ReadFile(path)
 		if err != nil {
 			f.Fatal(err)

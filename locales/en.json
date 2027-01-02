@@ -19259,7 +19259,7 @@
   "@serverErrorNoKeys": {
     "description": "Why testing or signing in to a Subsonic server with an API key failed, as a toast."
   },
-  "serverErrorNotServer": "{host} isn't a Subsonic or Jellyfin server",
+  "serverErrorNotServer": "{host} isn't a Subsonic, Jellyfin or Plex server",
   "@serverErrorNotServer": {
     "description": "Why testing or signing in to a music server failed, as a toast: the address answers, but not as a music server. {host} is its address, as music.example.com.",
     "placeholders": {
@@ -19283,6 +19283,74 @@
   "@serverErrorPlain": {
     "description": "Why testing or signing in to a music server, or adding a network folder of music, failed, as a toast: an address of plain http outside the local network. It is also why a network folder of music, a WebDAV or Nextcloud folder, can't be read, when its address of plain http leads outside the local network: in Settings › Playback › Music on this computer, as {problem} of computerSettingsProblem, its first letter capitalised, and as the line of a track of it in the queue, greyed, and why it doesn't play, as a toast."
   },
+  "serverErrorPlexAddress": "{host} is a Plex server, which signs in with Plex by a code, not a password",
+  "@serverErrorPlexAddress": {
+    "description": "Why testing or signing in to a music server with a password failed, as a toast: the address typed is a Plex server's, which signs in by a code at plex.tv/link instead. {host} is the server's address.",
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "192.168.1.10:32400"
+      }
+    }
+  },
+  "serverErrorPlexExpired": "the code ran out before it was typed: sign in with Plex again",
+  "@serverErrorPlexExpired": {
+    "description": "Why signing in with Plex failed, as a toast: the code shown to type at plex.tv/link ran out, as Plex's codes do within minutes."
+  },
+  "serverErrorPlexNoMusic": "{name} has no music library",
+  "@serverErrorPlexNoMusic": {
+    "description": "Why signing in to a Plex server failed, or its music didn't show, as a toast. {name} is the server's name, as its owner named it.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Living room"
+      }
+    }
+  },
+  "serverErrorPlexNoServer": "your Plex account reaches no Plex server",
+  "@serverErrorPlexNoServer": {
+    "description": "Why signing in with Plex failed, as a toast: the Plex account signed in owns no server and has none shared with it."
+  },
+  "serverErrorPlexNotYours": "{host} isn't a server your Plex account reaches",
+  "@serverErrorPlexNotYours": {
+    "description": "Why signing in with Plex failed, as a toast: the address typed is a Plex server's, but not one the account owns or has shared with it. {host} is its address.",
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "192.168.1.10:32400"
+      }
+    }
+  },
+  "serverErrorPlexSignedOut": "{name} no longer takes your Plex sign-in: sign in with Plex again",
+  "@serverErrorPlexSignedOut": {
+    "description": "Why a Plex server's music didn't load, as a toast: the server refused the sign-in kept, as once it's no longer shared with the account, or the account signed MixMusic out. {name} is the server's name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Living room"
+      }
+    }
+  },
+  "serverErrorPlexStream": "{name} refused to stream this song: it may have no bandwidth left for it",
+  "@serverErrorPlexStream": {
+    "description": "Why a song of a Plex server didn't play, as a toast: the server refused the stream, as Plex servers do when the bandwidth their owner allows is used up. {name} is the server's name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Living room"
+      }
+    }
+  },
+  "serverErrorPlexUnreachable": "no address of {name} answers: check that the server runs",
+  "@serverErrorPlexUnreachable": {
+    "description": "Why signing in with Plex failed, as a toast: Plex listed the server's addresses, and none answered. {name} is the server's name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Living room"
+      }
+    }
+  },
   "serverErrorRefused": "{name} refused it: {why}",
   "@serverErrorRefused": {
     "description": "Why a call of the user's music server failed, as a toast. {name} is the server's name, as Navidrome; {why} is the server's own words, in English.",
@@ -19300,7 +19368,7 @@
   "@serverErrorUser": {
     "description": "Why signing in to a Jellyfin server failed, as a toast: the user name is empty."
   },
-  "serverSettingsAbout": "Play the music of your own server: Navidrome or another Subsonic server, or Jellyfin. MixMusic talks to its address alone, and keeps your password {where}.",
+  "serverSettingsAbout": "Play the music of your own server: Navidrome or another Subsonic server, Jellyfin, or Plex. MixMusic talks to its address alone, and to plex.tv as you sign in with Plex, and keeps your password or Plex's token {where}.",
   "@serverSettingsAbout": {
     "description": "Settings › Accounts › Music server, above the sign-in form.",
     "placeholders": {
@@ -19353,6 +19421,22 @@
   "serverSettingsPlain": "Plain http works only on your local network, and your password travels to the server unencrypted: anyone on the network can read it.",
   "@serverSettingsPlain": {
     "description": "A warning in Settings › Accounts › Music server, for an address of plain http."
+  },
+  "serverSettingsPlex": "sign in with Plex",
+  "@serverSettingsPlex": {
+    "description": "A button in Settings › Accounts › Music server, beside the buttons sign in and test (serverSettingsSignIn, serverSettingsTest), in their case: signs in to a Plex account by a code typed at plex.tv/link, then to its server. Plex is a name: keep it."
+  },
+  "serverSettingsPlexCode": "On a device signed in to Plex, open plex.tv/link and type this code.",
+  "@serverSettingsPlexCode": {
+    "description": "The text of the dialog, titled Plex, that shows the code of signing in with Plex, above the code. Keep plex.tv/link as it is."
+  },
+  "serverSettingsPlexPick": "Your Plex server",
+  "@serverSettingsPlexPick": {
+    "description": "A setting's title, in Settings › Accounts › Music server, once signing in with Plex found several servers: a list of them to choose from."
+  },
+  "serverSettingsPlexPickHint": "Your Plex account reaches more than one server: choose the one to play.",
+  "@serverSettingsPlexPickHint": {
+    "description": "The description under serverSettingsPlexPick."
   },
   "serverSettingsQuality": "Server quality",
   "@serverSettingsQuality": {

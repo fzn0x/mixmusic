@@ -128,7 +128,7 @@
   "Exclusive mode": "Yanayin keɓewa",
   "MixMusic takes your DAC to itself and plays each track at its own sample rate, with nothing mixed in or converted, so the music reaches it bit for bit.": "MixMusic yana karɓar DAC ɗinka shi kaɗai kuma yana kunna kowace waƙa a sample rate ɗinta na asali, ba tare da haɗa ko sauya komai ba, don haka kiɗan yana isa gare shi bit da bit.",
   "Your music server": "Sabar waƙoƙinka",
-  "The music of your own Navidrome, another Subsonic server or Jellyfin, in the same search and queue as Spotify and YouTube Music. Your likes and plays reach the server too.": "Kiɗan da ke Navidrome ɗinka, wata sabar Subsonic ko Jellyfin, a bincike da jerin gaba ɗaya da Spotify da YouTube Music. Waƙoƙin da kake so da waɗanda ka kunna suna isa sabar ma.",
+  "The music of your own Navidrome, another Subsonic server, Jellyfin or Plex, in the same search and queue as Spotify and YouTube Music. Your likes and plays reach the server too.": "Kiɗan da ke Navidrome ɗinka, wata sabar Subsonic, Jellyfin ko Plex, a bincike da jerin gaba ɗaya da Spotify da YouTube Music. Waƙoƙin da kake so da waɗanda ka kunna suna isa sabar ma.",
   "Automix": "Haɗawa ta atomatik",
   "Each song blends into the next on the beat, as a DJ would: the next one starts at the tempo of the one that ends, where it can, the bass changes hands on a beat, and a countdown shows how many beats are left.": "Kowace waƙa tana shiga ta gaba a kan bugu, kamar yadda DJ yake yi: ta gaba tana farawa da saurin waƙar da take ƙarewa, inda hakan zai yiwu, bass yana canja hannu a kan bugu, kuma ƙidaya zuwa ƙasa tana nuna bugu nawa suka rage.",
   "Remote control": "Sarrafa daga nesa",

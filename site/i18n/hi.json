@@ -128,7 +128,7 @@
   "Exclusive mode": "एक्सक्लूसिव मोड",
   "MixMusic takes your DAC to itself and plays each track at its own sample rate, with nothing mixed in or converted, so the music reaches it bit for bit.": "MixMusic आपके DAC को सिर्फ़ अपने लिए लेता है और हर गाने को उसके अपने सैंपल रेट पर चलाता है, बिना कुछ मिलाए या बदले, इसलिए संगीत उस तक बिट-दर-बिट पहुँचता है।",
   "Your music server": "आपका म्यूज़िक सर्वर",
-  "The music of your own Navidrome, another Subsonic server or Jellyfin, in the same search and queue as Spotify and YouTube Music. Your likes and plays reach the server too.": "आपके अपने Navidrome, किसी दूसरे Subsonic सर्वर या Jellyfin का संगीत, उसी सर्च और क्यू में जिसमें Spotify और YouTube Music हैं। आपकी पसंद और आपके चलाए गाने सर्वर तक भी पहुँचते हैं।",
+  "The music of your own Navidrome, another Subsonic server, Jellyfin or Plex, in the same search and queue as Spotify and YouTube Music. Your likes and plays reach the server too.": "आपके अपने Navidrome, किसी दूसरे Subsonic सर्वर, Jellyfin या Plex का संगीत, उसी सर्च और क्यू में जिसमें Spotify और YouTube Music हैं। आपकी पसंद और आपके चलाए गाने सर्वर तक भी पहुँचते हैं।",
   "Automix": "ऑटोमिक्स",
   "Each song blends into the next on the beat, as a DJ would: the next one starts at the tempo of the one that ends, where it can, the bass changes hands on a beat, and a countdown shows how many beats are left.": "हर गाना बीट पर अगले में घुल जाता है, जैसे कोई DJ करता है: जहाँ हो सके, अगला गाना ख़त्म हो रहे गाने के टेम्पो पर शुरू होता है, बेस एक बीट पर हाथ बदलता है, और उलटी गिनती दिखाती है कि कितनी बीट बाकी हैं।",
   "Remote control": "रिमोट कंट्रोल",

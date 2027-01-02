@@ -128,7 +128,7 @@
   "Exclusive mode": "独占模式",
   "MixMusic takes your DAC to itself and plays each track at its own sample rate, with nothing mixed in or converted, so the music reaches it bit for bit.": "MixMusic 独自占用你的 DAC，按每首歌自己的采样率播放，不混入其他声音，也不做转换，让音乐逐比特地送达 DAC。",
   "Your music server": "你的音乐服务器",
-  "The music of your own Navidrome, another Subsonic server or Jellyfin, in the same search and queue as Spotify and YouTube Music. Your likes and plays reach the server too.": "你自己的 Navidrome、其他 Subsonic 服务器或 Jellyfin 上的音乐，与 Spotify 和 YouTube Music 共用同一个搜索和播放队列。你喜欢的歌曲和播放记录也会同步到服务器。",
+  "The music of your own Navidrome, another Subsonic server, Jellyfin or Plex, in the same search and queue as Spotify and YouTube Music. Your likes and plays reach the server too.": "你自己的 Navidrome、其他 Subsonic 服务器、Jellyfin 或 Plex 上的音乐，与 Spotify 和 YouTube Music 共用同一个搜索和播放队列。你喜欢的歌曲和播放记录也会同步到服务器。",
   "Automix": "自动混音",
   "Each song blends into the next on the beat, as a DJ would: the next one starts at the tempo of the one that ends, where it can, the bass changes hands on a beat, and a countdown shows how many beats are left.": "像 DJ 一样，让每首歌踩着节拍融入下一首：条件允许时，下一首会以上一首的速度开始，低音在某一拍上交接，倒计时会显示还剩几拍。",
   "Remote control": "远程控制",

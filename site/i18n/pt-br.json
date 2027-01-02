@@ -128,7 +128,7 @@
   "Exclusive mode": "Modo exclusivo",
   "MixMusic takes your DAC to itself and plays each track at its own sample rate, with nothing mixed in or converted, so the music reaches it bit for bit.": "O MixMusic fica com o DAC só para ele e toca cada faixa na taxa de amostragem original, sem misturar nem converter nada, para que a música chegue ao DAC bit a bit.",
   "Your music server": "Seu servidor de música",
-  "The music of your own Navidrome, another Subsonic server or Jellyfin, in the same search and queue as Spotify and YouTube Music. Your likes and plays reach the server too.": "A música do seu próprio Navidrome, de outro servidor Subsonic ou do Jellyfin, na mesma busca e na mesma fila do Spotify e do YouTube Music. O que você curte e ouve também chega ao servidor.",
+  "The music of your own Navidrome, another Subsonic server, Jellyfin or Plex, in the same search and queue as Spotify and YouTube Music. Your likes and plays reach the server too.": "A música do seu próprio Navidrome, de outro servidor Subsonic, do Jellyfin ou do Plex, na mesma busca e na mesma fila do Spotify e do YouTube Music. O que você curte e ouve também chega ao servidor.",
   "Automix": "Automix",
   "Each song blends into the next on the beat, as a DJ would: the next one starts at the tempo of the one that ends, where it can, the bass changes hands on a beat, and a countdown shows how many beats are left.": "Cada música se mistura à próxima no ritmo da batida, como um DJ faria: a próxima começa no andamento da que termina, quando dá, o grave passa de uma para a outra em uma batida, e uma contagem regressiva mostra quantas batidas faltam.",
   "Remote control": "Controle remoto",

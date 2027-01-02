@@ -464,6 +464,8 @@ type shell struct {
 	// iPhone or an iPad, its own as it waits for the user on Discord's
 	// page (#1151): nil while none is.
 	discordLink context.CancelFunc
+	// plex is the sign-in with Plex under way (settings_plex.go).
+	plex plexSignIn
 	// librefm is the Libre.fm form's choices.
 	librefm librefmForm
 	// youtubeCookies and spotifyCookies are the sign-ins with a browser's

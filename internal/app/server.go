@@ -1,9 +1,10 @@
 package app
 
 // The user's own music server (#641): Navidrome or another Subsonic
-// server, or Jellyfin, a source of its own beside the services, reached
-// through its API at the address the user gives, with a sign-in of its
-// own, which the system's credential store keeps.
+// server, Jellyfin, or Plex (#1925, serverplex.go), a source of its own
+// beside the services, reached through its API at the address the user
+// gives, or Plex lists, with a sign-in of its own, which the system's
+// credential store keeps.
 
 import (
 	"context"
@@ -24,6 +25,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/jellyfin"
 	"github.com/fzn0x/mixmusic/internal/listenbrainz"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/plex"
 	"github.com/fzn0x/mixmusic/internal/scrobble"
 	"github.com/fzn0x/mixmusic/internal/sources"
 	"github.com/fzn0x/mixmusic/internal/subsonic"
@@ -51,6 +53,8 @@ const (
 	ServerSubsonic ServerKind = "subsonic"
 	// ServerJellyfin is Jellyfin.
 	ServerJellyfin ServerKind = "jellyfin"
+	// ServerPlex is a Plex Media Server.
+	ServerPlex ServerKind = "plex"
 )
 
 // serverCredentials sign in to the user's music server.
@@ -60,7 +64,8 @@ type serverCredentials struct {
 	User   string     `json:"user,omitempty"`
 	// Password or APIKey sign in to a Subsonic server; Token and UserID
 	// are Jellyfin's, which its sign-in gives, and DeviceID the ID this
-	// copy of MixMusic signed in with there.
+	// copy of MixMusic signed in with there. Plex's Token is the server's,
+	// which plex.tv lists, and its DeviceID the install's client ID.
 	Password string `json:"password,omitempty"`
 	APIKey   string `json:"apiKey,omitempty"`
 	Token    string `json:"token,omitempty"`
@@ -68,6 +73,13 @@ type serverCredentials struct {
 	DeviceID string `json:"deviceId,omitempty"`
 	// Name names the server, as it tells it: "Navidrome".
 	Name string `json:"name,omitempty"`
+	// MachineID and Owned are a Plex server's as plex.tv listed it: its
+	// ID, and whether the user owns it. Its addresses, which its client
+	// reaches again when the one kept stops answering, are kept beside,
+	// in plexAddressesFile: the credential store keeps little.
+	MachineID   string            `json:"machineId,omitempty"`
+	Owned       bool              `json:"owned,omitempty"`
+	Connections []plex.Connection `json:"-"`
 }
 
 // host is the host of the server, as the windows name it.
@@ -79,8 +91,12 @@ func (c serverCredentials) host() string {
 }
 
 // identity tells the server and the user apart from others, for the names
-// the offline cache keeps their tracks by.
+// the offline cache keeps their tracks by: a Plex server by its ID, not by
+// the address it's reached at, which changes.
 func (c serverCredentials) identity() string {
+	if c.Kind == ServerPlex && c.MachineID != "" {
+		return "plex\x00" + c.MachineID + "\x00" + c.User
+	}
 	return c.Server + "\x00" + c.User + "\x00" + c.UserID
 }
 
@@ -113,6 +129,11 @@ type serverState struct {
 	// version counts the sign-ins and sign-outs, which change the names
 	// the offline cache keeps the server's tracks by (SourcesVersion).
 	version atomic.Uint64
+	// plex is a sign-in to Plex under way (serverplex.go).
+	plex plexState
+	// saving holds a change of the sign-in kept whole: a sign-in, a
+	// sign-out, a Plex server's new address.
+	saving sync.Mutex
 }
 
 // serverConn is the connection to the user's music server: its client,
@@ -221,17 +242,32 @@ func (a *App) serverClients() (api, streams *http.Client) {
 	defer a.mu.Unlock()
 	if a.server.api == nil {
 		t := http.DefaultTransport.(*http.Transport).Clone()
-		a.server.api = &http.Client{Timeout: serverTimeout, Transport: t}
-		a.server.streams = &http.Client{Transport: t}
+		a.server.api = &http.Client{Timeout: serverTimeout, Transport: t, CheckRedirect: keepTokens}
+		a.server.streams = &http.Client{Transport: t, CheckRedirect: keepTokens}
 	}
 	return a.server.api, a.server.streams
+}
+
+// keepTokens follows a redirect as Go does, but without Plex's token to
+// another host, as a proxy's sign-in page: Go drops Authorization alone.
+func keepTokens(req *http.Request, via []*http.Request) error {
+	if len(via) >= 10 {
+		return errors.New("stopped after 10 redirects")
+	}
+	if req.URL.Host != via[0].URL.Host {
+		req.Header.Del("X-Plex-Token")
+	}
+	return nil
 }
 
 // serverClient is the client of the server c signs in to.
 func (a *App) serverClient(c serverCredentials) musicServer {
 	api, _ := a.serverClients()
-	if c.Kind == ServerJellyfin {
+	switch c.Kind {
+	case ServerJellyfin:
 		return a.jellyfinClient(c, api)
+	case ServerPlex:
+		return a.plexClient(c, api)
 	}
 	return subsonic.New(subsonic.Credentials{Server: c.Server, User: c.User, Password: c.Password, APIKey: c.APIKey}, api)
 }
@@ -335,7 +371,12 @@ func (a *App) jellyfinCheck(ctx context.Context, server, user, password string) 
 	info, err := client.PublicInfo(ctx)
 	if errors.Is(err, jellyfin.ErrNotServer) {
 		host := c.host()
-		return serverCredentials{}, ServerCheck{}, wordedLater(host+" isn't a Subsonic or Jellyfin server",
+		// A Plex server signs in by a code, not a password.
+		if _, perr := a.plexClient(serverCredentials{Server: server}, api).Info(ctx); perr == nil {
+			return serverCredentials{}, ServerCheck{}, wordedLater(host+" is a Plex server, which signs in with Plex by a code, not a password",
+				func() string { return locales.ServerErrorPlexAddress(host) }, err)
+		}
+		return serverCredentials{}, ServerCheck{}, wordedLater(host+" isn't a Subsonic, Jellyfin or Plex server",
 			func() string { return locales.ServerErrorNotServer(host) }, err)
 	}
 	if err != nil {
@@ -375,6 +416,11 @@ func (a *App) serverWords(c serverCredentials, err error) error {
 		name = host
 	}
 	var se *subsonic.Error
+	if c.Kind == ServerPlex {
+		if werr := a.plexWords(name, err); werr != nil {
+			return werr
+		}
+	}
 	switch {
 	case unreachable(err):
 		return wordedLater(host+" doesn't answer", func() string { return locales.ServerErrorNoAnswer(host) }, err)
@@ -427,6 +473,8 @@ func (s *Accounts) ServerLogin(ctx context.Context, address, user, secret string
 // ServerLogout signs out of the user's music server: the sign-in leaves
 // the credential store, and the plays waiting for it go.
 func (s *Accounts) ServerLogout(ctx context.Context) (AccountsStatus, error) {
+	s.a.server.saving.Lock()
+	defer s.a.server.saving.Unlock()
 	s.a.mu.Lock()
 	c := s.a.server.conn
 	s.a.server.conn = nil
@@ -440,8 +488,10 @@ func (s *Accounts) ServerLogout(ctx context.Context) (AccountsStatus, error) {
 		}
 	}
 	err := s.a.server.store.Clear()
-	if rmErr := os.Remove(filepath.Join(s.a.opts.DataDir, serverQueueFile)); rmErr != nil && !errors.Is(rmErr, os.ErrNotExist) {
-		err = errors.Join(err, rmErr)
+	for _, f := range []string{serverQueueFile, plexAddressesFile} {
+		if rmErr := os.Remove(filepath.Join(s.a.opts.DataDir, f)); rmErr != nil && !errors.Is(rmErr, os.ErrNotExist) {
+			err = errors.Join(err, rmErr)
+		}
 	}
 	notify()
 	return s.a.accountsStatus(ctx), err
@@ -469,7 +519,7 @@ func (p serverPlays) Scrobble(ctx context.Context, _ string, plays []scrobble.Pl
 		}
 	}
 	err := p.src.Played(ctx, mine)
-	if err != nil && !unreachable(err) && !subsonic.Refused(err) && !errors.Is(err, jellyfin.ErrRefused) {
+	if err != nil && !unreachable(err) && !subsonic.Refused(err) && !errors.Is(err, jellyfin.ErrRefused) && !errors.Is(err, plex.ErrRefused) {
 		// The server's answer, as a song it no longer holds: they go.
 		return refusedPlays{err}
 	}

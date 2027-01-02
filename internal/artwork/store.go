@@ -118,12 +118,26 @@ type hostLog struct {
 	since   time.Time
 }
 
+// keepTokens follows a redirect as Go does, but without a Plex server's
+// token to another host, as a proxy's sign-in page: Go drops Authorization
+// alone, and a cover of the user's music server carries the token
+// (internal/app's keepTokens, of its clients).
+func keepTokens(req *http.Request, via []*http.Request) error {
+	if len(via) >= 10 {
+		return errors.New("stopped after 10 redirects")
+	}
+	if req.URL.Host != via[0].URL.Host {
+		req.Header.Del("X-Plex-Token")
+	}
+	return nil
+}
+
 // NewStore returns a store of artwork in dir, of limit bytes.
 func NewStore(dir string, limit int64) *Store {
 	t := http.DefaultTransport.(*http.Transport).Clone()
 	t.HTTP2 = &http.HTTP2Config{SendPingTimeout: pingAfter, PingTimeout: pingAfter}
 	s := &Store{
-		HTTP:    &http.Client{Timeout: fetchTimeout, Transport: t},
+		HTTP:    &http.Client{Timeout: fetchTimeout, Transport: t, CheckRedirect: keepTokens},
 		dir:     dir,
 		limit:   limit,
 		slots:   make(chan struct{}, downloads),

@@ -38,6 +38,7 @@ func (a *App) watchNetwork() {
 	a.localScans.offline.Store(!st.Online)
 	mygo.Network.OnChanged(func(st mygo.NetworkStatus) {
 		a.online.Kick()
+		a.plexNetworkChanged()
 		a.setMetered(st.Metered)
 		a.localScans.offline.Store(!st.Online)
 		// The windows tell once the network went.
@@ -56,6 +57,8 @@ func (a *App) resumed() {
 		t.CloseIdleConnections()
 	}
 	a.proxy.HTTP.CloseIdleConnections()
+	// The computer may have woken on another network (serverplex.go).
+	a.plexNetworkChanged()
 	a.online.Kick()
 	if p := a.goPlayer.Load(); p != nil {
 		p.Woke()

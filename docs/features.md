@@ -280,9 +280,10 @@ Music files from your own folders, played like any other track.
 
 ## Your music server
 
-The music of your own Navidrome, other Subsonic server or Jellyfin, beside the services.
+The music of your own Navidrome, other Subsonic server, Jellyfin or Plex, beside the services.
 
 - **[Sign in to your server](music-server.md#sign-in).** Signs in to Navidrome or another Subsonic server, with a password or an API key, or to Jellyfin, at its address on your network or over https, with Test to check it first. *Settings › Accounts › Music server* · since 0.5.14
+- **[Sign in with Plex](music-server.md#with-plex).** Signs in to your Plex account by a code you type at plex.tv/link, with no password through MixMusic, then to its server, one you pick of several, or the one at the address you typed, and plays its music libraries. *Settings › Accounts › Music server* · since 0.5.19
 - **[Your server's library](music-server.md#your-servers-library).** Shows its playlists, albums, artists, shelves and the songs you starred, with Shuffle all. *Library › Music server* · since 0.5.14
 - **[Search your server](music-server.md#search).** The search finds your server's songs, albums and artists in a section of their own. *Search* · since 0.5.14
 - **[Play from your server](music-server.md#playing).** Plays its tracks in MixMusic's engine, the files as the server keeps them or a smaller transcode, and keeps them in the offline cache. *Settings › Accounts › Music server* · since 0.5.14
@@ -399,7 +400,7 @@ Playing on a Chromecast, a smart TV or another receiver.
 - **[Cast covers and controls](casting.md#what-stays-in-mixmusic).** Shows the cover, title and artist on the device's screen, and acts on it with play, pause, seek, skip and volume. *Player bar* · since 0.5.9
 - **[Cast Spotify tracks](casting.md#what-plays-on-the-device).** Casts Spotify tracks as their recording on YouTube Music, when Spotify tracks play that way. *Player bar* · since 0.5.9
 - **[Cast songs on this computer](casting.md#what-plays-on-the-device).** Casts the music files of your folders to Google Cast devices, with their cover, and says why a file can't play there. *Player bar* · since 0.5.12
-- **[Cast your music server](casting.md#what-plays-on-the-device).** Casts the songs of Navidrome, another Subsonic server or Jellyfin, with their cover, as an MP3 where the device can't play the file. The device never learns your server's address or your sign-in. *Player bar* · since 0.5.17
+- **[Cast your music server](casting.md#what-plays-on-the-device).** Casts the songs of Navidrome, another Subsonic server, Jellyfin or Plex, with their cover, as an MP3 where the device can't play the file. The device never learns your server's address or your sign-in. *Player bar* · since 0.5.17
 - **[Speaker groups](casting.md#cast-what-plays).** Shows a group of Google Cast speakers as one device that plays together. *Player bar, Mini player* · since 0.5.12
 - **[Cast from a phone or a tablet](casting.md#cast-what-plays).** Moves what plays to a Google Cast device, a DLNA renderer or an FCast receiver, and the lock screen's controls steer it. iPhone and iPad find no DLNA renderers. *Now playing sheet* · Phones, tablets and TV · since 0.5.15
 - **[Cast to DLNA and UPnP renderers](casting.md#dlna-and-upnp-renderers).** Plays on smart TVs, AV receivers and network speakers without Chromecast, listed by name and model. *Player bar, Mini player* · since 0.5.12

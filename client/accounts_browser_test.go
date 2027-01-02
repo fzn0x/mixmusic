@@ -84,7 +84,8 @@ func TestBrowserSignInNone(t *testing.T) {
 		t.Errorf("no browser shows %q", tt.Texts())
 	}
 	for _, text := range tt.Texts() {
-		if strings.HasPrefix(text, "sign in with ") && text != "sign in with it" {
+		// Plex's sign-in is by a code, not a browser.
+		if strings.HasPrefix(text, "sign in with ") && text != "sign in with it" && text != locales.ServerSettingsPlex() {
 			t.Errorf("no browser offers %q", text)
 		}
 	}

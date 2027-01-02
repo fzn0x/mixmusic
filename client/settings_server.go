@@ -1,7 +1,8 @@
 package main
 
 // Settings › Accounts › Music server (#641): the sign-in to the user's own
-// music server, Navidrome or another Subsonic server, or Jellyfin, between
+// music server, Navidrome or another Subsonic server, Jellyfin, or Plex
+// (settings_plex.go), between
 // YouTube Music's group and Last.fm's (accounts.go), and the quality its
 // tracks stream at.
 
@@ -35,7 +36,7 @@ func (s *shell) serverAccount(sv app.ServerAccount) {
 			return
 		}
 		// The form shows whole, as its buttons need its fields.
-		s.found(locales.MusicServer(), locales.ServerSettingsAbout(secretWhere())+" Navidrome Jellyfin Subsonic", func() {
+		s.found(locales.MusicServer(), locales.ServerSettingsAbout(secretWhere())+" Navidrome Jellyfin Subsonic Plex", func() {
 			k := &s.lk
 			ui.Text(locales.ServerSettingsAbout(secretWhere())).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Padding(12, 0), style.MaxWidth(720))
 			addr, user, password := s.listenbrainzDraft(serverAddressKey), s.listenbrainzDraft(serverUserKey), s.listenbrainzDraft(serverPasswordKey)
@@ -59,7 +60,9 @@ func (s *shell) serverAccount(sv app.ServerAccount) {
 			case "server":
 				signIn = locales.ServerSettingsSigningIn()
 			}
-			ui.Row().Style(style.Gap(8), style.Padding(12, 0)).Children(func() {
+			// The row wraps, as three buttons outgrow a phone's width in
+			// some languages.
+			ui.Row().Style(style.Gap(8), style.Wrap(true), style.Padding(12, 0)).Children(func() {
 				s.button("server-in", signIn, true).Disabled(func() bool {
 					return busy || strings.TrimSpace(addr.text.Get()) == "" || password.text.Get() == ""
 				}).OnClick(func() {
@@ -75,6 +78,19 @@ func (s *shell) serverAccount(sv app.ServerAccount) {
 						return err
 					})
 				})
+				// Plex signs in by a code, with the address or none. The
+				// button stays enabled while its sign-in runs, so that the
+				// focus comes back to it as its dialog closes: a press
+				// meanwhile does nothing.
+				plexIn := s.button("server-plex", locales.ServerSettingsPlex(), false).OnClick(func() {
+					if !strings.HasPrefix(s.signingIn, "server") {
+						s.startPlex(strings.TrimSpace(addr.text.Peek()))
+					}
+				})
+				if s.plex.refocus {
+					s.plex.refocus = false
+					s.focusOn(plexIn)
+				}
 				s.button("server-test", test, false).Disabled(func() bool { return busy || strings.TrimSpace(addr.text.Get()) == "" }).OnClick(func() {
 					a, u, p := strings.TrimSpace(addr.text.Peek()), strings.TrimSpace(user.text.Peek()), password.text.Peek()
 					s.account("server-test", "", func(ctx context.Context) error {
@@ -89,6 +105,7 @@ func (s *shell) serverAccount(sv app.ServerAccount) {
 				})
 			})
 		})
+		s.plexPicker()
 	})
 }
 
@@ -103,7 +120,7 @@ func (s *shell) serverSignedIn(sv app.ServerAccount) {
 				return err
 			})
 		})
-	}, "sign out", "log out", "navidrome", "jellyfin", "subsonic")
+	}, "sign out", "log out", "navidrome", "jellyfin", "subsonic", "plex")
 	if sv.Plain {
 		s.found("", locales.ServerSettingsPlain(), func() {
 			ui.Text(locales.ServerSettingsPlain()).Style(style.FontSize(s.lk.smallSize()), style.TextColor(s.lk.danger), style.Padding(8, 0), style.MaxWidth(720))

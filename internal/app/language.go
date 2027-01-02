@@ -2,8 +2,9 @@ package app
 
 // What MixMusic says outside its windows' views, which it set once, it
 // says again as the language changes (#775): the tray's menu and tooltip,
-// the taskbar's buttons and the main window's title. The views follow by
-// themselves, as they are built for every frame.
+// the taskbar's buttons, the main window's title and Android's notification
+// of the music (#1921). The views follow by themselves, as they are built for
+// every frame.
 
 import (
 	"runtime"
@@ -32,4 +33,5 @@ func (a *App) languageChanged() {
 		bar.SetTips(taskbarTips())
 	}
 	a.retitle()
+	a.nameControls()
 }

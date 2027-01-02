@@ -14,6 +14,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/nowplaying"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // controls shows what MixMusic's own audio engine plays in the system's
@@ -85,24 +86,8 @@ func (a *App) showControls() {
 	c := &a.controls
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if c.c == nil && !c.tried && c.has() {
-		c.tried = true
-		c.mu.Unlock()
-		open := a.opts.Controls
-		if open == nil {
-			open = func(handle func(nowplaying.Request)) (*nowplaying.Controls, error) {
-				return nowplaying.Open(handle, mygo.RunOnMain)
-			}
-		}
-		ctl, err := open(a.controlsAsked)
-		c.mu.Lock()
-		switch {
-		case err == nil:
-			c.c = ctl
-			c.covers = a.newControlsCovers(a.showControls)
-		case !errors.Is(err, nowplaying.ErrUnsupported):
-			log.Printf("mixmusic: the system's media controls: %v", err)
-		}
+	if c.has() {
+		a.reachControls()
 	}
 	if c.c == nil {
 		return
@@ -114,6 +99,65 @@ func (a *App) showControls() {
 		info.Line, info.Lyrics, info.LineIn = mediaLine(c.sung, info.ID, a.settings.Get().Desktop)
 	}
 	c.c.Show(info)
+}
+
+// reachControls reaches for the system's controls, the first time it is
+// called. The lock of a.controls is held, and let go meanwhile.
+func (a *App) reachControls() {
+	c := &a.controls
+	if c.c != nil || c.tried {
+		return
+	}
+	c.tried = true
+	c.mu.Unlock()
+	open := a.opts.Controls
+	if open == nil {
+		open = func(handle func(nowplaying.Request)) (*nowplaying.Controls, error) {
+			return nowplaying.Open(handle, mygo.RunOnMain)
+		}
+	}
+	ctl, err := open(a.controlsAsked)
+	c.mu.Lock()
+	switch {
+	case err == nil:
+		c.c = ctl
+		c.c.SetWords(controlsWords())
+		c.covers = a.newControlsCovers(a.showControls)
+	case !errors.Is(err, nowplaying.ErrUnsupported):
+		log.Printf("mixmusic: the system's media controls: %v", err)
+	}
+}
+
+// controlsSpeak is set where the system's controls say words of MixMusic's
+// own beside what plays: Android's, in the notification of the music and in
+// its settings, which name the notification's channel. Tests set it.
+var controlsSpeak = runtime.GOOS == "android"
+
+// controlsWords are the words of the system's controls, in the app's
+// language.
+func controlsWords() nowplaying.Words {
+	return nowplaying.Words{
+		Channel:  locales.NotificationChannelPlayback(),
+		Previous: locales.PlayerPrevious(),
+		Play:     locales.PlayerPlay(),
+		Pause:    locales.PlayerPause(),
+		Next:     locales.PlayerNext(),
+	}
+}
+
+// nameControls has the system's controls say their words in the app's
+// language, as it changes. It reaches for them even if nothing has played:
+// Android keeps the channel MixMusic made the last time it ran, and its name.
+func (a *App) nameControls() {
+	c := &a.controls
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if controlsSpeak {
+		a.reachControls()
+	}
+	if c.c != nil {
+		c.c.SetWords(controlsWords())
+	}
 }
 
 // take takes what the player plays, reported at at. c.mu is held.

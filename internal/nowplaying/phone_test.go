@@ -19,6 +19,15 @@ type fakeSession struct {
 	clears  int
 	closed  bool
 	stopped bool // the subscription closed
+	// words are those it was told, and said how many of them by each Show.
+	words []Words
+	said  []int
+}
+
+func (f *fakeSession) SetWords(w Words) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.words = append(f.words, w)
 }
 
 func (f *fakeSession) Listen(ask func(phoneaudio.Command, time.Duration)) io.Closer {
@@ -38,6 +47,7 @@ func (f *fakeSession) Show(info phoneaudio.NowPlaying) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.shown = append(f.shown, info)
+	f.said = append(f.said, len(f.words))
 	return nil
 }
 
@@ -221,5 +231,45 @@ func TestPhoneControlsLine(t *testing.T) {
 		if got.Title != want.title || !slices.Equal(got.Artists, want.artists) || got.Line != want.line || got.Album != "Album" || !slices.Equal(got.Cover, cover) {
 			t.Errorf("show %d: %q by %q, the line %q, album %q, cover %v", i, got.Title, got.Artists, got.Line, got.Album, got.Cover)
 		}
+	}
+}
+
+// TestPhoneControlsWords tells the phone the words of its controls before
+// what plays, and again as they change, with something shown or not (#1921).
+func TestPhoneControlsWords(t *testing.T) {
+	f := &fakeSession{}
+	c := OpenPhone(f, func(Request) {})
+	en := Words{Channel: "Playback", Previous: "Previous", Play: "Play", Pause: "Pause", Next: "Next"}
+	id := Words{Channel: "Pemutaran", Previous: "Sebelumnya", Play: "Putar", Pause: "Jeda", Next: "Berikutnya"}
+	until := func(what string, ok func() bool) {
+		t.Helper()
+		for deadline := time.Now().Add(5 * time.Second); time.Now().Before(deadline); time.Sleep(time.Millisecond) {
+			f.mu.Lock()
+			done := ok()
+			f.mu.Unlock()
+			if done {
+				return
+			}
+		}
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		t.Fatalf("%s: told %+v, shown %+v", what, f.words, f.shown)
+	}
+	c.SetWords(en)
+	c.Show(&Info{ID: "a", Title: "Song", Playing: true})
+	until("a song", func() bool { return len(f.shown) == 1 })
+	if !slices.Equal(f.words, []Words{en}) || f.said[0] != 1 {
+		t.Errorf("told %+v, %d of them by the song", f.words, f.said[0])
+	}
+	c.SetWords(id)
+	until("another language", func() bool { return slices.Equal(f.words, []Words{en, id}) })
+	c.SetWords(id) // nothing new
+	c.Show(nil)
+	until("nothing plays", func() bool { return f.clears == 1 })
+	c.SetWords(en)
+	until("a language chosen with nothing shown", func() bool { return slices.Equal(f.words, []Words{en, id, en}) })
+	c.Close()
+	if len(f.shown) != 1 {
+		t.Errorf("shown %d times, want once", len(f.shown))
 	}
 }

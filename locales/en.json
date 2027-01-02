@@ -13829,6 +13829,10 @@
   "notchPanelShowPlays": "Show what plays in MixMusic",
   "notchPanelWindowTitle": "MixMusic around the notch",
   "notchTitle": "Player around the notch",
+  "notificationChannelPlayback": "Playback",
+  "@notificationChannelPlayback": {
+    "description": "The name of the music notification's channel in Android's own settings, Settings › Apps › MixMusic › Notifications, where a switch turns it off: a noun, as the title of a list's row. settingsTabPlayback is the same word as a tab of MixMusic's settings."
+  },
   "notifyDisliked": "Disliked",
   "@notifyDisliked": {
     "description": "The title of a notification, as a track is disliked from outside MixMusic's windows; its body names the track."

@@ -49025,6 +49025,28 @@ func (msgs Messages) NotchTitle() string {
 	return Catalog.Format(msgs.locale, "notchTitle", nil)
 }
 
+// NotificationChannelPlayback says "Playback"
+// in the language the app shows.
+//
+// The name of the music notification's channel in Android's own settings,
+// Settings › Apps › MixMusic › Notifications, where a switch turns it
+// off: a noun, as the title of a list's row. settingsTabPlayback is the
+// same word as a tab of MixMusic's settings.
+func NotificationChannelPlayback() string {
+	return Catalog.Say("notificationChannelPlayback", nil)
+}
+
+// NotificationChannelPlayback says "Playback"
+// in the language of msgs.
+//
+// The name of the music notification's channel in Android's own settings,
+// Settings › Apps › MixMusic › Notifications, where a switch turns it
+// off: a noun, as the title of a list's row. settingsTabPlayback is the
+// same word as a tab of MixMusic's settings.
+func (msgs Messages) NotificationChannelPlayback() string {
+	return Catalog.Format(msgs.locale, "notificationChannelPlayback", nil)
+}
+
 // NotifyDisliked says "Disliked"
 // in the language the app shows.
 //

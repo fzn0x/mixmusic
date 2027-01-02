@@ -978,7 +978,10 @@ passes on what the controls ask, and what the audio session tells:
   has no track, as Spotify's app plays the next, the session is inactive
   and empty: Android keeps what an inactive one showed last. A media
   session's notification needs no `POST_NOTIFICATIONS`, which Android 13
-  exempts it from, so MixMusic asks for none. The line of the lyrics
+  exempts it from, so MixMusic asks for none. Go tells the module the
+  names of the notification's buttons, which Android 12 and older show and
+  TalkBack reads, and of its channel, in the app's language, and again as
+  that changes (`SetWords`, #1921). The line of the lyrics
   being sung goes beside the title and the artist
   (`nowplaying.LineApart`), in `METADATA_KEY_DISPLAY_TITLE`, which
   Android's controls show before the title: scrobblers and Bluetooth read

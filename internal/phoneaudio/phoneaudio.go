@@ -206,8 +206,35 @@ type Session interface {
 	// Clear shows nothing, as when nothing is loaded, and lets the phone
 	// sleep.
 	Clear()
+	// ShowBrowse shows what a car's screen lists of MixMusic: Android
+	// Auto's, which the session's media browser service answers (#1919).
+	// The phone keeps it, so that a car that connects before MixMusic
+	// starts lists the last one shown. iOS lists nothing.
+	ShowBrowse(b Browse) error
+	// ListenItems calls play with the ID of the BrowseItem the car's screen
+	// chose, until the subscription closes.
+	ListenItems(play func(id string)) io.Closer
 	// Close ends the session.
 	Close() error
+}
+
+// Browse is what a car's screen lists of MixMusic: the tracks after the
+// one that plays, and those played last, each list under its name in the
+// app's language.
+type Browse struct {
+	UpNextName string
+	UpNext     []BrowseItem
+	RecentName string
+	Recent     []BrowseItem
+}
+
+// BrowseItem is a track a car's screen lists, which plays once chosen: ID
+// is what ListenItems' play gets then.
+type BrowseItem struct {
+	ID      string
+	Title   string
+	Artists []string
+	Album   string
 }
 
 // Microphone is the phone's microphone, as song recognition hears the room

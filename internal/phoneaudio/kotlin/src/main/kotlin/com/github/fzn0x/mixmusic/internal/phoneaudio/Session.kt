@@ -35,7 +35,6 @@ import dev.mygo.NativeCloser
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
 
 // The media session of Android phones and tablets: a MediaSession, which
 // the notification, the lock screen, Quick Settings, headphones and
@@ -54,16 +53,21 @@ private const val TAG = "MixMusic"
 private const val CHANNEL = "playback"
 private const val NOTIFICATION = 1
 
-/** What the session's controls, and the keys of headphones and cars, may ask. */
+/**
+ * What the session's controls, and the keys of headphones and cars, may
+ * ask: a car's screen also plays an item of its lists (CarScreen.kt).
+ */
 private const val ACTIONS =
     PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or
         PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS or
-        PlaybackState.ACTION_SEEK_TO or PlaybackState.ACTION_STOP
+        PlaybackState.ACTION_SEEK_TO or PlaybackState.ACTION_STOP or
+        PlaybackState.ACTION_SKIP_TO_QUEUE_ITEM or PlaybackState.ACTION_PLAY_FROM_MEDIA_ID
 
 internal class PlaybackSession : Session {
     private val main = Handler(Looper.getMainLooper())
     private val ctx: Context = Native.context
     private val asks = ConcurrentHashMap<Long, (Command, Duration) -> Unit>()
+    private val plays = ConcurrentHashMap<Long, (String) -> Unit>()
     private val nextAsk = AtomicLong()
 
     // The main thread's alone.
@@ -156,15 +160,9 @@ internal class PlaybackSession : Session {
 
     init {
         main.post {
-            val s = MediaSession(ctx, "MixMusic")
-            s.setCallback(object : MediaSession.Callback() {
-                override fun onPlay() = tell(Command.COMMAND_PLAY)
-                override fun onPause() = tell(Command.COMMAND_PAUSE)
-                override fun onSkipToNext() = tell(Command.COMMAND_NEXT)
-                override fun onSkipToPrevious() = tell(Command.COMMAND_PREVIOUS)
-                override fun onStop() = tell(Command.COMMAND_PAUSE)
-                override fun onSeekTo(pos: Long) = tell(Command.COMMAND_SEEK, pos.milliseconds)
-            }, main)
+            // The process's session, which a car's screen may have made
+            // already, MixMusic not yet running: what it asks comes here.
+            val s = CarMedia.session(ctx)
             launchIntent()?.let { s.setSessionActivity(it) }
             session = s
             current = this
@@ -175,7 +173,31 @@ internal class PlaybackSession : Session {
     override fun listen(ask: (Command, Duration) -> Unit): AutoCloseable {
         val id = nextAsk.getAndIncrement()
         asks[id] = ask
+        // What a car asked as MixMusic started for it.
+        main.post { CarMedia.takeCommand()?.let { (c, at) -> tell(c, at) } }
         return NativeCloser { asks.remove(id) }
+    }
+
+    override fun listenItems(play: (String) -> Unit): AutoCloseable {
+        val id = nextAsk.getAndIncrement()
+        plays[id] = play
+        main.post { CarMedia.takeItem()?.let { choose(it) } }
+        return NativeCloser { plays.remove(id) }
+    }
+
+    override fun showBrowse(b: Browse) {
+        main.post { CarMedia.show(ctx, b) }
+    }
+
+    /** Whether the player listens to what the controls ask. */
+    internal fun heard(): Boolean = asks.isNotEmpty()
+
+    /** Whether the player listens to the items a car's screen chooses. */
+    internal fun playsItems(): Boolean = plays.isNotEmpty()
+
+    /** Plays the item id a car's screen chose. */
+    internal fun choose(id: String) {
+        for (f in plays.values) f(id)
     }
 
     internal fun tell(command: Command, position: Duration = Duration.ZERO) {
@@ -304,8 +326,9 @@ internal class PlaybackSession : Session {
     // process ends with the swipe away of its task (PlaybackService).
     internal fun end() {
         asks.clear()
+        plays.clear()
         clearNow()
-        session?.release()
+        CarMedia.release()
         session = null
         (ctx.applicationContext as? Application)?.unregisterActivityLifecycleCallbacks(seen)
         if (current === this) current = null
@@ -313,6 +336,7 @@ internal class PlaybackSession : Session {
 
     override fun close() {
         asks.clear()
+        plays.clear()
         main.post { end() }
     }
 

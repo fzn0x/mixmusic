@@ -162,6 +162,14 @@ final class MediaSession: Session, @unchecked Sendable {
         }
     }
 
+    // A car's screen lists nothing of MixMusic on iOS: CarPlay's audio apps
+    // need an entitlement Apple grants to the accounts it approves (#1919).
+    func showBrowse(b: Browse) throws {}
+
+    func listenItems(play: @escaping @Sendable (String) -> Void) -> any Closer {
+        NativeCloser {}
+    }
+
     func close() throws {
         lock.lock()
         asks = [:]

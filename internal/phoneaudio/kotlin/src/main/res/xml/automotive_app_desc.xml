@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What Android Auto shows MixMusic as: a media app, which its media
+     browser service lists (CarScreen.kt, #1919). -->
+<automotiveApp>
+    <uses name="media" />
+</automotiveApp>

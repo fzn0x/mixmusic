@@ -1,12 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The service of media playback the Session keeps in the foreground while
-     music plays (Session.kt): the app's manifest takes it in as it builds,
-     with the permissions mygo.config.ts declares. -->
+     music plays (Session.kt), and the one a car's screen browses: the app's
+     manifest takes them in as it builds, with the permissions
+     mygo.config.ts declares. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <service
             android:name="com.github.fzn0x.mixmusic.internal.phoneaudio.PlaybackService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+        <!-- The media browser service a car's screen finds MixMusic by, in
+             Android Auto, and lists its tracks through (CarScreen.kt,
+             #1919): exported, as the car binds to it; it lets only the
+             system and Android Auto's apps browse. -->
+        <service
+            android:name="com.github.fzn0x.mixmusic.internal.phoneaudio.CarBrowserService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
     </application>
 </manifest>

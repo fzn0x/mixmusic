@@ -334,7 +334,8 @@ without opening the page.
   the device's lock: the settings, which let go of Soloist on the main
   thread, never wait for Soloist to start. The engine ends the wait of a
   track another one overtook (`connectEngine.plays`), which then sends
-  nothing, and leaves Soloist to the later one.
+  nothing more, and leaves Soloist to the later one. A track still
+  starting as the way to play changes loads again, the new way.
 - **What it plays by itself.** `play` plays a track within its album, and
   Soloist goes on to the album's next by itself at the track's end; Spotify
   also resumes on a Soloist that starts what the account last played

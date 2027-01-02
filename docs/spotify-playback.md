@@ -220,8 +220,9 @@ own audio. The choice shows only there.
   that it says it plays but stands still for 10 seconds, or that it stops
   as it ends by itself, starts again on a Soloist started anew, from where
   it was. After three tries, the track plays on from YouTube Music, and
-  MixMusic says why once. A Soloist that doesn't start at all, or isn't
-  signed in, plays the track from YouTube Music at once.
+  MixMusic says why once. A Soloist that doesn't start at all plays the
+  track from YouTube Music at once, and one that isn't signed in does once
+  it had its moment to sign in again.
 - **The sound.** Soloist plays at your volume, on the same curve as
   MixMusic's own, on the system's default device. The output device
   chosen in Settings › Playback, the equalizer, crossfade, Even loudness,

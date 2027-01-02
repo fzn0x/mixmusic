@@ -55,8 +55,9 @@ type process struct {
 	// ran well, both under Manager.mu.
 	stopped  error
 	answered bool
-	// started is when it started.
+	// started is when it started, and audio how it sounds.
 	started time.Time
+	audio   Audio
 }
 
 // Session is a need of Soloist, which runs until the last one's Release.
@@ -90,6 +91,18 @@ func (m *Manager) Use(ctx context.Context) (_ *Session, err error) {
 	p := m.proc
 	ending := p != nil && p.stopped != nil
 	m.mu.Unlock()
+	// One started with other Audio than now ends, whoever else needs it:
+	// they see it end, as when it fails.
+	if p != nil && !ending && m.Audio != nil && p.audio != m.audio() {
+		m.mu.Lock()
+		wait := func() {}
+		if m.proc == p {
+			wait = m.end(p)
+		}
+		m.mu.Unlock()
+		wait()
+		ending = true
+	}
 	if ending {
 		select {
 		case <-p.ended:
@@ -109,6 +122,10 @@ func (m *Manager) Use(ctx context.Context) (_ *Session, err error) {
 // Started is when the session's Soloist started: one that just did signs in
 // again with the account it keeps, which takes a moment.
 func (s *Session) Started() time.Time { return s.p.started }
+
+// PID is the process ID of the session's Soloist, which the visualizer
+// hears (#1635).
+func (s *Session) PID() uint32 { return uint32(s.p.cmd.Process.Pid) }
 
 // Release ends the need.
 func (s *Session) Release() { s.once.Do(s.m.release) }
@@ -351,10 +368,13 @@ func (m *Manager) startOnce(ctx context.Context, b Build, key string) (*process,
 	}
 
 	said := &lastWords{hide: key}
-	p := &process{build: b, ended: make(chan struct{}), started: time.Now()}
-	p.cmd = proc.Command(context.Background(), path,
-		"--device-name", m.Name, "--data-dir", m.data(), "--cache-dir", m.Cache,
-		"--cache-size", strconv.Itoa(cacheMB), "--ws", "127.0.0.1:0")
+	p := &process{build: b, ended: make(chan struct{}), started: time.Now(), audio: m.audio()}
+	args := []string{"--device-name", m.Name, "--data-dir", m.data(), "--cache-dir", m.Cache,
+		"--cache-size", strconv.Itoa(cacheMB), "--ws", "127.0.0.1:0"}
+	if m.Audio != nil {
+		args = append(args, p.audio.args()...)
+	}
+	p.cmd = proc.Command(context.Background(), path, args...)
 	p.cmd.Stdout, p.cmd.Stderr = said, said
 	done, err := proc.Tied(p.cmd)
 	if err != nil {

@@ -112,6 +112,9 @@ type Manager struct {
 	// Phone tells that this is a phone or a tablet: Spotify has no build
 	// for them, whatever their processor.
 	Phone bool
+	// Audio returns how Soloist is to sound, read as it starts. Nil, it is
+	// started as Soloist itself chooses.
+	Audio func() Audio
 
 	// starting is held as Soloist starts, and installing as a build is
 	// installed or removed, whose folders change under it alone. They are

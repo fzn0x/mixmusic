@@ -52379,6 +52379,32 @@ func (msgs Messages) PlaybackLosslessOther() string {
 	return Catalog.Format(msgs.locale, "playbackLosslessOther", nil)
 }
 
+// PlaybackLosslessSoloist says "Lossless: Spotify streams it only to its own apps, to Spotify Soloist and to some Spotify Connect devices, so it play…"
+// in the language the app shows.
+//
+// A hint under Settings › Playback › Spotify tracks, on a computer
+// Spotify Soloist runs on, while Spotify tracks play another way than
+// through it. "In MixMusic, through Spotify Soloist"
+// (playbackThroughSoloist) and "On Spotify Connect" (playbackOnConnect) are
+// that setting's choices. The rest is as in playbackLosslessOther, which
+// shows where Soloist doesn't run.
+func PlaybackLosslessSoloist() string {
+	return Catalog.Say("playbackLosslessSoloist", nil)
+}
+
+// PlaybackLosslessSoloist says "Lossless: Spotify streams it only to its own apps, to Spotify Soloist and to some Spotify Connect devices, so it play…"
+// in the language of msgs.
+//
+// A hint under Settings › Playback › Spotify tracks, on a computer
+// Spotify Soloist runs on, while Spotify tracks play another way than
+// through it. "In MixMusic, through Spotify Soloist"
+// (playbackThroughSoloist) and "On Spotify Connect" (playbackOnConnect) are
+// that setting's choices. The rest is as in playbackLosslessOther, which
+// shows where Soloist doesn't run.
+func (msgs Messages) PlaybackLosslessSoloist() string {
+	return Catalog.Format(msgs.locale, "playbackLosslessSoloist", nil)
+}
+
 // PlaybackOnConnect says "On Spotify Connect"
 // in the language the app shows.
 func PlaybackOnConnect() string {
@@ -57401,6 +57427,24 @@ func (msgs Messages) QualityLossless() string {
 	return Catalog.Format(msgs.locale, "qualityLossless", nil)
 }
 
+// QualityLow says "Low"
+// in the language the app shows.
+//
+// A quality of audio, as a service names it, alone in a small badge beside
+// the song that plays: the lowest, below Normal (qualityNormal).
+func QualityLow() string {
+	return Catalog.Say("qualityLow", nil)
+}
+
+// QualityLow says "Low"
+// in the language of msgs.
+//
+// A quality of audio, as a service names it, alone in a small badge beside
+// the song that plays: the lowest, below Normal (qualityNormal).
+func (msgs Messages) QualityLow() string {
+	return Catalog.Format(msgs.locale, "qualityLow", nil)
+}
+
 // QualityMono says "mono"
 // in the language the app shows.
 //
@@ -57417,6 +57461,26 @@ func QualityMono() string {
 // mono.
 func (msgs Messages) QualityMono() string {
 	return Catalog.Format(msgs.locale, "qualityMono", nil)
+}
+
+// QualityNormal says "Normal"
+// in the language the app shows.
+//
+// A quality of audio, as a service names it, alone in a small badge beside
+// the song that plays: better than Low (qualityLow), below High
+// (qualityHigh).
+func QualityNormal() string {
+	return Catalog.Say("qualityNormal", nil)
+}
+
+// QualityNormal says "Normal"
+// in the language of msgs.
+//
+// A quality of audio, as a service names it, alone in a small badge beside
+// the song that plays: better than Low (qualityLow), below High
+// (qualityHigh).
+func (msgs Messages) QualityNormal() string {
+	return Catalog.Format(msgs.locale, "qualityNormal", nil)
 }
 
 // QualityOnDevice says "On {device}"
@@ -57601,6 +57665,28 @@ func QualitySheetNow() string {
 // quality than the one chosen: it isn't fetched again.
 func (msgs Messages) QualitySheetNow() string {
 	return Catalog.Format(msgs.locale, "qualitySheetNow", nil)
+}
+
+// QualitySheetSoloist says "Spotify chooses it, as a Spotify app sets it for MixMusic: in Spotify on your phone or computer, open the devices whi…"
+// in the language the app shows.
+//
+// The Quality part of the Audio quality sheet, while Spotify Soloist plays
+// the song in MixMusic. MixMusic is the name of the device in Spotify's
+// list. "Change quality settings" is the button of Spotify's app there, as
+// Spotify words it in English.
+func QualitySheetSoloist() string {
+	return Catalog.Say("qualitySheetSoloist", nil)
+}
+
+// QualitySheetSoloist says "Spotify chooses it, as a Spotify app sets it for MixMusic: in Spotify on your phone or computer, open the devices whi…"
+// in the language of msgs.
+//
+// The Quality part of the Audio quality sheet, while Spotify Soloist plays
+// the song in MixMusic. MixMusic is the name of the device in Spotify's
+// list. "Change quality settings" is the button of Spotify's app there, as
+// Spotify words it in English.
+func (msgs Messages) QualitySheetSoloist() string {
+	return Catalog.Format(msgs.locale, "qualitySheetSoloist", nil)
 }
 
 // QualitySheetSource says "It plays as its source sends it, so there is nothing to choose."

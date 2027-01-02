@@ -14,7 +14,7 @@ there takes. MixMusic plays Spotify itself on Windows and macOS.
 | macOS | WKWebView: WebKit, with FairPlay | plays; the default |
 | Linux | WebKitGTK: WebKit, without EME | not in its web view; costly with an embedded Chromium |
 | Android | Android System WebView: Chromium, with Widevine | the SDK starts without a sign-in; playing not tried yet |
-| iPhone and iPad | WKWebView: WebKit | not tried yet: the simulator has no FairPlay |
+| iPhone and iPad | WKWebView: WebKit, with FairPlay in the simulator | the SDK starts without a sign-in; playing not tried yet |
 
 ## What the SDK asks for
 
@@ -326,10 +326,62 @@ Not tried yet, as they need a signed-in Premium account or a real device:
 - whether the device gets ready, and a track plays, at volume 0;
 - whether it goes on with the screen off, in another app, and after an hour;
 - its battery and memory, beside a YouTube Music track;
-- a real phone's Widevine, on Android 8 and the newest;
-- iPhone and iPad: whether WKWebView finds FairPlay, on a real device.
-  Spotify's docs say that on iOS a track doesn't start after playback moves
-  to the SDK until the user interacts with it.
+- a real phone's Widevine, on Android 8 and the newest.
+
+## iPhone
+
+The same probe ran on the test Mac's iPhone simulator, an iPhone 18 Pro on
+iOS 27.3, built with MyGo 1.0.0-beta.20 (#1627). Its page is at
+`mygo://localhost`, the app's own origin there, a secure context. It had no
+Spotify sign-in, only a made-up token. Everything below comes from the
+simulator, not from a real iPhone, and iPad wasn't tried.
+
+- **EME.**
+  - FairPlay (`com.apple.fps` and `com.apple.fps.1_0`) is granted, and
+    `createMediaKeys` works. No license exchange or decryption was tried.
+  - ClearKey is granted too.
+  - Widevine, at any robustness, and PlayReady are refused:
+    "NotSupportedError: The operation is not supported."
+- **Media Source Extensions** come only as `ManagedMediaSource`:
+  `window.MediaSource` is missing. It takes AAC in MP4 (`mp4a.40.2`,
+  `mp4a.40.5`) and Opus in WebM, but not FLAC in MP4.
+- **The SDK starts.**
+  - It loads, asks for the token three times, and fails only with
+    `authentication_error`. No run gave `initialization_error`.
+  - With the web view's default permissions, the error came 8.3 s after
+    the page started. In a second load, with a handler that grants
+    everything and the script cached, it came after 6.3 s.
+  - The one frame it left in the page is
+    `https://sdk.scdn.co/embedded/index.html`.
+- **No permission to grant.** WebKit never asks the app about protected
+  media, and MyGo's iOS host forwards only requests for the camera and the
+  microphone. The SDK needs no permission handler.
+- **Sound without a tap** needs MyGo's `AutoplayAllow`. With it, `play()`
+  works, and WebKit makes the audio the Now Playing item. Without it,
+  `play()` fails: "NotAllowedError: The request is not allowed by the user
+  agent or the platform in the current context, possibly because the user
+  denied permission."
+- **In the background.**
+  - MyGo adds `UIBackgroundModes` only from `ios.backgroundModes` and from
+    plugins. MixMusic's `mygo.config.ts` sets `audio`.
+  - About 26 s after the app goes to the background, WebKit's own
+    background task expires, and it sets the web view's audio session
+    inactive. That happens with the audio mode and without it.
+  - With the audio mode, the Go side keeps running. Without it, iOS
+    suspended the app after about 30 s.
+  - Whether sound goes on wasn't seen. The page's timers say nothing of a
+    phone either: the simulator didn't freeze WebKit's processes.
+
+Only a real iPhone can answer these:
+
+- whether FairPlay plays Spotify on its hardware, with a real token;
+- a real sign-in: `ready`, a device ID, and a track that plays. Spotify's
+  docs say that on iOS a track doesn't start after playback moves to the
+  SDK until the user interacts with it;
+- whether sound goes on past those 26 s in the background;
+- the lock screen and Now Playing controls;
+- interruptions, such as calls, Siri and other apps' audio;
+- its battery use.
 
 ## Spotify Soloist in MixMusic
 

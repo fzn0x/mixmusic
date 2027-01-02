@@ -28,6 +28,7 @@ func TestWireButtons(t *testing.T) {
 		{"not the web", []Button{{"Open", "file:///C:/song.mp3"}, {"Listen", " https://a.example/ "}},
 			`{"type":2,"buttons":[{"label":"Listen","url":"https://a.example/"}]}`},
 		{"no label", []Button{{"  ", "https://a.example/"}}, `{"type":2}`},
+		{"no host", []Button{{"Half typed", "https://"}, {"No host", "http:///a"}}, `{"type":2}`},
 		{"long URL", []Button{{"Listen", "https://a.example/" + strings.Repeat("a", 500)}}, `{"type":2}`},
 	}
 	for _, c := range cases {

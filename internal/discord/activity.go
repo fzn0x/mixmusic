@@ -184,9 +184,10 @@ func imageOf(s string, size func(rune) int) string {
 }
 
 // webURL reports whether a button can open s: an http or https URL that
-// Discord takes.
+// Discord takes, which one without a host, as half typed, isn't.
 func webURL(s string) bool {
-	return (strings.HasPrefix(s, "https://") || strings.HasPrefix(s, "http://")) && lenBy(s, utf16.RuneLen) <= maxURL
+	scheme, rest, _ := strings.Cut(s, "://")
+	return (scheme == "https" || scheme == "http") && rest != "" && rest[0] != '/' && lenBy(s, utf16.RuneLen) <= maxURL
 }
 
 // fit returns s without surrounding spaces, padded with a space when it is

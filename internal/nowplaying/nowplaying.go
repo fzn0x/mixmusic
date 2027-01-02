@@ -272,6 +272,7 @@ type Controls struct {
 	sys      platform
 	mu       sync.Mutex
 	want     *Info
+	words    Words
 	kick     chan struct{}
 	requests chan Request
 	stop     chan struct{}
@@ -308,6 +309,12 @@ type platform interface {
 	// show shows info, or nothing for nil.
 	show(info *Info)
 	close()
+}
+
+// worded is a system's media controls that MixMusic names, in the app's
+// language: a phone's.
+type worded interface {
+	setWords(w Words)
 }
 
 // artworkReader is a system's media controls that tell back the cover
@@ -405,6 +412,18 @@ func (c *Controls) Show(info *Info) {
 	}
 }
 
+// SetWords has the controls say w from what Show shows next on, and in what
+// they show now. It returns at once, as Show does.
+func (c *Controls) SetWords(w Words) {
+	c.mu.Lock()
+	c.words = w
+	c.mu.Unlock()
+	select {
+	case c.kick <- struct{}{}:
+	default:
+	}
+}
+
 // Close takes MixMusic out of the system's media controls.
 func (c *Controls) Close() {
 	close(c.stop)
@@ -418,6 +437,8 @@ func (c *Controls) loop() {
 	// the rate of the lines.
 	var last *Info
 	var lineAt time.Time
+	// said are the words the controls say.
+	var said Words
 	var later *time.Timer
 	defer func() {
 		if later != nil {
@@ -435,8 +456,12 @@ func (c *Controls) loop() {
 		case <-c.kick:
 		}
 		c.mu.Lock()
-		want := c.want
+		want, words := c.want, c.words
 		c.mu.Unlock()
+		if w, ok := c.sys.(worded); ok && words != said {
+			w.setWords(words)
+			said = words
+		}
 		if want == nil && !shown || want != nil && want == last {
 			// Nothing new: the wake of a line that showed meanwhile.
 			continue

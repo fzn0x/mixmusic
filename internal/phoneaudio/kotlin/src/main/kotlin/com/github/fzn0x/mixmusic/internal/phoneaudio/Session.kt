@@ -133,6 +133,10 @@ internal class PlaybackSession : Session {
     private var coverBitmap: Bitmap? = null
     private var last: NowPlaying? = null
 
+    // words are what the notification says besides what plays, which Go tells
+    // before it shows anything, and again as the app's language changes.
+    private var words = Words(channel = "", previous = "", play = "", pause = "", next = "")
+
     // seen has a track that waits, or plays with its service refused, stay
     // in the foreground again once MixMusic is on the screen, where Android
     // lets it: the player tells nothing new then. And MixMusic is no longer
@@ -187,6 +191,16 @@ internal class PlaybackSession : Session {
         if (!stay.playsOn || stays && PlaybackService.inForeground) return
         stay = Stay.NONE
         showNow(info)
+    }
+
+    override fun setWords(words: Words) {
+        main.post {
+            if (words == this.words) return@post
+            this.words = words
+            val nm = ctx.getSystemService(NotificationManager::class.java)
+            if (nm?.getNotificationChannel(CHANNEL) != null) nameChannel(nm)
+            last?.let { PlaybackService.show(ctx, notification(it, playsOn), playsOn) }
+        }
     }
 
     override fun show(info: NowPlaying) {
@@ -398,13 +412,20 @@ internal class PlaybackSession : Session {
         return PendingIntent.getActivity(ctx, 0, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
+    // nameChannel makes the notification's channel, or, where there is one,
+    // as MixMusic made it the last time it ran, gives it its name in the
+    // app's language: Android takes the name of a channel made again under
+    // its ID, and keeps what the user set for it. It takes no empty name.
+    private fun nameChannel(nm: NotificationManager) {
+        val name = words.channel.ifEmpty { "MixMusic" }
+        if (nm.getNotificationChannel(CHANNEL)?.name?.toString() == name) return
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, name, NotificationManager.IMPORTANCE_LOW))
+    }
+
     // The notification of the media session, whose controls Android 13 and
     // later take from the session's state, and older ones from its actions.
     private fun notification(info: NowPlaying, plays: Boolean): Notification {
-        val nm = ctx.getSystemService(NotificationManager::class.java)
-        if (nm != null && nm.getNotificationChannel(CHANNEL) == null) {
-            nm.createNotificationChannel(NotificationChannel(CHANNEL, "Playback", NotificationManager.IMPORTANCE_LOW))
-        }
+        ctx.getSystemService(NotificationManager::class.java)?.let { nameChannel(it) }
         val action = { icon: Int, title: String, command: Command ->
             Notification.Action.Builder(Icon.createWithResource(ctx, icon), title, PlaybackService.intent(ctx, command)).build()
         }
@@ -417,15 +438,15 @@ internal class PlaybackSession : Session {
             .setContentText(info.artists.joinToString(", "))
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setOngoing(plays)
-            .addAction(action(android.R.drawable.ic_media_previous, "Previous", Command.COMMAND_PREVIOUS))
+            .addAction(action(android.R.drawable.ic_media_previous, words.previous, Command.COMMAND_PREVIOUS))
             .addAction(
                 if (plays) {
-                    action(android.R.drawable.ic_media_pause, "Pause", Command.COMMAND_PAUSE)
+                    action(android.R.drawable.ic_media_pause, words.pause, Command.COMMAND_PAUSE)
                 } else {
-                    action(android.R.drawable.ic_media_play, "Play", Command.COMMAND_PLAY)
+                    action(android.R.drawable.ic_media_play, words.play, Command.COMMAND_PLAY)
                 },
             )
-            .addAction(action(android.R.drawable.ic_media_next, "Next", Command.COMMAND_NEXT))
+            .addAction(action(android.R.drawable.ic_media_next, words.next, Command.COMMAND_NEXT))
             .setStyle(
                 Notification.MediaStyle()
                     .setMediaSession(session?.sessionToken)

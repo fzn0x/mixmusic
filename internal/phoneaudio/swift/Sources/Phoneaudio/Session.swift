@@ -121,6 +121,9 @@ final class MediaSession: Session, @unchecked Sendable {
         if was { tell(.commandPause, .zero) }
     }
 
+    // iOS names the controls itself, in the phone's language.
+    func setWords(words: Words) {}
+
     func show(info: NowPlaying) throws {
         lock.lock()
         playing = info.playing

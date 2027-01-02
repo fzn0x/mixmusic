@@ -174,6 +174,16 @@ type NowPlaying struct {
 	Waiting bool
 }
 
+// Words are what Android's notification of the music says besides what
+// plays, in the app's language (#1921). iOS names its controls itself.
+type Words struct {
+	// Channel names the notification's channel, in Android's settings.
+	Channel string
+	// Previous, Play, Pause and Next name its buttons, for TalkBack: on
+	// Android 12 and older, as later ones draw and name them themselves.
+	Previous, Play, Pause, Next string
+}
+
 // Session is the phone's media session, for MixMusic's own audio engine,
 // which plays through Output: the system shows what plays in its media
 // controls, and passes on what they ask. On Android it keeps a service of
@@ -187,6 +197,10 @@ type Session interface {
 	// ask, the position along with CommandSeek, until the subscription
 	// closes.
 	Listen(ask func(command Command, position time.Duration)) io.Closer
+	// SetWords has the notification say words: before the first Show, and
+	// again as the language changes, which renames the channel too, even
+	// the one MixMusic made the last time it ran.
+	SetWords(words Words)
 	// Show shows what plays, as of now.
 	Show(info NowPlaying) error
 	// Clear shows nothing, as when nothing is loaded, and lets the phone

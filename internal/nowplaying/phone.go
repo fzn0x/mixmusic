@@ -12,10 +12,15 @@ import (
 // from the phone's session itself, so that tests run them on any system
 // with a fake.
 
-// phoneSession is the media session of a phone or a tablet, as
+// Words are what the phone's controls say besides what plays, in the app's
+// language.
+type Words = phoneaudio.Words
+
+// PhoneSession is the media session of a phone or a tablet, as
 // internal/phoneaudio's Session is on iOS and Android.
-type phoneSession interface {
+type PhoneSession interface {
 	Listen(ask func(command phoneaudio.Command, position time.Duration)) io.Closer
+	SetWords(words Words)
 	Show(info phoneaudio.NowPlaying) error
 	Clear()
 	Close() error
@@ -25,12 +30,20 @@ type phoneSession interface {
 // Control Center and the notification show it, and passes on what they and
 // the audio session ask: a phone call pauses, and plays again after it.
 type phoneControls struct {
-	s    phoneSession
+	s    PhoneSession
 	sub  io.Closer
 	prev *Info
 }
 
-func openPhone(s phoneSession, ask func(Request)) *phoneControls {
+// OpenPhone reaches the controls of s as Open does those of the phone's own
+// session: for tests, with a fake, on any system.
+func OpenPhone(s PhoneSession, handle func(Request)) *Controls {
+	c := newControls()
+	c.start(openPhone(s, c.ask), handle)
+	return c
+}
+
+func openPhone(s PhoneSession, ask func(Request)) *phoneControls {
 	c := &phoneControls{s: s}
 	c.sub = s.Listen(func(command phoneaudio.Command, position time.Duration) {
 		if r, ok := phoneRequest(command, position); ok {
@@ -91,6 +104,8 @@ func (c *phoneControls) show(info *Info) {
 		log.Printf("mixmusic: the phone's media controls: %v", err)
 	}
 }
+
+func (c *phoneControls) setWords(w Words) { c.s.SetWords(w) }
 
 func (c *phoneControls) close() {
 	c.sub.Close()

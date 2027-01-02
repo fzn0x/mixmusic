@@ -233,7 +233,7 @@ func (m *Manager) Status() (Status, error) {
 	defer m.mu.Unlock()
 	st, err := m.kept()
 	if err != nil || !st.Current.here() {
-		return Status{Supported: true}, err
+		return Status{Supported: true, SignedIn: st.SignedIn}, err
 	}
 	b := st.Current
 	return Status{Supported: true, Installed: true, Version: b.Version, Expires: b.Expires(), Expired: b.expired(), SignedIn: st.SignedIn}, nil

@@ -140,6 +140,13 @@ func newRaisedApp(t *testing.T, held stream.Quality, fn func(*settings.Settings)
 		n.settled(t)
 		a.downloads.Close()
 		a.artStore.Close()
+		// The proxy keeps a song, or drops it, after the engine has its last
+		// byte: the folder went from under the file it renames.
+		a.cache.SetLimit(0)
+		eventually(t, "the end of the songs served", func() bool {
+			left, _ := filepath.Glob(filepath.Join(a.cache.Folder(), ".mixcache-*"))
+			return len(left) == 0
+		})
 		a.cache.Close()
 		aheadGap = saved
 	})

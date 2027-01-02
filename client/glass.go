@@ -724,7 +724,7 @@ func (s *shell) pageKeys(root ui.Element) {
 			root.Repaint() // which makes the next
 		}
 	})
-	root.ObserveInput(func(ev ui.InputEvent) {
+	s.rootHears = append(s.rootHears, func(ev ui.InputEvent) {
 		switch ev.Kind {
 		case ui.InputKeyDown:
 			s.keyed = true

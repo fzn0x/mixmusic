@@ -67,7 +67,13 @@ func (s *shell) window() {
 	if !onPhone {
 		s.computerToasts()
 	}
-	s.noteKeyboard(root)
+	s.rootHears = []func(ui.InputEvent){s.shelfHears}
+	root.ObserveInput(func(ev ui.InputEvent) {
+		for _, hears := range s.rootHears {
+			hears(ev)
+		}
+	})
+	s.noteKeyboard()
 	s.pageKeys(root)
 	s.ground(root)
 	s.restsUnderStage(root)
@@ -384,7 +390,8 @@ func (s *shell) inPage(pg *pageCtx, fn func()) {
 // MyGo 1.0. What changes often, as the position playing, binds its
 // properties instead: an island is made anew for each change it reads.
 // What must outlive a remake, as a text field's draft or a scroll, lives
-// outside it, or on the shell.
+// outside it, or on the shell. One made already stays while a shelf of its
+// page scrolls (shelfhold.go).
 func (s *shell) island(fn func()) {
 	pg := s.cur
 	if pg == nil {
@@ -403,8 +410,10 @@ func (s *shell) island(fn func()) {
 		}
 		return seen
 	})
+	waits := s.waitsForShelf(pg)
 	ui.Dynamic(func() {
 		ver.Get()
+		waits()
 		s.inPage(s.partOf(pg), fn)
 	})
 }

@@ -130,6 +130,7 @@ func (s *shell) newSignals() {
 	s.noVideo = ui.NewSignal("")
 	s.videoAgain = ui.NewSignal(0)
 	s.prefs = ui.NewSignalFunc(settings.Settings{}, nil)
+	s.shelfHold.freed = ui.NewSignal(0)
 	s.saves = ui.NewSignal(false)
 	s.outerPrefs = ui.NewSignal(0)
 	s.play = ui.NewSignalFunc(player.State{}, nil)

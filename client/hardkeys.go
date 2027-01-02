@@ -33,16 +33,16 @@ var keyboardKeys = map[ui.Key]bool{
 const shortcutMods = ui.Ctrl | ui.Alt | ui.Super
 
 // noteKeyboard notes a keyboard attached to a phone or a tablet, from the
-// keys held in the window, and has root observe those that come: then the
-// window shows the keys of shortcuts (showsKeys), until MixMusic quits.
-func (s *shell) noteKeyboard(root ui.Element) {
+// keys held in the window, and from those that come: then the window shows
+// the keys of shortcuts (showsKeys), until MixMusic quits.
+func (s *shell) noteKeyboard() {
 	c := ui.Current()
 	if !onPhone || s.keyboardSeen {
 		return
 	}
-	root.ObserveInput(s.noteKeyEvent)
+	s.rootHears = append(s.rootHears, s.noteKeyEvent)
 	// The keys held as the window is made, once: those that come later,
-	// it observes.
+	// it hears.
 	if ui.Untrack(c.Modifiers)&shortcutMods != 0 {
 		s.keyboardSeen = true
 		return

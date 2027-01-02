@@ -103,10 +103,11 @@ func (p *Player) Prepare(ctx context.Context, track media.Track) (PlaybackSource
 		// way, On Spotify Connect neither, whose Web API refuses its token
 		// (#1514): it says so at once, rather than try Connect and fall
 		// back to YouTube Music, which has no recording of them (#1516).
-		if track.IsEpisode() && p.a.webSessionCantStream() {
+		// Soloist, signed in on its own, plays them whatever the session.
+		mode := soloistOr(p.a.settings.Get().SpotifyPlays())
+		if track.IsEpisode() && p.a.webSessionCantStream() && mode != settings.SpotifyPlaybackSoloist {
 			return PlaybackSource{}, errSpotifyEpisodeWebSession
 		}
-		mode := p.a.settings.Get().SpotifyPlays()
 		// Its songs play from YouTube Music at once, under On Spotify
 		// Connect too, rather than after Connect refuses it (#1518).
 		if fromSpotify(mode) && p.a.webSessionCantStream() {

@@ -117,9 +117,11 @@ func (c *Catalog) MoreEpisodes(ctx context.Context, show media.Ref, more string)
 // settings play Spotify: from Spotify, not from YouTube Music, which a
 // Spotify that's off plays from too. A web session that can't stream
 // plays them neither way: Spotify Connect's Web API refuses its token as
-// well (#1514).
+// well (#1514). Spotify Soloist, signed in on its own, plays them whatever
+// the session.
 func (c *Catalog) SpotifyEpisodesPlay() bool {
-	return !c.a.webSessionCantStream() && c.a.spotifyPlays(c.a.settings.Get()) != settings.SpotifyPlaybackMatch
+	mode := c.a.spotifyPlays(c.a.settings.Get())
+	return mode == settings.SpotifyPlaybackSoloist || !c.a.webSessionCantStream() && mode != settings.SpotifyPlaybackMatch
 }
 
 // Podcasts returns the podcasts the user follows in MixMusic, the last

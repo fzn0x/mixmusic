@@ -172,10 +172,12 @@ func (s *shell) podcastPage(id string) {
 			if p.Source == media.SourceSpotify {
 				// A web session that can't stream plays them with no choice of
 				// Settings › Playback: a sign-in with a Client ID does (#1516).
+				// Spotify Soloist plays them whatever the session.
 				words, path := "", ""
-				if sp := s.accounts().Spotify; sp.WebSession && !sp.Streaming {
+				if sp := s.accounts().Spotify; s.svc.Catalog.SpotifyEpisodesPlay() {
+				} else if sp.WebSession && !sp.Streaming {
 					words, path = locales.PodcastsSpotifyWebSession(mark(0, locales.PodcastsSettingsAccounts())), "/settings/accounts"
-				} else if !s.svc.Catalog.SpotifyEpisodesPlay() {
+				} else {
 					words, path = locales.PodcastsSpotifyOnly(mark(0, locales.PodcastsSettingsPlayback())), "/settings/playback"
 				}
 				if words != "" {

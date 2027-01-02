@@ -3,12 +3,17 @@ package app
 import (
 	"bytes"
 	"context"
+	"errors"
 	"io"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/plex/plextest"
+	"github.com/fzn0x/mixmusic/internal/scrobble"
 	"github.com/fzn0x/mixmusic/internal/subsonic/subsonictest"
 )
 
@@ -155,5 +160,92 @@ func TestServerPlexCodeRunsOut(t *testing.T) {
 	if _, _, err := (&Accounts{a}).PlexWait(context.Background(), plextest.PinID, ""); err == nil ||
 		ErrorWords(err) != "the code ran out before it was typed: sign in with Plex again" {
 		t.Errorf("a code that ran out: %q", ErrorWords(err))
+	}
+}
+
+// TestServerPlexKeeps keeps with the sign-in the server's ID and its
+// addresses, a new address its client reached it at, and the offline
+// cache's names of its tracks by its ID, not its address; this install's
+// ID to Plex is the same after a restart; plays the server refuses for its
+// token wait for another sign-in rather than go (#1925).
+func TestServerPlexKeeps(t *testing.T) {
+	srv := plextest.New()
+	defer srv.Close()
+	a, keep := plexApp(t, srv)
+	acc := &Accounts{a}
+	ctx := context.Background()
+	srv.Link()
+	if _, _, err := acc.PlexWait(ctx, plextest.PinID, ""); err != nil {
+		t.Fatal(err)
+	}
+	c, err := a.server.store.Load()
+	if err != nil || c.MachineID != plextest.MachineID || !c.Owned || len(c.Connections) != 2 {
+		t.Fatalf("kept %+v, %v", c, err)
+	}
+	a.plexMoved(plextest.MachineID, "https://10-0-0-2.x.plex.direct:32400")
+	if c, _ := a.server.store.Load(); c.Server != "https://10-0-0-2.x.plex.direct:32400" {
+		t.Errorf("the new address isn't kept: %q", c.Server)
+	}
+	moved := c
+	moved.Server = "https://elsewhere.example:32400"
+	if c.identity() != moved.identity() {
+		t.Error("the offline cache names the server's tracks by its address")
+	}
+	again := &App{opts: Options{DataDir: a.opts.DataDir}}
+	if a.plexIdentity().ClientID != again.plexIdentity().ClientID || !strings.Contains(string(keep.kept[serverSecret]), a.plexIdentity().ClientID) {
+		t.Error("this install's ID to Plex isn't kept")
+	}
+	srv.Revoke()
+	err = serverPlays{src: a.serverConnection().src}.Scrobble(ctx, "", []scrobble.Play{{ID: "srv:101", Start: time.Now()}})
+	var refused refusedPlays
+	if err == nil || errors.As(err, &refused) {
+		t.Errorf("plays refused for the token: %v, which drops them", err)
+	}
+}
+
+// TestServerPlexWaitsTooLong says the code ran out once the wait outlasts
+// it, not the wait's own words.
+func TestServerPlexWaitsTooLong(t *testing.T) {
+	srv := plextest.New()
+	defer srv.Close()
+	a, _ := plexApp(t, srv)
+	ctx, cancel := context.WithTimeout(context.Background(), 1200*time.Millisecond)
+	defer cancel()
+	if _, _, err := (&Accounts{a}).PlexWait(ctx, plextest.PinID, ""); err == nil ||
+		ErrorWords(err) != "the code ran out before it was typed: sign in with Plex again" {
+		t.Errorf("a wait outlasting the code: %q", ErrorWords(err))
+	}
+}
+
+// TestKeepTokens takes Plex's token off a redirect to another host, as a
+// proxy's sign-in page, and keeps it to the same host.
+func TestKeepTokens(t *testing.T) {
+	var got []string
+	other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { got = append(got, r.Header.Get("X-Plex-Token")) }))
+	defer other.Close()
+	var srv *httptest.Server
+	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/away":
+			http.Redirect(w, r, other.URL+"/signin", http.StatusFound)
+		case "/here":
+			http.Redirect(w, r, srv.URL+"/landed", http.StatusFound)
+		default:
+			got = append(got, r.Header.Get("X-Plex-Token"))
+		}
+	}))
+	defer srv.Close()
+	client := &http.Client{CheckRedirect: keepTokens}
+	for _, path := range []string{"/away", "/here"} {
+		req, _ := http.NewRequest(http.MethodGet, srv.URL+path, nil)
+		req.Header.Set("X-Plex-Token", "secret")
+		res, err := client.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		res.Body.Close()
+	}
+	if len(got) != 2 || got[0] != "" || got[1] != "secret" {
+		t.Errorf("the tokens the redirects reached: %q", got)
 	}
 }

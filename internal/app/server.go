@@ -25,6 +25,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/jellyfin"
 	"github.com/fzn0x/mixmusic/internal/listenbrainz"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/plex"
 	"github.com/fzn0x/mixmusic/internal/scrobble"
 	"github.com/fzn0x/mixmusic/internal/sources"
 	"github.com/fzn0x/mixmusic/internal/subsonic"
@@ -72,6 +73,12 @@ type serverCredentials struct {
 	DeviceID string `json:"deviceId,omitempty"`
 	// Name names the server, as it tells it: "Navidrome".
 	Name string `json:"name,omitempty"`
+	// MachineID, Owned and Connections are a Plex server's as plex.tv
+	// listed them: its ID, whether the user owns it, and its addresses,
+	// which its client reaches again when the one kept stops answering.
+	MachineID   string            `json:"machineId,omitempty"`
+	Owned       bool              `json:"owned,omitempty"`
+	Connections []plex.Connection `json:"connections,omitempty"`
 }
 
 // host is the host of the server, as the windows name it.
@@ -83,8 +90,12 @@ func (c serverCredentials) host() string {
 }
 
 // identity tells the server and the user apart from others, for the names
-// the offline cache keeps their tracks by.
+// the offline cache keeps their tracks by: a Plex server by its ID, not by
+// the address it's reached at, which changes.
 func (c serverCredentials) identity() string {
+	if c.Kind == ServerPlex && c.MachineID != "" {
+		return "plex\x00" + c.MachineID + "\x00" + c.User
+	}
 	return c.Server + "\x00" + c.User + "\x00" + c.UserID
 }
 
@@ -227,10 +238,22 @@ func (a *App) serverClients() (api, streams *http.Client) {
 	defer a.mu.Unlock()
 	if a.server.api == nil {
 		t := http.DefaultTransport.(*http.Transport).Clone()
-		a.server.api = &http.Client{Timeout: serverTimeout, Transport: t}
-		a.server.streams = &http.Client{Transport: t}
+		a.server.api = &http.Client{Timeout: serverTimeout, Transport: t, CheckRedirect: keepTokens}
+		a.server.streams = &http.Client{Transport: t, CheckRedirect: keepTokens}
 	}
 	return a.server.api, a.server.streams
+}
+
+// keepTokens follows a redirect as Go does, but without Plex's token to
+// another host, as a proxy's sign-in page: Go drops Authorization alone.
+func keepTokens(req *http.Request, via []*http.Request) error {
+	if len(via) >= 10 {
+		return errors.New("stopped after 10 redirects")
+	}
+	if req.URL.Host != via[0].URL.Host {
+		req.Header.Del("X-Plex-Token")
+	}
+	return nil
 }
 
 // serverClient is the client of the server c signs in to.
@@ -488,7 +511,7 @@ func (p serverPlays) Scrobble(ctx context.Context, _ string, plays []scrobble.Pl
 		}
 	}
 	err := p.src.Played(ctx, mine)
-	if err != nil && !unreachable(err) && !subsonic.Refused(err) && !errors.Is(err, jellyfin.ErrRefused) {
+	if err != nil && !unreachable(err) && !subsonic.Refused(err) && !errors.Is(err, jellyfin.ErrRefused) && !errors.Is(err, plex.ErrRefused) {
 		// The server's answer, as a song it no longer holds: they go.
 		return refusedPlays{err}
 	}

@@ -223,7 +223,7 @@ func (a *App) openSourced(ctx context.Context, source media.Source, native strin
 	})
 	if err != nil {
 		var se *sources.StatusError
-		if errors.As(err, &se) && (se.Status == http.StatusUnauthorized || se.Status == http.StatusForbidden) {
+		if errors.As(err, &se) && (se.Status == http.StatusUnauthorized || se.Status == http.StatusForbidden) && c.creds.Kind != ServerPlex {
 			name := c.creds.Name
 			return nil, wordedLater(fmt.Sprintf("%s refused the user name or the password", name),
 				func() string { return locales.ServerErrorPassword(name) }, err)

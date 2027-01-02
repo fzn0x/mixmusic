@@ -10,8 +10,13 @@ package app
 import (
 	"context"
 	"errors"
+	"log"
 	"net/http"
+	"os"
+	"path/filepath"
 	"slices"
+	"strings"
+	"time"
 
 	"github.com/fzn0x/mixmusic/internal/listenbrainz"
 	"github.com/fzn0x/mixmusic/internal/plex"
@@ -22,10 +27,15 @@ import (
 // plexLink is the page the user types the code at.
 const plexLink = "https://plex.tv/link"
 
+// plexIDFile is the file of the data folder that keeps this install's ID
+// to Plex, which plex.tv lists it by among the account's devices: made
+// once, as Plex asks, and kept past a sign-out. It's no secret.
+const plexIDFile = "plex-client-id"
+
 // plexState is a sign-in to Plex under way, which a.mu guards: the ID of
-// this install, made once a run and kept with the sign-in, and once the
-// code was typed and the account reaches several servers, the account
-// and its servers, to pick from.
+// this install (plexIDFile), and once the code was typed and the account
+// reaches several servers, the account's name and its servers, to pick
+// from.
 type plexState struct {
 	clientID string
 	user     string
@@ -48,14 +58,31 @@ type PlexServer struct {
 	Owned bool   `json:"owned"`
 }
 
-// plexIdentity is who this install is to Plex.
+// plexIdentity is who this install is to Plex: its ID, read from
+// plexIDFile, or made and kept there.
 func (a *App) plexIdentity() plex.Identity {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if a.server.plex.clientID == "" {
-		a.server.plex.clientID = plex.NewClientID()
+		path := filepath.Join(a.opts.DataDir, plexIDFile)
+		if data, err := os.ReadFile(path); err == nil && len(strings.TrimSpace(string(data))) >= 16 {
+			a.server.plex.clientID = strings.TrimSpace(string(data))
+		} else {
+			a.server.plex.clientID = plex.NewClientID()
+			if err := os.WriteFile(path, []byte(a.server.plex.clientID+"\n"), 0o600); err != nil {
+				log.Printf("mixmusic: keeping the ID of this install to Plex: %v", err)
+			}
+		}
 	}
 	return plex.Identity{ClientID: a.server.plex.clientID, Version: a.opts.Version}
+}
+
+// plexPlain tells whether plain http may go to uri: on the local network
+// alone, as for the other servers, as the token would travel unencrypted.
+func (a *App) plexPlain(uri string) bool {
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	return listenbrainz.Local(ctx, uri, a.server.resolve)
 }
 
 // plexAccount is a client of plex.tv, signed in with token.
@@ -69,12 +96,32 @@ func (a *App) plexAccount(token string) *plex.Account {
 }
 
 // plexClient is the client of the Plex server c signs in to.
+// Once it reached the server anew at another address, the sign-in keeps
+// that one, which the next start calls first.
 func (a *App) plexClient(c serverCredentials, api *http.Client) *plex.Client {
 	id := plex.Identity{ClientID: c.DeviceID, Version: a.opts.Version}
 	if id.ClientID == "" {
 		id = a.plexIdentity()
 	}
-	return plex.New(plex.Credentials{Server: c.Server, Token: c.Token, Identity: id}, api)
+	client := plex.New(plex.Credentials{Server: c.Server, Token: c.Token, Identity: id, MachineID: c.MachineID, Owned: c.Owned,
+		Connections: c.Connections, Plain: a.plexPlain}, api)
+	if c.MachineID != "" {
+		client.OnMove(func(server string) { go a.plexMoved(c.MachineID, server) })
+	}
+	return client
+}
+
+// plexMoved keeps server as the address of the Plex server of id, which
+// its client reached anew.
+func (a *App) plexMoved(id, server string) {
+	c, err := a.server.store.Load()
+	if err != nil || c.Kind != ServerPlex || c.MachineID != id || c.Server == server {
+		return
+	}
+	c.Server = server
+	if err := a.server.store.Save(c); err != nil {
+		log.Printf("mixmusic: keeping the Plex server's new address: %v", err)
+	}
 }
 
 // PlexStart asks plex.tv for a code of a sign-in, which the user types at
@@ -95,6 +142,10 @@ func (s *Accounts) PlexWait(ctx context.Context, id int64, address string) (Acco
 	a := s.a
 	acct := a.plexAccount("")
 	if _, err := acct.WaitPin(ctx, id); err != nil {
+		if errors.Is(err, context.DeadlineExceeded) {
+			// Waited as long as the window does: the code ran out by then.
+			err = plex.ErrPinGone
+		}
 		return AccountsStatus{}, nil, a.plexErr("", err)
 	}
 	user, _ := acct.User(ctx) // the name shows as who signed in; none is no harm
@@ -181,11 +232,12 @@ func (s *Accounts) plexSignIn(ctx context.Context, user string, r plex.Resource,
 	id := a.plexIdentity()
 	if address == "" {
 		var err error
-		if address, err = plex.Reach(ctx, api, id, r); err != nil {
+		if address, err = plex.Reach(ctx, api, id, r, a.plexPlain); err != nil {
 			return AccountsStatus{}, a.plexErr(r.Name, err)
 		}
 	}
-	c := serverCredentials{Kind: ServerPlex, Server: address, User: user, Token: r.AccessToken, DeviceID: id.ClientID, Name: r.Name}
+	c := serverCredentials{Kind: ServerPlex, Server: address, User: user, Token: r.AccessToken, DeviceID: id.ClientID, Name: r.Name,
+		MachineID: r.ClientID, Owned: r.Owned, Connections: r.Connections}
 	info, err := a.plexClient(c, api).Check(ctx)
 	if err != nil {
 		return AccountsStatus{}, a.serverWords(c, err)
@@ -227,7 +279,7 @@ func (a *App) plexWords(name string, err error) error {
 		return wordedLater(name+" has no music library", func() string { return locales.ServerErrorPlexNoMusic(name) }, err)
 	case errors.Is(err, plex.ErrUnreachable):
 		return wordedLater("no address of "+name+" answers", func() string { return locales.ServerErrorPlexUnreachable(name) }, err)
-	case errors.Is(err, plex.ErrRefused) && name != "":
+	case (errors.Is(err, plex.ErrRefused) || errors.As(err, &se) && (se.Status == http.StatusUnauthorized || se.Status == http.StatusForbidden)) && name != "":
 		return wordedLater(name+" no longer takes your Plex sign-in", func() string { return locales.ServerErrorPlexSignedOut(name) }, err)
 	case errors.As(err, &re),
 		errors.As(err, &se) && (se.Status == http.StatusInternalServerError || se.Status == http.StatusServiceUnavailable || se.Status == 509):

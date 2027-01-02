@@ -106,6 +106,57 @@ func TestClientState(t *testing.T) {
 	}
 }
 
+// TestClientQualityOfATrack forgets the quality of the track before as
+// another starts, until a snapshot tells the new one's; the same track
+// told again keeps it.
+func TestClientQualityOfATrack(t *testing.T) {
+	again := `{"type":"track_changed","item":{"uri":"spotify:track:2JRo0gjbX4GrCqBYdRohoo","entity_type":"track","decorations":{"identity":{"name":"My Song"},"playback":{"duration_ms":210000}}}}`
+	next := `{"type":"track_changed","item":{"uri":"spotify:track:next","entity_type":"track","decorations":{"identity":{"name":"Next"},"playback":{"duration_ms":180000}}}}`
+	high := `{"type":"playback_state","status":"playing","audio_quality":{"tier":"high"},"item":{"uri":"spotify:track:next","entity_type":"track","decorations":{"identity":{"name":"Next"},"playback":{"duration_ms":180000}}}}`
+	steps := map[string][]string{"again": {again}, "next": {next}, "high": {high}}
+	addr := fakeSoloist(t, []string{signedIn, playbackSnap}, func(cmd map[string]any) []string {
+		if cmd["command"] == "get_queue" {
+			id, _ := cmd["say"].(string)
+			return steps[id]
+		}
+		return nil
+	})
+	c := connected(t, addr)
+	wait := func(what string, ok func(State) bool) {
+		t.Helper()
+		deadline := time.After(5 * time.Second)
+		for changed := c.Changed(); !ok(c.State()); changed = c.Changed() {
+			select {
+			case <-changed:
+			case <-deadline:
+				t.Fatalf("%s: %+v", what, c.State())
+			}
+		}
+	}
+	wait("the snapshot", func(st State) bool { return st.Known })
+	say := func(id string) {
+		t.Helper()
+		ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+		defer cancel()
+		_ = c.Command(ctx, "get_queue", map[string]any{"say": id})
+	}
+	say("again")
+	wait("the same track again", func(st State) bool { return st.Position == 0 })
+	if st := c.State(); st.Quality != "lossless" || st.BitDepth != 24 {
+		t.Errorf("the same track told again: %q, %d bits", st.Quality, st.BitDepth)
+	}
+	say("next")
+	wait("the next track", func(st State) bool { return st.URI == "spotify:track:next" })
+	if st := c.State(); st.Quality != "" || st.BitDepth != 0 {
+		t.Errorf("the next track, before its snapshot: %q, %d bits", st.Quality, st.BitDepth)
+	}
+	say("high")
+	wait("its snapshot", func(st State) bool { return st.Quality != "" })
+	if st := c.State(); st.Quality != "high" || st.BitDepth != 0 {
+		t.Errorf("its snapshot: %q, %d bits", st.Quality, st.BitDepth)
+	}
+}
+
 // TestClientCommands waits for Soloist to take each command, or refuse it: a
 // query until its event, a control command signed out as ErrNotSignedIn,
 // one unanswered until its time, and one as the connection ends.

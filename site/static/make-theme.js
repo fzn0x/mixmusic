@@ -81,7 +81,8 @@
     return out.length ? out.join(", ") : "Selawik, sans-serif";
   };
   const slug = (s) =>
-    s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64);
+    String(s)
+      .normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64);
 
   // The fields.
   const field = (name) => form.elements[name];
@@ -346,11 +347,18 @@
     told.textContent = `Downloaded ${m.id}.zip.`;
   });
 
-  // The theme in the address, as base64url of its theme.json.
+  // The theme in the address, as base64url of its theme.json, and the one
+  // the form last took from there, or put there.
+  let opened = "";
+  // Its encoding.
   const encode = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const decode = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)));
   copy.addEventListener("click", async () => {
-    history.replaceState(null, "", `#t=${encode(JSON.stringify(manifest()))}`);
+    // The address holds this theme now: the link that opened the page, pasted
+    // again, opens it again.
+    const link = encode(JSON.stringify(manifest()));
+    opened = link;
+    history.replaceState(null, "", `#t=${link}`);
     try {
       await navigator.clipboard.writeText(location.href);
       told.textContent = "The link is copied: it holds the whole theme.";
@@ -371,7 +379,6 @@
 
   // The theme of a link, as the page opens, or as another is pasted in the
   // same tab: true once the form holds it.
-  let opened = "";
   const fromAddress = () => {
     const at = location.hash.match(/^#t=([A-Za-z0-9_-]+)$/);
     if (!at || at[1] === opened) return false;

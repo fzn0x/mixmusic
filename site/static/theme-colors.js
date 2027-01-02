@@ -47,7 +47,13 @@
     let v = h[2] ? parseInt(h[2], 16) : 0;
     const frac = h[3] || "";
     for (let i = 0; i < frac.length; i++) v += parseInt(frac[i], 16) / 16 ** (i + 1);
-    v *= 2 ** Number(h[4]);
+    // Zero is zero at any exponent, and the exponent goes in two halves: 2 to
+    // the whole of one can be infinite where the value isn't.
+    if (v !== 0) {
+      const e = Number(h[4]);
+      const half = Math.trunc(e / 2);
+      v = v * 2 ** half * 2 ** (e - half);
+    }
     if (h[1] === "-") v = -v;
     return Number.isFinite(v) ? v : null;
   };
@@ -77,7 +83,9 @@
       }
     }
     const v = float(s);
-    return v === null ? null : v * scale;
+    if (v === null) return null;
+    const h = v * scale;
+    return Number.isFinite(h) ? h : null;
   };
 
   // The arguments of a colour function, split at commas or spaces, with an
@@ -200,6 +208,9 @@
       default:
         return null;
     }
+    // Numbers so far out of range that the conversion gives none read as
+    // nothing.
+    if (rgb.some(Number.isNaN)) return null;
     return { r: unit(rgb[0]), g: unit(rgb[1]), b: unit(rgb[2]), a: unit(got.alpha) };
   };
 

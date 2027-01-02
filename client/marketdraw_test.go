@@ -155,15 +155,26 @@ func drawnColours(t *testing.T, tt *ui.Tester, name string, width int) map[color
 
 // TestMarketDrawingColours draws a theme's card in its own colours, its
 // ground, tiles and accent, in every layout, in the high contrast form, and
-// on a phone.
+// on a phone. The accent is the layout's, which may make it read on the
+// surface.
 func TestMarketDrawingColours(t *testing.T) {
 	reg := drawnMarket(t)
-	// The first card, newest first, which shows on a phone too.
+	// A theme of the test's own, the newest, whose accent is none of its
+	// tiles nor its words: whatever the community adds, it shows first, on
+	// a phone too, and a drawing without its accent fails.
+	subject := reg.Themes[slices.IndexFunc(reg.Themes, func(e addons.Entry) bool { return e.ID == "dracula" })]
+	subject.ID, subject.Name, subject.Added = "test-subject", "Test Subject", "2099-01-01"
+	subject.Colors = maps.Clone(subject.Colors)
+	subject.Colors["accent"] = "#e91e63"
+	reg.Themes = append(reg.Themes, subject)
 	first := marketShown(reg.Themes, addons.KindTheme, "", 0, marketNewest, func(string) bool { return false })[0]
-	want := map[string]color.RGBA{}
-	for _, key := range []string{"bg", "tile-1", "tile-2", "tile-3", "tile-4", "accent"} {
+	if first.ID != subject.ID {
+		t.Fatalf("the first card is %s", first.ID)
+	}
+	base := map[string]color.RGBA{}
+	for _, key := range []string{"bg", "tile-1", "tile-2", "tile-3", "tile-4"} {
 		c, _ := parseColor(first.Colors[key])
-		want[key] = color.RGBA{c.R, c.G, c.B, 255}
+		base[key] = color.RGBA{c.R, c.G, c.B, 255}
 	}
 	type run struct {
 		name     string
@@ -193,6 +204,9 @@ func TestMarketDrawingColours(t *testing.T) {
 				}
 			})
 			s.loads["registry"] = &loaded[addons.Registry]{done: true, answers: 1, value: reg}
+			want := maps.Clone(base)
+			a := s.entryLook(entryTheme(first)).accent
+			want["accent"] = color.RGBA{a.R, a.G, a.B, 255}
 			tt := testerOf(t, s, w, h)
 			show(s, tt, "/marketplace/themes")
 			got := drawnColours(t, tt, first.Name, w)
@@ -208,8 +222,30 @@ func TestMarketDrawingColours(t *testing.T) {
 	}
 }
 
+// TestEntryLookByValue makes a theme's look once for what it tells: the same
+// entry read twice, whose lyrics' part holds pointers, is one look.
+func TestEntryLookByValue(t *testing.T) {
+	reg := drawnMarket(t)
+	i := slices.IndexFunc(reg.Themes, func(e addons.Entry) bool { return e.Lyrics != nil })
+	if i < 0 {
+		t.Fatal("no theme of the registry sets its lyrics")
+	}
+	data, err := json.Marshal(reg.Themes[i])
+	if err != nil {
+		t.Fatal(err)
+	}
+	var a, b addons.Entry
+	if json.Unmarshal(data, &a) != nil || json.Unmarshal(data, &b) != nil {
+		t.Fatal("can't read it back")
+	}
+	s := newTestShell(t)
+	if s.entryLook(entryTheme(a)) != s.entryLook(entryTheme(b)) {
+		t.Errorf("%s, read twice, is made twice", a.ID)
+	}
+}
+
 // TestMarketCardStates reads a theme's card as installed, with an update, or
-// in use.
+// in use, with an update too.
 func TestMarketCardStates(t *testing.T) {
 	s := newTestShell(t)
 	reg := drawnMarket(t)
@@ -236,6 +272,13 @@ func TestMarketCardStates(t *testing.T) {
 		}},
 		{"installed", marketInstalledNow, func() { installTheme(t, s, e) }},
 		{"worn", marketWorn, func() { wear(s, e.ID, nil) }},
+		// In use, with an update, which its Update button tells of.
+		{"worn, with an update", marketWorn, func() {
+			old := e
+			old.Version = "0.9.0"
+			installTheme(t, s, old) // which reads the settings again
+			wear(s, e.ID, nil)
+		}},
 	} {
 		c.do()
 		if got, want := read(), marketAbout(e, c.state); !strings.HasPrefix(got, want+"\n") {

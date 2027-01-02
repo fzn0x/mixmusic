@@ -301,18 +301,35 @@ func (s *soloistPlay) anew() {
 	}
 }
 
-// yield lets go of Soloist, and waits a moment at most for it to end, while
-// it holds its device to itself: MixMusic's own player takes the device
-// next (#1635). Soloist ends at once then (soloist.Manager.release).
+// yield pauses Soloist, while it plays on a device it has to itself, as
+// MixMusic's own player takes the device next (#1635), and waits for it to
+// tell it paused, soloistPauses at most: paused, it lets go of the device
+// (seen live on Windows, 0.3 s after the pause).
 func (s *soloistPlay) yield() {
-	ended, holds := soloistHolds(s.a)
-	if !holds {
+	if _, holds := soloistHolds(s.a); !holds {
 		return
 	}
-	<-s.Stop()
-	select {
-	case <-ended:
-	case <-time.After(soloistYields):
+	c := s.open()
+	if c == nil || !sounds(c.State()) {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), soloistPauses)
+	defer cancel()
+	if c.Command(ctx, "pause", nil) != nil {
+		return
+	}
+	for sounds(c.State()) {
+		changed := c.Changed()
+		if !sounds(c.State()) {
+			return
+		}
+		select {
+		case <-changed:
+		case <-c.Done():
+			return
+		case <-ctx.Done():
+			return
+		}
 	}
 }
 
@@ -324,10 +341,6 @@ var soloistHolds = func(a *App) (<-chan struct{}, bool) {
 	}
 	return a.soloistState().manager.Exclusive()
 }
-
-// soloistYields is how long MixMusic's own player waits at most for Soloist
-// to let go of its device: it ends within a second.
-var soloistYields = 4 * time.Second
 
 // starts takes in that the player starts a track, its play, on Soloist,
 // until the function it returns.

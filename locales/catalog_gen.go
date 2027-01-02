@@ -70158,7 +70158,9 @@ func (msgs Messages) SoloistSetUpHint() string {
 //
 // Under Spotify account: a Spotify app on the same network signed Spotify
 // Soloist in, which it keeps, so Spotify tracks play in MixMusic through
-// it.
+// it. The guide (soloistGuideTitle) also announces it to screen readers
+// once a Spotify app signed Spotify Soloist in, while Spotify tracks play
+// through it.
 func SoloistSignedIn() string {
 	return Catalog.Say("soloistSignedIn", nil)
 }
@@ -70168,7 +70170,9 @@ func SoloistSignedIn() string {
 //
 // Under Spotify account: a Spotify app on the same network signed Spotify
 // Soloist in, which it keeps, so Spotify tracks play in MixMusic through
-// it.
+// it. The guide (soloistGuideTitle) also announces it to screen readers
+// once a Spotify app signed Spotify Soloist in, while Spotify tracks play
+// through it.
 func (msgs Messages) SoloistSignedIn() string {
 	return Catalog.Format(msgs.locale, "soloistSignedIn", nil)
 }

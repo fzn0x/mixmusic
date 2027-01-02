@@ -72,6 +72,9 @@ type Tags struct {
 	// Gain is how loud the file's audio is, as its ReplayGain or R128 tags
 	// tell (gain.go): nil when they tell nothing.
 	Gain *Gain
+	// CueSheet is the cue sheet a FLAC file of a whole album holds in its
+	// CUESHEET comment, as text: "" when it holds none.
+	CueSheet string
 	// gains are the values of its tags of loudness, by their names in
 	// upper case, as they are read, which resolveGain reads at the end.
 	gains map[string]string

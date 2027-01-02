@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Mati: lagu dimainkan satu demi satu.",
   "crossfadeOverlap": "Lagu bertindih selama {seconds} saat.",
   "crossfadeOverlapFraction": "Lagu bertindih selama {seconds} saat.",
+  "crossfadeSpotify": "Spotify memainkan lagunya sendiri satu demi satu, tanpa pudar silang.",
   "crossfadeTitle": "Pudar silang",
   "desktopSettingsAutostartAskFailed": "tidak dapat meminta desktop memulakan MixMusic semasa log masuk: {error}",
   "desktopSettingsAutostartReason": "MixMusic bermula apabila anda log masuk, seperti yang anda pilih dalam tetapannya",

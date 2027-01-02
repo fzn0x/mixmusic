@@ -1070,6 +1070,7 @@
   "crossfadeOff": "បិទ៖ បទបន្តគ្នាមួយបន្ទាប់ពីមួយ។",
   "crossfadeOverlap": "បទត្រួតគ្នា {seconds} វិនាទី។",
   "crossfadeOverlapFraction": "បទត្រួតគ្នា {seconds} វិនាទី។",
+  "crossfadeSpotify": "Spotify ចាក់បទរបស់វាមួយបន្ទាប់ពីមួយ ដោយគ្មានការលាយផ្លាស់។",
   "crossfadeTitle": "ការលាយផ្លាស់",
   "desktopSettingsAutostartAskFailed": "មិនអាចស្នើផ្ទៃតុឱ្យចាប់ផ្ដើម MixMusic នៅពេលចូលប្រព័ន្ធបានទេ៖ {error}",
   "desktopSettingsAutostartReason": "MixMusic ចាប់ផ្ដើមនៅពេលអ្នកចូលប្រព័ន្ធ ដូចដែលអ្នកបានជ្រើសរើសក្នុងការកំណត់របស់វា",

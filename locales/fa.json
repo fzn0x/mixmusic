@@ -1070,6 +1070,7 @@
   "crossfadeOff": "خاموش: آهنگ‌ها پشت سر هم می‌آیند.",
   "crossfadeOverlap": "آهنگ‌ها {seconds} ثانیه همپوشانی دارند.",
   "crossfadeOverlapFraction": "آهنگ‌ها {seconds} ثانیه همپوشانی دارند.",
+  "crossfadeSpotify": "Spotify آهنگ‌های خودش را پشت سر هم و بدون محو متقاطع پخش می‌کند.",
   "crossfadeTitle": "محو متقاطع",
   "desktopSettingsAutostartAskFailed": "درخواست از دسکتاپ برای اجرای MixMusic هنگام ورود به سیستم ممکن نشد: {error}",
   "desktopSettingsAutostartReason": "MixMusic هنگام ورود شما به سیستم اجرا می‌شود، همان‌طور که در تنظیمات آن انتخاب کرده‌اید",

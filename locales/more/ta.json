@@ -1070,6 +1070,7 @@
   "crossfadeOff": "முடக்கம்: பாடல்கள் ஒன்றன்பின் ஒன்றாக வரும்.",
   "crossfadeOverlap": "பாடல்கள் {seconds} வினாடிகள் ஒன்றின்மேல் ஒன்று வரும்.",
   "crossfadeOverlapFraction": "பாடல்கள் {seconds} வினாடிகள் ஒன்றின்மேல் ஒன்று வரும்.",
+  "crossfadeSpotify": "Spotify தனது பாடல்களை ஒன்றன்பின் ஒன்றாக, கிராஸ்ஃபேடு இல்லாமல் இயக்கும்.",
   "crossfadeTitle": "கிராஸ்ஃபேடு",
   "desktopSettingsAutostartAskFailed": "உள்நுழையும்போது MixMusic-ஐத் தொடங்குமாறு டெஸ்க்டாப்பிடம் கேட்க முடியவில்லை: {error}",
   "desktopSettingsAutostartReason": "அதன் அமைப்புகளில் நீங்கள் தேர்ந்தெடுத்தபடி, நீங்கள் உள்நுழையும்போது MixMusic தொடங்கும்",

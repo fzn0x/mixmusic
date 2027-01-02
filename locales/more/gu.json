@@ -1070,6 +1070,7 @@
   "crossfadeOff": "બંધ: ગીતો એક પછી એક આવે છે.",
   "crossfadeOverlap": "ગીતો {seconds} સેકન્ડ એકબીજા પર ચડે છે.",
   "crossfadeOverlapFraction": "ગીતો {seconds} સેકન્ડ એકબીજા પર ચડે છે.",
+  "crossfadeSpotify": "Spotify તેનાં પોતાનાં ગીતો ક્રૉસફેડ વિના એક પછી એક વગાડે છે.",
   "crossfadeTitle": "ક્રૉસફેડ",
   "desktopSettingsAutostartAskFailed": "લૉગ ઇન વખતે MixMusic શરૂ કરવા ડેસ્કટૉપને કહી શકાયું નહીં: {error}",
   "desktopSettingsAutostartReason": "તમે તેના સેટિંગમાં પસંદ કર્યું તેમ, તમે લૉગ ઇન કરો ત્યારે MixMusic શરૂ થાય છે",

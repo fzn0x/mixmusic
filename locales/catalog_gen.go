@@ -17581,6 +17581,28 @@ func (msgs Messages) CrossfadeOverlapFraction(seconds string) string {
 	return Catalog.Format(msgs.locale, "crossfadeOverlapFraction", map[string]any{"seconds": seconds})
 }
 
+// CrossfadeSpotify says "Spotify plays its own tracks one after another, without a crossfade."
+// in the language the app shows.
+//
+// In Settings › Playback › Sound, under the Crossfade slider, while
+// Spotify tracks play on a player of Spotify's own: Spotify Connect,
+// Spotify's player in MixMusic, or Spotify Soloist. Those play one track at
+// a time, so Crossfade and Automix don't blend Spotify's tracks.
+func CrossfadeSpotify() string {
+	return Catalog.Say("crossfadeSpotify", nil)
+}
+
+// CrossfadeSpotify says "Spotify plays its own tracks one after another, without a crossfade."
+// in the language of msgs.
+//
+// In Settings › Playback › Sound, under the Crossfade slider, while
+// Spotify tracks play on a player of Spotify's own: Spotify Connect,
+// Spotify's player in MixMusic, or Spotify Soloist. Those play one track at
+// a time, so Crossfade and Automix don't blend Spotify's tracks.
+func (msgs Messages) CrossfadeSpotify() string {
+	return Catalog.Format(msgs.locale, "crossfadeSpotify", nil)
+}
+
 // CrossfadeTitle says "Crossfade"
 // in the language the app shows.
 func CrossfadeTitle() string {

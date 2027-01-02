@@ -1070,6 +1070,7 @@
   "crossfadeOff": "ఆఫ్: ట్రాక్‌లు ఒకదాని తర్వాత ఒకటి వస్తాయి.",
   "crossfadeOverlap": "ట్రాక్‌లు {seconds} సెకన్ల పాటు ఒకదానిపై ఒకటి వస్తాయి.",
   "crossfadeOverlapFraction": "ట్రాక్‌లు {seconds} సెకన్ల పాటు ఒకదానిపై ఒకటి వస్తాయి.",
+  "crossfadeSpotify": "Spotify తన ట్రాక్‌లను క్రాస్‌ఫేడ్ లేకుండా ఒకదాని తర్వాత ఒకటి ప్లే చేస్తుంది.",
   "crossfadeTitle": "క్రాస్‌ఫేడ్",
   "desktopSettingsAutostartAskFailed": "లాగిన్ అయినప్పుడు MixMusicను ప్రారంభించమని డెస్క్‌టాప్‌ను అడగలేకపోయింది: {error}",
   "desktopSettingsAutostartReason": "మీరు దాని సెట్టింగ్‌లలో ఎంచుకున్నట్లు, మీరు లాగిన్ అయినప్పుడు MixMusic ప్రారంభమవుతుంది",

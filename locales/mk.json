@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Исклучено: песните се следат една по друга.",
   "crossfadeOverlap": "Песните се преклопуваат за {seconds} секунди.",
   "crossfadeOverlapFraction": "Песните се преклопуваат за {seconds} секунди.",
+  "crossfadeSpotify": "Spotify ги пушта своите песни една по друга, без преливање.",
   "crossfadeTitle": "Преливање",
   "desktopSettingsAutostartAskFailed": "не можеше да се побара од работната површина да го стартува MixMusic при најава: {error}",
   "desktopSettingsAutostartReason": "MixMusic се стартува кога ќе се најавите, како што избравте во неговите поставки",

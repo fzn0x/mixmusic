@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Oʻchiq: treklar ketma-ket keladi.",
   "crossfadeOverlap": "Treklar {seconds} soniyaga bir-birining ustiga tushadi.",
   "crossfadeOverlapFraction": "Treklar {seconds} soniyaga bir-birining ustiga tushadi.",
+  "crossfadeSpotify": "Spotify oʻz treklarini oʻtish effektisiz ketma-ket ijro etadi.",
   "crossfadeTitle": "Oʻtish effekti",
   "desktopSettingsAutostartAskFailed": "ish stolidan MixMusic-ni kirishda ishga tushirishni soʻrab boʻlmadi: {error}",
   "desktopSettingsAutostartReason": "Sozlamalarda tanlaganingizdek, MixMusic tizimga kirganingizda ishga tushadi",

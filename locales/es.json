@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Desactivado: las pistas se suceden una tras otra.",
   "crossfadeOverlap": "Las pistas se solapan {seconds} segundos.",
   "crossfadeOverlapFraction": "Las pistas se solapan {seconds} segundos.",
+  "crossfadeSpotify": "Spotify reproduce sus pistas una tras otra, sin fundido cruzado.",
   "crossfadeTitle": "Fundido cruzado",
   "desktopSettingsAutostartAskFailed": "no se pudo pedir al escritorio que abra MixMusic al iniciar sesión: {error}",
   "desktopSettingsAutostartReason": "MixMusic se abre al iniciar sesión, como elegiste en sus ajustes",

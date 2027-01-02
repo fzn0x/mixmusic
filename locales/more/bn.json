@@ -1070,6 +1070,7 @@
   "crossfadeOff": "বন্ধ: গান একটির পর একটি বাজে।",
   "crossfadeOverlap": "গানগুলো {seconds} সেকেন্ড একে অপরের ওপর মিশে যায়।",
   "crossfadeOverlapFraction": "গানগুলো {seconds} সেকেন্ড একে অপরের ওপর মিশে যায়।",
+  "crossfadeSpotify": "Spotify তার নিজের গান ক্রসফেড ছাড়াই একটির পর একটি বাজায়।",
   "crossfadeTitle": "ক্রসফেড",
   "desktopSettingsAutostartAskFailed": "লগইনের সময় MixMusic চালু করতে ডেস্কটপকে বলা যায়নি: {error}",
   "desktopSettingsAutostartReason": "আপনি সেটিংসে যেমন বেছে নিয়েছেন, লগইন করলে MixMusic চালু হয়",

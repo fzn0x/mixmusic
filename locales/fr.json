@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Désactivé : les titres s’enchaînent.",
   "crossfadeOverlap": "Les titres se chevauchent de {seconds} secondes.",
   "crossfadeOverlapFraction": "Les titres se chevauchent de {seconds} s.",
+  "crossfadeSpotify": "Spotify lit ses propres titres les uns après les autres, sans fondu enchaîné.",
   "crossfadeTitle": "Fondu enchaîné",
   "desktopSettingsAutostartAskFailed": "impossible de demander au bureau de lancer MixMusic à l’ouverture de session : {error}",
   "desktopSettingsAutostartReason": "MixMusic se lance à l’ouverture de session, comme vous l’avez choisi dans ses réglages",

@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Joaktive: këngët vijnë njëra pas tjetrës.",
   "crossfadeOverlap": "Këngët mbivendosen me {seconds} sekonda.",
   "crossfadeOverlapFraction": "Këngët mbivendosen me {seconds} sekonda.",
+  "crossfadeSpotify": "Spotify i luan këngët e veta njëra pas tjetrës, pa kalim të butë.",
   "crossfadeTitle": "Kalim i butë mes këngëve",
   "desktopSettingsAutostartAskFailed": "nuk iu kërkua dot desktopit ta nisë MixMusic me hyrjen në sistem: {error}",
   "desktopSettingsAutostartReason": "MixMusic niset kur hyni në sistem, siç zgjodhët në cilësimet e tij",

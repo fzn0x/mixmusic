@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Искључено: нумере иду једна за другом.",
   "crossfadeOverlap": "Нумере се преклапају {seconds} с.",
   "crossfadeOverlapFraction": "Нумере се преклапају {seconds} с.",
+  "crossfadeSpotify": "Spotify пушта своје нумере једну за другом, без преливања.",
   "crossfadeTitle": "Преливање",
   "desktopSettingsAutostartAskFailed": "није било могуће затражити од радне површине да покреће MixMusic при пријави: {error}",
   "desktopSettingsAutostartReason": "MixMusic се покреће када се пријавите, како сте изабрали у његовим подешавањима",

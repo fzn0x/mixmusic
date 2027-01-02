@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Wyłączone: utwory następują jeden po drugim.",
   "crossfadeOverlap": "Utwory nakładają się o {seconds} s.",
   "crossfadeOverlapFraction": "Utwory nakładają się o {seconds} s.",
+  "crossfadeSpotify": "Spotify odtwarza swoje utwory jeden po drugim, bez płynnego przejścia.",
   "crossfadeTitle": "Płynne przejścia",
   "desktopSettingsAutostartAskFailed": "nie udało się poprosić środowiska pulpitu o uruchamianie MixMusic przy logowaniu: {error}",
   "desktopSettingsAutostartReason": "MixMusic uruchamia się przy logowaniu, tak jak wybrano w jego ustawieniach",

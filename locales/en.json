@@ -4956,6 +4956,10 @@
       }
     }
   },
+  "crossfadeSpotify": "Spotify plays its own tracks one after another, without a crossfade.",
+  "@crossfadeSpotify": {
+    "description": "In Settings › Playback › Sound, under the Crossfade slider, while Spotify tracks play on a player of Spotify's own: Spotify Connect, Spotify's player in MixMusic, or Spotify Soloist. Those play one track at a time, so Crossfade and Automix don't blend Spotify's tracks."
+  },
   "crossfadeTitle": "Crossfade",
   "desktopSettingsAutostartAskFailed": "couldn't ask the desktop to start MixMusic at login: {error}",
   "@desktopSettingsAutostartAskFailed": {

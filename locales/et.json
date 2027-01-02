@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Väljas: lood järgnevad üksteisele.",
   "crossfadeOverlap": "Lood kattuvad {seconds} sekundit.",
   "crossfadeOverlapFraction": "Lood kattuvad {seconds} sekundit.",
+  "crossfadeSpotify": "Spotify mängib oma lugusid üksteise järel, ilma sujuva üleminekuta.",
   "crossfadeTitle": "Sujuv üleminek",
   "desktopSettingsAutostartAskFailed": "töölauda ei saanud paluda, et see MixMusicu sisselogimisel käivitaks: {error}",
   "desktopSettingsAutostartReason": "MixMusic käivitub sisselogimisel, nagu selle seadetes valisid",

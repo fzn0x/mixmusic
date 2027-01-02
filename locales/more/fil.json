@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Off: sunod-sunod ang mga track.",
   "crossfadeOverlap": "Nagpapatong ang mga track nang {seconds} segundo.",
   "crossfadeOverlapFraction": "Nagpapatong ang mga track nang {seconds} segundo.",
+  "crossfadeSpotify": "Sunod-sunod na pinapatugtog ng Spotify ang sarili nitong mga track, nang walang crossfade.",
   "crossfadeTitle": "Crossfade",
   "desktopSettingsAutostartAskFailed": "hindi mahiling sa desktop na simulan ang MixMusic sa pag-login: {error}",
   "desktopSettingsAutostartReason": "Nagsisimula ang MixMusic kapag nag-log in ka, gaya ng pinili mo sa mga setting nito",

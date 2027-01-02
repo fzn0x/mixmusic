@@ -1070,6 +1070,7 @@
   "crossfadeOff": "ပိတ်ထားသည် - သီချင်းများ တစ်ပုဒ်ပြီးတစ်ပုဒ် ဆက်သည်။",
   "crossfadeOverlap": "သီချင်းများ {seconds} စက္ကန့် ထပ်နေသည်။",
   "crossfadeOverlapFraction": "သီချင်းများ {seconds} စက္ကန့် ထပ်နေသည်။",
+  "crossfadeSpotify": "Spotify သည် ၎င်း၏ကိုယ်ပိုင် သီချင်းများကို ရောနှောကူးပြောင်းခြင်းမရှိဘဲ တစ်ပုဒ်ပြီးတစ်ပုဒ် ဖွင့်သည်။",
   "crossfadeTitle": "ရောနှောကူးပြောင်းခြင်း",
   "desktopSettingsAutostartAskFailed": "ဝင်ရောက်သည့်အခါ MixMusic ကို စတင်ရန် ဒက်စ်တော့ပ်ကို မေး၍ မရပါ - {error}",
   "desktopSettingsAutostartReason": "သင် ၎င်း၏ဆက်တင်များတွင် ရွေးထားသည့်အတိုင်း MixMusic သည် သင်ဝင်ရောက်သည့်အခါ စတင်သည်",

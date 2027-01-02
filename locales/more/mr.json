@@ -1070,6 +1070,7 @@
   "crossfadeOff": "बंद: ट्रॅक एकामागून एक वाजतात.",
   "crossfadeOverlap": "ट्रॅक {seconds} सेकंदांनी एकमेकांवर येतात.",
   "crossfadeOverlapFraction": "ट्रॅक {seconds} सेकंदांनी एकमेकांवर येतात.",
+  "crossfadeSpotify": "Spotify त्याचे स्वतःचे ट्रॅक क्रॉसफेडशिवाय एकामागून एक वाजवते.",
   "crossfadeTitle": "क्रॉसफेड",
   "desktopSettingsAutostartAskFailed": "लॉग इन केल्यावर MixMusic सुरू करण्यास डेस्कटॉपला सांगता आले नाही: {error}",
   "desktopSettingsAutostartReason": "तुम्ही सेटिंग्जमध्ये निवडल्याप्रमाणे, तुम्ही लॉग इन करता तेव्हा MixMusic सुरू होते",

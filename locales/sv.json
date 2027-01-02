@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Av: låtarna följer på varandra.",
   "crossfadeOverlap": "Låtarna överlappar med {seconds} sekunder.",
   "crossfadeOverlapFraction": "Låtarna överlappar med {seconds} sekunder.",
+  "crossfadeSpotify": "Spotify spelar sina egna låtar efter varandra, utan övertoning.",
   "crossfadeTitle": "Övertoning",
   "desktopSettingsAutostartAskFailed": "det gick inte att be skrivbordsmiljön starta MixMusic vid inloggning: {error}",
   "desktopSettingsAutostartReason": "MixMusic startar när du loggar in, som du valde i dess inställningar",

@@ -1070,6 +1070,7 @@
   "crossfadeOff": "オフ: 曲は順番に再生されます。",
   "crossfadeOverlap": "曲が{seconds}秒重なります。",
   "crossfadeOverlapFraction": "曲が{seconds}秒重なります。",
+  "crossfadeSpotify": "Spotifyの曲は、クロスフェードせずに1曲ずつ順番に再生されます。",
   "crossfadeTitle": "クロスフェード",
   "desktopSettingsAutostartAskFailed": "ログイン時にMixMusicを起動するようデスクトップに要求できませんでした: {error}",
   "desktopSettingsAutostartReason": "設定で選択したとおり、ログイン時にMixMusicを起動します",

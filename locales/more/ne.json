@@ -1070,6 +1070,7 @@
   "crossfadeOff": "निष्क्रिय: ट्र्याकहरू एकपछि अर्को बज्छन्।",
   "crossfadeOverlap": "ट्र्याकहरू {seconds} सेकेन्ड एकअर्कामा खप्टिन्छन्।",
   "crossfadeOverlapFraction": "ट्र्याकहरू {seconds} सेकेन्ड एकअर्कामा खप्टिन्छन्।",
+  "crossfadeSpotify": "Spotify ले आफ्नै ट्र्याकहरू क्रसफेडबिना एकपछि अर्को बजाउँछ।",
   "crossfadeTitle": "क्रसफेड",
   "desktopSettingsAutostartAskFailed": "लग इन हुँदा MixMusic सुरु गर्न डेस्कटपलाई अनुरोध गर्न सकिएन: {error}",
   "desktopSettingsAutostartReason": "तपाईंले यसको सेटिङहरूमा छानेअनुसार, तपाईं लग इन हुँदा MixMusic सुरु हुन्छ",

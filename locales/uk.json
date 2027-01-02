@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Вимкнено: треки йдуть один за одним.",
   "crossfadeOverlap": "Треки накладаються на {seconds} с.",
   "crossfadeOverlapFraction": "Треки накладаються на {seconds} с.",
+  "crossfadeSpotify": "Spotify відтворює свої треки один за одним, без плавного переходу.",
   "crossfadeTitle": "Плавний перехід",
   "desktopSettingsAutostartAskFailed": "не вдалося попросити робоче середовище запускати MixMusic під час входу: {error}",
   "desktopSettingsAutostartReason": "MixMusic запускається під час входу, як ви вибрали в його налаштуваннях",

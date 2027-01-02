@@ -1070,6 +1070,7 @@
   "crossfadeOff": "ጠፍቷል፦ ትራኮች አንዱ ሌላውን ይከተላሉ።",
   "crossfadeOverlap": "ትራኮች በ{seconds} ሰከንድ ይደራረባሉ።",
   "crossfadeOverlapFraction": "ትራኮች በ{seconds} ሰከንድ ይደራረባሉ።",
+  "crossfadeSpotify": "Spotify የራሱን ትራኮች ያለ ክሮስፌድ አንዱን ከሌላው በኋላ ያጫውታል።",
   "crossfadeTitle": "ክሮስፌድ",
   "desktopSettingsAutostartAskFailed": "ዴስክቶፑን MixMusic ሲገቡ እንዲጀምር መጠየቅ አልተቻለም፦ {error}",
   "desktopSettingsAutostartReason": "በቅንብሮቹ ውስጥ እንደመረጡት MixMusic ሲገቡ ይጀምራል",

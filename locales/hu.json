@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Ki: a számok egymás után szólnak.",
   "crossfadeOverlap": "A számok {seconds} másodpercig átfedik egymást.",
   "crossfadeOverlapFraction": "A számok {seconds} másodpercig átfedik egymást.",
+  "crossfadeSpotify": "A Spotify a saját számait egymás után játssza, átúsztatás nélkül.",
   "crossfadeTitle": "Átúsztatás",
   "desktopSettingsAutostartAskFailed": "nem sikerült megkérni az asztali környezetet, hogy bejelentkezéskor indítsa a MixMusicot: {error}",
   "desktopSettingsAutostartReason": "A MixMusic bejelentkezéskor elindul, ahogy a beállításaiban választotta",

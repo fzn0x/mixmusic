@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Izslēgts: dziesmas seko cita citai.",
   "crossfadeOverlap": "Dziesmas pārklājas par {seconds} sekundēm.",
   "crossfadeOverlapFraction": "Dziesmas pārklājas par {seconds} sekundēm.",
+  "crossfadeSpotify": "Spotify savas dziesmas atskaņo citu pēc citas, bez pārejas starp dziesmām.",
   "crossfadeTitle": "Pāreja starp dziesmām",
   "desktopSettingsAutostartAskFailed": "neizdevās palūgt darbvirsmai palaist MixMusic pierakstoties: {error}",
   "desktopSettingsAutostartReason": "MixMusic palaižas, kad tu pieraksties, kā izvēlējies tā iestatījumos",

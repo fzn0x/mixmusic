@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Pois: kappaleet seuraavat toisiaan.",
   "crossfadeOverlap": "Kappaleet menevät päällekkäin {seconds} sekuntia.",
   "crossfadeOverlapFraction": "Kappaleet menevät päällekkäin {seconds} sekuntia.",
+  "crossfadeSpotify": "Spotify toistaa omat kappaleensa peräkkäin ilman ristiinhäivytystä.",
   "crossfadeTitle": "Ristiinhäivytys",
   "desktopSettingsAutostartAskFailed": "työpöytää ei voitu pyytää käynnistämään MixMusicia kirjautuessa: {error}",
   "desktopSettingsAutostartReason": "MixMusic käynnistyy, kun kirjaudut sisään, kuten valitsit sen asetuksissa",

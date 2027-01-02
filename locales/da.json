@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Fra: numrene følger efter hinanden.",
   "crossfadeOverlap": "Numrene overlapper med {seconds} sekunder.",
   "crossfadeOverlapFraction": "Numrene overlapper med {seconds} sekunder.",
+  "crossfadeSpotify": "Spotify afspiller sine egne numre efter hinanden uden overgang.",
   "crossfadeTitle": "Overgang",
   "desktopSettingsAutostartAskFailed": "kunne ikke bede skrivebordet om at starte MixMusic ved login: {error}",
   "desktopSettingsAutostartReason": "MixMusic starter, når du logger ind, som du har valgt i indstillingerne",

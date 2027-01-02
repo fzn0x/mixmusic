@@ -1070,6 +1070,7 @@
   "crossfadeOff": "끔: 곡이 차례로 재생됩니다.",
   "crossfadeOverlap": "곡이 {seconds}초 겹칩니다.",
   "crossfadeOverlapFraction": "곡이 {seconds}초 겹칩니다.",
+  "crossfadeSpotify": "Spotify는 자체 곡을 크로스페이드 없이 차례로 재생합니다.",
   "crossfadeTitle": "크로스페이드",
   "desktopSettingsAutostartAskFailed": "데스크톱에 로그인 시 MixMusic을 시작하도록 요청하지 못했습니다: {error}",
   "desktopSettingsAutostartReason": "설정에서 선택한 대로 로그인할 때 MixMusic이 시작됩니다",

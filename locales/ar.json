@@ -1070,6 +1070,7 @@
   "crossfadeOff": "متوقف: تتتابع الأغاني.",
   "crossfadeOverlap": "تتداخل الأغاني بمقدار {seconds} ثوانٍ.",
   "crossfadeOverlapFraction": "تتداخل الأغاني بمقدار {seconds} ثانية.",
+  "crossfadeSpotify": "يشغّل Spotify أغانيه واحدة تلو الأخرى، دون المزج بينها.",
   "crossfadeTitle": "المزج بين الأغاني",
   "desktopSettingsAutostartAskFailed": "تعذّر طلب بدء MixMusic عند تسجيل الدخول من سطح المكتب: {error}",
   "desktopSettingsAutostartReason": "يبدأ MixMusic عند تسجيل الدخول، كما اخترت في إعداداته",

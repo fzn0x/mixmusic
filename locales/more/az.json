@@ -1070,6 +1070,7 @@
   "crossfadeOff": "Söndürülüb: mahnılar ardıcıl gəlir.",
   "crossfadeOverlap": "Mahnılar {seconds} saniyə üst-üstə düşür.",
   "crossfadeOverlapFraction": "Mahnılar {seconds} saniyə üst-üstə düşür.",
+  "crossfadeSpotify": "Spotify öz mahnılarını keçid effekti olmadan ardıcıl oxuyur.",
   "crossfadeTitle": "Keçid effekti",
   "desktopSettingsAutostartAskFailed": "iş masasından MixMusic'i sistemə girişdə başlatmağı xahiş etmək alınmadı: {error}",
   "desktopSettingsAutostartReason": "Ayarlarında seçdiyiniz kimi, MixMusic sistemə girdiyiniz zaman başlayır",

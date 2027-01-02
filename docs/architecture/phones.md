@@ -1009,25 +1009,35 @@ passes on what the controls ask, and what the audio session tells:
   reads, hands the car the session and lists two tabs, Up next and Recently
   played (`CarScreen.kt`). `internal/app/carscreen.go` shows them through
   `Session.ShowBrowse`: the queue's entries after the current one that it
-  doesn't pass over, at most 100, by their UID (`q:`), and the last 50
-  tracks played, by ID (`r:`), under the app's own names of them. A tap
-  comes back through `ListenItems` as `nowplaying.PlayItem`: `PlayAt` of
-  the entry of that UID, or the recent tracks from that one, as Home's
-  shelf plays them; one gone meanwhile plays nothing. The session's queue
-  is Up next too, which the car's queue button lists and
-  `onSkipToQueueItem` plays. Only the system's apps, MixMusic itself and
-  Android Auto's (`CALLERS`) may browse. The car may bind while MixMusic
-  isn't running: the session is the process's (`CarMedia`), made by the
-  service or by the player, whichever comes first, and the lists the player
-  showed last are kept in `noBackupFilesDir/carscreen.json`, which answer
-  at once. A car's root starts Go with no window
-  (`HostImpl.startHeadless`), and what it asks meanwhile, a command or an
-  item, waits for the player's `Listen` or `ListenItems`; a list asked
+  doesn't pass over, at most 100, by their UID and their track's ID
+  (`q:<uid>:<id>`), the last 50 tracks played, by ID (`r:`), none while a
+  private session keeps the plays, under the app's own names of them, and
+  the current entry. They show anew as the queue or the track changes, as
+  a play is counted or the history cleared, and as the settings change. A
+  tap comes back through `ListenItems` as `nowplaying.PlayItem`:
+  `PlayEntry` of that UID, or the recent tracks from that one, as Home's
+  shelf plays them. The UIDs are new at each start, so an entry chosen from
+  the lists kept from the run before is the first after the current one of
+  its track, else any; one gone meanwhile plays nothing. The session's
+  queue is Up next too, which the car's queue button lists and
+  `onSkipToQueueItem` plays, each item by an ID of its own for the
+  process's life. Only the system's apps, MixMusic itself and Android
+  Auto's (`CALLERS`) may browse. The car may bind while MixMusic isn't
+  running: the session is the process's (`CarMedia`), made by the service
+  or by the player, whichever comes first, with every action in its state
+  from the start, and the lists the player showed last are kept in
+  `noBackupFilesDir/carscreen.json`, which answer at once. The root of an
+  app of `CALLERS` starts Go with no window (`HostImpl.startHeadless`): the
+  system's other browsers, as Bluetooth's, which browses every media app as
+  it starts, read the file alone. What a car asks meanwhile, a command or
+  an item, waits for the player's `Listen` or `ListenItems`; a list asked
   before any is known waits 15 seconds for one. For that, on Android the
   media controls open as the player starts, not with its first track
-  (`carScreen`, `controls.early`). Android's media controls after a
-  restart (Android 11 and later) ask the recent root, the last track
-  played, which the file answers without starting Go. A command the
+  (`carScreen`, `startCar`). Android's media controls (Android 11 and
+  later) ask the recent root once MixMusic stops, swiped away or after a
+  restart, and keep its card: the file answers it with the current entry,
+  which Play plays on, without starting Go. While a car is bound, MixMusic
+  swiped away doesn't end ten minutes after it left the foreground. A command the
   session's callback gets lets the app start its service in the foreground
   for ten seconds from the background (`MEDIA_SESSION_CALLBACK`): on the
   emulator, Go's start and the track's load took five. Apps from outside

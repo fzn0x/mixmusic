@@ -476,12 +476,13 @@ Android Auto:
 - **Up next**: the songs after the one that plays, as the
   [queue](playing-music.md) has them, up to 100. Tap one to play it.
 - **Recently played**: the last 50 songs you played. Tap one to play them on
-  from it, as Home's Recently played does.
+  from it, as Home's Recently played does. It is empty while a
+  [private session](accounts.md#private-session) keeps your plays private.
 
 The car may connect while MixMusic is closed: MixMusic starts without its
-window, and the car lists what it showed last at once. After the phone
-restarts, Android 11 and later show the song played last in their media
-controls, and Play goes on from it.
+window, and the car lists what it showed last at once. Android 11 and later
+also keep MixMusic in their media controls once it stops, after you swipe it
+away or restart the phone, with the song that played: Play goes on from it.
 
 Android Auto lists apps installed from outside Google Play, as MixMusic is,
 once you allow them. It costs nothing:

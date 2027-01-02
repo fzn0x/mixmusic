@@ -510,6 +510,7 @@ workflow.
 | `AUR_SSH_PRIVATE_KEY` | the private SSH key of the AUR account that maintains `mixmusic-bin` |
 | `DISCORD_APP_ID` | the ID of MixMusic's Discord application, which the release's and the beta's builds link in, as Discord's status names it; the release stops without it |
 | `DISCORD_SDK_DEPLOY_KEY` | the private half of the read-only deploy key of `fzn0x/mixmusic-discord-sdk`, the private repository that holds Discord's Social SDK for the Android, iPhone and iPad builds |
+| `REGISTRY_DEPLOY_KEY` | the private half of this repository's deploy key that may write, which the Registry workflow pushes the marketplace's list to main with |
 
 What only the maintainer can do, once:
 
@@ -655,6 +656,27 @@ What only the maintainer can do, once:
    unchecked, has no such tie. To replace the key, make a new one the same
    way, then remove the old one with `gh repo deploy-key list` and
    `gh repo deploy-key delete`.
+8. **The marketplace's list.** MixMusic reads it from main's
+   `community/registry-2.json`, which the Registry workflow writes once a
+   pull request's add-ons are merged, so that a theme sent from the
+   website's Make a theme page, whose pull request doesn't write it, is
+   listed too ([registry-main.sh](.github/scripts/registry-main.sh)). It
+   pushes to main with a deploy key that may write, which main's ruleset
+   lets by without its checks: the workflow's own token can't push there,
+   and its pushes would start no CI. The key, the same way as in step 7:
+
+   ```sh
+   ssh-keygen -t ed25519 -N "" -C "mixmusic registry" -f registry
+   gh repo deploy-key add registry.pub -R fzn0x/mixmusic --allow-write --title "The Registry workflow"
+   gh secret set REGISTRY_DEPLOY_KEY -R fzn0x/mixmusic < registry
+   ```
+
+   Then delete `registry` and `registry.pub`, and in Settings › Rules ›
+   Rulesets, open main's ruleset and add **Deploy keys** to its bypass
+   list, as **Always allow** (the REST API's bypass actor `DeployKey`).
+   Every deploy key of this repository then pushes past main's checks:
+   keep this one the only one. Without the key, the workflow's last step
+   fails whenever main's list is behind, and says so.
 
 The first signed release: check on a Mac and on Windows that it opens
 without a warning, and that `brew install`, `brew upgrade` and
